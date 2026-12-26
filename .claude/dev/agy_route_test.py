@@ -597,7 +597,7 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
              and all("--settings" in x["argv"] for x in nk[1:]) and nk[1] == nk[lan] and nk[1]["argv"] == lenh_m and nk[1]["cam"] == nk[1]["khoa_thuong"] == []
              and nk[1]["env"] == {"GEMINI_API_KEY": None, "GOOGLE_API_KEY": None, "TL_GEMINI_API_KEY": None, "TL_CANH_THUONG": "thuong"}
              and SEN_LOI not in out + err and (mong == 0 or out == "") and err == loi_mong, f"models rc={rc_m} {loi!r}: rc={rc} {nk} {out!r} {err!r}")
-    # Gọi thẳng `kiem_sub`, `_chay` giả ghi MỌI lời gọi. Mỗi hàng: gửi cờ, rc các lần `models`, có từ chối cờ, các lời gọi [gộp stderr, hạn, đúng lệnh, env đã lọc, đúng cwd], đầu ra.
+    # Gọi thẳng `kiem_sub`, `_chay` giả ghi MỌI lời gọi. Mỗi hàng: gửi cờ, rc các lần `models`, có từ chối cờ, các lời gọi [gộp stderr, hạn, đúng lệnh, env đã lọc, đúng cwd], đầu ra (một chuỗi cho mọi lần, hay danh sách [lần đầu, lần hỏi lại]).
     khac = os.path.abspath(os.path.join(b.cwd_sach, "khac")); os.makedirs(khac, exist_ok=True)   # khác cwd của tiến trình gọi
     dau, lai = [0, 120, True, True, True], [1, 15, True, True, True]
     ra = f"Error: --settings: {SEN_LOI}"
@@ -609,10 +609,12 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
     hang += [[1, [3, 1], True, [dau, lai], ra], [1, [1, 7], True, [dau, lai], ra], [1, [-2, 1], True, [dau, lai], ra], [1, [1, -2], True, [dau, lai], ra], [1, [1, 2], True, [dau, lai], ra],
              [1, [1, 2], False, [dau, lai], suyt], [1, [2], True, [dau], ""], [0, [3], False, [dau], ra], [0, [None], False, [dau], ra],
              [1, [1, 1], True, [dau, lai], f"Fetching available models... {SEN_LOI}\r\n" * 200 + ra + "\r\n"], [1, [1, 1], True, [dau, lai], f"Error: --settings\t{SEN_LOI}"], [1, [1, 1], True, [dau, lai], f"Error: --settings\n{SEN_LOI}"]]
+    # #1933 M-02: hai lần cho đầu ra khác nhau. Lần đầu rỗng vẫn phải hỏi lại; chỉ xét đầu ra lần hỏi lại, và đầu ra ấy rỗng hay hết ngay sau tên cờ thì không phải từ chối cờ.
+    hang += [[1, [1, 1], True, [dau, lai], ["", ra]], [1, [1, 1], False, [dau, lai], [ra, ""]], [1, [1, 1], False, [dau, lai], [ra, f"{SEN_LOI}\nError: --settings"]]]
     nap = "import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
     sc = (nap + "e, hang, sen = json.load(sys.stdin); cwd, kq, co = sys.argv[2], [], m.TANG_CUONG_SETTINGS\n"
           "def chay(lenh, env, han, gop_loi=False):\n"
-          " goi.append([int(gop_loi), han, lenh == ['agy', *(['--settings', co] if gui else []), 'models'], env == m.dung_env(e, 'sub') != e, m._CWD_CHAY == cwd]); return (rcs + [1] * 9)[len(goi) - 1], ra\n"
+          " goi.append([int(gop_loi), han, lenh == ['agy', *(['--settings', co] if gui else []), 'models'], env == m.dung_env(e, 'sub') != e, m._CWD_CHAY == cwd]); return (rcs + [1] * 9)[len(goi) - 1], ra if isinstance(ra, str) else (ra + [''] * 9)[len(goi) - 1]\n"
           "m._chay = chay\n"
           "for gui, rcs, _, _, ra in hang:\n"
           " goi, m.TANG_CUONG_SETTINGS = [], co if gui else None; k = m.kiem_sub('agy', e, None, cwd=cwd); bn = k.pop('bien_nhan', None) or {}\n"
@@ -713,6 +715,9 @@ DB = [
     ("F14_khop_co_ten_khac", '--settings[:\\s]"', '--settings"', "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("F14_bo_khoang_trang", '--settings[:\\s]"', '--settings:"', "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("F14_chi_xet_dong_dau", '--settings[:\\s]", re.M)', '--settings[:\\s]")', "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_dau_ra_dau_rong_thi_thoi", "if rc != 0 and tc and _tu", "if rc != 0 and tc and (rc == 2 or models_ra) and _tu", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_nhan_dau_ra_rong", "bool(rc) and _TU_CHOI_CO_RE.search(ra) is not None", "bool(rc) and (not ra or _TU_CHOI_CO_RE.search(ra) is not None)", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_nhan_het_chuoi", '--settings[:\\s]"', '--settings(?:[:\\s]|\\Z)"', "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("F14_goi_la_chan_nguon", '"chan_nguon": False, "tu_choi_co": True', '"chan_nguon": True, "tu_choi_co": True', "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("F14_exec_ra_rc3", '    if k.get("tu_choi_co"):\n', "    if False:\n", "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("F14_in_dau_ra_hoi_lai", "HOI_LAI_TIMEOUT, cwd, gop_loi=True)\n", "HOI_LAI_TIMEOUT, cwd, gop_loi=True)\n    print(ra, file=sys.stderr)\n", "ragy_b1_san_phien_ban_va_bien_nhan"),

@@ -1,0 +1,34 @@
+test supervisor::tests::rv_check_real_self ... ok
+test supervisor::tests::rv_check_real_tunnel ... ok
+test supervisor::tests::rv_check_two_records ... ok
+test supervisor::tests::rv_new_claim_during_start ... CLAIM new=100 force=true known=true start=error pauses=0 new_alive=true file=100 spawn=0 after_stop=false
+CLAIM new=100 force=true known=false start=error pauses=50 new_alive=true file=100 spawn=0 after_stop=false
+CLAIM new=100 force=false known=true start=error pauses=0 new_alive=true file=100 spawn=0 after_stop=false
+CLAIM new=100 force=false known=false start=error pauses=50 new_alive=true file=100 spawn=0 after_stop=false
+CLAIM new=300 force=true known=true start=ok pauses=0 new_alive=true file=300 spawn=1 after_stop=false
+CLAIM new=300 force=true known=false start=ok pauses=0 new_alive=true file=300 spawn=1 after_stop=false
+CLAIM new=300 force=false known=true start=ok pauses=0 new_alive=true file=300 spawn=1 after_stop=false
+CLAIM new=300 force=false known=false start=ok pauses=0 new_alive=true file=300 spawn=1 after_stop=false
+test supervisor::tests::rv_new_other_places ... MORE act=stop-mcp same=true ok=true mcp=0 tunnel=0 alive=[100] spawn=0 pauses=0
+MORE act=stop-mcp same=false ok=true mcp=300 tunnel=0 alive=[300] spawn=0 pauses=0
+MORE act=stop-tunnel same=true ok=true mcp=0 tunnel=0 alive=[200] spawn=0 pauses=0
+MORE act=stop-tunnel same=false ok=true mcp=0 tunnel=300 alive=[300] spawn=0 pauses=0
+MORE act=start-change same=true ok=false mcp=100 tunnel=200 alive=[200] spawn=0 pauses=0
+MORE act=start-change same=false ok=false mcp=100 tunnel=300 alive=[300] spawn=0 pauses=0
+MORE act=start-direct same=true ok=false mcp=100 tunnel=200 alive=[100, 200] spawn=0 pauses=0
+MORE act=start-direct same=false ok=true mcp=100 tunnel=300 alive=[100, 300] spawn=0 pauses=0
+MORE act=round same=true ok=true mcp=100 tunnel=777 alive=[100, 200] spawn=0 pauses=3
+MORE act=round same=false ok=true mcp=100 tunnel=300 alive=[100, 300] spawn=0 pauses=0
+test supervisor::tests::rv_new_unreadable_child ... CHILD taken=true gap=true same=true killed_on_refusal=1 writes=0
+CHILD taken=true gap=true same=false killed_on_refusal=1 writes=0
+CHILD taken=true gap=false same=true killed_on_refusal=1 writes=0
+CHILD taken=true gap=false same=false killed_on_refusal=1 writes=0
+CHECK taken=false gap=true same=true writes=1 pid=777 start=null ready=true after_stop=false kills=1
+CHILD taken=false gap=true same=true killed_on_refusal=0 writes=3
+CHECK taken=false gap=true same=false writes=1 pid=777 start=null ready=true after_stop=false kills=1
+CHILD taken=false gap=true same=false killed_on_refusal=0 writes=3
+CHECK taken=false gap=false same=true writes=1 pid=777 start="linux:b-1:300" ready=true after_stop=false kills=1
+CHILD taken=false gap=false same=true killed_on_refusal=0 writes=3
+CHECK taken=false gap=false same=false writes=1 pid=777 start="linux:b-1:300" ready=true after_stop=false kills=1
+CHILD taken=false gap=false same=false killed_on_refusal=0 writes=3
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.06s

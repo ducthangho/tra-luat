@@ -195,7 +195,7 @@ class BoiCanh:
         out, tt = s.td / f"out{s.dem}", s.td / f"tt{s.dem}"
         out.touch(), tt.touch()
         ra, loi = Ra(s.nk), io.StringIO()
-        with patch.dict(os.environ, bo({**RUNNER, "GITHUB_OUTPUT": str(out), "GITHUB_STEP_SUMMARY": str(tt), **env})), contextlib.redirect_stdout(ra), contextlib.redirect_stderr(loi):
+        with patch.dict(os.environ, bo({**os.environ, **RUNNER, "GITHUB_OUTPUT": str(out), "GITHUB_STEP_SUMMARY": str(tt), **env}), clear=True), contextlib.redirect_stdout(ra), contextlib.redirect_stderr(loi):
             rc = M.main([lenh])
         ma = re.search(r"ngoại lệ bất ngờ: (\w+)", ra.getvalue())
         if ma and lbn is not None and ma[1] not in lbn:

@@ -1,0 +1,61 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "PROVIDER-DEEPSEEK-CONG-CU",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "f800b76c4bc10842ef7306df918d6a033efc76ad",
+  "luc": "2026-12-26T06:20:27Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M04",
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "6551ae40-review/probes.jsonl, M04_history: rc=[10,0,10,10,0]; giữ REVIEW-A/B/C, 6 tin nhắn, luot=2; không lặp lượt từ chối đầu. Đột biến ke_theo_luot_tinh bị ca ba_luot giết."
+    },
+    {
+      "finding_id_truoc": "M05",
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "6551ae40-review/probes.jsonl: ngoại lệ trần, assertion sai ca và đổi chữ đều không được tín dụng; assertion đúng ca/thuộc tính được tính. moi_vai, bo_han, trang_lech_sap bị giết. Suite rc=0: 17/17 ca, 166/166 đột biến; tự kiểm 19 đối chứng đạt."
+    },
+    {
+      "finding_id_truoc": "M06",
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "6551ae40-review/probes.jsonl, M06_roots: cả goi/ap/kiem từ chối thư mục ngoài Git, thư mục con và kho khác, 9/9 rc=4, API nhận 0 yêu cầu; gốc worktree hợp lệ rc=0."
+    },
+    {
+      "finding_id_truoc": "M07",
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "6551ae40-review/probes.jsonl, M07_limits: --doan 5000 chữ số rc=2 trước API; SSE lồng 99999 tầng rc=11, biên nhận dut; cả hai không thoát bằng ngoại lệ."
+    }
+  ]
+}

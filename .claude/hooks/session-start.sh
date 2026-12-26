@@ -12,7 +12,7 @@
 # Chạy thử tay:  CLAUDE_CODE_REMOTE=true ./.claude/hooks/session-start.sh
 #
 # ------------------------------------------------------------------------------------
-# hook-nang-luc: codex-auth-restore rg-bat-buoc doctor-kha-dung pip-bang-chung-duong codex-env-policy codex-env-policy-thu-hoi codex-env-policy-fail-close codex-env-policy-chi-doc co-chay-probe moi-truong-doc-truoc github-nguon-that pip-bang-chung-import rg-windows-khong-tu-cai rg-co-chay-truoc-cargo agent-creds-bootstrap agy-ghim agy-khong-ep-provider cong-cu-ban-ke ruff-ban-ghim-ci cong-cu-apt-thu-lai-1
+# hook-nang-luc: codex-auth-restore rg-bat-buoc doctor-kha-dung pip-bang-chung-duong codex-env-policy codex-env-policy-thu-hoi codex-env-policy-fail-close codex-env-policy-chi-doc co-chay-probe moi-truong-doc-truoc github-nguon-that pip-bang-chung-import rg-windows-khong-tu-cai rg-co-chay-truoc-cargo agent-creds-bootstrap agy-ghim agy-khong-ep-provider cong-cu-ban-ke ruff-ban-ghim-ci cong-cu-apt-thu-lai-1 truoc-push-bat
 # ------------------------------------------------------------------------------------
 # DÒNG TRÊN LÀ HỢP ĐỒNG, KHÔNG PHẢI CHÚ THÍCH. `launcher.py doctor` (mục `hook-phien`)
 # đọc nó ở CẢ hook đang checkout LẪN hook trên `origin/master`, rồi báo động khi bản
@@ -82,6 +82,9 @@ else
   echo "[session-start] HONG: khong co python/python3 de probe"
   exit 1
 fi
+
+# INV-24: bật rào trước push ở clone này. Lỗi chỉ cảnh báo, không dừng phiên.
+"$PY" .githooks/duyet_truoc_push.py bat || echo "[session-start] CANH BAO: khong bat duoc rao truoc push"
 
 # wp484 g7 (Codex lượt 1 F04): khối materialize snapshot đã DỜI xuống ngay SAU bước cài CLI agent.
 # Snapshot mới cần probe bằng `codex` thật; đặt ở đây thì máy chưa có `codex` chết rc=13 TRƯỚC

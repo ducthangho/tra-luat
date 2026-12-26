@@ -1,0 +1,86 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-danh-tinh-tien-trinh-2",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a5b58c21e2d1c1c0c9ed5d9bdd3d2d68e3192a87965d9db472c97a86bfcfc416",
+  "luc": "2026-12-26T05:31:35Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "muc": "P2"
+    },
+    {
+      "id": "S15",
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "muc": "P2"
+    },
+    {
+      "id": "S16",
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "muc": "P1"
+    },
+    {
+      "id": "S17",
+      "class_slug": "tat-nham-tien-trinh",
+      "muc": "P1"
+    },
+    {
+      "id": "S18",
+      "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri",
+      "muc": "P2"
+    },
+    {
+      "id": "S19",
+      "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "finding_ids": ["S11"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat",
+      "finding_ids": ["S15"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc",
+      "finding_ids": ["S16"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tat-nham-tien-trinh",
+      "finding_ids": ["S17"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri",
+      "finding_ids": ["S18", "S19"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S11",
+      "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "r3:22–28 bỏ hai nhánh nơi cài và giữ cổng riêng. g23 bắt cả ba đột biến bỏ giờ ở status, refresh-token và nhận lại tunnel. Trên Linux, 40/40 đột biến kèm theo bị bắt nhưng 13 đột biến bổ sung vẫn đạt 64/64. Chín ca đối chứng đạt 9/9 trên bản thử và bắt đủ 13. Ở r3:137, chỉ trả lại giờ sau stop --force để PID bằng 0, host thử vẫn sống. Khôi phục cả cặp mới dừng được."
+    }
+  ]
+}

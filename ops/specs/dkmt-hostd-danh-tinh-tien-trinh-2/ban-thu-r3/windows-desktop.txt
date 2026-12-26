@@ -1,0 +1,19 @@
+05:26:18 Desktop BAT DAU
+Process started with PID 18696 (shell: powershell.exe)
+Initial output:
+bam khop
+2026-12-26T05:27:11Z dung-1 rc 0 12.9 s ['test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 39 filtered out; finished in 11.27s'] []
+2026-12-26T05:27:25Z dung-2 rc 0 11.5 s ['test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 39 filtered out; finished in 11.54s'] []
+2026-12-26T05:27:36Z dung-3 rc 0 11.3 s ['test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 39 filtered out; finished in 11.29s'] []
+2026-12-26T05:27:47Z mut-khong rc 0 1.2 s ['test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.83s'] []
+2026-12-26T05:27:49Z mut-bo_so_gio rc 101 0.1 s ['test supervisor::tests::g22_a_pid_of_another_process_is_not_ours ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.07s'] ["thread 'supervisor::tests::g22_a_pid_of_another_process_is_not_ours' panicked at src/supervisor.rs:3250:13:", 'assertion failed: !RealIo.running(&reused, &BRIDGE_IMAGES)']
+2026-12-26T05:27:49Z mut-tat_khong_kiem rc 101 0.4 s ['test supervisor::tests::g22_a_pid_of_another_process_is_not_ours ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.37s'] ["thread 'supervisor::tests::g22_a_pid_of_another_process_is_not_ours' panicked at src/supervisor.rs:3254:13:", 'ended a process that is not ours']
+2026-12-26T05:27:49Z mut-khong_tat rc 101 5.4 s ['test supervisor::tests::g22_a_pid_of_another_process_is_not_ours ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 64 filtered out; finished in 5.41s'] ["thread 'supervisor::tests::g22_a_pid_of_another_process_is_not_ours' panicked at src/supervisor.rs:3267:13:", 'assertion failed: !RealIo.running(&real, &BRIDGE_IMAGES) &&']
+2026-12-26T05:27:55Z mut-thieu_quyen rc 101 5.4 s ['test supervisor::tests::g22_a_pid_of_another_process_is_not_ours ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 64 filtered out; finished in 5.41s'] ["thread 'supervisor::tests::g22_a_pid_of_another_process_is_not_ours' panicked at src/supervisor.rs:3267:13:", 'assertion failed: !RealIo.running(&real, &BRIDGE_IMAGES) &&']
+2026-12-26T05:28:01Z mut-gio_ket_thuc rc 101 0.1 s ['test supervisor::tests::g22_a_pid_of_another_process_is_not_ours ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.07s'] ["thread 'supervisor::tests::g22_a_pid_of_another_process_is_not_ours' panicked at src/supervisor.rs:3236:17:", '13442736481.218626']
+2026-12-26T05:28:01Z mut-gio_rong rc 101 0.1 s ['test supervisor::tests::g22_a_pid_of_another_process_is_not_ours ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.07s'] ["thread 'supervisor::tests::g22_a_pid_of_another_process_is_not_ours' panicked at src/supervisor.rs:3234:69:", 'called `Option::unwrap()` on a `None` value']
+2026-12-26T05:28:01Z mut-khong_hoi_ten rc 101 0.4 s ['test supervisor::tests::g22_a_pid_of_another_process_is_not_ours ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.37s'] ["thread 'supervisor::tests::g22_a_pid_of_another_process_is_not_ours' panicked at src/supervisor.rs:3256:13:", 'assertion failed: RealIo.running(&named(real.pid), &BRIDGE_IMAGES) &&']
+XONG
+
+✅ Process 18696 has finished execution
+

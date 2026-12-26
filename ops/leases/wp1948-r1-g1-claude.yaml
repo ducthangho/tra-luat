@@ -1,0 +1,86 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1948
+packet_id: wp1948
+revision: 1
+generation: 1
+lease_id: wp1948-r1-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1948-r1-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: dfe55b83c7556d3698198184fbec92e4e54749e1
+start_from_sha: dfe55b83c7556d3698198184fbec92e4e54749e1
+reviewed_sha_required: dfe55b83c7556d3698198184fbec92e4e54749e1
+spec_ref: refs/heads/claude/friendly-goldberg-odkzdu@67d82c6042d051a30598c36ba435745963c17b58
+spec_path: ops/specs/wp1948-r1.md
+spec_hash: 4b108356f0df4a4fd7f0ed4b91fcf4cdb0c3257b858a7e7e1699600168b59ada
+spec_sha256_required: 4b108356f0df4a4fd7f0ed4b91fcf4cdb0c3257b858a7e7e1699600168b59ada
+spec_blob: 722ec392b7774c23c40517e4f92188d9f5d12223
+prompt_path: ops/specs/wp1948-r1.md
+prompt_sha256_required: 4b108356f0df4a4fd7f0ed4b91fcf4cdb0c3257b858a7e7e1699600168b59ada
+granted_by: ducthangho
+recorded_by: Claude Code, phiên session_015Gtxra992EfsMQe1eYdtWe
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1948#issuecomment-8095195473
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1948#issuecomment-8093699608
+leased_at_utc: '2026-12-26T14:20:57Z'
+heartbeat_at: '2026-12-26T14:20:57Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T14:20:57Z'
+lease_expires_at_utc: '2026-12-27T14:20:57Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set:
+- docs/adr/0070-don-rac-hai-dot-sau-land-va-lich-don-du-phong.md
+- ops/don_rac.py
+- ops/don_rac_test.py
+write_set_hash: e1b644244206c471a93d755b4de097737ba21c7f8c5a192def88d78cf553f04a
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- docs/adr/0070-don-rac-hai-dot-sau-land-va-lich-don-du-phong.md
+- ops/don_rac.py
+- ops/don_rac_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: Không E4, E5. Đẩy nhánh mã, miễn cổng và merge hỏi chủ kho riêng.
+windows: unknown
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head T, tại máy, trước khi đẩy; nghĩa vụ mức bảo đảm của đặc tả r1 đạt, hoặc chủ kho miễn đúng SHA.
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; Windows theo ADR-0060 M3, chủ kho chốt K6 đúng SHA.
+- id: M-3
+  dieu_kien: A1 và A2 của đặc tả r1, gồm full_mutant_audit trên đúng T.
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7); chủ kho đọc lại trước land.
+- Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land.

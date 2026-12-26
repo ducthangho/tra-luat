@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1920",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "c7ba0c5e7630b658828717630045f1e996e1fb12",
+  "luc": "2026-12-26T01:52:21Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1920/review/ma-1/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

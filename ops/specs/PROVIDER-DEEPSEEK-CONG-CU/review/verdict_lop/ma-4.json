@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "PROVIDER-DEEPSEEK-CONG-CU",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "52461dec23e750d3180ac662e40c1e0c51a61e6a",
+  "luc": "2026-12-26T12:11:30Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/PROVIDER-DEEPSEEK-CONG-CU/review/ma-l4/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

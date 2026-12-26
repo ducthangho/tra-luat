@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "BIEN-NHAN-DEEPSEEK-A",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "d7d4f94d8248f9c1d561451257dd607fe46f67a729f50b7e2b8abf7993c529e4",
+  "luc": "2026-12-26T20:01:20Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-dong-bo-protocol-va-luat-quan-tri",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

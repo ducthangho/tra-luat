@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "BIEN-NHAN-DEEPSEEK",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "502c851392af997b55605dae56ab6df2b773c09fb27077e512050e1bc0deaf7a",
+  "luc": "2026-12-26T18:56:42Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã chạy lại phản chứng r1: thiếu surface/transport bị lease từ chối rc=8 và init rc=2; đủ trường hoặc vắng họ dùng openai đi hết với rc=0 (nhap/d710b155/probe_r1.log:11,27). Nhưng r2 §2 B1 vẫn dùng miền giá trị Codex chung. Cả lease Executor và Reviewer nhận codex_cli/codex_desktop + machine/local; init và record-lease rc=0, record-review rc=11: biên nhận machine/local trái hợp đồng provider, đổi sang machine hoặc bỏ transport thì lệch lease; state nguyên byte (nhap/d710b155/capabilities_matrix.log:6,14). Thử nghiệm cô lập: bản thử vi phạm 8 ô; hạn chế riêng transport Codex của DeepSeek còn 0; 3/3 đột biến lease/init/state bị bắt, 14 đối chứng mỗi biến thể đạt (nhap/d710b155/transport_regression.log:7). Cùng cơ chế: danh tính được nhận đầu vòng không dùng được cuối vòng."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "lo-vai-va-danh-tinh-hai-cong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 §2 A2.3 chọn đúng chuỗi deepseek sau strip, nhất quán với lease và record-review. Chạy lại deepseek, DeepSeek và DEEPSEEK ở cả sub và top-level (nhap/d710b155/probe_r1.log:1). Ma trận độc lập 120/120 đạt; 10 lượt record-review: 6 biến thể chữ hoa rc=11 đúng thông báo, state nguyên byte; 4 biến thể deepseek hoặc có khoảng trắng rc=0 (nhap/d710b155/extra.log:3). c107 và m170/m171/m172 đạt ở cả A và AB; hai suite đều 104/104 ca, 168/168 đột biến, 2/2 tự kiểm (nhap/d710b155/bnv-A.log:277; nhap/d710b155/bnv-AB.log:277)."
+    }
+  ]
+}

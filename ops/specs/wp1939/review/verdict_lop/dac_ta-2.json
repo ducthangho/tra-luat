@@ -1,0 +1,83 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1939",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "58878b11408fa07b958e8ab2d99f5138a4c00bbf51eefd7b0cd0086cf9956af9",
+  "luc": "2026-12-26T09:29:07Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1939/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "muc": "P2"
+    },
+    {
+      "id": "F13",
+      "class_slug": "dot-bien-tuong-duong-lam-do-oan",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thoi-diem-ghi-dau-dau-vao",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dot-bien-tuong-duong-lam-do-oan",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "probes.log: H1/H2 chết đúng [tron], nhưng N1/N3 còn sống và cho biên nhận sai, N2 chết sai nguyên nhân."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "probes.log: H3 và H4 đổi màu đúng. tag-loi-song-song.log: R r2 DO trùng mục, R r3 DAT; N4–N6 còn lối xanh giả hoặc mất màu đỏ."
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "thoi-diem-ghi-dau-dau-vao",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probes.log H5: cả bốn chế độ rc 3, không biên nhận, dấu đứng trước lỗi gốc, tập ref giữ nguyên."
+    }
+  ]
+}

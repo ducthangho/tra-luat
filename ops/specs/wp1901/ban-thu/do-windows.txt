@@ -1,0 +1,88 @@
+Bản thử wp1901 trên nền 97eed97, 25-12-2026 11:48Z đến 11:49Z. T = bản thử; B-ma = ca của bản thử với mã ops/don_rac.py của nền. Số sau dấu = là mã thoát: 0 đạt, 3 đỏ đúng chốt, 4 đỏ vì lỗi khác.
+
+## ASUS-LAPTOP (Python 3.13.1, LongPathsEnabled 1)
+GIAY 38
+T|w01_go_clone_chi_doc_va_duong_dan_dai = 0 
+T|w03_dang_dung_thi_con_nguyen = 0 
+T|w04_ung_vien_hong_va_tep_moi = 0 
+T|w05_phan_sot = 0 
+T|w06_gh_hong_chi_may_doc_an_danh = 0 DỪNG [3]: gh het dang nhap (gia)
+T|w07_guong_lech_thi_fetch_lai = 0 DỪNG [3]: gương lệch máy chủ: thiếu [('ma', '2222222222222222222222222222222222222222')] thừa []
+T|w08_so_lan_goi_git_khong_theo_so_ref = 0 
+T|w10_nguon_chung = 0 
+T|w11_lien_ket_ra_ngoai = 0 
+T|w12_sao_luu_nhe = 0 
+T|w13_co_an_va_kho_long = 0 
+T|w14_worktree_go_loi_giu_ban_sao_luu = 0 
+B-ma|w01_go_clone_chi_doc_va_duong_dan_dai = 3 c1af", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'D:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\w
+B-ma|w03_dang_dung_thi_con_nguyen = 3 e\\wp1901\\tam\\don_rac_t_ask06wcw\\sl\\20261225T114832Z-9474cd17", "ghi_chu": "[WinError 5] Access is denied: 'D:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\
+B-ma|w04_ung_vien_hong_va_tep_moi = 3 DO:w04_ung_vien_hong_va_tep_moi:rc=3 mong 0: DỪNG [3]: git rev-parse HEAD rc=128: fatal: not a git repository (or any of the parent directories): .git
+B-ma|w05_phan_sot = 4 HONG:w05_phan_sot:AttributeError: module 'don_rac_w' has no attribute 'go_cay'
+B-ma|w06_gh_hong_chi_may_doc_an_danh = 4 HONG:w06_gh_hong_chi_may_doc_an_danh:AttributeError: module 'don_rac_w' has no attribute 'urllib'
+B-ma|w07_guong_lech_thi_fetch_lai = 3 DO:w07_guong_lech_thi_fetch_lai:rc=3 mong 0: DỪNG [3]: gương lệch máy chủ: thiếu [('ma', '2222222222222222222222222222222222222222')] thừa []
+B-ma|w08_so_lan_goi_git_khong_theo_so_ref = 3 a829", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'D:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp
+B-ma|w10_nguon_chung = 3 13a28", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'D:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp1901\\\\tam\\\\
+B-ma|w11_lien_ket_ra_ngoai = 3 d3f609b5db0", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'D:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp1901\\\\
+B-ma|w12_sao_luu_nhe = 3 We\\wp1901\\tam\\don_rac_t_jmv4ok26\\sl\\20261225T114840Z-916b4d1b", "ghi_chu": "[WinError 5] Access is denied: 'D:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp190
+B-ma|w13_co_an_va_kho_long = 3 c4a91", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'D:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp1901\\\\tam\\\
+B-ma|w14_worktree_go_loi_giu_ban_sao_luu = 0 
+
+## DESKTOP-T9R33P2 (Python 3.12.10, LongPathsEnabled 0)
+GIAY 29
+T|w01_go_clone_chi_doc_va_duong_dan_dai = 0 
+T|w03_dang_dung_thi_con_nguyen = 0 
+T|w04_ung_vien_hong_va_tep_moi = 0 
+T|w05_phan_sot = 0 
+T|w06_gh_hong_chi_may_doc_an_danh = 0 DỪNG [3]: gh het dang nhap (gia)
+T|w07_guong_lech_thi_fetch_lai = 0 DỪNG [3]: gương lệch máy chủ: thiếu [('ma', '2222222222222222222222222222222222222222')] thừa []
+T|w08_so_lan_goi_git_khong_theo_so_ref = 0 
+T|w10_nguon_chung = 0 
+T|w11_lien_ket_ra_ngoai = 0 
+T|w12_sao_luu_nhe = 0 
+T|w13_co_an_va_kho_long = 0 
+T|w14_worktree_go_loi_giu_ban_sao_luu = 0 
+B-ma|w01_go_clone_chi_doc_va_duong_dan_dai = 4 one_chi_doc_va_duong_dan_dai:OSError: [WinError 145] The directory is not empty: 'F:\\tl-win\\session_015Gtxra992EfsMQe1eYdtWe\\wp1901\\tam\\don_rac_t_bs
+B-ma|w03_dang_dung_thi_con_nguyen = 3 e\\wp1901\\tam\\don_rac_t_w9m_38e6\\sl\\20261225T114919Z-70d71908", "ghi_chu": "[WinError 5] Access is denied: 'F:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\
+B-ma|w04_ung_vien_hong_va_tep_moi = 3 DO:w04_ung_vien_hong_va_tep_moi:rc=3 mong 0: DỪNG [3]: git rev-parse HEAD rc=128: fatal: not a git repository (or any of the parent directories): .git
+B-ma|w05_phan_sot = 4 HONG:w05_phan_sot:AttributeError: module 'don_rac_w' has no attribute 'go_cay'
+B-ma|w06_gh_hong_chi_may_doc_an_danh = 4 HONG:w06_gh_hong_chi_may_doc_an_danh:AttributeError: module 'don_rac_w' has no attribute 'urllib'
+B-ma|w07_guong_lech_thi_fetch_lai = 3 DO:w07_guong_lech_thi_fetch_lai:rc=3 mong 0: DỪNG [3]: gương lệch máy chủ: thiếu [('ma', '2222222222222222222222222222222222222222')] thừa []
+B-ma|w08_so_lan_goi_git_khong_theo_so_ref = 3 92f8", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'F:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp
+B-ma|w10_nguon_chung = 3 792f8", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'F:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp1901\\\\tam\\\\
+B-ma|w11_lien_ket_ra_ngoai = 3 5e06981abd0", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'F:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp1901\\\\
+B-ma|w12_sao_luu_nhe = 3 We\\wp1901\\tam\\don_rac_t_5b6x81ut\\sl\\20261225T114926Z-f30b6068", "ghi_chu": "[WinError 5] Access is denied: 'F:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp190
+B-ma|w13_co_an_va_kho_long = 3 87ebd", "trang_thai": "loi", "ma": null, "ban_va": null, "ghi_chu": "[WinError 5] Access is denied: 'F:\\\\tl-win\\\\session_015Gtxra992EfsMQe1eYdtWe\\\\wp1901\\\\tam\\\
+B-ma|w14_worktree_go_loi_giu_ban_sao_luu = 0 
+
+## Chạy khô trên thư mục thật, 11:5xZ: boc = bộ bọc với mã nền, T = bản thử chạy thẳng
+ASUS: boc rc 0, 22 giây, 114 mục; T rc 0, 10 giây, 114 mục; không máy nào có se_lam
+
+DESKTOP: boc rc=0 giay=64 
+DESKTOP: T rc=0 giay=13 
+DESKTOP: == boc
+DESKTOP: 203 giu, D8.dau
+DESKTOP: 1 giu, D8.giu
+DESKTOP: 29 giu, D8.neo
+DESKTOP: 3 giu, D8.tuoi
+DESKTOP: 20 giu, may.nguon_chung
+DESKTOP: 2 khong_do_duoc, may.doc_loi
+DESKTOP: == T
+DESKTOP: 214 giu, D8.dau
+DESKTOP: 1 giu, D8.giu
+DESKTOP: 29 giu, D8.neo
+DESKTOP: 3 giu, D8.tuoi
+DESKTOP: 9 giu, may.nguon_chung
+DESKTOP: 2 khong_do_duoc, may.doc_loi
+DESKTOP: == LECH
+DESKTOP: thu_muc C:\tl-win\session_015GtxraFkPSaDHtQF83oYdM : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc C:\tl-win\wp1693-r2-g2-93daa078 : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc C:\tl-win\wp1693-r2-g2-93daa078\r14-manager.git : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc F:\tl-win\dinhvi-registry-r1 : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc F:\tl-win\session_015Gtxra8Yo8jUsUzWA15qEK : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc F:\tl-win\session_015Gtxra992EfsMQe1eYdtWe : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc F:\tl-win\session_015GtxrcwtvqbW1WEeYUztCP : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc F:\tl-win\wp1657-ci-red-20261209 : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc F:\tl-win\wp1657-ci-red-20261209\public-c.git : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc F:\tl-win\wp1685-r2-g3-v2 : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: thu_muc F:\tl-win\wp1707-1713-round1 : giu/may.nguon_chung -> giu/D8.dau
+DESKTOP: 

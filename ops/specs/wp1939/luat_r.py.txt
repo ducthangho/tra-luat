@@ -1,0 +1,69 @@
+"""Luật R (wp1939): đọc MỘT biên nhận `nhanh` không có --packet.  python3 -I luat_r.py.txt <nhanh.json> <kho git> <log của cùng lượt>
+In `DO`, `CHUA DO DUOC` hay `DAT` ở đầu dòng, rồi số mục theo nhóm và lý do. Mã thoát 0 khi đọc xong, dù màu nào."""
+import collections
+import datetime
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+tep, kho, log = sys.argv[1:4]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+do, thieu, dem = [], [], collections.Counter()
+
+
+def ngay(sha):
+    """Giờ committer (giây unix) của đối tượng gốc, không qua replace ref; None khi kho không có commit ấy."""
+    p = subprocess.run(["git", "-C", kho, "-c", "core.useReplaceRefs=false", "rev-list", "--no-walk", "--timestamp", sha + "^{commit}", "--"],
+                       capture_output=True, text=True, env=env)
+    so = p.stdout.split()
+    return int(so[0]) if p.returncode == 0 and len(so) == 2 and so[0].isdigit() and so[1] == sha else None
+
+
+d = json.load(open(tep, encoding="utf-8"))
+moc = datetime.datetime.strptime(d["luc_utc"] + "+0000", "%Y-%m-%dT%H:%M:%SZ%z").timestamp() - 7 * 86400
+nhanh = [m for m in d["muc"] if m["loai"] == "nhanh"]
+tag = [m for m in d["muc"] if m["loai"] == "tag"]
+if len(nhanh) + len(tag) != len(d["muc"]):
+    do.append("mục lạ")
+for ds in (nhanh, tag):
+    if len({m["dich"] for m in ds}) != len(ds):
+        do.append("một đích có hai mục")
+# Mỗi nhánh đã xét có một mục `nhanh`; nhánh mà bước tạo tag lỗi chỉ có mục `tag` `loi`.
+cap = {m["dich"]: m["sha"] for m in nhanh}
+for m in tag:
+    ten = m["dich"].removeprefix("luu-tru/")
+    if m["trang_thai"] == "loi" and ten not in cap:
+        cap[ten] = m["sha"]
+    if m["dich"] != "luu-tru/" + ten or cap.get(ten) != m["sha"]:
+        do.append(f"tag lệch: {m['dich']}")
+# Log của GitHub có mốc giờ đầu dòng; bỏ đúng mốc ấy rồi khớp TRỌN dòng.
+dong = [re.sub(r"^\ufeff?\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z ", "", x) for x in open(log, encoding="utf-8").read().splitlines() if "dau_vao" in x]
+dau = re.fullmatch(r"dau_vao: (\d+) ([0-9a-f]{64})", dong[0]) if len(dong) == 1 else None
+bam = hashlib.sha256("".join(f"{t} {cap[t]}\n" for t in sorted(cap)).encode()).hexdigest()
+if dau is None:
+    thieu.append("không có đúng một dòng dau_vao đúng khuôn")
+elif dau.groups() != (str(len(cap)), bam):
+    do.append("tập (tên, SHA) lệch dau_vao")
+nho = {}
+for m in nhanh + tag:
+    sha = str(m["sha"])
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        do.append(f"SHA không đủ 40 ký tự: {m['dich']}")
+        continue
+    t = nho[sha] = nho[sha] if sha in nho else ngay(sha)
+    nhom = "thieu" if t is None else "hong" if t < 1 else "moi" if t > moc else "cu"
+    dem[m["loai"] + "." + nhom] += 1
+    if t is None:
+        thieu.append(f"kho không có commit của {m['dich']}")
+    elif m["loai"] == "tag":
+        if nhom != "cu":
+            do.append(f"tag của nhánh nhóm {nhom}: {m['dich']}")
+    elif {"moi": (m["trang_thai"], m["ma"]) != ("giu", "D6.tuoi"), "hong": (m["trang_thai"], m["ma"]) != ("khong_do_duoc", "D6.tuoi"),
+          "cu": m["ma"] == "D6.tuoi"}[nhom]:
+        do.append(f"nhánh nhóm {nhom} ghi {m['trang_thai']}/{m['ma']}: {m['dich']}")
+if not (dem["nhanh.moi"] and dem["nhanh.cu"]):
+    thieu.append("thiếu mẫu nhóm mới hay nhóm cũ")
+print("DO" if do else "CHUA DO DUOC" if thieu else "DAT", dict(dem), do[:3], thieu[:3])

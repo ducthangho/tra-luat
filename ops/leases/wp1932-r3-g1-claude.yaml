@@ -1,0 +1,84 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1932
+packet_id: wp1932
+revision: 3
+generation: 1
+lease_id: wp1932-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: opus
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1932-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 6ec7a668c2a098c23e52c28b4259efe579f83f30
+start_from_sha: 6ec7a668c2a098c23e52c28b4259efe579f83f30
+reviewed_sha_required: 6ec7a668c2a098c23e52c28b4259efe579f83f30
+spec_ref: refs/heads/ops/wp1932-r1-spec@55abacabda5121310e259971fb74d4ad334c191c
+spec_path: ops/specs/wp1932-r3.md
+spec_hash: 1bce02b0becee557931df844bd9328918c7b48401f76741e79e77d0ce76e2fa7
+spec_sha256_required: 1bce02b0becee557931df844bd9328918c7b48401f76741e79e77d0ce76e2fa7
+spec_blob: 5a6b0894a4a738f833db4840e6352fef2f322d7f
+prompt_path: ops/specs/wp1932-r3.md
+prompt_sha256_required: 1bce02b0becee557931df844bd9328918c7b48401f76741e79e77d0ce76e2fa7
+granted_by: ducthangho
+recorded_by: Claude Code, phiên session_015GtxrbUVNtV7oVRZc9h1zT
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1932#issuecomment-8086424428
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1932#issuecomment-8086424428
+leased_at_utc: '2026-12-26T08:42:44Z'
+heartbeat_at: '2026-12-26T08:42:44Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T08:42:44Z'
+lease_expires_at_utc: '2026-12-27T08:42:44Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set: &id001
+- .claude/dev/agy_route.py
+- .claude/dev/agy_route_test.py
+- .claude/dev/launcher_agy_test.py
+- docs/GOI_AGENT_DA_NEN.md
+write_set_hash: ccb7ad1a86461e5df82de6fbb09e5ca4cf11f1983ab7d17f385bbf1d4bdd9330
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach
+  duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set: *id001
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve rồi Antigravity approve, cùng đúng head, trước lần push đầu; nhánh khác theo bảng
+    Mức bảo đảm của đặc tả r3.
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; Windows theo ADR-0060 M3 (A3), hoặc chủ kho miễn K6 đúng SHA.
+- id: M-3
+  dieu_kien: A1 đến A4 của đặc tả r3 và M9; A2 cho SHA-256 tài liệu ở T là
+    d57d6dda17d27a4f40ad23341bc7e539decfa0cb80f594a7bbb887e6e16aa3a2.
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7); rút hạn lease ngay sau land.
+- Tệp lease và đặc tả không vào nhánh mã.
+pham_vi_e: Không chạm E4, E5. Miễn K3, K6, nghĩa vụ §8 và merge hỏi chủ kho riêng.

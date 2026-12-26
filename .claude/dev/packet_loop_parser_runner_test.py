@@ -883,6 +883,19 @@ def _():
             if variant == 1:
                 ben = lab.find(R1, "ben")
                 lab.forge("xac", R1, nguoi="W", muc=ben.seq, muc_sha256=runner.digest(ben.raw), muc_id=ben.id, bien_nhan=lab.slip(R1))
+                so, tried_checked, start_log = lab.ledger(), [], len(lab.fs.log)
+                orig_checked = so.checked
+                so.checked = lambda *a, **kw: (tried_checked.append(a[3].get("kind") if len(a) > 3 else None), orig_checked(*a, **kw))[1]
+                before = lab.max_seq()
+                failed = refusal(so.ket, R1, lab.C, {})
+                need(failed and "pha ket" in failed and not tried_checked and lab.max_seq() == before and not any(e[0] == "create" for e in lab.fs.log[start_log:]), f"biến thể 1: {failed}; checked={tried_checked}")
+                pos, pos_checked = Lab().to(R1, "xac"), []
+                pos_so = pos.ledger()
+                orig_pos = pos_so.checked
+                pos_so.checked = lambda *a, **kw: (pos_checked.append(a[3].get("kind") if len(a) > 3 else None), orig_pos(*a, **kw))[1]
+                pos_so.ket(R1, pos.C, pos.slip_end(R1))
+                need(pos_checked == ["ket"], f"biến thể 1 đối chứng dương: checked={pos_checked}")
+                continue
             before = lab.max_seq()
             failed = refusal(lab.ledger().ket, R1, lab.C, {})
             need(failed and lab.max_seq() == before, f"biến thể {variant}: {failed}")
@@ -1681,6 +1694,13 @@ def _():
     fine.clock.script = [104.8, 104.8, 104.8, 104.999]
     admitted(fine)
     need(fine.last().torn is None and fine.roles()[-1] == "inflight", "trước C − D không ghi được")
+    sup = Lab(C=100.0, D=5.0)
+    sup.fs.path = Path("/sim/approved/so-sim")
+    seen = []
+    with patched(runner, "qualified", lambda launch=None: qualification(sup)), patched(runner, "supervise", lambda config, run_id, key, forward, deadline, guard=(), fixed=None: (seen.append(deadline), ("unconfirmed", 1, {}))[1]):
+        rc, out = said(runner.run, [], C="100.000000", run_id=R1, fs=sup.fs, clock=Clock(0.2, sup.fs))
+    need(len(seen) == 1 and mark(seen[0]) == "95.000000", f"E3-B deadline={mark(seen[0]) if seen else None}, cần 95.000000 (rc={rc}: {out})")
+    return f"supervise deadline={mark(seen[0])}"
 @case("tc-H-theo-cutoff")
 def _():
     for confirm_at, fine in ((31.0, False), (29.0, True)):
@@ -2046,7 +2066,90 @@ def main():
     print(f"{len(red)} red {red}; reached {reached[0]} cases")
     ledger = chon(MANIFEST)  # The health ledger cases too, after the inherited ones; `runner.qualify` is not needed again.
     return 1 if red or ledger else 0
+def p5_queue(path, idle_timeout=60.0):
+    """Serve one simulated health ledger over a JSONL queue file, replying one JSON line per command on stdout."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    qpath, pos, lab, run_ref = Path(path), 0, Lab(C=100.0, D=5.0, H=60.0), [None]
+    def last_role_p5():
+        if lab.max_seq() <= lab.pin()["incident"]:
+            return ""
+        entry = lab.last()
+        if entry.torn:
+            data = json.loads(bytes(entry.raw)) if entry.raw.startswith(b"{") else {}
+            return f"{runner.role_of(data) or 'muc'}(rach)"
+        return runner.role_of(entry.data)
+    def apply(req):
+        op, eff, tam = req.get("op"), req.get("effect") or [], req.get("tam") or "ok"
+        if op == "close":
+            return {"closed": True}
+        if op == "init":
+            h = float(req.get("H", 60.0))
+            lab.C, lab.D, lab.H = float(req.get("C", 100.0)), float(req.get("D", 5.0)), h
+            return {"ok": True}
+        if op == "status":
+            return {"last": last_role_p5(), "admission": "khoe" if lab.verdict() == "khoe" else "chan"}
+        if op == "tam-dung":
+            last = lab.last() if lab.max_seq() > lab.pin()["incident"] else None
+            if not last or last.torn or runner.role_of(last.data) in ("suspended", "muon"):
+                return {"tam": "da-chan" if (last and (last.torn or runner.role_of(last.data) in ("suspended", "muon"))) else "khong-them"}
+            if tam == "loi-truoc":
+                return {"tam": "loi-truoc"}
+            if tam == "loi-sau":
+                lab.forge("suspended", run_ref[0], marked=False, ly_do="tam-dung")
+                return {"tam": "loi-sau"}
+            state, _ = lab.ledger().tam_dung(run_ref[0])
+            return {"tam": state}
+        run = req.get("run") or run_ref[0] or R1
+        run_ref[0] = run
+        for item in eff:
+            if item == "inflight":
+                lab.admit(run, t=10.0)
+            elif item == "settling":
+                lab.settle(run, t=min(30.0, lab.H - 10.0))
+            elif item == "available":
+                lab.confirm(run, t=min(31.0, lab.H - 5.0))
+            elif item == "ben":
+                lab.chot(run, t=min(32.0, lab.H - 4.0), tick=min(30.5, lab.H - 9.0))
+            elif item == "xac":
+                read_t = min(33.0, lab.H - 3.0)
+                lab.xac(run, t=min(40.0, lab.H - 2.0), slip=lab.slip(run, ticks=(read_t, read_t + 0.5, read_t + 1.0, read_t + 2.0)))
+            elif item == "ket":
+                lab.ket(run, t=min(45.0, lab.H - 1.0))
+            elif item == "ket(rach)":
+                xong = lab.last()
+                lab.forge("ket", run, marked=False, muc=xong.seq, muc_sha256=runner.digest(xong.raw), muc_id=xong.id, bien_nhan_cuoi=lab.slip_end(run))
+            elif item in ("muon", "suspended"):
+                lab.forge(item, run, ly_do="gia-lap")
+        return {"ok": True, "last": last_role_p5()}
+    buf, last_cmd = b"", time.monotonic()
+    while True:
+        if qpath.is_file():
+            with open(qpath, "rb") as stream:
+                stream.seek(pos)
+                chunk = stream.read()
+                pos += len(chunk)
+            buf += chunk
+            while b"\n" in buf:
+                line, buf = buf.split(b"\n", 1)
+                if not line.strip():
+                    continue
+                last_cmd = time.monotonic()
+                req = json.loads(line.decode("utf-8"))
+                try:
+                    reply = dict(seq=req.get("seq"), **apply(req))
+                except Exception as exc:
+                    reply = dict(seq=req.get("seq"), error=f"{type(exc).__name__}: {exc}")
+                print(json.dumps(reply, ensure_ascii=False), flush=True)
+                if req.get("op") == "close":
+                    return 0
+        if time.monotonic() - last_cmd >= idle_timeout:
+            print(f"p5-queue idle timeout ({idle_timeout}s) without command", file=sys.stderr, flush=True)
+            return 1
+        time.sleep(0.005)
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--p5-queue":
+        raise SystemExit(p5_queue(sys.argv[2]))
     if len(sys.argv) == 3 and sys.argv[1] == "--chon":
         raise SystemExit(chon([name for name in sys.argv[2].split(",") if name]))
     if len(sys.argv) > 1:

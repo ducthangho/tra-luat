@@ -1,0 +1,35 @@
+2026-12-26T15:45:53.7651612Z Image: ubuntu-26.04
+2026-12-26T15:45:54.5227998Z ##[group]Run git config --global core.autocrlf false
+2026-12-26T15:45:54.5722869Z ##[group]Run actions/checkout@v4
+2026-12-26T15:46:07.4610790Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2026-12-26T15:46:07.4610966Z 5fd2701a19aa134b11f5b60f22bce6251d84d320
+2026-12-26T15:46:08.9308877Z [command]/usr/bin/git log -1 --format=%H
+2026-12-26T15:46:08.9331757Z 5fd2701a19aa134b11f5b60f22bce6251d84d320
+2026-12-26T15:46:08.9512352Z ##[group]Run actions/setup-python@v5
+2026-12-26T15:46:09.1038800Z ##[group]Run python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+2026-12-26T15:46:10.7331128Z ##[group]Run bash ops/cai_actionlint.sh
+2026-12-26T15:46:10.9535171Z ##[group]Run bash ops/cai_cong_cu.sh shellcheck
+2026-12-26T15:46:13.7285915Z ##[group]Run bash ops/cai_cong_cu.sh rg
+2026-12-26T15:46:17.4670378Z ##[group]Run python ops/cong_cu.py kiem-tra --json
+2026-12-26T15:52:46.9458641Z ##[group]Run python -m pip install --quiet ruff==0.17.8
+2026-12-26T15:52:47.9868450Z ##[group]Run python -m py_compile scripts/tl.py scripts/tl_boot.py scripts/gen_instructions.py scripts/tl_core/__init__.py scripts/tl_core/deterministic.py scripts/tl_core/jsonio.py scripts/tl_core/workflow.py scripts/tl_core/release.py scripts/tl_core/live.py scripts/tl_core/zip_ingest.py scripts/tl_core/ocr.py scripts/tl_core/chunking.py scripts/tl_core/command_registry.py
+2026-12-26T15:52:48.1275470Z ##[group]Run python .claude/dev/codex_cred_test.py
+2026-12-26T15:52:51.4143339Z ##[group]Run python .claude/dev/idiom_py_test.py
+2026-12-26T15:53:03.6293396Z ##[group]Run python .githooks/eol_policy_test.py
+2026-12-26T16:00:14.7460523Z ##[group]Run python .githooks/pre_push_test.py
+2026-12-26T16:00:20.7084460Z ##[group]Run python .githooks/eol_policy.py --all --json
+2026-12-26T16:00:23.2463932Z ##[group]Run python .github/checks/bundle_fragment_check.py --json
+2026-12-26T16:02:40.1068984Z ##[group]Run python scripts/gen_instructions.py --selftest
+2026-12-26T16:02:40.1796129Z ##[group]Run python scripts/tl_core/command_registry_test.py
+2026-12-26T16:02:41.1675144Z ##[group]Run set -euo pipefail
+2026-12-26T16:09:04.2319526Z ##[group]Run actions/upload-artifact@v4
+2026-12-26T16:09:05.0344724Z ##[group]Run python scripts/tl.py workflow-audit --strict --json
+2026-12-26T16:09:05.6969303Z ##[group]Run python scripts/tl.py golden-test --json
+2026-12-26T16:09:29.9913583Z ##[group]Run python scripts/tl.py doc-claims-check --strict --json
+2026-12-26T16:09:34.8106473Z ##[group]Run python scripts/tl.py determinism-audit --strict --json
+2026-12-26T16:10:18.3080751Z ##[group]Run python .github/checks/ci_phamvi.py --kiem-bam
+2026-12-26T16:10:20.5065345Z ##[group]Run python .github/checks/ci_phamvi_test.py
+2026-12-26T16:10:48.6319942Z ##[group]Run python scripts/tl.py release-check --full --json
+2026-12-26T16:10:53.7431875Z ##[group]Run python scripts/tl.py release-verify RELEASE_MANIFEST.json --strict --json
+2026-12-26T16:10:56.4584507Z ##[group]Run python scripts/tl.py release-bundle --out dist/a.zip --json > /dev/null
+2026-12-26T16:11:04.5007972Z ##[group]Run python scripts/tl_boot.py --version

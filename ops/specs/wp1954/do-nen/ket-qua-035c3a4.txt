@@ -1,0 +1,12 @@
+HONG N1_required_win AssertionError c1106: đòi rc=0, được rc=12; stderr='THIẾU  K6 Windows: Windows `unknown` chưa được chủ kho chốt\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K6 Windows'
+HONG N1_required_mien AssertionError c1106: đòi rc=0, được rc=12; stderr='THIẾU  K6 Windows: Windows `unknown` chưa được chủ kho chốt\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K6 Windows'
+DAT  N2_win_khong_chot
+DAT  N2_required_khong_win
+DAT  N2_chot_sha_khac
+HONG N2_hai_chot AssertionError c1106: đòi rc=12, được rc=0; stderr=''
+DAT  N2_win_sha_khac
+DAT  N2_win_linux
+DAT  N2_win_rong
+DAT  N2_win_failed
+DAT  N2_win_trung_id
+DAT  N2_win_id_rong

@@ -1,0 +1,150 @@
+Reviewed commit: 3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520
+
+# Review mã độc lập theo lớp · wp1933 r2 · lượt ma/2
+
+**Kết luận `approve`** — 0 P0, 0 P1, 0 P2; còn 3 P3 mở (`M-01`, `M-02`, `M-03`). **CHƯA ĐỦ ĐIỀU KIỆN MERGE** (thiếu xử lý 3 P3 theo ADR-0060 M1, Windows M3/K6, CI PR và `full_mutant_audit` M9/K7).
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Lượt `ma/1` (Codex) `approve` trên **cùng SHA** `3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520` (không có commit mới). Quét lại toàn bộ từng lớp trên mã T:
+
+| ID | Lớp | Nhãn | Đồng ý P3 & bằng chứng tự đọc |
+|---|---|---|---|
+| M-01 | `ca-don-cay-chap-chon-windows` | **CHƯA VÁ** | **Đồng ý P3.** `.claude/dev/launcher_agy_test.py:709-712,898-905`: khối `if not (con_da_don and goc_da_thoat):` thực hiện `log.read_text()` và `print(..., file=sys.stderr)` không bọc lỗi **trước** `b.chot(..., "don")`. Lỗi I/O (`BrokenPipeError`/`OSError`) thay `TinHieuChotCa('rlagy_treo','don')` bằng ngoại lệ hạ tầng, khiến bộ đột biến dừng lỗi thay vì tính giết `don`; không gây xanh giả và `finally` vẫn chạy. Quét cả lớp (`GIA`, `do`, `rlagy_treo`, `DOT_BIEN`, `_chay_agy_doctor`, `_giet_cay`): đường lỗi ở `finally`/`con_song` đã khai ở `ngoai_pham_vi`. |
+| M-02 | `spec-nghiem-thu-xanh-gia` | **CHƯA VÁ** | **Đồng ý P3.** `.claude/dev/agy_route_test.py:585-625` đối chiếu `agy_route.py:173,212,447`: T đã làm đủ đúng 3 hàng và 3 đột biến A2 ghim. Tuy vậy ba biến thể sai vẫn qua trọn Bảng 1 (7 hàng), Bảng 2 (22 hàng) và kiểm `_chay` thật: `search(ra.strip())` (nhận sai `"  Error: --settings: invalid"`, sót `"Error: --settings "`), `[: \t\n]` (sót `"Error: --settings\r\n..."`), và `^Error: --settings[:\s].` (sót `"Error: --settings:"`/`" "`/`"\n"`). Router T xử lý đúng cả ba; đổi thêm cần khớp A2/A4. |
+| M-03 | `tai-lieu-agy-lech-ma` | **CHƯA VÁ** | **Đồng ý P3.** `docs/GOI_AGENT_DA_NEN.md:578` ghi *"cả cây bị dọn khi quá hạn hoặc khi con giữ stdout hay stderr"*, khớp từng byte `tai-lieu.patch` (A3), nhưng rộng hơn `.claude/dev/launcher.py:7356-7369,7473-7494`. Khi con giữ `stdout` hoặc `stderr` và ghi vượt trần (`4096`/`8192` B) hoặc gặp `OSError`/`ValueError`, `_doc_gioi_han` dừng vòng đọc, đóng pipe và thoát luồng (`is_alive()==False`) nên không gọi `_don_cay` (`_giet_cay`): tràn `stderr` kèm biên nhận `stdout` hợp lệ vẫn trả `CO_CREDENTIAL` (`rc=0`); tràn `stdout` trả `KHONG_DO_DUOC` (`rc=15`, 0 dọn cây). Quét trọn mục Antigravity (`465-605`): không có câu lệch khác. |
+
+## Đã đọc gì
+
+- **Vai & bề mặt:** Reviewer độc lập `google_antigravity` (họ `gemini`, `execution_surface: antigravity`, `transport: machine/local`), chỉ đọc tệp, không chạy lệnh, không mạng, không gọi agent khác; không coi `so-do.md` là bằng chứng tự đo.
+- **Gói `wp1933`:** `wp1933-r2.md`, `wp1933-r2-g1-claude.yaml`, `B-den-T.diff`, `so-do.md`, `ma-1.log`, `dac_ta-2.log`, `nguon.md`, `tai-lieu.patch`, `ban-thu-r1.patch`, `do_nen.py`, `tung_ca.py`, `do_treo.py`, `dot_bien_nen.py`, `wp1932-ma-{2,3}.log`, `wp1865-ma-{2,3,4}.log`.
+- **Workspace T:** `.claude/dev/{launcher_agy_test.py,agy_route_test.py,agy_route.py,launcher_agy_run_test.py,launcher_agy_api_test.py}`, `docs/GOI_AGENT_DA_NEN.md`, `.claude/dev/launcher.py` (`_song_windows`, `_con_song`, `_giet_windows`, `_giet_khong_job`, `_giet_cay`, `_chay_agy_doctor`, `_AGY_KIEM_SUB`, `_agy_han_muc`, `_do_agy_bo_sung`, `_doc_gioi_han`, `_chay_thu_agy_api`), `.claude/dev/ci_dang_ky_test.py`, `docs/{THE_VONG_VA_REVIEW.md,PROTOCOL_DA_PHIEN.md}`, `docs/adr/0060-dieu-kien-merge-va-moc-ready.md`, `CONTEXT.md`, `CLAUDE.md`.
+
+## Bảng mục tiêu 1 đến 3
+
+| Mục tiêu | Kết quả | Đối chiếu mã |
+|---|---|---|
+| 1 · F16 (`launcher_agy_test.py`) | Đạt đường chính, còn M-01 | Dòng `704-712` chạy `da_don(1)` trước, rồi `cho(timeout=8)` bắt `subprocess.TimeoutExpired`; chỉ in 1 dòng đúng mẫu ra `stderr` khi đỏ; chốt `don` như cũ. |
+| 2 · M-02 (`agy_route_test.py`) | Đạt phần A2 ghim, còn M-02 | Dòng `600-625,718-720` cho phép danh sách đầu ra `[lần 1, lần 2]`, giữ nguyên 19 hàng cũ + 89 đột biến cũ, thêm đúng 3 hàng và 3 đột biến A2. |
+| 3 · M-03 (`GOI_AGENT_DA_NEN.md`) | Đạt A3 ghim, còn M-03 | Dòng `576-579` trùng từng ký tự với `tai-lieu.patch` (3 pipe, vai từng kênh, đồng thời có trần). |
+
+Diff chỉ sửa đúng 3 tệp `write_set` (+20/−6 dòng), không chạm sản phẩm (`launcher.py`, `agy_route.py`), không sót ý nào của mục tiêu 1–3.
+
+## D-04, F16 và `ngoai_pham_vi`
+
+- **D-04:** T **không mắc** cả hai cách viết trái mục tiêu 1: (1) không có ngủ cứng có điều kiện — dòng `706` gọi trực tiếp `cho(timeout=8)`; (2) không chờ gốc trước con — dòng `704` chạy xong `da_don(1)` trước `cho(timeout=8)`. Hai khe còn nằm ở `do_treo.py`, không ở T.
+- **F16 chi tiết:** Trong cả 3 kiểu `sub` (1 con), `json` (2 con), `cong` (2 con, chạm `thoat` sớm và trừ `0,65s`), `cho` là phương thức `Popen.wait` gắn với tiến trình Python gốc chạy `_AGY_KIEM_SUB`, được lưu trước khi thay `p.wait = cho_san_sang` (`685-688`). POSIX chờ qua `waitpid`, Windows qua `WaitForSingleObject`/`GetExitCodeProcess`; `Popen.wait` gọi `_wait`, không đệ quy vào `cho_san_sang`. Ngoài `TimeoutExpired`, `cho(timeout=8)` có thể ném `OSError` hoặc `KeyboardInterrupt`/`BaseException`, bỏ qua dòng in và chốt `don` trước khi vào `finally`. Hành vi `finally` không đổi bản chất (gốc chậm 3–11s được thu hồi sớm hơn; gốc treo >15s vẫn ném `TimeoutExpired` ở `finally` như B). Hai đột biến `han` vẫn chết ở dòng `703`; đột biến `don` (chỉ giết gốc) vẫn chết ở kiểu `sub` với `con_da_don=False` đã chốt trước `cho(timeout=8)`. Dòng in chỉ gồm kiểu, boolean và PID số nguyên từ `log` ASCII, không rò `CANARY`/argv/env; chỉ có đường đỏ/phân loại lỗi mới khi `stderr`/`log.read_text()` ném I/O (**M-01**), không có xanh giả mới.
+- **`ngoai_pham_vi`:** Các đường lỗi `finally` (`713-718`), `con_song` Windows (`650-664`), hạn `10s`/`1s` khớp mã B và T không làm nặng thêm. Ghi chú nhỏ về Linux (`launcher.py:878-922`): trả `False` khi lỗi đọc `/proc/<pid>/stat` xảy ra sau `stat()` thành công (`co_tep=True`), còn khi `stat()` lỗi khác `ENOENT`/`ENOTDIR`/`ESRCH` thì rơi về `os.kill(pid, 0)`; T không chạm `con_song` hay `launcher.py`.
+
+## Bảng A1 đến A5
+
+| Tiêu chí | Đánh giá tự đọc (tĩnh) |
+|---|---|
+| A1 | Thứ tự chờ, 4 tổ hợp trạng thái, số học `3 + 8` vs `9/13/60` và định dạng dòng chẩn đoán khớp `do_treo.py` (`DONG`). Chạy `DO_TREO 9/9` hai nền: `KHÔNG ĐO ĐƯỢC`. |
+| A2 | Ba đột biến mới có mỏ neo duy nhất (`count=1` tại `agy_route.py:447,212,173`), đều sống trên B và chết bằng `TinHieuChotCa` đúng ca đích trên T: `F14_dau_ra_dau_rong_thi_thoi` chết hàng 20 (`["", ra]` → gọi 1 lần, mất `tu_choi_co=True`); `F14_nhan_dau_ra_rong` chết hàng 21 (`[ra, ""]` → nhận sai `True`); `F14_nhan_het_chuoi` chết hàng 22 (`[ra, f"{SEN_LOI}\nError: --settings"]` → nhận sai `True`). Chạy `dot_bien_nen.py`: `KHÔNG ĐO ĐƯỢC`. Còn **M-02**. |
+| A3 | Hunk tài liệu trong `B-den-T.diff` và `docs/GOI_AGENT_DA_NEN.md:576-579` trùng từng ký tự với `tai-lieu.patch`. Băm SHA-256 (`6011c49a…`): `KHÔNG ĐO ĐƯỢC`. Còn **M-03**. |
+| A4 | Đếm tĩnh đủ 56 ID duy nhất (`20+19+8+9`), B=T; đột biến Linux `89,88,33,22 → 92,88,33,22`, Windows dự kiến `87,88,33,22 → 90,88,33,22` (`CHI_POSIX` giữ nguyên 2 tên). Thực thi Linux/Windows và `LAP 20/20`: `KHÔNG ĐO ĐƯỢC`. |
+| A5 | Đúng 3 tệp `write_set`, +20/−6 (≤80), `launcher_agy_test.py` chỉ chạm `rlagy_treo` (không chạm `con_song`/`da_don`/`finally`). Lệnh `diff --check`, `ruff`, `doctrine-scan`, `doc-claims-check`, `selftest`, CI, `full_mutant_audit`: `KHÔNG ĐO ĐƯỢC`. |
+
+## Phân loại Windows
+
+Theo đúng thứ tự `ADR-0060` M3 (`docs/adr/0060-dieu-kien-merge-va-moc-ready.md:45-53`):
+1. Bước 1 (PR làn lưu trữ M8: chỉ `ops/reviews/**`, `ops/land/**`): **không khớp**.
+2. **Bước 2 khớp đầu tiên ⇒ `required`**, thỏa cả ba vế: diff chạm `.claude/dev/**`, thêm dòng Python chứa `subprocess` (`launcher_agy_test.py:707`), và đặc tả khai `windows: required`. **Dừng tại bước 2.**
+- Theo M9 (chạm `.claude/dev/**`): **`full_mutant_audit: required`**.
+
+## Finding
+
+### M-01 · P3 · `ca-don-cay-chap-chon-windows`
+- **Vị trí:** `.claude/dev/launcher_agy_test.py:709-712,898-905`.
+- **Phản chứng:** Khi `don` đỏ (vd đột biến chỉ giết gốc), tiêm `BrokenPipeError` vào `sys.stderr` hoặc `OSError` vào lần `log.read_text()` dòng `711`: B ném `TinHieuChotCa('rlagy_treo','don')` (giết đột biến), còn T ném `BrokenPipeError`/`OSError` làm gãy bộ đếm.
+- **Hướng sửa chung:** Bọc thao tác đọc `log` và in chẩn đoán bằng `contextlib.suppress(OSError, ValueError)` (best-effort) để không bao giờ che tín hiệu chốt `b.chot(..., "don")`.
+
+### M-02 · P3 · `spec-nghiem-thu-xanh-gia`
+- **Vị trí:** `.claude/dev/agy_route_test.py:585-625`, đối chiếu `.claude/dev/agy_route.py:173,212,447`.
+- **Phản chứng:** Ba biến thể sai của `_tu_choi_co` qua trọn Bảng 1, Bảng 2 và kiểm `_chay` thật: (1) `search(ra.strip())` nhận sai `"  Error: --settings: invalid"` và sót `"Error: --settings "`; (2) `[: \t\n]` sót `"Error: --settings\r\n..."`; (3) `^Error: --settings[:\s].` sót `"Error: --settings:"`, `"Error: --settings "` và `"Error: --settings\n"`. Router T hiện đúng.
+- **Hướng sửa chung:** Bổ sung hàng độc lập cho khoảng trắng đầu dòng 1, dấu phân cách ở cuối chuỗi (`:`/` `/`\n`) và `\r\n` ngay sau `--settings` (kèm cập nhật A2/A4 nếu vá, hoặc miễn P3 theo M1).
+
+### M-03 · P3 · `tai-lieu-agy-lech-ma`
+- **Vị trí:** `docs/GOI_AGENT_DA_NEN.md:578`, đối chiếu `.claude/dev/launcher.py:7356-7369,7473-7494`.
+- **Phản chứng:** Câu *"cả cây bị dọn khi quá hạn hoặc khi con giữ stdout hay stderr"* rộng hơn điều kiện thực: khi con giữ `stderr` (>8.192 B) kèm biên nhận `stdout` hợp lệ thì `t_err` dừng vì vượt trần, trả `CO_CREDENTIAL` với 0 lần gọi `_giet_cay`; tương tự tràn `stdout` (>4.096 B) khi con giữ `stdout` trả `KHONG_DO_DUOC` (`rc=15`) mà không gọi `_don_cay`.
+- **Hướng sửa chung:** Sửa câu mô tả khớp đúng điều kiện gọi `_don_cay` (quá hạn hoặc luồng thu còn sống sau hạn chờ); vì A3 ghim byte, xử lý qua miễn M1 hoặc packet/revision riêng.
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung / lý do vá riêng |
+|---|---|---|---|---|
+| `ca-don-cay-chap-chon-windows` | M-01 | P3 | `GIA`, `do`, `rlagy_treo`, `DOT_BIEN`, `_chay_agy_doctor`, `_giet_cay` | Best-effort khi đọc `log` và in chẩn đoán trước `b.chot` (không sửa `finally`/`con_song` ngoài phạm vi). |
+| `spec-nghiem-thu-xanh-gia` | M-02 | P3 | Bảng 1, Bảng 2, `_chay` thật, `DB`, `do_treo.py` | Bổ sung phản chứng biên chuỗi/CRLF; vá riêng theo thẩm quyền vì A2/A4 ghim bảng và số đột biến. |
+| `tai-lieu-agy-lech-ma` | M-03 | P3 | Mục Antigravity (`465-605`), `_doc_gioi_han`, `_chay_thu_agy_api` | Đồng bộ điều kiện dọn cây với `t_out.is_alive() or t_err.is_alive()`; vá riêng vì A3 ghim byte. |
+
+*Các lớp đã soi mà sạch trên T:* `tu-choi-co-tang-cuong-ra-rc3` (`agy_route.py` không đổi, giữ phân loại), `loi-io-tep-tam-thoat-khoi-router` (`_chay` không đổi), `env-may-chay-test-lot-vao-argv` (`_goi_con` qua stdin, chốt AST dòng `638-640` sạch).
+
+## Bảng săn
+
+| Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|
+| Dòng stderr mới ở đột biến `don` phá chốt `MOI` của `ci_dang_ky_test.py` hay `tung_ca.py` | `launcher_agy_test.py:709-712,815-816`, `ci_dang_ky_test.py:59,744-748,1346`, `tung_ca.py:21-27` | KHÔNG PHẢI LỖI |
+| Đổi `chay` sang nhánh `str`/list làm lệch chỉ số `goi` hoặc hỏng hàng cũ/`mong` | `agy_route_test.py:604-625` | KHÔNG PHẢI LỖI |
+| Ba đột biến mới trùng mỏ neo, lệch `CHI_POSIX` hoặc vi phạm chốt AST `_goi_con` | `agy_route.py:173,212,447`, `agy_route_test.py:622-641,718-720,803` | KHÔNG PHẢI LỖI |
+| `cho` là `None`, đệ quy `cho_san_sang`, hoặc `log` rỗng trong `cong` ở dòng `706-711` | `launcher_agy_test.py:38-57,361-372,665-718`, `launcher.py:5707-5732` | KHÔNG PHẢI LỖI |
+| Biến thể `^Error: --settings[:\s].` qua trọn Bảng 1 và Bảng 2 nhưng bỏ sót phân cách cuối chuỗi | `agy_route.py:173,212`, `agy_route_test.py:585-625` | LỖI (cùng lớp M-02) |
+| Tràn `stdout` (>4.096 B) khi con giữ pipe cũng thoát `t_out` sớm, không gọi `_don_cay` | `GOI_AGENT_DA_NEN.md:576-579`, `launcher.py:7326,7356-7369,7473-7494` | LỖI (cùng lớp M-03) |
+| Diff sinh cảnh báo Ruff F mới hoặc cờ `doc-claims-check` mới | `B-den-T.diff`, `agy_route_test.py:597-625,718-720`, `launcher_agy_test.py:704-712`, `GOI_AGENT_DA_NEN.md:576-579` | KHÔNG PHẢI LỖI (tĩnh; chạy máy: KHÔNG ĐO ĐƯỢC) |
+| Biên ±2s của `T 9`/`T 13`, `LAP 20/20` và cặp A4 trên máy Windows thật | `wp1933-r2.md:72-89,109-118,193`, `do_treo.py:1-59`, `so-do.md` | KHÔNG ĐO ĐƯỢC |
+
+## Phần không kiểm được
+
+- **passed:** 0 lệnh chạy máy (chỉ đọc tệp theo ràng buộc lượt này).
+- **failed:** 0.
+- **skipped:** 0.
+- **not_run / KHÔNG ĐO ĐƯỢC:** Xác minh git thực tế (`rev-parse`, tree `0928bfb7…`, base `04fd3eef…`, worktree sạch, `diff --check`/`--numstat`), tính SHA-256 đặc tả/hiện vật/A3 (`6011c49a…`); chạy 4 bộ test, `tung_ca.py`, `do_treo.py`, `dot_bien_nen.py`, `ruff --select F`, `doctrine-scan`, `doc-claims-check --strict`, `tl.py --selftest`; Windows thật M3/K6 (`LAP 20/20`), CI PR và `full_mutant_audit` M9/K7. Số đo `so-do.md` chỉ là lời khai.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1933",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520",
+  "luc": "2026-12-26T16:58:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt ma/2",
+  "ket_luan": "approve",
+  "findings": [
+    {"id": "M-01", "class_slug": "ca-don-cay-chap-chon-windows", "muc": "P3"},
+    {"id": "M-02", "class_slug": "spec-nghiem-thu-xanh-gia", "muc": "P3"},
+    {"id": "M-03", "class_slug": "tai-lieu-agy-lech-ma", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "ca-don-cay-chap-chon-windows", "finding_ids": ["M-01"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "spec-nghiem-thu-xanh-gia", "finding_ids": ["M-02"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "tai-lieu-agy-lech-ma", "finding_ids": ["M-03"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 3165ad5a với ma/1. Đọc .claude/dev/launcher_agy_test.py:709-712,898-905 xác nhận nhánh đỏ don gọi log.read_text() và print(..., file=sys.stderr) không bọc lỗi trước b.chot(..., 'don'), nên BrokenPipeError/OSError thay TinHieuChotCa làm gãy bộ đếm đột biến."
+    },
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 3165ad5a với ma/1. Lần mã .claude/dev/agy_route_test.py:585-625 và agy_route.py:173,212,447 xác nhận đủ 3 hàng và 3 đột biến A2 ghim, nhưng các biến thể search(ra.strip()), [: \\t\\n] và ^Error: --settings[:\\s]. vẫn qua trọn Bảng 1, Bảng 2 và kiểm _chay thật dù router T xử lý đúng."
+    },
+    {
+      "finding_id_truoc": "M-03",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 3165ad5a với ma/1. Đọc docs/GOI_AGENT_DA_NEN.md:578 (khớp byte tai-lieu.patch) đối chiếu .claude/dev/launcher.py:7356-7369,7473-7494 xác nhận _doc_gioi_han dừng khi vượt trần 4096/8192 B hoặc lỗi đọc khiến t_out/t_err thoát sớm nên không gọi _don_cay khi con giữ pipe sau ngưỡng tràn."
+    }
+  ]
+}
+```
+
+KET_LUAN: approve

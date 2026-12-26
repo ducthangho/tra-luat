@@ -1,0 +1,44 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1933",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520",
+  "luc": "2026-12-26T16:58:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1933/review/ma-2/stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {"id": "M-01", "class_slug": "ca-don-cay-chap-chon-windows", "muc": "P3"},
+    {"id": "M-02", "class_slug": "spec-nghiem-thu-xanh-gia", "muc": "P3"},
+    {"id": "M-03", "class_slug": "tai-lieu-agy-lech-ma", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "ca-don-cay-chap-chon-windows", "finding_ids": ["M-01"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "spec-nghiem-thu-xanh-gia", "finding_ids": ["M-02"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "tai-lieu-agy-lech-ma", "finding_ids": ["M-03"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 3165ad5a với ma/1. Đọc .claude/dev/launcher_agy_test.py:709-712,898-905 xác nhận nhánh đỏ don gọi log.read_text() và print(..., file=sys.stderr) không bọc lỗi trước b.chot(..., 'don'), nên BrokenPipeError/OSError thay TinHieuChotCa làm gãy bộ đếm đột biến."
+    },
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 3165ad5a với ma/1. Lần mã .claude/dev/agy_route_test.py:585-625 và agy_route.py:173,212,447 xác nhận đủ 3 hàng và 3 đột biến A2 ghim, nhưng các biến thể search(ra.strip()), [: \\t\\n] và ^Error: --settings[:\\s]. vẫn qua trọn Bảng 1, Bảng 2 và kiểm _chay thật dù router T xử lý đúng."
+    },
+    {
+      "finding_id_truoc": "M-03",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Cùng SHA 3165ad5a với ma/1. Đọc docs/GOI_AGENT_DA_NEN.md:578 (khớp byte tai-lieu.patch) đối chiếu .claude/dev/launcher.py:7356-7369,7473-7494 xác nhận _doc_gioi_han dừng khi vượt trần 4096/8192 B hoặc lỗi đọc khiến t_out/t_err thoát sớm nên không gọi _don_cay khi con giữ pipe sau ngưỡng tràn."
+    }
+  ]
+}

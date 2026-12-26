@@ -1,0 +1,1190 @@
+diff --git a/.agents/skills/dieu-khien-may-tinh/references/devtunnel.md b/.agents/skills/dieu-khien-may-tinh/references/devtunnel.md
+index 664132a..27a9f19 100644
+--- a/.agents/skills/dieu-khien-may-tinh/references/devtunnel.md
++++ b/.agents/skills/dieu-khien-may-tinh/references/devtunnel.md
+@@ -49,6 +49,7 @@ Chế độ `direct` chỉ chạy cầu nối trên `127.0.0.1:<port>`. TLS do l
+ - Chế độ `direct` không bao giờ gửi `X-Tunnel-Authorization`.
+ - Chế độ được ghi trong tệp trạng thái, nên `status`, `refresh-token` và `stop` về sau không cần thêm tùy chọn. `devtunnel-host.ps1` nhận `-TransportMode direct -PublicUrl ...`.
+ - `stop`, và `start` khi phải thay host đang chạy, chờ lệnh đang chạy xong (tối đa 30 giây) rồi mới dừng. Còn lệnh hoặc cửa sổ lệnh đang mở thì host chạy tiếp và lệnh báo lỗi; `dkmt host stop --force` ngắt tất cả. `start` mở thử một Desktop Commander trước (lâu thêm 10 đến 60 giây); không mở được thì host cũ chạy tiếp, kể cả khi có `--force`. Desktop Commander im khoảng 45 giây thì `/health` báo `mcpReady: false` và lệnh mới bị từ chối; im khoảng 10 phút thì host tự thay nó, và mọi cửa sổ lệnh đang mở trong đó mất đầu ra.
++- Tệp trạng thái ghi PID kèm giờ khởi động của host và của `devtunnel` (`mcpStartId`, `tunnelStartId`). Lệch giờ nghĩa là Windows đã cấp số PID ấy cho chương trình khác: các lệnh coi host cũ là đã hết và không tắt chương trình kia. Bản ghi không có giờ, tức là do bản cũ ghi hoặc lúc ghi không đọc được giờ, thì chỉ xét tên chương trình; vì vậy khi cập nhật thì `stop`, thay tệp, rồi `start`. Không đọc được giờ của một tiến trình đang chạy, hoặc không mở được một tiến trình mang đúng tên, thì lệnh báo lỗi, giữ nguyên PID và không mở thêm host hay tunnel. `stop` báo lỗi và giữ PID nếu tiến trình chưa hết: 5 giây sau khi tắt cứng, 21 giây sau khi host đồng ý dừng.
+ 
+ ## 2. Cấu hình máy khách (`~/.dkmt/dkmt-devtunnels.json` hoặc `~/.gemini/config/dkmt-devtunnels.json`)
+ 
+diff --git a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
+index 98f5407..3e17a19 100644
+--- a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
++++ b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
+@@ -61,10 +61,16 @@ pub struct HostState {
+     pub local_secret: String,
+     #[serde(rename = "mcpPid")]
+     pub mcp_pid: u32,
++    /// When that process started; empty in a file of an older version. Kept apart from the
++    /// `*StartFileTimeUtc` fields, where older versions left the time of a process long gone.
++    #[serde(rename = "mcpStartId", skip_serializing_if = "String::is_empty")]
++    pub mcp_start_id: String,
+     #[serde(rename = "mcpStartFileTimeUtc")]
+     pub mcp_start_file_time_utc: i64,
+     #[serde(rename = "tunnelPid")]
+     pub tunnel_pid: u32,
++    #[serde(rename = "tunnelStartId", skip_serializing_if = "String::is_empty")]
++    pub tunnel_start_id: String,
+     #[serde(rename = "tunnelStartFileTimeUtc")]
+     pub tunnel_start_file_time_utc: i64,
+     #[serde(rename = "transportMode", skip_serializing_if = "String::is_empty")]
+@@ -82,6 +88,25 @@ impl HostState {
+     fn is_direct(&self) -> bool {
+         self.transport_mode.eq_ignore_ascii_case("direct")
+     }
++    fn bridge(&self) -> Proc {
++        Proc { pid: self.mcp_pid, start: self.mcp_start_id.clone() }
++    }
++    fn tunnel(&self) -> Proc {
++        Proc { pid: self.tunnel_pid, start: self.tunnel_start_id.clone() }
++    }
++    fn set_bridge(&mut self, p: Proc) {
++        (self.mcp_pid, self.mcp_start_id) = (p.pid, p.start);
++    }
++    fn set_tunnel(&mut self, p: Proc) {
++        (self.tunnel_pid, self.tunnel_start_id) = (p.pid, p.start);
++    }
++}
++
++/// A process of this host. A PID alone may belong to another program later; with the start it cannot.
++#[derive(Clone, Default, PartialEq, Debug)]
++struct Proc {
++    pid: u32,
++    start: String,
+ }
+ 
+ /// Options shared by the host subcommands. Empty means "keep the stored or configured value".
+@@ -264,14 +289,19 @@ trait HostIo: Sync {
+     fn open_tunnel(&self, exe: &Path, tid: &str, route: &ChildRoute) -> Result<Box<dyn TunnelChild>, String> {
+         spawn_tunnel(exe, tid, route)
+     }
+-    fn running(&self, pid: u32, names: &[&str]) -> bool {
+-        is_ours(pid, names)
++    /// The process that has this PID now.
++    fn identify(&self, pid: u32) -> Proc {
++        Proc { pid, start: look(pid, &[]).ok().flatten().map(|seen| seen.start).unwrap_or_default() }
+     }
+-    fn kill(&self, pid: u32, names: &[&str]) {
+-        stop_tracked(pid, names)
++    /// `Err` when it cannot be told: then nothing may be ended, forgotten or started.
++    fn running(&self, p: &Proc, names: &[&str]) -> Result<bool, String> {
++        is_ours(p, names)
+     }
+-    fn stop_bridge(&self, pid: u32, port: u16, secret: &str, force: bool) -> Result<(), String> {
+-        stop_bridge(pid, port, secret, force, EXIT_WAIT)
++    fn kill(&self, p: &Proc, names: &[&str]) -> Result<(), String> {
++        stop_tracked(p, names)
++    }
++    fn stop_bridge(&self, p: &Proc, port: u16, secret: &str, force: bool) -> Result<(), String> {
++        stop_bridge(p, port, secret, force, EXIT_WAIT)
+     }
+     fn health(&self, port: u16, secret: &str) -> Option<Value> {
+         probe_local_health(port, secret)
+@@ -690,43 +720,131 @@ fn mcp_ready(health: Option<&Value>) -> bool {
+     health.is_some_and(|h| h.get("mcpReady") == Some(&Value::Bool(true)))
+ }
+ 
+-/// Lower-case file name of a live process image, or `None` when the PID is not running.
++/// What can be seen of a process that has not ended: lower-case file name and start, empty if unreadable.
++struct Seen {
++    image: Option<String>,
++    start: String,
++}
++
++/// `None` when no such process of ours can be running.
++#[cfg(windows)]
++fn look(pid: u32, names: &[&str]) -> Result<Option<Seen>, String> {
++    win::Process::open(pid, 0, names)?.map_or(Ok(None), |h| h.look())
++}
++
++/// Windows opened no handle. 87: nobody has this PID. Otherwise the list of processes names it, as it was
++/// named when it began: after a reboot a PID often goes to one of the system, and that one is not ours.
++#[cfg(any(windows, test))]
++fn unopened(code: i32, listed: Option<&str>, names: &[&str]) -> Result<(), String> {
++    match listed {
++        _ if code == 87 => Ok(()),
++        Some(image) if !image.is_empty() && !is_called(image, names) => Ok(()),
++        _ => Err(format!("Windows error {code}")),
++    }
++}
++
++fn is_called(image: &str, names: &[&str]) -> bool {
++    names.contains(&image.strip_suffix(".exe").unwrap_or(image))
++}
++
+ #[cfg(windows)]
+-fn process_image(pid: u32) -> Option<String> {
++mod win {
+     use core::ffi::c_void;
+     extern "system" {
+         fn OpenProcess(access: u32, inherit: i32, pid: u32) -> *mut c_void;
+         fn GetExitCodeProcess(h: *mut c_void, code: *mut u32) -> i32;
++        fn GetProcessTimes(h: *mut c_void, born: *mut u64, ended: *mut u64, kernel: *mut u64, user: *mut u64) -> i32;
+         fn WaitForSingleObject(h: *mut c_void, ms: u32) -> u32;
+         fn QueryFullProcessImageNameW(h: *mut c_void, flags: u32, buf: *mut u16, len: *mut u32) -> i32;
++        fn TerminateProcess(h: *mut c_void, code: u32) -> i32;
++        fn CreateToolhelp32Snapshot(flags: u32, pid: u32) -> *mut c_void;
++        fn Process32FirstW(list: *mut c_void, entry: *mut Entry) -> i32;
++        fn Process32NextW(list: *mut c_void, entry: *mut Entry) -> i32;
+         fn CloseHandle(h: *mut c_void) -> i32;
+     }
+     const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+     const SYNCHRONIZE: u32 = 0x10_0000;
+-    if pid == 0 {
+-        return None;
+-    }
+-    let mut buf = [0u16; 1024];
+-    let mut len = buf.len() as u32;
+-    // SAFETY: documented kernel32 prototypes; the handle is checked and closed exactly once.
+-    // The name comes first: a process that has lost it already has its exit code.
+-    let (named, code, wait) = unsafe {
+-        let mut h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, 0, pid);
+-        if h.is_null() {
+-            h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+-        }
+-        if h.is_null() {
+-            return None;
++    pub const PROCESS_TERMINATE: u32 = 1;
++
++    #[repr(C)]
++    struct Entry {
++        size: u32,
++        usage: u32,
++        pid: u32,
++        heap: usize,
++        rest: [u32; 5],
++        name: [u16; 260],
++    }
++
++    /// Lower-case file name in the list of all processes, which needs no right on the process itself.
++    pub fn listed(pid: u32) -> Option<String> {
++        const TH32CS_SNAPPROCESS: u32 = 2;
++        // SAFETY: documented kernel32 prototypes; `size` tells Windows how much it may write.
++        unsafe {
++            let list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
++            if list as isize == -1 {
++                return None;
++            }
++            let list = Process(list);
++            let mut e: Entry = std::mem::zeroed();
++            e.size = std::mem::size_of::<Entry>() as u32;
++            let mut more = Process32FirstW(list.0, &mut e);
++            while more != 0 && e.pid != pid {
++                more = Process32NextW(list.0, &mut e);
++            }
++            let len = e.name.iter().position(|c| *c == 0).unwrap_or(0);
++            (more != 0).then(|| String::from_utf16_lossy(&e.name[..len]).to_ascii_lowercase())
+         }
+-        let named = QueryFullProcessImageNameW(h, 0, buf.as_mut_ptr(), &mut len) != 0;
+-        let mut code = 0u32;
+-        let code = (GetExitCodeProcess(h, &mut code) != 0).then_some(code);
+-        let wait = WaitForSingleObject(h, 0);
+-        CloseHandle(h);
+-        (named, code, wait)
+-    };
+-    let path = named.then(|| String::from_utf16_lossy(&buf[..len as usize]));
+-    image_unless_ended(wait, code, path.map(|p| p.rsplit('\\').next().unwrap_or("").to_ascii_lowercase()))
++    }
++
++    /// While this is open, Windows gives the PID to no other process.
++    pub struct Process(*mut c_void);
++    impl Drop for Process {
++        fn drop(&mut self) {
++            // SAFETY: the handle is not null and is closed only here.
++            unsafe { CloseHandle(self.0) };
++        }
++    }
++    impl Process {
++        pub fn open(pid: u32, more: u32, names: &[&str]) -> Result<Option<Self>, String> {
++            if pid == 0 {
++                return Ok(None);
++            }
++            let query = PROCESS_QUERY_LIMITED_INFORMATION | more;
++            // SAFETY: documented kernel32 prototype; a null handle is not kept.
++            let open = |access| Some(unsafe { OpenProcess(access, 0, pid) }).filter(|h| !h.is_null());
++            match open(query | SYNCHRONIZE).or_else(|| open(query)) {
++                Some(h) => Ok(Some(Process(h))),
++                None => {
++                    let code = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
++                    super::unopened(code, listed(pid).as_deref(), names).map(|_| None)
++                }
++            }
++        }
++        pub fn look(&self) -> Result<Option<super::Seen>, String> {
++            let mut buf = [0u16; 1024];
++            let mut len = buf.len() as u32;
++            let (mut code, mut born, mut rest) = (0u32, 0u64, [0u64; 3]);
++            let [ended, kernel, user] = &mut rest;
++            // SAFETY: documented kernel32 prototypes; FILETIME is two u32, low half first, like a u64 here.
++            // The name comes first: a process that has lost it already has its exit code.
++            let (named, code, dated, wait) = unsafe {
++                let named = QueryFullProcessImageNameW(self.0, 0, buf.as_mut_ptr(), &mut len) != 0;
++                let code = (GetExitCodeProcess(self.0, &mut code) != 0).then_some(code);
++                let dated = GetProcessTimes(self.0, &mut born, ended, kernel, user) != 0;
++                (named, code, dated, WaitForSingleObject(self.0, 0))
++            };
++            let path = named.then(|| String::from_utf16_lossy(&buf[..len as usize]));
++            let name = path.map(|p| p.rsplit('\\').next().unwrap_or("").to_ascii_lowercase()).filter(|n| !n.is_empty());
++            let start = if dated { format!("windows:{born}") } else { String::new() };
++            let runs = super::runs(wait, code).ok_or("Windows does not tell whether it has ended")?;
++            Ok(runs.then(|| super::Seen { image: super::image_unless_ended(wait, code, name), start }))
++        }
++        pub fn end(&self) {
++            // SAFETY: documented kernel32 prototype on an open handle.
++            unsafe { TerminateProcess(self.0, 1) };
++        }
++    }
+ }
+ 
+ /// A process that is ending has an exit code, then no readable name, for some 10 ms each while its
+@@ -734,60 +852,127 @@ fn process_image(pid: u32) -> Option<String> {
+ /// signals its end. The exit code alone decides only where waiting is not allowed.
+ #[cfg(any(windows, test))]
+ fn image_unless_ended(wait: u32, code: Option<u32>, name: Option<String>) -> Option<String> {
++    let ending = code.is_some_and(|c| c != STILL_ACTIVE);
++    name.or(ending.then(String::new)).filter(|_| runs(wait, code) == Some(true))
++}
++
++#[cfg(any(windows, test))]
++const STILL_ACTIVE: u32 = 259;
++
++#[cfg(any(windows, test))]
++fn runs(wait: u32, code: Option<u32>) -> Option<bool> {
+     const WAIT_OBJECT_0: u32 = 0;
+     const WAIT_TIMEOUT: u32 = 258;
+-    const STILL_ACTIVE: u32 = 259;
+-    let runs = match wait {
+-        WAIT_OBJECT_0 => false,
+-        WAIT_TIMEOUT => true,
+-        _ => code == Some(STILL_ACTIVE),
+-    };
+-    let ending = code.is_some_and(|c| c != STILL_ACTIVE);
+-    name.or(ending.then(String::new)).filter(|_| runs)
++    match wait {
++        WAIT_OBJECT_0 => Some(false),
++        WAIT_TIMEOUT => Some(true),
++        _ => code.map(|c| c == STILL_ACTIVE),
++    }
+ }
+ 
+ #[cfg(not(windows))]
+-fn process_image(pid: u32) -> Option<String> {
++fn look(pid: u32, _: &[&str]) -> Result<Option<Seen>, String> {
+     if pid == 0 {
+-        return None;
++        return Ok(None);
+     }
+-    image_from_stat(&fs::read_to_string(format!("/proc/{}/stat", pid)).ok()?)
++    seen_in(fs::read_to_string(format!("/proc/{}/stat", pid)), fs::read_to_string("/proc/sys/kernel/random/boot_id"))
++}
++
++#[cfg(not(windows))]
++fn seen_in(stat: std::io::Result<String>, boot: std::io::Result<String>) -> Result<Option<Seen>, String> {
++    const ESRCH: i32 = 3;
++    let stat = match stat {
++        Ok(stat) => stat,
++        Err(e) if e.kind() == ErrorKind::NotFound || e.raw_os_error() == Some(ESRCH) => return Ok(None),
++        Err(e) => return Err(e.to_string()),
++    };
++    let (name, ticks, runs) = image_from_stat(&stat).ok_or("its stat is incomplete")?;
++    let boot = boot.ok().filter(|b| b.trim().len() == 36);
++    let start = boot.map(|b| format!("linux:{}:{}", b.trim(), ticks)).unwrap_or_default();
++    Ok(runs.then_some(Seen { image: Some(name), start }))
+ }
+ 
+ /// A zombie has ended: it stays listed while its parent, often another `start`, is busy.
+ /// `Z` alone says that of the main thread only; the last thread is gone when at most one is counted.
+ #[cfg(not(windows))]
+-fn image_from_stat(stat: &str) -> Option<String> {
++fn image_from_stat(stat: &str) -> Option<(String, u64, bool)> {
+     let (name, rest) = stat.split_once('(')?.1.rsplit_once(") ")?;
+-    let threads: u32 = rest.split(' ').nth(17)?.parse().ok()?;
+-    (!rest.starts_with('Z') || threads > 1).then(|| name.to_ascii_lowercase())
++    let mut fields = rest.split(' ').skip(17);
++    let threads: u32 = fields.next()?.parse().ok()?;
++    let ticks = fields.nth(1)?.trim().parse().ok()?;
++    Some((name.to_ascii_lowercase(), ticks, !rest.starts_with('Z') || threads > 1))
+ }
+ 
+-/// A stored PID counts only while it still belongs to the expected program: Windows reuses PIDs.
+-fn is_ours(pid: u32, names: &[&str]) -> bool {
+-    process_image(pid).is_some_and(|img| {
+-        let stem = img.strip_suffix(".exe").unwrap_or(&img);
+-        (cfg!(windows) && stem.is_empty()) || names.contains(&stem)
+-    })
++/// Whether a recorded process still runs. A file of an older version has no start: there the
++/// program name decides, as that version did.
++fn is_ours(p: &Proc, names: &[&str]) -> Result<bool, String> {
++    #[cfg(test)]
++    if tests::BLIND.with(|b| b.get()) == p.pid && p.pid != 0 {
++        return judge(p, Err("blind".into()), names);
++    }
++    judge(p, look(p.pid, names), names)
++}
++
++fn judge(p: &Proc, seen: Result<Option<Seen>, String>, names: &[&str]) -> Result<bool, String> {
++    let unknown = |why: String| {
++        Err(format!(
++            "Cannot tell whether PID {} is still the {} of this host ({}), so it is kept. Run this command again; if that does not help, look at that process and, unless it is ours, set its PID in the state file to 0",
++            p.pid, names[0], why
++        ))
++    };
++    match seen {
++        Err(why) => unknown(why),
++        Ok(None) => Ok(false),
++        Ok(Some(seen)) if p.start.is_empty() => match seen.image {
++            // Empty: it is ending and Windows has already dropped its name.
++            Some(image) => Ok((cfg!(windows) && image.is_empty()) || is_called(&image, names)),
++            None => unknown("its name cannot be read".into()),
++        },
++        Ok(Some(seen)) if seen.start.is_empty() => unknown("its start cannot be read".into()),
++        Ok(Some(seen)) => Ok(p.start == seen.start),
++    }
+ }
+ 
+ const BRIDGE_IMAGES: [&str; 2] = ["dkmt-hostd", "node"];
+ const TUNNEL_IMAGES: [&str; 1] = ["devtunnel"];
+ 
+-fn stop_tracked(pid: u32, names: &[&str]) {
+-    if pid == std::process::id() || !is_ours(pid, names) {
+-        return;
++/// End the process, checked on the very handle that ends it, so a PID reused meanwhile is safe.
++#[cfg(windows)]
++fn stop_tracked(p: &Proc, names: &[&str]) -> Result<(), String> {
++    if p.pid == std::process::id() || !is_ours(p, names)? {
++        return Ok(());
+     }
+-    let mut cmd = if cfg!(windows) {
+-        let mut c = Command::new("taskkill.exe");
+-        c.args(["/F", "/PID", &pid.to_string()]);
+-        c
+-    } else {
+-        let mut c = Command::new("kill");
+-        c.args(["-9", &pid.to_string()]);
+-        c
+-    };
+-    let _ = run_with_timeout(&mut cmd, Duration::from_secs(10));
++    match win::Process::open(p.pid, win::PROCESS_TERMINATE, names) {
++        Ok(Some(h)) if judge(p, h.look(), names)? => h.end(),
++        Ok(_) => {}
++        Err(why) => return judge(p, Err(why), names).map(|_| ()),
++    }
++    Ok(())
++}
++
++#[cfg(not(windows))]
++fn stop_tracked(p: &Proc, names: &[&str]) -> Result<(), String> {
++    if p.pid != std::process::id() && is_ours(p, names)? {
++        let _ = run_with_timeout(Command::new("kill").args(["-9", &p.pid.to_string()]), Duration::from_secs(10));
++    }
++    Ok(())
++}
++
++/// Wait until the process has ended, so nobody forgets one that is still there.
++fn wait_for_end(io: &dyn HostIo, p: &Proc, names: &[&str]) -> Result<(), String> {
++    let mut looks = 0;
++    while p.pid != std::process::id() && io.running(p, names)? {
++        if looks == 50 {
++            return Err(format!("The old {} (PID {}) did not end", names[0], p.pid));
++        }
++        looks += 1;
++        io.pause(Duration::from_millis(100));
++    }
++    Ok(())
++}
++
++fn another_host(pid: u32) -> String {
++    format!("Another command has just started a host (PID {}); run this command again", pid)
+ }
+ 
+ fn host_stays(why: &str, pid: u32) -> String {
+@@ -799,12 +984,12 @@ fn host_stays(why: &str, pid: u32) -> String {
+ 
+ /// Let the running host finish its commands and exit by itself. Never ends it without `force`:
+ /// other sessions may be using this PC.
+-fn stop_bridge(pid: u32, port: u16, secret: &str, force: bool, exit_wait: Duration) -> Result<(), String> {
++fn stop_bridge(p: &Proc, port: u16, secret: &str, force: bool, exit_wait: Duration) -> Result<(), String> {
++    let pid = p.pid;
+     if force {
+-        stop_tracked(pid, &BRIDGE_IMAGES);
+-        return Ok(());
++        return stop_tracked(p, &BRIDGE_IMAGES);
+     }
+-    if pid == std::process::id() || !is_ours(pid, &BRIDGE_IMAGES) {
++    if pid == std::process::id() || !is_ours(p, &BRIDGE_IMAGES)? {
+         return Ok(());
+     }
+     let kept = |why: String| Err(host_stays(&why, pid));
+@@ -818,7 +1003,7 @@ fn stop_bridge(pid: u32, port: u16, secret: &str, force: bool, exit_wait: Durati
+         None => return kept(format!("No answer on port {}", port)),
+     }
+     let deadline = Instant::now() + exit_wait;
+-    while is_ours(pid, &BRIDGE_IMAGES) {
++    while is_ours(p, &BRIDGE_IMAGES)? {
+         if Instant::now() >= deadline {
+             return Err(format!(
+                 "The host (PID {}) agreed to stop but is still ending after {}s. It runs no command any more: run this command again, or with --force",
+@@ -956,8 +1141,8 @@ fn status_json(io: &dyn HostIo, state: Option<&HostState>, fallback_port: u16) -
+     json!({
+         "PC": io.hostname(),
+         "TransportMode": if direct { "direct" } else { "devtunnel" },
+-        // Direct mode has no tunnel process of its own.
+-        "TunnelReady": if direct { Value::Null } else { json!(io.running(st.tunnel_pid, &TUNNEL_IMAGES)) },
++        // Direct mode has no tunnel process of its own. Null also when it cannot be told.
++        "TunnelReady": if direct { Value::Null } else { json!(io.running(&st.tunnel(), &TUNNEL_IMAGES).ok()) },
+         "McpReady": mcp_ready(health.as_ref()),
+         "Port": port,
+         "TunnelHostMasked": mask_tunnel_host(&st.url),
+@@ -1167,16 +1352,21 @@ fn prepare_state(
+     Ok(())
+ }
+ 
+-fn bridge_runs(io: &dyn HostIo, pid: u32) -> bool {
+-    pid != std::process::id() && io.running(pid, &BRIDGE_IMAGES)
++fn bridge_runs(io: &dyn HostIo, p: &Proc) -> Result<bool, String> {
++    Ok(p.pid != std::process::id() && io.running(p, &BRIDGE_IMAGES)?)
++}
++
++/// Whether the bridge and the tunnel in the file run. Every command asks for both before it changes anything.
++fn both_run(io: &dyn HostIo, st: &HostState) -> Result<(bool, bool), String> {
++    Ok((bridge_runs(io, &st.bridge())?, io.running(&st.tunnel(), &TUNNEL_IMAGES)?))
+ }
+ 
+ /// The processes in the file still serve the old setup, so no other one may be written over it.
+ fn refuse_running(io: &dyn HostIo, old: &HostState, new: &HostState) -> Result<(), String> {
+     let changed = Setup::of(old) != Setup::of(new);
+     let needs_tunnel = !new.is_direct() && new.tunnel_id.is_empty();
+-    let runs = io.running(old.tunnel_pid, &TUNNEL_IMAGES) || bridge_runs(io, old.mcp_pid);
+-    if runs && (changed || needs_tunnel) {
++    let (bridge, tunnel) = both_run(io, old)?;
++    if (bridge || tunnel) && (changed || needs_tunnel) {
+         return Err(format!(
+             "The host still runs (port {}, bridge PID {}, tunnel PID {}), so its tunnel, port and transport mode stay; run `dkmt host stop` first",
+             old.port, old.mcp_pid, old.tunnel_pid
+@@ -1207,6 +1397,8 @@ fn start(io: &dyn HostIo, opts: &HostOptions, path: &Path, known: Option<&Setup>
+     let stored = read_state(io, path)?;
+     let before = stored.clone().unwrap_or_default();
+     known.map_or(Ok(()), |k| k.check(&before))?;
++    // Before anything is stopped: a host that cannot be started again keeps running.
++    let (tried, _) = both_run(io, &before)?;
+     let mode = pick_mode(&opts.transport_mode, stored.as_ref(), &io.config()?)?;
+     let first = Setup::of(&before);
+     let mut setup = first.clone();
+@@ -1247,10 +1439,9 @@ fn start(io: &dyn HostIo, opts: &HostOptions, path: &Path, known: Option<&Setup>
+         && field("transport") == Some(mode)
+         && first == Setup::of(&plan);
+     // Stop first, write later: a host that keeps running keeps its file and its tunnel.
+-    let (mut bridge, mut tunnel) = (0, 0);
++    let (mut bridge, mut tunnel) = (Proc::default(), Proc::default());
+     if !reusable {
+         // A new bridge must run before the old one ends, `force` or not. It takes up to a minute: read the file after it.
+-        let tried = bridge_runs(io, before.mcp_pid);
+         let stays = |why: String| format!("{}; the host (PID {}) keeps running", why, before.mcp_pid);
+         match io.dc_entry(&opts.dc_entry) {
+             // The new bridge gets the very package that was tried.
+@@ -1263,27 +1454,25 @@ fn start(io: &dyn HostIo, opts: &HostOptions, path: &Path, known: Option<&Setup>
+         }
+         let now = read_state(io, path)?.unwrap_or_default();
+         setup.check(&now)?;
+-        if !tried && bridge_runs(io, now.mcp_pid) {
+-            return Err(format!("Another command has just started a host (PID {}); run this command again", now.mcp_pid));
++        if !tried && bridge_runs(io, &now.bridge())? {
++            return Err(another_host(now.mcp_pid));
+         }
+         let old_port = if now.port > 0 { now.port } else { port };
+-        io.stop_bridge(now.mcp_pid, old_port, &now.local_secret, opts.force)?;
+-        bridge = now.mcp_pid;
++        bridge = now.bridge();
++        io.stop_bridge(&bridge, old_port, &now.local_secret, opts.force)?;
++        wait_for_end(io, &bridge, &BRIDGE_IMAGES)?;
++        let now = read_state(io, path)?.unwrap_or_default();
++        if now.bridge() != bridge && bridge_runs(io, &now.bridge())? {
++            return Err(another_host(now.mcp_pid));
++        }
+     }
+     if direct || first != Setup::of(&plan) {
+         // The old tunnel process would publish the old port, or be adopted for the new tunnel.
+         let now = read_state(io, path)?.unwrap_or_default();
+         setup.check(&now)?;
+-        io.kill(now.tunnel_pid, &TUNNEL_IMAGES);
+-        tunnel = now.tunnel_pid;
+-    }
+-    let mut looks = 0;
+-    while bridge_runs(io, bridge) || io.running(tunnel, &TUNNEL_IMAGES) {
+-        if looks == 50 {
+-            return Err(format!("The old host did not end (bridge PID {}, tunnel PID {})", bridge, tunnel));
+-        }
+-        looks += 1;
+-        io.pause(Duration::from_millis(100));
++        tunnel = now.tunnel();
++        io.kill(&tunnel, &TUNNEL_IMAGES)?;
++        wait_for_end(io, &tunnel, &TUNNEL_IMAGES)?;
+     }
+     let mut stored_token = false;
+     let state = update_host_state(io, path, true, |st| {
+@@ -1291,11 +1480,11 @@ fn start(io: &dyn HostIo, opts: &HostOptions, path: &Path, known: Option<&Setup>
+         prepare_write(io, &opts, mode, &secret, st)?;
+         stored_token = fresh.is_some_and(|t| put_token(st, &plan, &t));
+         // Keep a process that somebody else recorded meanwhile.
+-        if st.mcp_pid == bridge {
+-            st.mcp_pid = 0;
++        if st.bridge() == bridge {
++            st.set_bridge(Proc::default());
+         }
+-        if st.tunnel_pid == tunnel {
+-            st.tunnel_pid = 0;
++        if st.tunnel() == tunnel {
++            st.set_tunnel(Proc::default());
+         }
+         Ok(true)
+     })?;
+@@ -1405,21 +1594,27 @@ fn stop(io: &dyn HostIo, path: &Path, fallback_port: u16, force: bool) -> Result
+         return Ok(status_json(io, None, fallback_port));
+     };
+     // The bridge reopens its tunnel, so it goes first; the tunnel PID is then read again.
+-    let (bridge, port) = (st.mcp_pid, if st.port > 0 { st.port } else { fallback_port });
+-    io.stop_bridge(bridge, port, &st.local_secret, force)?;
++    let (bridge, port) = (st.bridge(), if st.port > 0 { st.port } else { fallback_port });
++    io.stop_bridge(&bridge, port, &st.local_secret, force)?;
++    wait_for_end(io, &bridge, &BRIDGE_IMAGES)?;
+     let forgotten = update_host_state(io, path, false, |st| {
+-        let same = st.mcp_pid == bridge;
++        let same = st.bridge() == bridge;
+         if same {
+-            st.mcp_pid = 0;
++            st.set_bridge(Proc::default());
+         }
+         Ok(same)
+     })?;
+-    let tunnel = forgotten.tunnel_pid;
+-    io.kill(tunnel, &TUNNEL_IMAGES);
++    if bridge_runs(io, &forgotten.bridge())? {
++        // Another command started a host meanwhile, and the tunnel in the file is that one's.
++        return Ok(status_json(io, Some(&forgotten), fallback_port));
++    }
++    let tunnel = forgotten.tunnel();
++    io.kill(&tunnel, &TUNNEL_IMAGES)?;
++    wait_for_end(io, &tunnel, &TUNNEL_IMAGES)?;
+     let st = update_host_state(io, path, false, |st| {
+-        let same = st.tunnel_pid == tunnel;
++        let same = st.tunnel() == tunnel;
+         if same {
+-            st.tunnel_pid = 0;
++            st.set_tunnel(Proc::default());
+         }
+         Ok(same)
+     })?;
+@@ -1449,8 +1644,8 @@ fn refresh_token(io: &dyn HostIo, opts: &HostOptions, path: &Path, force: bool)
+     let port = if st.port > 0 { st.port } else { opts.port };
+     let mode = kept_mode(&opts.transport_mode, &st)?;
+     let direct = mode == "direct";
+-    let healthy = mcp_ready(io.health(port, &st.local_secret).as_ref())
+-        && (direct || io.running(st.tunnel_pid, &TUNNEL_IMAGES));
++    let (_, tunnel_runs) = both_run(io, &st)?;
++    let healthy = mcp_ready(io.health(port, &st.local_secret).as_ref()) && (direct || tunnel_runs);
+     if !healthy {
+         let restart = HostOptions {
+             port,
+@@ -1600,8 +1795,11 @@ fn tunnel_round(io: &dyn HostIo, exe: &Path, setup: &Setup, path: &Path) {
+         return io.pause(Duration::from_secs(5));
+     };
+     // Adopt a tunnel process left by an earlier supervisor instead of starting a second one.
+-    let seen = st.tunnel_pid;
+-    if io.running(seen, &TUNNEL_IMAGES) {
++    let seen = st.tunnel();
++    if io.running(&seen, &TUNNEL_IMAGES).unwrap_or_else(|e| {
++        io.warn(&e);
++        true
++    }) {
+         return io.pause(Duration::from_secs(5));
+     }
+     let route = io.route();
+@@ -1612,19 +1810,19 @@ fn tunnel_round(io: &dyn HostIo, exe: &Path, setup: &Setup, path: &Path) {
+             return io.pause(Duration::from_secs(3));
+         }
+     };
+-    let pid = child.id();
++    let me = io.identify(child.id());
+     let (mut recorded, mut ticks, mut changed) = (false, 0u32, 0u32);
+     while child.alive() {
+         if !recorded {
+             let stored = update_host_state(io, path, false, |st| {
+-                let ok = setup.check(st).is_ok() && st.tunnel_pid == seen;
++                let ok = setup.check(st).is_ok() && st.tunnel() == seen;
+                 if ok {
+-                    st.tunnel_pid = pid;
++                    st.set_tunnel(me.clone());
+                 }
+                 Ok(ok)
+             });
+             match stored {
+-                Ok(st) if st.tunnel_pid != pid => return child.kill(),
++                Ok(st) if st.tunnel() != me => return child.kill(),
+                 Ok(st) => {
+                     recorded = true;
+                     if st.url.is_empty() {
+@@ -1706,7 +1904,7 @@ fn claim_host(
+     let st = update_host_state(io, path, mode == "direct", |st| {
+         setup.check(st)?;
+         prepare_state(io, opts, mode, &secret, st)?;
+-        st.mcp_pid = std::process::id();
++        st.set_bridge(io.identify(std::process::id()));
+         Ok(true)
+     })?;
+     Ok((listener, st, exe, dc_entry))
+@@ -1774,6 +1972,13 @@ mod tests {
+         in_use: Mutex<bool>,
+         /// PIDs that survive being ended.
+         stuck: Mutex<Vec<u32>>,
++        /// PIDs whose start cannot be read.
++        unknown: Mutex<Vec<u32>>,
++        /// The same, but only the next time.
++        unknown_once: Mutex<Vec<u32>>,
++        /// PIDs that went to a newer process.
++        reborn: Mutex<Vec<u32>>,
++        slept: Mutex<Duration>,
+         /// Packages that were tried and that a bridge was started with.
+         used: Mutex<Vec<String>>,
+         minted: String,
+@@ -1803,6 +2008,10 @@ mod tests {
+                 serves: (18765, "s".repeat(40)).into(),
+                 in_use: Default::default(),
+                 stuck: Default::default(),
++                unknown: Default::default(),
++                unknown_once: Default::default(),
++                reborn: Default::default(),
++                slept: Default::default(),
+                 used: Default::default(),
+                 minted: jwt(80_000),
+                 child_ticks: 2,
+@@ -1904,6 +2113,7 @@ mod tests {
+             self.0.store(0, Ordering::SeqCst);
+         }
+     }
++    thread_local!(pub(super) static BLIND: std::cell::Cell<u32> = const { std::cell::Cell::new(0) });
+     thread_local!(static KILLED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) });
+ 
+     impl HostIo for Fake {
+@@ -1926,7 +2136,8 @@ mod tests {
+         fn ready_wait(&self) -> Duration {
+             Duration::from_millis(50)
+         }
+-        fn pause(&self, _: Duration) {
++        fn pause(&self, d: Duration) {
++            *self.slept.lock().unwrap() += d;
+             let _ = self.hit("pause");
+         }
+         fn warn(&self, text: &str) {
+@@ -1977,20 +2188,32 @@ mod tests {
+             self.hit("open")?;
+             Ok(Box::new(FakeChild(Arc::new(self.child_ticks.into()))))
+         }
+-        fn running(&self, pid: u32, _: &[&str]) -> bool {
+-            pid != 0 && self.alive.lock().unwrap().contains(&pid)
++        /// Every process of this fake machine started at its PID.
++        fn identify(&self, pid: u32) -> Proc {
++            let reborn = self.reborn.lock().unwrap().contains(&pid);
++            Proc { pid, start: if reborn { "before".into() } else { format!("s{pid}") } }
+         }
+-        fn kill(&self, pid: u32, names: &[&str]) {
++        fn running(&self, p: &Proc, names: &[&str]) -> Result<bool, String> {
++            let mut once = self.unknown_once.lock().unwrap();
++            let blink = once.iter().position(|n| *n == p.pid).map(|i| once.remove(i)).is_some();
++            if blink || self.unknown.lock().unwrap().contains(&p.pid) {
++                return Err(format!("unknown {} {}", names[0], p.pid));
++            }
++            Ok(self.runs(p.pid) && (p.start.is_empty() || *p == self.identify(p.pid)))
++        }
++        fn kill(&self, p: &Proc, names: &[&str]) -> Result<(), String> {
+             assert_eq!(names, TUNNEL_IMAGES);
+-            if !self.runs(pid) {
+-                return;
++            if !self.running(p, names)? {
++                return Ok(());
+             }
++            let pid = p.pid;
+             self.log.lock().unwrap().push(format!("kill {}", pid));
+             self.end(pid);
+-            let _ = self.hit("kill-tunnel");
++            self.hit("kill-tunnel")
+         }
+-        fn stop_bridge(&self, pid: u32, port: u16, secret: &str, force: bool) -> Result<(), String> {
+-            if pid == std::process::id() || !self.alive.lock().unwrap().contains(&pid) {
++        fn stop_bridge(&self, p: &Proc, port: u16, secret: &str, force: bool) -> Result<(), String> {
++            let pid = p.pid;
++            if pid == std::process::id() || !self.running(p, &BRIDGE_IMAGES)? {
+                 return Ok(());
+             }
+             self.log.lock().unwrap().push(format!("{} {}", if force { "force" } else { "stop" }, pid));
+@@ -2066,6 +2289,10 @@ mod tests {
+         *f.health.lock().unwrap() = None;
+         f
+     }
++    /// As in a file of an older version.
++    fn named(pid: u32) -> Proc {
++        Proc { pid, start: String::new() }
++    }
+     type Edit = fn(&mut HostState);
+     const OTHER_SETUPS: [Edit; 3] = [
+         |st| {
+@@ -2460,7 +2687,7 @@ mod tests {
+             assert_eq!(done, want.map_err(String::from));
+             // On a slow PC the limit may end before the program has written its number.
+             if let Ok(pid) = fs::read_to_string(f.dir.join("dc.js.pid")) {
+-                assert!(!is_ours(pid.parse().unwrap(), &["node"]), "{mode}");
++                assert!(!is_ours(&named(pid.parse().unwrap()), &["node"]).unwrap(), "{mode}");
+             }
+         }
+     }
+@@ -2756,11 +2983,11 @@ mod tests {
+                 }
+                 "supervise" => {
+                     claim_host(&f, &opts(), &f.path).unwrap();
+-                    want.mcp_pid = std::process::id();
++                    want.set_bridge(f.identify(std::process::id()));
+                 }
+                 "tunnel" | "tunnel asks" => {
+                     tunnel_round(&f, x, &setup(), &f.path);
+-                    want.tunnel_pid = 777;
++                    want.set_tunnel(f.identify(777));
+                     if call == "tunnel asks" {
+                         want.url = "https://u.devtunnels.ms".into();
+                     }
+@@ -3106,6 +3333,383 @@ mod tests {
+         assert_eq!((f.disk().port, f.left(".tmp-")), (4, 0));
+     }
+ 
++    fn old(pid: u32) -> Proc {
++        Proc { pid, start: "before".into() }
++    }
++    /// A running host whose file has this start for both processes.
++    fn started(name: &str, of: fn(&Fake, u32) -> Proc) -> Fake {
++        let f = running(name);
++        f.edit(|st| {
++            st.set_bridge(of(&f, 100));
++            st.set_tunnel(of(&f, 200));
++            // What the PowerShell version left there says nothing and stays.
++            (st.mcp_start_file_time_utc, st.tunnel_start_file_time_utc) = (123, 456);
++        });
++        f
++    }
++
++    #[test]
++    fn g22_a_pid_of_another_process_is_not_ours() {
++        struct Node(std::process::Child);
++        impl Drop for Node {
++            fn drop(&mut self) {
++                let _ = (self.0.kill(), self.0.wait());
++            }
++        }
++        let node = crate::bridge::find_node_exe().unwrap();
++        let run = || Node(Command::new(&node).args(["-e", "setInterval(() => {}, 1000)"]).spawn().unwrap());
++        let seen = |start: &str| Ok(Some(Seen { image: Some("node".into()), start: start.into() }));
++        let ours = |start: &str, seen| judge(&Proc { pid: 7, start: start.into() }, seen, &BRIDGE_IMAGES);
++        assert!(!ours("linux:a:77", seen("linux:b:77")).unwrap() && !ours("linux:a:77", Ok(None)).unwrap());
++        assert!(ours("", seen("")).unwrap() && !RealIo.running(&named(0), &BRIDGE_IMAGES).unwrap());
++        let no_name = Ok(Some(Seen { image: None, start: "linux:a:77".into() }));
++        for e in [ours("linux:a:77", seen("")), ours("linux:a:77", Err("why".into())), ours("", Err("why".into())), ours("", no_name)] {
++            let e = e.unwrap_err();
++            assert!(e.contains("PID 7 is still the dkmt-hostd") && e.contains("set its PID in the state file to 0"), "{e}");
++        }
++        for (image, bridge, tunnel) in [("dkmt-hostd", true, false), ("node.exe", true, false), ("devtunnel.exe", false, true), ("bash", false, false)] {
++            let seen = || Ok(Some(Seen { image: Some(image.into()), start: "x".into() }));
++            assert_eq!([&BRIDGE_IMAGES[..], &TUNNEL_IMAGES].map(|n| judge(&named(7), seen(), n).unwrap()), [bridge, tunnel], "{image}");
++        }
++        // Not opened: gone, a process of another program, or unknown.
++        for (code, listed, gone) in [(87, Some("node.exe"), true), (5, Some("svchost.exe"), true), (5, Some("node.exe"), false), (5, Some(""), false), (5, None, false)] {
++            assert_eq!(unopened(code, listed, &BRIDGE_IMAGES).is_ok(), gone, "{code} {listed:?}");
++        }
++        #[cfg(windows)]
++        {
++            let me = env::current_exe().unwrap().file_name().unwrap().to_string_lossy().to_ascii_lowercase();
++            assert_eq!((win::listed(std::process::id()), win::listed(4), win::listed(3)), (Some(me), Some("system".into()), None));
++        }
++        for (wait, code, want) in [(258, None, Some(true)), (0, Some(259), Some(false)), (9, Some(259), Some(true)), (9, Some(0), Some(false)), (9, None, None)] {
++            assert_eq!(runs(wait, code), want);
++        }
++        #[cfg(not(windows))]
++        {
++            let boot = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
++            let stat = format!("7 (node) S {}1 0 99", "0 ".repeat(16));
++            let bad = |e: i32| Err(std::io::Error::from_raw_os_error(e));
++            let look = |stat: &str, boot: &str| seen_in(Ok(stat.into()), Ok(boot.into()));
++            for e in [2, 3] {
++                assert!(seen_in(bad(e), Ok(boot.into())).unwrap().is_none());
++            }
++            assert!(seen_in(bad(13), Ok(boot.into())).is_err());
++            assert_eq!(look(&stat, &format!("{boot}\n")).unwrap().unwrap().start, format!("linux:{boot}:99"));
++            // Read, but not whole: that says nothing about the process.
++            for cut in ["", "7 (node) S 1", stat.trim_end_matches(" 99"), stat.trim_end_matches("99")] {
++                assert!(look(cut, boot).is_err(), "{cut}");
++            }
++            for boot in ["", "\n", "aaaaaaaa"] {
++                assert_eq!(look(&stat, boot).unwrap().unwrap().start, "");
++            }
++            assert_eq!(seen_in(Ok(stat.clone()), bad(13)).unwrap().unwrap().start, "");
++        }
++        // The caller never ends itself.
++        let me = RealIo.identify(std::process::id());
++        assert!(RealIo.running(&me, &TUNNEL_IMAGES).unwrap() && !me.start.is_empty());
++        RealIo.kill(&me, &TUNNEL_IMAGES).unwrap();
++        assert_eq!(RealIo.identify(0), named(0));
++        // Nobody listens there: whoever asks the bridge gets an error.
++        let closed = TcpListener::bind(("127.0.0.1", 0)).unwrap().local_addr().unwrap().port();
++        for by_kill in [true, false] {
++            let mut child = run();
++            // Linux counts the start in steps of 10 ms.
++            thread::sleep(Duration::from_millis(50));
++            let other = run();
++            let real = RealIo.identify(child.0.id());
++            let reused = Proc { pid: real.pid, start: RealIo.identify(other.0.id()).start };
++            #[cfg(windows)]
++            {
++                let born: u64 = real.start.strip_prefix("windows:").unwrap().parse().unwrap();
++                let age = now_epoch_f64() - (born as f64 / 1e7 - 11_644_473_600.0);
++                assert!((-5.0..60.0).contains(&age), "{age}");
++            }
++            #[cfg(not(windows))]
++            {
++                let boot = fs::read_to_string("/proc/sys/kernel/random/boot_id").unwrap();
++                let stat = fs::read_to_string(format!("/proc/{}/stat", real.pid)).unwrap();
++                let ticks = stat.rsplit(") ").next().unwrap().split(' ').nth(19).unwrap();
++                assert_eq!(real.start, format!("linux:{}:{}", boot.trim(), ticks));
++            }
++            let end = |p: &Proc, names: &[&str]| match by_kill {
++                true => RealIo.kill(p, names).unwrap(),
++                false => RealIo.stop_bridge(p, closed, "s", true).unwrap(),
++            };
++            // Unknown: every way to end it says so and leaves it alone.
++            BLIND.with(|b| b.set(real.pid));
++            assert!(RealIo.running(&real, &BRIDGE_IMAGES).is_err() && RealIo.kill(&real, &BRIDGE_IMAGES).is_err());
++            assert!([true, false].iter().all(|force| RealIo.stop_bridge(&real, closed, "s", *force).unwrap_err().contains("blind")));
++            BLIND.with(|b| b.set(0));
++            // The start of another process: same PID, same program, not ours, so not even asked.
++            assert!(!RealIo.running(&reused, &BRIDGE_IMAGES).unwrap());
++            RealIo.stop_bridge(&reused, closed, "s", false).unwrap();
++            end(&reused, &BRIDGE_IMAGES);
++            thread::sleep(Duration::from_millis(300));
++            assert!(child.0.try_wait().unwrap().is_none(), "ended a process that is not ours");
++            // Without a start the name decides. With it the name is not asked: a program may be renamed while it runs.
++            assert!(RealIo.running(&named(real.pid), &BRIDGE_IMAGES).unwrap() && !RealIo.running(&named(real.pid), &TUNNEL_IMAGES).unwrap());
++            assert!(RealIo.running(&real, &TUNNEL_IMAGES).unwrap());
++            RealIo.kill(&named(real.pid), &TUNNEL_IMAGES).unwrap();
++            assert!(RealIo.running(&real, &BRIDGE_IMAGES).unwrap());
++            end(&real, &TUNNEL_IMAGES);
++            for _ in 0..100 {
++                if !RealIo.running(&real, &BRIDGE_IMAGES).unwrap() {
++                    break;
++                }
++                thread::sleep(Duration::from_millis(50));
++            }
++            assert!(!RealIo.running(&real, &BRIDGE_IMAGES).unwrap() && !RealIo.running(&named(real.pid), &BRIDGE_IMAGES).unwrap());
++            assert!(child.0.try_wait().unwrap().is_some());
++        }
++    }
++
++    #[test]
++    fn g23_pid_and_start_change_together() {
++        let id = |pid| Proc { pid, start: format!("s{pid}") };
++        let none = Proc::default;
++        let f = stopped("g23");
++        claim_host(&f, &opts(), &f.path).unwrap();
++        assert_eq!(f.disk().bridge(), id(std::process::id()));
++        tunnel_round(&f, Path::new("x"), &setup(), &f.path);
++        assert_eq!((f.disk().bridge(), f.disk().tunnel()), (id(std::process::id()), id(777)));
++        let text = String::from_utf8(f.bytes().unwrap()).unwrap();
++        assert!(text.contains(r#""tunnelStartId": "s777""#) && text.contains(r#""mcpStartId": "s"#), "{text}");
++        assert!(!serde_json::to_string(&host()).unwrap().contains("StartId"));
++        // Both commands that end processes, in a file of this version and of an older one.
++        let run = |f: &Fake, moves: bool, force: bool| match moves {
++            true => start(f, &HostOptions { port: 18766, force, ..opts() }, &f.path, None).map(|_| ()).unwrap(),
++            false => stop(f, &f.path, 18765, force).map(|_| ()).unwrap(),
++        };
++        for (moves, force) in [(false, false), (false, true), (true, false), (true, true)] {
++            for of in [Fake::identify, |_: &Fake, pid| named(pid)] {
++                let f = started("g23b", of);
++                run(&f, moves, force);
++                assert_eq!((f.disk().bridge(), f.disk().tunnel()), (none(), none()));
++                assert!(!f.runs(100) && !f.runs(200));
++                assert_eq!((f.disk().mcp_start_file_time_utc, f.disk().tunnel_start_file_time_utc), (123, 456));
++                // The same PID recorded again meanwhile, for a newer process: that record stays.
++                let f = started("g23c", of).on("kill-tunnel", |f| {
++                    f.edit(|st| (st.set_bridge(old(100)), st.set_tunnel(old(200))).0);
++                });
++                run(&f, moves, force);
++                assert_eq!((f.disk().bridge(), f.disk().tunnel()), (old(100), old(200)));
++            }
++            // Both PIDs went to other programs: nothing is ended, nothing is in the way.
++            let f = started("g23d", |_, pid| old(pid));
++            run(&f, moves, force);
++            assert!(f.runs(100) && f.runs(200));
++            assert_eq!((f.disk().bridge(), f.disk().tunnel(), f.count("spawn")), (none(), none(), moves as usize));
++            assert_eq!(f.count("try"), 0, "no host of ours to keep, so nothing to try first");
++        }
++        // A healthy host is used again, and its record stays.
++        let f = started("g23f", Fake::identify);
++        start(&f, &opts(), &f.path, None).unwrap();
++        assert_eq!((f.disk().bridge(), f.disk().tunnel(), f.count("spawn")), (id(100), id(200), 0));
++        // A tunnel recorded while this one was opening wins, even with a PID seen before.
++        for pid in [200, 777] {
++            let f = stopped("g23g").on("open", move |f| f.edit(|st| st.set_tunnel(old(pid))));
++            KILLED.with(|k| k.set(0));
++            tunnel_round(&f, Path::new("x"), &setup(), &f.path);
++            assert_eq!((KILLED.with(|k| k.get()), f.disk().tunnel()), (1, old(pid)));
++        }
++        // The other three places that ask whether the tunnel runs.
++        for (of, runs) in [(Fake::identify as fn(&Fake, u32) -> Proc, true), (|_, pid| named(pid), true), (|_, pid| old(pid), false)] {
++            let f = started("g23e", of);
++            assert!(status_json(&f, Some(&f.disk()), 0).contains(&format!(r#""TunnelReady":{runs}"#)));
++            f.log.lock().unwrap().clear();
++            refresh_token(&f, &opts(), &f.path, false).unwrap();
++            assert_eq!(f.count("port"), !runs as usize, "only `start` looks at the port of the tunnel");
++            tunnel_round(&f, Path::new("x"), &setup(), &f.path);
++            assert_eq!((f.count("open"), f.disk().tunnel()), (!runs as usize, if runs { of(&f, 200) } else { id(777) }));
++        }
++    }
++
++    #[test]
++    fn g24_stop_remembers_what_did_not_end() {
++        for of in [Fake::identify as fn(&Fake, u32) -> Proc, |_, pid| named(pid)] {
++            for (stuck, force) in [(100, true), (100, false), (200, true), (200, false)] {
++                let f = started("g24", of);
++                f.stuck.lock().unwrap().push(stuck);
++                let before = f.bytes();
++                let e = stop(&f, &f.path, 18765, force).unwrap_err();
++                assert!(e.contains("did not end") && e.contains(&format!("PID {stuck}")), "{e}");
++                assert_eq!((f.count("pause"), *f.slept.lock().unwrap()), (50, Duration::from_secs(5)));
++                if stuck == 100 {
++                    assert_eq!((f.bytes(), f.runs(200)), (before, true));
++                } else {
++                    assert_eq!((f.disk().bridge(), f.disk().tunnel()), (Proc::default(), of(&f, 200)));
++                }
++                // Once it has ended by itself, the same command finishes.
++                f.stuck.lock().unwrap().clear();
++                f.end(stuck);
++                stop(&f, &f.path, 18765, force).unwrap();
++                assert_eq!((f.disk().bridge(), f.disk().tunnel()), (Proc::default(), Proc::default()));
++            }
++        }
++    }
++
++    #[test]
++    fn g26_the_tunnel_waits_for_its_own_host() {
++        let stop_it = |f: &Fake, force| stop(f, &f.path, 18765, force).map(|_| ());
++        type Change = fn(&mut HostOptions);
++        let changes: [Change; 3] = [|o| o.port = 18766, |o| o.tunnel_id = "other".into(), |o| o.transport_mode = "direct".into()];
++        for of in [Fake::identify as fn(&Fake, u32) -> Proc, |_, pid| named(pid)] {
++            let pids: &[u32] = if of(&stopped("g26f"), 1).start.is_empty() { &[101] } else { &[100, 101] };
++            for change in changes {
++                for force in [true, false] {
++                    let start_it = |f: &Fake| {
++                        let mut o = HostOptions { force, ..opts() };
++                        change(&mut o);
++                        start(f, &o, &f.path, None).map(|_| ())
++                    };
++                    // The host does not end: its tunnel is left alone.
++                    let f = started("g26", of);
++                    f.stuck.lock().unwrap().push(100);
++                    let before = f.bytes();
++                    let e = start_it(&f).unwrap_err();
++                    assert!(e.contains("dkmt-hostd (PID 100) did not end"), "{e}");
++                    assert_eq!((f.bytes(), f.runs(200), f.count("spawn"), f.count("pause")), (before, true, 0, 50));
++                    // It does end, but late: only then the tunnel goes, which has 5 seconds of its own.
++                    let f = started("g26b", of).on("pause", |f| {
++                        if f.count("pause") == 10 {
++                            assert!(f.runs(200));
++                            f.stuck.lock().unwrap().retain(|n| *n != 100);
++                            f.end(100);
++                        }
++                    });
++                    f.stuck.lock().unwrap().extend([100, 200]);
++                    let e = start_it(&f).unwrap_err();
++                    assert!(e.contains("devtunnel (PID 200) did not end"), "{e}");
++                    assert_eq!((f.count("pause"), f.count("spawn"), f.disk().tunnel()), (60, 0, of(&f, 200)));
++                    // Another command replaces the host, here even with the same PID: that host keeps its tunnel.
++                    // (In a file without starts it cannot be told from the old one, which then counts as not ended.)
++                    for &pid in pids {
++                        let f = started("g26c", of).on("stopped", move |f| {
++                            f.alive.lock().unwrap().extend([pid, 201]);
++                            f.reborn.lock().unwrap().push(pid);
++                            f.edit(|st| (st.set_bridge(old(pid)), st.set_tunnel(f.identify(201))).0);
++                        });
++                        let e = start_it(&f).unwrap_err();
++                        assert!(e.contains(&format!("just started a host (PID {pid})")), "{e}");
++                        assert_eq!((f.disk().bridge(), f.disk().tunnel(), f.runs(201), f.count("spawn")), (old(pid), f.identify(201), true, 0));
++                    }
++                }
++            }
++            for force in [true, false] {
++                for &pid in pids {
++                    let f = started("g26d", of).on("stopped", move |f| {
++                        f.alive.lock().unwrap().extend([pid, 201]);
++                        f.reborn.lock().unwrap().push(pid);
++                        f.edit(|st| (st.set_bridge(old(pid)), st.set_tunnel(f.identify(201))).0);
++                    });
++                    stop_it(&f, force).unwrap();
++                    assert_eq!((f.disk().bridge(), f.disk().tunnel(), f.runs(201)), (old(pid), f.identify(201), true));
++                }
++                // The host itself opened another tunnel just before it ended: that one is ended too.
++                let f = started("g26e", of).on("stopped", |f| {
++                    f.alive.lock().unwrap().push(201);
++                    f.edit(|st| st.set_tunnel(f.identify(201)));
++                });
++                stop_it(&f, force).unwrap();
++                assert_eq!((f.disk().tunnel(), f.runs(201)), (Proc::default(), false));
++            }
++        }
++    }
++
++    #[test]
++    fn g25_what_cannot_be_told_is_kept() {
++        let begin = |f: &Fake, port, mode: &str, force| {
++            start(f, &HostOptions { port, transport_mode: mode.into(), force, ..opts() }, &f.path, None).map(|_| ())
++        };
++        let hung = |f: &Fake| *f.health.lock().unwrap() = None;
++        for (pid, name) in [(100, "dkmt-hostd"), (200, "devtunnel")] {
++            let want = format!("unknown {name} {pid}");
++            // Known when the command begins: nothing at all happens, for any command.
++            for n in 0..10 {
++                let f = started("g25", Fake::identify);
++                f.unknown.lock().unwrap().push(pid);
++                let before = f.bytes();
++                if (1..8).contains(&n) {
++                    hung(&f);
++                }
++                let done = match n {
++                    0 | 1 => begin(&f, 18765, "", false),
++                    2 => begin(&f, 18766, "", false),
++                    3 => begin(&f, 18765, "direct", false),
++                    4 => begin(&f, 18766, "", true),
++                    5 | 8 => refresh_token(&f, &opts(), &f.path, true).map(|_| ()),
++                    9 => {
++                        f.edit(|st| st.transport_mode = "direct".into());
++                        let direct = f.bytes();
++                        let done = refresh_token(&f, &opts(), &f.path, true).map(|_| ());
++                        assert_eq!(f.bytes(), direct);
++                        f.edit(|st| st.transport_mode.clear());
++                        done
++                    }
++                    _ => stop(&f, &f.path, 18765, n == 7).map(|_| ()),
++                };
++                assert_eq!(done.unwrap_err(), want, "{n}");
++                if (6..8).contains(&n) && pid == 200 {
++                    // `stop` has finished with the bridge by then.
++                    assert_eq!((f.disk().bridge(), f.disk().tunnel(), f.runs(200)), (Proc::default(), f.identify(200), true));
++                } else {
++                    assert_eq!((f.bytes(), f.calls(), f.runs(100), f.runs(200)), (before, vec![], true, true), "{n}");
++                }
++            }
++            // Only later, after the bridge or the tunnel was ended: no new host, and both records stay.
++            for (at, moves, n) in [("stopped", false, 0), ("stopped", true, 1), ("kill-tunnel", true, 1), ("try", true, 1), ("stopped", true, 2)] {
++                let f = started("g25b", Fake::identify).on(at, move |f| f.unknown.lock().unwrap().push(pid));
++                hung(&f);
++                let done = match n {
++                    0 => stop(&f, &f.path, 18765, false).map(|_| ()),
++                    1 => begin(&f, 18766, "", false),
++                    _ => begin(&f, 18765, "", false),
++                };
++                assert_eq!((done.unwrap_err(), f.count("spawn"), f.disk().tunnel()), (want.clone(), 0, f.identify(200)), "{at}");
++                let forgotten = !moves && pid == 200;
++                assert_eq!(f.disk().bridge(), if forgotten { Proc::default() } else { f.identify(100) });
++            }
++        }
++        // `stop` ended the tunnel and then cannot tell whether it is gone; `start` finds that out while it writes.
++        let f = started("g25e", Fake::identify).on("kill-tunnel", |f| f.unknown.lock().unwrap().push(200));
++        assert_eq!(stop(&f, &f.path, 18765, true).unwrap_err(), "unknown devtunnel 200");
++        assert_eq!((f.disk().bridge(), f.disk().tunnel()), (Proc::default(), f.identify(200)));
++        for (pid, name) in [(100, "dkmt-hostd"), (200, "devtunnel")] {
++            let f = started("g25f", Fake::identify).on("health", move |f| f.unknown.lock().unwrap().push(pid));
++            let before = f.bytes();
++            assert_eq!(begin(&f, 18765, "", false).unwrap_err(), format!("unknown {name} {pid}"));
++            assert_eq!(f.bytes(), before);
++        }
++        // A host that another command has just recorded.
++        let f = stopped("g25c").on("dc", |f| {
++            f.edit(|st| st.set_bridge(f.identify(101)));
++            f.unknown_once.lock().unwrap().push(101);
++        });
++        assert_eq!((begin(&f, 18765, "", false).unwrap_err().as_str(), f.count("spawn")), ("unknown dkmt-hostd 101", 0));
++        // Unknown for a moment, just when the tunnel is to be ended or the token is to be made.
++        for n in 0..3 {
++            let f = started("g25g", Fake::identify);
++            let f = if n == 2 { f } else { f.on("stopped", |f| f.unknown_once.lock().unwrap().push(200)) };
++            let done = match n {
++                0 => stop(&f, &f.path, 18765, true).map(|_| ()),
++                1 => begin(&f, 18766, "", true),
++                _ => {
++                    f.unknown_once.lock().unwrap().push(200);
++                    refresh_token(&f, &opts(), &f.path, true).map(|_| ())
++                }
++            };
++            assert_eq!((done.unwrap_err().as_str(), f.disk().tunnel(), f.runs(200), f.count("spawn")), ("unknown devtunnel 200", f.identify(200), true, 0));
++        }
++        // The tunnel: `status` says so, a healthy host is left alone, and no second one is opened.
++        let f = started("g25d", Fake::identify);
++        f.unknown.lock().unwrap().push(200);
++        let before = f.bytes();
++        assert!(status_json(&f, Some(&f.disk()), 0).contains(r#""TunnelReady":null"#));
++        assert_eq!(refresh_token(&f, &opts(), &f.path, true).unwrap_err(), "unknown devtunnel 200");
++        tunnel_round(&f, Path::new("x"), &setup(), &f.path);
++        assert_eq!((f.count("open"), f.warned("unknown devtunnel 200"), f.bytes()), (0, 1, before));
++        assert_eq!(*f.slept.lock().unwrap(), Duration::from_secs(5));
++    }
++
+     #[test]
+     fn g21_waits_for_the_end_of_the_host() {
+         // A failed check leaves no process behind.
+@@ -3123,6 +3727,7 @@ mod tests {
+                    r.setHeader('X-DKMT-Actual-Computer', {:?});
+                    r.statusCode = q.url === '/shutdown' ? {status} : 200;
+                    r.end('{{\"error\":\"Busy\"}}');
++                   if ({linger} === 1500) process.title = 'renamed';
+                    if (q.url === '/shutdown') setTimeout(() => process.exit(0), {linger});
+                  }}).listen(0, '127.0.0.1', () => console.log(s.address().port));",
+                 local_hostname()
+@@ -3135,8 +3740,8 @@ mod tests {
+         };
+         let (pid, port, mut child) = host(200, 900);
+         // Its parent does not look after it meanwhile, so on Linux it ends as a zombie.
+-        RealIo.stop_bridge(pid, port, "s", false).unwrap();
+-        assert!(!is_ours(pid, &BRIDGE_IMAGES) && child.0.try_wait().unwrap().is_some());
++        RealIo.stop_bridge(&named(pid), port, "s", false).unwrap();
++        assert!(!is_ours(&named(pid), &BRIDGE_IMAGES).unwrap() && child.0.try_wait().unwrap().is_some());
+         for (wait, code, named, want) in [
+             (258, Some(259), true, Some("node")),
+             (258, Some(0), true, Some("node")),
+@@ -3155,23 +3760,26 @@ mod tests {
+         for _ in 0..5 {
+             let (pid, port, mut child) = host(200, 0);
+             assert!(ask_bridge(port, "s", "POST /shutdown", SHUTDOWN_ANSWER).is_some());
+-            while is_ours(pid, &BRIDGE_IMAGES) {}
++            while is_ours(&named(pid), &BRIDGE_IMAGES).unwrap() {}
+             assert!(child.0.try_wait().unwrap().is_some(), "counted as ended while it still was ending");
+         }
+         #[cfg(not(windows))]
+         for (state, threads, runs) in [("S", 1, true), ("Z", 2, true), ("Z", 1, false), ("Z", 0, false)] {
+             let stat = format!("7 (Node) {state} {}{threads} 0 99", "0 ".repeat(16));
+-            assert_eq!(image_from_stat(&stat).as_deref(), runs.then_some("node"), "{stat}");
++            assert_eq!(image_from_stat(&stat), Some(("node".to_string(), 99, runs)), "{stat}");
+         }
++        let (pid, port, _child) = host(200, 1500);
++        let why = stop_bridge(&RealIo.identify(pid), port, "s", false, Duration::from_millis(150)).unwrap_err();
++        assert!(why.contains("agreed to stop"), "{why}");
+         for (status, says, never) in [(200, "agreed to stop", "did not stop"), (409, "did not stop", "agreed to stop")] {
+             let (pid, port, mut child) = host(status, 60_000);
+             let t0 = Instant::now();
+-            let why = stop_bridge(pid, port, "s", false, Duration::from_millis(200)).unwrap_err();
++            let why = stop_bridge(&named(pid), port, "s", false, Duration::from_millis(200)).unwrap_err();
+             assert!(t0.elapsed() < Duration::from_secs(8));
+-            assert!(is_ours(pid, &BRIDGE_IMAGES));
++            assert!(is_ours(&named(pid), &BRIDGE_IMAGES).unwrap());
+             assert!(why.contains(says) && !why.contains(never) && why.contains("--force"), "{why}");
+             assert!(why.contains(&format!("PID {pid}")), "{why}");
+-            stop_bridge(pid, port, "s", true, Duration::ZERO).unwrap();
++            stop_bridge(&named(pid), port, "s", true, Duration::ZERO).unwrap();
+             child.0.wait().unwrap();
+         }
+ 

@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1980",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "39018b19922c793e8aec412a5f3cbcebe56233c36e5ff151c8b9e601108d887b",
+  "luc": "2026-12-26T18:43:32Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1980/review/dac_ta-2/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "shadow-measurement-error-propagation",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "shadow-measurement-error-propagation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "dac_ta-2/stdout.log mục 2: t143 đạt năm nhánh, G4b giữ mẫu số, bảng bốn dòng khớp"
+    }
+  ]
+}

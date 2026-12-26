@@ -9539,6 +9539,20 @@ _P3 = lambda x, w, h: h and x["review_comments"].append({"id": 11, "user": {"log
                                                          "pull_request_url": f"{_API834}pulls/55"})
 _P3M = lambda *dong: lambda x, w, h: (_P3(x, w, h), _CMT(*dong)(x, w, h))  # noqa: E731
 _DEV = {".claude/dev/x.py": "a = 1\n"}
+_K6_UNKNOWN = dict(spec_path="ops/land/X.md", them={"ops/land/x.py": "a = 1\n"})
+
+
+def _k6_win(*dong, **doi):
+    """#1954: lời chốt tuỳ chọn và một lượt Windows xanh, chỉ đổi trường đang thử."""
+    def dat(x, w, h):
+        if h:
+            if dong:
+                _CMT(*dong)(x, w, h)
+            _WIN([{"id": "t1", "ket_qua": "passed"}])(x, w, h)
+            x["win"].update(doi)
+    return dat
+
+
 CASES += [
     ("cong_c_merge_du", _c1106_ca(0)),
     ("cong_c_m6_hai_thieu", _c1106_ca(12, "K2 CI; K4 review offline", doi=lambda x, w, h: h and (x["jobs"][0].update(conclusion="failure"),
@@ -9574,6 +9588,21 @@ CASES += [
     ("cong_c_k6_luu_tru", _c1106_ca(0, spec_path="ops/land/X.md", them={"ops/land/a.yaml": "a: 1\n"})),
     ("cong_c_k6_land_py_unknown", _c1106_ca(12, "K6", spec_path="ops/land/X.md", them={"ops/land/x.py": "a = 1\n"})),
     ("cong_c_k6_unknown_chot", _c1106_ca(0, spec_path="ops/land/X.md", them={"ops/land/x.py": "a = 1\n"}, doi=_CMT("windows: H not_required"))),
+    ("cong_c_k6_unknown_required_win", _c1106_ca(0, **_K6_UNKNOWN, doi=_k6_win("windows: H required"))),
+    ("cong_c_k6_unknown_required_mien", _c1106_ca(0, **_K6_UNKNOWN, doi=_CMT("windows: H required", "windows: H mien"))),
+    ("cong_c_k6_unknown_win_khong_chot", _c1106_ca(12, "K6", **_K6_UNKNOWN, doi=_k6_win())),
+    ("cong_c_k6_unknown_required_khong_win", _c1106_ca(12, "K6", **_K6_UNKNOWN, doi=_CMT("windows: H required"))),
+    ("cong_c_k6_unknown_chot_sha_khac", _c1106_ca(12, "K6", **_K6_UNKNOWN, doi=_k6_win(f"windows: {'0' * 40} required"))),
+    ("cong_c_k6_unknown_hai_chot", _c1106_ca(12, "K6", **_K6_UNKNOWN, doi=_k6_win("windows: H required", "windows: H not_required"))),
+    ("cong_c_k6_unknown_win_sha_khac", _c1106_ca(12, "K6", **_K6_UNKNOWN, doi=_k6_win("windows: H required", sha="0" * 40))),
+    ("cong_c_k6_unknown_win_linux", _c1106_ca(12, "K6", **_K6_UNKNOWN, doi=_k6_win("windows: H required", os="Linux"))),
+    ("cong_c_k6_unknown_win_rong", _c1106_ca(12, "K6", **_K6_UNKNOWN, doi=_k6_win("windows: H required", tests=[]))),
+    ("cong_c_k6_unknown_win_failed", _c1106_ca(12, "K6", **_K6_UNKNOWN,
+                                              doi=_k6_win("windows: H required", tests=[{"id": "t1", "ket_qua": "failed"}]))),
+    ("cong_c_k6_unknown_win_trung_id", _c1106_ca(12, "K6", **_K6_UNKNOWN,
+                                                doi=_k6_win("windows: H required", tests=[{"id": "t1", "ket_qua": "passed"}] * 2))),
+    ("cong_c_k6_unknown_win_id_rong", _c1106_ca(12, "K6", **_K6_UNKNOWN,
+                                               doi=_k6_win("windows: H required", tests=[{"id": "", "ket_qua": "passed"}]))),
     ("cong_c_k6_tu_khoa_py", _c1106_ca(12, "K6", spec_path="ops/land/X.md", them={"ops/land/x.py": "import subprocess\n"},
                                        doi=_CMT("windows: H not_required"))),
     ("cong_c_dong_du", _c1106_ca(0, bb=1)),
@@ -9631,6 +9660,13 @@ MUTANTS.update({
     "c1106_k5_bo_chu_kho": ('d["user"].get("login") != CHU_KHO or ', "", ["cong_c_k5_sai_nguoi"]),
     "c1106_k5_tap_con": ('set(mien[0].split(",")) != mo', 'not mo <= set(mien[0].split(","))', ["cong_c_k5_thua"]),
     "c1106_k6_rong_van_dat": ("isinstance(ts, list) and ts and ", "isinstance(ts, list) and ", ["cong_c_k6_rong"]),
+    "wp1954_k6_required_khong_ap_luat": ('            loai = "required"', '            return',
+                                         ["cong_c_k6_unknown_required_khong_win"]),
+    "wp1954_k6_win_thay_chu_kho": ("if chot_can not in dong:", "if chot_can not in dong and not a.windows_json:",
+                                   ["cong_c_k6_unknown_win_khong_chot"]),
+    "wp1954_k6_bo_kiem_sha": ('w.get("sha") == h and ', "", ["cong_c_k6_unknown_win_sha_khac"]),
+    "wp1954_k6_bo_mau_thuan": ("if chot_can in dong and chot_khong_can in dong:", "if False:",
+                               ["cong_c_k6_unknown_hai_chot"]),
     "c1106_k6_buoc1_bo_duoi": (' and (duoi(p) in DUOI_THU_DONG or PurePosixPath(p).name == "SHA256SUMS")', "", ["cong_c_k6_land_py_unknown"]),
     "c1106_d2_bo": ('elif not (bb["landed"] is True and', 'elif False and (bb["landed"] is True and', ["cong_c_d2_not_measured"]),
     "c1106_d2_bo_nghiem_thu": (' and all(v in DAT_MOC for v in bb["nghiem_thu"].values())', "", ["cong_c_d2_nghiem_thu"]),

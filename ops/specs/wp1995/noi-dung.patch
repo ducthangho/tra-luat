@@ -1,0 +1,250 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index c0f3a39..6b27f46 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -13,6 +13,7 @@ from __future__ import annotations
+ 
+ import argparse
+ import hashlib
++import http.client
+ import importlib.util
+ import io
+ import json
+@@ -24,6 +25,7 @@ import subprocess
+ import sys
+ import tarfile
+ import tempfile
++import urllib.request
+ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ 
+@@ -89,6 +91,24 @@ def gh(duong, phuong_thuc="GET", truong=None):
+         raise Dung(3, f"gh api {duong}: JSON hỏng: {ex}") from None
+ 
+ 
++def gh_doc(duong):
++    """GET một object cho lệnh `may`: `gh` hỏng (hết đăng nhập, chưa cài) thì đọc REST ẩn danh. Kho công khai, chỉ đọc.
++    `HTTPException` (vd `IncompleteRead` khi mạng đứt giữa thân) không phải `OSError`, phải nêu riêng."""
++    try:
++        return gh(duong)
++    except Dung as e:
++        y = urllib.request.Request("https://api.github.com/" + duong,
++                                   headers={"Accept": "application/vnd.github+json", "User-Agent": "don-rac-may"})
++        try:
++            with urllib.request.urlopen(y, timeout=60) as r:
++                kq = json.loads(r.read().decode("utf-8"))
++            if not isinstance(kq, dict):
++                raise ValueError("phản hồi không phải object")
++            return kq
++        except (OSError, ValueError, http.client.HTTPException) as ex:
++            raise Dung(3, f"{e.ly_do}; REST ẩn danh cũng lỗi: {ex!r}") from None
++
++
+ def gh_trang(duong):
+     """Phân trang `per_page=100&page=N` tới trang dưới 100 mục (không dùng `--paginate`)."""
+     tat_ca, trang = [], 1
+@@ -142,18 +162,19 @@ def dung_guong(a) -> Path:
+         g.mkdir(parents=True, exist_ok=True)
+         git_ra(g, "init", "-q", "--bare")
+         (g / DAU_GUONG).write_text(json.dumps({"cong_cu": "ops/don_rac.py"}) + "\n", encoding="utf-8")
+-    git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
+-    may_chu = set()
+-    for dong in git_ra(".", "ls-remote", "--heads", a.remote).splitlines():
+-        sha, ref = dong.split("\t", 1)
+-        may_chu.add((ref.removeprefix("refs/heads/"), sha))
+-    cuc_bo = set()
+-    for dong in git_ra(g, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads").splitlines():
+-        ten, sha = dong.rsplit(" ", 1)
+-        cuc_bo.add((ten, sha))
+-    if may_chu != cuc_bo:
+-        raise Dung(3, f"gương lệch máy chủ: thiếu {sorted(may_chu - cuc_bo)[:5]} thừa {sorted(cuc_bo - may_chu)[:5]}")
+-    return g
++    for _ in range(3):          # nhánh đổi trên máy chủ đúng giữa fetch và ls-remote thì gương lệch: fetch lại
++        git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
++        may_chu = set()
++        for dong in git_ra(".", "ls-remote", "--heads", a.remote).splitlines():
++            sha, ref = dong.split("\t", 1)
++            may_chu.add((ref.removeprefix("refs/heads/"), sha))
++        cuc_bo = set()
++        for dong in git_ra(g, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads").splitlines():
++            ten, sha = dong.rsplit(" ", 1)
++            cuc_bo.add((ten, sha))
++        if may_chu == cuc_bo:
++            return g
++    raise Dung(3, f"gương lệch máy chủ sau 3 lần: thiếu {sorted(may_chu - cuc_bo)[:5]} thừa {sorted(cuc_bo - may_chu)[:5]}")
+ 
+ 
+ class TienDo:
+@@ -162,11 +183,11 @@ class TienDo:
+     def __init__(self, a, can_lease=True):
+         self.a = a
+         self.g = dung_guong(a)
+-        info = gh(f"repos/{a.repo}")
++        info = (gh_doc if a.lenh == "may" else gh)(f"repos/{a.repo}")
+         self.mac_dinh = info.get("default_branch") if isinstance(info, dict) else None
+         if not self.mac_dinh:
+             raise Dung(3, "không đọc được nhánh mặc định")
+-        self.pr_mo = gh_trang(f"repos/{a.repo}/pulls?state=open")
++        self.pr_mo = [] if a.lenh == "may" else gh_trang(f"repos/{a.repo}/pulls?state=open")     # `may` không dùng PR
+         self.nhanh = dict(self._ref("refs/heads"))
+         self.tag = self._tag_commit()
+         self.lp = self.lease = None
+@@ -714,7 +735,7 @@ def xu_ly_thuong(a, bn, td, p, giu):
+     if a.packet is not None and d["packet_issue"] != a.packet:
+         return
+     try:
+-        dong = (gh(f"repos/{a.repo}/issues/{d['packet_issue']}") or {}).get("state") == "closed"
++        dong = (gh_doc(f"repos/{a.repo}/issues/{d['packet_issue']}") or {}).get("state") == "closed"
+     except Dung:
+         bn.them("thu_muc", p, "khong_do_duoc", ma="D8.dau", ghi_chu="không đọc được trạng thái Issue")
+         return
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 0a61eec..4a2c452 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -12,7 +12,9 @@ from __future__ import annotations
+ 
+ import contextlib
+ import hashlib
++import http.client
+ import importlib.util
++import io
+ import json
+ import os
+ import re
+@@ -22,6 +24,7 @@ import sys
+ import tarfile
+ import tempfile
+ import time
++import urllib.request
+ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ from types import SimpleNamespace
+@@ -1477,7 +1480,118 @@ def ci1_mau_dang_ky_duong_va_am():
+ 
+ # ------------------------------------------------------------------ đột biến
+ 
++# ------------------------------------------------------------------ trong tiến trình (wp1995): chạy được cả Linux lẫn Windows
++
++@contextlib.contextmanager
++def trong_tien_trinh():
++    """`don_rac.main` gọi thẳng, `gh` thay bằng hàm. `may` chỉ chạy khô, có `t` (dấu Issue 9) là thư mục thường duy nhất."""
++    with kho() as k, contextlib.ExitStack() as x:
++        spec = importlib.util.spec_from_file_location("don_rac_w", MA["don_rac"])
++        k.m = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(k.m)
++        k.m.TUOI_GIU = timedelta(days=-1)        # mọi tệp đều đủ cũ, khỏi đặt giờ tệp
++        k.nhanh("x")
++        g(k.t, "clone", "-q", k.mc, k.t / "chinh")
++        k.goc = k.t / "goc"
++        (k.goc / "t").mkdir(parents=True)
++        (k.goc / "t/.don-rac.json").write_text('{"packet_issue": 9}')
++        k.m.gh = lambda duong, *_: [] if "/pulls" in duong else {"default_branch": "master", "state": "closed"}
++        x.callback(setattr, urllib.request, "urlopen", urllib.request.urlopen)
++
++        def chay(lenh, rc_mong):
++            bn = k.t / "bn.json"
++            bn.unlink(missing_ok=True)
++            ds = ["--kho", k.t / "chinh", "--sao-luu", k.t / "sl", "--goc-clone", k.goc] if lenh == "may" else []
++            try:
++                rc = k.m.main([str(y) for y in (lenh, "--repo", REPO, "--remote", k.mc, "--guong", k.t / "guong", "--bien-nhan", bn, *ds)])
++            except (OSError, ValueError, http.client.HTTPException) as ex:          # thoát khỏi `main`, tức mất biên nhận
++                rc = repr(ex)
++            bang(rc == rc_mong, f"{lenh}: rc={rc} mong {rc_mong}")
++            return json.loads(bn.read_text(encoding="utf-8")) if bn.exists() else None
++        def gh_hong():
++            def het_dang_nhap(*_):
++                raise k.m.Dung(3, "gh hết đăng nhập (giả)")
++            k.m.gh = het_dang_nhap
++        k.goi, k.gh_hong = chay, gh_hong
++        yield k
++
++
++@ca
++def w01_guong_lech_thi_fetch_lai():
++    with trong_tien_trinh() as k:
++        that, lan = k.m.git_ra, []
++
++        def git_ra(kho_, *a):
++            if a[0] == "ls-remote":
++                lan.append(1)
++                if len(lan) < tot:          # nhánh mới lên máy chủ đúng giữa fetch và ls-remote
++                    g(k.mc, "update-ref", f"refs/heads/moi{tot}-{len(lan)}", "refs/heads/x")
++            return that(kho_, *a)
++        k.m.git_ra = git_ra
++        for lenh in ("nhanh", "pr", "may"):
++            for tot, rc in ((3, 0), (4, 3)):
++                lan.clear()
++                d = k.goi(lenh, rc)
++                bang(len(lan) == 3 and (d is not None) == (rc == 0), f"{lenh}: đo {len(lan)} lần, biên nhận {d is not None}")
++                for n in range(1, tot):
++                    g(k.mc, "update-ref", "-d", f"refs/heads/moi{tot}-{n}")
++
++
++@ca
++def w02_gh_hong_thi_may_doc_an_danh():
++    with trong_tien_trinh() as k:
++        goi = []
++
++        def urlopen(y, timeout):
++            goi.append((y.get_method(), y.full_url, y.has_header("Authorization")))
++            return io.BytesIO(b'{"default_branch": "master", "state": "%s"}' % tt_issue)
++        k.gh_hong()
++        urllib.request.urlopen = urlopen
++        for tt_issue, mong in ((b"closed", ("se_lam", None)), (b"open", ("giu", "D8.dau"))):
++            goi.clear()
++            bang(tt(k.goi("may", 0), "thu_muc", k.goc / "t") == mong, f"Issue {tt_issue}: không ra {mong}")
++            bang(goi == [("GET", f"https://api.github.com/repos/{REPO}{d}", False) for d in ("", "/issues/9")], f"{goi}")
++        goi.clear()
++        for lenh in ("nhanh", "pr"):
++            k.goi(lenh, 3)
++        bang(not goi, f"nhanh, pr không được đọc ẩn danh: {goi}")
++
++
++@ca
++def w03_rest_an_danh_cung_hong():
++    with trong_tien_trinh() as k:
++        class DutGiuaThan(io.BytesIO):
++            def read(self, *_):
++                raise http.client.IncompleteRead(b"{", 9)
++
++        def mat_mang():
++            raise OSError("mất mạng (giả)")
++
++        def urlopen(y, timeout):
++            return io.BytesIO(b'{"default_branch": "master"}') if chi_issue and "/issues/" not in y.full_url else hong()
++        k.gh_hong()
++        urllib.request.urlopen = urlopen
++        for ten, hong in (("đứt giữa thân", DutGiuaThan), ("mất mạng", mat_mang), ("không phải JSON", lambda: io.BytesIO(b"<html>")),
++                          ("không phải object", lambda: io.BytesIO(b"[]"))):
++            chi_issue = False
++            k.goi("may", 3)          # chưa biết nhánh mặc định: dừng khi chưa xét thư mục nào
++            chi_issue = True
++            d = k.goi("may", 0)      # chỉ không biết trạng thái Issue: giữ đúng thư mục ấy, vẫn có biên nhận
++            bang(tt(d, "thu_muc", k.goc / "t") == ("khong_do_duoc", "D8.dau"), f"{ten}: {d['muc']}")
++
++
+ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
++    ("w_fetch_mot_lan", "don_rac", "    for _ in range(3): ", "    for _ in range(1): ", "w01_guong_lech_thi_fetch_lai"),
++    ("w_fetch_bon_lan", "don_rac", "    for _ in range(3): ", "    for _ in range(4): ", "w01_guong_lech_thi_fetch_lai"),
++    ("w_do_lai_khong_fetch", "don_rac", "        git_ra(g, \"fetch\",", "        _ or git_ra(g, \"fetch\",", "w01_guong_lech_thi_fetch_lai"),
++    ("w_bo_an_danh", "don_rac", "    except Dung as e:\n        y =", "    except MemoryError as e:\n        y =", "w02_gh_hong_thi_may_doc_an_danh"),
++    ("w_moi_lenh_an_danh", "don_rac", "(gh_doc if a.lenh == \"may\" else gh)", "gh_doc", "w02_gh_hong_thi_may_doc_an_danh"),
++    ("w_may_van_doc_pr", "don_rac", "[] if a.lenh == \"may\" else gh_trang(", "gh_trang(", "w02_gh_hong_thi_may_doc_an_danh"),
++    ("w_issue_chi_gh", "don_rac", "(gh_doc(f\"repos/{a.repo}/issues/", "(gh(f\"repos/{a.repo}/issues/", "w02_gh_hong_thi_may_doc_an_danh"),
++    ("w_bo_loi_http", "don_rac", "(OSError, ValueError, http.client.HTTPException)", "(OSError, ValueError)", "w03_rest_an_danh_cung_hong"),
++    ("w_bo_loi_mang", "don_rac", "(OSError, ValueError, http.client.HTTPException)", "(ValueError, http.client.HTTPException)", "w03_rest_an_danh_cung_hong"),
++    ("w_bo_loi_json", "don_rac", "(OSError, ValueError, http.client.HTTPException)", "(OSError, http.client.HTTPException)", "w03_rest_an_danh_cung_hong"),
++    ("w_nhan_danh_sach", "don_rac", "            if not isinstance(kq, dict):", "            if False:", "w03_rest_an_danh_cung_hong"),
+     ("tag_cu_rev_parse", "don_rac", "        self.tag = self._tag_commit()", "        self.tag = {t: git_ra(self.g, \"rev-parse\", f\"refs/tags/{t}^{{commit}}\").strip() for t, _ in self._ref(\"refs/tags\")}", "n07c_tag_tro_tree_va_tag_long"),
+     ("bo_boc_tag_chu_thich", "don_rac", "                if rc == 0:\n                    kq[ten] = o.decode().strip()", "                if False:\n                    kq[ten] = o.decode().strip()", "n07c_tag_tro_tree_va_tag_long"),
+     ("chi_muc_moi_nhanh", "don_rac", "    if td._chi_muc is None:", "    if True:", "d58d_chi_muc_dung_mot_lan"),
+@@ -1624,7 +1738,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("tien_to_bo_tree", "don_rac", "    for loai in (\"/blob/\", \"/tree/\"):\n        i = van_ban.find(loai)", "    for loai in (\"/blob/\",):\n        i = van_ban.find(loai)", "d58e_tien_to_bang_chuoi_con"),
+     ("tien_to_nhay_qua_token", "don_rac", "            i = van_ban.find(loai, i + 1)", "            i = van_ban.find(loai, k)", "d58e_tien_to_bang_chuoi_con"),
+     ("so_chi_ten", "don_rac", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), sha))", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), None))", "n01_so_tap_ten_va_sha"),
+-    ("bo_so_tap", "don_rac", "    if may_chu != cuc_bo:", "    if False:", "n01_so_tap_ten_va_sha"),
++    ("bo_so_tap", "don_rac", "        if may_chu == cuc_bo:", "        if True:", "n01_so_tap_ten_va_sha"),
+     ("bo_chu_quyen_guong", "don_rac", "    if g.exists() and any(g.iterdir()) and not (g / DAU_GUONG).is_file():", "    if False:", "n02_guong_chu_quyen"),
+     ("nuot_loi_gh", "don_rac", "            raise Dung(3, f\"gh api {duong}: trang {trang} không phải danh sách\")", "            return tat_ca", "n03_loi_doc_gh_va_lease"),
+     ("nuot_loi_gh_rc", "don_rac", "    if rc != 0:\n        raise Dung(3, f\"gh api {phuong_thuc}", "    if rc != 0:\n        return []\n        raise Dung(3, f\"gh api {phuong_thuc}", "n03_loi_doc_gh_va_lease"),

@@ -1,0 +1,33 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-gio-khoi-dong",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "0972f652d8c62dd954b8f47659f2a1a03814cde2e24384a38833f18f05a2b5a5",
+  "luc": "2026-12-26T10:32:38Z",
+  "reviewer": {"provider": "openai_codex", "model_family": "gpt"},
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {"id": "G01", "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat", "muc": "P1"},
+    {"id": "G02", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "muc": "P1"},
+    {"id": "G04", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "muc": "P2"},
+    {"id": "G07", "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat", "finding_ids": ["G01"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P1"},
+    {"class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "finding_ids": ["G02"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P1"},
+    {"class_slug": "tat-nham-tien-trinh", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null},
+    {"class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "finding_ids": ["G04"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "finding_ids": ["G07"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": [
+    {"finding_id_truoc": "G01", "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat", "nhan": "VÁ SINH LỖI MỚI", "bang_chung": "31 lịch cũ khớp nền. Khi host mới ghi lại PID 100 với giờ 300, nền và r1 giữ 100, r2 ghi 0, gọi spawn một lần và stop sau không dừng được host."},
+    {"finding_id_truoc": "G02", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "nhan": "VÁ HỜ", "bang_chung": "Ca cũ ghi được cặp. Đổi cổng khi mở lại PID 777 và tạm thiếu giờ khiến r2 ghi 0 lần, giữ giờ 100. Khi đọc được 300, stop bỏ sót child mà nền dừng được."},
+    {"finding_id_truoc": "G03", "class_slug": "tat-nham-tien-trinh", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "Ghi vết g24 chỉ thấy PID 0 và PID 281 do ca mở. Chèn PID 200 vào vai tunnel bị chốt thử chặn trước lệnh hệ điều hành, rc 101."},
+    {"finding_id_truoc": "G04", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "nhan": "VÁ HỜ", "bang_chung": "46/46 đột biến tay bị bắt. Bốn đột biến mới vẫn qua T2, Rust 64/64 và hostd 12/12. Ba ca độc lập đạt trên r2 và bắt cả bốn, rc 101."},
+    {"finding_id_truoc": "G05", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "g24 đạt 16/16 lần chạy riêng. g8 và g24 qua chốt thử cấm đọc PID giả 777. Đổi người ghi sang đọc PID 777 từ hệ điều hành làm g8 đỏ, rc 101."},
+    {"finding_id_truoc": "G06", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "T2 đạt 1749/1749 dòng, rc 0. Thêm dấu cách, đổi LF thành CRLF hoặc CR đều còn 1748/1749, rc 1."},
+    {"finding_id_truoc": "G07", "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "nhan": "VÁ HỜ", "bang_chung": "Đã tách hai khoảng chờ. Mô phỏng sau /shutdown trên cả hai bản chỉ hết hạn với node còn sống, tên khác trả thành công. Dòng 18 vẫn thiếu mã E trực tiếp."}
+  ]
+}

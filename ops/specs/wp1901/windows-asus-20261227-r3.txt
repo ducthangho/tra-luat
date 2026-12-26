@@ -1,0 +1,68 @@
+BAT_DAU=2026-12-26T18:49:10.1908305Z
+WIN=10.0.26300.0 Python 3.13.1 git version 2.55.0.windows.5 LongPaths=1
+T don_rac=b794f95b1d18b63d5b75bca994ce1e72c1e3ac00 test=daab4b94b7521ee68cfdc8c06e4af10cfae7cd9b B don_rac=c0f3a3952c790909ae5fadfff800106139cf9e22
+== ma=T nhom=w
+DAT w01_go_clone_chi_doc_va_duong_dan_dai
+DAT w02_ban_sao_luu_cu
+DAT w03_dang_dung_thi_con_nguyen
+DAT w04_ung_vien_hong_va_tep_moi
+DAT w05_xoa_dut_giua_chung
+DAT w06_gh_hong_chi_may_doc_an_danh
+DAT w07_guong_lech_thi_fetch_lai
+DAT w08_so_lan_goi_git_khong_theo_so_ref
+DAT w10_nguon_chung
+DAT w11_lien_ket_ra_ngoai
+DAT w12_sao_luu
+DAT w13_khong_thay
+DAT w15_loi_kep_va_loi_ngoai_ung_vien
+DAT w14_worktree_go_loi_giu_ban_sao_luu
+CA: 14/14 dat  giay=20 os=nt
+== ma=T nhom=cu
+DAT m12_loc_theo_packet
+DAT m12b_symlink_ra_ngoai
+DAT m13_app_moi_ten
+DAT m13b_giu_hong_giu_tat_ca
+DAT m13c_neo_chi_cuc_bo
+DAT m13d_neo_stash
+DAT m13e_tuoi_24_gio
+DAT m13f_lon_gom_bi_bo_qua
+DAT m14_sao_luu_phuc_hoi_du
+DAT m14b_sao_luu_trong_dich
+DAT m14c_doc_lai_lech_thi_giu
+DO m16_thu_muc_thuong
+DAT m16b_thu_muc_thuong_lon
+DAT k03_chay_kho_may_khong_ghi
+CA: 13/14 dat  giay=21 os=nt
+== ma=B nhom=w
+HONG w01_go_clone_chi_doc_va_duong_dan_dai
+DO w02_ban_sao_luu_cu
+DO w03_dang_dung_thi_con_nguyen
+DO w04_ung_vien_hong_va_tep_moi
+HONG w05_xoa_dut_giua_chung
+HONG w06_gh_hong_chi_may_doc_an_danh
+DO w07_guong_lech_thi_fetch_lai
+DO w08_so_lan_goi_git_khong_theo_so_ref
+DO w10_nguon_chung
+DO w11_lien_ket_ra_ngoai
+DO w12_sao_luu
+DO w13_khong_thay
+HONG w15_loi_kep_va_loi_ngoai_ung_vien
+DAT w14_worktree_go_loi_giu_ban_sao_luu
+CA: 1/14 dat  giay=13 os=nt
+== ma=B nhom=cu
+DAT m12_loc_theo_packet
+DAT m12b_symlink_ra_ngoai
+DAT m13_app_moi_ten
+DAT m13b_giu_hong_giu_tat_ca
+DAT m13c_neo_chi_cuc_bo
+DAT m13d_neo_stash
+DAT m13e_tuoi_24_gio
+DAT m13f_lon_gom_bi_bo_qua
+DO m14_sao_luu_phuc_hoi_du
+DAT m14b_sao_luu_trong_dich
+DAT m14c_doc_lai_lech_thi_giu
+DO m16_thu_muc_thuong
+DAT m16b_thu_muc_thuong_lon
+DAT k03_chay_kho_may_khong_ghi
+CA: 12/14 dat  giay=24 os=nt
+XONG=2026-12-26T18:50:29.2295473Z

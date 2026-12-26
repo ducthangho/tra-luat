@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906-pha2",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "a7679739f74ab2cae9df998a5567c7de1831068f",
+  "luc": "2026-12-26T06:59:16Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/2",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "trust-theo-duong-dan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dien-giai-ma-thoat",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-01",
+      "class_slug": "trust-theo-duong-dan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "H, docs/GOI_AGENT_DA_NEN.md:638–640,653 và cả hai adapter đã nêu điều kiện theo đường dẫn. Cùng clone sạch, không cờ, entry_missing trả 15 còn exact_entry true trả 0, giữ nguyên dữ liệu. false với cờ và --bo-qua-probe vẫn trả 15. Khớp launcher.py:1852–1864,2064–2072."
+    },
+    {
+      "finding_id_truoc": "M-02",
+      "class_slug": "dien-giai-ma-thoat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "H đã loại câu sai về 13 khỏi bảng, không còn diễn giải ấy trong ba phần sửa. Tự gọi _ma_doctor([],[],True,[\"cham\"]) được 13, đổi False được 0. Kiểm lại toàn lớp còn nêu tại docs/GOI_AGENT_DA_NEN.md:638–662,841,852–853. Thiếu --require-clean trả 2, thiếu trust không cờ trả 15. Mô phỏng lỗi gỡ trả 18 với trust_tam_chua_go, ma_thoat=0, tam_trust_da_go=false. Dọn khi launcher sống trả 18, sau khi chết trả 0."
+    }
+  ]
+}

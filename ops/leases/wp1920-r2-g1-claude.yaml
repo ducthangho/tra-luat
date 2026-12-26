@@ -41,8 +41,9 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1920#issuecomment-
 leased_at_utc: '2026-12-26T01:30:46Z'
 heartbeat_at: '2026-12-26T01:30:46Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-27T01:30:46Z'
-lease_expires_at_utc: '2026-12-27T01:30:46Z'
+lease_until: '2026-12-26T06:07:18Z'
+lease_expires_at_utc: '2026-12-26T06:07:18Z'
+withdrawn_at_utc: '2026-12-26T06:07:18Z'
 max_run_minutes: 1200
 packet_attempt: 1
 depends_on: []

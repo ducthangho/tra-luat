@@ -1,0 +1,72 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling adler2 v2.0.1
+   Compiling serde_json v1.0.157
+   Compiling syn v3.0.10
+   Compiling cfg-if v1.0.5
+   Compiling serde v1.0.230
+   Compiling crc32fast v1.4.2
+   Compiling miniz_oxide v0.8.0
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling flate2 v1.0.34
+   Compiling base64 v0.22.1
+   Compiling serde_derive v1.0.230
+   Compiling dkmt-hostd v4.2.0 (/tmp/claude-0/s/862171019894/scratchpad/w75/nhap11/ab-base/dkmt-hostd)
+warning: unused variable: `live`
+    --> src/supervisor.rs:3252:44
+     |
+3252 |     fn pair_ab(f: &Fake, p:u32, hour:&str, live:&str) {
+     |                                            ^^^^ help: if this is intentional, prefix it with an underscore: `_live`
+     |
+     = note: `#[warn(unused_variables)]` on by default
+
+warning: `dkmt-hostd` (bin "dkmt-hostd" test) generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 9.12s
+     Running unittests src/main.rs (/tmp/claude-0/s/862171019894/scratchpad/w75/nhap11/target-ab-base/debug/deps/dkmt_hostd-34dd8a0016c143b2)
+
+running 2 tests
+test supervisor::tests::rv_between ... BETWEEN host updated force=false file=0 live=false open=0 after2=false
+BETWEEN host updated force=true file=0 live=false open=0 after2=false
+BETWEEN host foreign force=false file=0 live=false open=0 after2=false
+BETWEEN host foreign force=true file=0 live=false open=0 after2=false
+BETWEEN host no_time force=false file=0 live=false open=0 after2=false
+BETWEEN host no_time force=true file=0 live=false open=0 after2=false
+BETWEEN host equal force=false file=0 live=false open=0 after2=false
+BETWEEN host equal force=true file=0 live=false open=0 after2=false
+BETWEEN tunnel updated force=false file=0 live=false open=0 after2=false
+BETWEEN tunnel updated force=true file=0 live=false open=0 after2=false
+BETWEEN tunnel foreign force=false file=0 live=false open=0 after2=false
+BETWEEN tunnel foreign force=true file=0 live=false open=0 after2=false
+BETWEEN tunnel no_time force=false file=0 live=false open=0 after2=false
+BETWEEN tunnel no_time force=true file=0 live=false open=0 after2=false
+BETWEEN tunnel equal force=false file=0 live=false open=0 after2=false
+BETWEEN tunnel equal force=true file=0 live=false open=0 after2=false
+BETWEEN adopt updated force=false file=200 live=true open=0 after2=false
+BETWEEN adopt foreign force=false file=200 live=true open=0 after2=false
+BETWEEN adopt no_time force=false file=200 live=true open=0 after2=false
+BETWEEN adopt equal force=false file=200 live=true open=0 after2=false
+ok
+test supervisor::tests::rv_registration ... RECORD stopped "windows:100" "windows:300" force=false ok=false file=100 pauses=50 spawn=0 after2=false
+RECORD stopped "windows:100" "windows:300" force=true ok=false file=100 pauses=50 spawn=0 after2=false
+RECORD stopped "windows:100" "" force=false ok=false file=100 pauses=50 spawn=0 after2=false
+RECORD stopped "windows:100" "" force=true ok=false file=100 pauses=50 spawn=0 after2=false
+RECORD stopped "" "windows:300" force=false ok=false file=100 pauses=50 spawn=0 after2=false
+RECORD stopped "" "windows:300" force=true ok=false file=100 pauses=50 spawn=0 after2=false
+RECORD stopped "" "" force=false ok=false file=100 pauses=50 spawn=0 after2=false
+RECORD stopped "" "" force=true ok=false file=100 pauses=50 spawn=0 after2=false
+RECORD sid "windows:100" "windows:300" force=false ok=true file=0 pauses=0 spawn=1 after2=true
+RECORD sid "windows:100" "windows:300" force=true ok=true file=0 pauses=0 spawn=1 after2=true
+RECORD sid "windows:100" "" force=false ok=true file=0 pauses=0 spawn=1 after2=true
+RECORD sid "windows:100" "" force=true ok=true file=0 pauses=0 spawn=1 after2=true
+RECORD sid "" "windows:300" force=false ok=true file=0 pauses=0 spawn=1 after2=true
+RECORD sid "" "windows:300" force=true ok=true file=0 pauses=0 spawn=1 after2=true
+RECORD sid "" "" force=false ok=true file=0 pauses=0 spawn=1 after2=true
+RECORD sid "" "" force=true ok=true file=0 pauses=0 spawn=1 after2=true
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 0.09s
+

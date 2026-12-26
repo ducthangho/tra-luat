@@ -1,0 +1,29 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-gio-khoi-dong",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "f1f758d20fa0123909a7b6f244873429e44ef8e2104eae2b75a92e4db5e00121",
+  "luc": "2026-12-26T11:37:00Z",
+  "reviewer": {"provider": "openai_codex", "model_family": "gpt"},
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {"id": "G01", "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat", "muc": "P1"},
+    {"id": "G02", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "muc": "P2"},
+    {"id": "G04", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "muc": "P2"},
+    {"id": "G07", "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat", "finding_ids": ["G01"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P1"},
+    {"class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "finding_ids": ["G02"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "finding_ids": ["G04"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "finding_ids": ["G07"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": [
+    {"finding_id_truoc": "G01", "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat", "nhan": "VÁ HỜ", "bang_chung": "start giữ được PID mới. Khi ghi lại cùng PID trước lúc stop xét giờ, cả 4 lịch host và tunnel trên r3 đều ghi PID 0 nhưng tiến trình vẫn sống sau lần dừng thứ hai. Nền dừng được cả 4."},
+    {"finding_id_truoc": "G02", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "nhan": "VÁ SINH LỖI MỚI", "bang_chung": "GAP đổi cổng, PID 777, giờ cũ windows:100, giờ mới rỗng. Cả hai bản ghi 0 lần. Nền giữ child, r3 gọi child.kill một lần dù thiếu giờ."},
+    {"finding_id_truoc": "G04", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "nhan": "VÁ HỜ", "bang_chung": "Bốn đột biến cũ đã bị bắt. Ba đột biến về kết quả start, đọc lại giờ khi thử ghi lại và so tiền tố ngược vẫn qua T2, 65/65 ca Rust, 16/16 phản chứng và 12/12 ca hostd. Ca mới bắt từng đột biến với rc 101."},
+    {"finding_id_truoc": "G07", "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "nhan": "VÁ HỜ", "bang_chung": "Mã E và hai nhánh chờ đã đúng. Khi PID 100 được ghi lại sau vòng chờ, nền xoá PID và mở host, r3 giữ PID và báo lỗi. Đổi cổng còn làm thông báo khác dòng 52."}
+  ]
+}

@@ -1,0 +1,11 @@
+T2 ok 0 cho doi 20 | dong nen con nguyen 1757 / 1757 | dong them 63
+extra-ok 0 test supervisor::tests::rv_result_identity ... REPORT result=false disk=false test supervisor::tests::rv_retry_child ... RETRY attempts=2 pid=777 time="linux:b-1:300" test supervisor::tests::rv_shorter ... PREFIX ready=false test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.01s
+T2 return 0 cho doi 20 | dong nen con nguyen 1757 / 1757 | dong them 64
+test-return 0 test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.24s
+extra-return 101 test supervisor::tests::rv_result_identity ... REPORT result=true disk=false test supervisor::tests::rv_retry_child ... RETRY attempts=2 pid=777 time="linux:b-1:300" test supervisor::tests::rv_shorter ... PREFIX ready=false test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.01s
+T2 retry 0 cho doi 20 | dong nen con nguyen 1757 / 1757 | dong them 64
+test-retry 0 test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.24s
+extra-retry 101 test supervisor::tests::rv_result_identity ... REPORT result=false disk=false test supervisor::tests::rv_retry_child ... RETRY attempts=2 pid=777 time="" test supervisor::tests::rv_shorter ... PREFIX ready=false test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.01s
+T2 prefix 0 cho doi 20 | dong nen con nguyen 1757 / 1757 | dong them 63
+test-prefix 0 test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.28s
+extra-prefix 101 test supervisor::tests::rv_result_identity ... REPORT result=false disk=false test supervisor::tests::rv_retry_child ... RETRY attempts=2 pid=777 time="linux:b-1:300" test supervisor::tests::rv_shorter ... PREFIX ready=true test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.01s

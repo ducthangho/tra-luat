@@ -1,0 +1,17 @@
+T2 url 0 cho doi 20 | dong nen con nguyen 1757 / 1757 | dong them 64
+test-url 0 ['test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.33s']
+extra-url 101 ['REPORT result=true disk=false', 'test supervisor::tests::rv_result_identity ... FAILED', 'test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.05s']
+all-pc-url 0 ['test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 3.92s']
+build-url 0 []
+hostd url 0 test_dkmt: 12/12
+
+T2 retry 0 cho doi 20 | dong nen con nguyen 1757 / 1757 | dong them 64
+all-pc-retry 0 ['test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.23s']
+build-retry 0 []
+hostd retry 0 test_dkmt: 12/12
+
+T2 prefix 0 cho doi 20 | dong nen con nguyen 1757 / 1757 | dong them 63
+all-pc-prefix 0 ['test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.25s']
+build-prefix 0 []
+hostd prefix 0 test_dkmt: 12/12
+

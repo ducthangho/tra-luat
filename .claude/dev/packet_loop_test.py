@@ -11828,7 +11828,7 @@ def _composition1174(c, target_human=False, hook=None, target_identity=None, exe
     import contextlib, io, shutil
     from unittest.mock import patch
     m, _, admission, _ = _a1174(c)
-    w = _kho812(c, "current_policy" if target_human else "")
+    w = _kho812(c, "current_policy" if target_human else "").resolve()  # v1613: moi duong dan cung goc da resolve, nhu `_a1174`
     remote = w.parent / "o.git"
     old = json.loads(_g(w,"show","refs/remotes/origin/ops/wp55-spec:ops/leases/l.yaml"))
     def commit(files):
@@ -11840,7 +11840,7 @@ def _composition1174(c, target_human=False, hook=None, target_identity=None, exe
         ".claude/dev/packet_loop.py":c.script.read_bytes()})
     admission.update(packet=55,revision=1,generation=1,contract_id="composition-r1")
     e=admission["enrollment"]
-    e.update(g0=1,git_root=str(w.resolve()),state_path=str(c.tmp/"wp55.json"),initial_state_path=str(c.tmp/"wp55.json"),
+    e.update(g0=1,git_root=str(w.resolve()),state_path=str(Path(e["journal_root"])/"wp55.json"),initial_state_path=str(Path(e["journal_root"])/"wp55.json"),
         root_device=c.tmp.stat().st_dev,root_inode=c.tmp.stat().st_ino,
         boot_id=Path("/proc/sys/kernel/random/boot_id").read_text().strip())
     p=e["initial_state_projection"]
@@ -12624,6 +12624,9 @@ def r1613_admission_tmp_khong_chinh_tac(c):
     assert str(alias.resolve()) != str(alias), "KHONG DO DUOC: " + cach + " khong doi chuoi khi resolve()"
     for kind in ("valid", "wrong_scope"):
         _admission_case1174(kind)(Ctx(c.script, alias))
+    if os.name != "nt":  # `_composition1174` chi chay tren Linux (/proc, mount that); cung lop loi, do qua cung bi danh
+        (real / "composition").mkdir()
+        _composition1174(Ctx(c.script, alias / "composition"))
 
 
 CASES += [("r1613_admission_tmp_khong_chinh_tac", r1613_admission_tmp_khong_chinh_tac)]

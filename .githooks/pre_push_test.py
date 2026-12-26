@@ -2,6 +2,7 @@
 """wp52 — behavior tests for the real pre-push hook and a real bare remote."""
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -19,7 +20,8 @@ HOOK_SOURCE = SOURCE_ROOT / ".githooks" / "pre-push"
 EOL_BASE = "1880346d2be3c0be9a93de7624ee108d99b6c88c"
 MODULE = SOURCE_ROOT / ".githooks" / "duyet_truoc_push.py"
 MODULE_NGUON = MODULE.read_text(encoding="utf-8")
-HOOK_DOI = ("", "", 0)   # dot bien cua hook va cua module: chi case_mutants_die_at_their_own_check dat
+PHIEN = SOURCE_ROOT / ".claude" / "hooks" / "session-start.sh"
+HOOK_DOI = PHIEN_DOI = ("", "", 0)   # dot bien cua hook, cua session-start va cua module: chi case_mutants_die_at_their_own_check dat
 NGUON = None
 GIT_EXE = shutil.which("git")
 
@@ -459,6 +461,8 @@ def case_every_branch_requires_record(root):
         chot(ma, (all(len_) and r.returncode == 0) if ly is None else (not any(len_) and r.returncode != 0 and ly in r.stderr), f"{len_} {r.stderr[-300:]}")
     co, khac = fx.commit("co"), fx.commit("khac")
     day("A1.thieu", "thieu ho so cho SHA " + co, co)
+    huong_dan = fx.push(f"{co}:refs/heads/hd").stderr
+    chot("A1.huong_dan", all(f"duyet_truoc_push.py ghi --sha {co} {x} " in huong_dan for x in ("--run-dir", "--ly-do")), huong_dan)
     fx.ho_so(co)
     day("A1.co", None, co)
     fx.ho_so(co, nguon="review", chi_tiet="openai_codex run r")
@@ -481,10 +485,10 @@ def case_review_run_is_verified(root):
     m, sha = nap(PushFixture(root)), "a" * 40
     dat, chua = "x\nKET_LUAN: approve\n\n", "chua xong hoac rc khac 0"
     for ma, mong, ra, doi in (
-            ("dat", None, dat, {}), ("head", "tren SHA khac", dat, {"head": "b" * 40}), ("dang_chay", chua, dat, {"trang_thai": "dang_chay"}),
+            ("dat", None, dat, {}), ("claude", None, dat, {"provider": "anthropic_claude"}), ("agy", None, dat, {"provider": "google_antigravity"}), ("head", "tren SHA khac", dat, {"head": "b" * 40}), ("dang_chay", chua, dat, {"trang_thai": "dang_chay"}),
             ("rc", chua, dat, {"ma_thoat": 1}), ("rc_bool", chua, dat, {"ma_thoat": False}), ("may", "khong phai reviewer may", dat, {"provider": "local_process"}),
             ("bam", "khong khop bam", dat, {"stdout_sha256": "0" * 64}), ("doi_sua", "dong cuoi", "KET_LUAN: changes_requested\n", {}),
-            ("khong_o_cuoi", "dong cuoi", dat + "chua xong\n", {}), ("im", "dong cuoi", "", {})):
+            ("khong_o_cuoi", "dong cuoi", dat + "chua xong\n", {}), ("thut_le", "dong cuoi", " KET_LUAN: approve\n", {}), ("im", "dong cuoi", "", {})):
         (root / "stdout.log").write_bytes(ra.encode())
         (root / "run.json").write_text(json.dumps({"head": sha, "trang_thai": "xong", "ma_thoat": 0, "provider": "openai_codex", "run_id": "r",
                                                    "stdout_sha256": hashlib.sha256(ra.encode()).hexdigest()} | doi), encoding="utf-8")
@@ -496,7 +500,8 @@ def case_record_written_then_push_passes(root):
     """Duong lien thong bang CLI that: bi chan -> chay `ghi` -> cung lenh push ay di qua. Hai nguon, moi nguon mot SHA."""
     fx = PushFixture(root)
     nap(fx)
-    cli = lambda *a: _run([sys.executable, "-B", ".githooks/duyet_truoc_push.py", *a], cwd=fx.work)
+    cli = lambda *a: _run([sys.executable, "-B", ".githooks/duyet_truoc_push.py", *a], cwd=fx.work, env=dict(os.environ, PYTHONIOENCODING="ascii"))
+    shutil.rmtree(fx.work / ".git" / "tra-luat")   # lan ghi dau tien tren mot clone chua tung co ghi chu
     so, b, ly_do = root / "so", b"KET_LUAN: approve\n", "  nhánh sổ sách  "
     so.mkdir()
     bam = hashlib.sha256(b).hexdigest()
@@ -516,38 +521,77 @@ def case_record_written_then_push_passes(root):
         d = json.loads((fx.work / ".git" / "tra-luat" / "truoc-push" / f"{sha}.json").read_text(encoding="utf-8"))
         chot(f"A3.{ten}_noi_dung", d == {"schema": "truoc_push.v1", "sha": sha, "nguon": ten, "chi_tiet": chi_tiet}, repr(d))
         chot(f"A3.{ten}_noi_nguon", f"{ten}: {chi_tiet}" in cli("kiem", sha).stdout)
+    dau = _run(["git", "rev-parse", "HEAD"], cwd=fx.work, check=True).stdout.strip()
+    g = cli("ghi", "--ly-do", "x")
+    chot("A3.mac_dinh_head", g.returncode == 0 and cli("kiem", dau).returncode == 0, g.stderr)
     moi = fx.commit("moi")
     # Moi ve chi sai DUNG mot dieu: so luot khop `moi`, tru ve doi `head`; doi dung ly do va khong de lai tep nao.
-    for ma, cua, a, rc, ly in (("ly_do_rong", moi, ("--ly-do", " "), 1, "--ly-do rong"),
+    for ma, cua, a, rc, ly in (("ly_do_rong", moi, ("--ly-do", " "), 1, "truoc-push CHAN: --ly-do rong"),
+                               ("ref_la", moi, ("--sha", "khong-co", "--ly-do", "x"), 1, "truoc-push CHAN: KHONG DO DUOC: git rev-parse rc="),
                                ("ca_hai", moi, ("--run-dir", str(so), "--ly-do", "x"), 2, "not allowed with argument"),
                                ("khong_gi", moi, (), 2, "--run-dir --ly-do is required"),
                                ("run_sha_khac", sha, ("--run-dir", str(so)), 1, "luot review tren SHA khac")):
         luot(cua)
         g = cli("ghi", "--sha", moi, *a)
-        chot("A3." + ma, g.returncode == rc and ly in g.stderr, f"rc={g.returncode} {g.stderr[-300:]}")
-        chot(f"A3.{ma}_khong_de_lai", not list((fx.work / ".git" / "tra-luat" / "truoc-push").glob(moi + "*")))
+        chot("A3." + ma, g.returncode == rc and ly in g.stderr and "Traceback" not in g.stderr, f"rc={g.returncode} {g.stderr[-300:]}")
+        chot(f"A3.{ma}_khong_de_lai", not list((fx.work / ".git" / "tra-luat" / "truoc-push").glob(moi + "*")) and len(list((fx.work / ".git" / "tra-luat" / "truoc-push").iterdir())) == 3)
     return True
 
 
+@contextlib.contextmanager
+def moi_truong_sach(root):
+    """Bo `PY`, `CLAUDE_*` va moi bien GIT_* cua may; cau hinh git global/system rong: A4 chi thay cau hinh cua kho do ga."""
+    cu, rong = dict(os.environ), root / "gitconfig-rong"
+    rong.write_text("", encoding="utf-8")
+    for k in cu:
+        if k == "PY" or k.startswith(("GIT_", "CLAUDE_")):
+            del os.environ[k]
+    os.environ.update(GIT_CONFIG_GLOBAL=str(rong), GIT_CONFIG_NOSYSTEM="1")
+    try:
+        yield
+    finally:
+        os.environ.clear()
+        os.environ.update(cu)
+
+
 def case_hook_activation(root):
+    with moi_truong_sach(root):
+        return _hook_activation(root)
+
+
+def _hook_activation(root):
     fx = PushFixture(root)
     m = nap(fx)
-    cau_hinh = lambda: _run(["git", "config", "--get", "core.hooksPath"], cwd=fx.work).stdout.strip()
+    cau_hinh = lambda: _run(["git", "config", "-z", "--get", "core.hooksPath"], cwd=fx.work).stdout.removesuffix("\0")
+    dat = lambda *a: _run(["git", "config", *a], cwd=fx.work, check=True)
     chot("A4.da_bat", m.bat() == "da bat")
-    _run(["git", "config", "core.hooksPath", "khac"], cwd=fx.work, check=True)
-    chot("A4.giu_gia_tri_khac", "CANH BAO" in m.bat() and cau_hinh() == "khac")
-    _run(["git", "config", "--unset", "core.hooksPath"], cwd=fx.work, check=True)
+    for ma, gia_tri in (("giu_gia_tri_khac", "khac"), ("giu_khoang_trang", " "), ("giu_dau_cach", " .githooks"), ("giu_tieng_viet", "nhánh sổ")):
+        dat("core.hooksPath", gia_tri)
+        ra = m.bat()
+        chot("A4." + ma, "CANH BAO" in ra and cau_hinh() == gia_tri, f"{ra} {cau_hinh()!r}")
+    dat("core.hooksPath", "")
+    chot("A4.rong_la_chua_co", "vua bat" in m.bat() and cau_hinh() == ".githooks")
+    tep = fx.work / ".git" / "config"
+    goc = tep.read_bytes()
+    tep.write_bytes(goc + b"[hong\n")   # git doc cau hinh ra rc 128: khong do duoc thi bi chan, tep giu nguyen byte
+    nhan("A4.khong_doc_duoc", "KHONG DO DUOC core.hooksPath", m, m.bat)
+    chot("A4.khong_doc_duoc_giu_tep", tep.read_bytes() == goc + b"[hong\n")
+    tep.write_bytes(goc)
+    dat("--unset", "core.hooksPath")
+    chot("A4.nen_sach", cau_hinh() == "")   # khong con gia tri nao tu may de vay muon
     # Doan LIEN MACH cua hook that, tu `co()` qua khoi chon interpreter toi het dong bat: chay ca doan nen vi tri cua dong duoc do bang hanh vi.
-    hook = (SOURCE_ROOT / ".claude" / "hooks" / "session-start.sh").read_text(encoding="utf-8")
+    hook = PHIEN.read_text(encoding="utf-8").replace(*PHIEN_DOI)
     dong = [x for x in hook.splitlines() if "duyet_truoc_push.py" in x]
     chot("A4.mot_dong", len(dong) == 1, repr(dong))
     dau, cuoi = hook.index("\nco() {"), hook.index(dong[0]) + len(dong[0])
-    chot("A4.sau_khoi_thoat", 0 < hook.index('!= "true" ]') < dau < cuoi)
-    chot("A4.nang_luc", " truoc-push-bat" in next(x for x in hook.splitlines() if x.startswith("# hook-nang-luc:")))
+    chot("A4.nang_luc", "truoc-push-bat" in next(x for x in hook.splitlines() if x.startswith("# hook-nang-luc:")).split())
     sys.path.insert(0, str(SOURCE_ROOT / "ops"))
     from bash_nen import tim_bash
     bash, ly = tim_bash()
     chot("A4.bash", bash is not None, ly)
+    # May ca nhan: chay tu dau hook that toi het dong bat (chua toi buoc cai nao), khong co CLAUDE_CODE_REMOTE => thoat truoc, khong dat gi.
+    r = _run([bash, "-c", hook[:cuoi] + "\necho DI-TIEP\n"], cwd=fx.work, env=dict(os.environ, CLAUDE_PROJECT_DIR=fx.work.as_posix()))
+    chot("A4.sau_khoi_thoat", r.returncode == 0 and "bo qua" in r.stdout and "DI-TIEP" not in r.stdout and cau_hinh() == "", r.stdout + r.stderr)
     kich = "set -euo pipefail\n" + hook[dau:cuoi] + "\necho DI-TIEP\n"
     # Phien 1 bat; phien 2 tren cung clone giu nguyen; bo cau hinh thi phien sau bat lai; gia tri khac thi giu.
     for ma, truoc, in_ra, sau in (("bat_that", None, "vua bat", ".githooks"), ("phien_hai", None, "da bat", ".githooks"),
@@ -575,16 +619,26 @@ DOT_BIEN = (
     ("D9", "if run_dir else ly_do\n", "if run_dir else ly_do.strip()\n", case_record_written_then_push_passes, "A3.ly_do_noi_dung"),
     ("D10", "        if proc.returncode == 0:\n", "        if True:\n", case_writer_branch_requires_eol_ancestry, "EOL.mot_nhanh"),
     ("D8", "    if co:\n        return", "    if co == '.githooks':\n        return", case_hook_activation, "A4.giu_gia_tri_khac"),
+    ("D11", "if r.returncode not in (0, 1):", "if False:", case_hook_activation, "A4.khong_doc_duoc"),
+    ("D12", '.removesuffix("\\0")', '.removesuffix("\\0").strip()', case_hook_activation, "A4.giu_khoang_trang"),
+    ("P1", "bo qua\"\n  exit 0\n", "bo qua\"\n", case_hook_activation, "A4.sau_khoi_thoat"),
+    ("P2", " truoc-push-bat\n", " truoc-push-bat-cu\n", case_hook_activation, "A4.nang_luc"),
+    ("P3", "if co python3; then PY=python3\nelif co python; then PY=python\n", "if co python3 || co python; then :\n", case_hook_activation, "A4.bat_that"),
 )
 
 
 def case_mutants_die_at_their_own_check(root):
-    global NGUON, HOOK_DOI
+    global NGUON, HOOK_DOI, PHIEN_DOI
     hong = []
     for ten, goc, thay, ca, ma in DOT_BIEN:
-        hook = ten in ("D0", "D10")
-        chot("A5.neo", (HOOK_SOURCE.read_text(encoding="utf-8") if hook else MODULE_NGUON).count(goc) == 1, ten)
-        NGUON, HOOK_DOI = (None, (goc, thay)) if hook else (MODULE_NGUON.replace(goc, thay), HOOK_DOI)
+        tep = HOOK_SOURCE if ten in ("D0", "D10") else PHIEN if ten[0] == "P" else MODULE
+        chot("A5.neo", tep.read_text(encoding="utf-8").count(goc) == 1, ten)
+        if tep == MODULE:
+            NGUON = MODULE_NGUON.replace(goc, thay)
+        elif tep == PHIEN:
+            PHIEN_DOI = (goc, thay)
+        else:
+            HOOK_DOI = (goc, thay)
         (root / ten).mkdir()
         try:
             ca(root / ten)
@@ -593,7 +647,7 @@ def case_mutants_die_at_their_own_check(root):
             if not (isinstance(e, TinHieuChotCa) and str(e).startswith(ma + ": ")):
                 hong.append(f"{ten}: chet sai chot {e!r:.200}")
         finally:
-            NGUON, HOOK_DOI = None, ("", "", 0)
+            NGUON, HOOK_DOI, PHIEN_DOI = None, ("", "", 0), ("", "", 0)
     chot("A5.dot_bien", not hong, "; ".join(hong))
     return True
 

@@ -59,7 +59,7 @@ def doc_review(thu_muc, sha):
     b = (thu_muc / "stdout.log").read_bytes()
     if hashlib.sha256(b).hexdigest() != r["stdout_sha256"]:
         raise Chan("stdout.log khong khop bam trong run.json")
-    if [x.strip() for x in b.decode("utf-8").splitlines() if x.strip()][-1:] != ["KET_LUAN: approve"]:
+    if [x for x in b.decode("utf-8").splitlines() if x.strip()][-1:] != ["KET_LUAN: approve"]:
         raise Chan("dong cuoi cua review khong phai KET_LUAN: approve")
     return f"{r['provider']} run {r['run_id']} stdout {r['stdout_sha256']}"
 
@@ -78,7 +78,10 @@ def ghi(sha, run_dir, ly_do):
 
 
 def bat():
-    co = subprocess.run(["git", "config", "--get", "core.hooksPath"], capture_output=True, text=True).stdout.strip()
+    r = subprocess.run(["git", "config", "-z", "--get", "core.hooksPath"], capture_output=True)
+    if r.returncode not in (0, 1):   # 1 = chưa có khoá; mã khác = không đọc được, KHÔNG phải chưa đặt
+        raise Chan(f"KHONG DO DUOC core.hooksPath: git config rc={r.returncode}: {r.stderr.decode('utf-8', 'replace').strip()[-200:]}")
+    co = r.stdout.decode("utf-8", "surrogateescape").removesuffix("\0")   # nguyên văn: khoảng trắng là một phần của đường dẫn
     if co:
         return "da bat" if co == ".githooks" else f"CANH BAO: core.hooksPath={co!r}, giu nguyen"
     git("config", "--local", "core.hooksPath", ".githooks")

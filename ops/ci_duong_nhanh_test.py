@@ -4771,8 +4771,9 @@ def t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua():
         (goc / "ops/b.py").unlink()
         rc, ra = _chay_bd(m.main, str(goc), (3, 11))
         bang(rc == 1 and "HỎNG ops/b.py: FileNotFoundError" in ra, f"tep trong index ma mat khoi cay: rc={rc} {ra!r}")
-        rc, ra = do("sai_ban", nen, (3, 12))
-        bang(rc == 2 and "cần Python 3.11" in ra, f"sai phien ban: rc={rc} {ra!r}")
+        for ban in ((3, 10), (3, 12), (3, 13), (3, 14), (4, 11), (2, 11)):
+            rc, ra = do("sai_ban%d_%d" % ban, nen, ban)
+            bang(rc == 2 and "cần Python 3.11" in ra, f"sai phien ban {ban}: rc={rc} {ra!r}")
         for i, duong in enumerate(nen):
             rc, ra = do(f"thieu{i}", {duong: tot})
             bang(rc == 2 and "không có tệp .py nào" in ra, f"thieu mot vung: rc={rc} {ra!r}")
@@ -4813,8 +4814,27 @@ def t1975b_goi_dung_python_311_va_khong_nuot_loi():
         bang(rc == muon, f"con tra {ket!r} {dong!r}: muon {muon}, duoc {rc}")
         bang(dong.decode() in ra or rc is None, f"dau ra cua con phai duoc in lai: {ra!r}")
     lenh, k = goi[0]
-    bang(lenh[0] == "/py311" and lenh[-1] == "--con" and Path(lenh[-2]).name == "bien_dich_py311.py" and k.get("timeout"),
+    bang(lenh[0] == "/py311" and "-I" in lenh[1:-2] and lenh[-1] == "--con" and Path(lenh[-2]).name == "bien_dich_py311.py" and k.get("timeout"),
          f"lenh con sai: {lenh} {k}")
+
+
+@ca
+def t1975d_diem_vao_that_va_khong_nap_tep_trong_ops():
+    """B1, B3: chay tep THAT qua diem vao, trong kho co `ops/re.py`, `ops/subprocess.py` tu thoat rc xanh: khong tep nao duoc nap."""
+    doc_hai, tot = "print('DA_NAP')\nraise SystemExit(0)\n", "x = 1\n"
+    with tempfile.TemporaryDirectory(prefix="bd311v_") as tam:
+        goc = Path(tam)
+        _kho_bd(goc, {".claude/dev/a.py": tot, "ops/re.py": doc_hai, "ops/subprocess.py": doc_hai, "ops/hong.py": "x = (\n",
+                      "ops/bien_dich_py311.py": (CAY / "ops" / "bien_dich_py311.py").read_text(encoding="utf-8")})
+
+        def chay(them, py311):
+            env = {k: v for k, v in os.environ.items() if k != "PY311"} | ({"PY311": py311} if py311 else {})
+            p = subprocess.run([sys.executable, "-I", "-B", "ops/bien_dich_py311.py", *them], cwd=goc, env=env, capture_output=True, timeout=60)
+            return p.returncode, p.stdout.decode("utf-8", "replace") + p.stderr.decode("utf-8", "replace")
+        do_that = (1, "bien_dich_py311: 4/5") if sys.version_info[:2] == (3, 11) else (2, "cần Python 3.11")
+        for them, py311, (muon, dau) in (([], None, (2, "thiếu biến PY311")), ([], sys.executable, do_that), (["--con"], None, do_that)):
+            rc, ra = chay(them, py311)
+            bang(rc == muon and dau in ra and "DA_NAP" not in ra, f"diem vao {them} PY311={bool(py311)}: rc={rc} {ra!r}")
 
 
 @ca
@@ -4829,7 +4849,7 @@ def t1975c_ci_co_hai_buoc_python_311():
     bang(chuan_hoa_if(a.get("if")) == dk and chuan_hoa_if(b.get("if")) == dk, f"`if:` sai: {a.get('if')!r} {b.get('if')!r}")
     bang(a.get("uses") == "actions/setup-python@v5" and a.get("id") == "py311", f"buoc cai sai: {a}")
     bang(a.get("with") == {"python-version": "3.11", "update-environment": False}, f"with sai: {a.get('with')}")
-    bang(b.get("env") == {"PY311": "${{ steps.py311.outputs.python-path }}"} and b.get("run") == "python ops/bien_dich_py311.py", f"buoc do sai: {b}")
+    bang(b.get("env") == {"PY311": "${{ steps.py311.outputs.python-path }}"} and b.get("run") == "python -I ops/bien_dich_py311.py", f"buoc do sai: {b}")
     bang(not any("continue-on-error" in x for x in (a, b)), "buoc 3.11 khong duoc nuot loi")
 
 
@@ -5387,6 +5407,15 @@ DOT_BIEN += [
 
 # wp1975: moi chot cua B1..B4 mot dot bien.
 DOT_BIEN += [
+    ('wp1975_diem_vao_luon_xanh', _bd('    sys.exit(main() if sys.argv[1:] == ["--con"] else goi_311())\n', '    sys.exit(0)\n'), ("t1975d_diem_vao_that_va_khong_nap_tep_trong_ops",)),
+    ('wp1975_diem_vao_con_luon_xanh', _bd('    sys.exit(main() if sys.argv[1:] == ["--con"] else goi_311())\n', '    sys.exit(0 if sys.argv[1:] == ["--con"] else goi_311())\n'), ("t1975d_diem_vao_that_va_khong_nap_tep_trong_ops",)),
+    ('wp1975_diem_vao_bo_ma_thoat', _bd('    sys.exit(main() if sys.argv[1:] == ["--con"] else goi_311())\n', '    main() if sys.argv[1:] == ["--con"] else goi_311()\n'), ("t1975d_diem_vao_that_va_khong_nap_tep_trong_ops",)),
+    ('wp1975_chi_tu_choi_312', _bd('if tuple(phien_ban[:2]) != (3, 11):', 'if tuple(phien_ban[:2]) == (3, 12):'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_chi_so_phien_ban_phu', _bd('if tuple(phien_ban[:2]) != (3, 11):', 'if phien_ban[1] != 11:'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_nhan_ban_cu_hon', _bd('if tuple(phien_ban[:2]) != (3, 11):', 'if tuple(phien_ban[:2]) > (3, 11):'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
+    ('wp1975_con_khong_co_lap', _bd('[py, "-I", "-B", ', '[py, "-B", '), ("t1975b_goi_dung_python_311_va_khong_nuot_loi",)),
+    ('wp1975_con_khong_co_lap_that', _bd('[py, "-I", "-B", ', '[py, "-B", '), ("t1975d_diem_vao_that_va_khong_nap_tep_trong_ops",)),
+    ('wp1975_ci_khong_co_lap', _yml('        run: python -I ops/bien_dich_py311.py\n', '        run: python ops/bien_dich_py311.py\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
     ('wp1975_do_ca_chua_theo_doi', _bd('"-z", "--", *VUNG]', '"-z", "--cached", "--others", "--", *VUNG]'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
     ('wp1975_git_bo_check', _bd(', check=True, timeout=60', ', timeout=60'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
     ('wp1975_git_bo_timeout', _bd(', check=True, timeout=60', ', check=True'), ("t1975a_bien_dich_dung_tap_tep_va_ba_ket_qua",)),
@@ -5422,8 +5451,8 @@ DOT_BIEN += [
     ("wp1975_ci_phien_ban", _yml('          python-version: "3.11"\n          update-environment: false\n', '          python-version: "3.12"\n          update-environment: false\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
     ("wp1975_ci_doi_moi_truong", _yml('          update-environment: false\n', ''), ("t1975c_ci_co_hai_buoc_python_311",)),
     ("wp1975_ci_bo_env", _yml('${{ steps.py311.outputs.python-path }}', 'python'), ("t1975c_ci_co_hai_buoc_python_311",)),
-    ("wp1975_ci_nuot_loi", _yml('        run: python ops/bien_dich_py311.py\n', '        continue-on-error: true\n        run: python ops/bien_dich_py311.py\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
-    ("wp1975_ci_bo_lenh", _yml('        run: python ops/bien_dich_py311.py\n', '        run: python ops/bien_dich_py311.py || true\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
+    ("wp1975_ci_nuot_loi", _yml('        run: python -I ops/bien_dich_py311.py\n', '        continue-on-error: true\n        run: python -I ops/bien_dich_py311.py\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
+    ("wp1975_ci_bo_lenh", _yml('        run: python -I ops/bien_dich_py311.py\n', '        run: python -I ops/bien_dich_py311.py || true\n'), ("t1975c_ci_co_hai_buoc_python_311",)),
 ]
 
 

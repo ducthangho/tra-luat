@@ -258,7 +258,7 @@ jobs:
         if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         env:
           PY311: ${{ steps.py311.outputs.python-path }}
-        run: python ops/bien_dich_py311.py
+        run: python -I ops/bien_dich_py311.py
       - name: "codex credential selftest (packet #300)"
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python .claude/dev/codex_cred_test.py

@@ -3,7 +3,8 @@
 
 Job launcher Ubuntu chạy 3.11 còn CI của PR chạy 3.12, nên cú pháp chỉ có từ 3.12 lọt PR rồi làm đỏ master (#1572).
 Mã thoát: 0 mọi tệp biên dịch được · 1 có tệp hỏng · 2 KHÔNG ĐO ĐƯỢC (thiếu `PY311`, sai phiên bản, git lỗi, tập tệp rỗng).
-Chạy: `PY311=<đường dẫn python3.11> python ops/bien_dich_py311.py`; tiến trình con chạy bằng chính `PY311` làm phép đo.
+Chạy: `PY311=<đường dẫn python3.11> python -I ops/bien_dich_py311.py`; tiến trình con chạy bằng chính `PY311` làm phép đo.
+Phải có `-I` ở cả hai tiến trình: thiếu nó thì `ops/re.py` hay `ops/subprocess.py` được nạp và chạy trước khi đo.
 """
 import os
 import re
@@ -25,7 +26,7 @@ def goi_311(env=os.environ):
         print("KHÔNG ĐO ĐƯỢC: thiếu biến PY311")
         return 2
     try:
-        p = subprocess.run([py, "-B", os.path.abspath(__file__), "--con"], env={**env, "PYTHONUTF8": "1"}, stdout=subprocess.PIPE, timeout=300)
+        p = subprocess.run([py, "-I", "-B", os.path.abspath(__file__), "--con"], stdout=subprocess.PIPE, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as e:
         print(f"KHÔNG ĐO ĐƯỢC: không chạy được PY311: {type(e).__name__}")
         return 2

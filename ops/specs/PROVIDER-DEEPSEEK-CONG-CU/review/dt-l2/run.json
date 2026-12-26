@@ -66,7 +66,7 @@
   "agy_route_sha256": "457db6ea6bf55f77a0ec6f4782e5f66415eb522c39b1a87dec7ed1c7b18a8fdb",
   "agy_provider": "google",
   "agy_kenh": "sub",
-  "agy_model_khai_bao": "gemini-helium-xhigh",
+  "agy_model_khai_bao": "(da che)",
   "agy_ho_model_khai_bao": "gemini",
   "agy_model_nguon": "khai_bao_cli",
   "chup_workspace": true,

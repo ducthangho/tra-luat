@@ -1,0 +1,9 @@
+194
+SONG 876 | return Ok(None); => 
+SONG 929 | Some(image) => Ok((cfg!(windows) && image.is_empty()) || is_called(&image, names)), => Some(image) => Ok((cfg!(windows) || image.is_empty()) || is_called(&image, names)),
+TREO 956 | if p.pid != std::process::id() && is_ours(p, names)? { => if p.pid == std::process::id() && is_ours(p, names)? {
+TREO 956 | if p.pid != std::process::id() && is_ours(p, names)? { => if p.pid != std::process::id() || is_ours(p, names)? {
+TREO 957 | let _ = run_with_timeout(Command::new("kill").args(["-9", &p.pid.to_string()]), Duration::from_secs(10)); => 
+TREO 969 | looks += 1; => 
+TREO 991 | return stop_tracked(p, &BRIDGE_IMAGES); => return stop_tracked(p, &TUNNEL_IMAGES);
+XONG {'GIET': 131, 'DICH': 56, 'SONG': 2, 'TREO': 5}

@@ -31,8 +31,8 @@ NHOM = "Gemini Models"
 O1 = ["--settings", '{"modelProvider":""}']   # cờ tăng cường của router (P0), đứng đầu mọi lệnh đo đường sub
 HAI = [[[*O1, "models"], [], False], [[*O1, "-p", "/usage", "--output-format", "json"], [], False]]
 ROUTE = TEP.with_name("agy_route.py").read_text(encoding="utf-8") + """\n_goc = _chay
-def _chay(lenh, env, timeout):
-    return _goc([sys.executable, *lenh], env, timeout)\n"""
+def _chay(lenh, env, timeout, **kw):
+    return _goc([sys.executable, *lenh], env, timeout, **kw)\n"""
 # Cùng mã giả, hai điểm vào. Nhật ký chỉ có PID, argv, tên biến và kết quả so khớp.
 GIA = """import os, sys, json, time, subprocess
 e, args = os.environ, sys.argv[1:]
@@ -586,7 +586,7 @@ def rlagy_han(b):
         do(b, False, True, tt, HAI, chu)
     for ra, kieu in [("{",""), (usage(.6).replace(NHOM,"x"),""), (usage(.6),"loisub"), (usage(.6),"loijson")]:
         b.env.update(RA=ra, KIEU=kieu)
-        do(b, False, True, KHONG, HAI[:1] if kieu == "loisub" else HAI)
+        do(b, False, True, KHONG, HAI[:1] * 2 if kieu == "loisub" else HAI)   # `models` hỏng ⇒ router hỏi lại một lần (#1932)
     b.env.update(TL_AGY_SUB_SAN="x", KIEU="")
     do(b, False, True, KHONG, HAI[:1])
 

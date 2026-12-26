@@ -3,7 +3,7 @@
 
   order [sub] [--reset] [--json]               thứ tự ở tệp RIÊNG ~/.tra_luat_agy.json (TL_AGY_ORDER_FILE)
   exec [--thu-tu sub] -- <đối số agy …>        kiểm nguồn HỢP, sàn B1, probes, biên nhận rồi chạy `sub`
-Mã thoát: 0 xong · 2 cú pháp/cấu hình/nguồn/sàn/chưa duyệt O1-O2 · 3 sub không dùng được · 4 đã chạy rc≠0 · 127 thiếu agy.
+Mã thoát: 0 xong · 2 cú pháp/cấu hình/nguồn/sàn/chưa duyệt O1-O2/agy từ chối cờ tăng cường · 3 sub không dùng được · 4 đã chạy rc≠0 · 127 thiếu agy.
 """
 import argparse
 import hashlib
@@ -169,12 +169,18 @@ def _giet_cay(proc):
         pass
 
 
-def _chay(lenh, env, timeout):
+# #1932 F14: dòng agy 1.6.4 in khi không nhận giá trị của cờ. Dòng trợ giúp thụt đầu và cờ tên khác (`--settings-x`) không khớp.
+_TU_CHOI_CO_RE = re.compile(r"^Error: --settings[:\s]", re.M)
+HOI_LAI_TIMEOUT = 15   # agy 1.6.4 từ chối cờ hay đòi đăng nhập trong chưa tới 1 giây
+
+
+def _chay(lenh, env, timeout, gop_loi=False):
     """(rc, stdout); rc None khi quá trần/không chạy được. stdin đóng. Ra TỆP TẠM, không ống: Windows giết `cmd.exe` không
-    giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026)."""
+    giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026). `gop_loi`: stderr vào chung stdout; mặc định bỏ stderr."""
     with tempfile.TemporaryFile() as ra:
         try:
-            proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL)
+            proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra,
+                                    stderr=subprocess.STDOUT if gop_loi else subprocess.DEVNULL)
         except OSError:
             return None, ""
         try:
@@ -190,11 +196,20 @@ def _chay(lenh, env, timeout):
         return rc, ra.read().decode("utf-8", errors="replace")
 
 
-def _chay_tai(lenh, env, timeout, cwd):
+def _chay_tai(lenh, env, timeout, cwd, **kw):
     global _CWD_CHAY
     cu, _CWD_CHAY = _CWD_CHAY, cwd
-    try: return _chay(lenh, env, timeout)
+    try: return _chay(lenh, env, timeout, **kw)
     finally: _CWD_CHAY = cu
+
+
+def _tu_choi_co(lenh, env, cwd, rc):
+    """agy có từ chối cờ tăng cường không, sau khi `lenh` hỏng với `rc`. Giá trị cờ bị từ chối cũng ra rc 1 như lúc chưa đăng nhập, chỉ
+    stderr nói khác; nên hỏi lại đúng lệnh ấy một lần, gộp stderr. Đầu ra chỉ để phân loại, không in ra và không trả về."""
+    if rc is None or rc == 2:
+        return rc == 2
+    rc, ra = _chay_tai(lenh, env, HOI_LAI_TIMEOUT, cwd, gop_loi=True)
+    return bool(rc) and _TU_CHOI_CO_RE.search(ra) is not None
 
 
 def _nap_helper_b1():
@@ -429,9 +444,12 @@ def kiem_sub(agy, env_cha, model, cwd=None):
                 "chan_nguon": True, "bien_nhan": bn}
     tc = _tang_cuong_co()
     rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc)
+    if rc != 0 and tc and _tu_choi_co([agy, *tc, "models"], env, cwd_thuc, rc):
+        return {"dung": False, "ly_do": f"agy tu choi co tang cuong --settings (rc={rc}): kiem phien ban agy, khong phai loi dang nhap",
+                "nhom": "-", "han_muc": "-", "chan_nguon": False, "tu_choi_co": True, "bien_nhan": bn}
     if rc != 0:
         return {"dung": False, "ly_do": f"agy models rc={rc} (chua dang nhap / settings ep khoa)",
-                "nhom": "-", "han_muc": "-", "chan_nguon": bool(tc and rc == 2), "bien_nhan": bn}
+                "nhom": "-", "han_muc": "-", "chan_nguon": False, "bien_nhan": bn}
     tran = _doc_usage_timeout(env_cha)
     san = doc_san(env_cha)
     rc, ra = _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, tran, cwd_thuc)
@@ -485,6 +503,9 @@ def lenh_exec(cli_thu_tu, doi_so, env_cha, cwd=None):
         return 2
     if k.get("chan_nguon"):
         print(f"agy_route: chan nguon — {k['ly_do']}", file=sys.stderr)
+        return 2
+    if k.get("tu_choi_co"):
+        print(f"agy_route: {k['ly_do']}", file=sys.stderr)
         return 2
     if not k["dung"]:
         print(f"agy_route: bo qua sub truoc khi chay — {k['ly_do']}", file=sys.stderr)

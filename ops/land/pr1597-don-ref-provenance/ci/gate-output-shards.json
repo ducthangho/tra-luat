@@ -1,0 +1,272 @@
+{
+ "schema": "gate_output_shards/1",
+ "run_id": 47238393726,
+ "attempt": 1,
+ "head_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+ "rows": [
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 0,
+   "shard_total": 16,
+   "job_id": 144723411217,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 0/16 · đột biến - · 109/109 ca · 0 lượt đột biến · carrier=có · 200s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 1,
+   "shard_total": 16,
+   "job_id": 144723411176,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 1/16 · đột biến - · 43/43 ca · 0 lượt đột biến · carrier=không · 94s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 2,
+   "shard_total": 16,
+   "job_id": 144723411351,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 2/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 115s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 3,
+   "shard_total": 16,
+   "job_id": 144723411180,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 3/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 110s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 4,
+   "shard_total": 16,
+   "job_id": 144723411249,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 4/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 288s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 5,
+   "shard_total": 16,
+   "job_id": 144723411517,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 5/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 181s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 6,
+   "shard_total": 16,
+   "job_id": 144723411311,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 6/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 82s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 7,
+   "shard_total": 16,
+   "job_id": 144723411315,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 7/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 147s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 8,
+   "shard_total": 16,
+   "job_id": 144723411320,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 8/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 129s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 9,
+   "shard_total": 16,
+   "job_id": 144723411267,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 9/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 108s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 10,
+   "shard_total": 16,
+   "job_id": 144723411295,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 10/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 158s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 11,
+   "shard_total": 16,
+   "job_id": 144723411360,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 11/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 241s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 12,
+   "shard_total": 16,
+   "job_id": 144723411466,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 12/16 · đột biến - · 125/125 ca · 0 lượt đột biến · carrier=không · 155s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 13,
+   "shard_total": 16,
+   "job_id": 144723411271,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 13/16 · đột biến - · 124/124 ca · 0 lượt đột biến · carrier=không · 92s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 14,
+   "shard_total": 16,
+   "job_id": 144723411262,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 14/16 · đột biến - · 124/124 ca · 0 lượt đột biến · carrier=không · 119s · rc=0"
+  },
+  {
+   "mode": "packet_loop_shard",
+   "shard_index": 15,
+   "shard_total": 16,
+   "job_id": 144723411330,
+   "step_number": 10,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "MẢNH: ca 15/16 · đột biến - · 124/124 ca · 0 lượt đột biến · carrier=không · 114s · rc=0"
+  },
+  {
+   "mode": "targeted_mutant_shard",
+   "shard_index": 0,
+   "shard_total": 8,
+   "job_id": 144723410853,
+   "step_number": 6,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "targeted_mutant_gate MANH 0/8: rc=0 · passed 39/39"
+  },
+  {
+   "mode": "targeted_mutant_shard",
+   "shard_index": 1,
+   "shard_total": 8,
+   "job_id": 144723410917,
+   "step_number": 6,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "targeted_mutant_gate MANH 1/8: rc=0 · passed 41/41"
+  },
+  {
+   "mode": "targeted_mutant_shard",
+   "shard_index": 2,
+   "shard_total": 8,
+   "job_id": 144723410915,
+   "step_number": 6,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "targeted_mutant_gate MANH 2/8: rc=0 · passed 40/40"
+  },
+  {
+   "mode": "targeted_mutant_shard",
+   "shard_index": 3,
+   "shard_total": 8,
+   "job_id": 144723410947,
+   "step_number": 6,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "targeted_mutant_gate MANH 3/8: rc=0 · passed 40/40"
+  },
+  {
+   "mode": "targeted_mutant_shard",
+   "shard_index": 4,
+   "shard_total": 8,
+   "job_id": 144723410812,
+   "step_number": 6,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "targeted_mutant_gate MANH 4/8: rc=0 · passed 39/39"
+  },
+  {
+   "mode": "targeted_mutant_shard",
+   "shard_index": 5,
+   "shard_total": 8,
+   "job_id": 144723410982,
+   "step_number": 6,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "targeted_mutant_gate MANH 5/8: rc=0 · passed 41/41"
+  },
+  {
+   "mode": "targeted_mutant_shard",
+   "shard_index": 6,
+   "shard_total": 8,
+   "job_id": 144723411054,
+   "step_number": 6,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "targeted_mutant_gate MANH 6/8: rc=0 · passed 39/39"
+  },
+  {
+   "mode": "targeted_mutant_shard",
+   "shard_index": 7,
+   "shard_total": 8,
+   "job_id": 144723410924,
+   "step_number": 6,
+   "checkout_sha": "4f19106e7f160853860cf12989c748c2a06f4eaf",
+   "status": "passed",
+   "reason": null,
+   "marker": "targeted_mutant_gate MANH 7/8: rc=0 · passed 42/42"
+  }
+ ]
+}

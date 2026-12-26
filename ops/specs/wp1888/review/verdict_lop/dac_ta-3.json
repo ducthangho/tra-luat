@@ -1,0 +1,69 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1888",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "26c4778da395c08546855a5c9b1b1e078d5cea284c1755f4140c3537417abf4b",
+  "luc": "2026-12-24T14:46:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1888/review/dac_ta-3/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-06",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [
+        "D-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r3.md:14,53,59,71,74 bổ sung tổ hợp OSError không phải PermissionError và đột biến M3 (suppress(PermissionError)), khớp ban-thu-nghiem-r3.patch:21-48 (OSError(22) ở chốt hep)."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r3.md:69 đóng lỗ finally nk.dong() của launcher_test.py:20906-20911 bằng đủ 4 vế (tong so ca=N>0, N dòng vao/ra cùng tập ID không trùng, # XONG TRON VEN, dòng tổng kết + rc 0/1); A5 (:83) kiểm cả B lẫn T so từng bản với A3; A6 (:87,90) khóa probe ruff 0.15.15 rc 0, JSON rc in (0,1) và so đa tập số_T <= số_B."
+    },
+    {
+      "finding_id_truoc": "D-06",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp1888-r3.md:100,119-123 đã tách K3 khỏi human_audited và thêm đọc lại trước land; nhưng :122 đòi đăng human_audited theo ADR-0063 trước lần push đầu của T (bế tắc với packet_loop.py:3647-3685,3714 đòi pr/issue_url của PR và lease_publish.py:926 cấm #1888 là PR), ghi sai trần Codex là ADR-0055 trái dòng :3 tran_dung_som: ADR-0069 và ADR-0069 Q2 (trần 5), và :118 sót suất A4 đã tách ở :104."
+    },
+    {
+      "finding_id_truoc": "D-07",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1888-r3.md:117 bổ sung đủ ADR-0050, ADR-0063, ADR-0065 và PROTOCOL §3.2, §8.3, §10.2.2, §13.1 vào luat_dung; :104 tách hai sổ phép đo riêng không vay lẫn nhau cho A5 (1 cặp) và A4 (6 lượt)."
+    }
+  ]
+}

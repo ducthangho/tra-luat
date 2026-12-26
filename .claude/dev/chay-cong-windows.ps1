@@ -379,7 +379,7 @@ foreach ($dd in @('dist', (Join-Path 'dist' 'actionlint'), (Join-Path 'dist' 'co
 }
 if ($CaiCongCu) {
     Tieu 'cài công cụ bản ghim'
-    & $PyTen @PyDau -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0 ruff==0.15.15
+    & $PyTen @PyDau -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0 ruff==0.17.8
     if ($LASTEXITCODE -ne 0) { Canh "pip trả rc=$LASTEXITCODE" }
     if ($Bash) {
         $env:AL_VER = $AlVer

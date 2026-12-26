@@ -72,7 +72,7 @@ main() {
 
   # 1. Phụ thuộc Python: runtime + đúng bản CI ghim (ci.yml); shellcheck qua pip vì không cần root.
   "$PY" -m pip install --quiet -r requirements.txt
-  "$PY" -m pip install --quiet jsonschema==4.26.0 ruff==0.15.15 shellcheck-py
+  "$PY" -m pip install --quiet jsonschema==4.26.0 ruff==0.17.8 shellcheck-py
   d="$("$PY" -c 'import sysconfig; print(sysconfig.get_path("scripts"))')"
   [ -x "$d/shellcheck" ] && ln -sf "$d/shellcheck" "$BIN/shellcheck"
 

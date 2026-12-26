@@ -126,6 +126,11 @@ chưa chạy review. Bọc bằng launcher thì truyền `--prompt-file` + `--ex
 và đưa cho `codex` một chỉ thị NGẮN trỏ vào `{PROMPT_FILE}` (launcher thay bằng đường dẫn
 bản chụp), chứ đừng dán cả prompt vào argv.
 
+Khi review mã, yêu cầu reviewer ghi bản ghi `verdict_lop.v1` vào `{KET_QUA_FILE}`.
+Đưa `run.json` và tệp ấy cho
+`kiem-merge --offline-run-json <run.json> --offline-ket-qua <ket-qua.json>`.
+Xem mục `{KET_QUA_FILE}` của `docs/GOI_AGENT_DA_NEN.md`.
+
 1. **Trong phép thử #518, `gpt-5.3-codex-spark` từ chối effort `max`.** Thông báo HTTP 400 liệt kê
    `low`, `medium`, `high`, `xhigh`; `xhigh` là mức cao nhất trong danh sách của phép thử đó.
    Danh sách ấy không xác định effort hợp lệ cho model khác.

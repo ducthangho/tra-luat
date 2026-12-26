@@ -1204,7 +1204,7 @@ public static class Wp1325Rec {
 #       `ops/ci_duong_nhanh_test.py` (ca `y13`) đã khoá mọi thứ NGOÀI thân `run:` ở phía CI; dấu vân này khoá luôn THÂN `run:` — chỗ không ca nào khác canh — và cho gương
 #       Windows một cò riêng. Lượt 17 nâng từ so (đích, đối số đầu) lên so đuôi; lượt 18 không thêm kênh nào cho (1) mà thêm (2). t34 khoá CẢ HAI lớp bằng kho GIẢ.
 $NepCaiDat = @('Force LF checkout (hash parity với manifest)', 'cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)',
-               'cài Ruff 0.15.15 và in probe dương', '<USES>actions/checkout', '<USES>actions/setup-python',
+               'cài Ruff 0.17.8 và in probe dương', '<USES>actions/checkout', '<USES>actions/setup-python',
                '<USES>actions/upload-artifact', '<USES>actions/download-artifact')
 function Doc-DichCi { param([string]$Ci)
     $py = Tim-PyYaml; $pd = $py.Dau
@@ -1340,10 +1340,10 @@ for j, v in sorted((d.get('jobs') or {}).items()):
 # job gom chỉ còn Force LF + checkout + setup-python, `timeout-minutes: 10` (t9 canh trần). Đổi LỆNH: `packet-loop selftest` chạy
 # `packet_loop_test_manh.py` (mảnh, sổ ca − `CA_DAI`, không đột biến) thay `packet_loop_test.py`; bước MỚI `gom manh packet-loop (so TAP
 # ca; wp1343)` = `packet_loop_test_manh.py --gom manh --n 16`. Gương: script giữ `packet_loop_test.py` TRỌN + dòng `THAY BẰNG` nêu tên hai bước.
-$DauVanCi = @{ '<workflow>' = '44136fa355b3'; 'gate' = '63dc12af15ef'; 'gate-cong-cu' = '3d82f41a1eb5'; 'gate-cong-cu-gop' = 'ade3f0565731'
+$DauVanCi = @{ '<workflow>' = '44136fa355b3'; 'gate' = '2ac14592d704'; 'gate-cong-cu' = '3d82f41a1eb5'; 'gate-cong-cu-gop' = 'ade3f0565731'
                'gate-nhanh-gop' = '3d6daa7c4f6c'; 'gate-nhanh-manh' = 'ac39ba6c783c'
                'gate-ops' = '3382603e4cb1'; 'gate-packet-loop' = '67a508fb841f'; 'gate-packet-loop-manh' = 'c386d4cf83f3'
-               'gate-registry' = '25db60055731' }
+               'gate-registry' = 'ee363521ea67' }
 # Trả về các hàng "tên :: đích đuôi" của ci.yml mà script KHÔNG gương và KHÔNG khai tên, cộng các job có dấu vân lệch bảng ghim
 # (`$DauVan`; $null = chỉ bộ so từng dòng — t34 dùng để đo răng riêng từng chốt). Rỗng = gương đủ.
 function Tim-ThieuGuong { param([string]$Ci, [string]$Tep, [string[]]$Nep, [hashtable]$DauVan, [switch]$ChiBoSoTungDong)

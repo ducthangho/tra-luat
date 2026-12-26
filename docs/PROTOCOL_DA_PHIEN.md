@@ -12,6 +12,10 @@ ba thuộc tính sau provider phải dừng. Claude Code và Codex giữ identit
 ghi `cross_approved`; chỉ review độc lập trên exact SHA mới có thể được xét assurance.
 Danh tính này không cấp lease: người cấp vẫn phải qua allowlist và authority bền.
 
+`deepseek` là provider riêng, chỉ giữ vai Executor. Bộ bốn duy nhất hợp lệ là `provider: deepseek`,
+`model_family: deepseek`, `execution_surface: api_ban_va`, `transport: machine`: gọi API, nhận văn bản, không có
+công cụ và không có quyền vào kho. Reviewer là `google_antigravity`; lease Reviewer nhận thêm `human`. Luật đầy đủ ở `ADR-0071`.
+
 - **Trạng thái:** Thiết kế đã chốt qua grilling ngày 2026-08-03
 - **Protocol version:** 1
 - **Governance baseline:** MCR-54-02, chấp thuận ngày 2026-08-08
@@ -66,7 +70,7 @@ Mỗi dòng là một bất biến có ID ổn định. Dòng lấy nguồn từ
 | `INV-12` | Mọi lượt review (mã, đặc tả, kế hoạch) xuất verdict theo lớp: mỗi finding một `class_slug`, bảng lớp, đối chiếu lượt trước bằng bốn nhãn | §7, §8, §8.3, §12 | kỷ luật, 0 cổng · nợ: `INV-12-CONG-VERDICT-THEO-LOP` |
 | `INV-13` | Review Class tính fail-closed; executor không hạ lớp | §8 | cổng: `ops/lease_publish.py` `_kiem_lop_review` · ca: ops/lease_publish_test.py::t74_A1_A2_executor_khong_duoc_ha_lop_va_ve_dung_phai_QUA · còn nợ: `INV-13-LEASE-SCHEMA-CU` |
 | `INV-14` | Reviewer chỉ đọc: không ghi vào nhánh packet hay checkout được giao | §8, §8.2 | cổng: `.claude/dev/launcher.py` `run --chup-workspace` · ca: .claude/dev/launcher_test.py::r1252_ghi_trong_git · còn nợ: `INV-14-CHUP-WORKSPACE-TUY-CHON` |
-| `INV-15` | `landed` đòi đủ bốn mốc provenance của §10.2.2 | §10.2.2 | cổng: `.claude/dev/packet_loop.py` `kiem-dong-wp` D2 · ca: .claude/dev/packet_loop_test.py::cong_c_d2_not_measured · còn nợ: `INV-15-D2-DOC-NHAN-KHONG-DOC-NGUON` |
+| `INV-15` | `landed` đòi đủ bốn mốc provenance của §10.2.2, trừ lời miễn D2 của chủ kho theo ADR-0060 *Quyền miễn của chủ kho* | §10.2.2 | cổng: `.claude/dev/packet_loop.py` `kiem-dong-wp` D2 · ca: .claude/dev/packet_loop_test.py::cong_c_d2_not_measured · còn nợ: `INV-15-D2-DOC-NHAN-KHONG-DOC-NGUON` |
 | `INV-16` | Trần lời gọi Codex, vòng review và attempt là stop condition; đổi prompt hay phiên không reset bộ đếm | §12 | cổng: `.claude/dev/packet_loop.py` `record-codex-call` · ca: .claude/dev/packet_loop_test.py::pl_m3_codex · còn nợ: `INV-16-BO-DEM-NGOAI-TRUC-LOI-GOI` |
 | `INV-17` | Agent chỉ hỏi chủ kho theo danh sách đóng E1–E5 | §12 | kỷ luật, 0 cổng · nợ: `INV-17-DANH-SACH-DONG-0-CONG` |
 | `INV-18` | Registry chỉ ghi qua GAS webapp; không thêm đường ghi thứ ba | `CLAUDE.md` | kỷ luật, 0 cổng · nợ: `INV-18-DUONG-GHI-REGISTRY-0-CONG` |
@@ -101,6 +105,12 @@ quyền bác được bằng một comment. Uỷ quyền thường trực cấp 
 vi, điều kiện và hạn theo `ADR-0067`. Cơ chế nào cần cổng mã đổi theo thì chỉ có hiệu lực khi cổng ấy đã đổi; trước đó
 cổng hiện hành giữ nguyên.
 
+[Hai chế độ #1724](https://github.com/ducthangho/tra-luat/issues/1724) giữ tiền kiểm và các mốc duyệt hiện hành
+cho đến khi đặc tả riêng qua review độc lập và có quyết định kích hoạt bền. Sau đó hậu kiểm chỉ áp cho Packet
+chủ kho chỉ định trong phạm vi được cấp, theo Common Launch, review độc lập, CI và các cổng đang hiệu lực.
+Giữ bằng chứng, điều kiện nhả lease và dọn theo §4. Làm lại đúng bước theo chỉ định phải nối biên nhận mới
+với biên nhận cũ và kiểm lại quyền, generation, SHA. Mọi thay đổi ADR-0060 M7/M8 cần thẩm quyền riêng.
+
 Một người hoặc agent có thể giữ các vai ở những phiên khác nhau, nhưng assurance không được nhập nhằng. Executor có
 thể làm Land Operator khi authorization cho exact SHA cho phép; việc đó không biến họ thành Reviewer hay Approver
 độc lập của chính diff. Reviewer cùng provider với Executor phải là phiên mới, read-only và được ghi mức assurance
@@ -131,7 +141,7 @@ envelope:
   max_run_minutes: 90
   same_failure_limit: 2
   max_parallel_workers: 2
-  max_agent_invocations: 30
+  max_agent_invocations: 50
   max_cloud_minutes: 360
   max_inbox_backlog: 100
   provider_budgets: {}
@@ -146,6 +156,35 @@ Trạng thái mission: `proposed`, `running`, `paused`, `blocked`, `awaiting_lan
 trong outcome/envelope đã duyệt được nối bằng event bền mà không tự tạo Mission revision; đổi phase graph,
 dependency chuẩn hoặc constraint material vẫn cần MCR. Label chỉ phản chiếu state; revision/plan hash và event
 journal mới là căn cứ.
+
+**Kích hoạt Mission.** Quyết định bền của chủ kho duyệt và yêu cầu bắt đầu đúng Mission, revision và `plan_hash`
+ủy quyền cho Dispatcher đưa lệnh start đã lưu trong inbox vào bộ xử lý canonical duy nhất của reconciler theo §3.3.
+Trigger GitHub, khi khả dụng, tự đánh thức bộ xử lý đó khi có lệnh hợp lệ, không ghi state hay thực thi transition
+riêng. Chỉ bộ xử lý đó chuyển `proposed → running`, dùng chung cửa kiểm thẩm quyền theo §11
+và ADR-0023, khóa ghi duy nhất, journal và cơ chế khôi phục cho mọi cách gọi. Nếu bộ xử lý chưa có hoặc không dùng
+được, Dispatcher giữ lệnh đã duyệt trong inbox và báo lỗi hạ tầng. Quyền start không bao gồm quyền sửa hoặc triển
+khai bộ xử lý (§11, điểm 4). Dispatcher chỉ khôi phục bản canonical trong phạm vi thẩm quyền sẵn có. Trong lúc chờ,
+Dispatcher giữ nguyên state và chưa cấp lease. Chủ kho chỉ cần duyệt start một lần cho đúng revision và `plan_hash`.
+
+Trước POST, Dispatcher tạo và lưu bền ID lệnh start ổn định cho đúng lần đề nghị và quyết định duyệt của chủ kho, ghi
+ID cùng liên kết quyết định vào lệnh bền trong inbox. ID này có trước ID đối tượng GitHub. Nếu POST timeout hoặc
+chưa nhận xác nhận xử lý, chỉ tra lệnh theo ID ổn định và liên kết quyết định đó, rồi đọc lại biên nhận và state
+của đúng lệnh. Chỉ gọi thủ công cùng bộ xử lý canonical với ID gốc sau khi đọc lại đúng fact bền trong inbox, xác
+minh lệnh chưa tiêu thụ và Mission vẫn `proposed`. Nếu biên nhận và state `running` khớp đúng lệnh, dùng kết quả đã
+ghi. Khi chưa đọc được hoặc kết quả mơ hồ, chưa cấp lease. Chỉ thử gửi lại cùng ID qua kênh có bảo đảm khử trùng,
+không tạo ID khác hay xin duyệt lại.
+
+Dưới cơ chế ghi duy nhất đó, đọc lại journal theo ID lệnh start và ID event nếu đã biết. Chỉ ghi event mới nếu lệnh
+chưa được tiêu thụ, state vẫn là `proposed` đúng revision và `plan_hash`, và đã xác định kết quả mọi lần ghi trước.
+Trước khi chuyển sang `running`, xác thực người ra quyết định được liên kết theo §11 và ADR-0067, phân biệt với
+bot hoặc người đăng hộ, rồi kiểm quyết định còn hiệu lực và còn trong cửa sổ kích hoạt theo kế hoạch hiện hành.
+State event của start là biên nhận chính thức: dẫn lệnh và quyết định duyệt, ghi đúng người thực hiện, thời điểm và
+đường thủ công hay tự động. Nếu event đã ghi bền nhưng projection chưa cập nhật, retry dùng lại event và dựng lại
+projection từ checkpoint/chuỗi journal hiện hành theo §3.3, không ghi transition mới hay đặt lại mỏ neo thời gian.
+Lệnh đã đăng chỉ là đầu vào. Chỉ xét cấp lease theo §4 sau khi đọc lại event và projection, xác nhận biên nhận khớp
+đúng lệnh start và state hiện hành là `running` do lệnh đó, đúng revision, `plan_hash` và cửa sổ chạy đã duyệt.
+
+**Khởi tạo hạ tầng lần đầu khi chưa có bộ xử lý.** Khi có kiểm kê độc lập xác nhận chưa có bộ xử lý canonical, chủ kho có thể duyệt một chương trình hạ tầng §11 do con người thực hiện trực tiếp, tối đa hai packet tuần tự S (đối chứng ngoại tuyến) rồi L (thiết lập duy nhất bộ xử lý đó). Ngoại lệ chỉ đối với điều kiện có Mission running làm nguồn giao việc cho hai packet thủ công này. Thay lease agent bằng hồ sơ quyền ghi cá nhân độc quyền có cùng yêu cầu về phạm vi, kiểm giao, generation, thời hạn, ngân sách, readback và thu hồi cho mỗi packet. Không cấp lease cho agent, không cấp quyền vận hành từ lệnh start. Trước khi làm phải có quyết định E5 liên kết Issue, nền, băm đặc tả, đường dẫn chính xác, cá nhân chịu trách nhiệm, thời hạn UTC, ngân sách, cách thu hồi và một người kiểm độc lập. Giữ các cổng bảo vệ nhánh, review, audit, kiểm thử, CI và land. Nếu cổng không cho phép thì dừng. Không tự miễn cổng. Mọi thay đổi phạm vi hoặc hết hạn buộc dừng. Mỗi packet cần quyết định riêng. S phải hoàn tất và đã thu hồi quyền ghi trước L. Ngoại lệ chỉ áp dụng một lần cho chuỗi này, kết thúc khi hủy, hết hạn hoặc bàn giao thành công, không tái sử dụng quyết định. Triển khai và chuyển quyền ghi cần quyết định riêng E4/E5 trên đúng artifact. Chỉ bộ xử lý canonical sau bàn giao được xử lý inbox theo §3.1 và §3.3.
 
 #### 3.1.1 Mission Change Request
 
@@ -195,7 +234,7 @@ write_set:
   - type: exact | prefix
     path: <repo-relative-path>
 depends_on: []
-executor: claude | codex | google_antigravity
+executor: claude | codex | google_antigravity | deepseek
 environment: cloud | local
 risk: normal | sensitive
 review_class: routine | systemic | sensitive
@@ -299,11 +338,13 @@ Lease gồm:
 ```yaml
 packet_id: wp<issue>
 role: executor
-executor: claude | codex | google_antigravity
-provider: claude | codex | google_antigravity  # phải khớp executor của lease Executor
-model_family: claude | openai | gemini          # AG khai họ model thực chạy
-execution_surface: <actual-surface>             # AG: antigravity
-transport: <actual-transport>                   # AG: machine/local
+executor: claude | codex | google_antigravity | deepseek
+provider: claude | codex | google_antigravity | deepseek  # phải khớp executor của lease Executor
+model_family: claude | openai | gemini | deepseek  # AG khai họ model thực chạy
+execution_surface: <actual-surface>             # AG: antigravity; deepseek: api_ban_va
+transport: <actual-transport>                   # AG: machine/local; deepseek: machine
+du_kien_dong_them: <integer>                    # chỉ lease deepseek, ADR-0071
+chi_dinh_executor: deepseek@ADR-0071            # chỉ lease deepseek, ADR-0071
 reviewer: claude | codex | google_antigravity | human | null  # nếu đã được định tuyến
 environment: cloud | local
 branch: agent/wp<issue>-g<generation>-<executor>
@@ -334,7 +375,9 @@ và `executor` là provider đã viết code. Reviewer AG khai `model_family`,
 Reviewer human chỉ dùng với `human_audited` hoặc fallback được khai tường minh,
 không mang họ model. Lease Executor dự kiến Reviewer AG còn khai
 `reviewer_model_family`, `reviewer_execution_surface`, `reviewer_transport` khi
-đã định tuyến. `cross_approved` nghiêm ngặt cần cả hai actor và họ model xác định.
+đã định tuyến. Lease Executor `deepseek` khai đủ bộ bốn, `du_kien_dong_them`, `chi_dinh_executor` và
+`reviewer: google_antigravity`; lease Reviewer có `executor: deepseek` khai thêm `executor_model_family`,
+`executor_execution_surface`, `executor_transport` (`ADR-0071`). `cross_approved` nghiêm ngặt cần cả hai actor và họ model xác định.
 
 Sau 6 giờ (360 phút) không có tiến triển, dispatcher thu hồi lease, tăng generation rồi mới reroute
 (`ADR-0056`; ngưỡng cũ 30 phút của `ADR-0017`). Ngưỡng này chỉ áp cho lease MỚI cấp sau khi `ADR-0056`
@@ -359,9 +402,13 @@ lease thì ngừng sửa code; land authority còn hạn không gia hạn lease.
 bookkeeping chỉ tiếp tục nếu chính các thao tác ấy nằm trong land authority còn hiệu lực.
 Không có quyền tương ứng thì handoff phần còn lại, không tự hồi sinh lease.
 
-Local worktree stale được dọn khi process dừng. Remote branch/PR stale giữ đến khi mission kết thúc cộng 30 ngày;
-`/packet preserve` kéo dài thời hạn. Cleanup chỉ bắt đầu sau khi báo cáo cuối và final state hash trên canonical
+Local worktree stale được dọn khi process dừng. Remote branch, PR và thư mục làm việc của packet được dọn hai đợt
+quanh việc nhả lease ngay sau ghi sổ, phần chưa dọn được thì lịch dọn dự phòng làm, theo `ADR-0070`; `/packet preserve`
+kéo dài thời hạn giữ artifact (`ADR-0028`). Cleanup chỉ bắt đầu sau khi báo cáo cuối và final state hash trên canonical
 đã được readback khớp; artifact hết hạn không được dùng làm bằng chứng mission complete.
+
+Tham khảo quy ước tên workspace, sổ máy và đường dẫn ở [#1712](https://github.com/ducthangho/tra-luat/issues/1712).
+Tên thư mục chỉ để tra cứu. Điều kiện readback và thời điểm dọn theo §4.
 
 ## 5. Write set và giảm conflict
 
@@ -396,6 +443,17 @@ cần; `required_checks` chứng minh invariant nhưng không ép file phải đ
 land-only cho worker. Với invariant hiện tại, `SKILL.md` tạm kéo `references/GOTCHAS.md` vào closure và bắt chạy
 check r219, còn sửa GOTCHAS độc lập không khóa ngược `SKILL.md`; nếu pin số đo động được loại bỏ thì policy cũng
 phải thu hẹp thay vì giữ coupling giả vĩnh viễn.
+
+Khi hai Packet có effective write set giao nhau, được chuẩn bị và review đặc tả song song trên bản sao
+riêng, chỉ đọc kho và neo đúng phiên bản, băm. Chuẩn bị bản nháp ngoài kho và ngoài các checkout đang có lease.
+Reviewer chỉ xuất verdict theo hợp đồng review. Mọi thao tác ghi kho, cấp lease ghi, push và merge vẫn
+theo thẩm quyền riêng và quy tắc loại trừ bên dưới.
+
+Trước thi công hoặc push, Dispatcher kiểm lại quyền, effective write set, xung đột lease và base hiện hành.
+Thiếu quyền, còn giao lease ghi hoặc lệch điều kiện thì dừng. Khi base đổi làm đổi đặc tả, closure hay tiêu chí
+nghiệm thu, lập revision và `spec_hash` mới, rồi review trước khi cấp lease. SHA ứng viên đổi phải có review
+và gate trên SHA mới theo §7. Lượt đang chạy giữ đầu vào cũ. Chỉ dùng verdict cho phiên bản, băm và ngữ cảnh
+đã xác minh. Khi policy đổi, áp quy tắc đánh giá lại bên dưới.
 
 Effective-write-set exclusion áp dụng toàn repo, kể cả giữa hai mission. Diff ngoài tập hiệu lực bị CI từ chối.
 Mở rộng phạm vi hay đổi closure là revision mới, generation mới và cấp lại lease. Khi change-impact policy đổi,
@@ -484,6 +542,32 @@ Windows trực tuyến. Controller Python chạy bằng Scheduled Task dưới t
 Claude/Codex là giao diện can thiệp tùy chọn, không phải control plane và không hoạt động thay local host khi host
 tắt.
 
+**Tiền kiểm cấu hình Cloud.** Chọn cấu hình đã lưu của dự án trước khi mở phiên. Trong phiên sẽ chạy,
+kiểm repo/ref và OID, phương thức xác thực, biến bắt buộc và sự vắng mặt của credential ngoài phạm vi.
+Biên nhận một dòng ghi phiên, OID, kết quả và thời gian chạy; với bí mật chỉ ghi có/không. Thiếu bằng chứng
+thì ghi `KHONG_DO_DUOC` và dừng trước khi gọi.
+
+Checkout đúng repo không xác nhận cấu hình môi trường. Chọn sai thì sửa bộ chọn, mở đúng phiên với binding
+sẵn có và kiểm lại khi phiên, ref hoặc cấu hình đổi. Nếu vẫn vướng, dừng trong hạn và trần hiện hành.
+Tiền kiểm không tạo thêm lời gọi hay verdict. Thời gian chạy của phiên đã mở cộng vào `max_cloud_minutes`
+và số lời gọi thực tế đếm theo §3.1 và ADR-0029, kể cả khi tiền kiểm thất bại.
+
+Trước khi gọi phiên thi công, Dispatcher kiểm khả năng đọc đúng đặc tả theo `spec_hash` và sửa trong effective
+write set của lease dưới chính danh tính và quyền hiệu lực của Executor, trên runner, sandbox, checkout và cấu hình
+thực dùng, không lấy shell đặc quyền của Dispatcher làm bằng chứng và phải kiểm lại khi các điều kiện này đổi.
+Nếu kiểm không đạt, Dispatcher xác định và xử lý lỗi cụ thể trước khi gọi, không mở rộng quyền đã cấp. Chỉ ghi đã
+bắt đầu viết khi có bằng chứng về thay đổi do chính lượt thi công đó tạo ra (thao tác sửa thành công hoặc diff) và
+mọi đường dẫn thay đổi đều thuộc effective write set. `rc=0` hay nhà cung cấp xác nhận đã nhận lệnh đều chưa đủ.
+
+Tham khảo luồng Common Launch trong [#1725](https://github.com/ducthangho/tra-luat/issues/1725) khi cần
+Trust. Bootstrap theo thẩm quyền đã cấp và §8.1. Kiểm quyền ghi riêng theo vai, lease và checkout thực tế.
+
+Khi đặc tả và lease chọn clone cách ly như [#1720](https://github.com/ducthangho/tra-luat/issues/1720),
+Executor commit cục bộ, bàn giao bundle và bằng chứng cô lập quyền ghi kho nguồn, nhánh remote và credential
+push. Reviewer dùng bản sao độc lập, chỉ đọc đúng SHA. Dispatcher nhập bundle, xác minh base, head, tree,
+parent và toàn bộ diff theo effective write set. Trong chế độ này, bước push và mở PR của §2 và §13 chỉ
+do Dispatcher thực hiện khi đủ quyền và qua ADR-0060 M12/M5 cùng §12(a).
+
 GitHub Agentic Workflows (`gh-aw`) có thể được thử nghiệm như một implementation của provider adapter vì hỗ trợ
 worker Codex/Claude, sandbox và safe outputs. Nó không được giữ projection, chọn transition, tự phê duyệt hoặc
 thay reconciler. Khi còn public preview, workflow Markdown phải compile thành lock file được pin/review; token và
@@ -501,10 +585,10 @@ schema_version: 1
 packet_id: wp<issue>
 generation: <integer>
 spec_hash: <sha256>
-provider: claude | codex | google_antigravity
-model_family: claude | openai | gemini
-execution_surface: <actual-surface>  # AG: antigravity
-transport: <actual-transport>        # AG: machine/local
+provider: claude | codex | google_antigravity | deepseek
+model_family: claude | openai | gemini | deepseek
+execution_surface: <actual-surface>  # AG: antigravity; deepseek: api_ban_va
+transport: <actual-transport>        # AG: machine/local; deepseek: machine
 role: executor
 session_id: <stable-run-id>
 base_sha: <git-oid>
@@ -540,7 +624,7 @@ successors:
     objective: <text>
     write_set: []
     depends_on: []
-    executor: claude | codex | google_antigravity
+    executor: claude | codex | google_antigravity | deepseek
     # Runtime family/surface/transport được neo trong lease và handoff của successor.
     environment: cloud | local
     acceptance_criteria: []
@@ -651,8 +735,8 @@ post_merge_checks: []
 bookkeeping: []
 ```
 
-`google_antigravity` chỉ được định tuyến làm Executor hoặc Reviewer theo Packet;
-không có quyền `land_operator` trong schema này.
+`google_antigravity` chỉ được định tuyến làm Executor hoặc Reviewer theo Packet, `deepseek` chỉ làm Executor;
+cả hai không có quyền `land_operator` trong schema này.
 
 Thiếu evidence bắt buộc chặn transition tương ứng; chat transcript hoặc lời tự khai không thay thế GitHub object,
 commit và workflow run. Khi `head_sha` đổi, review verdict, CI và authorization của SHA cũ mất hiệu lực.
@@ -663,9 +747,38 @@ Packet cloud hợp lệ chạy ngay; packet local tự chạy khi host lên. H�
 `blocked`, quyền LIVE hoặc land/deploy.
 
 Với handoff Executor `status: done` HOẶC tổ hợp `status: needs_followup` VÀ `next_role: reviewer`, reconciler phải
-đọc lại exact SHA ứng viên cục bộ, handoff và bundle theo ADR-0060 M12. Trước push, reconciler so đồng thời mission revision, Packet revision/spec hash, generation, lease, `head_sha`,
-`tested_sha`, changed paths và gate policy với ứng viên cục bộ. Chỉ khi tất cả khớp, nó mới ghi transition `running → reviewing` idempotent rồi dispatch một Reviewer mới,
-context/worktree độc lập và read-only mặc định. Sau push, reconciler đọc PR head, đối chiếu với SHA đã được review và vô hiệu hóa verdict/CI/authorization nếu head lệch.
+đọc lại exact SHA ứng viên cục bộ, handoff và bundle theo ADR-0060 M12. Trước push, reconciler so đồng thời mission
+revision, Packet revision/spec hash, generation, lease, `head_sha`, `tested_sha`, changed paths và gate policy với ứng
+viên cục bộ. Chỉ khi tất cả khớp, nó mới ghi transition `running → reviewing` idempotent. Nếu cần lời gọi mới, phải
+qua tiền kiểm §12 rồi mới dispatch một Reviewer có context/worktree độc lập và read-only mặc định. Sau push, reconciler
+đọc PR head, đối chiếu với SHA đã được review và vô hiệu hóa verdict/CI/authorization nếu head lệch.
+
+Khi ADR-0060 M12 và các cổng trước push đạt trên cùng SHA, vai đẩy tiếp tục push và mở PR nháp theo M5/M6
+trong quyền đã cấp. Vai đẩy là một trong: Executor trên nhánh của lease theo `work-packet` ở §13, Dispatcher
+trong chế độ clone cách ly ở §6, hoặc vai mà đặc tả đóng băng và lease chỉ định đích danh, trong giới hạn §2 và
+§6. Không vai nào khác được push nhờ đoạn này. Dispatcher đọc lại PR head và dẫn chứng cứ review theo M12, theo
+dõi CI bắt buộc và điều phối các phép đo đã cấp theo §12. Khi đủ bằng chứng theo M6/M9, chạy `kiem-merge`
+trên đúng head để xét M7 theo ADR-0060. Giữ draft đến khi đủ M6 và cổng hiện hành. Push thêm theo §12(b)
+và M5, ghi mục sổ `push_them` khi áp dụng.
+
+Dispatcher được tiếp nhận verdict độc lập đã có dù người khác khởi chạy. Reviewer xuất verdict gốc. Dispatcher kiểm
+nguồn, exact head SHA (review mã) hoặc exact hash của đặc tả/kế hoạch, tính độc lập, phạm vi, mức review thực hiện,
+danh tính và thời điểm thực tế, biên nhận theo hợp đồng review áp dụng (§8.1 với review mã), đối chiếu lượt liền
+trước khi §8 yêu cầu và bản ghi theo ADR-0069 Q5 khi áp dụng. Chỉ dùng lại kết quả khi đã xác minh đúng lượt, đặc tả,
+generation và chính sách hiện hành, kể cả thẩm quyền lúc chạy. Dispatcher ghi biên nhận và hạch toán lượt thực tế
+đúng một lần, dẫn verdict gốc và ghi đúng ai khởi chạy, ai thực hiện theo bằng chứng. Verdict `approve` được tiếp nhận
+không tự đóng finding còn mở. Finding chỉ đóng theo quy tắc đối chiếu và nghiệm thu đang áp dụng.
+Giữ assurance thực tế và lịch sử bộ đếm, không gọi lại chỉ vì khác người khởi chạy. Thiếu bằng chứng thì lấy bổ sung
+từ Reviewer. Chỉ xét gọi lại vì thiếu bằng chứng khi vẫn có điều kiện thiết yếu không thể xác minh, và phải qua tiền
+kiểm §12. Nếu cổng hiện hành chưa nhận được biên nhận, ghi rõ chỗ vướng. Thẩm định lượt đã diễn ra không tạo attempt
+hay lời gọi giả, cấp quyền hồi tố hoặc thêm bước phê duyệt.
+
+Nên ghi tên phiên và mô hình được chọn nếu có. Phân biệt cấu hình yêu cầu (`requested`) với mô hình thực sự phục vụ
+(`served`) đã xác minh, ghi rõ nguồn và mức căn cứ cho lời khai. Nếu công cụ không cho xác minh model ID phục vụ, ghi
+`KHONG_DO_DUOC` theo ADR-0065, không đoán hay gọi lại chỉ vì thiếu ID. Khi điều khoản áp dụng đòi khác họ model hoặc
+một cấu hình cụ thể, xác minh đúng mức điều khoản đó đòi theo §8 và §8.1. Bề mặt đa mô hình tự nó không chứng minh
+họ model. Các căn cứ nhận dạng phiên, verdict và audit bắt buộc vẫn theo hợp đồng review áp dụng.
+
 Executor không tự tạo review có thẩm quyền; nếu chưa có automation, nó chỉ xuất prompt thủ
 công nói trên và dừng. Reviewer `changes_requested` tạo finding có stable ID; reconciler trả đúng Packet/generation
 về executor/rework, còn commit mới luôn làm verdict/CI/authorization của head cũ hết hiệu lực.
@@ -1040,6 +1153,74 @@ exact SHA, context/OS, lý do, phạm vi/hạn và điều kiện thay thế. Gi
 waiver không viết lại nó thành passed, không tự gỡ branch protection. Không có waiver đúng
 scope thì required evidence còn thiếu và tiếp tục chặn gate.
 
+**Bổ sung phép đo còn thiếu.** Bằng chứng đã đạt trên đúng SHA ứng viên thì giữ, không chạy lại. Mục bắt
+buộc còn thiếu hoặc đỏ thì Dispatcher đọc lại log và artifact sẵn có trước; đủ thì dùng luôn. Nếu tiêu chí đòi
+đo trong cùng job hay invocation, chỉ lượt chạy trọn job ấy theo định nghĩa đã đóng băng mới hợp lệ; lượt riêng
+không thay được. Còn thiếu thì đi một trong năm đường. Lượt chạy theo A, B, C là phép đo được cấp ở §12 với
+allowance và đơn vị ghi trong bảng. Attempt ở đây là `run_attempt` của GitHub, không phải attempt nội dung của
+Packet; attempt và run là hai đơn vị riêng, không cộng lẫn. Cần thêm lượt quá allowance là câu hỏi E2.
+
+| Đường | Khi nào | Ai quyết và allowance | Làm gì |
+|---|---|---|---|
+| A. Tự chạy lại | Bài đo đỏ hoặc gián đoạn, mã không đổi | Dispatcher; tối đa hai attempt cho mỗi run đỏ | Chạy lại các job đỏ trên đúng head. Cổng không thấy đủ job của attempt mới thì chạy lại trọn run, tính attempt thứ hai |
+| B. Chạy lại sau khi đã vá | Lỗi đã được vá bởi quickfix hay Packet khác đã merge, đủ ba điều kiện dưới | Dispatcher chuẩn bị và đọc lại; một lần chạy lại cho mỗi bản vá | Bản vá ngoài kho: chạy lại như A, tối đa hai attempt. Bản vá trong kho: chủ kho đóng rồi mở lại PR một lần; ghi mọi run nó sinh, theo từng workflow. Không tính là chập chờn |
+| C. Đo thêm để nắm thông tin | Chủ kho muốn xem thêm | Comment của chủ kho, nêu số lượt | Chạy mà không sửa tệp trong kho; kết quả là thông tin, không thành điều kiện merge |
+| D. Đo thêm thành tiêu chí hoặc phải sửa kho | Bài đo mới gắn với nghiệm thu, hoặc cần sửa workflow, test | Đóng băng revision mới theo §3.2 và ADR-0067 QĐ2 | Revision mới của trọn đặc tả, giữ mọi dòng khai, có `spec_hash`, generation và lease mới theo §3.2, §4 và §5; review và CI trên SHA mới; push theo ADR-0060 M5 và M12 |
+| E. Miễn | Mục chưa chạy hoặc chưa đo được | Dòng miễn của chủ kho đủ trường theo §10.2.3; xin dòng miễn là câu hỏi E2 | Không chạy; ghi `owner_waived`, không ghi `passed`. Check `failed` chỉ được miễn bằng dòng `mien_cong:` theo ADR-0060 *Quyền miễn của chủ kho*. Dạng dòng theo cổng đọc nó, xem dưới bảng |
+
+Dòng miễn của đường E theo cổng đọc nó. Mốc `gate_output` dùng dòng
+`mien_gate_output: <sha40> os=… ly_do=… han=YYYY-MM-DD`; `os` phải gồm `ubuntu-latest`, và phạm vi cùng điều
+kiện thay thế ghi trong `ly_do` dạng `ly_do=…; pham_vi=…; thay_the=…`. Windows dùng dòng `windows: <head> mien`
+của K6, chỉ được đọc khi Windows `required`; đột biến dùng dòng `full_mutant_audit: <head> mien` của K7. Hai dòng
+ấy phải đứng nguyên dòng, nên lý do, phạm vi, hạn và điều kiện thay thế ghi ở dòng riêng trong cùng comment.
+Người lập biên bản M8 đối chiếu cả phạm vi và điều kiện thay thế.
+
+Đường B đòi đủ ba điều kiện: SHA ứng viên không đổi; diff của bản vá không chạm effective write set của ứng viên;
+chữ ký lỗi của lượt đỏ khớp lỗi mà bản vá đã nêu. Đóng rồi mở lại cùng PR không push và không đổi head, nên không
+mở review mới và không phải đóng PR theo ADR-0060 M5; GitHub dựng lại bản ghép với base mới và chạy lại trọn
+workflow. Chủ kho thực hiện bước này; Dispatcher chuẩn bị bằng chứng ba điều kiện và gửi yêu cầu mang mã E2. Mỗi lần dùng, Dispatcher đọc
+lại run, xác nhận `head_sha` bằng head của PR và commit ghép có base chứa bản vá theo §10.2.2. Không xác nhận
+được thì ghi `KHONG_DO_DUOC`, cập nhật nhánh rồi review và CI trên SHA mới. Base dịch chuyển xử lý lúc merge
+theo §5.1.
+
+Đỏ rồi xanh mà không rõ nguyên nhân là chập chờn và vẫn chặn theo đoạn *Nợ CI nền*; kết quả xanh thêm không gỡ
+chặn. Lối ra là tìm nguyên nhân và vá theo làn quickfix rồi đi B. Chạy thêm chỉ để tìm nguyên nhân; quá
+allowance thì hỏi E2.
+
+Mỗi lượt ghi một dòng biên nhận: đường, mục được đo, link run và attempt, lệnh, rc, dấu dương, thời gian chạy và
+`used / reserved / limit` của allowance kèm đơn vị. Lượt chạy lại theo A hay B không mở thêm vòng review vì mã không đổi. Mục bắt buộc
+chưa đo vẫn chặn. Giữ phân vai, các cổng CI/M9, thẩm quyền merge theo ADR-0060 M7 hoặc `tu_merge` khi đã hiệu
+lực và Packet không chạm E4, E5 (§13), và quy tắc check bắt buộc còn đỏ bên dưới.
+
+**Làn quickfix.** Lỗi đỏ ở CI, selftest hay gate do chính Packet đang làm gây ra thì vá trên nhánh ấy theo
+§12(b). Lỗi do nền, như công cụ, script, workflow hay test dùng chung, thì chủ kho có thể mở một Packet
+quickfix bằng một comment dẫn run đỏ. Đặc tả quickfix theo schema §3.2 và mang mọi dòng khai hiện hành; phần
+thân gồm năm mục: lỗi và chữ ký lỗi, nguyên nhân, tệp được sửa, bài đo chứng minh đã vá, ngoài phạm vi. Đóng
+băng theo §3.2 và ADR-0067 QĐ2. Quickfix chỉ giữ làn nhanh khi diff không quá ba tệp, không chạm E4, E5
+và write set không giao lease đang hiệu lực; vượt một điều thì thành Packet thường. Lease, Review Class, M9, M7,
+trần kích thước, trần lời gọi, trần của ADR-0069 và số lần push của M5 giữ nguyên. Review một vòng theo Review
+Class; lượt ấy không approve thì chuyển Packet thường, giữ lịch sử lớp và số lời gọi đã dùng. Bài đỏ ban đầu
+phải chạy lại đạt trên SHA của quickfix. Sau khi quickfix merge, các Packet đang chờ chạy lại bài đỏ theo
+đường B.
+
+**Nợ CI nền.** Muốn ghi một lỗi là có sẵn từ trước, chạy base đã xác minh và candidate trên cùng workflow và
+OS, ghi link run và đầu ra. Chỉ ghi không hồi quy khi tập ca đỏ của candidate nằm trong tập ca đỏ của base,
+cùng chữ ký lỗi, và mọi check bắt buộc bị ảnh hưởng trực tiếp hoặc qua closure ở §5 chạy và đạt. Lỗi mới hoặc
+chập chờn chưa rõ nguyên nhân vẫn chặn. Giữ kết quả CI `failed`; biên nhận không hồi quy chỉ là hồ sơ. Tra
+gói nợ theo ca và chữ ký lỗi trước, ví dụ lỗi Chocolatey ở [#1674](https://github.com/ducthangho/tra-luat/issues/1674);
+chưa có gói thì mở quickfix hoặc Packet thường.
+
+Required check còn đỏ tiếp tục chặn theo ADR-0060 M6/M9, trừ dòng `mien_cong:` của chủ kho theo ADR-0060 *Quyền miễn của chủ kho*; protocol này không tạo ngoại lệ nào khác cho check `failed`.
+`owner_waived` ở trên chỉ áp cho mốc chưa thực thi hoặc chưa đo được theo §10.2.3 và ADR-0060 M6, không thay
+required check mà `kiem-merge` K2 đòi `success`. Cổng hiện hành chỉ kiểm căn cứ waiver (`kiem_mien`) cho mốc
+`gate_output` ở D2b; D2 nhận token `owner_waived` cho mọi mốc mà không kiểm căn cứ, nên người lập biên bản M8
+đối chiếu căn cứ của các mốc khác với §10.2.3 và ghi kết quả vào biên bản trước khi chạy `kiem-dong-wp`. Đây là
+phép đối chiếu cơ học, không phải review bằng model (ADR-0060 M8). Biên nhận không hồi quy và phép đo thay
+thế đã chạy, đạt trên đúng SHA chỉ là hồ sơ. Câu trả lời của chủ kho không cấp quyền merge
+khi còn check `failed`, trừ khi chủ kho đăng dòng `mien_cong:` có `K2` theo ADR-0060 *Quyền miễn của chủ kho* (#1788 là ADR và
+packet đổi cổng `kiem-merge` K2 mà câu này từng đòi); câu hỏi ấy mang mã E5. Giữ nguyên kết quả CI, branch protection và thẩm quyền ADR-0060 M7
+hoặc `tu_merge` khi đã hiệu lực và Packet không chạm E4, E5 (§13).
+
 Tiêu chí đột biến riêng phải có receipt dương (baseline) và âm (mutant bị bắt vì đúng tính
 chất), gắn exact consumer, criterion, command/rc, output/hash và phạm vi đo. **A7 chỉ bắt
 buộc khi Packet có A7**; khi có, tổng suite không thay receipt cho đúng consumer/tiêu chí A7.
@@ -1189,9 +1370,9 @@ tiếp hay handoff. Phiên chỉ hỏi chủ kho khi rơi vào E1 hay E3 của `
 
 Mặc định: 3 attempt/packet, 90 phút/run cho cả Executor và Reviewer, cùng failure fingerprint nội dung hai lần thì
 blocked, tối đa 20 packet,
-độ sâu kế nhiệm 5, hai worker song song, 30 agent invocation và 360 cloud minute. Các trần độc lập và trần chạm
-trước thắng: 20 packet là guard cấu trúc, không hứa đủ invocation cho 20 × 3 attempt cùng reviewer. Trước khi cấp
-lease/review, dispatcher ước tính `used / reserved / limit` cho packet đã biết dưới review policy hiện tại; phần
+độ sâu kế nhiệm 5, hai worker song song, `max_agent_invocations` theo §3.1 và 360 cloud minute. Các trần độc lập
+và trần chạm trước thắng: 20 packet là guard cấu trúc, không hứa đủ invocation cho 20 × 3 attempt cùng reviewer.
+Trước khi cấp lease/review, dispatcher ước tính `used / reserved / limit` cho packet đã biết dưới review policy hiện tại; phần
 còn lại không đủ thì `paused: budget_infeasible` với phép tính hiển thị. Provider phải có hard quota ngày và
 tháng; 80% cảnh báo, 100% pause. Không tự đổi provider để lách budget.
 
@@ -1277,7 +1458,8 @@ mới không tự nhận candidate mới; đổi head đòi review/gate/authoriz
 
 Sau merge, ghi merge commit/parents/tree, xác minh quan hệ với candidate/target, đọc hậu-merge
 gate bằng các identity §10.2.2, làm từng mục bookkeeping còn trong authority và đăng/readback
-receipt theo §7. Hết hạn hoặc thiếu quyền cho bước còn lại thì dừng bước ấy và handoff; không
+receipt theo §7. Sau bookkeeping đã readback, Land Operator dọn đợt 1, nhả lease, dọn đợt 2 rồi đăng biên nhận dọn
+theo `ADR-0070`; dọn không chặn `landed`. Hết hạn hoặc thiếu quyền cho bước còn lại thì dừng bước ấy và handoff; không
 gọi `landed`/Packet complete/Mission complete khi thiếu bằng chứng tương ứng.
 
 #### 13.2 Thay ruleset trong phạm vi được ủy quyền riêng
@@ -1564,7 +1746,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0025` | Issue contract và state machine | Accepted | có nhắc: `packet_loop.py`×173 (`transition`) |
 | `ADR-0026` | Rollout theo promotion gate | Accepted | chưa đo |
 | `ADR-0027` | Mission integration branch | Accepted | có nhắc: `packet_loop.py`×1 |
-| `ADR-0028` | Stale generation và retention | Accepted | có nhắc: `packet_loop.py`×6 |
+| `ADR-0028` | Stale generation và retention | Accepted; phần giữ nhánh/PR 30 ngày bị `ADR-0070` D1–D7 thay | có nhắc: `packet_loop.py`×6 |
 | `ADR-0029` | Budget guard cho agent | Accepted | có nhắc: `packet_loop.py`×62 · `launcher.py`×44 |
 | `ADR-0030` | Definition of done của mission | Accepted | có nhắc: `packet_loop.py`×2 |
 | `ADR-0031` | Test fragment thay khóa toàn cục selftest | Accepted | có nhắc: `ci.yml`×7 · `gate_lifecycle.py`×2 |
@@ -1581,7 +1763,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0042` | Deadline wall-clock và working-state evidence | Accepted | có nhắc: `launcher.py`×11 · `gate_lifecycle.py`×3 |
 | `ADR-0043` | Trần vòng review canon là HAI, và nó chỉ có một chỗ ở | Accepted — con số trục VÒNG **đã bị thay** bởi `ADR-0048` (2026-09-12); ba trục, trần độc lập, `nang_tran` và luật một-chỗ-ở vẫn hiệu lực | `packet_loop.py`: trục VÒNG và trục LỜI GỌI có bộ đếm và trần riêng trong state (`TRUC_TRAN`), trục ATTEMPT có trần riêng; `nang-tran` chỉ nhận `--ai-nang` thuộc `NGUOI_CO_THAM_QUYEN`, `--can-cu` là URL comment GitHub và trần mới lớn hơn trần cũ. Câu *"không có khối ấy thì cổng đăng lease từ chối"*: **0 cổng**, `ops/lease_publish.py` không đọc `nang_tran`. `so-canon` chưa tồn tại. Đo 08-11-2026 trên `e3c639b` |
 | `ADR-0044` | Ngưỡng kích thước packet, neo từ số đo của chính kho | Accepted — cặp số class `sensitive` **đã bị thay** bởi `ADR-0053` (2026-10-16); trần packet thường vẫn hiệu lực | **0 cổng** |
-| `ADR-0045` | Đảo vai executor/reviewer là NGOẠI LỆ CÓ VẾT, không phải mặc định mới | Accepted | **0 cổng** |
+| `ADR-0045` | Đảo vai executor/reviewer là NGOẠI LỆ CÓ VẾT, không phải mặc định mới | Accepted | riêng executor `deepseek`: `ops/lease_publish.py` `_kiem_deepseek`; executor khác: **0 cổng** |
 | `ADR-0046` | Tác giả xuyên suốt, reviewer mới mỗi lượt, cắt phiên ở biên packet | Proposed | **0 cổng vận hành**; `adr-song` chỉ canh đăng ký/trạng thái |
 | `ADR-0047` | Nguồn tin cậy cho cổng đọc lease: danh tính ghim, hồ sơ tiến trình, toàn vẹn object | Proposed | **0 cổng** (đo 08-09-2026, `origin/master` `585c7d5`: chưa có adapter/digest/băm object); `adr-song` chỉ canh đăng ký/trạng thái |
 | `ADR-0048` | Trần trục VÒNG nâng theo chỉ thị chủ kho 12-09-2026, thay số của `ADR-0043`; hiệu lực neo theo `spec_hash` đóng băng, không hồi tố | Accepted | `packet_loop.py`: trần vòng mặc định `MAC_DINH_TRAN_VONG_REVIEW = 10`, đổi được qua `init --review-rounds-limit`; `record-review` đưa packet về `rescue_required` khi trần vòng đã chạm. Không gì đọc `spec_hash` để chọn trần; `so-canon` vẫn chưa tồn tại (nợ cùng tên). Đo 08-11-2026 trên `e3c639b` |
@@ -1593,17 +1775,20 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0055` | Trần trục LỜI GỌI Codex mỗi PR nâng theo chỉ thị chủ kho 25-10-2026, thay số của `ADR-0052`; trục LỜI GỌI nay bằng trục VÒNG; hiệu lực neo theo `spec_hash` đóng băng, không hồi tố | Accepted | `packet_loop.py`: cùng bộ đếm trong state như `ADR-0052` — người khởi tạo tự truyền trần; không gì đọc dòng khai `tran_loi_goi_codex:` |
 | `ADR-0056` | Ngưỡng thu hồi lease vì không tiến triển nâng từ 30 lên 360 phút theo chỉ thị chủ kho 19-10-2026, thay đúng câu 30 phút của `ADR-0017`; chỉ áp lease mới, không hồi tố; `lease_until`, generation, bia mộ, exact head và heartbeat 15 phút sau `changes_requested` giữ nguyên | Accepted — đã kích hoạt vận hành (merge PR thi công wp943) | **0 cổng** — không controller trong kho mang hằng 30 phút; không có controller ngoài, phiên điều phối áp tay |
 | `ADR-0057` | Máy Windows local của chủ kho dùng khi online theo chỉ thị chủ kho 29-10-2026; đã chạy local thì vá lỗi local do diff trước merge; cộng thêm, không thay check bắt buộc CI; phạm vi và khoá sửa bởi `ADR-0058` | Accepted | không cổng — kỷ luật executor |
-| `ADR-0058` | Máy Windows local: sửa đúng §1 Phạm vi và §3 Khoá của `ADR-0057` theo chỉ thị chủ kho 30-10-2026 — phạm vi là mọi máy Windows của chủ kho `Online` trong `list_devices`; khoá và sổ đo theo từng máy; dòng khoá có hạn không quá 2 giờ, khoá hết hiệu lực khi quá hạn, khi dòng dạng cũ quá 2 giờ, hoặc khi phiên giữ khoá tuyên bố bỏ có bằng chứng; khoá bổ sung bởi `ADR-0059` | Accepted | không cổng — kỷ luật executor |
-| `ADR-0059` | Máy Windows local: chỉ bổ sung §3 Hạn khoá của `ADR-0058` và §3 Khoá của `ADR-0057` theo đặc tả chủ kho duyệt 31-10-2026 — nhịp tim của dòng khoá, tiếp nhận khoá khi còn tiến trình, lượt bị ngắt, đọc lại trước khi ghi lại, nhả khoá; luật nằm trong ADR | Accepted | không cổng — kỷ luật executor |
-| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062` | `packet_loop.py` `kiem-merge` (K0–K7 và K2b), `kiem-dong-wp` (D1–D4 và D2b) |
+| `ADR-0058` | Máy Windows local: sửa đúng §1 Phạm vi và §3 Khoá của `ADR-0057` theo chỉ thị chủ kho 30-10-2026 — phạm vi là mọi máy Windows của chủ kho `Online` trong `list_devices`; khoá và sổ đo theo từng máy; dòng khoá có hạn không quá 2 giờ, khoá hết hiệu lực khi quá hạn, khi dòng dạng cũ quá 2 giờ, hoặc khi phiên giữ khoá tuyên bố bỏ có bằng chứng; khoá bổ sung bởi `ADR-0059` | Accepted; câu "Dọn máy là việc của chủ kho." bị `ADR-0070` D8 thu hẹp | không cổng — kỷ luật executor |
+| `ADR-0059` | Máy Windows local: chỉ bổ sung §3 Hạn khoá của `ADR-0058` và §3 Khoá của `ADR-0057` theo đặc tả chủ kho duyệt 31-10-2026 — nhịp tim của dòng khoá, tiếp nhận khoá khi còn tiến trình, lượt bị ngắt, đọc lại trước khi ghi lại, nhả khoá; luật nằm trong ADR | Accepted; câu "Dọn máy là việc của chủ kho." bị `ADR-0070` D8 thu hẹp | không cổng — kỷ luật executor |
+| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062`; M7, M8 sửa thẳng bởi `ADR-0070` (dọn hai đợt, `lease_cuoi`) | `packet_loop.py` `kiem-merge` (K0–K7 và K2b), `kiem-dong-wp` (D1–D4 và D2b) |
 | `ADR-0061` | Không ghi được trạng thái "credential Codex bị từ chối": chấp nhận vĩnh viễn khả năng probe lặp khi state còn đọc được mà chưa nhớ danh tính ấy (nợ #825); cả ba lối báo lỗi ghi có lý do riêng; không dựng chỗ lưu dự phòng | Accepted | có nhắc: `launcher.py`×4 (hàm/tên nợ, chưa chứng minh cổng đọc quyết định); việc chấp nhận sống bằng kỷ luật đọc |
 | `ADR-0062` | ADR-0060 mặc định cho packet chưa merge, đóng băng ADR-0054 và chuyển ba bất biến push vào protocol | Accepted | `packet_loop.py` `kiem-merge` K1 |
 | `ADR-0063` | Nguồn spec ghim OID, human audit riêng và chuyển tiếp candidate lịch sử có owner disposition | Accepted — hiệu lực từ land trên first-parent master | `packet_loop.py` `kiem-merge` K1/K4 |
 | `ADR-0064` | NLM tự nạp lại jar có điều kiện, chỉ ở phiên cloud (thay r208c ở điểm "tự nạp khi hết hạn") | Accepted | `wp1099_nlm_nap_lai` (selftest fragment) |
 | `ADR-0065` | Model/effort phục vụ của reviewer là trường ghi nếu đo được; `KHONG_DO_DUOC` không chặn assurance §8.1 hay `landed`; họ model theo identity provider; hồi tố ở packet riêng | Accepted | `ops/land_evidence_nguon.py` (L7) |
 | `ADR-0066` | Admission thu-hoi: bỏ 'S tổ tiên H', thay bằng cổng vùng bằng nhau ở mọi merge-base | Accepted — hiệu lực từ land `THU-HOI-ADMISSION-MERGE-BASE-B` | 0 cổng (đo lúc land A); sau land B: `ops/lease_publish.py` `kiem-thu-hoi-github` |
-| `ADR-0067` | Danh sách đóng E1–E5: agent chỉ hỏi chủ kho trong năm tình huống; đóng băng đặc tả sau review độc lập, audit uỷ quyền, tự merge packet không chạm E4/E5, uỷ quyền thường trực cấp lease có hạn; sổ quyết định uỷ quyền, bản tin hằng ngày, comment ghi hộ có nhãn | Accepted — cơ chế cần cổng mã có hiệu lực khi cổng ấy đổi (bảng chuyển tiếp trong ADR) | **0 cổng**; đo lúc land trên sáu vị trí cổng (mục Cưỡng chế của ADR) |
+| `ADR-0067` | Danh sách đóng E1–E5: agent chỉ hỏi chủ kho trong năm tình huống; đóng băng đặc tả sau review độc lập, audit uỷ quyền, tự merge packet không chạm E4/E5, uỷ quyền thường trực cấp lease có hạn; sổ quyết định uỷ quyền, bản tin hằng ngày, comment ghi hộ có nhãn | Accepted — cơ chế cần cổng mã có hiệu lực khi cổng ấy đổi (bảng chuyển tiếp trong ADR); `hau_merge` và ví dụ E4 sửa thẳng bởi `ADR-0070` | **0 cổng**; đo lúc land trên sáu vị trí cổng (mục Cưỡng chế của ADR) |
 | `ADR-0068` | Bất biến protocol có ID và ô cổng ở bảng §1.1; review theo lớp (§8.3) là bất biến cho mọi lượt review: mã, đặc tả, kế hoạch | Accepted — đối chiếu ngữ nghĩa ô cổng và cổng verdict theo lớp có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | `packet_loop.py` `doctrine-scan` (bảy đơn vị khoá của §1, §1.1, §8, §8.3, §12: đúng địa chỉ, duy nhất, đúng băm byte); đối chiếu ngữ nghĩa ô cổng và verdict theo lớp: **0 cổng** lúc land, nợ `INV-BANG-DOI-CHIEU-NGU-NGHIA` và `INV-12-CONG-VERDICT-THEO-LOP` |
+| `ADR-0069` | Dừng sớm vòng vá cho đặc tả có dòng khai `tran_dung_som: ADR-0069`: trần trục vòng review mã, trục lời gọi Codex và trục revision đặc tả ở Q2 của ADR (dòng này không chép con số); chạm trần hay dừng cứng thì tách, không `nang_tran`, không hỏi (Q3); lớp lặp cần mục sổ `xet_lai_cach_lam` mới mỗi lượt từ ngưỡng và quá ngưỡng thì tách, ngưỡng ở Q4; bản ghi `verdict_lop.v1` (Q5) | Accepted — không hồi tố; thay đường `nang_tran` và câu E2 khi chạm trần cho đặc tả có dòng khai; máy kiểm, máy đếm có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | **0 cổng** lúc land; nợ `ADR-0069-TRAN-0-CONG`, `ADR-0069-THU-HEP-0-CONG`, `ADR-0069-KE-THUA-0-CONG`, `ADR-0069-VERDICT-CHEP-TAY`, `ADR-0069-LUOT-BO-SOT`, `ADR-0069-DOI-SLUG`, `ADR-0069-CAU-CU-TRONG-PROTOCOL` |
+| `ADR-0070` | Dọn rác hai đợt quanh nhả lease sau land (đợt 1 trước, đợt 2 sau nhả lease; tag `luu-tru/*` trước khi xoá nhánh `ops/**`), luật xoá nhánh D5, lịch dọn dự phòng, biên nhận `don_rac.v1`; không chặn `landed` | Accepted — không hồi tố; thay phần 30 ngày của `ADR-0028`, thu hẹp `ADR-0058`/`ADR-0059`, sửa `ADR-0060` M7/M8 và `ADR-0067` | **0 cổng** lúc land; `kiem-dong-wp` đọc D10 khi `DON-RAC-B` land |
+| `ADR-0071` | DeepSeek làm Executor chỉ soạn bản vá: bộ bốn, một vai, điều kiện lease, không tính vào tỷ lệ của `ADR-0041` | Accepted — không cấp lease trước khi packet công cụ và biên nhận land | `ops/lease_publish.py` `_kiem_deepseek`; `.claude/dev/packet_loop.py` `_ds_hop_le`, `_doi_ho_canon`, `cmd_init`, `cmd_record_lease`, `cmd_record_review`; phần **0 cổng** liệt kê ở điều k |
 
 ### B. ADR ngoài phạm vi protocol — thuộc `scripts/tl.py` và đường phát hành
 

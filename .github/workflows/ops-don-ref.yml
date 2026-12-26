@@ -470,10 +470,25 @@ jobs:
               # Không có gì ở đây bảo đảm lệnh trên ĐÃ CHẠY nếu ai đó xoá nó đi — phép
               # đọc lại phía dưới sẽ vẫn xanh khi ref tình cờ đã biến mất vì lý do khác.
               # Chốt thật nằm ở bộ test (đòi đúng một lời gọi DELETE trong nhật ký).
-              sau="$(doc_ref "$r")"
+              # ĐỌC LẠI CÓ CHỜ — đo 26-11-2026: push in `- [deleted]` cho CẢ HAI ref, lần
+              # đọc REST ngay sau đó vẫn trả 200 cho `heads/claude/land-pr1536-wp1494` nên
+              # job ĐỎ; vài giây sau cùng REST GET ấy trả 404 và `git ls-remote` không còn
+              # ref. Tức REST đọc một bản nhìn CŨ (lan truyền chậm), không phải xoá hụt.
+              # Chữa: CHỈ khi đọc ra `co` thì chờ lùi dần rồi đọc lại; tổng chờ 1+2+4+8+15
+              # = 30s, có trần. Hết lượt mà vẫn `co` thì vẫn ĐỎ như cũ.
+              # KHÔNG thử lại khi `khong-do-duoc`: một lần không đo được là ĐỎ ngay, đúng
+              # doctrine "không đo được khác không có" — chờ thêm để mong nó thành 404 là
+              # biến lỗi hạ tầng thành xanh. Lease phía trên KHÔNG đổi.
+              sau="$(doc_ref "$r")"; da_cho=0
+              for tre in 1 2 4 8 15; do
+                [ "$sau" = co ] || break
+                echo "… $LOAI/$r còn thấy qua REST sau khi xoá — chờ ${tre}s rồi đọc lại (đã chờ ${da_cho}s)"
+                sleep "$tre"; da_cho=$((da_cho+tre))
+                sau="$(doc_ref "$r")"
+              done
               case "$sau" in
-                khong) echo "đã xoá và ĐO LẠI: $LOAI/$r không còn" ;;
-                co) echo "ĐỎ: $LOAI/$r VẪN CÒN sau khi gọi xoá"; exit 1 ;;
+                khong) echo "đã xoá và ĐO LẠI: $LOAI/$r không còn (chờ ${da_cho}s)" ;;
+                co) echo "ĐỎ: $LOAI/$r VẪN CÒN sau khi gọi xoá (đọc lại đến hết ${da_cho}s)"; exit 1 ;;
                 *) echo "ĐỎ: gọi xoá xong mà KHÔNG ĐO ĐƯỢC $LOAI/$r — coi như CHƯA xoá. $sau"; exit 1 ;;
               esac
             fi

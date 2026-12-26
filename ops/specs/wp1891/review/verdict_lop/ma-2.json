@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1891",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "d4399ea80ae1e516d8f4b4c982fd4e51fc59b09c",
+  "luc": "2026-12-25T06:10:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt ma/2",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "chot-dong-luon-dung-trong-vong-lap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-01",
+      "class_slug": "chot-dong-luon-dung-trong-vong-lap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đọc .claude/dev/launcher_agy_test.py:738-741 tại T (d4399ea80ae1e516d8f4b4c982fd4e51fc59b09c) và T1T2.patch: tách `if i > 1:` ra ngoài `b.chot(cho == 2, f\"cho{i}\")`, không còn phát chốt `cho1` luôn đúng; chạy đúng năm chốt mới tra1, tra2, cho2, tra3, cho3; quét toàn bộ lời gọi `b.chot(`/`self.chot(` trong tệp không còn chốt động luôn đúng trong vòng lặp."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "devices": [
+    {
+      "alias": "ASUS",
+      "name": "<asus-computer-name>",
+      "deviceId": "<desktop-commander-device-uuid-asus>",
+      "preferredGui": "crd"
+    },
+    {
+      "alias": "Desktop",
+      "name": "<desktop-computer-name>",
+      "deviceId": "<desktop-commander-device-uuid-desktop>",
+      "preferredGui": "anydesk"
+    },
+    {
+      "alias": "NAS",
+      "name": "<nas-computer-name>"
+    }
+  ]
+}

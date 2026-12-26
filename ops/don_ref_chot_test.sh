@@ -365,6 +365,16 @@ case "$DONG" in
       # deu cho ra ma 1, nen ca ay khong phan biet duoc hai nhanh.
       [ "${GIA_GET_TOKEN_404:-0}" = "$n" ] && { printf 'gateway 404 unavailable\n'; exit 1; }
       if [ "${GIA_MISSING:-0}" = 1 ] || grep -qxF "$ten" "$DA_XOA"; then
+        # GIA_CON_SAU_XOA=N: ref ĐÃ bị xoá trong TRẠNG THÁI, nhưng N lần đọc REST đầu
+        # tiên sau đó vẫn trả 200 — mô phỏng bản nhìn CŨ của REST (đo 26-11-2026). Đếm
+        # RIÊNG từng ref (tệp `.tre`), và chỉ áp cho ref đã xoá, nên lần đọc TRƯỚC xoá
+        # không bị đụng. GIA_CON_SAU_XOA_REF giới hạn về đúng một ref (ca hai ref).
+        if [ "${GIA_CON_SAU_XOA:-0}" -gt 0 ] && { [ -z "${GIA_CON_SAU_XOA_REF:-}" ] || [ "$ten" = "$GIA_CON_SAU_XOA_REF" ]; }; then
+          da=$(grep -cxF "$ten" "$GIA_LOG.tre" 2>/dev/null || true)
+          if [ "${da:-0}" -lt "$GIA_CON_SAU_XOA" ]; then
+            echo "$ten" >> "$GIA_LOG.tre"; echo "HTTP/2 200 OK"; exit 0
+          fi
+        fi
         echo "HTTP/2 404 Not Found"; exit 1
       fi
       echo "HTTP/2 200 OK"; exit 0 ;;
@@ -424,9 +434,23 @@ exit 0
 GITEOF
 chmod +x "$TAM/bin/git"
 
+# `sleep` GIẢ: bước làm chờ lùi dần khi REST còn thấy ref sau xoá. Không cho chờ thật
+# (bộ test sẽ mất ~30s mỗi ca ĐỎ), nhưng GHI từng lần chờ vào nhật ký để đo được TỔNG
+# thời gian chờ có trần. Không thêm núm env nào vào workflow cho test — `sleep` là lệnh
+# ngoài nên PATH che được, giống `gh`/`git`.
+cat > "$TAM/bin/sleep" <<'SLEOF'
+#!/usr/bin/env bash
+echo "sleep $*" >> "${GIA_LOG:-/dev/null}"
+exit 0
+SLEOF
+chmod +x "$TAM/bin/sleep"
+
+# Tổng số giây đã "chờ" theo nhật ký `sleep` giả.
+tong_cho() { awk '$1=="sleep"{s+=$2} END{print s+0}' "$TAM/gialog" 2>/dev/null; }
+
 lam() {
   local ten="$1" mong="$2" hd="$3" ref="$4" sha="$5" thu="$6"; shift 6
-  : > "$TAM/gialog"; rm -f "$TAM/gialog.daxoa" "$TAM/gialog.sha"
+  : > "$TAM/gialog"; rm -f "$TAM/gialog.daxoa" "$TAM/gialog.sha" "$TAM/gialog.tre"
   # Trạng thái ref + tệp ghim MẶC ĐỊNH: mọi ref trong `$ref` đang ở `$S1`, và ghim cũng
   # `$S1` ⇒ lease khớp. Ca nào muốn dựng ĐUA thì tự cấp `GIA_REF_STATE`/`NEO_TEP` khác.
   local loai=heads; [ "$hd" != xoa-nhanh ] && loai=tags
@@ -547,6 +571,32 @@ lam "xoá: dòng thân giả 404 ở lần đọc TRƯỚC -> ĐỎ" 1 xoa-nhanh
 lam "xoá: dòng ĐẦU có chữ 404 mà là 500 -> ĐỎ" 1 xoa-nhanh a "" false GIA_GET_500_CO_CHU_404=2
 lam "xoá: dòng đầu có chữ 404, lần đọc TRƯỚC -> ĐỎ" 1 xoa-nhanh a "" false GIA_GET_500_CO_CHU_404=1
 lam "xoá: dòng đầu 'gateway 404 unavailable' -> ĐỎ" 1 xoa-nhanh a "" false GIA_GET_TOKEN_404=2
+doi_log "…và KHÔNG chờ khi không đo được (không thử lại)" "^sleep " 0
+
+# ═══ REST LAN TRUYỀN CHẬM sau xoá — run ops-don-ref 26-11-2026 ═══
+# push in `- [deleted]` cho CẢ HAI ref, lần đọc REST ngay sau vẫn 200 cho ref thứ hai ⇒
+# job ĐỎ giả; vài giây sau REST trả 404. Đồ giả: ref ĐÃ xoá trong trạng thái, nhưng N lần
+# đọc đầu sau xoá vẫn 200. Bản chưa vá (đọc lại đúng MỘT lần) ĐỎ ở ca đầu tiên dưới đây.
+lam "xoá: REST còn thấy 2 lần đọc rồi 404 -> XANH" 0 xoa-nhanh a "" false GIA_CON_SAU_XOA=2
+doi_ra_lam "…và báo đã ĐO LẠI không còn" "đã xoá và ĐO LẠI: heads/a không còn"
+doi_log "…và đọc lại 1+2+1 = 4 lần (1 trước, 3 sau)" "git/ref/heads/a" 4
+doi_log "…và chờ đúng 2 lần" "^sleep " 2
+lam "xoá HAI ref, chỉ ref thứ hai còn thấy (ca 26-11) -> XANH" 0 xoa-nhanh 'agent/x,claude/y' "" false GIA_CON_SAU_XOA=3 GIA_CON_SAU_XOA_REF=heads/claude/y
+doi_log "…và ref thứ nhất KHÔNG phải chờ, ref thứ hai chờ 3 lần" "^sleep " 3
+# Ca THẬT SỰ còn: trạng thái không đổi (push báo xanh mà không xoá gì) hoặc REST còn thấy
+# mãi. Phải ĐỎ, và tổng chờ phải có TRẦN (≤ 30s) — không được chờ vô hạn để mong 404.
+lam "xoá: REST còn thấy MÃI sau xoá -> ĐỎ" 1 xoa-nhanh a "" false GIA_CON_SAU_XOA=999
+doi_ra_lam "…và nói VẪN CÒN" "ĐỎ: heads/a VẪN CÒN sau khi gọi xoá"
+lam "xoá: push không xoá gì, có chờ vẫn -> ĐỎ" 1 xoa-nhanh a "" false GIA_PUSH_KHONG_AN_GI=1
+doi_ra_lam "…và nói VẪN CÒN" "ĐỎ: heads/a VẪN CÒN sau khi gọi xoá"
+TC="$(tong_cho)"
+if [ "$TC" -gt 0 ] && [ "$TC" -le 30 ]; then QUA=$((QUA+1)); printf '  QUA   %s\n' "…và tổng chờ có trần: ${TC}s ∈ (0, 30]"
+else HONG=$((HONG+1)); printf '  ĐỎ    %s\n' "…tổng chờ ${TC}s ngoài (0, 30]"; fi
+# Đang chờ mà lần đọc lại KHÔNG ĐO ĐƯỢC ⇒ ĐỎ ngay, không coi là đã xoá, không chờ tiếp.
+# Lần đọc thứ 2 (ngay sau push) trả 200 cũ, lần thứ 3 lỗi 500.
+lam "xoá: đang chờ thì đọc lỗi 500 -> ĐỎ (không coi là đã xoá)" 1 xoa-nhanh a "" false GIA_CON_SAU_XOA=999 GIA_GET_ERR=3
+doi_ra_lam "…và nói KHÔNG ĐO ĐƯỢC" "KHÔNG ĐO ĐƯỢC heads/a"
+doi_log "…và dừng chờ ngay sau lần lỗi" "^sleep " 1
 
 lam "tạo tag: đúng sha -> XANH"           0 tao-tag v1 "$S1" false
 lam "tạo tag: API trả sha KHÁC -> ĐỎ"     1 tao-tag v1 "$S1" false GIA_TAG_SHA="$S2"

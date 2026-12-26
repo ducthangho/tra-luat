@@ -86,6 +86,24 @@ if [ -n "${TEN_BIEN:-}" ]; then echo "có, ${#TEN_BIEN} ký tự"; else echo "ch
 **rỗng hoặc chưa đặt**, nên ở nhánh "đã đặt" — nhánh người ta thật sự chạy — nó bung ra
 **chính giá trị**. Bản trước của dòng này in `có, 27 ký tự` rồi in luôn cả token.
 
+## Phóng Claude, Codex, AGY
+
+**BẮT BUỘC** qua `launcher.py run`; **CẤM** gọi CLI trần, tự sửa `~/.claude.json` hay lách chốt. Launcher chưa đáp ứng thì
+dừng, báo, mở packet sửa launcher. Luật, ngoại lệ và cách xử lý mã 18: `docs/GOI_AGENT_DA_NEN.md`, mục
+*Bắt buộc: phóng agent qua launcher* và *Trust tạm cho Claude*.
+
+```bash
+PY="$(command -v python3 || command -v python || command -v py)"   # CLAUDE.md: nhận CẢ BA tên
+"$PY" .claude/dev/launcher.py run --run-root "$RUNS" --name "$TEN" --workspace "$CLONE" \
+  --expected-repo ducthangho/tra-luat --expected-root-commit "$ROOT_COMMIT" --expected-head "$H" --require-clean \
+  --tam-trust-claude "clone tạm của packet 55" \
+  --prompt-file "$PROMPT" --expected-prompt-sha256 "$PROMPT_SHA" \
+  -- claude -p "Đọc tệp {PROMPT_FILE} và thực hiện đúng theo đó."
+"$PY" .claude/dev/launcher.py don-trust-tam   # khi run báo mã 18, hoặc launcher chết giữa chừng
+```
+
+`--tam-trust-claude` chỉ dùng cho agent `claude` trên clone chưa được trust; lượt `codex`, `agy` bỏ cờ ấy.
+
 ## Gate
 
 Chọn lệnh theo protocol §10.1/§10.2 và Packet: `/gate-targeted` hoặc `/gate` khi scope cho phép.
@@ -256,6 +274,19 @@ gh api repos/ducthangho/tra-luat/actions/jobs/<id>/logs
 
 Identity/attempt/provenance và fallback endpoint: protocol §10.2.2–§10.2.3; cú pháp truy vấn
 `WorkflowRun.file` nằm trong `.claude/skills/cross-review/SKILL.md`, mục “Provenance CI”.
+
+## PR chạm launcher, và dọn sau merge
+
+PR chạm `.claude/dev/launcher.py` hoặc `.claude/dev/launcher_test.py` cần `launcher-windows.yml` `success` trên đúng head trước khi
+xin merge. Gọi tay như dưới. Nhãn `windows` cũng chạy workflow ấy, nhưng ở mỗi lần đẩy sau đó còn kéo thêm nền Windows vào `ci.yml`:
+
+```bash
+gh api -X POST repos/ducthangho/tra-luat/actions/workflows/launcher-windows.yml/dispatches \
+  -f ref="$BRANCH" -f 'inputs[runner_set]=windows-and-ubuntu'
+```
+
+Sau merge: dọn hai đợt bằng `ops/don_rac.py` rồi đăng biên nhận `don_rac.v1`. Luật: `ADR-0070` (D1, D10); lệnh:
+[land-packets](../land-packets/SKILL.md), mục *Dọn hậu merge*.
 
 ## Ca symlink Windows native
 

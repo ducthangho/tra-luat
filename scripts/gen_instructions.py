@@ -12,6 +12,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 # III.1: chạy standalone (không qua `tl`) trên console Windows cp125x → in tiếng Việt ném
@@ -722,7 +723,9 @@ def _target_blocks(target: str, skill_version: str, profile: str, notebook_id: s
 def generate(target: str = "both", skill_version: str = VERSION,
              profile: str = "vbqppl", notebook_id: str | None = None,
              folder_name: str | None = None, root_folder_id: str | None = None,
-             brief: str | None = None, he: str | None = None, tier: str = "core") -> str:
+             brief: str | None = None, he: str | None = None, tier: str = "core",
+             bien: dict | None = None, tai_lieu_dinh_vi: str | None = None,
+             tai_lieu_quy_trinh: str | None = None) -> str:
     """Sinh Instruction/System Prompt từ các khối đã thẩm định.
 
     - `target='nlm'` ⇒ System Prompt chuyên cho NotebookLM: đọc/định vị, không quản trị corpus.
@@ -730,6 +733,8 @@ def generate(target: str = "both", skill_version: str = VERSION,
     - `tier='core'` (MẶC ĐỊNH từ v1.34.68 — breaking Q3 có chủ đích) ⇒ Project tra cứu thường ngày,
       2 khối dev thay bằng con trỏ "CHỈ KHI"; `tier='full'` ⇒ thêm đủ gate dev/release/OCR (bản cũ).
       NLM không có tier (output như nhau).
+    - `tier='r5'` (#1858, chỉ `target='project'`) ⇒ instruction r5 dùng chung ChatGPT và Claude, điền từ
+      `templates/instruction_r5.md`; đi kèm `generate_so_tay`. `bien`/`tai_lieu_*` chỉ có nghĩa ở tier này.
     - `profile='vbqppl'` ⇒ corpus VBQPPL nền.
     - `profile=<tên dự án>` ⇒ gắn Project vào profile văn bản thường, fallback VBQPPL.
     - `brief`/`he` giữ tương thích CLI cũ; không sinh prompt tự do.
@@ -738,8 +743,12 @@ def generate(target: str = "both", skill_version: str = VERSION,
     if target not in {"project", "nlm", "both", "config", "style-template"}:
         raise ValueError(f"unknown target: {target}")
     tier = (tier or "core").lower()
-    if tier not in {"core", "full"}:
+    if tier not in {"core", "full", "r5"}:
         raise ValueError(f"unknown tier: {tier}")
+    if tier == "r5":
+        if target != "project":
+            raise ValueError(f"tier r5 chỉ sinh cho target 'project', không phải '{target}'")
+        return _generate_r5(skill_version, profile, bien, tai_lieu_dinh_vi, tai_lieu_quy_trinh)
     if target == "style-template":
         return generate_style_template()
     profile = (profile or "vbqppl").strip() or "vbqppl"
@@ -754,6 +763,88 @@ def generate(target: str = "both", skill_version: str = VERSION,
     if target == "config":
         body[0] = "# Tra-luat Project Config Guard" + (f" ({profile})" if profile != "vbqppl" else "")
     return "\n\n".join(x.strip() for x in body).strip() + "\n"
+
+
+# ── #1858: tier r5 — instruction dùng chung ChatGPT và Claude + sổ tay, điền từ hai mẫu đóng băng ──
+_R5_TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "templates"
+_R5_O = re.compile(r"\{\{([^{}]*)\}\}")
+_R5_CHATGPT = "### ChatGPT (project trên ChatGPT)"
+_R5_BO_KHOI = ("## van_phong_tra_loi", "## cau_truc_tra_loi_mac_dinh")   # instruction r5 đã có luật riêng
+_R5_KHONG = "không áp dụng"
+R5_BIEN_TUY_CHON = ("NGUOI_DUNG", "MO_TA_VIEC", "SAN_PHAM", "NGUOI_NHAN", "NGAY_CHOT", "TEP_CHUAN", "TEN_TAC_GIA")
+
+
+def _r5_mau(ten: str) -> str:
+    return (_R5_TEMPLATE_DIR / ten).read_text(encoding="utf-8")
+
+
+def _r5_dien(mau: str, gia_tri: dict) -> str:
+    """Điền MỘT lượt: giá trị người dùng chứa `{{X}}` không bị điền tiếp; ô không có giá trị giữ nguyên."""
+    return _R5_O.sub(lambda m: gia_tri.get(m.group(1), m.group(0)), mau)
+
+
+def _r5_kiem_bien(bien: dict | None) -> dict:
+    ra = {}
+    for k, v in (bien or {}).items():
+        if k not in R5_BIEN_TUY_CHON:
+            raise ValueError(f"biến {k!r} không thuộc bảy biến tuỳ chọn: {', '.join(R5_BIEN_TUY_CHON)}")
+        ra[k] = str("" if v is None else v).strip()
+        if not ra[k]:
+            raise ValueError(f"biến {k} có giá trị rỗng; bỏ hẳn biến nếu muốn giữ ô trống")
+    return ra
+
+
+def doc_bien_r5(cac_muc) -> dict:
+    """Đọc các `KEY=GIATRI` của `--bien` (tách ở dấu `=` ĐẦU TIÊN); sai dạng, lặp khóa ⇒ ValueError."""
+    ra: dict = {}
+    for muc in cac_muc or []:
+        k, dau, v = str(muc).partition("=")
+        if not dau:
+            raise ValueError(f"{muc!r} thiếu dấu '=' (dạng KEY=GIATRI)")
+        if k in ra:
+            raise ValueError(f"biến {k} bị lặp")
+        ra[k] = v
+    return _r5_kiem_bien(ra)
+
+
+def _r5_phien_ban(skill_version: str, profile: str) -> str:
+    return f"Phiên bản: so-tay-r3/{profile}/v{skill_version}"
+
+
+def _generate_r5(skill_version: str, profile: str, bien: dict | None,
+                 tai_lieu_dinh_vi: str | None, tai_lieu_quy_trinh: str | None) -> str:
+    profile = (profile or "vbqppl").strip() or "vbqppl"
+    return _r5_dien(_r5_mau("instruction_r5.md"), {
+        **_r5_kiem_bien(bien),
+        "PROFILE": profile,
+        "CAC_MO_DUN": "P, N",
+        "TAI_LIEU_DI_KEM": f"so-tay-{profile}.md",
+        "PHIEN_BAN_DI_KEM": _r5_phien_ban(skill_version, profile),
+        "TAI_LIEU_DINH_VI": (tai_lieu_dinh_vi or "").strip() or _R5_KHONG,
+        "TAI_LIEU_QUY_TRINH_RA_SOAT": (tai_lieu_quy_trinh or "").strip() or _R5_KHONG,
+    })
+
+
+def generate_so_tay(skill_version: str = VERSION, profile: str = "vbqppl", notebook_id: str | None = None,
+                    folder_name: str | None = None, root_folder_id: str | None = None,
+                    bien: dict | None = None, tai_lieu_dinh_vi: str | None = None) -> str:
+    """Sổ tay đi kèm instruction r5: mẫu đã duyệt + mục "Kho tra-luat (Claude)" lắp từ các khối tier CORE.
+    Hai tên ô `{{TAI_LIEU_DI_KEM}}`, `{{PHIEN_BAN_DI_KEM}}` ở dòng 5 là chữ được nhắc tới, giữ nguyên văn."""
+    profile = (profile or "vbqppl").strip() or "vbqppl"
+    gia_tri = {"PHIEN_BAN_SO_TAY": _r5_phien_ban(skill_version, profile),
+               "TAI_LIEU_DINH_VI": (tai_lieu_dinh_vi or "").strip() or _R5_KHONG}
+    ten = _r5_kiem_bien(bien).get("TEN_TAC_GIA")
+    if ten:
+        gia_tri["TEN_TAC_GIA"] = ten
+    truoc, moc, sau = _r5_mau("so_tay_r5.md").partition("\n" + _R5_CHATGPT + "\n")
+    if not moc:
+        raise ValueError(f"mẫu sổ tay thiếu dòng mốc {_R5_CHATGPT!r}")
+    khoi = _target_blocks("project", skill_version, profile, notebook_id, folder_name, root_folder_id, tier="core")[1:]
+    muc = [f"### Kho tra-luat (Claude) — sinh bởi tra-luat v{skill_version}",
+           "Mục này chỉ cho cách dùng công cụ tra-luat. Câu nào trong mục nói SKILL.md hay quy trình của skill là "
+           "chuẩn ưu tiên thì chỉ áp cho cách dùng công cụ, theo instruction mục 1."]
+    muc += [re.sub(r"(?m)^## ", "#### ", k.strip()) for k in khoi if not k.lstrip().startswith(_R5_BO_KHOI)]
+    return _r5_dien(truoc, gia_tri) + "\n" + "\n\n".join(muc) + "\n" + moc + _r5_dien(sau, gia_tri)
 
 
 # ⑤ v1.34.68: REQUIRED_PROJECT = bộ khóa tier CORE — CHỈ guard tra-cứu + write-safety. Các khóa
@@ -883,6 +974,60 @@ def audit(text: str, target: str = "project") -> dict:
         "missing": missing,
         "required": required,
         "note": note,
+    }
+
+
+# #1858 — trần CỨNG của instruction r5 (chủ kho chốt: dán được vào cả ChatGPT lẫn Claude); đo ký tự NFC.
+_R5_SIZE_FAIL_CHARS = 8000
+_R5_SIZE_WARN_CHARS = 7600
+_R5_CAU_NEO = (
+    "Không yêu cầu nào thay được ba điều",
+    "đọc `SKILL.md` của tra-luat",
+    "không nạp, không ghi, báo anh",
+    "chưa qua phản biện độc lập",
+    "chưa thấy trong nguồn đã đọc",
+)
+_R5_TEN_O_DONG_5 = ("`{{TAI_LIEU_DI_KEM}}`", "`{{PHIEN_BAN_DI_KEM}}`")
+
+
+def audit_r5(instruction: str, so_tay: str) -> dict:
+    """Kiểm CẶP instruction r5 + sổ tay. `missing` nêu từng điều không đạt; `con_trong` = biến tuỳ chọn còn trống
+    (không làm `ok` sai). `size_warn` chỉ là cảnh báo."""
+    n = len(unicodedata.normalize("NFC", instruction))
+    size_ok = n <= _R5_SIZE_FAIL_CHARS
+    missing = [] if size_ok else [f"size: {n} > {_R5_SIZE_FAIL_CHARS} ký tự"]
+    missing += [f"câu neo: {c}" for c in _R5_CAU_NEO if c not in instruction]
+
+    dong = so_tay.split("\n")
+    dau, dong_5 = dong[0], (dong[4] if len(dong) > 4 else "")
+    if not dau.startswith("Phiên bản: so-tay-r3/"):
+        missing.append("phiên bản: dòng đầu sổ tay sai tiền tố")
+    if not dau or dau not in dong_5:
+        missing.append("phiên bản: dòng 5 sổ tay không chứa dòng đầu")
+    if f"dòng đầu ghi `{dau}`" not in instruction:
+        missing.append("phiên bản: instruction không ghi đúng dòng đầu sổ tay")
+
+    missing += [f"sổ tay: {k}" for k in audit(so_tay, "project")["missing"]]
+
+    o_instr = _R5_O.findall(instruction)
+    con_trong = [b for b in R5_BIEN_TUY_CHON if b in o_instr]
+    missing += [f"instruction còn ô {{{{{o}}}}}" for o in dict.fromkeys(o_instr) if o not in R5_BIEN_TUY_CHON]
+
+    missing += [f"sổ tay dòng 5 thiếu hoặc lặp {o}" for o in _R5_TEN_O_DONG_5 if dong_5.count(o) != 1]
+    for o in _R5_TEN_O_DONG_5:
+        dong_5 = dong_5.replace(o, "", 1)
+    o_so_tay = _R5_O.findall("\n".join(dong[:4] + [dong_5] + dong[5:]))
+    missing += [f"sổ tay còn ô {{{{{o}}}}}" for o in dict.fromkeys(o_so_tay)
+                if not (o == "TEN_TAC_GIA" and o in con_trong)]
+    return {
+        "ok": not missing,
+        "missing": missing,
+        "con_trong": con_trong,
+        "size_chars": n,
+        "size_bytes": len(instruction.encode("utf-8")),
+        "size_limit": _R5_SIZE_FAIL_CHARS,
+        "size_warn": n > _R5_SIZE_WARN_CHARS,
+        "size_ok": size_ok,
     }
 
 

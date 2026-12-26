@@ -1,0 +1,91 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1488
+packet_id: wp1488
+spec_packet_id: CAI-GITHUB-PATH-HOAN-GHI
+revision: 6
+generation: 7
+lease_id: wp1488-r6-g7-claude-2
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: linux
+reviewer: codex
+reviewer_fallback: claude, context đọc-chỉ độc lập, khai same-provider
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+spec_path: ops/specs/wp1488-r6.md
+spec_hash: e33176d207a2f7d4f8c247a6256b1ba34942ac4bb79b4a05a95a83fc69cbaecf
+spec_sha256_required: e33176d207a2f7d4f8c247a6256b1ba34942ac4bb79b4a05a95a83fc69cbaecf
+spec_duyet: chủ kho duyệt băm e33176d2 (đặc tả r6) qua AskUserQuestion 2026-11-26 ~17:45Z, lựa chọn "Duyệt r6, vá cả lớp (Recommended)"; ghi hộ https://github.com/ducthangho/tra-luat/issues/1488#issuecomment-7199661828
+write_set:
+- .claude/dev/launcher_test.py
+- ops/acceptance/wp1488/RESULTS.md
+- ops/acceptance/wp1488/VERDICT.md
+- ops/cai_cong_cu.sh
+- ops/leases/wp1488-r1-g1-claude.yaml
+- ops/leases/wp1488-r2-g2-claude.yaml
+- ops/leases/wp1488-r3-g3-claude.yaml
+- ops/leases/wp1488-r4-g4-claude.yaml
+- ops/leases/wp1488-r5-g5-claude.yaml
+- ops/leases/wp1488-r5-g6-claude.yaml
+- ops/leases/wp1488-r6-g7-claude.yaml
+- ops/specs/wp1488-r1.md
+- ops/specs/wp1488-r2.md
+- ops/specs/wp1488-r3.md
+- ops/specs/wp1488-r4.md
+- ops/specs/wp1488-r5.md
+- ops/specs/wp1488-r6.md
+write_set_hash: 3a87d7b0ff665b4dc57a5f9cc34bad41bbf8e814670fd8c189fb42b4f2157814
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-26T15:54:04Z'
+  goc_quet: refs/heads/* sau fetch --prune
+  ket_qua: NGƯỜI_GIỮ 0 cho ops/cai_cong_cu.sh và .claude/dev/launcher_test.py; lease wp1488-r6-g7-claude hết hạn 2026-11-27T05:48:08Z nên không khai bia mộ
+branch: agent/wp1488-g7-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: b1db69429d272cfde43681b4a9de1184c452c0f1
+start_from_sha: a85fbca5a877504429bbee71dbe5e738f821b095
+reviewed_sha_required: a85fbca5a877504429bbee71dbe5e738f821b095
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1488#issuecomment-8097089603
+granted_on_instruction_readback: 'chủ kho 2026-12-26: "Tiếp nhận #1572 tại a85fbca5…: cấp lease mới theo đặc tả r6, giữ nguyên head nếu không phải sửa mã, đo Windows hai vế trên Desktop, chạy kiem-merge rồi trình câu duyệt M7."'
+granted_on_instruction_note: tiếp nhận generation 7 với head giữ nguyên; không cấp merge, deploy, LIVE; sửa mã thì dừng và báo chủ kho
+recorded_by: Claude Code trên web session_015GtxrcwtvqbW1WEeYUztCP
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-26T15:54:04Z'
+heartbeat_at: '2026-12-26T15:54:04Z'
+lease_until: '2026-12-27T11:54:04Z'
+lease_expires_at_utc: '2026-12-27T11:54:04Z'
+attempts_used: 1
+attempts_limit: 2
+budget:
+  codex_review_calls:
+    used: 11
+    reserved: 0
+    limit: 12
+  codex_review_calls_ghi_chu: theo biên nhận lượt 11 https://github.com/ducthangho/tra-luat/issues/1488#issuecomment-7207901255
+requires_live: false
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA.
+dieu_kien_ap_dung: 'ADR-0060 (mặc định theo ADR-0062): M1 0 P0–P2, P3 đóng có xác nhận reviewer; M2 review theo lớp; M3 Windows required (lượt 8 chốt); M5 push một lần; M6 draft + @codex review; M9 full_mutant_audit; M12 hồ sơ trên Issue #1488.'
+spec_ref: refs/heads/agent/wp1488-g7-claude@a85fbca5a877504429bbee71dbe5e738f821b095
+spec_blob: 1103962b8d2ce289b54d4c10fdd665764096f211
+nang_tran:
+  truc: codex_review_calls
+  tran_cu: 8
+  tran_moi: 12
+  ai_nang: ducthangho
+  can_cu: 'E2, AskUserQuestion 2026-11-26: "Nâng lên 12, làm g6" — ghi hộ https://github.com/ducthangho/tra-luat/issues/1488#issuecomment-7198141773. Lần trước 5→8 (25-11).'
+windows: required

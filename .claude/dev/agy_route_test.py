@@ -6,6 +6,7 @@ không diễn kịch bản. Mỗi ca chạy `agy_route.py` thật trong tiến t
 đột biến chỉ tính GIẾT khi ca đích ném `TinHieuChotCa` mang ĐÚNG TÊN nó (mã triển khai không ném được lớp này).
 Dòng tổng duy nhất: `agy_route tests: N/N ca QUA · M/M dot bien GIET` (khớp mẫu `MOI` trong ci_dang_ky_test.py).
 """
+import ast
 import json
 import os
 import shutil
@@ -27,6 +28,7 @@ SEN_GOO = "SENTINEL-GOOGLE-5d1e"         # của GOOGLE_API_KEY ở cha
 SEN_AC = "SENTINEL-AGENT-CREDS-9e4f"     # khoá tl giả (agent-creds-exec) đặt cho con
 SEN_LOI = "SENTINEL-STDERR-AGY-4c1d"     # stderr của agy giả: chỉ để phân loại, không được ra ngoài
 SEN_ALL = (SEN_TL, SEN_GEM, SEN_GOO, SEN_AC)
+SEN_ENV = "SENTINEL-ENV-MAY-8d2a"        # có sẵn trong `Ban.env()`: env không được vào argv của tiến trình con
 TRAN_CA = 40                             # giây cho MỘT lần chạy agy_route (agy giả treo ⇒ ca ĐỎ, không treo bộ test)
 
 AGY_GIA = r'''
@@ -127,7 +129,7 @@ class Ban:
         e.update({"HOME": str(self.d), "USERPROFILE": str(self.d), "TL_AGY_ORDER_FILE": str(self.tep_agy),
                   "TL_LLM_ORDER_FILE": str(self.tep_llm), "TL_AGY_BIN": str(self.agy),
                   "TL_AGY_ROUTE_TL": json.dumps([sys.executable, str(self.d / "tl_gia.py")]),
-                  "FAKE_LOG": str(self.log), "FAKE_MODELS_OUT": MODELS_OUT, "TL_CANH_THUONG": "thuong"})
+                  "FAKE_LOG": str(self.log), "FAKE_MODELS_OUT": MODELS_OUT, "TL_CANH_THUONG": "thuong", "CANH_ENV": SEN_ENV})
         e.update({k: v for k, v in them.items() if v is not None})
         return e
 
@@ -189,6 +191,13 @@ class Ban:
 def bang(ten, dk, msg):
     if not dk:
         raise TinHieuChotCa(ten, msg)
+
+
+def _goi_con(b, ma, vao, *doi_so, **kw):
+    """Chạy `python -c ma`, trao `vao` qua stdin. Env của máy chạy test có thể mang bí mật và dài quá trần dòng lệnh Windows nên không được vào `doi_so`."""
+    bang(b.ten, SEN_ENV not in str(doi_so), "env cua may chay test lot vao argv")
+    return subprocess.run([sys.executable, "-c", ma, *doi_so], input=json.dumps(vao), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=TRAN_CA, **{"cwd": b.cwd_sach, **kw})
 
 
 def _dem(nk, kieu):
@@ -501,12 +510,11 @@ def ragy_kiem_nguon_hop_va_kiem_sub(b):
     t = "ragy_kiem_nguon_hop_va_kiem_sub"
     sc_ks = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); "
              "m=importlib.util.module_from_spec(s); s.loader.exec_module(m); "
-             "print(json.dumps(m.kiem_sub(sys.argv[2], json.loads(sys.argv[3]), None, cwd=sys.argv[4] or None)))")
+             "print(json.dumps(m.kiem_sub(sys.argv[2], json.load(sys.stdin), None, cwd=sys.argv[3] or None)))")
     def chot_chan(e, cwd=None, msg=""):
         if b.log.exists(): b.log.unlink()
         cd = cwd or b.cwd_sach
-        p = subprocess.run([sys.executable, "-c", sc_ks, str(b.modun), str(b.agy), json.dumps(e), str(cd)],
-                           env=e, cwd=cd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
+        p = _goi_con(b, sc_ks, e, str(b.modun), str(b.agy), str(cd), env=e, cwd=cd)
         kq, nk1 = json.loads(p.stdout), b._gom_pid()
         bang(t, p.returncode == 0 and kq["dung"] is False and kq["chan_nguon"] is True and kq["nhom"] == "-"
              and kq["han_muc"] == "-" and nk1 == [] and not any(s in json.dumps(kq) for s in SEN_ALL), f"{msg} kiem_sub: {kq} {nk1}")
@@ -569,7 +577,11 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
         bang(t, rc == 2 and nk == [], f"co cam {co}: rc={rc} {nk}")
     ban_o1 = b.tao_ban("o1", p0="None", o2="None", tc=repr('{"modelProvider":""}'))
     # #1932 F14: agy từ chối chính cờ tăng cường ⇒ rc 2 và nói đúng nguyên nhân; chưa đăng nhập ⇒ rc 3 như cũ; rc 0 thì không xét stderr.
-    # Mỗi hàng: rc và stderr của `models`, rc của `exec`, số lời gọi `models`.
+    def ly(rc, tu_choi):
+        return (f"agy tu choi co tang cuong --settings (rc={rc}): kiem phien ban agy, khong phai loi dang nhap" if tu_choi
+                else f"agy models rc={rc} (chua dang nhap / settings ep khoa)")
+    # Mỗi hàng: rc và stderr của `models`, rc của `exec`, số lời gọi `models`. Chuỗi canh gác có ở cuối MỌI dòng stderr và ở dòng thêm sau cùng.
+    lenh_m = ["--settings", '{"modelProvider":""}', "models"]
     for rc_m, loi, mong, lan in ((1, 'Error: --settings: invalid value for setting "modelProvider": unrecognized value ""\n', 2, 2),
                                  (2, "flags provided but not defined: -settings\n", 2, 1),
                                  (1, "Fetching available models...\nError: --settings must be a JSON object\n", 2, 2),
@@ -577,36 +589,63 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
                                  (1, "Error: Please sign in.\n  --settings\n  Error: --settings: la\n", 3, 2),
                                  (1, "Error: --settings-x: la\n", 3, 2),
                                  (0, "Error: --settings: la\n", 0, 1)):
-        rc, out, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_RC=str(rc_m), FAKE_MODELS_ERR=loi + SEN_LOI, GEMINI_API_KEY=SEN_GEM, AGY_LLM_GATEWAY_URL="x"), modun=ban_o1)
+        rc, out, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_RC=str(rc_m), FAKE_MODELS_ERR=loi.replace("\n", f" {SEN_LOI}\n") + SEN_LOI,
+                                                                      GEMINI_API_KEY=SEN_GEM, AGY_LLM_GATEWAY_URL="x"), modun=ban_o1)
+        loi_mong = {2: f"agy_route: {ly(rc_m, True)}\n", 0: err,
+                    3: f"agy_route: bo qua sub truoc khi chay — {ly(rc_m, False)}\nagy_route: khong duong nao dung duoc truoc khi chay (thu tu sub, nguon: mac dinh)\n"}[mong]
         bang(t, rc == mong and [x["kieu"] for x in nk] == ["version", *["models"] * lan, *(["usage", "run"] if mong == 0 else [])]
-             and all("--settings" in x["argv"] for x in nk[1:]) and nk[1] == nk[lan] and nk[1]["cam"] == [] and nk[1]["env"]["GEMINI_API_KEY"] is None
-             and SEN_LOI not in out + err and (mong == 0 or "chan nguon" not in err and ("tu choi co tang cuong --settings" in err) == (mong == 2)
-                                               and ("chua dang nhap" in err) == (mong == 3)), f"models rc={rc_m} {loi!r}: rc={rc} {nk} {err}")
-    # Gọi thẳng `kiem_sub`. Mỗi hàng: gửi cờ, rc các lần `models`, có `tu_choi_co`, các lời gọi [gộp stderr, hạn, đúng lệnh, env đã lọc, đúng cwd].
+             and all("--settings" in x["argv"] for x in nk[1:]) and nk[1] == nk[lan] and nk[1]["argv"] == lenh_m and nk[1]["cam"] == nk[1]["khoa_thuong"] == []
+             and nk[1]["env"] == {"GEMINI_API_KEY": None, "GOOGLE_API_KEY": None, "TL_GEMINI_API_KEY": None, "TL_CANH_THUONG": "thuong"}
+             and SEN_LOI not in out + err and (mong == 0 or out == "") and err == loi_mong, f"models rc={rc_m} {loi!r}: rc={rc} {nk} {out!r} {err!r}")
+    # Gọi thẳng `kiem_sub`, `_chay` giả ghi MỌI lời gọi. Mỗi hàng: gửi cờ, rc các lần `models`, có từ chối cờ, các lời gọi [gộp stderr, hạn, đúng lệnh, env đã lọc, đúng cwd], đầu ra.
     khac = os.path.abspath(os.path.join(b.cwd_sach, "khac")); os.makedirs(khac, exist_ok=True)   # khác cwd của tiến trình gọi
     dau, lai = [0, 120, True, True, True], [1, 15, True, True, True]
-    hang = [[1, [1, 1], True, [dau, lai]], [1, [1, 0], False, [dau, lai]], [1, [1, None], False, [dau, lai]], [1, [2], True, [dau]],
-            [1, [None], False, [dau]], [0, [1], False, [dau]], [0, [2], False, [dau]]]
-    sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
-          "e, sen, kq, co = dict(json.loads(sys.argv[2]), GEMINI_API_KEY='x', AGY_LLM_GATEWAY_URL='x'), sys.argv[4], [], m.TANG_CUONG_SETTINGS\n"
+    ra = f"Error: --settings: {SEN_LOI}"
+    hang = [[1, [1, 1], True, [dau, lai], ra], [1, [1, 0], False, [dau, lai], ra], [1, [1, None], False, [dau, lai], ra], [1, [2], True, [dau], ra],
+            [1, [None], False, [dau], ra], [0, [1], False, [dau], ra], [0, [2], False, [dau], ra]]
+    # Hàng thêm: hai rc khác nhau, rc âm, rc 2 ở lần hỏi lại không tự là từ chối cờ, CRLF ở xa đầu, tab hay xuống dòng ngay sau tên cờ, các dòng suýt giống (CR đứng một mình không mở dòng mới).
+    suyt = "".join(f"{x} {SEN_LOI}\n" for x in ("error: --settings:", "Error:--settings:", "Error:  --settings:", "Error: -settings:", "Error: --setting :", "Error: --settings=",
+                                                "Loi: --settings:", "agy: Error: --settings:", "\tError: --settings:", "tien do\rError: --settings:", "flags provided but not defined: -settings:"))
+    hang += [[1, [3, 1], True, [dau, lai], ra], [1, [1, 7], True, [dau, lai], ra], [1, [-2, 1], True, [dau, lai], ra], [1, [1, -2], True, [dau, lai], ra], [1, [1, 2], True, [dau, lai], ra],
+             [1, [1, 2], False, [dau, lai], suyt], [1, [2], True, [dau], ""], [0, [3], False, [dau], ra], [0, [None], False, [dau], ra],
+             [1, [1, 1], True, [dau, lai], f"Fetching available models... {SEN_LOI}\r\n" * 200 + ra + "\r\n"], [1, [1, 1], True, [dau, lai], f"Error: --settings\t{SEN_LOI}"], [1, [1, 1], True, [dau, lai], f"Error: --settings\n{SEN_LOI}"]]
+    nap = "import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+    sc = (nap + "e, hang, sen = json.load(sys.stdin); cwd, kq, co = sys.argv[2], [], m.TANG_CUONG_SETTINGS\n"
           "def chay(lenh, env, han, gop_loi=False):\n"
-          " if lenh[-1] != 'models': return 1, ''\n"
-          " goi.append([int(gop_loi), han, lenh == ['agy', *(['--settings', m.TANG_CUONG_SETTINGS] if gui else []), 'models'], env == m.dung_env(e, 'sub') != e, m._CWD_CHAY == sys.argv[5]]); return (rcs + [1, 1])[len(goi) - 1], 'Error: --settings: ' + sen\n"
+          " goi.append([int(gop_loi), han, lenh == ['agy', *(['--settings', co] if gui else []), 'models'], env == m.dung_env(e, 'sub') != e, m._CWD_CHAY == cwd]); return (rcs + [1] * 9)[len(goi) - 1], ra\n"
           "m._chay = chay\n"
-          "for gui, rcs, _, _ in json.loads(sys.argv[3]):\n"
-          " goi, m.TANG_CUONG_SETTINGS = [], co if gui else None; k = m.kiem_sub('agy', e, None, cwd=sys.argv[5])\n"
-          " kq.append([k['dung'], k['chan_nguon'], k.get('tu_choi_co', False), f'rc={rcs[0]}' in k['ly_do'], sen in str(k), goi])\n"
-          "print(json.dumps(kq))")
-    p = subprocess.run([sys.executable, "-c", sc, str(ban_o1), json.dumps(b.env()), json.dumps(hang), SEN_LOI, khac], cwd=b.cwd_sach, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
-    bang(t, p.returncode == 0 and json.loads(p.stdout) == [[False, False, h[2], True, False, h[3]] for h in hang], f"kiem_sub tu choi co: rc={p.returncode} {p.stdout} {p.stderr}")
-    sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); e=json.loads(sys.argv[3]); "
+          "for gui, rcs, _, _, ra in hang:\n"
+          " goi, m.TANG_CUONG_SETTINGS = [], co if gui else None; k = m.kiem_sub('agy', e, None, cwd=cwd); bn = k.pop('bien_nhan', None) or {}\n"
+          " mau = m._tao_bien_nhan('agy', None, None, m.dung_env(e, 'sub'), cwd, m.kiem_nguon_sub(e, cwd=cwd)); mau['moc_don_dieu'] = bn.get('moc_don_dieu')\n"
+          " kq.append([k, bn == mau, sen in str(bn), goi])\n"
+          "print(json.dumps(kq, sort_keys=True))")
+    p = _goi_con(b, sc, [dict(b.env(), GEMINI_API_KEY="x", AGY_LLM_GATEWAY_URL="x"), hang, SEN_LOI], str(ban_o1), khac)
+    # So CHUỖI JSON, không so giá trị: `0` khác `false`, thừa hay thiếu một khoá cũng khác.
+    mong = [[dict({"dung": False, "ly_do": ly(h[1][0], h[2]), "nhom": "-", "han_muc": "-", "chan_nguon": False}, **({"tu_choi_co": True} if h[2] else {})), True, False, h[3]] for h in hang]
+    bang(t, p.returncode == 0 and p.stderr == "" and p.stdout == json.dumps(mong, sort_keys=True) + "\n", f"kiem_sub tu choi co: rc={p.returncode} {p.stdout} {p.stderr}")
+    # `_chay` thật: nơi stderr đi của từng lời gọi, và đầu ra không lẫn stderr khi không gộp.
+    sc = (nap + "e, agy = json.load(sys.stdin), sys.argv[2]; ten, goc, goi = {m.subprocess.DEVNULL: 'BO', m.subprocess.STDOUT: 'GOP'}, m.subprocess.Popen, []\n"
+          "def mo(lenh, **k):\n goi.append([lenh[1:], ten.get(k.get('stderr'), 'KHAC')]); return goc(lenh, **k)\n"
+          "m.subprocess.Popen = mo\n"
+          "k = [m.kiem_sub(agy, dict(e, FAKE_MODELS_RC=rc), None).get('tu_choi_co', False) for rc in '10']\n"
+          "print(json.dumps([k, goi, m._chay([agy, 'models'], e, 30), m._chay([agy, 'models'], e, 30, gop_loi=True)]).replace('\\\\r\\\\n', '\\\\n'))")
+    p = _goi_con(b, sc, b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_ERR=ra + "\n"), str(ban_o1), str(b.agy))
+    mong = [[True, False], [[lenh_m, "BO"], [lenh_m, "GOP"], [lenh_m, "BO"], [[*lenh_m[:2], "-p", "/usage", "--output-format", "json"], "BO"], [["models"], "BO"], [["models"], "GOP"]],
+            [0, MODELS_OUT], [0, f"{ra}\n{MODELS_OUT}"]]
+    bang(t, p.returncode == 0 and p.stderr == "" and p.stdout == json.dumps(mong) + "\n", f"dich stderr that: rc={p.returncode} {p.stdout} {p.stderr}")
+    # Đọc chính tệp này: đối số của tiến trình con không được dựng từ env hay `json.dumps`, dù gọi qua `_goi_con` hay gọi thẳng.
+    goi = [(n.lineno, x) for n in ast.walk(ast.parse(Path(__file__).read_text(encoding="utf-8"))) if isinstance(n, ast.Call)
+           for x in {"_goi_con": n.args[3:], "subprocess.run": n.args[:1]}.get(ast.unparse(n.func), ())]
+    lot = [dong for dong, x in goi if any(ast.unparse(y) in ("json.dumps", "os.environ", "b.env") for y in ast.walk(x) if isinstance(y, ast.Attribute))]
+    bang(t, goi and lot == [], f"argv dung tu env, dong {lot}")
+    sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); e=json.load(sys.stdin); "
           "a, ev, bn = m.chuan_bi_kiem_khoa(e, agy_bin=sys.argv[2]); m.kiem_lai_bien_nhan(bn, e); doi=False\ntry:\n m.kiem_lai_bien_nhan(bn, dict(e, TL_AGY_BIN='khac', KHOA_KHAC='1'))\nexcept m.LoiCauHinh:\n doi=True\nprint(json.dumps({'bn': bn, 'doi': doi}))")
     if b.log.exists(): b.log.unlink()
-    p = subprocess.run([sys.executable, "-c", sc, str(b.modun), str(b.agy), json.dumps(b.env())], cwd=b.cwd_sach, capture_output=True, text=True, encoding="utf-8", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
+    p = _goi_con(b, sc, b.env(), str(b.modun), str(b.agy))
     kq, nk_kk = (json.loads(p.stdout) if p.returncode == 0 else None), b._gom_pid()
     bang(t, isinstance(kq, dict) and kq["bn"]["schema"] == "bien_nhan_cach_ly.v1" and kq["bn"]["version"] == "1.6.0" and kq["bn"]["thu_muc_nha"] and kq["doi"] and [x["kieu"] for x in nk_kk] == ["version"], f"kiem_khoa: {kq} {nk_kk}")
     dong_doi = "@rem doi\n" if os.name == "nt" else "#doi\n"
-    p2 = subprocess.run([sys.executable, "-c", "import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.P0_BIEN_BAN='P0'; m.O2_CHAP_NHAN=m.O2_GIOI_HAN_DA_KHAI; goc=m.kiem_sub; m.kiem_sub=lambda *a,**k:(open(sys.argv[2],'a').write(sys.argv[4]), goc(*a,**k))[1]; sys.exit(m.lenh_exec(None,['-p','x'],json.loads(sys.argv[3])))", str(b.modun), str(b.agy), json.dumps(b.env(FAKE_USAGE=b.usage())), dong_doi], cwd=b.cwd_sach, capture_output=True, text=True, timeout=TRAN_CA, stdin=subprocess.DEVNULL)
+    p2 = _goi_con(b, "import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.P0_BIEN_BAN='P0'; m.O2_CHAP_NHAN=m.O2_GIOI_HAN_DA_KHAI; goc=m.kiem_sub; m.kiem_sub=lambda *a,**k:(open(sys.argv[2],'a').write(sys.argv[3]), goc(*a,**k))[1]; sys.exit(m.lenh_exec(None,['-p','x'],json.load(sys.stdin)))", b.env(FAKE_USAGE=b.usage()), str(b.modun), str(b.agy), dong_doi)
     bang(t, p2.returncode == 2, f"doi binary giua chung phai rc 2: rc={p2.returncode} {p2.stderr}")
 
 

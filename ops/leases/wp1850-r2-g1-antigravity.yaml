@@ -1,0 +1,75 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1850
+packet_id: wp1850
+mission_issue: 1862
+mission_revision: 1
+plan_hash: 205f3ce8c73879e95fdf0cddd4134f3830419ee6424471e875d9f6b7536d6c03
+mission_running_event: https://github.com/ducthangho/tra-luat/issues/1862#issuecomment-8095409412
+mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1862#issuecomment-8095409909
+revision: 2
+generation: 1
+lease_id: wp1850-r2-g1-antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model: gemini-helium-xhigh
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+duong_xac_thuc: sub
+environment: local
+reviewer: claude
+reviewer_model: claude-opus-5-6
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+assurance_target: cross_approved
+access: read-write
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp1850-g1-google_antigravity
+branch_ownership: exclusive
+branch_ghi_chu: chỉ tồn tại trong clone cách ly trên DESKTOP; executor không push
+base_sha: f053fdcebb200503b57474f95fd86346199dc855
+start_from_sha: f053fdcebb200503b57474f95fd86346199dc855
+start_from_tree: 9c8c7fce2179c5b0ce71bb5284a640af5933fafc
+reviewed_sha_required: f053fdcebb200503b57474f95fd86346199dc855
+immutable_acceptance_baseline: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+spec_hash: 7969714c7a6716c51c11dc814adb1c94ec6781cabdc45ca43da0964a5d609c17
+spec_sha256_required: 7969714c7a6716c51c11dc814adb1c94ec6781cabdc45ca43da0964a5d609c17
+prompt_path: ops/prompts/wp1850-r2-g1-antigravity.md
+prompt_sha256_required: e8c6ed55d629de06f22a544b0e9062a06ee6d3e7313d71561ebddbd2a85ab1d2
+write_set:
+  - .claude/dev/packet_loop_parser_runner_test.py
+  - .claude/dev/chay-cong-windows.ps1
+  - .claude/dev/chay-cong-windows_test.ps1
+effective_write_set:
+  - .claude/dev/packet_loop_parser_runner_test.py
+  - .claude/dev/chay-cong-windows.ps1
+  - .claude/dev/chay-cong-windows_test.ps1
+write_set_hash: 44958db4a64f09e4a779b1f3d4f3ce8b9825ca3d610ff9440872f398709959a2
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: https://github.com/ducthangho/tra-luat/issues/1850#issuecomment-8003151479
+  tran_cu: 6 tệp, +450 dòng (ADR-0053)
+  tran_moi: 14 tệp, +9400 dòng từ baseline 0587d3c5
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1850#issuecomment-8087749788
+recorded_by: phiên Claude giữ gói wp1850
+recorder_is_executor: false
+leased_at_utc: '2026-12-26T14:34:38Z'
+heartbeat_at: '2026-12-26T14:34:38Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-26T20:29:25Z'
+lease_expires_at_utc: '2026-12-26T20:29:25Z'
+max_run_minutes: 90
+attempts_used: 0
+attempts_limit: 3
+review_rounds_limit: 5
+requires_live: false
+uy_quyen_merge: false
+thay_the_cho: []
+land_obligations:
+  - gói này không mở PR, không merge, không land; ứng viên nối sang wp1685-ban-giao

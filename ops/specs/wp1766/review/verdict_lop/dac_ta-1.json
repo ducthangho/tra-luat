@@ -1,0 +1,103 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1766",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "ba1f6b0cd4bfbdda079c32b2ff0ac3b67105f8f60fef50df808a5adc4620dac1",
+  "luc": "2026-12-18T06:33:13Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "claude"
+  },
+  "nguon": "VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "WP1766-DT1-F1",
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1766-DT1-F2",
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1766-DT1-F3",
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1766-DT1-F4",
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1766-DT1-F5",
+      "class_slug": "bien-payload-khong-neo",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1766-DT1-F6",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1766-DT1-F7",
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "conclusion-khong-chung-minh-rc",
+      "finding_ids": [
+        "WP1766-DT1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thu-tu-uu-tien-d9-thieu-doi-chung",
+      "finding_ids": [
+        "WP1766-DT1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "song-sinh-khong-kiem-ngu-canh",
+      "finding_ids": [
+        "WP1766-DT1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phep-kiem-buoc-thieu-quan-sat-dau-ra",
+      "finding_ids": [
+        "WP1766-DT1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bien-payload-khong-neo",
+      "finding_ids": [
+        "WP1766-DT1-F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chi-them-khong-chan-gan-lai-ten-cu",
+      "finding_ids": [
+        "WP1766-DT1-F6",
+        "WP1766-DT1-F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -66,8 +66,8 @@ recorder_is_executor: true
 thay_the_cho: []
 leased_at_utc: '2026-12-26T15:54:04Z'
 heartbeat_at: '2026-12-26T15:54:04Z'
-lease_until: '2026-12-27T11:54:04Z'
-lease_expires_at_utc: '2026-12-27T11:54:04Z'
+lease_until: '2026-12-26T16:17:45Z'
+lease_expires_at_utc: '2026-12-26T16:17:45Z'
 attempts_used: 1
 attempts_limit: 2
 budget:

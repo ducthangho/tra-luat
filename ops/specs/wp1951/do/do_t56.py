@@ -1,6 +1,6 @@
 """python do_t56.py <gốc checkout B, hay dấu -> <gốc checkout T>: phép đo A1 của đặc tả wp1951. rc 0 khi mọi hàng đạt. Dấu - thì chỉ chấm tám hàng của T. Mỗi hàng chạy ca t56 thật trong tiến trình riêng.
 Cách ép: `thuong` không ép; `khoi_dong` launcher khởi động trễ 6 giây; `truoc_bam` launcher trễ 2 giây giữa lúc ghi run.json và lúc băm lại prompt;
-`loi_that` launcher mang đột biến ban_chup_trao_duong_dan_goc, lấy từ chính bảng DOT_BIEN của T (B chưa có mục ấy nên dùng cặp chép sẵn); `loi_that_muon` như thế, và ca bị giữ 4 giây ngay trước khi tệp prompt bị ghi lần hai;
+`loi_that` launcher trao cho con đường dẫn prompt gốc thay cho bản chụp; `loi_that_muon` như thế, và ca bị giữ 4 giây ngay trước khi tệp prompt bị ghi lần hai;
 `con_het_han` như `loi_that_muon`, và đồng hồ của con chạy nhanh gấp 100, và ca bị giữ tới khi con đã thoát (tối đa 60 giây); `chet_som` launcher thoát ngay rc 7;
 `treo` launcher treo, đồng hồ của ca chạy nhanh gấp 40.
 Lần ghi tệp prompt bắt bằng audit hook `open`, đủ cho lệnh ghi của B và của bản vá đã ghim."""
@@ -33,8 +33,8 @@ def mot(goc, ep):
         sys.path.insert(0, str(dev)); sp = importlib.util.spec_from_file_location("lt", dev / "launcher_test.py"); t = importlib.util.module_from_spec(sp); sys.modules["lt"] = t; sp.loader.exec_module(t)
         if ep.startswith(("loi_that", "con_het_han")):
             shutil.copytree(dev, tam / "dev", ignore=shutil.ignore_patterns("__pycache__")); f = tam / "dev" / "launcher.py"; s = f.read_text(encoding="utf-8")
-            san = ('lenh_con = [x.replace("{PROMPT_FILE}", str(ban_chup)) for x in lenh_con]', 'lenh_con = [x.replace("{PROMPT_FILE}", str(a.prompt_file)) for x in lenh_con]')
-            cu, moi = next((x[1] for x in t.DOT_BIEN if x[0] == "ban_chup_trao_duong_dan_goc"), san); assert s.count(cu) == 1; f.write_text(s.replace(cu, moi), encoding="utf-8"); t.LAUNCHER_DANG_DUNG = f
+            cu, moi = ('lenh_con = [x.replace("{PROMPT_FILE}", str(ban_chup)) for x in lenh_con]', 'lenh_con = [x.replace("{PROMPT_FILE}", str(a.prompt_file)) for x in lenh_con]')
+            assert s.count(cu) == 1; f.write_text(s.replace(cu, moi), encoding="utf-8"); t.LAUNCHER_DANG_DUNG = f
         that = time.time; t.time = types.SimpleNamespace(**{k: getattr(time, k) for k in dir(time) if not k.startswith("_")})
         if ep == "treo": g0 = time.monotonic(); t.time.monotonic = lambda: g0 + (time.monotonic() - g0) * 40; t.time.sleep = lambda x: time.sleep(.05)
         ghi = []

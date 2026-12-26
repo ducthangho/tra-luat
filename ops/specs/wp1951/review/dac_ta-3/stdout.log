@@ -1,0 +1,175 @@
+Reviewed spec: d893e5201670f670eb565b88dc6edced3bfee6578f91e6f81701d0589e1b829b
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+- **D-02** (`spec-nghiem-thu-xanh-gia`): **ĐÃ VÁ THẬT** — [wp1951-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L67) và [A5](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L104) ghim [thay-doi.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/thay-doi.patch#L45) từng byte (chỉ ghi bằng `p.write_text`), còn [wp1951-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L79) và [do_t56.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_t56.py#L6) thu hẹp tuyên bố về đúng audit hook `open` ở [dòng 42](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_t56.py#L42); biến thể dùng `os.replace`/`bytes` trượt A5.
+- **D-03** (`spec-nghiem-thu-xanh-gia`): **ĐÃ VÁ THẬT** — [do_t56.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_t56.py#L34-L37) nạp trực tiếp cặp chuỗi `ban_chup_trao_duong_dan_goc` từ `t.DOT_BIEN` của T (nhánh `san` chỉ là dự phòng cho B) và [dòng 55–58](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_t56.py#L55-L58) đòi đúng thông điệp chốt 2 (`DOI`); kết hợp [hai_dot_bien.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/hai_dot_bien.py#L8-L11) và [pham_vi.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/pham_vi.py#L13-L14), không thể cài đột biến rỗng/trùng.
+- **D-07** (`spec-nghiem-thu-xanh-gia`): **ĐÃ VÁ THẬT** — [pham_vi.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/pham_vi.py#L6-L15) bỏ hoàn toàn lát `\n@ca\n` và regex 5 dấu cách, thay bằng `git apply` bản vá ghim lên blob của B rồi so từng byte với blob của T kèm `git diff --name-only` và `git diff --check`.
+- **D-08** (`spec-nghiem-thu-do-oan`): **ĐÃ VÁ THẬT** — [pham_vi.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/pham_vi.py#L7-L14) không còn regex đoán định dạng; bản vá đã ghim sẵn nên không phạt oan chú thích hay kiểu viết.
+- **D-09** (`spec-nghiem-thu-do-oan`): **ĐÃ VÁ THẬT** — [do_t56.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_t56.py#L15) nâng ngủ `treo` lên 300s (khớp `time.monotonic()+60` ở [thay-doi.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/thay-doi.patch#L36-L38)); [dòng 22–26, 44–47](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_t56.py#L22-L47) đồng bộ `con_het_han` theo sự kiện `atexit` (`con-da-thoat`, chờ tới 60s) và [dòng 66](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_t56.py#L66) chạy tuần tự trên Windows.
+
+*Quét cả lớp trên trọn r3*: hai lớp mở của lượt 2 (`spec-nghiem-thu-xanh-gia`, `spec-nghiem-thu-do-oan`) nay sạch. Tuy nhiên, việc ghim bản vá ở revision 3 lại mở lại lớp `spec-tu-mau-thuan` (**D-10**) và sinh lớp `spec-tu-dat-diem-dung` (**D-11**).
+
+## Đã đọc gì
+
+- Đặc tả, bản vá & 6 script đo: [wp1951-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md), [thay-doi.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/thay-doi.patch), [do_t56.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_t56.py), [hai_dot_bien.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/hai_dot_bien.py), [tung_ca.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/tung_ca.py), [do_nen.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/do_nen.py), [so_nhat_ky.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/so_nhat_ky.py), [pham_vi.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/pham_vi.py), [nguon.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/review/dac_ta-3/nguon.md), [dac_ta-1](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/review/dac_ta-1/stdout.log) và [dac_ta-2](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/review/dac_ta-2/stdout.log).
+- Mã nền (`6600e840`): trọn [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py) (21.903 dòng), [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py) (`chot_prompt`, `_cap_id`, `lenh_run` dòng 3369–3849), [packet_loop.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/packet_loop.py) (K0–K7, `kiem-verdict`), [lease_publish.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/lease_publish.py), [ci.yml](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.github/workflows/ci.yml).
+- Luật kho: [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/PROTOCOL_DA_PHIEN.md), [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/THE_VONG_VA_REVIEW.md), [soan-spec](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/skills/soan-spec/SKILL.md), ADR 0053, 0055, [0060](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md), 0062, 0063, [0067](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md), [0069](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0069-dung-som-vong-va.md).
+
+## Ba nguyên nhân và kiểm chứng kỹ thuật (điểm 2–6, 8–9)
+
+- **Ba nguyên nhân** ([wp1951-r3.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L53-L58)): Khớp mã nền ([launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L1185-L1220), [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3482-L3520)): (1) hết `range(100)` không kiểm vẫn ghi đè `p`; (2) `run.json` ghi trước rehash prompt; (3) con ngủ cứng 1,5s tạo xanh giả khi ca chậm. Không thiếu nguyên nhân nền.
+- **Mốc `prompt.snapshot` (điểm 3)**: [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3495-L3506) đọc trọn `b` vào RAM và đối chiếu SHA-256 *trước* `os.open(ban_chup, ..., 0o600)`, nên bản chụp không tồn tại trước khi đọc/băm xong prompt gốc. Trên Windows bản chụp không bị xoá ngay ([dòng 3799](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3799)) và `rr.glob("*/prompt.snapshot")` chỉ duyệt thư mục, không mở tệp nên không cản launcher. Trên Linux bản chụp chỉ bị xoá sau `p.wait()` ([dòng 3800–3806](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3800-L3806)): khi con chờ `da_doi` tệp còn nguyên; nếu con chết sớm thì `pr.poll()` khác `None` và ca báo `RuntimeError`.
+- **Tệp dấu, hạn 60/90s, `pr.wait` (điểm 4)**: Hết 90s không thấy `da_doi`, con thoát mã 3 không đọc prompt/không ghi `ra` ([thay-doi.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/thay-doi.patch#L18-L20)), chặn xanh giả. Tiến trình bỏ lại: Windows nhốt con vào Job Object `KILL_ON_JOB_CLOSE` ([launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3549-L3619)) nên `pr.kill()` kéo chết con; Linux dùng `start_new_session=True` nên khi `t56` giết launcher giữa chừng, con sống tối đa 90s thay vì 1,5s (đã khai ở `ngoai_pham_vi`).
+- **`RuntimeError` trong máy đột biến (điểm 5)**: [cham_mot_ca](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L242-L256) chỉ tính `TinHieuChotCa` của chính ca là `"giet"`; `RuntimeError` thành `"loi"` và bị [ket_luan_mutant](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L259-L277) loại là tín dụng giả (`SAI`), không tính là giết.
+- **Đột biến mới & `r16` (điểm 6)**: `ban_chup_trao_duong_dan_goc` ([thay-doi.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/thay-doi.patch#L51-L54)) thay `ban_chup` bằng `a.prompt_file` (khớp duy nhất [launcher.py:3517](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3517)), giết `t56` ở chốt 2 (`con doc phai ban DA DOI`), khác hẳn `khong_chup_prompt` (chết chốt 1 `con khong chay`). [r16](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L7920-L7935) cũng giết được nó (tráo bản chụp không đổi `prompt.txt` ⇒ rc `0 != 41`), nhưng khai đích chỉ `t56` đúng với `chay_dot_bien` và đặc tả đã nói đúng ([dòng 63](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L63)).
+- **Soát `ngoai_pham_vi` (điểm 8)**: Rà trọn 21.903 dòng `launcher_test.py` (`t66`, `t67`, `r16:7920`, `r1906_phuc_hoi:10185`, `r868:14019`, `_cs_con_comm:14639`, `_k124_cho_tep:15139`, `_r27_cay_cha_chau:15615`, `_r1105_cay_bon_tang:15838`, `r1105:15928`, `r1803:16385`, `r1252:16569`, `_r387_*:17638,17777`): mọi vòng chờ có hạn ngoài `t56` đều có `bang`/`raise` đứng sau; riêng [r1906_phuc_hoi](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L10185-L10191) đỏ ở `bang(f.so.is_dir()...)` (không xanh giả). Lời khai không bị bác.
+- **Luật kho (điểm 9)**: Khối YAML, ba dòng `tran_*` (`ADR-0055`, `ADR-0053`, `ADR-0069`) và `pham_vi_e` đúng quy định; nhưng có mâu thuẫn nội tại quanh bản vá ghim/trần revision 3 (**D-10**) và tự đặt điểm hỏi E2 trái `ADR-0069` Q3 và `soan-spec` L7 (**D-11**).
+
+## Bảng A1 đến A5
+
+| Tiêu chí | Máy phân biệt ĐẠT/ĐỎ | Đường xanh giả | Đỏ vô can | Không đo được |
+|---|---|---|---|---|
+| **A1** (`do_t56.py`) | Có (`DO_T56 13/13` Linux, `8/8` Win; đủ 13 hàng `HANG`, kiểm cả `len(ghi)==2`). | Không thấy trên bản vá ghim (`open` hook khớp `write_text`; `loi_that` đọc chính `t.DOT_BIEN`). | Không thấy (`treo` 300s vs 1,5s; `con_het_han` chờ `atexit` tới 60s; Windows chạy tuần tự). | Chờ T thật (mới đo nháp trên `DESKTOP-T9R33P2`). |
+| **A2** (`hai_dot_bien.py`) | Có (`HAI_DOT_BIEN 2 (0, 0)`, khoá tên & `MONG`). | Không thấy (A1 + A5 đã khoá payload và chốt giết 2). | Không thấy. | Chờ T. |
+| **A3** (`tung_ca.py` + Win) | Có (JSON K6 + `loi` cho ngoại lệ B + A1/A2/20× lặp). | Không thấy. | Không thấy. | Chờ T & suất Win chính thức. |
+| **A4** (`so_nhat_ky.py`) | Có (`so_nhat_ky.py` rc 0, so trọn tập ca & thứ tự). | Không thấy. | Không đáng kể (`HONG`≠`LOI` fail-closed). | Chờ T. |
+| **A5** (`pham_vi.py` + cổng) | Có (`T == B + thay-doi.patch` từng byte + `ruff F` + `doctrine-scan` + `doc-claims-check` + `--selftest` + CI/M9). | Không thấy cho nội dung mã (`pham_vi.py` khoá tên tệp và byte blob; xem mục săn 1 về bit thực thi). | Không thấy ở điều kiện chuẩn (xem mục săn 2 về `/tmp/.git`). | CI PR & `full_mutant_audit` chờ T. |
+
+## Phân loại Windows (ADR-0060 M3)
+
+Theo đúng thứ tự bước của [ADR-0060 M3](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L51-L59):
+1. **Bước 1** (làn lưu trữ M8 `ops/reviews/**`, `ops/land/**`): không khớp (chạm `.claude/dev/launcher_test.py`).
+2. **Bước 2 (`required`)**: **khớp đầu tiên — dừng tại đây**, trên cả ba vế độc lập: diff chạm `.claude/dev/**`; dòng thêm/sửa trong `*.py` chứa `pathlib` và `encoding=` ([thay-doi.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/thay-doi.patch#L17-L21)); đặc tả khai `windows: required` ([dòng 21](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L21)). Bước 3–4 không xét.
+
+- `review_class`: **`sensitive`** ([lease_publish.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/lease_publish.py#L59-L67), vùng launcher §8); `full_mutant_audit`: **`required`** (ADR-0060 M9, chạm `.claude/dev/**`).
+- **Tập 9 ca A3 vs M3 & K6**: M3(a) đòi trọn tập test bắt buộc do đặc tả định nghĩa (không ép trọn suite 500 ca); K6 ([packet_loop.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/packet_loop.py#L4006-L4014)) kiểm `sha`, `os=="Windows"`, `tests` khác rỗng, `id` duy nhất và đều `passed`. Vì A5 khoá diff gọn trong `t56` và 1 dòng `DOT_BIEN`, tập 9 ca + A1/A2/20× lặp ở A3 đúng M3 và K6.
+
+## Findings
+
+- **D-10** | `spec-tu-mau-thuan` | **P2**
+  - Trích: *"T bằng B cộng đúng bản vá ấy, từng byte (A5)... Review mã hay phép đo nào đòi đổi mã thì T không được đổi theo r3"* ([wp1951-r3.md:67](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L67)) mâu thuẫn với: (a) *"Đỏ ở T mà không đỏ ở B thì phiên tìm nguyên nhân và sửa trong `write_set`"* ([dòng 133](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L133)); (b) *"Một lượt `changes_requested` thì T đổi, và thứ tự bắt đầu lại từ Codex trên SHA mới"* ([dòng 151](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L151)); (c) *"thiếu một thì không cấp lease theo r3, phát hành revision mới"* ([dòng 40](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L40)); và (d) cột bảng *"lối xử của r2"* ([dòng 161](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L161)).
+  - Phản chứng: `write_set` chỉ có một tệp `.claude/dev/launcher_test.py` ([dòng 15](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L15)) bị [pham_vi.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951/do/pham_vi.py#L13-L14) khoá bằng `B + thay-doi.patch` từng byte, nên mọi sửa mã theo dòng 133 hay dòng 151 đều lập tức làm trượt A5 (`T khac B cong ban va`). Ngoài ra r3 đã là revision qua review thứ 3/3 ([dòng 12](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L12)), nên theo [ADR-0069 Q2–Q3](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0069-dung-som-vong-va.md#L34-L55), dòng 40 không thể ra r4 chỉ để theo nền B trôi mà không bỏ ít nhất một mục `muc_tieu`. Dòng 161 vẫn ghi tiêu đề cột `lối xử của r2` cho các biện pháp mới của r3.
+  - Sửa chung cả lớp: Đồng bộ trọn r3 theo hai bất biến mới (T khoá byte bởi A5 và chạm trần 3 revision qua review): bỏ chỉ dẫn sửa T / ra revision mới ở các dòng 40, 133, 151 để trỏ về một lối ra duy nhất (tách theo `ADR-0069` Q3 mục 2 khi B trôi hoặc phép đo/review mã đòi đổi mã; vòng `changes_requested` trên r3 chỉ lặp nếu không phải đổi mã), và sửa tiêu đề cột dòng 161 thành `lối xử của r3`.
+
+- **D-11** | `spec-tu-dat-diem-dung` | **P2**
+  - Trích: *"Review mã hay phép đo nào đòi đổi mã thì T không được đổi theo r3: dừng và hỏi chủ kho (E2), vì revision thứ tư chỉ được thu hẹp (ADR-0069 Q3)."* ([wp1951-r3.md:67](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L67)).
+  - Phản chứng: Đặc tả khai `tran_dung_som: ADR-0069` ([dòng 3](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/specs/wp1951-r3.md#L3)). [ADR-0069 Q3](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0069-dung-som-vong-va.md#L43-L59) quy định nguyên văn: *"Chạm trần, hay gặp dừng cứng của Q4, không phải câu hỏi chủ kho"* và thay câu E2 của protocol §12 trên bốn trục Q2; khi không thu hẹp được bằng r4, phiên tự quyết đi đường 2 (**tách**: dừng `wp1951`, mở packet kế nhiệm `packet_id` mới với trần mới và ghi mục sổ `uy_quyen_quyet_dinh.v1` loại `khac` theo `ADR-0067`), chỉ hỏi chủ kho E2 nếu *thiếu quyền mở Issue cho packet kế nhiệm*. Biến việc chạm trần revision thành *"dừng và hỏi chủ kho (E2)"* là tự đặt điểm hỏi trái [soan-spec L7](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/skills/soan-spec/SKILL.md#L130-L147) và [PROTOCOL §12](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/PROTOCOL_DA_PHIEN.md#L1330-L1334).
+  - Sửa chung cả lớp: Thay câu dừng E2 ở dòng 67 (và nối nhất quán với `luat_dung` dòng 141) bằng đúng cơ chế tách của `ADR-0069` Q3 mục 2 (tự quyết + ghi mục sổ `khac`, chỉ E2 nếu thiếu quyền mở Issue kế nhiệm).
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung |
+|---|---|---|---|---|
+| `spec-tu-mau-thuan` | D-10 | P2 | `nguon_cap_viec` (dòng 40), `muc_tieu` (67), A5 (104), `Số đo Windows` (133), `luat_dung` (141–152), `hinh_dang_ke_thua` (161) | Đồng bộ mọi nhánh điều hành của r3 về cùng bất biến A5 khoá byte + trần 3 revision (`ADR-0069` Q3); sửa tiêu đề cột dòng 161. |
+| `spec-tu-dat-diem-dung` | D-11 | P2 | `muc_tieu` (67), `nguon_cap_viec` (40), `nghiem_thu` (95), `Số đo Windows` (130), `luat_dung` (140–153) | Chỉ giữ đúng các điểm E2 thuộc danh sách đóng `ADR-0067` và bảng chuyển tiếp; tình huống chạm trần revision đi thẳng đường tách của `ADR-0069` Q3 mục 2. |
+| `spec-nghiem-thu-xanh-gia` | *(đóng)* | — | `muc_tieu`, A1–A5, `thay-doi.patch`, cả 6 script `ops/specs/wp1951/do/` | Đã đóng ở r3 (D-02, D-03, D-07). |
+| `spec-nghiem-thu-do-oan` | *(đóng)* | — | A1, A3, A5, `do_t56.py`, `pham_vi.py`, `tung_ca.py`, `so_nhat_ky.py` | Đã đóng ở r3 (D-08, D-09). |
+
+*(Các lớp `spec-dieu-kien-nen-chua-khep`, `spec-dan-chieu-khong-du` đã quét toàn r3: sạch.)*
+
+## Bảng săn
+
+1. `pham_vi.py` có bỏ lọt đổi bit thực thi `100644 -> 100755` trên `launcher_test.py` khi blob giữ nguyên byte không | `pham_vi.py:13-15`, `thay-doi.patch:2` | `KHÔNG PHẢI LỖI` (mọi byte mã và phạm vi tệp đã khoá tuyệt đối; đổi bit thực thi không lọt mã mới).
+2. `pham_vi.py:8` chạy `git apply` trong `TemporaryDirectory()` có bị cản nếu `TMPDIR` có `/tmp/.git` (như sandbox Codex ở `r858`) không | `pham_vi.py:7-9`, `launcher_test.py:21274` | `KHÔNG ĐO ĐƯỢC` (suy luận: nếu xảy ra chỉ gây lỗi fail-closed chứ không xanh giả; chưa chạy được lệnh kiểm chứng).
+3. `wp1951-r3.md:41` yêu cầu ghi SHA-256 tệp kết quả vào lease có bị `lease_publish.py` `kiem()` từ chối trường lạ không | `wp1951-r3.md:41`, `lease_publish.py:1140-1240` | `KHÔNG PHẢI LỖI` (`kiem()` không cấm trường bổ sung ngoài `BAT_BUOC` và `_KHOA_THAM_CHIEU`).
+4. Con số kích thước `+18/−7` ở `wp1951-r3.md:129` có trôi so với `thay-doi.patch` không (L5) | `wp1951-r3.md:129`, `thay-doi.patch:1-58` | `KHÔNG PHẢI LỖI` (đếm trực tiếp: hunk 1 `+14/−7`, hunk 2 `+4/−0`, tổng đúng `+18/−7`).
+5. Câu miễn K3 làm K5 thành `MIỄN-HỆ-QUẢ` ở `wp1951-r3.md:152` có lệch `packet_loop.py` không | `wp1951-r3.md:152`, `packet_loop.py:4040-4043,4107-4108`, `0060:217` | `KHÔNG PHẢI LỖI` (K5 vẫn chạy `--p3-offline` và in `MIỄN-HỆ-QUẢ K5`).
+6. Điều kiện `"-c" in orig_argv` ở `do_t56.py:22` (`con_het_han`) có khớp nhầm tiến trình con khác của `launcher.py` không | `do_t56.py:13-26`, `launcher.py:1765`, `launcher_test.py:100-115` | `KHÔNG PHẢI LỖI` (`_probe_spawn` gọi `--version`, `tao_repo` gọi `git`; chỉ `ma_con` dùng `-c`).
+7. `thay-doi.patch` có lỗi `UnboundLocalError` với `chup :=`, cảnh báo `ruff F`, hay phá chốt tự kiểm `t116`/`t117`/`r1122` không | `thay-doi.patch:1-58`, `launcher.py:3517`, `launcher_test.py:11820-11855,11960-11990` | `KHÔNG PHẢI LỖI` (`chup :=` ở vế đầu nên luôn gán; không biến thừa/assert trần/`text=True` thiếu encoding).
+8. Chuyển sang ghim bản vá ở r3 có để sót chỉ dẫn sửa T / ra r4 / hỏi chủ kho E2 trái A5, `ADR-0069` Q3 và L7 không | `wp1951-r3.md:40,67,104,133,151,161`, `0069:34,43-59`, `SKILL.md:130-147` | `LỖI` (**D-10**, **D-11**).
+
+## Phần không kiểm được
+
+- Toàn văn các tệp `ADR-0057`, `0058`, `0059`, `0068`, `0070` (chỉ đọc quy phạm tóm tắt tại `PROTOCOL_DA_PHIEN.md` §20 và dẫn chiếu chéo trong ADR-0060/0067/0069 do chế độ chỉ đọc không liệt kê thư mục).
+- SHA-256 thực tế trên đĩa của 7 tệp trong `ops/specs/wp1951/do/` và kết quả thực thi chúng trên Linux/Windows (chế độ chỉ đọc; chưa có T).
+- Biên nhận lịch sử của `wp1803` để đối chứng độc lập mục `hinh_dang_ke_thua`.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1951",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "d893e5201670f670eb565b88dc6edced3bfee6578f91e6f81701d0589e1b829b",
+  "luc": "2026-12-26T20:36:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-10",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-11",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": ["D-10"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": ["D-11"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1951-r3.md:67,79,104 ghim thay-doi.patch:45 (chỉ ghi bằng p.write_text) và thu hẹp tuyên bố khớp audit hook open ở do_t56.py:6,42; biến thể khác trượt A5."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_t56.py:34-37 đọc trực tiếp cặp ban_chup_trao_duong_dan_goc từ t.DOT_BIEN và dòng 55-58 đòi đúng thông điệp chốt 2 DOI, kết hợp hai_dot_bien.py:8-11 và pham_vi.py:13-14."
+    },
+    {
+      "finding_id_truoc": "D-07",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "pham_vi.py:6-15 bỏ lát \\n@ca\\n và regex 5 dấu cách, áp thay-doi.patch lên B rồi so từng byte blob T kèm git diff --name-only và git diff --check."
+    },
+    {
+      "finding_id_truoc": "D-08",
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "pham_vi.py:7-14 so từng byte với B cộng thay-doi.patch đã ghim, bỏ hẳn regex định dạng nên không còn phạt oan chú thích hay kiểu viết."
+    },
+    {
+      "finding_id_truoc": "D-09",
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_t56.py:15 nâng ngủ treo lên 300s, dòng 22-26,44-47 đồng bộ con_het_han qua atexit (chờ tới 60s), và dòng 66 chạy tuần tự trên Windows."
+    }
+  ]
+}
+```
+
+KET_LUAN: changes_requested

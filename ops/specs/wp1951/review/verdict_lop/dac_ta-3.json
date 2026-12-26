@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1951",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "d893e5201670f670eb565b88dc6edced3bfee6578f91e6f81701d0589e1b829b",
+  "luc": "2026-12-26T20:36:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1951/review/dac_ta-3/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-10",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-11",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": ["D-10"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": ["D-11"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1951-r3.md:67,79,104 ghim thay-doi.patch:45 (chỉ ghi bằng p.write_text) và thu hẹp tuyên bố khớp audit hook open ở do_t56.py:6,42; biến thể khác trượt A5."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_t56.py:34-37 đọc trực tiếp cặp ban_chup_trao_duong_dan_goc từ t.DOT_BIEN và dòng 55-58 đòi đúng thông điệp chốt 2 DOI, kết hợp hai_dot_bien.py:8-11 và pham_vi.py:13-14."
+    },
+    {
+      "finding_id_truoc": "D-07",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "pham_vi.py:6-15 bỏ lát \\n@ca\\n và regex 5 dấu cách, áp thay-doi.patch lên B rồi so từng byte blob T kèm git diff --name-only và git diff --check."
+    },
+    {
+      "finding_id_truoc": "D-08",
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "pham_vi.py:7-14 so từng byte với B cộng thay-doi.patch đã ghim, bỏ hẳn regex định dạng nên không còn phạt oan chú thích hay kiểu viết."
+    },
+    {
+      "finding_id_truoc": "D-09",
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_t56.py:15 nâng ngủ treo lên 300s, dòng 22-26,44-47 đồng bộ con_het_han qua atexit (chờ tới 60s), và dòng 66 chạy tuần tự trên Windows."
+    }
+  ]
+}

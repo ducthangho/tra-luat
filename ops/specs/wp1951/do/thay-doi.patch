@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/launcher_test.py b/.claude/dev/launcher_test.py
-index 4366049..dee33d9 100644
+index 4366049..cb091c6 100644
 --- a/.claude/dev/launcher_test.py
 +++ b/.claude/dev/launcher_test.py
 @@ -1189,28 +1189,35 @@ def t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con():
@@ -45,14 +45,3 @@ index 4366049..dee33d9 100644
              bang(ra.exists(), "con khong chay")
              bang(ra.read_text(encoding="utf-8") == "NOI DUNG GOC",
                   f"con doc phai ban DA DOI: {ra.read_text(encoding='utf-8')!r}")
-@@ -19670,6 +19677,10 @@ DOT_BIEN = [
-       '        if False:'),
-      ["t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con",
-       "r16_consumer_doc_dung_byte_va_trao_snapshot_cung_co_phai_DO"]),
-+    ("ban_chup_trao_duong_dan_goc",
-+     ('lenh_con = [x.replace("{PROMPT_FILE}", str(ban_chup)) for x in lenh_con]',
-+      'lenh_con = [x.replace("{PROMPT_FILE}", str(a.prompt_file)) for x in lenh_con]'),
-+     ["t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con"]),
-     ("prompt_sau_preflight_khong_rehash",
-      ('        if hashlib.sha256(b).hexdigest() != kq["prompt_sha256"]:',
-       '        if False:'),

@@ -42,8 +42,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1927#issue
 leased_at_utc: '2026-12-26T12:02:05Z'
 heartbeat_at: '2026-12-26T12:02:05Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-27T01:39:06Z'
-lease_expires_at_utc: '2026-12-27T01:39:06Z'
+lease_until: '2026-12-26T16:55:11Z'
+lease_expires_at_utc: '2026-12-26T16:55:11Z'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on: []
@@ -79,3 +79,6 @@ nang_tran:
   tran_cu: 6 tệp / 450 dòng thêm (ADR-0053)
   tran_moi: 5 tệp / 1.200 dòng thêm
 doi_so_voi_g2: 'thêm tệp .claude/dev/ci_dang_ky_test.py; nền chuyển sang master 4e60843 (đã có #1938), gộp vào nhánh bằng merge; hạn, reviewer, đặc tả như g2'
+status: withdrawn
+withdrawn_at_utc: '2026-12-26T16:50:11Z'
+withdrawn_reason: 'PR #1952 đã merge vào master tại 5fd2701a19aa134b11f5b60f22bce6251d84d320; rút lease theo ADR-0070 D1'

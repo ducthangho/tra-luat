@@ -1,0 +1,55 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-gate-a2",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "8c06f7ccc44c3976762513f691bbbec097c972fa3f9496115ddcb65a4e0b725a",
+  "luc": "2026-12-24T22:24:04Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-gate-a2-spec-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "tim-lease-va-ref-mu-sau-don-rac-d4",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-do-nen-troi-va-sai-so-l1-l5",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "tim-lease-va-ref-mu-sau-don-rac-d4",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2, hàng F02"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2, hàng F06"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "so-do-nen-troi-va-sai-so-l1-l5",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2, hàng F07"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-gate-b",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "235be239d8236bcabd42c28ae88cb895c2789303934bc8c1dce416bd9571392c",
+  "luc": "2026-12-25T06:02:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-gate-b-spec-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "hop-dong-cli-readback-va-goi-cong-chua-khep",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "loi-khai-cong-tac-adr-thieu-nhanh-dispatch",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "an-ninh-workflow-va-vong-lap-dong-mo",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-do-nen-troi-va-sai-so-l1-l5",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-cli-readback-va-goi-cong-chua-khep",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-khai-cong-tac-adr-thieu-nhanh-dispatch",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "an-ninh-workflow-va-vong-lap-dong-mo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2, hàng F01"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2, hàng F02"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "so-do-nen-troi-va-sai-so-l1-l5",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2, hàng F03"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "hop-dong-cli-readback-va-goi-cong-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "xem VERDICT.md lượt 2, hàng F04"
+    }
+  ]
+}

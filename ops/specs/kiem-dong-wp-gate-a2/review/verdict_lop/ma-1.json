@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-gate-a2",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "ae80256d8ee7e92ea1590d2adf86d48c49f2a10e",
+  "luc": "2026-12-25T01:16:53Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-gate-a2-review-1-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "tim-lease-va-ref-mu-sau-don-rac-d4",
+      "muc": "P3"
+    },
+    {
+      "id": "F02",
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tim-lease-va-ref-mu-sau-don-rac-d4",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-thieu-rang-va-thieu-ve-l3-l6",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

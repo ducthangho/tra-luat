@@ -592,16 +592,18 @@ def _hook_activation(root):
     # May ca nhan: chay tu dau hook that toi het dong bat (chua toi buoc cai nao), khong co CLAUDE_CODE_REMOTE => thoat truoc, khong dat gi.
     r = _run([bash, "-c", hook[:cuoi] + "\necho DI-TIEP\n"], cwd=fx.work, env=dict(os.environ, CLAUDE_PROJECT_DIR=fx.work.as_posix()))
     chot("A4.sau_khoi_thoat", r.returncode == 0 and "bo qua" in r.stdout and "DI-TIEP" not in r.stdout and cau_hinh() == "", r.stdout + r.stderr)
-    kich = "set -euo pipefail\n" + hook[dau:cuoi] + "\necho DI-TIEP\n"
+    # `python3` trong bash la dung Python dang chay bo nay: tren may Windows ten ay co the chi la loi tat Microsoft Store.
+    kich = 'set -euo pipefail\npython3() { "$TEST_PY" "$@"; }\n' + hook[dau:cuoi] + "\necho DI-TIEP\n"
+    phien = lambda: _run([bash, "-c", kich], cwd=fx.work, env=dict(os.environ, TEST_PY=sys.executable))
     # Phien 1 bat; phien 2 tren cung clone giu nguyen; bo cau hinh thi phien sau bat lai; gia tri khac thi giu.
     for ma, truoc, in_ra, sau in (("bat_that", None, "vua bat", ".githooks"), ("phien_hai", None, "da bat", ".githooks"),
                                   ("bat_lai", ("--unset", "core.hooksPath"), "vua bat", ".githooks"), ("phien_giu_khac", ("core.hooksPath", "khac"), "CANH BAO", "khac")):
         if truoc:
             _run(["git", "config", *truoc], cwd=fx.work, check=True)
-        r = _run([bash, "-c", kich], cwd=fx.work)
+        r = phien()
         chot("A4." + ma, r.returncode == 0 and "DI-TIEP" in r.stdout and in_ra in r.stdout and cau_hinh() == sau, r.stdout + r.stderr)
     (fx.work / ".githooks" / MODULE.name).write_text("raise SystemExit(1)\n", encoding="utf-8")
-    r = _run([bash, "-c", kich], cwd=fx.work)
+    r = phien()
     chot("A4.loi_khong_dung_phien", r.returncode == 0 and "DI-TIEP" in r.stdout and "CANH BAO" in r.stdout, r.stdout + r.stderr)
     return True
 

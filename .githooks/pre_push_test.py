@@ -624,7 +624,7 @@ DOT_BIEN = (
     ("D11", "if r.returncode not in (0, 1):", "if False:", case_hook_activation, "A4.khong_doc_duoc"),
     ("D12", '.removesuffix("\\0")', '.removesuffix("\\0").strip()', case_hook_activation, "A4.giu_khoang_trang"),
     ("P1", "bo qua\"\n  exit 0\n", "bo qua\"\n", case_hook_activation, "A4.sau_khoi_thoat"),
-    ("P2", " truoc-push-bat\n", " truoc-push-bat-cu\n", case_hook_activation, "A4.nang_luc"),
+    ("P2", " truoc-push-bat ", " truoc-push-bat-cu ", case_hook_activation, "A4.nang_luc"),
     ("P3", "if co python3; then PY=python3\nelif co python; then PY=python\n", "if co python3 || co python; then :\n", case_hook_activation, "A4.bat_that"),
 )
 

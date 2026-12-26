@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1978",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "fad10a9e932c6691952b7f259b8bed54b613df04",
+  "luc": "2026-12-26T19:34:36Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "../scratch/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "bo-danh-gia-lam-mat-noi-dung-literal",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ho-so-gate-thieu-lenh-va-ma-thoat",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1978-M1-F1",
+      "class_slug": "bo-danh-gia-lam-mat-noi-dung-literal",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đo trên fad10a9e932c6691952b7f259b8bed54b613df04: m09_literal_dry và m10_literal_real đều rc=1, 168/180, ValueError chứa đúng literal hai dấu cách; m12_restore_F1 rc=1, 178/180, hai ca âm mới bắt gộp khoảng trắng. Mở rộng tab/NBSP cũng đỏ; H gốc rc=0, 180/180. Xem ../scratch/mutations.json, logs/m09_literal_dry.log, logs/m10_literal_real.log, logs/m12_restore_F1.log và VERDICT.md."
+    },
+    {
+      "finding_id_truoc": "WP1978-M1-F2",
+      "class_slug": "ho-so-gate-thieu-lenh-va-ma-thoat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "receipt_probe.py rc=0: tái tạo đúng hai thiếu sót trên bản d229369, trên H giải được đủ 12 hàng gate và 13 rc đột biến; đọc toàn hồ sơ và kiểm mốc cha d29e8d67ff808d742803615d6c6185cdde93b03b/tree, không tự tham chiếu H. kiem-github thực đo rc=9 cùng comment 8100595290; 12 đột biến của hồ sơ được tái đo và đúng rc/dòng ĐỎ. Xem ../scratch/logs/receipt_probe.log, logs/lease_github_network.log, measurements.jsonl và VERDICT.md."
+    }
+  ]
+}

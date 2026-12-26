@@ -1,0 +1,73 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1958
+packet_id: wp1958
+spec_packet_id: LAUNCHER-TEST-PY311
+revision: 1
+generation: 1
+lease_id: wp1958-r1-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_fallback: 'claude, context đọc-chỉ độc lập, khai same-provider'
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+landed_work_impact: corrective_packet
+tien_nhiem: 'wp1488, PR #1572, merge 04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0, head a85fbca5a877504429bbee71dbe5e738f821b095'
+spec_path: ops/specs/wp1958.md
+spec_hash: d971209d76b9e722e33b3969fa5d4af5bed1902d796244377c2b1be2189719c5
+spec_sha256_required: d971209d76b9e722e33b3969fa5d4af5bed1902d796244377c2b1be2189719c5
+spec_duyet: 'chủ kho duyệt băm d971209d qua AskUserQuestion 2026-12-26 ~16:40Z, lựa chọn "Duyệt băm, cấp lease (Recommended)"; ghi hộ https://github.com/ducthangho/tra-luat/issues/1958#issuecomment-8097729040'
+write_set:
+- .claude/dev/launcher_test.py
+- ops/acceptance/wp1958/RESULTS.md
+- ops/acceptance/wp1958/VERDICT.md
+- ops/leases/wp1958-r1-g1-claude.yaml
+- ops/specs/wp1958.md
+write_set_hash: 69cd8e44e8a3a394a755a64cd6ec50af280ae68c91bc38ed30aba00087d755ab
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-26T16:25:37Z'
+  goc_quet: 'fetch đủ refs/heads/* (tập nhánh ls-remote/cục bộ lệch 0, kho không nông); master = origin/master 04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0'
+  ket_qua: 'ai-dang-giu .claude/dev/launcher_test.py: NGƯỜI_GIỮ 0'
+branch: agent/wp1958-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0
+start_from_sha: 04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0
+reviewed_sha_required: 04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0
+reviewed_sha_required_nghia: 'Chưa có head ứng viên; verdict neo exact SHA ứng viên cục bộ (ADR-0060 M12), push đúng một lần sau approve (M5).'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1958#issuecomment-8097729040
+granted_on_instruction_readback: 'chủ kho 26-12: "Mở packet sửa 3.11"; duyệt băm đặc tả và cấp lease qua AskUserQuestion: "Duyệt băm, cấp lease (Recommended)".'
+granted_on_instruction_note: 'không cấp: merge/land, deploy, LIVE, đổi workflow.'
+recorded_by: 'phiên session_015GtxrazyAyLwN5BiEB52Sq'
+recorder_is_executor: true
+recorder_ghi_chu: 'Phiên này vừa ghi lease vừa thi công theo chỉ thị trực tiếp của chủ kho; lease KHÔNG tự cấp — chủ kho duyệt qua AskUserQuestion.'
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'packet mới, không thay lease nào. Lease wp1488-r6-g7-claude đã hết hạn 2026-11-27T05:48:08Z, không viết bia mộ vào lease đã chết.'
+leased_at_utc: '2026-12-26T16:25:37Z'
+heartbeat_at: '2026-12-26T16:25:37Z'
+lease_until: '2026-12-27T04:25:37Z'
+lease_expires_at_utc: '2026-12-27T04:25:37Z'
+lease_until_ghi_chu: '12h; rút hạn sau land.'
+attempts_used: 1
+attempts_limit: 2
+budget:
+  codex_review_calls: {used: 0, reserved: 1}
+  codex_review_calls_ghi_chu: 'trần theo dòng khai của đặc tả: ADR-0055 và ADR-0069 Q2 (trần nào thấp hơn thắng); không nang_tran (ADR-0069 Q3).'
+requires_live: false
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA.'
+dieu_kien_ap_dung: 'ADR-0060 (mặc định theo ADR-0062): M1 0 P0–P2; M2/ADR-0068 review theo lớp; M3 Windows theo thứ tự phân loại; M5 push một lần; M6 draft + @codex review; M9 full_mutant_audit; M12 hồ sơ trên Issue #1958 trước push. ADR-0069 dừng sớm theo dòng khai.'

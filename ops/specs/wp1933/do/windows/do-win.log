@@ -1,0 +1,21 @@
+2026-12-26T17:09:29Z may=DESKTOP-T9R33P2 python=3.12.10 T=3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520
+2026-12-26T17:14:52Z dia C,F=[8.0, 14.4] GiB venv+pip rc=0 cap phat min=3.8 GiB trong 300s
+2026-12-26T17:14:52Z DIEU KIEN MAY KHONG DAT
+2026-12-26T17:31:13Z may=DESKTOP-T9R33P2 python=3.12.10 T=3165ad5aa5392c0c02e1cd8f6ea47a4e7cb8d520
+2026-12-26T17:36:34Z dia C,F=[7.6, 14.4] GiB venv+pip rc=0 cap phat min=5.6 GiB trong 300s
+2026-12-26T17:36:34Z BAT DAU
+2026-12-26T17:38:36Z B-tung-ca rc=0 122s TUNG_CA 56 {'agy_route_test': 20, 'launcher_agy_test': 19, 'launcher_agy_run_test': 8, 'launcher_agy_api_test': 9} ok=True
+2026-12-26T17:43:53Z B-agy_route_test rc=0 317s agy_route tests: 20/20 ca QUA · 87/87 dot bien GIET
+2026-12-26T17:45:58Z B-launcher_agy_test rc=0 125s launcher_agy tests: 19/19 ca QUA · 88/88 dot bien GIET
+2026-12-26T17:46:06Z B-launcher_agy_run_test rc=0 8s launcher_agy_run tests: 8/8 ca QUA · 33/33 dot bien GIET
+2026-12-26T17:47:05Z B-launcher_agy_api_test rc=0 58s launcher_agy_api tests: 9/9 ca QUA · 22/22 dot bien GIET
+2026-12-26T17:49:11Z T-tung-ca rc=0 127s TUNG_CA 56 {'agy_route_test': 20, 'launcher_agy_test': 19, 'launcher_agy_run_test': 8, 'launcher_agy_api_test': 9} ok=True
+2026-12-26T17:55:09Z T-agy_route_test rc=0 358s agy_route tests: 20/20 ca QUA · 90/90 dot bien GIET
+2026-12-26T17:56:56Z T-launcher_agy_test rc=0 106s launcher_agy tests: 19/19 ca QUA · 88/88 dot bien GIET
+2026-12-26T17:57:04Z T-launcher_agy_run_test rc=0 9s launcher_agy_run tests: 8/8 ca QUA · 33/33 dot bien GIET
+2026-12-26T17:57:59Z T-launcher_agy_api_test rc=0 54s launcher_agy_api tests: 9/9 ca QUA · 22/22 dot bien GIET
+2026-12-26T17:59:48Z do-treo rc=0 110s DO_TREO 9/9
+2026-12-26T18:01:37Z lap rc=0 108s LAP 20/20
+2026-12-26T18:01:37Z B sach_sau=True
+2026-12-26T18:01:37Z T sach_sau=True
+2026-12-26T18:01:37Z XONG

@@ -1,0 +1,10 @@
+DAT B 0: XANH 5.7s []
+DAT B 5: DON 6.8s []
+DAT T 0: XANH 5.4s []
+DAT T 5: XANH 21.5s []
+DAT T 9: XANH 32.8s []
+DAT T 13: DON 14.6s ['rlagy_treo/sub: con da don=True goc da thoat=False PID goc=17288 PID con=[20060]']
+DAT T 60: KHAC TimeoutExpired 16.9s ['rlagy_treo/sub: con da don=True goc da thoat=False PID goc=8332 PID con=[17040]']
+DAT T con: DON 2.3s ['rlagy_treo/sub: con da don=False goc da thoat=True PID goc=18724 PID con=[18456]']
+DAT chenh thoi gian D=9 so voi D=0: 27.4s
+DO_TREO 9/9

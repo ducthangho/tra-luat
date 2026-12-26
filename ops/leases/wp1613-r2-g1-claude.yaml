@@ -47,12 +47,13 @@ lease_expires_at_utc: '2026-12-27T06:54:05Z'
 max_run_minutes: 1200
 packet_attempt: 1
 depends_on: []
-write_set: &id001
+write_set:
 - .claude/dev/packet_loop_test.py
 write_set_hash: 734c0e57f78670d30f37de8ef4b8a0aaf3f422e1db704d1cb3f1111f19ce68f4
 write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan
   hoa NFC, casefold, sap xep
-effective_write_set: *id001
+effective_write_set:
+- .claude/dev/packet_loop_test.py
 effective_write_set_nguon: khai_bao_trong_spec
 change_policy_sha: null
 chi_doi_qua_merge: []

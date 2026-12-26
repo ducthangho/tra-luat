@@ -1,0 +1,49 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1932",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "1bce02b0becee557931df844bd9328918c7b48401f76741e79e77d0ce76e2fa7",
+  "luc": "2026-12-26T05:56:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1932/review/dac_ta-3/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1932-r3.md:72 sửa đúng điều kiện hỏi lại (có gửi cờ tăng cường và rc đầu là số khác 0, khác 2) và trần dọn của _chay/_giet_cay (15s chờ + 15s Linux / 30s Windows, khớp agy_route.py:160-188); wp1932-r3.md:159-168 hợp nhất mọi nhánh review trước push vào một bảng 4 tình huống và gắn đúng mien_cong K4 khi thiếu cả hai reviewer (khớp packet_loop.py:3960-4051, ADR-0060:194-196)."
+    },
+    {
+      "finding_id_truoc": "D-04",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1932-r3.md:159 dẫn URL bền #issuecomment-8085941168 trên #1932; ops/specs/wp1932/review/dac_ta-3/comment-ghi-ho.md:1-12 đủ nhãn 'Quyết định chủ kho — ghi hộ', nguyên văn, ngữ cảnh và lưu ý xác nhận khi duyệt băm (đúng ADR-0067:210-218, INV-23); mọi câu hỏi/báo chủ kho ở L123,151,153-154,158,164-166 đều mang mã E2 (đúng soan-spec/SKILL.md:139-143)."
+    },
+    {
+      "finding_id_truoc": "D-06",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1932-r3.md:123,158 bỏ ghim máy DESKTOP-T9R33P2, cho đo trên một máy Windows Online bất kỳ của chủ kho theo ADR-0058 (B và T trên cùng máy, ghi tên máy) và chỉ hỏi E2 khi không máy nào Online quá hạn ADR-0060."
+    }
+  ]
+}

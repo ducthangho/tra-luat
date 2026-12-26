@@ -1,0 +1,33 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-hostd-danh-tinh-tien-trinh-3",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "82b87dfbdab11bec26958264015b62307f5564f94fc8b4941b18d6ec2305c2d2",
+  "luc": "2026-12-26T06:50:50Z",
+  "reviewer": {"provider": "openai_codex", "model_family": "gpt"},
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {"id": "S11", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "muc": "P2"},
+    {"id": "S16", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "muc": "P1"},
+    {"id": "S21", "class_slug": "tat-nham-tien-trinh", "muc": "P1"},
+    {"id": "S23", "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "muc": "P3"},
+    {"id": "S24", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "muc": "P2"}
+  ],
+  "bang_lop": [
+    {"class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "finding_ids": ["S11"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null},
+    {"class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "finding_ids": ["S16", "S24"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P1"},
+    {"class_slug": "tat-nham-tien-trinh", "finding_ids": ["S21"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P1"},
+    {"class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "finding_ids": ["S23"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": [
+    {"finding_id_truoc": "S11", "class_slug": "tieu-chi-nghiem-thu-khong-chay-duoc-hoac-thieu-rang", "nhan": "VÁ HỜ", "bang_chung": "93/93 đúng ca đỏ. Chín đột biến ngoài §10 qua 66/66, từng bản đỏ với ca riêng. T7 vẫn xanh khi đảo nghĩa ba câu."},
+    {"finding_id_truoc": "S16", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "nhan": "VÁ HỜ", "bang_chung": "boot_id rỗng và stat 21 trường đã bị chặn. Cắt 9876 còn 987 cho Ok(false). Với giờ cụt hoặc tên rỗng, stop xoá PID và start mở host thứ hai."},
+    {"finding_id_truoc": "S20", "class_slug": "dong-bo-tep-trang-thai-va-thu-tu-tat", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "g26 và rv_host_ends_late giữ tunnel 200, tệp nguyên và spawn=0 khi host kẹt 50 nhịp hoặc không rõ ở nhịp 10."},
+    {"finding_id_truoc": "S21", "class_slug": "tat-nham-tien-trinh", "nhan": "VÁ SINH LỖI MỚI", "bang_chung": "stop giữ B ở lịch cũ. Khi B ghi 101/201 giữa hai lần đọc của start, nền không tắt 201, r2 tắt 201 cả khi có và không có force."},
+    {"finding_id_truoc": "S22", "class_slug": "mac-ket-khong-ro-va-tu-dong-hoi-phuc", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "Tám tổ hợp refresh-token đều báo lỗi trước health, không sync hay push, tệp nguyên. Bốn ca status cho đúng giá trị theo vai và chế độ."},
+    {"finding_id_truoc": "S23", "class_slug": "tuan-thu-luat-dac-ta-va-quan-tri", "nhan": "VÁ HỜ", "bang_chung": "E2 và E3 đã rõ. Dòng 35 vẫn hứa quá rộng. Với node thử, lệch giờ thì sống, thiếu giờ thì bị tắt. Chỉ host lệch giờ vẫn cho TunnelReady=true."}
+  ]
+}

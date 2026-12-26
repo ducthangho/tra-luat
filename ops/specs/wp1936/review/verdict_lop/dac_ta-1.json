@@ -1,0 +1,97 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1936",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "b2ef7c4bf824db53fa6a9384abb3a6b517f1ef226715149a9f3ba9247b0e6eff",
+  "luc": "2026-12-26T07:22:32Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1936/review/dac_ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "phan-nhanh-tls-may",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "phu-thuoc-helper-http-linux",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "dot-bien-khong-tach-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "bat-bien-ho-so-co-dinh",
+      "muc": "P3"
+    },
+    {
+      "id": "F06",
+      "class_slug": "khai-windows-khong-khop-cong",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-nhanh-tls-may",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phu-thuoc-helper-http-linux",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dot-bien-khong-tach-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bat-bien-ho-so-co-dinh",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "khai-windows-khong-khop-cong",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

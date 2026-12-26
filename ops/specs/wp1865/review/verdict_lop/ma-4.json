@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1865",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "d98e38bc7049f832bc0f9220c2eef94de4e8f0b6",
+  "luc": "2026-12-26T04:05:07Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1865/review/ma-4/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "muc": "P2"
+    },
+    {
+      "id": "M-05",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "finding_ids": [
+        "M-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "finding_ids": [
+        "M-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": [
+        "M-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Linux tự đo. Touch hỏng cùng stderr gãy giữ TinHieuChotCa, không sửa ngoại lệ caller, EIO thành lỗi giàn. Tiêm ENOENT khi đọc proc stat sau kill(pid,0) thành công cho đột biến don xanh khi một PID còn trạng thái S. KeyboardInterrupt lúc chờ dọn gốc thay tín hiệu và bỏ chờ con."
+    },
+    {
+      "finding_id_truoc": "M-03",
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "RLIMIT_NOFILE=4 trả rc None. SIGALRM gây TimeoutError trong wait được truyền ra và con bị giết. Tiêm TimeoutExpired ở proc.kill của /usage khiến B và ma/3 truyền ngoại lệ, T bỏ chờ thu hồi, chạy prompt giả rc 0 khi poll vẫn None. PermissionError ở lần giết đầu cũng để con sống sau 15 giây."
+    },
+    {
+      "finding_id_truoc": "M-04",
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tiêm OSError(5) riêng stdout, riêng stderr và cả hai trên CLI giả rc 2. Cả ba giữ tu_choi_co=True, dung=False. Đối chứng rc 1 thiếu bằng chứng không nhận từ chối cờ. Đọc hai lần bằng pread giữ nguyên 65536 byte đầu và vị trí ghi."
+    },
+    {
+      "finding_id_truoc": "M-05",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Diff tài liệu ma/3..T rỗng. Spy trên _chay_thu_agy_api ghi id → env → pre kể cả khi kiểm nguồn thất bại. Tài liệu dòng 556–559 mô tả thứ tự khác. A3 ghim byte nên cần xử lý riêng."
+    }
+  ]
+}

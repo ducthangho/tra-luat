@@ -1,7 +1,9 @@
-"""python do_t56.py <gốc checkout B, hay dấu -> <gốc checkout T>: phép đo A1 của đặc tả wp1951. rc 0 khi mọi hàng đạt. Dấu - thì chỉ chấm bảy hàng của T. Mỗi hàng chạy ca t56 thật trong tiến trình riêng.
+"""python do_t56.py <gốc checkout B, hay dấu -> <gốc checkout T>: phép đo A1 của đặc tả wp1951. rc 0 khi mọi hàng đạt. Dấu - thì chỉ chấm tám hàng của T. Mỗi hàng chạy ca t56 thật trong tiến trình riêng.
 Cách ép: `thuong` không ép; `khoi_dong` launcher khởi động trễ 6 giây; `truoc_bam` launcher trễ 2 giây giữa lúc ghi run.json và lúc băm lại prompt;
-`loi_that` launcher trao đường dẫn gốc cho con; `loi_that_muon` như thế, và ca chậm 4 giây ở lần chờ đầu; `chet_som` launcher thoát ngay rc 7;
-`treo` launcher treo, đồng hồ của ca chạy nhanh gấp 40."""
+`loi_that` launcher trao đường dẫn gốc cho con; `loi_that_muon` như thế, và ca bị giữ 4 giây ngay trước khi tệp prompt bị ghi lần hai;
+`con_het_han` như `loi_that_muon`, và đồng hồ của con chạy nhanh gấp 100, nên con hết hạn chờ trước khi prompt bị đổi; `chet_som` launcher thoát ngay rc 7;
+`treo` launcher treo, đồng hồ của ca chạy nhanh gấp 40.
+Lần ghi tệp prompt bắt bằng audit hook `open`, nên mọi cách ghi (write_text, write_bytes, open, os.open) đều được đếm và đều bị giữ."""
 import concurrent.futures, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, types
 from pathlib import Path
 sys.dont_write_bytecode = True
@@ -18,6 +20,9 @@ if any(str(a).endswith("launcher.py") for a in getattr(sys, "orig_argv", [])) an
             if self.name == "nhiem_vu.txt" and list(self.parent.glob("runs/*/run.json")): time.sleep(2)
             return goc(self)
         pathlib.Path.read_bytes = doc
+elif os.environ.get("DO_T56_EP") == "con_het_han" and "-c" in getattr(sys, "orig_argv", []):
+    def nhanh(g, g0): return lambda: g0 + (g() - g0) * 100
+    for ten in ("monotonic", "time", "perf_counter"): setattr(time, ten, nhanh(getattr(time, ten), getattr(time, ten)()))
 '''
 def mot(goc, ep):
     dev = Path(goc).resolve() / ".claude" / "dev"; tam = Path(tempfile.mkdtemp(prefix="do_t56_"))
@@ -25,28 +30,28 @@ def mot(goc, ep):
         (tam / "site").mkdir(); (tam / "site" / "sitecustomize.py").write_text(SITE, encoding="utf-8")
         os.environ.update(PYTHONPATH=str(tam / "site"), DO_T56_EP=ep, PYTHONDONTWRITEBYTECODE="1")
         sys.path.insert(0, str(dev)); sp = importlib.util.spec_from_file_location("lt", dev / "launcher_test.py"); t = importlib.util.module_from_spec(sp); sys.modules["lt"] = t; sp.loader.exec_module(t)
-        if ep.startswith("loi_that"):
+        if ep.startswith(("loi_that", "con_het_han")):
             shutil.copytree(dev, tam / "dev", ignore=shutil.ignore_patterns("__pycache__")); f = tam / "dev" / "launcher.py"; s = f.read_text(encoding="utf-8")
             cu = 'x.replace("{PROMPT_FILE}", str(ban_chup))'; assert s.count(cu) == 1; f.write_text(s.replace(cu, cu.replace("ban_chup", "a.prompt_file")), encoding="utf-8"); t.LAUNCHER_DANG_DUNG = f
-        lan, that = [], time.time
-        def ngu(x): time.sleep(x + (4 if ep == "loi_that_muon" and not lan else 0)); lan.append(x)
-        t.time = types.SimpleNamespace(**{k: getattr(time, k) for k in dir(time) if not k.startswith("_")}); t.time.sleep = ngu
+        that = time.time; t.time = types.SimpleNamespace(**{k: getattr(time, k) for k in dir(time) if not k.startswith("_")})
         if ep == "treo": g0 = time.monotonic(); t.time.monotonic = lambda: g0 + (time.monotonic() - g0) * 40; t.time.sleep = lambda x: time.sleep(.05)
-        doi = []; ghi = Path.write_text
-        def viet(self, nd, *a, **k):
-            if nd == "KE TAN CONG DA DOI": doi.append(1)
-            return ghi(self, nd, *a, **k)
-        Path.write_text = viet; b = that()
+        ghi = []
+        def nghe(sk, a):
+            if sk == "open" and isinstance(a[0], (str, os.PathLike)) and Path(a[0]).name == "nhiem_vu.txt" and a[2] & (os.O_WRONLY | os.O_RDWR):
+                ghi.append(1)
+                if len(ghi) == 2 and ep in ("loi_that_muon", "con_het_han"): time.sleep(4)
+        sys.addaudithook(nghe); b = that()
         try: getattr(t, CA)(); kq = "XANH"
         except BaseException as e: kq = f"{type(e).__name__}: {e}"
-        print("KQ" + json.dumps([kq, bool(doi), round(that() - b, 1)]))
+        print("KQ" + json.dumps([kq, len(ghi) == 2, round(that() - b, 1)]))
     finally: shutil.rmtree(tam, ignore_errors=True)
 if sys.argv[1] == "--mot": mot(*sys.argv[2:]); sys.exit()
-B, T = sys.argv[1:3]; KHONG, DOI, CHUA = r"TinHieuChotCa: con khong chay", r"TinHieuChotCa: con doc phai ban DA DOI: 'KE TAN CONG DA DOI'", r"RuntimeError: dieu kien dung: .*"
+B, T = sys.argv[1:3]; KHONG, DOI, CHUA = r"TinHieuChotCa: con khong chay", r"TinHieuChotCa: con doc phai ban DA DOI: 'KE TAN CONG DA DOI'", r"RuntimeError: dieu kien dung: launcher chua chup prompt, "
+CHAM = "|" + KHONG   # ca của B chỉ đúng trong một khe thời gian: máy chậm thì nó đỏ `con khong chay`, đúng lỗi đang chữa
 # tệp, cách ép, kết quả mong, ca có đổi tệp prompt không
-HANG = [(B, "thuong", "XANH", True), (B, "khoi_dong", KHONG, True), (B, "truoc_bam", KHONG, True), (B, "loi_that", DOI, True), (B, "loi_that_muon", "XANH", True),
+HANG = [(B, "thuong", "XANH" + CHAM, True), (B, "khoi_dong", KHONG, True), (B, "truoc_bam", KHONG, True), (B, "loi_that", DOI + CHAM, True), (B, "loi_that_muon", "XANH" + CHAM, True),
         (T, "thuong", "XANH", True), (T, "khoi_dong", "XANH", True), (T, "truoc_bam", "XANH", True), (T, "loi_that", DOI, True), (T, "loi_that_muon", DOI, True),
-        (T, "chet_som", CHUA + "rc=7", False), (T, "treo", CHUA + "rc=None", False)]
+        (T, "con_het_han", KHONG, True), (T, "chet_som", CHUA + "rc=7", False), (T, "treo", CHUA + "rc=None", False)]
 HANG = [h for h in HANG if h[0] != "-"]
 def hang(x):
     goc, ep, mong, doi = x; p = subprocess.run([sys.executable, "-B", __file__, "--mot", goc, ep], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)

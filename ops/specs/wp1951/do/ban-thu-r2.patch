@@ -1,8 +1,8 @@
 diff --git a/.claude/dev/launcher_test.py b/.claude/dev/launcher_test.py
-index 4366049..3371926 100644
+index 4366049..dee33d9 100644
 --- a/.claude/dev/launcher_test.py
 +++ b/.claude/dev/launcher_test.py
-@@ -1189,28 +1189,34 @@ def t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con():
+@@ -1189,28 +1189,35 @@ def t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con():
          p.write_text("NOI DUNG GOC", encoding="utf-8")
          sha = hashlib.sha256(p.read_bytes()).hexdigest()
          ra = s / "con-doc-duoc.txt"
@@ -17,6 +17,7 @@ index 4366049..3371926 100644
 -                  "time.sleep(1.5)\n"
 +                  "han = time.monotonic() + 90\n"
 +                  "while not pathlib.Path(sys.argv[3]).exists() and time.monotonic() < han: time.sleep(.02)\n"
++                  "if not pathlib.Path(sys.argv[3]).exists(): sys.exit(3)\n"   # hết hạn thì KHÔNG đọc: đọc lúc này là xanh giả
                    "pathlib.Path(sys.argv[2]).write_text("
                    "pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'), encoding='utf-8')")
          pr = subprocess.Popen(
@@ -44,7 +45,7 @@ index 4366049..3371926 100644
              bang(ra.exists(), "con khong chay")
              bang(ra.read_text(encoding="utf-8") == "NOI DUNG GOC",
                   f"con doc phai ban DA DOI: {ra.read_text(encoding='utf-8')!r}")
-@@ -19670,6 +19676,10 @@ DOT_BIEN = [
+@@ -19670,6 +19677,10 @@ DOT_BIEN = [
        '        if False:'),
       ["t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con",
        "r16_consumer_doc_dung_byte_va_trao_snapshot_cung_co_phai_DO"]),

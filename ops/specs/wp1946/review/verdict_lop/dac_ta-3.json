@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1946",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "bfb5a339b51e553d929e19aeeb154868b565e4b24d405ab5ba329d5f6e6cebb6",
+  "luc": "2026-12-26T13:48:52Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1946/review/dac_ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dinh-danh-helper-https",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "dinh-danh-helper-https",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:31–42 buộc đo trước. Đường tương đối 1111/1111, chưa giải liên kết 1000/1000, ba cảnh báo đầu 1111/1111. Dời import của nháp theo S:31 khôi phục t222 rc=1 trên 12/12 máy."
+    }
+  ]
+}

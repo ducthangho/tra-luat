@@ -1,0 +1,40 @@
+GAP changed=false old="" now="" child_kill=0 writes=1 pauses=3
+GAP changed=false old="" now="windows:300" child_kill=0 writes=1 pauses=3
+GAP changed=false old="windows:100" now="" child_kill=0 writes=1 pauses=3
+GAP changed=false old="windows:100" now="windows:300" child_kill=0 writes=1 pauses=3
+GAP changed=true old="" now="" child_kill=0 writes=0 pauses=3
+GAP changed=true old="" now="windows:300" child_kill=0 writes=0 pauses=3
+GAP changed=true old="windows:100" now="" child_kill=0 writes=0 pauses=3
+GAP changed=true old="windows:100" now="windows:300" child_kill=0 writes=0 pauses=3
+LATE mcp force=false disk="" live="" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE mcp force=false disk="" live="windows:300" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE mcp force=false disk="windows:100" live="" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE mcp force=false disk="windows:100" live="windows:300" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE mcp force=true disk="" live="" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE mcp force=true disk="" live="windows:300" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE mcp force=true disk="windows:100" live="" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE mcp force=true disk="windows:100" live="windows:300" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE tunnel force=false disk="" live="" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE tunnel force=false disk="" live="windows:300" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE tunnel force=false disk="windows:100" live="" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE tunnel force=false disk="windows:100" live="windows:300" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE tunnel force=true disk="" live="" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE tunnel force=true disk="" live="windows:300" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE tunnel force=true disk="windows:100" live="" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LATE tunnel force=true disk="windows:100" live="windows:300" start=true pauses=0 pid=0 same=false spawn=1 after_stop=true err=None
+LOST adopt same=false old="" live=true pid=776 second=1 kills=0
+LOST adopt same=false old="windows:100" live=true pid=776 second=1 kills=0
+LOST adopt same=true old="" live=true pid=777 second=0 kills=0
+LOST adopt same=true old="windows:100" live=true pid=777 second=0 kills=0
+LOST direct same=false old="" live=true pid=0 second=0 kills=0
+LOST direct same=false old="windows:100" live=true pid=0 second=0 kills=0
+LOST direct same=true old="" live=false pid=0 second=0 kills=1
+LOST direct same=true old="windows:100" live=false pid=0 second=0 kills=1
+LOST force same=false old="" live=true pid=0 second=0 kills=0
+LOST force same=false old="windows:100" live=true pid=0 second=0 kills=0
+LOST force same=true old="" live=false pid=0 second=0 kills=1
+LOST force same=true old="windows:100" live=false pid=0 second=0 kills=1
+LOST stop same=false old="" live=true pid=0 second=0 kills=0
+LOST stop same=false old="windows:100" live=true pid=0 second=0 kills=0
+LOST stop same=true old="" live=false pid=0 second=0 kills=1
+LOST stop same=true old="windows:100" live=false pid=0 second=0 kills=1

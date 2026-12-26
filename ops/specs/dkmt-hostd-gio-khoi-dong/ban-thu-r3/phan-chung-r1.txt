@@ -1,5 +1,5 @@
-test supervisor::tests::rv_force_during_open ... RACE missing=false old=24713 after_mcp=0 after_tunnel=0 childKills=1 writes=2
-RACE missing=true old=24714 after_mcp=0 after_tunnel=0 childKills=1 writes=2
+test supervisor::tests::rv_force_during_open ... RACE missing=false old=14800 after_mcp=0 after_tunnel=0 childKills=1 writes=2
+RACE missing=true old=14801 after_mcp=0 after_tunnel=0 childKills=1 writes=2
 test supervisor::tests::rv_matrix ... RV tunnel gone pid=777 childKills=0 spawn=0 writes=1
 RV tunnel stays pid=777 childKills=0 spawn=0 writes=1
 RV tunnel ends pid=777 childKills=0 spawn=0 writes=1
@@ -31,13 +31,19 @@ RV refresh stays pid=0 childKills=0 spawn=1 writes=1
 RV refresh ends pid=0 childKills=0 spawn=1 writes=1
 RV refresh appears pid=0 childKills=0 spawn=1 writes=1
 RV refresh replace pid=60002 childKills=0 spawn=1 writes=1
-test supervisor::tests::rv_pid_ends_between_reads ... RV action=tunnel transient=false pid=24717 mcp=0 tunnel=777 killed_child=0 opened=1 writes=1 spawn=0
-RV action=tunnel transient=true pid=24718 mcp=0 tunnel=777 killed_child=0 opened=1 writes=1 spawn=0
-RV action=stop transient=false pid=24719 mcp=0 tunnel=0 killed_child=0 opened=0 writes=2 spawn=0
-RV action=stop transient=true pid=24720 mcp=0 tunnel=0 killed_child=0 opened=0 writes=2 spawn=0
-RV action=force transient=false pid=24721 mcp=0 tunnel=0 killed_child=0 opened=0 writes=2 spawn=0
-RV action=force transient=true pid=24722 mcp=0 tunnel=0 killed_child=0 opened=0 writes=2 spawn=0
-RV action=start transient=false pid=24723 mcp=0 tunnel=0 killed_child=0 opened=0 writes=1 spawn=1
-RV action=start transient=true pid=24724 mcp=0 tunnel=0 killed_child=0 opened=0 writes=1 spawn=1
+test supervisor::tests::rv_pid_ends_between_reads ... RV action=tunnel transient=false pid=14804 mcp=0 tunnel=777 killed_child=0 opened=1 writes=1 spawn=0
+RV action=tunnel transient=true pid=14805 mcp=0 tunnel=777 killed_child=0 opened=1 writes=1 spawn=0
+RV action=stop transient=false pid=14806 mcp=0 tunnel=0 killed_child=0 opened=0 writes=2 spawn=0
+RV action=stop transient=true pid=14807 mcp=0 tunnel=0 killed_child=0 opened=0 writes=2 spawn=0
+RV action=force transient=false pid=14808 mcp=0 tunnel=0 killed_child=0 opened=0 writes=2 spawn=0
+RV action=force transient=true pid=14809 mcp=0 tunnel=0 killed_child=0 opened=0 writes=2 spawn=0
+RV action=start transient=false pid=14810 mcp=0 tunnel=0 killed_child=0 opened=0 writes=1 spawn=1
+RV action=start transient=true pid=14811 mcp=0 tunnel=0 killed_child=0 opened=0 writes=1 spawn=1
+test supervisor::tests::rv_reused_for_own_child ... OWN mode=gap writes=1 rawPid=777 rawId=null seen=777 alive_before=true alive_after=false calls=1
+OWN mode=gap childKills=0
+OWN mode=none writes=1 rawPid=777 rawId=null seen=777 alive_before=true alive_after=false calls=1
+OWN mode=none childKills=0
+OWN mode=known writes=1 rawPid=777 rawId="linux:boot:300" seen=777 alive_before=true alive_after=false calls=1
+OWN mode=known childKills=0
 test supervisor::tests::rv_two_stops ... AFTER later=unreadable force1=false pidAfter1=0 stillAlive=true killCount=0
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.13s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.07s

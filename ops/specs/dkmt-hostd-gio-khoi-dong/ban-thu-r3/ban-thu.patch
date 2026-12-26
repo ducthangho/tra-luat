@@ -11,7 +11,7 @@ index 664132a..c34bd5e 100644
  - Nếu `devtunnel` chưa cấu hình, tắt, bị từ chối ở tầng xác thực, hoặc cầu nối trả `executed: false` (cùng các công cụ chỉ đọc khi mất phản hồi), `dkmt` tự động fallback sang `Remote Desktop Commander` (gọi trực tiếp `fallbackMcpUrl` nếu có, hoặc trả mã thoát `20` kèm `fallback_required: true` để agent gọi MCP `remote-desktop-commander_dc` / `remote-desktop-commander`). Nếu lệnh có tác dụng phụ đã gửi đi mà mất phản hồi, bộ định tuyến trả mã thoát `4` (`outcome_unknown`) để tránh chạy lặp mù quáng.
  
 diff --git a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
-index 98f5407..2975008 100644
+index 98f5407..00aaa5c 100644
 --- a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
 +++ b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/supervisor.rs
 @@ -67,6 +67,11 @@ pub struct HostState {
@@ -168,13 +168,14 @@ index 98f5407..2975008 100644
          }
          looks += 1;
          io.pause(Duration::from_millis(100));
-@@ -1290,11 +1353,16 @@ fn start(io: &dyn HostIo, opts: &HostOptions, path: &Path, known: Option<&Setup>
+@@ -1290,11 +1353,17 @@ fn start(io: &dyn HostIo, opts: &HostOptions, path: &Path, known: Option<&Setup>
          setup.check(st)?;
          prepare_write(io, &opts, mode, &secret, st)?;
          stored_token = fresh.is_some_and(|t| put_token(st, &plan, &t));
-+        // A new host may have the PID of the one that has just ended.
-+        let bridge_again = st.mcp_pid == bridge.mcp_pid && bridge_runs(io, st.live_bridge(io));
-+        if bridge_again || st.tunnel_pid == tunnel.tunnel_pid && io.running(st.live_tunnel(io), &TUNNEL_IMAGES) {
++        // A new host may have recorded the PID of the one that has just ended.
++        let bridge_again = st.mcp_start_id != bridge.mcp_start_id && st.mcp_pid == bridge.mcp_pid;
++        let tunnel_again = st.tunnel_start_id != tunnel.tunnel_start_id && st.tunnel_pid == tunnel.tunnel_pid;
++        if bridge_again && bridge_runs(io, st.live_bridge(io)) || tunnel_again && io.running(st.live_tunnel(io), &TUNNEL_IMAGES) {
 +            return Err("Another command has just started a host; run this command again".to_string());
 +        }
          // Keep a process that somebody else recorded meanwhile.
@@ -187,7 +188,7 @@ index 98f5407..2975008 100644
              st.tunnel_pid = 0;
          }
          Ok(true)
-@@ -1406,7 +1474,7 @@ fn stop(io: &dyn HostIo, path: &Path, fallback_port: u16, force: bool) -> Result
+@@ -1406,7 +1475,7 @@ fn stop(io: &dyn HostIo, path: &Path, fallback_port: u16, force: bool) -> Result
      };
      // The bridge reopens its tunnel, so it goes first; the tunnel PID is then read again.
      let (bridge, port) = (st.mcp_pid, if st.port > 0 { st.port } else { fallback_port });
@@ -196,7 +197,7 @@ index 98f5407..2975008 100644
      let forgotten = update_host_state(io, path, false, |st| {
          let same = st.mcp_pid == bridge;
          if same {
-@@ -1415,7 +1483,7 @@ fn stop(io: &dyn HostIo, path: &Path, fallback_port: u16, force: bool) -> Result
+@@ -1415,7 +1484,7 @@ fn stop(io: &dyn HostIo, path: &Path, fallback_port: u16, force: bool) -> Result
          Ok(same)
      })?;
      let tunnel = forgotten.tunnel_pid;
@@ -205,7 +206,7 @@ index 98f5407..2975008 100644
      let st = update_host_state(io, path, false, |st| {
          let same = st.tunnel_pid == tunnel;
          if same {
-@@ -1450,7 +1518,7 @@ fn refresh_token(io: &dyn HostIo, opts: &HostOptions, path: &Path, force: bool)
+@@ -1450,7 +1519,7 @@ fn refresh_token(io: &dyn HostIo, opts: &HostOptions, path: &Path, force: bool)
      let mode = kept_mode(&opts.transport_mode, &st)?;
      let direct = mode == "direct";
      let healthy = mcp_ready(io.health(port, &st.local_secret).as_ref())
@@ -214,7 +215,7 @@ index 98f5407..2975008 100644
      if !healthy {
          let restart = HostOptions {
              port,
-@@ -1601,7 +1669,7 @@ fn tunnel_round(io: &dyn HostIo, exe: &Path, setup: &Setup, path: &Path) {
+@@ -1601,7 +1670,7 @@ fn tunnel_round(io: &dyn HostIo, exe: &Path, setup: &Setup, path: &Path) {
      };
      // Adopt a tunnel process left by an earlier supervisor instead of starting a second one.
      let seen = st.tunnel_pid;
@@ -223,7 +224,7 @@ index 98f5407..2975008 100644
          return io.pause(Duration::from_secs(5));
      }
      let route = io.route();
-@@ -1613,18 +1681,20 @@ fn tunnel_round(io: &dyn HostIo, exe: &Path, setup: &Setup, path: &Path) {
+@@ -1613,18 +1682,20 @@ fn tunnel_round(io: &dyn HostIo, exe: &Path, setup: &Setup, path: &Path) {
          }
      };
      let pid = child.id();
@@ -246,7 +247,7 @@ index 98f5407..2975008 100644
                  Ok(st) => {
                      recorded = true;
                      if st.url.is_empty() {
-@@ -1706,7 +1776,7 @@ fn claim_host(
+@@ -1706,7 +1777,7 @@ fn claim_host(
      let st = update_host_state(io, path, mode == "direct", |st| {
          setup.check(st)?;
          prepare_state(io, opts, mode, &secret, st)?;
@@ -255,7 +256,7 @@ index 98f5407..2975008 100644
          Ok(true)
      })?;
      Ok((listener, st, exe, dc_entry))
-@@ -1760,6 +1830,9 @@ mod tests {
+@@ -1760,6 +1831,9 @@ mod tests {
          path: PathBuf,
          cfg_mode: String,
          alive: Mutex<Vec<u32>>,
@@ -265,7 +266,7 @@ index 98f5407..2975008 100644
          log: Mutex<Vec<String>>,
          health: Mutex<Option<&'static str>>,
          /// What the disk held after another command took over in the middle of a call.
-@@ -1794,6 +1867,8 @@ mod tests {
+@@ -1794,6 +1868,8 @@ mod tests {
                  dir,
                  cfg_mode: String::new(),
                  alive: Default::default(),
@@ -274,7 +275,7 @@ index 98f5407..2975008 100644
                  log: Default::default(),
                  health: Default::default(),
                  taken: Default::default(),
-@@ -1977,7 +2052,20 @@ mod tests {
+@@ -1977,7 +2053,20 @@ mod tests {
              self.hit("open")?;
              Ok(Box::new(FakeChild(Arc::new(self.child_ticks.into()))))
          }
@@ -296,7 +297,7 @@ index 98f5407..2975008 100644
              pid != 0 && self.alive.lock().unwrap().contains(&pid)
          }
          fn kill(&self, pid: u32, names: &[&str]) {
-@@ -3106,16 +3194,268 @@ mod tests {
+@@ -3106,16 +3195,298 @@ mod tests {
          assert_eq!((f.disk().port, f.left(".tmp-")), (4, 0));
      }
  
@@ -322,14 +323,23 @@ index 98f5407..2975008 100644
 +        format!("{:?}", res.map(|st| without_starts(serde_json::to_value(st).unwrap())))
 +    }
 +
-+    const FLOWS: [(&str, fn(&Fake) -> String); 9] = [
++    const FLOWS: [(&str, fn(&Fake) -> String); 12] = [
 +        ("stop", |f| format!("{:?}", stop(f, &f.path, 18765, false))),
 +        ("stop --force", |f| format!("{:?}", stop(f, &f.path, 18765, true))),
 +        ("start", |f| started(start(f, &opts(), &f.path, None))),
++        ("start, no URL yet", |f| {
++            f.edit(|st| st.url.clear());
++            started(start(f, &opts(), &f.path, None))
++        }),
 +        ("start, other port", |f| started(start(f, &HostOptions { port: 18766, ..opts() }, &f.path, None))),
 +        ("start --force, other port", |f| started(start(f, &HostOptions { port: 18766, force: true, ..opts() }, &f.path, None))),
 +        ("start, direct", |f| started(start(f, &HostOptions { transport_mode: "direct".into(), ..opts() }, &f.path, None))),
 +        ("refresh-token", |f| format!("{:?}", refresh_token(f, &opts(), &f.path, false))),
++        ("refresh-token --force", |f| format!("{:?}", refresh_token(f, &opts(), &f.path, true))),
++        ("supervise, old token", |f| {
++            f.edit(|st| st.connect_token = "old".into());
++            format!("{:?}", token_round(f, Path::new("x"), &setup(), &f.path))
++        }),
 +        ("supervise", |f| format!("{:?}", tunnel_round(f, Path::new("x"), &setup(), &f.path))),
 +        ("status", |f| status_json(f, Some(&f.disk()), 18765)),
 +    ];
@@ -359,6 +369,11 @@ index 98f5407..2975008 100644
 +        }
 +        let answer = flow(&f);
 +        assert!(looks.is_some() || others.iter().all(|pid| f.runs(*pid)), "ended another process: {answer}");
++        // A record that keeps its PID keeps its start.
++        for ((pid, start), role) in PIDS.into_iter().zip(file).zip(["mcp", "tunnel"]) {
++            let kept = raw(&f)[format!("{role}Pid")] == pid;
++            assert!(!kept || raw(&f)[format!("{role}StartId")].as_str().unwrap_or("") == start, "{answer}");
++        }
 +        let log: Vec<_> = f.log.lock().unwrap().iter().filter(|l| !l.starts_with("bind")).cloned().collect();
 +        let left: Vec<_> = PIDS.into_iter().filter(|pid| !others.contains(pid) && f.runs(*pid)).collect();
 +        format!("{answer}\n{log:?}\n{left:?}\n{}", without_starts(raw(&f)))
@@ -394,8 +409,8 @@ index 98f5407..2975008 100644
 +            for looks in 1..12 {
 +                let got = outcome(health, flow, OURS, now("linux:b-2:7"), others, Some(looks));
 +                assert_eq!(got, want, "{name} {health} {looks} {others:?}");
-             }
-         }
++            }
++        }
 +        let want = outcome(health, flow, ["", ""], ["", ""], &[], None);
 +        let some = |n: u32| [0, 1].map(|k| if n >> k & 1 == 1 { OURS[k] } else { "" });
 +        for (file, now) in (0..16).map(|n| (some(n), some(n >> 2))) {
@@ -413,9 +428,9 @@ index 98f5407..2975008 100644
 +            f.edit(|st| (st.mcp_start_id, st.tunnel_start_id) = ("old".into(), "old".into()));
 +            f.starts.lock().unwrap().extend([(me, now[0].into()), (777, now[1].into())]);
 +            claim_host(&f, &opts(), &f.path).unwrap();
-+            assert_eq!(pair(&f, "mcp"), want(me, now[0]));
++            assert_eq!((pair(&f, "mcp"), pair(&f, "tunnel")), (want(me, now[0]), want(200, "old")));
 +            tunnel_round(&f, Path::new("x"), &setup(), &f.path);
-+            assert_eq!(pair(&f, "tunnel"), want(777, now[1]));
++            assert_eq!((pair(&f, "mcp"), pair(&f, "tunnel")), (want(me, now[0]), want(777, now[1])));
 +        }
 +        // The new devtunnel gets the very PID in the file. It either is recorded or ends: afterwards
 +        // `stop` finds it. A record without a start may be its own, as before there were starts.
@@ -450,27 +465,41 @@ index 98f5407..2975008 100644
 +        assert!(f.runs(200));
 +    }
 +
-+    /// While `start` ends the old process, another command starts a new one and records it, with a
-+    /// start or, from an older version, without. `start` never clears that record.
++    /// While `start` ends the old process, or just after it has waited, a new one gets a PID. Only when
++    /// another command has recorded the old PID anew does `start` give way: that record is not its own.
 +    #[test]
-+    fn g25_a_new_host_with_the_old_pid_stays_recorded() {
-+        for (tunnel, same, force) in (0..8).map(|n| (n & 1 == 1, n & 2 == 2, n & 4 == 4)) {
-+            for (start_id, runs) in [("linux:b-1:300", true), ("", true), ("linux:b-1:300", false)] {
++    fn g25_the_old_pid_gets_a_new_process() {
++        const NEW: &str = "linux:b-1:300";
++        // What the file says of the new process, `None` for a stranger; its start; whether it still runs.
++        let news = [
++            (Some(NEW), NEW, true),
++            (Some(""), NEW, true),
++            (Some(NEW), NEW, false),
++            (Some(NEW), "linux:b-1:400", true),
++            (None, NEW, true),
++            (None, "", true),
++        ];
++        for (tunnel, same, force, late) in (0..16).map(|n| (n & 1 == 1, n & 2 == 2, n & 4 == 4, n & 8 == 8)) {
++            for (record, now, runs) in news {
++                let case = format!("{tunnel} {same} {force} {late} {record:?} {now:?} {runs}");
 +                let role = tunnel as usize;
 +                let pid = if same { PIDS[role] } else { 300 };
-+                let call = ["stopped", "kill-tunnel"][role];
-+                let f = running("g25").on(call, move |f| {
-+                    if f.count(call) > 1 {
++                let ended = ["stopped", "kill-tunnel"][role];
++                let once = std::sync::atomic::AtomicBool::new(false);
++                let f = running("g25").on(if late { "sid" } else { ended }, move |f| {
++                    if f.count(ended) == 0 || once.swap(true, Ordering::SeqCst) {
 +                        return;
 +                    }
 +                    if runs {
 +                        f.alive.lock().unwrap().push(pid);
-+                        f.starts.lock().unwrap().insert(pid, "linux:b-1:300".into());
++                        f.starts.lock().unwrap().insert(pid, now.into());
 +                    }
-+                    f.edit(|st| {
-+                        let record = if tunnel { (&mut st.tunnel_pid, &mut st.tunnel_start_id) } else { (&mut st.mcp_pid, &mut st.mcp_start_id) };
-+                        (*record.0, *record.1) = (pid, start_id.into());
-+                    });
++                    if let Some(start) = record {
++                        f.edit(|st| {
++                            let record = if tunnel { (&mut st.tunnel_pid, &mut st.tunnel_start_id) } else { (&mut st.mcp_pid, &mut st.mcp_start_id) };
++                            (*record.0, *record.1) = (pid, start.into());
++                        });
++                    }
 +                });
 +                f.edit(|st| {
 +                    (st.mcp_start_id, st.tunnel_start_id) = (OURS[0].into(), OURS[1].into());
@@ -481,14 +510,16 @@ index 98f5407..2975008 100644
 +                f.starts.lock().unwrap().extend(PIDS.into_iter().zip(OURS.map(String::from)));
 +                *f.health.lock().unwrap() = None;
 +                let res = start(&f, &HostOptions { force, ..opts() }, &f.path, None);
-+                let kept = runs || !same;
++                // A stranger whose start cannot be read is waited for, as before there were starts.
++                let ours = record.is_some_and(|start| start.is_empty() || start == now);
++                let refused = same && runs && (ours || record.is_none() && now.is_empty() && !late);
++                let kept = if refused || !same && record.is_some() { pid } else { 0 };
 +                let got = (res.is_ok(), f.count("spawn"), raw(&f)[["mcpPid", "tunnelPid"][role]].as_u64());
-+                let refused = runs && same;
-+                assert_eq!(got, (!refused, !refused as usize, Some(if kept { pid as u64 } else { 0 })), "{tunnel} {same} {force} {start_id} {runs}");
++                assert_eq!(got, (!refused, !refused as usize, Some(kept as u64)), "{case}");
 +                stop(&f, &f.path, 18765, true).unwrap();
-+                assert!(!f.runs(pid), "{tunnel} {same} {force} {start_id} {runs}");
-+            }
-+        }
++                assert_eq!(f.runs(pid), runs && (kept == 0 || record.is_some() && !ours), "{case}");
+             }
+         }
 +    }
 +
 +    #[test]

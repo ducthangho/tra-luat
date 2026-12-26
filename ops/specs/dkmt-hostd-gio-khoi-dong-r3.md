@@ -18,8 +18,8 @@ tran_dung_som: ADR-0069
 Chủ kho duyệt mục này cùng với băm (E3 vì đảo một quyết định cũ, E4 vì bản dựng sẽ lên máy thật).
 
 1. Tệp trạng thái có giờ khởi động, hệ điều hành đọc được giờ của tiến trình đang mang PID ấy, và hai giờ khác nhau: mọi lệnh chạy như khi tiến trình đã ghi không còn chạy. `start`, `stop`, `refresh-token` không tắt chương trình lạ và không bị nó chặn; `status` báo `TunnelReady: false` nếu PID ấy là của `devtunnel`.
-2. Một chương trình mới của `dkmt` nhận lại đúng số PID cũ trong lúc `start` đang chạy: `start` báo lỗi và giữ nguyên bản ghi mới, như `master`; chỉ khác là báo ngay, không chờ 5 giây.
-3. Mọi trường hợp khác: như `master`, trừ một chỗ. Khi một lệnh khác đổi cấu hình đúng lúc `devtunnel` mới đang mở, và `devtunnel` ấy tình cờ mang đúng PID cũ trong tệp mà giờ khác, thì nó bị tắt như mọi `devtunnel` không được ghi. `master` giữ nó lại chỉ vì trùng số.
+2. Một chương trình mới của `dkmt` nhận lại đúng số PID cũ trong lúc `start` đang chạy, và đã được ghi vào tệp: `start` báo lỗi và giữ nguyên bản ghi mới, như `master`; chỉ khác là báo ngay, không chờ 5 giây.
+3. Mọi trường hợp khác: như `master`, trừ hai chỗ, đều cần một `devtunnel` mới tình cờ mang đúng PID cũ trong tệp mà giờ khác. Một: khi một lệnh khác đổi cấu hình đúng lúc `devtunnel` mới đang mở, thì nó bị tắt như mọi `devtunnel` không được ghi. Hai: khi host chết ngay sau khi mở `devtunnel` mới mà chưa kịp ghi, thì `devtunnel` ấy bị bỏ lại như mọi `devtunnel` chưa được ghi. `master` giữ lại (chỗ một) hay dừng được (chỗ hai) nó chỉ vì trùng số.
 4. Phải `stop` rồi `start` bằng bản mới thì tệp mới có giờ khởi động.
 
 **Đảo quyết định cũ (E3, đã có lời chủ kho).** Ngày 24-12-2026 chủ kho chọn "không rõ thì giữ nguyên và báo lỗi". Ngày 26-12-2026 chủ kho bỏ quyết định ấy cho gói này (§1). Hậu quả: khi thiếu một trong hai giờ thì xét tên chương trình như `master`, nên một `node` hay `devtunnel` khác mang đúng PID cũ vẫn có thể bị tắt nhầm.
@@ -34,6 +34,8 @@ Khác packet trước ở cách làm: ba bản của nó đổi trình tự `sta
 
 **Khác r2:** r2 chưa tính tới lúc tiến trình mới của `dkmt` nhận lại đúng PID cũ khi một lệnh đang chạy: `start` xoá mất bản ghi mới (G01 của lượt 2), và một `devtunnel` không được ghi vẫn bị coi là đã ghi khi tạm không đọc được giờ (G02 của lượt 2). r3 sửa ở hai chỗ ấy.
 
+**r3 đã sửa một lần trước khi có verdict.** Bản r3 đầu (sha256 `d021bdaa…adba`, commit `1cf0889`) được gửi Codex lúc 10:52Z 26-12-2026. Lượt ấy bị bộ lọc nội dung của nhà cung cấp ngắt sau 378 giây, không có verdict; nó vẫn tính là một lời gọi của r3. Các phép đo reviewer đã chạy cho thấy hai điểm, nên bản này sửa cả hai: `start` từ chối cả khi bản ghi không đổi mà chỉ là chương trình lạ nhận PID cũ (nền không từ chối), và bộ ca bỏ sót các chỗ xoá nhầm giờ khỏi tệp.
+
 ## 2. Hợp đồng hành vi
 
 ### 2.1. Ghi
@@ -47,7 +49,7 @@ Khác packet trước ở cách làm: ba bản của nó đổi trình tự `sta
 - **Khi nào PID là của chương trình khác:** giờ ghi trong tệp khác rỗng, giờ của tiến trình đang mang PID ấy đọc được, và hai chuỗi khác nhau. Mọi trường hợp còn lại dùng PID như trong tệp.
 - **Áp ở đâu:** mọi chỗ của `status_json`, `refuse_running`, `start`, `stop`, `refresh_token`, `tunnel_round` hỏi một PID trong tệp còn chạy không, tắt nó, hoặc nhờ host dừng. Ở đó, PID của chương trình khác được thay bằng 0. Giờ được đọc lại ở từng chỗ, trước khi hỏi hay tắt.
 - **Không áp ở đâu:** kết quả đọc tệp, mọi phép so PID để biết tệp có bị ghi lại không, và PID in trong thông báo hay `status`. Các chỗ ấy dùng PID trong tệp như nền.
-- **`start` hỏi lại trước khi xoá PID.** Trong khoá, trên bản ghi vừa đọc lại, nếu PID vẫn là số của tiến trình vừa dừng và câu "còn chạy không" của chính bản ghi ấy trả lời có, thì `start` báo "Another command has just started a host; run this command again", không ghi gì và không mở host. Áp cho cả host và tunnel, kể cả khi bản ghi mới không có giờ.
+- **`start` hỏi lại trước khi xoá PID.** Trong khoá, trên bản ghi vừa đọc lại: nếu PID vẫn là số của tiến trình vừa dừng, giờ ghi trong tệp đã khác giờ ghi lúc `start` dừng nó, và tiến trình của bản ghi mới còn chạy, thì `start` báo "Another command has just started a host; run this command again", không ghi gì và không mở host. Áp cho cả host và tunnel, kể cả khi bản ghi mới không có giờ. Bản ghi không đổi thì `start` xoá PID như nền.
 - **Tunnel vừa mở:** giờ của `devtunnel` mới được đọc một lần khi nó mở. Nó được coi là đã ghi khi tệp ghi đúng PID của nó và giờ trong tệp rỗng hoặc bằng giờ ấy; nếu không thì tắt nó, như nền làm khi tệp ghi PID khác. Giờ rỗng nghĩa là bản ghi kiểu cũ, xử lý như nền.
 - **Giờ "không đọc được"** khi: PID 0; không có tiến trình; Windows không cho mở hoặc `GetProcessTimes` lỗi; Linux đọc lỗi, hoặc dòng `stat` hay `boot_id` không còn dấu xuống dòng ở cuối.
 
@@ -70,13 +72,14 @@ Khi một tiến trình mới của `dkmt` nhận lại PID cũ giữa chừng t
 
 Bốn tệp `bin/` do `scripts/build-release.sh` sinh, dựng một lần sau cùng.
 
-Kích thước, `git diff --numstat` của bản thử (10:17Z 26-12-2026): tệp 1 thêm 368 dòng, xoá 28 (90 dòng thêm và 20 dòng xoá là mã sản xuất, còn lại là ca thử); tệp 2 thêm 1. PR #1924 đổi 5 dòng của `SHA256SUMS`. Cộng khoảng 374 dòng thêm và 6 tệp, trong trần của `ADR-0053`; không có khối `nang_tran`.
+Kích thước, `git diff --numstat` của bản thử (11:12Z 26-12-2026): tệp 1 thêm 399 dòng, xoá 28 (91 dòng thêm và 20 dòng xoá là mã sản xuất, còn lại là ca thử); tệp 2 thêm 1. PR #1924 đổi 5 dòng của `SHA256SUMS`. Cộng khoảng 405 dòng thêm và 6 tệp, trong trần của `ADR-0053`; không có khối `nang_tran`.
 
 ## 4. ngoai_pham_vi
 
 Đều có sẵn trên nền và bản thử không làm xấu hơn. Hai mục đầu ở Issue #1941.
 
-- **Hai lệnh `start`, `stop` chạy xen kẽ.** Gồm cả lúc tiến trình mới của `dkmt` nhận lại đúng PID cũ: `stop` vẫn xoá bản ghi mới ấy, và `tunnel_round` vẫn ghi đè nó. Hai chỗ này so PID như nền và cho cùng kết quả với nền.
+- **Hai lệnh `start`, `stop` chạy xen kẽ.** Gồm cả lúc tiến trình mới của `dkmt` nhận lại đúng PID cũ: `stop` vẫn xoá bản ghi mới ấy, và `tunnel_round` vẫn ghi đè nó. Hai chỗ này so PID như nền và cho cùng kết quả với nền. `start` cũng vậy khi cả bản ghi cũ lẫn bản ghi mới đều không có giờ.
+- **`devtunnel` mở xong mà host chết trước khi ghi:** bị bỏ lại, như nền; phần khác nền khai ở §0 điểm 3.
 - **Không rõ tiến trình đã ghi còn chạy không**, và `stop --force` xoá PID mà không chờ tiến trình hết.
 - **Khe giữa lúc xét và lúc tắt.** Giờ được đọc trước mỗi lần hỏi hay tắt, nhưng vẫn có một khe. PID bị cấp lại đúng trong khe thì như nền:
   - trước khi xét tên: chương trình mới cùng tên bị coi là của `dkmt`;
@@ -104,10 +107,10 @@ L6 chỉ áp cho T4, vì các phép khác không khớp chuỗi trong tài liệ
 
 | Phép đo | Mục tiêu | Nội dung | Thứ làm nó đỏ |
 |---|---|---|---|
-| T1a ca `g22` | 2, 3 | Chín lệnh (`stop`, `stop --force`, `start`, `start` đổi cổng có và không `--force`, `start` sang `direct`, `refresh-token`, một vòng giữ tunnel, `status`), host trả lời hay không. Hai vai luôn mang hai giờ khác nhau. So nguyên câu trả lời (kể cả bản ghi `start` trả về khi thành công), mọi lời gọi ra ngoài theo thứ tự, cảnh báo, tiến trình của `dkmt` còn sống và tệp cuối. Bất biến 1: chương trình lạ ở host, ở tunnel, ở cả hai; bốn kiểu giờ khác (khác lần khởi động máy, khác nhịp, thêm chữ số, khác hệ điều hành); chương trình lạ thoát sau lần đọc giờ thứ 1 tới 11 (mỗi lệnh đọc nhiều nhất 10 lần). Bất biến 2: đủ 16 tổ hợp có và thiếu của bốn giờ | 61 đột biến chung cho bốn ca |
-| T1b ca `g23` | 1, 2 | Hai nơi ghi, đọc JSON thô: ghi cả cặp, mỗi vai một giờ riêng; không đọc được giờ thì giờ cũ biến mất. `devtunnel` mới nhận đúng PID trong tệp, đủ 8 tổ hợp (cấu hình bị đổi hay không, tệp có giờ cũ hay không, đọc được giờ mới hay không): nó hoặc được ghi hoặc bị tắt, và `stop --force` sau đó không bỏ sót nó. `stop --force` chen vào lúc đang mở tunnel: tệp vẫn PID 0, tunnel mới bị tắt | như trên |
+| T1a ca `g22` | 2, 3 | Mười hai lượt (`stop`, `stop --force`, `start`, `start` khi tệp chưa có URL, `start` đổi cổng có và không `--force`, `start` sang `direct`, `refresh-token` có và không `--force`, một vòng giữ tunnel, một vòng thay token, `status`), host trả lời hay không. Hai vai luôn mang hai giờ khác nhau. So nguyên câu trả lời (kể cả bản ghi `start` trả về khi thành công), mọi lời gọi ra ngoài theo thứ tự, cảnh báo, tiến trình của `dkmt` còn sống và tệp cuối. Bản ghi giữ nguyên PID thì phải giữ nguyên giờ. Bất biến 1: chương trình lạ ở host, ở tunnel, ở cả hai; bốn kiểu giờ khác (khác lần khởi động máy, khác nhịp, thêm chữ số, khác hệ điều hành); chương trình lạ thoát sau lần đọc giờ thứ 1 tới 11 (mỗi lệnh đọc nhiều nhất 8 lần). Bất biến 2: đủ 16 tổ hợp có và thiếu của bốn giờ | 74 đột biến chung cho bốn ca |
+| T1b ca `g23` | 1, 2 | Hai nơi ghi, đọc JSON thô: ghi cả cặp, mỗi vai một giờ riêng; không đọc được giờ thì giờ cũ biến mất; mỗi nơi ghi không đụng cặp của vai kia. `devtunnel` mới nhận đúng PID trong tệp, đủ 8 tổ hợp (cấu hình bị đổi hay không, tệp có giờ cũ hay không, đọc được giờ mới hay không): nó hoặc được ghi hoặc bị tắt, và `stop --force` sau đó không bỏ sót nó. `stop --force` chen vào lúc đang mở tunnel: tệp vẫn PID 0, tunnel mới bị tắt | như trên |
 | T1c ca `g24` | 1, 2 | Tiến trình thật qua đúng các hàm của bản chạy thật: chính tiến trình đang chạy, một `node`, và một `node` mang tên `devtunnel`. Giờ được đối chiếu bằng cách đọc khác (Windows: đồng hồ; Linux: hai tệp `/proc`); hai tiến trình mở khác lúc có giờ khác nhau; Linux: dữ liệu cụt ở mọi độ dài. Với từng tên: lệch chữ số cuối thì `stop --force` để yên, đúng giờ và thiếu giờ thì bị tắt; `TunnelReady` theo đúng ba trường hợp. Tệp chỉ ghi PID do ca mở, vai kia là 0 | như trên |
-| T1d ca `g25` | 2, 3 | Trong lúc `start` dừng tiến trình cũ, một tiến trình mới được ghi vào tệp. Đủ tổ hợp: host hay tunnel, cùng PID hay PID khác, có hay không `--force`, bản ghi mới có giờ, không có giờ, hoặc có giờ mà tiến trình đã hết. Cùng PID và còn chạy: `start` báo lỗi, không mở host, bản ghi mới còn nguyên và `stop --force` sau đó dừng được nó. Các trường hợp khác: `start` thành công | như trên |
+| T1d ca `g25` | 2, 3 | Trong lúc `start` dừng tiến trình cũ, hoặc ngay sau khi nó chờ xong, một tiến trình mới nhận PID. Đủ tổ hợp: host hay tunnel, cùng PID hay PID khác, có hay không `--force`, hai thời điểm; và sáu kiểu: được ghi kèm giờ, được ghi không có giờ, được ghi mà đã hết, được ghi mà đã hết và PID vào tay chương trình lạ, chương trình lạ không được ghi mà giờ đọc được, chương trình lạ không được ghi mà giờ không đọc được. Được ghi, cùng PID và còn chạy: `start` báo lỗi, không mở host, bản ghi mới còn nguyên và `stop --force` sau đó dừng được nó. Chương trình lạ không đọc được giờ mà chạy trước khi chờ xong: `start` báo lỗi như nền. Các trường hợp khác: `start` thành công và không đụng chương trình lạ | như trên |
 | T2 | 3 | `kiem-giu-nguyen.py <nền> <mới>`: đổi nền theo bảng 20 chỗ của `thay.py`, rồi mọi dòng sản xuất của nền phải còn nguyên từng byte và đúng thứ tự; in ra mọi dòng thêm | sửa một dấu cách, hoặc đổi kiểu xuống dòng |
 | T3 | 3 | Mọi ca có sẵn của `dkmt-hostd` vẫn đạt, không ca nào phải sửa nội dung. `g21` chỉ dời một kiểu phụ trợ ra ngoài để dùng chung; đồ giả thêm bảng giờ khởi động và kiểm đúng tên chương trình cho PID 100, 200 | ca có sẵn đỏ |
 | T4 | 4 | `kiem-tai-lieu.py <đặc tả> <devtunnel.md>`: trọn đoạn văn dưới bảng có đúng một lần trong tài liệu, mọi khoảng trắng coi như một dấu cách. Nền: 0, đỏ | đổi hay bỏ chữ nào trong đoạn, hoặc chèn dòng trống |
@@ -121,10 +124,11 @@ L6 chỉ áp cho T4, vì các phép khác không khớp chuỗi trong tài liệ
 
 **Kết quả trên bản thử:**
 
-- Linux, Rust 1.83 (10:52Z 26-12-2026): `cargo test` 65/65; sáu ca `g2x` chạy lặp 20/20 lượt. Đột biến chọn tay 61/61 bị bắt: mỗi chỗ trong 20 chỗ đổi được gỡ riêng, so tệp bằng PID đã xét giờ ở từng nơi, bỏ hoặc làm sai từng vế của hai luật mới ở §2.2, và các đột biến của reviewer ở lượt 1, lượt 2 còn áp dụng được. Đột biến tự động (`tu-dong.txt`): 53 cái, 40 bị bắt, 13 không dịch được, 0 sống sót. T2: 20 chỗ đổi, 1756/1756 dòng còn nguyên. T4: 1. `test_dkmt.py --only hostd:` 12/12, `--only docs:` 4/4.
-- Phản chứng của reviewer chạy lại trên bản này (`phan-chung.py`): lượt 1 ở `phan-chung-r1.txt`; lượt 2 ở `phan-chung-r2.txt`, kèm nguyên các câu kiểm của reviewer, 6/6 đạt. So với nền, các lịch lượt 2 chỉ khác ở hai điểm khai tại §0: `start` báo lỗi ngay thay vì sau 50 lần chờ, và `devtunnel` mở lúc cấu hình bị đổi thì bị tắt.
-- Windows, Desktop của chủ kho (10:44Z 26-12-2026): các ca của supervisor 27/27, ba lượt; 7/7 đột biến riêng của Windows (`dot-bien-windows.py`) bị bắt.
-- Windows, ASUS của chủ kho (10:43Z 26-12-2026), chỉ để tham khảo (§4): 26/27, ba lượt, ca đỏ là `g16`; ca ấy của nền cũng đỏ trên ASUS, 3/3 lượt lúc 08:10Z. 7/7 đột biến bị bắt.
+- Linux, Rust 1.83 (11:14Z 26-12-2026): `cargo test` 65/65; sáu ca `g2x` chạy lặp 20/20 lượt. Đột biến chọn tay 74/74 bị bắt: mỗi chỗ trong 20 chỗ đổi được gỡ riêng, so tệp bằng PID đã xét giờ ở từng nơi, bỏ hoặc làm sai từng vế của hai luật mới ở §2.2, chỉ xét giờ một lần rồi nhớ, xoá nhầm giờ ở từng nơi ghi tệp, và các đột biến của reviewer ở lượt 1, lượt 2 còn áp dụng được. Đột biến tự động (`tu-dong.txt`): 58 cái, 44 bị bắt, 14 không dịch được, 0 sống sót. T2: 20 chỗ đổi, 1757/1757 dòng còn nguyên. T4: 1. `test_dkmt.py --only hostd:` 12/12, `--only docs:` 4/4.
+- Phản chứng của reviewer chạy lại trên bản này (`phan-chung.py`): lượt 1 ở `phan-chung-r1.txt`, 5/5; lượt 2 ở `phan-chung-r2.txt`, kèm nguyên các câu kiểm của reviewer, 6/6. So với nền, các lịch lượt 2 chỉ khác ở hai điểm khai tại §0: `start` báo lỗi ngay thay vì sau 50 lần chờ, và `devtunnel` mở lúc cấu hình bị đổi thì bị tắt.
+- Phản chứng của lượt bị ngắt (`phan-chung-luot-3.rs`, kết quả ở `phan-chung-r3.txt`), 5/5: trong 40 lịch `LATE`, `GAP`, `LOST` so với nền (`phan-chung-r3-nen.txt`), 34 giống hệt và 6 khác, đều là hai chỗ khai ở §0 điểm 3 (`GAP` hai lịch, `LOST` bốn lịch). Ca `rv_reread_after_exit` reviewer viết mà chưa kịp chạy, đòi 0 lần chờ; lượt không có chương trình lạ cũng chờ 8 lần, nên con số ấy được sửa thành 8.
+- Windows, Desktop của chủ kho (11:19Z 26-12-2026): các ca của supervisor 27/27, ba lượt; 7/7 đột biến riêng của Windows (`dot-bien-windows.py`) bị bắt.
+- Windows, ASUS của chủ kho (11:11Z 26-12-2026), chỉ để tham khảo (§4): 26/27, ba lượt, ca đỏ là `g16`; ca ấy của nền cũng đỏ trên ASUS, 3/3 lượt lúc 08:10Z. 7/7 đột biến bị bắt.
 
 Cổng chung lúc thi công, đều `rc=0`: `cargo test --locked` của `dkmt-hostd` trên Linux và Windows (job `test` của `dkmt-bin.yml`); mười lượt liền trên máy Desktop của chủ kho; `test_dkmt.py` trên hai nền; `python scripts/tl.py --selftest`; `git diff --check`; `python .claude/dev/packet_loop.py doctrine-scan --root .`.
 
@@ -147,7 +151,7 @@ Chạm E4: bản dựng sẽ được cài lên máy thật giữ đường đi�
 
 ## 9. hinh_dang_ke_thua
 
-Đếm lúc 10:52Z 26-12-2026 từ `review/verdict_lop/dac_ta-1.json` và `dac_ta-2.json` của packet này và ba tệp cùng loại của packet trước. Theo `ADR-0069` Q3, lớp đã xuất hiện từ hai lần ở packet trước được mang sang là hai.
+Đếm lúc 11:25Z 26-12-2026 từ `review/verdict_lop/dac_ta-1.json` và `dac_ta-2.json` của packet này và ba tệp cùng loại của packet trước. Lượt bị ngắt không có verdict nên không tính là một lần xuất hiện. Theo `ADR-0069` Q3, lớp đã xuất hiện từ hai lần ở packet trước được mang sang là hai.
 
 | `class_slug` | Mang sang | Lượt 1 | Lượt 2 | Tổng |
 |---|---|---|---|---|

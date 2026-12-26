@@ -7,6 +7,11 @@ W=sys.argv[2]+'/m'
 src=open(R+'/src/supervisor.rs').read()
 i=src.index('#[cfg(test)]\nmod tests {'); m0,t0=src[:i],src[i:]
 from thay import THAY
+def them_truong(s):
+    # Hai o nho chi dung cho dot bien 'chi_xet_mot_lan'
+    if '_seen' not in s: return s
+    k='    pub mcp_start_id: String,'; o='\n    #[serde(skip)]\n    pub '
+    return s.replace(k,k+o+'mcp_seen: std::sync::OnceLock<u32>,'+o+'tunnel_seen: std::sync::OnceLock<u32>,',1)
 M=[(f'bo_cho_doi_{n}','g2',b,a,1) for n,(a,b) in enumerate(THAY) if n not in (2,5,6,7,8,9,10,15,16)]
 M+=[
 ('tat_theo_pid_tho_host','g2','io.stop_bridge(now.live_bridge(io)','io.stop_bridge(now.mcp_pid',1),
@@ -36,13 +41,26 @@ M+=[
 ('sai_ten_truong_host','g2','rename = "mcpStartId"','rename = "mcpStart"',1),
 ('sai_ten_truong_tunnel','g2','rename = "tunnelStartId"','rename = "tunnelStart"',1),
 ('tunnel_khong_ghi_gio','g2','(st.tunnel_pid, st.tunnel_start_id) = (pid, start.clone());','st.tunnel_pid = pid;',1),
-('g01_khong_hoi_lai_host','g2','bridge_again || st','false && bridge_again || st',1),
-('g01_khong_hoi_lai_tunnel','g2','bridge_again || st.tunnel_pid == tunnel.tunnel_pid &&','bridge_again || false &&',1),
-('g01_hoi_lai_pid_tho_host','g2','st.mcp_pid == bridge.mcp_pid && bridge_runs(io, st.live_bridge(io))','st.mcp_pid == bridge.mcp_pid && bridge_runs(io, st.mcp_pid)',1),
-('g01_hoi_lai_pid_tho_tunnel','g2','tunnel.tunnel_pid && io.running(st.live_tunnel(io)','tunnel.tunnel_pid && io.running(st.tunnel_pid',1),
-('g01_hoi_lai_ban_ghi_cu','g2','bridge.mcp_pid && bridge_runs(io, st.live_bridge(io))','bridge.mcp_pid && bridge_runs(io, bridge.live_bridge(io))',1),
-('g01_tu_choi_ca_pid_khac','g2','st.mcp_pid == bridge.mcp_pid && bridge_runs','bridge_runs',1),
-('g01_tu_choi_ca_tunnel_khac','g2','st.tunnel_pid == tunnel.tunnel_pid && io.running(st.live','io.running(st.live',1),
+('g01_khong_hoi_lai_host','g2','if bridge_again && bridge_runs','if false && bridge_runs',1),
+('g01_khong_hoi_lai_tunnel','g2','|| tunnel_again && io','|| false && io',1),
+('g01_hoi_lai_pid_tho_host','g2','bridge_again && bridge_runs(io, st.live_bridge(io))','bridge_again && bridge_runs(io, st.mcp_pid)',1),
+('g01_hoi_lai_pid_tho_tunnel','g2','tunnel_again && io.running(st.live_tunnel(io)','tunnel_again && io.running(st.tunnel_pid',1),
+('g01_hoi_lai_ban_ghi_cu','g2','bridge_again && bridge_runs(io, st.live_bridge(io))','bridge_again && bridge_runs(io, bridge.live_bridge(io))',1),
+('g01_tu_choi_ca_pid_khac','g2','bridge.mcp_start_id && st.mcp_pid == bridge.mcp_pid;','bridge.mcp_start_id;',1),
+('g01_tu_choi_ca_tunnel_khac','g2','tunnel.tunnel_start_id && st.tunnel_pid == tunnel.tunnel_pid;','tunnel.tunnel_start_id;',1),
+('g01_bo_qua_ban_ghi_khong_doi_host','g2','st.mcp_start_id != bridge.mcp_start_id && ','',1),
+('g01_bo_qua_ban_ghi_khong_doi_tunnel','g2','st.tunnel_start_id != tunnel.tunnel_start_id && ','',1),
+('g01_khong_can_con_chay_host','g2','bridge_again && bridge_runs(io, st.live_bridge(io))','bridge_again',1),
+('g01_khong_can_con_chay_tunnel','g2','tunnel_again && io.running(st.live_tunnel(io), &TUNNEL_IMAGES)','tunnel_again',1),
+('chi_xet_mot_lan_host','g2','live(io, self.mcp_pid, &self.mcp_start_id)','{ if self.mcp_seen.get().is_none() { let _ = self.mcp_seen.set(live(io, self.mcp_pid, &self.mcp_start_id)); } *self.mcp_seen.get().unwrap() }',1),
+('chi_xet_mot_lan_tunnel','g2','live(io, self.tunnel_pid, &self.tunnel_start_id)','{ if self.tunnel_seen.get().is_none() { let _ = self.tunnel_seen.set(live(io, self.tunnel_pid, &self.tunnel_start_id)); } *self.tunnel_seen.get().unwrap() }',1),
+('start_xoa_gio_host','g2','        // Keep a process that somebody','        st.mcp_start_id.clear();\n        // Keep a process that somebody',1),
+('start_xoa_gio_tunnel','g2','        // Keep a process that somebody','        st.tunnel_start_id.clear();\n        // Keep a process that somebody',1),
+('token_xoa_gio_host','g2','        written = put_token(st, seen, fresh);','        written = put_token(st, seen, fresh); st.mcp_start_id.clear();',1),
+('token_xoa_gio_tunnel','g2','        written = put_token(st, seen, fresh);','        written = put_token(st, seen, fresh); st.tunnel_start_id.clear();',1),
+('url_xoa_gio','g2','            st.url = url.to_string();','            st.url = url.to_string(); st.mcp_start_id.clear(); st.tunnel_start_id.clear();',1),
+('host_xoa_gio_tunnel','g2','        (st.mcp_pid, st.mcp_start_id) = ','        st.tunnel_start_id.clear(); (st.mcp_pid, st.mcp_start_id) = ',1),
+('tunnel_xoa_gio_host','g2','                    (st.tunnel_pid, st.tunnel_start_id) = ','                    st.mcp_start_id.clear(); (st.tunnel_pid, st.tunnel_start_id) = ',1),
 ('g02_xet_nhu_r2','g2','!["", &start].contains(&st.tunnel_start_id.as_str())','st.live_tunnel(io) != pid',1),
 ('g02_khong_xet','g2',' || !["", &start].contains(&st.tunnel_start_id.as_str())','',1),
 ('g02_tat_ca_khi_ban_ghi_khong_gio','g2','!["", &start].contains(&st.tunnel_start_id.as_str())','start != st.tunnel_start_id',1),
@@ -72,7 +90,7 @@ if __name__=='__main__':
         assert m0.count(a)==c,(n,m0.count(a))
         k=q.get()
         try:
-            d=f'{W}{k}/dkmt-hostd'; open(d+'/src/supervisor.rs','w').write(m0.replace(a,b)+t0)
+            d=f'{W}{k}/dkmt-hostd'; open(d+'/src/supervisor.rs','w').write(them_truong(m0.replace(a,b))+t0)
             r=subprocess.run(['cargo','+1.83.0','test','--offline','--','supervisor::tests::g22','supervisor::tests::g23','supervisor::tests::g24','supervisor::tests::g25'],cwd=d,capture_output=True,text=True)
             o=r.stdout+r.stderr
             do=[l.split('::')[-1].split(' ')[0] for l in o.splitlines() if l.startswith('test ') and l.endswith('FAILED')]

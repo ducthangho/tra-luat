@@ -31,4 +31,4 @@ CHECK taken=false gap=false same=true writes=1 pid=777 start="linux:b-1:300" rea
 CHILD taken=false gap=false same=true killed_on_refusal=0 writes=3
 CHECK taken=false gap=false same=false writes=1 pid=777 start="linux:b-1:300" ready=true after_stop=false kills=1
 CHILD taken=false gap=false same=false killed_on_refusal=0 writes=3
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.06s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.05s

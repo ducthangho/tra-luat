@@ -11,4 +11,4 @@ r('#[cfg(test)]\nmod tests {','thread_local!(static RV_CLOCK: std::cell::Cell<&\
 r('.get(&pid).cloned().unwrap_or_default();','.get(&pid).cloned().unwrap_or_else(|| process_start(pid));')
 p.write_text(s.rstrip()[:-1]+''.join(Path(x).read_text() for x in sys.argv[3:])+'}\n')
 o=subprocess.run(['cargo','+1.83.0','test','--offline','--','rv_','--nocapture','--test-threads=1'],cwd=w/'dkmt-hostd',capture_output=True,text=True)
-print('\n'.join(l for l in (o.stdout+o.stderr).splitlines() if l.startswith(('RV','RACE','OWN','CLAIM','CHILD','CHECK','MORE','FOLLOW','test ','error','assert',' left',' right','thread')) or 'pid=' in l))
+print('\n'.join(l for l in (o.stdout+o.stderr).splitlines() if l.startswith(('RV','RACE','OWN','CLAIM','LATE','GAP','LOST','FRESH','CHILD','CHECK','MORE','FOLLOW','test ','error','assert',' left',' right','thread')) or 'pid=' in l))

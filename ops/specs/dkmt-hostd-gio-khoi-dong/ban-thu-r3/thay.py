@@ -19,9 +19,10 @@ THAY=[
 ('                    st.tunnel_pid = pid;\n','                    (st.tunnel_pid, st.tunnel_start_id) = (pid, start.clone());\n'),
 ('                Ok(st) if st.tunnel_pid != pid => return child.kill(),','''                // The same PID with another start is an old record, not this process.
                 Ok(st) if st.tunnel_pid != pid || !["", &start].contains(&st.tunnel_start_id.as_str()) => return child.kill(),'''),
-('        // Keep a process that somebody else recorded meanwhile.\n','''        // A new host may have the PID of the one that has just ended.
-        let bridge_again = st.mcp_pid == bridge.mcp_pid && bridge_runs(io, st.live_bridge(io));
-        if bridge_again || st.tunnel_pid == tunnel.tunnel_pid && io.running(st.live_tunnel(io), &TUNNEL_IMAGES) {
+('        // Keep a process that somebody else recorded meanwhile.\n','''        // A new host may have recorded the PID of the one that has just ended.
+        let bridge_again = st.mcp_start_id != bridge.mcp_start_id && st.mcp_pid == bridge.mcp_pid;
+        let tunnel_again = st.tunnel_start_id != tunnel.tunnel_start_id && st.tunnel_pid == tunnel.tunnel_pid;
+        if bridge_again && bridge_runs(io, st.live_bridge(io)) || tunnel_again && io.running(st.live_tunnel(io), &TUNNEL_IMAGES) {
             return Err("Another command has just started a host; run this command again".to_string());
         }
         // Keep a process that somebody else recorded meanwhile.

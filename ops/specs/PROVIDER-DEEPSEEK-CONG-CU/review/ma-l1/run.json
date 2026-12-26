@@ -83,112 +83,112 @@
   "model_phuc_vu": [
     {
       "response_id": "resp_086d4cc3af766501016b2f23d33c7887d199f6cf023b8462a1",
-      "model": "codex-auto-review",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f23d3585487d18d8a6e807a9a4443",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f23d985dc87d1b9fa2509904e5732",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f23df701087d1b1d661296d5205bd",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f23e4d4f487d18f32f423bbd32828",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f23ea505087d1a3f56e48100b0ef9",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f23efb3a087d190c6bb6ce06148f6",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f23f7d29087d1ac1b8b7d63b4c620",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f23ff5ed887d19039b7639b2985de",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f240cc5d087d1bb4b692a4dd92ea5",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f2418741887d186ee02c6d0190ce1",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f243ee9d487d18a7073542a850a87",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f246c408087d1a4da62ac2729afa4",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f247185e487d1a348fe6e35862920",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f24939da887d1b8788dbd36e5e091",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f24dc93ac87d18d157c1b7641bb6a",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f24eee7ec87d18c0ce3412385a693",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f25318ddc87d1a18b4a6aec231270",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f255d312087d1b2ef5295858a63a3",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f256da17c87d18bf3dabb38d9f885",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f258e8ed087d18fa34e77a7f68c06",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     },
     {
       "response_id": "resp_0169a8824d8f0f95016b2f25a53e2887d1abb22d1cc211d471",
-      "model": "gpt-6-astra",
+      "model": "(da che)",
       "su_kien": "response.created"
     }
   ],

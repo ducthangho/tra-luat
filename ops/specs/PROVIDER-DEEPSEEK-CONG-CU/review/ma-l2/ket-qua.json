@@ -1,0 +1,59 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "PROVIDER-DEEPSEEK-CONG-CU",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "6cf01a77ad4e27b19eb9833a00af49740f26619c",
+  "luc": "2026-12-26T02:57:33Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {"id": "M04", "class_slug": "dem-luot-va-an-toan-api-call", "muc": "P2"},
+    {"id": "M05", "class_slug": "ca-khong-do-dau-ra-hop-dong", "muc": "P2"},
+    {"id": "M06", "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git", "muc": "P3"},
+    {"id": "M07", "class_slug": "dem-luot-va-an-toan-api-call", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "lease-rc9-khong-bao-dam-hieu-luc", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null},
+    {"class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git", "finding_ids": ["M06"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "ap-ban-va-khong-nguyen-van-va-eol", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null},
+    {"class_slug": "dem-luot-va-an-toan-api-call", "finding_ids": ["M04", "M07"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "ca-khong-do-dau-ra-hop-dong", "finding_ids": ["M05"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"}
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M01",
+      "class_slug": "lease-rc9-khong-bao-dam-hieu-luc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probes_boundaries.jsonl: lease_tag_duplicate rc=4, api_calls=0, withdrawn_scanned=true; bản lease hợp lệ trong tree lồng rc=0. probes_more.jsonl: ID YAML biểu diễn tương đương bị chặn rc=4, api_calls=0."
+    },
+    {
+      "finding_id_truoc": "M02",
+      "class_slug": "toan-ven-ho-so-va-ro-ri-ngoai-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probes.jsonl và probes_final.jsonl: tệp chưa đẩy bị cả goi/ap/kiem chặn rc=4; đường hồ sơ là tệp thường bị chặn rc=4; UTF-16, thiếu khóa và entry chứa TAB thành hong, ap rc=11, không traceback. M06 là lỗi mới về gốc --ho-so."
+    },
+    {
+      "finding_id_truoc": "M03",
+      "class_slug": "ap-ban-va-khong-nguyen-van-va-eol",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probes.jsonl: ap với core.autocrlf=true rc=0, byte LF khớp. probes_more.jsonl: tree OID bị chặn rc=2; cùng commit có và không có GIT_DIFF_OPTS=-u3 đều dong_them=1, rc=0."
+    },
+    {
+      "finding_id_truoc": "M04",
+      "class_slug": "dem-luot-va-an-toan-api-call",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "probes_more.jsonl: yêu cầu cũ giữ đúng --tep/--doan. probes_closure.jsonl: xong -> HTTP 429 kèm REVIEW-A -> sửa kèm REVIEW-B vẫn rc=0, luot=2 nhưng thiếu REVIEW-A; oracle hội thoại contract_ok=false. Thử kể từ so trong bộ nhớ cho oracle true, luot vẫn 2."
+    },
+    {
+      "finding_id_truoc": "M05",
+      "class_slug": "ca-khong-do-dau-ra-hop-dong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "probes_more.jsonl: ngoại lệ vô can mặc định không còn được tính GIẾT. probes_r2.jsonl: moi_vai và bo_han vẫn rc=4 nhưng được tính GIẾT chỉ vì thông báo đổi; đổi chữ với khai noi và AttributeError vô can với khai AttributeError đều credit=true; trang_lech_sap/cat_moi_tab được tính GIẾT bằng ngoại lệ trần."
+    }
+  ]
+}

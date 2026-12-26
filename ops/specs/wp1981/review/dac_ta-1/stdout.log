@@ -1,0 +1,307 @@
+# Review đặc tả WP1981 r1 — lượt 1
+
+**Verdict `changes_requested` — 0 P0, 0 P1, 3 P2, 1 P3.**
+
+Thiết kế chống quên khả thi trong năm tệp dự kiến. Sáu trong tám lớp kế thừa đã được loại khỏi cơ chế một cách hợp lý. Hai lớp còn lại tái xuất hiện, liên quan đến độ tin cậy của ca âm và nghiệm thu hành vi thực tế.
+
+Bản thử đạt **14/14 ca, 9/9 đột biến chết đúng ID**. Tuy nhiên, kết quả này chưa đủ để xác nhận toàn bộ lời khai của đặc tả.
+
+## 1. Neo phiên review
+
+| Trường | Kết quả |
+|---|---|
+| `reviewed_sha` | `cdcf6463a07645720789f555cb085798ffbd4afa` |
+| Tree | `45c68bd4352cf73eb132dc700d4243ae7dd4d0a9` |
+| Ref | `origin/ops/wp1981-r1-spec`, khớp HEAD |
+| Blob đặc tả | `3455c8b75ccacec1036279e7063ab2e183bddff2` |
+| SHA-256 đặc tả | `610699f58dd70f365ba81da1c3b19237067c4b8cb534e31dfaf716457a57ef29` |
+| Revision / generation dự kiến | 1 / 1 |
+| Review Class | `sensitive` |
+| Reviewer | `openai_codex / codex_cli / machine` |
+| Run | `a1ecabcc67ea4aca9bfd5013abdced3b` |
+| Model / effort phục vụ | `KHONG_DO_DUOC` từ receipt hiện tại |
+| Môi trường | Linux, Git 2.43.0, Python 3.13.18, sandbox `workspace-write`, làm việc chỉ đọc |
+
+`git rev-parse`, `git show HEAD:ops/specs/wp1981-r1.md | sha256sum` và `sha256sum` trên checkout khớp nhau. Bốn blob nền tại dòng 38 khớp `d73533a05a65088e94478b202cda378d7c1f8a79`.
+
+Đây là review đặc tả trước đóng băng. Chưa có B/T và lease thi công chính thức để nghiệm thu.
+
+Quy ước đường dẫn trong báo cáo:
+
+- `S` — `ops/specs/wp1981-r1.md`
+- `M` — `../../tac/thu3/.githooks/duyet_truoc_push.py`
+- `P` — `../../tac/thu3/.githooks/pre_push_test.py`
+- `H` — `../../tac/thu3/.githooks/pre-push`
+
+## 2. Đối chiếu tám lớp kế thừa
+
+Tôi đọc ba verdict WP1961 và bản đặc tả cũ bằng `git show d71c14ebcc41240cee4b2cfd203aa3983202d45a:ops/specs/wp1961-r2.md`.
+
+Dùng `python3 -B` trích các tiêu đề finding, đếm theo lượt có `changes_requested`, rồi so với bảng S:136–145. Rc 0. Ba lượt có lần lượt 11, 9 và 6 finding. Hiệu đối xứng giữa tập slug xuất hiện ít nhất hai lượt và tập khai kế thừa bằng rỗng.
+
+| `class_slug` | Số lượt WP1961 | Kết quả kiểm độc lập |
+|---|---:|---|
+| `phan-loai-so-sach-thieu-write-set` | 3 | Đã bỏ phép phân loại. H:348–373 chỉ xét ref đích, EOL và SHA. |
+| `moc-master-cuc-bo-chua-xac-minh` | 2 | Đã bỏ mốc master khỏi phép quyết định ghi chú. M:26–85 không fetch hay tìm merge-base. |
+| `ho-so-cong-khong-chung-minh-du-tap` | 3 | Đã bỏ khai và chạy tập cổng. S:61,68 nói rõ giới hạn. |
+| `doc-lap-review-sai-mien-danh-tinh` | 3 | Đã bỏ so sánh danh tính executor. M:51–75 cho phép đường lý do bằng chữ. |
+| `verdict-thieu-rang-buoc-noi-tai-va-packet` | 3 | Thu hẹp trung thực. Hai run review đặc tả thật vẫn được nhận, đúng giới hạn S:61. |
+| `mien-push-vuot-pham-vi` | 2 | Đã bỏ kiểm và cấp miễn. A1 xác nhận một SHA có ghi chú không làm SHA khác được qua. |
+| `ca-am-va-dot-bien-khong-neo-dung-nguyen-nhan` | 3 | **Tái xuất hiện — F-08.** |
+| `nghiem-thu-thieu-do-hanh-vi-thuc` | 3 | **Tái xuất hiện — F-09.** |
+
+Đối chứng bổ sung cho lớp thứ năm bằng CLI thật trong clone tạm, `GIT_CONFIG_GLOBAL=/dev/null`, không gọi mạng:
+
+| Run lịch sử | `ghi --run-dir` | `kiem` từ worktree khác |
+|---|---:|---:|
+| `wp1888/review/dac_ta-4` | 0 | 0 |
+| `wp1891/review/dac_ta-2` | 0 | 0 |
+
+Phép đo này xác nhận giới hạn mới là trung thực, đồng thời xác nhận việc dùng chung ghi chú qua `git-common-dir`.
+
+Sáu lớp đầu không có finding tương ứng trong phạm vi mới. Tôi giữ nguyên lịch sử của chúng và không ghi nhận việc cắt phạm vi thành `ĐÃ VÁ THẬT` cho WP1961.
+
+## 3. Findings
+
+### F-08 · P2 · `ca-am-va-dot-bien-khong-neo-dung-nguyen-nhan`
+
+**S:75–85,107,122,144.**
+
+Quy tắc mỗi vế âm đổi đúng một giá trị và đòi đúng nguyên nhân chưa được đặc tả nhất quán với các ca cụ thể. Lời khai bản thử đủ A1–A5 chưa được chứng minh.
+
+**Bằng chứng tự đo**
+
+Chạy `GIT_CONFIG_GLOBAL=/dev/null python3 -B` với `runpy.run_path` và `sys.settrace` trên P, quan sát các ca có sẵn. Rc 0.
+
+- **A2:** Ba ca `doi_sua`, `khong_o_cuoi`, `im` thay cả `stdout.log` và `stdout_sha256`. Cả ba giữ băm đúng và bị bác đúng nguyên nhân dòng cuối. Đây là cách đo hợp lý, nhưng trái cách đọc đếm từng giá trị của S:75. Giữ băm cũ sẽ khiến cả ba chết trước ở phép so băm.
+- **A3:** P:510–512 dùng SHA `moi` cho cả bốn vế âm. Sổ của `ca_hai` có `head` khác `moi`, đồng thời khai hai nguồn. Đồ gá này không cô lập lỗi đối số.
+- **A3:** Cả bốn vế chỉ khẳng định rc của `ghi` và rc 1 của `kiem`. Không khẳng định nội dung stderr hoặc sự vắng mặt của tệp. `kiem` trả 1 cho cả hồ sơ hỏng, nên phép đo có thể xanh dù đã để lại hồ sơ.
+- **A6:** Hai ca EOL kế thừa cùng có thêm một nguyên nhân chặn độc lập.
+
+| Ca cũ | Rc push | Lý do push quan sát | Rc `kiem` riêng trên SHA legacy |
+|---|---:|---|---:|
+| `case_writer_branch_requires_eol_ancestry` | 1 | Thiếu tổ tiên EOL | 1, thiếu ghi chú |
+| `case_multi_ref_is_atomic_and_delete_tag_are_ignored` | 1 | Thiếu tổ tiên EOL | 1, thiếu ghi chú |
+
+P:222–232,298–311 không khẳng định lý do EOL. P:77 chỉ tạo ghi chú cho HEAD. Nếu phép kiểm EOL bị mất, hai ca vẫn có thể xanh nhờ thiếu ghi chú của legacy. Điều này làm suy yếu yêu cầu giữ ý nghĩa chín ca cũ của S:107.
+
+Các vế âm A3 thực tế trả đúng `1, 2, 2, 1` theo thứ tự trong P. Quan sát trực tiếp cũng cho thấy không có tệp còn lại. Phần thiếu nằm ở sức phân biệt của phép nghiệm thu.
+
+**Đề nghị sửa.** S:75 quy định mỗi vế âm chỉ được làm sai một điều kiện nghiệp vụ, cho phép cập nhật dữ liệu dẫn xuất để các điều kiện khác tiếp tục đúng. S:83 yêu cầu khẳng định thông báo tương ứng, kiểm trực tiếp đường dẫn ghi chú và dùng sổ đúng SHA cho ca lỗi đối số. S:107 yêu cầu các ca EOL có ghi chú hợp lệ cho SHA cần kiểm và nhận diện đúng lý do EOL. Giữ nguyên các ca âm về thiếu ghi chú để tránh vô tình làm mất đối chứng của rào mới.
+
+### F-09 · P2 · `nghiem-thu-thieu-do-hanh-vi-thuc`
+
+**S:50,57,83,105,122,145.**
+
+Đặc tả đưa trở lại lỗi hướng dẫn CLI đã xuất hiện ở WP1961 lượt 2. A6 còn bắt buộc chép đúng hướng dẫn sai đó.
+
+**Bằng chứng tự đo**
+
+Chạy trong clone tạm:
+
+```text
+python3 -B .githooks/duyet_truoc_push.py ghi --help
+rc=0
+usage: duyet_truoc_push.py ghi [-h] [--sha SHA] ...
+```
+
+Đọc các tệp ghi chú trước và sau lệnh cho kết quả không đổi, số tệp mới bằng 0. Ghi chú HEAD vẫn vắng mặt.
+
+`git -C ../../tac/thu3 diff HEAD -- docs/THE_VONG_VA_REVIEW.md` xác nhận bản thử đã chép đúng câu S:57.
+
+Một biểu hiện khác thuộc cùng lớp là yêu cầu chép nguyên văn lý do. Tôi dùng nguyên dòng 41 của thẻ hiện hành làm lý do hợp lệ trong clone tạm, chạy `ghi --ly-do` từ linked worktree rồi đọc JSON tại common dir.
+
+| Phép đo | Kết quả |
+|---|---|
+| Rc `ghi` / `kiem` | 0 / 0 |
+| Độ dài lý do đầu vào | 117 ký tự |
+| Độ dài `chi_tiet` | 116 ký tự |
+| So nguyên văn | Sai |
+
+M:69 dùng `ly_do.strip()`. A3 hiện chỉ cần in đúng nguồn và có chữ tiếng Việt nên vẫn xanh.
+
+**Đề nghị sửa.** S:57 phân biệt lệnh tạo ghi chú với lệnh xem trợ giúp. Có thể dùng một dòng như sau:
+
+> Hook `pre-push` yêu cầu ghi chú cho SHA nhánh cần kiểm. Dùng `ghi` với `--run-dir` hoặc `--ly-do`, xem cú pháp bằng `python .githooks/duyet_truoc_push.py ghi --help`. Ghi chú chỉ chống quên, không thay K4 và không miễn luật nào.
+
+A3 cần đọc lại đủ bốn khóa của JSON và so nguyên văn `chi_tiet` của nguồn `ly_do`. Chỉ dùng phép loại khoảng trắng để xác định lý do rỗng nếu đó là quy tắc đã chọn. Tránh làm mất nội dung hợp lệ khi chuẩn hóa để kiểm.
+
+### F-13 · P2 · `pham-vi-nhac-sai-theo-ref-va-worktree`
+
+**S:15,54,57,62,64,138.**
+
+Có hai lời khai về phạm vi trái với cơ chế và với chính tiêu chí nghiệm thu.
+
+1. S:64,138 nói mọi nhánh đều cần ghi chú. S:54 loại `master`.
+2. S:62 nói vẫn đẩy được từ worktree chưa có module hay hook mới. S:54 và A1 lại bắt buộc chặn khi hook mới còn hoạt động nhưng module vắng mặt.
+
+**Bằng chứng tự đo**
+
+Chạy riêng các ca có sẵn bằng `GIT_CONFIG_GLOBAL=/dev/null python3 -B`, dùng `sys.setprofile` quan sát SHA, tệp ghi chú, module và trạng thái ref tại bare remote. Rc harness 0.
+
+| Trường hợp | Có ghi chú | Có module | Rc push | Remote |
+|---|---|---|---:|---|
+| `master`, gate xanh | Không | Có | 0 | Đúng SHA |
+| A1 `co` | Có | Có | 0 | Đúng SHA |
+| A1 `mat_module` | Có | Không | 1 | Không có ref |
+| A1 `xoa_ref` | Không cần | Không | 0 | Ref đã xóa |
+
+Đây là lời khai sai có hậu quả vận hành. Người dùng có thể hiểu rằng thiếu module là một trạng thái vẫn đẩy được, trong khi chính hook bắt buộc từ chối.
+
+**Đề nghị sửa.** Dùng thống nhất phạm vi các cập nhật không xóa vào `refs/heads/*` khác `master`. Phân biệt worktree chạy hook cũ hoặc không có hook mới với worktree chạy hook mới nhưng thiếu module. Trường hợp sau cần hướng dẫn khôi phục bộ hook đồng bộ. Khóa bằng bốn đối chứng trong bảng trên, giữ nguyên gate master.
+
+### F-14 · P3 · `bat-hook-thay-duong-mac-dinh`
+
+**S:42,53,63,71,84.**
+
+`core.hooksPath` chưa đặt vẫn có thể có hook riêng tại đường dẫn mặc định của clone. Đặt `.githooks` sẽ thay đường dẫn tìm tất cả hook của Git.
+
+**Bằng chứng tự đo**
+
+`git rev-parse --git-path hooks/pre-push` và `git rev-parse --git-path hooks/pre-commit`, rc 0 ở cả hai trạng thái.
+
+| Cấu hình | Đường dẫn pre-push | Đường dẫn pre-commit |
+|---|---|---|
+| Chưa đặt | `.git/hooks/pre-push` | `.git/hooks/pre-commit` |
+| `.githooks` | `.githooks/pre-push` | `.githooks/pre-commit` |
+
+S:71 mới khai ảnh hưởng của hook `pre-commit` trong kho. Chưa đo được clone triển khai thực tế nào có hook mặc định riêng bị thay thế, nên giữ P3.
+
+**Đề nghị sửa.** Khai rõ tác động của `bat` lên đường dẫn mặc định. Nếu cần bảo toàn hook riêng, thêm ca kiểm trạng thái đó và cảnh báo phù hợp. Tránh tự động sao chép hoặc nối các hook chưa biết nguồn gốc.
+
+## 4. Quét A1–A5 và D0–D8
+
+| Tiêu chí | Kết quả tự đo | Giới hạn |
+|---|---|---|
+| A1 | Hai nguồn qua, các vế chặn đúng lý do, `nhieu_ref` không cập nhật cả hai ref, xóa ref được | Hai ca EOL cũ còn vấn đề F-08 |
+| A2 | Một dương và chín âm đạt đúng nhánh kiểm | Cần làm rõ dữ liệu dẫn xuất ở F-08 |
+| A3 | Cả hai nguồn đều bị chặn trước ghi, qua sau ghi, remote đúng SHA | F-08 và F-09 |
+| A4 | Đoạn Bash thật bật cấu hình. Khi module trả 1 có `CANH BAO`, `DI-TIEP`, rc 0. Không truyền `PY` | Chỉ chạy đoạn đã khai |
+| A5 | Chín mutant khớp ID và loại ngoại lệ | Chưa thay cho receipt trên T |
+
+Quan sát trực tiếp ngoại lệ bằng `sys.settrace` khi chạy bộ thử, rc 0.
+
+| Mutant | ID thực tế | Khớp |
+|---|---|---|
+| D0 | `A1.thieu` | Có |
+| D1 | `A1.sha` | Có |
+| D2 | `A1.nguon` | Có |
+| D3 | `A2.head` | Có |
+| D4 | `A2.rc_bool` | Có |
+| D5 | `A2.bam` | Có |
+| D6 | `A2.khong_o_cuoi` | Có |
+| D7 | `A3.ly_do_rong` | Có |
+| D8 | `A4.giu_gia_tri_khac` | Có |
+
+Không phát hiện mutant nào chết nhầm ID. Cả chín ngoại lệ đều thuộc `TinHieuChotCa`.
+
+## 5. A6, write set và tính khả thi
+
+### Phạm vi và kích thước
+
+`git -C ../../tac/thu3 diff HEAD --numstat` cho kết quả:
+
+| Tệp | Thêm | Xóa |
+|---|---:|---:|
+| `.githooks/duyet_truoc_push.py` | 110 | 0 |
+| `.githooks/pre-push` | 8 | 0 |
+| `.githooks/pre_push_test.py` | 190 | 1 |
+| `.claude/hooks/session-start.sh` | 4 | 1 |
+| `docs/THE_VONG_VA_REVIEW.md` | 1 | 0 |
+| **Tổng** | **313** | **2** |
+
+Khớp S:122. Còn 137 dòng thêm so với trần 450 của ADR-0053 nếu đủ điều kiện kích hoạt. Các đề nghị sửa trên có thể thực hiện trong năm đường dẫn dự kiến.
+
+`_tinh_lop_tu_write_set` của `ops/lease_publish.py` trả `sensitive`. Hai OID ADR-0053/0055 đều có kết quả kiểm object và cha thứ nhất `0/128` đúng kỳ vọng, thuộc first-parent của `origin/master` cục bộ. Clone không shallow, `core.abbrev=7`. Không xác minh độ mới của remote vì cấm mạng.
+
+### Các phép đo A6
+
+| Phép đo | Kết quả |
+|---|---|
+| Danh sách đường dẫn, mode, `diff --check` | Khả thi. Bản thử đúng năm tệp, hook giữ `100755`, `diff --check` rc 0 |
+| Nội dung thẻ | **Có thể xanh giả** theo F-09 |
+| `14/14 dat` | Đạt trên bản thử, còn giới hạn F-08 |
+| Ruff | 0.17.8, rc 0, quét đủ bốn tệp Python trong `.githooks` |
+| `doctrine-scan` | Rc 0, 20 tệp, 0 vi phạm |
+| `adr-song` | Rc 0, 70/70 ADR |
+| `tl.py --selftest` | Không chạy theo chỉ thị |
+| `launcher_test.py --nhat-ky` | Có thể ghi và đọc ID thực tế, cần chạy đầy đủ trên B/T |
+| `t56` hai trạng thái | Cả hai lượt nhắm đích rc 0 trong clone tạm |
+| CI đúng T | Chưa đo |
+
+Tôi chạy `python3 -B .claude/dev/launcher_test.py --lap-ca <ID> --lan 1 --nhat-ky <tệp tạm>` trên bản thử với ba ID `t119_main_nhanh`, `t155_m3_hook_cuc_bo`, `r1474_cau_truc_hook`. Cả ba rc 0, nhật ký có dòng vào, dòng ra `qua` và `# XONG TRON VEN`.
+
+S:111 cải thiện đáng kể phép đo cũ. Khi nghiệm thu cần kiểm nhật ký hoàn chỉnh, đối chiếu từng ID và tách `BO QUA`. Hai tập bỏ qua bằng nhau vẫn chưa tự chứng minh một ca bắt buộc đã chạy.
+
+Đối với `t56`, tôi chạy lệnh S:112 trên clone tạm của SHA được review, đọc lại cấu hình trước từng lượt.
+
+| `core.hooksPath` | Rc đọc cấu hình | Rc t56 | stdout / stderr |
+|---|---:|---:|---|
+| Chưa đặt | 1 | 0 | 0 / 0 byte |
+| `.githooks` | 0 | 0 | 0 / 0 byte |
+
+Đây là bằng chứng khả thi của lệnh và hai cấu hình. T chính thức vẫn phải đo lại.
+
+### Windows và M9
+
+- **Windows `required`**, ADR-0060 M3 bước 2. Write set chứa `.claude/hooks/session-start.sh` và đặc tả khai tường minh.
+- **`full_mutant_audit: not_required`** theo M9 nếu giữ đúng write set. A5 vẫn bắt buộc.
+- Lưu ý khi thi công Windows, P:430 chuyển thư mục hiện hành vào đồ gá. Tôi đo thấy cả bốn ca A1–A4 kết thúc với cwd còn nằm trong thư mục tạm. Nên phục hồi cwd trước khi dọn thư mục. Chưa chạy Windows nên chưa kết luận có lỗi native.
+
+## 6. Luồng đẩy hợp lệ
+
+Trong phạm vi đã đo, chưa phát hiện luồng đẩy nhánh hợp lệ có đủ module, hook, Python và lịch sử EOL mà không có đường ghi chú.
+
+- Review máy hợp lệ dùng `--run-dir`.
+- Review người, miễn, sổ sách và sao lưu dùng `--ly-do`.
+- Đẩy nhiều ref cần ghi chú cho từng SHA thuộc diện kiểm.
+- `master`, tag và xóa ref giữ đường xử lý cũ.
+- Ghi từ linked worktree và đọc tại clone chính hoạt động.
+
+Trường hợp hook mới thiếu module bị chặn dù đã có ghi chú. Việc chặn phù hợp S:54. Lời mô tả đường ra tại S:62 cần sửa theo F-13.
+
+## 7. Bảng lớp ADR-0068
+
+Nguồn lịch sử:
+
+- L1 — `b30b10e251726880dabf3840e458ce5a22d5297c`
+- L2 — `923a712b82119b7fabd1722184db0a34adc65368`
+- L3 — `d71c14ebcc41240cee4b2cfd203aa3983202d45a`
+- Lượt hiện tại — `cdcf6463a07645720789f555cb085798ffbd4afa`
+
+| `class_slug` | ID | Nguồn | Mức mở | Cách vá chung và phép kiểm đóng lớp |
+|---|---|---|---|---|
+| `ca-am-va-dot-bien-khong-neo-dung-nguyen-nhan` | F-08 | L1–L3, hiện tại | P2 | Cô lập từng điều kiện sai, khẳng định lý do, kiểm trực tiếp tệp và nguyên nhân EOL |
+| `nghiem-thu-thieu-do-hanh-vi-thuc` | F-09 | L1–L3, hiện tại | P2 | Đối chiếu hướng dẫn với CLI thật, đọc lại JSON và so nguyên văn |
+| `pham-vi-nhac-sai-theo-ref-va-worktree` | F-13 | Hiện tại | P2 | Đồng nhất phạm vi ref, đối chứng master, module vắng và xóa ref |
+| `bat-hook-thay-duong-mac-dinh` | F-14 | Hiện tại | P3 | Khai ảnh hưởng của cấu hình lên các hook mặc định, kiểm đường dẫn hiệu lực |
+
+**Tổng 4 finding mở thuộc 4 lớp, gồm 2 lớp kế thừa tái xuất hiện và 2 lớp mới.**
+
+Đây là lượt `dac_ta` đầu tiên của WP1981, chưa có mẫu số chuyển tiếp hội tụ của packet này.
+
+Theo ADR-0069 Q3, Q4, F-08 và F-09 đều đã tính hai lần xuất hiện kế thừa. Lượt này là lần thứ ba của mỗi lớp. Phiên điều phối phải xét lại cách làm và ghi sổ `xet_lai_cach_lam` mới trước khi tiếp tục vá. Chưa chạm dừng cứng lần thứ năm.
+
+## 8. Tổng hợp evidence
+
+| Trạng thái | Bằng chứng |
+|---|---|
+| `passed` | `git diff HEAD^ HEAD --check`, rc 0. HEAD, tree, blob, băm đặc tả khớp |
+| `passed` | `GIT_CONFIG_GLOBAL=/dev/null python3 -B .githooks/pre_push_test.py` tại `thu3`, rc 0, 14/14 |
+| `passed` | Quan sát A1–A5 bằng Python, rc 0, 9/9 mutant đúng ID |
+| `passed` | `python3 -B -m ruff check --no-cache --select F .githooks`, rc 0. Ruff pin/probe `loi_ruff_ci()` trả `([], 3)` |
+| `passed` | `doctrine-scan`, `adr-song`, ba ca launcher nhắm đích và hai lượt t56, đều rc 0 |
+| `failed` | Đối chiếu hợp đồng và hành vi tại F-08, F-09, F-13 |
+| `skipped` | Không có ca bỏ qua trong 14 ca bản thử và ba ca launcher nhắm đích |
+| `not_run` | Full selftest, launcher đầy đủ, Windows, CI, connector, GitHub readback |
+| `not_measured` | B/T chính thức, lease, effective write set do dispatcher cấp, phê duyệt E2, dữ liệu REST gốc và hiệu quả sau merge |
+
+Tỷ lệ nền tính lại từ số đã khai là `109/294 = 37,0748%`. Không xác minh độc lập số run và số nhánh qua API.
+
+Snapshot cuối giữ nguyên HEAD/tree, băm index và nội dung checkout. `git diff --exit-code` cùng `git diff --cached --exit-code` đều rc 0. Không có path tracked thay đổi, untracked hoặc ignored mới. Băm diff bản thử trước và sau cùng bằng `1b063734c5dd66eda25535648ca7178e26d740aec689d12cf07356317af9bc0a`.
+
+Không sửa checkout được review, không commit vào kho được giao, không ghi GitHub và không gọi mạng. Các phép thử Git dùng đồ gá hoặc clone tạm ngoài checkout.
+
+**Chưa đủ điều kiện đóng băng đặc tả WP1981 r1.**
+
+KET_LUAN: changes_requested

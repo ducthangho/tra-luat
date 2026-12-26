@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1981",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "610699f58dd70f365ba81da1c3b19237067c4b8cb534e31dfaf716457a57ef29",
+  "luc": "2026-12-26T18:32:39Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1981/review/dac_ta-1/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-08",
+      "class_slug": "ca-am-va-dot-bien-khong-neo-dung-nguyen-nhan",
+      "muc": "P2"
+    },
+    {
+      "id": "F-09",
+      "class_slug": "nghiem-thu-thieu-do-hanh-vi-thuc",
+      "muc": "P2"
+    },
+    {
+      "id": "F-13",
+      "class_slug": "pham-vi-nhac-sai-theo-ref-va-worktree",
+      "muc": "P2"
+    },
+    {
+      "id": "F-14",
+      "class_slug": "bat-hook-thay-duong-mac-dinh",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ca-am-va-dot-bien-khong-neo-dung-nguyen-nhan",
+      "finding_ids": [
+        "F-08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-do-hanh-vi-thuc",
+      "finding_ids": [
+        "F-09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-nhac-sai-theo-ref-va-worktree",
+      "finding_ids": [
+        "F-13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bat-hook-thay-duong-mac-dinh",
+      "finding_ids": [
+        "F-14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

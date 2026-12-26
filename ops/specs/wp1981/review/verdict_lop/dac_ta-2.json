@@ -1,0 +1,82 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1981",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "603c5d159860cb41cad9940bd16f848185a37a517dd46da420f2861b1cdfddbe",
+  "luc": "2026-12-26T18:44:21Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1981/review/dac_ta-2/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-13",
+      "class_slug": "pham-vi-nhac-sai-theo-ref-va-worktree",
+      "muc": "P2"
+    },
+    {
+      "id": "F-14",
+      "class_slug": "bat-hook-thay-duong-mac-dinh",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-nhac-sai-theo-ref-va-worktree",
+      "finding_ids": [
+        "F-13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bat-hook-thay-duong-mac-dinh",
+      "finding_ids": [
+        "F-14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ca-am-va-dot-bien-khong-neo-dung-nguyen-nhan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-do-hanh-vi-thuc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-08",
+      "class_slug": "ca-am-va-dot-bien-khong-neo-dung-nguyen-nhan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "dac_ta-2/stdout.log mục 2: bốn vế âm A3 và hai ca EOL đúng lý do, D10 chết đúng ID"
+    },
+    {
+      "finding_id_truoc": "F-09",
+      "class_slug": "nghiem-thu-thieu-do-hanh-vi-thuc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "dac_ta-2/stdout.log mục 2: JSON đủ bốn khoá, lý do giữ nguyên văn, D9 chết đúng ID"
+    },
+    {
+      "finding_id_truoc": "F-13",
+      "class_slug": "pham-vi-nhac-sai-theo-ref-va-worktree",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "dac_ta-2/stdout.log mục 3: lệnh khôi phục mới làm mất thay đổi ở tệp khác"
+    },
+    {
+      "finding_id_truoc": "F-14",
+      "class_slug": "bat-hook-thay-duong-mac-dinh",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "dac_ta-2/stdout.log mục 3: phiên cloud sau bật lại trên clone đã dùng"
+    }
+  ]
+}

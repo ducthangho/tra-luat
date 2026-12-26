@@ -109,7 +109,7 @@ index d336067..ab9486e 100644
              bn.them("nhanh", ten, "chuyen_lich", sha, "H4.toi_da", ghi_chu=f"vượt trần {a.toi_da} nhánh mỗi lượt")
              continue
 diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
-index 967d908..ef5f1e6 100644
+index 967d908..40de811 100644
 --- a/ops/don_rac_test.py
 +++ b/ops/don_rac_test.py
 @@ -140,9 +140,13 @@ os.execv(THAT, [THAT, *a])
@@ -193,7 +193,7 @@ index 967d908..ef5f1e6 100644
          _, d, _ = k.chay("nhanh", ap=True, them=("--toi-da", "1"), rc_mong=0)
          bang(tt(d, "nhanh", "ops/z-cu") == ("da_lam", None) and not k.con("ops/z-cu"), f"nhánh cũ nhất chưa xoá: {d['muc']}")
          bang(tt(d, "nhanh", "ops/m-giua") == ("chuyen_lich", "H4.toi_da") and k.con("ops/m-giua"), f"{d['muc']}")
-@@ -583,6 +586,86 @@ def h4_toi_da_cu_nhat_truoc():
+@@ -583,6 +586,88 @@ def h4_toi_da_cu_nhat_truoc():
          bang(rc == 2 and "--toi-da" in e, f"--toi-da đi với --packet phải rc 2: rc={rc} {e[-200:]}")
  
  
@@ -227,6 +227,8 @@ index 967d908..ef5f1e6 100644
 +            _, d, _ = k.chay("nhanh", ap=ap, them=them, rc_mong=0, chen=GHIM)
 +            for ten in giu:
 +                khong_xoa(k, d, ten, "giu", dau)
++            ds = [m["dich"] for m in d["muc"] if m["loai"] == "nhanh"]
++            bang(them or ds == sorted(ds), f"[thu tu] {dau} {ds}")   # không trần: theo tên, như trước wp1929
 +            bang(tt(d, "nhanh", "ops/dung-7") == dung and k.con("ops/dung-7") == (dau != "[that]"), f"[bien] {dau} {tt(d, 'nhanh', 'ops/dung-7')}")
 +            bang(tt(d, "nhanh", "ops/cu-1s") == (cu and (cu, None)) and k.con("ops/cu-1s") == (not ap), f"[cu] {dau} {tt(d, 'nhanh', 'ops/cu-1s')}")
 +
@@ -280,7 +282,7 @@ index 967d908..ef5f1e6 100644
  def _wf():
      import yaml
      return yaml.safe_load(MA["wf"].read_text(encoding="utf-8"))
-@@ -1318,14 +1401,58 @@ def ci1_mau_dang_ky_duong_va_am():
+@@ -1318,14 +1403,60 @@ def ci1_mau_dang_ky_duong_va_am():
  # ------------------------------------------------------------------ đột biến
  
  DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
@@ -316,6 +318,8 @@ index 967d908..ef5f1e6 100644
 +     "y01_bien_7_ngay_ba_che_do"),
 +    ("tuoi_van_tao_tag", "don_rac", "t is None else \"giu\", sha, \"D6.tuoi\")\n", "t is None else \"giu\", sha, \"D6.tuoi\")\n            git(td.g, \"push\", a.remote, f\"{sha}:refs/tags/luu-tru/{ten}\")\n",
 +     "y01_bien_7_ngay_ba_che_do"),
++    ("tuoi_doi_thu_tu_khi_khong_tran", "don_rac", "(td.ngay[t] or 0 if a.toi_da is not None else 0, t)", "(td.ngay[t] or 0, t)",
++     "y01_bien_7_ngay_ba_che_do"),
 +    ("tuoi_ap_dot_1", "don_rac", "        if a.packet is None and (t is None or t > moc):", "        if (a.packet is None or a.dot == 1) and (t is None or t > moc):",
 +     "y02_hai_dot_cua_packet_khong_xet_tuoi"),
 +    ("tuoi_ap_dot_2", "don_rac", "        if a.packet is None and (t is None or t > moc):", "        if (a.packet is None or a.dot == 2) and (t is None or t > moc):",
@@ -341,7 +345,7 @@ index 967d908..ef5f1e6 100644
      ("toi_da_voi_packet", "don_rac", "    if getattr(a, \"toi_da\", None) is not None and (a.packet is not None or a.toi_da < 1):", "    if False:", "h4_toi_da_cu_nhat_truoc"),
      ("wf_lam_that_vo_dk", "wf", "          if [ \"$LAM_THAT\" = \"true\" ]; then co=(--ap-dung --toi-da \"$TOI_DA\"); fi", "          co=(--ap-dung --toi-da \"$TOI_DA\")", "l02_workflow_mac_dinh_chay_kho"),
      ("wf_bieu_thuc_rong", "wf", "(github.event_name == 'workflow_dispatch' && inputs.ap_dung) }}", "(github.event_name == 'workflow_dispatch') }}", "l02_workflow_mac_dinh_chay_kho"),
-@@ -1404,7 +1531,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+@@ -1404,7 +1535,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
      ("noi_mau_ci", "ci", "    \"ops/don_rac_test.py\": r\"(?ms)\\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\\b).*^CA: ([1-9]\\d*)/(\\1) dat", "    \"ops/don_rac_test.py\": r\"(?ms)\\A.*^CA: (\\d+)/(\\d+) dat", "ci1_mau_dang_ky_duong_va_am"),
  )
  TU_KIEM = (   # (tên, tệp, gốc, thay, ca đích, hạng mong đợi)

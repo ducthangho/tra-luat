@@ -13318,7 +13318,7 @@ def r1488_github_path_chi_ghi_khi_thanh_cong():
                 f"[ -f {q(str(co))} ] && exit 1; echo 'ripgrep 14.1.0'")})
             mong = b"" if kieu == "stdout" else f"{uv}\n".encode()
             bang(co.exists() and p.returncode == 0 and _r1488_json(p.stdout, "rg") and tep(s) == mong,
-                 f"({'A' if kieu == 'stdout' else "A'"}) GITHUB_PATH sai sau luot dau loi: rc={p.returncode} "
+                 ("(A)" if kieu == "stdout" else "(A')") + f" GITHUB_PATH sai sau luot dau loi: rc={p.returncode} "
                  f"GITHUB_PATH={tep(s)!r} mong={mong!r} {p.stderr[-200:]}")
     with San() as s:   # (B)
         tot = s / "tot"

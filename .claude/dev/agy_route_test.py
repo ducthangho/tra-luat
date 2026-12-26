@@ -25,6 +25,7 @@ SEN_TL = "SENTINEL-TL-GEMINI-7f3a"       # giá trị canh gác của TL_GEMINI_
 SEN_GEM = "SENTINEL-GEMINI-2b9c"         # của GEMINI_API_KEY ở cha
 SEN_GOO = "SENTINEL-GOOGLE-5d1e"         # của GOOGLE_API_KEY ở cha
 SEN_AC = "SENTINEL-AGENT-CREDS-9e4f"     # khoá tl giả (agent-creds-exec) đặt cho con
+SEN_LOI = "SENTINEL-STDERR-AGY-4c1d"     # stderr của agy giả: chỉ để phân loại, không được ra ngoài
 SEN_ALL = (SEN_TL, SEN_GEM, SEN_GOO, SEN_AC)
 TRAN_CA = 40                             # giây cho MỘT lần chạy agy_route (agy giả treo ⇒ ca ĐỎ, không treo bộ test)
 
@@ -45,9 +46,8 @@ with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
 if kieu == "version":
     sys.stdout.write(os.environ.get("FAKE_VERSION_OUT", "1.6.0\n"))
     sys.exit(int(os.environ.get("FAKE_VERSION_RC", "0")))
-if os.environ.get("FAKE_SETTINGS_REJECT") == "1" and "--settings" in a:
-    sys.exit(2)
 if kieu == "models":
+    sys.stderr.write(os.environ.get("FAKE_MODELS_ERR", ""))
     sys.stdout.write(os.environ.get("FAKE_MODELS_OUT", ""))
     sys.exit(int(os.environ.get("FAKE_MODELS_RC", "0")))
 if kieu == "usage":
@@ -568,10 +568,37 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
         rc, _, _, nk, _ = b.chay_o2(["exec", "--", *co, "-p", "x"], b.env(FAKE_USAGE=b.usage()))
         bang(t, rc == 2 and nk == [], f"co cam {co}: rc={rc} {nk}")
     ban_o1 = b.tao_ban("o1", p0="None", o2="None", tc=repr('{"modelProvider":""}'))
-    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()), modun=ban_o1)
-    bang(t, rc == 0 and all("--settings" in x["argv"] for x in nk if x["kieu"] != "version"), f"O1: rc={rc} {nk}")
-    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_SETTINGS_REJECT="1"), modun=ban_o1)
-    bang(t, rc == 2 and _dem(nk, "run") == 0, f"O1 reject: rc={rc} {nk}")
+    # #1932 F14: agy từ chối chính cờ tăng cường ⇒ rc 2 và nói đúng nguyên nhân; chưa đăng nhập ⇒ rc 3 như cũ; rc 0 thì không xét stderr.
+    # Mỗi hàng: rc và stderr của `models`, rc của `exec`, số lời gọi `models`.
+    for rc_m, loi, mong, lan in ((1, 'Error: --settings: invalid value for setting "modelProvider": unrecognized value ""\n', 2, 2),
+                                 (2, "flags provided but not defined: -settings\n", 2, 1),
+                                 (1, "Fetching available models...\nError: --settings must be a JSON object\n", 2, 2),
+                                 (1, "Error: Please sign in.\n", 3, 2),
+                                 (1, "Error: Please sign in.\n  --settings\n  Error: --settings: la\n", 3, 2),
+                                 (1, "Error: --settings-x: la\n", 3, 2),
+                                 (0, "Error: --settings: la\n", 0, 1)):
+        rc, out, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_RC=str(rc_m), FAKE_MODELS_ERR=loi + SEN_LOI, GEMINI_API_KEY=SEN_GEM, AGY_LLM_GATEWAY_URL="x"), modun=ban_o1)
+        bang(t, rc == mong and [x["kieu"] for x in nk] == ["version", *["models"] * lan, *(["usage", "run"] if mong == 0 else [])]
+             and all("--settings" in x["argv"] for x in nk[1:]) and nk[1] == nk[lan] and nk[1]["cam"] == [] and nk[1]["env"]["GEMINI_API_KEY"] is None
+             and SEN_LOI not in out + err and (mong == 0 or "chan nguon" not in err and ("tu choi co tang cuong --settings" in err) == (mong == 2)
+                                               and ("chua dang nhap" in err) == (mong == 3)), f"models rc={rc_m} {loi!r}: rc={rc} {nk} {err}")
+    # Gọi thẳng `kiem_sub`. Mỗi hàng: gửi cờ, rc các lần `models`, có `tu_choi_co`, các lời gọi [gộp stderr, hạn, đúng lệnh, env đã lọc, đúng cwd].
+    khac = os.path.abspath(os.path.join(b.cwd_sach, "khac")); os.makedirs(khac, exist_ok=True)   # khác cwd của tiến trình gọi
+    dau, lai = [0, 120, True, True, True], [1, 15, True, True, True]
+    hang = [[1, [1, 1], True, [dau, lai]], [1, [1, 0], False, [dau, lai]], [1, [1, None], False, [dau, lai]], [1, [2], True, [dau]],
+            [1, [None], False, [dau]], [0, [1], False, [dau]], [0, [2], False, [dau]]]
+    sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
+          "e, sen, kq, co = dict(json.loads(sys.argv[2]), GEMINI_API_KEY='x', AGY_LLM_GATEWAY_URL='x'), sys.argv[4], [], m.TANG_CUONG_SETTINGS\n"
+          "def chay(lenh, env, han, gop_loi=False):\n"
+          " if lenh[-1] != 'models': return 1, ''\n"
+          " goi.append([int(gop_loi), han, lenh == ['agy', *(['--settings', m.TANG_CUONG_SETTINGS] if gui else []), 'models'], env == m.dung_env(e, 'sub') != e, m._CWD_CHAY == sys.argv[5]]); return (rcs + [1, 1])[len(goi) - 1], 'Error: --settings: ' + sen\n"
+          "m._chay = chay\n"
+          "for gui, rcs, _, _ in json.loads(sys.argv[3]):\n"
+          " goi, m.TANG_CUONG_SETTINGS = [], co if gui else None; k = m.kiem_sub('agy', e, None, cwd=sys.argv[5])\n"
+          " kq.append([k['dung'], k['chan_nguon'], k.get('tu_choi_co', False), f'rc={rcs[0]}' in k['ly_do'], sen in str(k), goi])\n"
+          "print(json.dumps(kq))")
+    p = subprocess.run([sys.executable, "-c", sc, str(ban_o1), json.dumps(b.env()), json.dumps(hang), SEN_LOI, khac], cwd=b.cwd_sach, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
+    bang(t, p.returncode == 0 and json.loads(p.stdout) == [[False, False, h[2], True, False, h[3]] for h in hang], f"kiem_sub tu choi co: rc={p.returncode} {p.stdout} {p.stderr}")
     sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); e=json.loads(sys.argv[3]); "
           "a, ev, bn = m.chuan_bi_kiem_khoa(e, agy_bin=sys.argv[2]); m.kiem_lai_bien_nhan(bn, e); doi=False\ntry:\n m.kiem_lai_bien_nhan(bn, dict(e, TL_AGY_BIN='khac', KHOA_KHAC='1'))\nexcept m.LoiCauHinh:\n doi=True\nprint(json.dumps({'bn': bn, 'doi': doi}))")
     if b.log.exists(): b.log.unlink()
@@ -631,6 +658,25 @@ DB = [
     ("P0_bo_tang_cuong", "TANG_CUONG_SETTINGS = '{\"modelProvider\":\"\"}'", "TANG_CUONG_SETTINGS = None", "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("P0_tang_cuong_ep_khoa", "'{\"modelProvider\":\"\"}'", "'{\"modelProvider\":\"gemini\"}'", "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("P0_tang_cuong_dung_sau", "[agy_abs, *_tang_cuong_co(), *doi_so]", "[agy_abs, *doi_so, *_tang_cuong_co()]", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_khong_hoi_lai", "    if rc is None or rc == 2:", "    if True:", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_bo_rc2_lan_dau", "    if rc is None or rc == 2:\n        return rc == 2", "    if rc is None or rc == 2:\n        return False", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_nhan_rc0_lan_hai", "bool(rc) and _TU_CHOI_CO_RE", "rc is not None and _TU_CHOI_CO_RE", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_nhan_qua_han_lan_hai", "bool(rc) and _TU_CHOI_CO_RE", "rc != 0 and _TU_CHOI_CO_RE", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_hoi_lai_khi_qua_han", "    if rc is None or rc == 2:", "    if rc == 2:", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_nhan_khi_khong_gui_co", "if rc != 0 and tc and _tu", "if rc != 0 and _tu", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_hoi_lai_khong_gop_stderr", "HOI_LAI_TIMEOUT, cwd, gop_loi=True)", "HOI_LAI_TIMEOUT, cwd)", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_chay_bo_qua_gop_loi", "stderr=subprocess.STDOUT if gop_loi else subprocess.DEVNULL", "stderr=subprocess.DEVNULL", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_hoi_lai_han_dai", "_chay_tai(lenh, env, HOI_LAI_TIMEOUT, cwd", "_chay_tai(lenh, env, MODELS_TIMEOUT, cwd", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_hoi_lai_env_chua_loc", "_chay_tai(lenh, env, HOI_LAI_TIMEOUT, cwd", "_chay_tai(lenh, dict(os.environ), HOI_LAI_TIMEOUT, cwd", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_hoi_lai_sai_cwd", "HOI_LAI_TIMEOUT, cwd, gop", "HOI_LAI_TIMEOUT, None, gop", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_hoi_lai_bo_co", "_chay_tai(lenh, env, HOI_LAI_TIMEOUT", "_chay_tai([lenh[0], lenh[-1]], env, HOI_LAI_TIMEOUT", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_khop_dong_thut_dau", 'r"^Error: --settings[', 'r"^\\s*Error: --settings[', "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_khop_co_ten_khac", '--settings[:\\s]"', '--settings"', "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_bo_khoang_trang", '--settings[:\\s]"', '--settings:"', "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_chi_xet_dong_dau", '--settings[:\\s]", re.M)', '--settings[:\\s]")', "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_goi_la_chan_nguon", '"chan_nguon": False, "tu_choi_co": True', '"chan_nguon": True, "tu_choi_co": True', "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_exec_ra_rc3", '    if k.get("tu_choi_co"):\n', "    if False:\n", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("F14_in_dau_ra_hoi_lai", "HOI_LAI_TIMEOUT, cwd, gop_loi=True)\n", "HOI_LAI_TIMEOUT, cwd, gop_loi=True)\n    print(ra, file=sys.stderr)\n", "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("R2_loc_phan_biet_hoa_thuong", "    ku = ten.upper()\n", "    ku = ten\n", "ragy_env_khoa"),
     ("B6_dotenv_bo_hai_cham", "\\s*[=:]", "\\s*[=]", "ragy_kiem_nguon_hop_va_kiem_sub"),
     ("B6_bo_gemini_env_cua_cwd", '(d / ".gemini" / ".env", "dotenv"), ', "", "ragy_kiem_nguon_hop_va_kiem_sub"),

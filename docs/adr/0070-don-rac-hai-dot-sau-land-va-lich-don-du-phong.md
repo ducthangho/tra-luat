@@ -45,7 +45,10 @@ tại chỗ) và tệp trên nhánh mặc định (`git grep`) — không chỗ 
 xoá. Bản ghi M8 và biên nhận D10 dẫn hiện vật bằng permalink SHA.
 
 **D6 — Lịch dọn dự phòng.** (a) Workflow GitHub chạy mỗi ngày trên runner GitHub, quét toàn kho, làm đợt 2 cho packet
-đã đóng và xoá nhánh theo D5, đóng PR theo D7; chạy được khi máy chủ kho tắt. (b) Task Windows trên máy chủ kho mỗi ngày
+đã đóng và xoá nhánh theo D5, đóng PR theo D7; chạy được khi máy chủ kho tắt. Lượt quét toàn kho không xoá và không tạo
+tag cho nhánh có commit đầu nhánh chưa đủ 7 ngày, tính từ ngày committer tới `luc_utc` của biên nhận: gồm cả ngày ở tương
+lai và nhánh đã nằm trong nhánh mặc định; ngày không đọc được thì cũng không xoá. Hai đợt D3, D4 của một packet không
+xét tuổi (#1929). (b) Task Windows trên máy chủ kho mỗi ngày
 và lúc đăng nhập, `StartWhenAvailable`, lượt lỡ chạy bù; dọn theo D8.
 
 **D7 — Đóng PR.** Khi packet land: đóng mọi PR khác còn mở của cùng packet, comment "thay bởi #X (đã land)". Lịch dọn:

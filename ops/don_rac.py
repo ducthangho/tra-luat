@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
 DAU_GUONG = "don-rac-guong.json"
 TRAN_CHUA_THEO_DOI = 30 * 1024 * 1024          # D8.lon
 TUOI_GIU = timedelta(hours=24)                   # D8.tuoi — hằng số, không có cờ đổi
+TUOI_NHANH = timedelta(days=7)                   # D6.tuoi — chỉ lượt quét toàn kho; hằng số, không có cờ đổi
 GIU_SAO_LUU = timedelta(days=90)                 # H17
 RE_SAO_LUU = re.compile(r"^(\d{8}T\d{6}Z)-[0-9a-f]{8}$")
 RE_SHA40 = re.compile(r"^[0-9a-f]{40}$")
@@ -311,6 +312,28 @@ def dan_url(td, ten):
     return any(m in cm for m in mau)   # tra tập, O(1) mỗi nhánh
 
 
+def ngay_theo_sha(g, ds):
+    """D6.tuoi (wp1944): {SHA: giờ committer, giây unix}, đọc từ byte gốc của commit. Không qua phép đọc ngày của git (nó đổi
+    số âm, số tràn và phụ thuộc commit-graph). Dòng committer không đúng khuôn, thiếu hay lặp thì SHA ấy vắng mặt."""
+    ds = sorted(set(ds))
+    rc, o, e = git(g, "-c", "core.useReplaceRefs=false", "cat-file", "--batch", nhap="".join(f"{s}\n" for s in ds).encode())
+    if rc != 0:
+        raise Dung(3, f"đọc ngày commit rc={rc}: {e.decode('utf-8', 'replace').strip()[:300]}")
+    ngay, i = {}, 0
+    for s in ds:
+        dau, _, _ = o[i:i + 100].partition(b"\n")
+        if not re.fullmatch(s.encode() + rb" commit [0-9]+", dau):
+            raise Dung(3, f"đọc ngày commit {s}: {dau.decode('utf-8', 'replace')}")
+        i += len(dau) + 1
+        nd = o[i:i + int(dau.split()[2])]
+        i += len(nd) + 1
+        dong = [d for d in nd.partition(b"\n\n")[0].split(b"\n") if d.startswith(b"committer ")]
+        m = re.fullmatch(rb"committer .*> ([1-9][0-9]{0,11}) [+-][0-9]{4}", dong[0]) if len(dong) == 1 else None
+        if m:
+            ngay[s] = int(m[1])
+    return ngay
+
+
 def xet_xoa(td, ten, sha, dot, tag_gia):
     """Trả (ma, trang_thai) của điều D5 đầu tiên giữ nhánh, hay (None, None) nếu xoá được."""
     nam_tron = td.nam_tron(sha)
@@ -360,14 +383,15 @@ def lenh_nhanh(a, bn):
             ung_vien = list(nhanh_n)
     else:
         ung_vien = [t for t in td.nhanh if t != td.mac_dinh]
-    tuoi = {}
-    if a.toi_da is not None:   # H4: lịch làm thật tối đa N nhánh mỗi lượt, commit đầu cũ nhất trước
-        for d in git_ra(td.g, "for-each-ref", "--format=%(committerdate:unix) %(refname:lstrip=2)", "refs/heads").splitlines():
-            t, _, ten = d.partition(" ")
-            tuoi[ten] = int(t)
-    da_xu_ly = 0
-    for ten in sorted(ung_vien, key=lambda t: (tuoi.get(t, 0), t)):
+    ngay = ngay_theo_sha(td.g, td.nhanh.values()) if a.packet is None else {}
+    moc = (datetime.strptime(bn.d["luc_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) - TUOI_NHANH).timestamp()
+    da_xu_ly = 0   # H4: lịch làm thật tối đa N nhánh mỗi lượt, commit đầu cũ nhất trước; ngày không đo được xếp đầu
+    for ten in sorted(ung_vien, key=lambda t: (ngay.get(td.nhanh[t], 0) if a.toi_da is not None else 0, t)):
         sha = td.nhanh[ten]
+        t = ngay.get(sha)
+        if a.packet is None and (t is None or t > moc):   # D6.tuoi: trước khi tạo tag, trước trần H4
+            bn.them("nhanh", ten, "khong_do_duoc" if t is None else "giu", sha, "D6.tuoi")
+            continue
         if a.toi_da is not None and a.ap_dung and da_xu_ly >= a.toi_da:
             bn.them("nhanh", ten, "chuyen_lich", sha, "H4.toi_da", ghi_chu=f"vượt trần {a.toi_da} nhánh mỗi lượt")
             continue

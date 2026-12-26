@@ -1,0 +1,114 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1936",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "8a56385abad4ac302930e3d04dc600091628fb5d",
+  "luc": "2026-12-26T08:39:50Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1936/review/ma-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phan-nhanh-tls-may",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "muc": "P2"
+    },
+    {
+      "id": "F10",
+      "class_slug": "dinh-danh-helper-https",
+      "muc": "P2"
+    },
+    {
+      "id": "F13",
+      "class_slug": "uu-tien-tls-build-options",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-nhanh-tls-may",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dinh-danh-helper-https",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thong-diep-thieu-tls",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "escape-neo-regex",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "uu-tien-tls-build-options",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-nhanh-tls-may",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Thêm rồi xóa và env=None đỏ G3. Khóa thừa giá trị None lọt t314 rc=0."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Sai hồ sơ, băm hoặc SHA đỏ G1. Ba đột biến proxy, image và audit riêng GnuTLS lọt sáu ca rc=0."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "dinh-danh-helper-https",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đổi đường dẫn trực tiếp đỏ G2. Fallback có is_file hoặc qua env ldd lọt trên ELF rc=0."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "thong-diep-thieu-tls",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Nối hậu tố làm G2 và M riêng rẽ rc=1."
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "escape-neo-regex",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "AST giữ nguyên hai chuỗi regex, SyntaxWarning 4 xuống 2 như base, 13/13 đúng chốt."
+    }
+  ]
+}

@@ -1,0 +1,629 @@
+From d56910fc7097c8abcbfe15a7f3b1497dd013c089 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 07:47:59 +0000
+Subject: [PATCH 1/4] =?UTF-8?q?test(lease=5Fpublish):=20ca=20kh=C3=B4ng=20?=
+ =?UTF-8?q?nh=E1=BA=B1m=20=C4=91o=20TLS=20d=C3=B9ng=20h=E1=BB=93=20s=C6=A1?=
+ =?UTF-8?q?=20c=C3=B3=20TLS=20c=E1=BB=91=20=C4=91=E1=BB=8Bnh,=20ph=C3=A9p?=
+ =?UTF-8?q?=20=C4=91o=20TLS=20th=E1=BA=ADt=20c=C3=B3=20ca=20ri=C3=AAng=20(?=
+ =?UTF-8?q?#1936)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Container Claude Code trên web bọc git-remote-https bằng script nên
+hoso_adapter_do trả mã 12, làm t136, t139, t222, t231, t235 đỏ dù không ca nào
+nhằm đo TLS. Bốn ca lấy hồ sơ từ _hoso_tls_co_dinh; t314 giữ phép đo TLS thật,
+khoá hợp đồng của hàm ấy và đăng ký chín đột biến. Không sửa lease_publish.py.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015Gtxrc7eYECxRBWkysdj3j
+---
+ ops/lease_publish_test.py | 92 ++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 87 insertions(+), 5 deletions(-)
+
+diff --git a/ops/lease_publish_test.py b/ops/lease_publish_test.py
+index 27fd2b9..89b89a3 100644
+--- a/ops/lease_publish_test.py
++++ b/ops/lease_publish_test.py
+@@ -6982,6 +6982,14 @@ def t135_M3_check_thuan_mac_dinh_va_du_bao_chi_them_dong():
+         chot(rc == 0, f"check KHÔNG --du-bao vẫn thuần, không chạm sổ: {rc} {e!r}")
+ 
+ 
++def _hoso_tls_co_dinh(mod, tls: str = "OpenSSL 3.0.0", git_exe: str | None = None) -> dict:
++    """#1936: hồ sơ adapter THẬT của máy đang chạy, riêng TLS là giá trị cố định. Cho ca không nhằm đo TLS: Git của container
++    Claude Code trên web bọc `git-remote-https` bằng script nên không đo được. Phép đo TLS thật ở `t314`."""
++    from unittest import mock
++    with mock.patch.object(mod, "_tls_tu_git_https_linux", return_value=tls):      # hàm này được hỏi trước trên MỌI nền
++        return dict(mod.hoso_adapter_do(git_exe), tls_thu_vien=tls)
++
++
+ @ca
+ def t136_A2_adapter_nguon_ghim_danh_tinh_profile_duyet_va_khong_doc_config_kho():
+     """A2/ADR-0047: discovery qua endpoint tường minh với env con TỪ RỖNG; profile chưa duyệt ⇒ 12 (mỏ neo A0
+@@ -6995,7 +7003,7 @@ def t136_A2_adapter_nguon_ghim_danh_tinh_profile_duyet_va_khong_doc_config_kho()
+         goc = s / "origin.git"
+         subprocess.run(["git", "-C", str(goc), "symbolic-ref", "HEAD", "refs/heads/master"], check=True)
+         sha = _g_a0(cay, "rev-parse", "origin/master")
+-        hoso = mod.hoso_adapter_do()
++        hoso = _hoso_tls_co_dinh(mod)
+         digest = mod.bam_ho_so(hoso)
+         chot(hoso["git_path"] == mod._git_exe_toi_thieu() and len(digest) == 64, f"hồ sơ adapter: {hoso}")
+         ep = f"file://{goc}"
+@@ -14257,10 +14265,9 @@ def t217_a9_regex_dong_bo_LEASE_ID_san_pham():
+ 
+ @ca
+ def t222_a1a_profile_v2_required_vs_audit_and_runner_tristate():
+-    mod = _nap_cong(); h = mod.hoso_adapter_do()
++    mod = _nap_cong(); h = _hoso_tls_co_dinh(mod)
+     required = {"schema_version", "git_path", "git_version", "credential_helper", "tls_thu_vien", "http_sslCAInfo", "http_sslCAPath", "proxy", "endpoint", "image_os", "image_version"}
+     chot(h["schema_version"] == 2 and set(h) == required | {"git_sha256"}, f"A1 keys: {sorted(h)}")
+-    chot(isinstance(h["tls_thu_vien"], str) and len(h["tls_thu_vien"].split()) >= 2, f"A1 TLS must have name/version: {h['tls_thu_vien']!r}")
+     for bad in ("OpenSSL", "OpenSSL ", " 3.0", "OpenSSL\n3.0", "OpenSSL unknown"):
+         rc, _ = _ma_chan(mod, mod.kiem_mien_ho_so, dict(h, tls_thu_vien=bad))
+         chot(rc == 12, f"A1 TLS name/version domain accepted {bad!r}: {rc}")
+@@ -14497,7 +14504,7 @@ def t230_a1a_m4_one_clock_snapshot():
+ @ca
+ def t231_a1a_A4_mutant_to_case_matrix():
+     from unittest import mock; mod = _nap_cong()
+-    h = dict(mod.hoso_adapter_do(), image_os="runner-os", image_version="runner-v")
++    h = dict(_hoso_tls_co_dinh(mod), image_os="runner-os", image_version="runner-v")
+     original_domain, original_digest = mod.kiem_mien_ho_so, mod.bam_ho_so
+     class Signal(AssertionError): pass
+     cases = {}
+@@ -14753,7 +14760,7 @@ def t234_a1a_recursive_yaml_duplicate_unknown_and_cli_invariance():
+ @ca
+ def t235_a1a_audit_presence_does_not_control_discovery():
+     from io import StringIO; from types import SimpleNamespace; from unittest import mock
+-    mod = _nap_cong(); h = mod.hoso_adapter_do(); digest = mod.bam_ho_so(h); omitted = {k: v for k, v in h.items() if k != "git_sha256"}
++    mod = _nap_cong(); h = _hoso_tls_co_dinh(mod); digest = mod.bam_ho_so(h); omitted = {k: v for k, v in h.items() if k != "git_sha256"}
+     # #1331: `subprocess.run` không `text=True` trả BYTES; đối tượng mới mỗi lời gọi vì `_chay_utf8` gán lại stdout/stderr.
+     answer = lambda *a, **k: SimpleNamespace(returncode=0, stdout=("ref: refs/heads/master\tHEAD\n" + "a" * 40 + "\trefs/heads/master\n").encode(), stderr=b"")
+     with mock.patch.object(mod, "_git_exe_toi_thieu", return_value=h["git_path"]), mock.patch.object(mod, "_repo_tam_co_lap", return_value=HERE), \
+@@ -19885,6 +19892,81 @@ def t313_wp1920_nhom_chi_con_zombie_la_da_chet_con_chau_song_thi_khong():
+             _im_ngoai_le(os.killpg, p.pid, 9); p.wait()
+ 
+ 
++def _kiem_wp1936_tls(mod):
++    """Các chốt của `t314`. `G*`: Git giả, giống nhau trên mọi máy. `M`: Git thật của máy đang chạy."""
++    import hashlib
++    from types import SimpleNamespace
++    from unittest import mock
++    git = mod._git_exe_toi_thieu(); that_run, KHONG = subprocess.run, "Git không báo tên và phiên bản TLS"
++    toi_thieu = {"PATH": str(Path(git).parent), "LC_ALL": "C"}; envs = []
++
++    def gia(ham, dong="", script=False, curl=b""):
++        """Gọi `ham()` như trên Linux: `git` khai `dong`; helper HTTPS là script hay nhị phân; libcurl của nó báo `curl`."""
++        def run(lenh, *, capture_output, env):
++            envs.append(env); rc, out = 0, "git version 2.43.0\n" + dong
++            if lenh[-1] == "--exec-path": out = "/gia/git-core\n"
++            elif str(lenh[0]).endswith("ldd"):      # chỉ helper HTTPS mới có thể là script; tệp cạnh nó luôn là nhị phân
++                rc = int(script and Path(lenh[1]).name == "git-remote-https")
++                out = "" if rc else "\tlibcurl-gnutls.so.4 => /gia/libcurl.so.4 (0x0)\n"
++            return SimpleNamespace(returncode=rc, stdout=out.encode(), stderr=b"")
++        cdll = lambda _d: SimpleNamespace(curl_version=lambda: curl)      # hàm Python nhận được thuộc tính `restype`
++        with mock.patch.object(mod.subprocess, "run", run), mock.patch.object(mod, "sys", SimpleNamespace(platform="linux")), mock.patch("ctypes.CDLL", cdll):
++            return _ma_chan(mod, ham)
++
++    with San() as s:
++        cay, _g = _kho_thu(s); subprocess.run([git, "-C", str(s / "origin.git"), "symbolic-ref", "HEAD", "refs/heads/master"], check=True)
++
++        def dung_duoc(nhan, rc, h, mong=None):
++            """Hồ sơ đo được phải qua NGUYÊN validator, băm được và mở được discovery bằng đúng băm ấy."""
++            chot(rc == 0 and mong in (None, h["tls_thu_vien"]), f"{nhan}: phải đo được {mong}: rc={rc} {h!r}")
++            rc, kq = _ma_chan(mod, lambda: mod.kham_pha_nguon(f"file://{s / 'origin.git'}", hoso=h, da_duyet=[mod.bam_ho_so(h)], giao_thuc_cho_phep=("file",)))
++            chot(rc == 0 and kq[0] == "master", f"{nhan}: hồ sơ {h['tls_thu_vien']!r} phải dùng được: rc={rc} {kq!r}")
++
++        for ten, so in (("OpenSSL", "3.5.10"), ("GnuTLS", "3.8.3"), ("mbedTLS", "3.6.2")):
++            dung_duoc(f"G1 {ten}", *gia(lambda: mod.hoso_adapter_do(git), curl=f"libcurl/8.5.0 {ten}/{so} zlib/1.3".encode()), f"{ten} {so}")
++        rc, h = gia(lambda: mod.hoso_adapter_do(git), script=True, curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
++        chot(rc == 12 and KHONG in str(h), f"G2 helper là script phải 12, không đo tệp khác thay: rc={rc} {h!r}")
++        rc, h = gia(lambda: mod.hoso_adapter_do(git), dong="OpenSSL: OpenSSL 3.3.0\n", curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
++        chot(rc == 0 and h["tls_thu_vien"] == "OpenSSL 3.3.0", f"G4 dòng build-options đi trước libcurl: rc={rc} {h!r}")
++        # Đối chứng của G5 chép tay, không lấy từ chốt trước: chốt khác hỏng thì G5 vẫn chỉ nói về hồ sơ cố định.
++        mong = {"schema_version": 2, "git_path": git, "git_sha256": hashlib.sha256(Path(git).read_bytes()).hexdigest(), "git_version": "git version 2.43.0",
++                "credential_helper": "", "tls_thu_vien": "OpenSSL 3.0.0", "http_sslCAInfo": None, "http_sslCAPath": None, "proxy": None,
++                "endpoint": "https://" + mod.KHO_CANONICAL, "image_os": os.environ.get("ImageOS") or None, "image_version": os.environ.get("ImageVersion") or None}
++        for nhan, dong in (("có dòng TLS", "OpenSSL: OpenSSL 3.3.0\n"), ("không đo được", "")):
++            ket = gia(lambda: _hoso_tls_co_dinh(mod, git_exe=git), dong=dong, script=True)
++            chot(ket == (0, mong), f"G5 hồ sơ cố định, Git {nhan}: chỉ khoá TLS được khác số đo: {ket!r}")
++        with mock.patch.object(mod, "_git_exe_toi_thieu", return_value=git): gia(mod.hoso_adapter_do, curl=b"libcurl/8.5.0 GnuTLS/3.8.3")      # đường gọi mặc định
++        lech = sorted({k for e in envs for k in set(e) | set(toi_thieu) if e.get(k) != toi_thieu.get(k)})      # chỉ in TÊN biến, không in giá trị
++        chot(envs and not lech, f"G3 mọi lời gọi đo phải dùng đúng môi trường tối thiểu: {len(envs)} lời gọi, lệch ở {lech}")
++
++        khai, ep = (that_run([git, *x], capture_output=True, check=True, env=toi_thieu).stdout.decode() for x in (["version", "--build-options"], ["--exec-path"]))
++        helper = Path(ep.strip()) / "git-remote-https"; linux = sys.platform.startswith("linux")
++        script = linux and helper.is_file() and helper.read_bytes()[:2] == b"#!"
++        co_dong = re.search(r"(?m)^(OpenSSL|GnuTLS|mbedTLS):", khai) is not None
++        phai_do = co_dong or sys.platform == "win32" or (linux and not script)
++        rc, h = _ma_chan(mod, mod.hoso_adapter_do)
++        if Path(mod.__file__).resolve() == SCRIPT.resolve(): print(f"t314 Git của máy: dòng TLS={co_dong}, helper là script={script}, rc={rc}, TLS={h['tls_thu_vien'] if rc == 0 else None!r}")
++        if phai_do: dung_duoc("M Git của máy", rc, h)
++        else: chot(rc == 12 and KHONG in str(h), f"M Git của máy không cho đo TLS thì phải 12: rc={rc} {h!r}")
++
++
++@ca
++def t314_wp1936_do_TLS_that_va_ho_so_co_dinh_moi_chot_co_dot_bien():
++    """#1936: phép đo TLS thật mà `t222` từng phủ, cộng hợp đồng của `_hoso_tls_co_dinh`. Mỗi đột biến chết ở ĐÚNG chốt của nó."""
++    _dot_bien_wp1846("tls1936", _kiem_wp1936_tls, [
++        ("linux-khong-do", '        return f"{tls[1]} {tls[2]}" if tls else None\n    except (OSError, ValueError, UnicodeError', '        return None\n    except (OSError, ValueError, UnicodeError', "G1 OpenSSL"),
++        ("validator-tu-choi-GnuTLS", 're.fullmatch(r"\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', 're.fullmatch(r"(?!GnuTLS)\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', "G1 GnuTLS"),
++        ("nhan-ho-so-thieu-TLS", '    if not tls:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo', '    if not tls: tls = "OpenSSL 0"\n    if not tls:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo', "G2 "),
++        ("do-tep-canh-helper", 'Path(p.stdout.strip()) / "git-remote-https"', 'Path(p.stdout.strip()) / "git-remote-http"', "G2 "),
++        ("ke-thua-moi-truong", '    env = {"PATH": str(Path(git_exe).parent), "LC_ALL": "C"}\n    p = _chay_utf8([git_exe, "version"', '    env = dict(os.environ, LC_ALL="C")\n    p = _chay_utf8([git_exe, "version"', "G3 "),
++        ("ke-thua-khi-thieu-git_exe", "    git_exe = git_exe or _git_exe_toi_thieu()\n    env = {", "    mac_dinh = git_exe is None\n    git_exe = git_exe or _git_exe_toi_thieu()\n    env = dict(os.environ) if mac_dinh else {", "G3 "),
++        ("libcurl-truoc-dong", "    if not tls:\n        tls = _tls_tu_git_https_linux(git_exe, env) or", "    if True:\n        tls = _tls_tu_git_https_linux(git_exe, env) or tls or", "G4 "),
++        ("bo-dong-build-options", 'if line.startswith(("OpenSSL:", "GnuTLS:", "mbedTLS:"))', 'if line.startswith("KHONG-CO:")', "G4 "),
++        # `sys` giả của các chốt G không có `version_info`, nên đột biến dưới chỉ chạm lượt đo Git thật.
++        ("git-cua-may", "    git_exe = git_exe or _git_exe_toi_thieu()\n    env =", "    if git_exe is None and hasattr(sys, \"version_info\"): raise Chan(3, \"dot bien\")\n    git_exe = git_exe or _git_exe_toi_thieu()\n    env =", "M Git của máy"),
++    ])
++
++
+ def main(chon=None, nen=None, so=None) -> int:
+     """`chon`/`nen`/`so` là SEAM của ca meta (`_chay_main_meta`): danh sách ca, nền, sổ bỏ ca — không vá
+     `CA`/`os.name` toàn cục. Chạy thật (`sys.exit(main())`) thì cả ba là None ⇒ argv, `os.name`, `SO_BO_QUA`."""
+-- 
+2.43.0
+
+
+From 8a56385abad4ac302930e3d04dc600091628fb5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:14:55 +0000
+Subject: [PATCH 2/4] =?UTF-8?q?test(lease=5Fpublish):=20t314=20so=20nguy?=
+ =?UTF-8?q?=C3=AAn=20h=E1=BB=93=20s=C6=A1,=20b=C4=83m=20v=C3=A0=20m=C3=B4i?=
+ =?UTF-8?q?=20tr=C6=B0=E1=BB=9Dng=20v=E1=BB=9Bi=20gi=C3=A1=20tr=E1=BB=8B?=
+ =?UTF-8?q?=20t=E1=BB=B1=20t=C3=ADnh=20(#1936)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Vá review mã lượt 1: chụp môi trường ngay lúc gọi và đo cả nhánh win32 (F02); so
+trọn hồ sơ, băm chuẩn và kết quả discovery (F09); so đúng đường dẫn helper (F10);
+so nguyên thông điệp (F11); neo regex dùng chuỗi thô (F12). Mười ba đột biến.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015Gtxrc7eYECxRBWkysdj3j
+---
+ ops/lease_publish_test.py | 96 ++++++++++++++++++++++-----------------
+ 1 file changed, 54 insertions(+), 42 deletions(-)
+
+diff --git a/ops/lease_publish_test.py b/ops/lease_publish_test.py
+index 89b89a3..b8a6407 100644
+--- a/ops/lease_publish_test.py
++++ b/ops/lease_publish_test.py
+@@ -19893,77 +19893,89 @@ def t313_wp1920_nhom_chi_con_zombie_la_da_chet_con_chau_song_thi_khong():
+ 
+ 
+ def _kiem_wp1936_tls(mod):
+-    """Các chốt của `t314`. `G*`: Git giả, giống nhau trên mọi máy. `M`: Git thật của máy đang chạy."""
+-    import hashlib
++    """Các chốt của `t314`. `G*`: Git giả, giống nhau trên mọi máy. `M`: Git thật của máy đang chạy. Hồ sơ, băm và kết quả
++    discovery được so NGUYÊN với giá trị ca tự tính, không với thứ sản phẩm vừa trả."""
++    import hashlib, json
+     from types import SimpleNamespace
+     from unittest import mock
+-    git = mod._git_exe_toi_thieu(); that_run, KHONG = subprocess.run, "Git không báo tên và phiên bản TLS"
+-    toi_thieu = {"PATH": str(Path(git).parent), "LC_ALL": "C"}; envs = []
+-
+-    def gia(ham, dong="", script=False, curl=b""):
+-        """Gọi `ham()` như trên Linux: `git` khai `dong`; helper HTTPS là script hay nhị phân; libcurl của nó báo `curl`."""
++    git = mod._git_exe_toi_thieu(); that_run = subprocess.run
++    KHONG = (12, "KHÔNG_XÁC_ĐỊNH: Git không báo tên và phiên bản TLS")
++    toi_thieu = {"PATH": str(Path(git).parent), "LC_ALL": "C"}; helper_gia = Path("/gia/git-core/git-remote-https"); lech, da_ldd = set(), []
++    nen = {"schema_version": 2, "git_path": git, "git_sha256": hashlib.sha256(Path(git).read_bytes()).hexdigest(), "git_version": "git version 2.43.0",
++           "credential_helper": "", "tls_thu_vien": None, "http_sslCAInfo": None, "http_sslCAPath": None, "proxy": None,
++           "endpoint": "https://" + mod.KHO_CANONICAL, "image_os": os.environ.get("ImageOS") or None, "image_version": os.environ.get("ImageVersion") or None}
++
++    def gia(ham, dong="", script=False, curl=b"", may="linux"):
++        """Gọi `ham()` như trên nền `may`: `git` khai `dong`; helper HTTPS là script hay nhị phân; libcurl của nó báo `curl`."""
+         def run(lenh, *, capture_output, env):
+-            envs.append(env); rc, out = 0, "git version 2.43.0\n" + dong
+-            if lenh[-1] == "--exec-path": out = "/gia/git-core\n"
+-            elif str(lenh[0]).endswith("ldd"):      # chỉ helper HTTPS mới có thể là script; tệp cạnh nó luôn là nhị phân
+-                rc = int(script and Path(lenh[1]).name == "git-remote-https")
++            # Chụp NGAY lúc gọi: `env` bị sửa rồi trả lại sau lời gọi thì vẫn lộ. Chỉ giữ TÊN biến lệch, không giữ giá trị.
++            lech.update({"<kế thừa cả môi trường>"} if env is None else {k for k in {*env, *toi_thieu} if env.get(k) != toi_thieu.get(k)})
++            rc, out = 0, "git version 2.43.0\n" + dong
++            if lenh[-1] == "--exec-path": out = helper_gia.parent.as_posix() + "\n"
++            elif str(lenh[0]).endswith("ldd"):      # chỉ ĐÚNG helper mới có thể là script; mọi tệp khác là nhị phân có libcurl
++                da_ldd.append(Path(lenh[1])); rc = int(script and da_ldd[-1] == helper_gia)
+                 out = "" if rc else "\tlibcurl-gnutls.so.4 => /gia/libcurl.so.4 (0x0)\n"
+             return SimpleNamespace(returncode=rc, stdout=out.encode(), stderr=b"")
+         cdll = lambda _d: SimpleNamespace(curl_version=lambda: curl)      # hàm Python nhận được thuộc tính `restype`
+-        with mock.patch.object(mod.subprocess, "run", run), mock.patch.object(mod, "sys", SimpleNamespace(platform="linux")), mock.patch("ctypes.CDLL", cdll):
++        with mock.patch.object(mod.subprocess, "run", run), mock.patch.object(mod, "sys", SimpleNamespace(platform=may)), mock.patch("ctypes.CDLL", cdll):
+             return _ma_chan(mod, ham)
+ 
+     with San() as s:
+         cay, _g = _kho_thu(s); subprocess.run([git, "-C", str(s / "origin.git"), "symbolic-ref", "HEAD", "refs/heads/master"], check=True)
++        sha = _g_a0(cay, "rev-parse", "origin/master")
+ 
+-        def dung_duoc(nhan, rc, h, mong=None):
+-            """Hồ sơ đo được phải qua NGUYÊN validator, băm được và mở được discovery bằng đúng băm ấy."""
+-            chot(rc == 0 and mong in (None, h["tls_thu_vien"]), f"{nhan}: phải đo được {mong}: rc={rc} {h!r}")
+-            rc, kq = _ma_chan(mod, lambda: mod.kham_pha_nguon(f"file://{s / 'origin.git'}", hoso=h, da_duyet=[mod.bam_ho_so(h)], giao_thuc_cho_phep=("file",)))
+-            chot(rc == 0 and kq[0] == "master", f"{nhan}: hồ sơ {h['tls_thu_vien']!r} phải dùng được: rc={rc} {kq!r}")
++        def dung_duoc(nhan, ket, mong):
++            """Hồ sơ đo được phải đúng `mong`, băm đúng dạng chuẩn, và mở được discovery bằng đúng băm ấy."""
++            chot(ket == (0, mong), f"{nhan}: hồ sơ phải là {mong}: {ket!r}")
++            bam = hashlib.sha256(json.dumps({k: v for k, v in mong.items() if k != "git_sha256"}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
++            chot(mod.bam_ho_so(ket[1]) == bam, f"{nhan}: băm hồ sơ lệch dạng chuẩn: {mod.bam_ho_so(ket[1])!r}")
++            kq = _ma_chan(mod, lambda: mod.kham_pha_nguon(f"file://{s / 'origin.git'}", hoso=ket[1], da_duyet=[bam], giao_thuc_cho_phep=("file",)))
++            chot(kq == (0, ("master", {"master": sha}, bam)), f"{nhan}: hồ sơ {mong['tls_thu_vien']!r} phải mở được discovery: {kq!r}")
+ 
+         for ten, so in (("OpenSSL", "3.5.10"), ("GnuTLS", "3.8.3"), ("mbedTLS", "3.6.2")):
+-            dung_duoc(f"G1 {ten}", *gia(lambda: mod.hoso_adapter_do(git), curl=f"libcurl/8.5.0 {ten}/{so} zlib/1.3".encode()), f"{ten} {so}")
+-        rc, h = gia(lambda: mod.hoso_adapter_do(git), script=True, curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
+-        chot(rc == 12 and KHONG in str(h), f"G2 helper là script phải 12, không đo tệp khác thay: rc={rc} {h!r}")
+-        rc, h = gia(lambda: mod.hoso_adapter_do(git), dong="OpenSSL: OpenSSL 3.3.0\n", curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
+-        chot(rc == 0 and h["tls_thu_vien"] == "OpenSSL 3.3.0", f"G4 dòng build-options đi trước libcurl: rc={rc} {h!r}")
+-        # Đối chứng của G5 chép tay, không lấy từ chốt trước: chốt khác hỏng thì G5 vẫn chỉ nói về hồ sơ cố định.
+-        mong = {"schema_version": 2, "git_path": git, "git_sha256": hashlib.sha256(Path(git).read_bytes()).hexdigest(), "git_version": "git version 2.43.0",
+-                "credential_helper": "", "tls_thu_vien": "OpenSSL 3.0.0", "http_sslCAInfo": None, "http_sslCAPath": None, "proxy": None,
+-                "endpoint": "https://" + mod.KHO_CANONICAL, "image_os": os.environ.get("ImageOS") or None, "image_version": os.environ.get("ImageVersion") or None}
++            dung_duoc(f"G1 {ten}", gia(lambda: mod.hoso_adapter_do(git), curl=f"libcurl/8.5.0 {ten}/{so} zlib/1.3".encode()), dict(nen, tls_thu_vien=f"{ten} {so}"))
++        da_ldd.clear(); ket = gia(lambda: mod.hoso_adapter_do(git), script=True, curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
++        chot((ket, da_ldd) == (KHONG, [helper_gia]), f"G2 helper là script phải 12, không đo tệp khác thay: {ket!r}, đã đo {da_ldd}")
++        ket = gia(lambda: mod.hoso_adapter_do(git), dong="OpenSSL: OpenSSL 3.3.0\n", curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
++        chot(ket == (0, dict(nen, tls_thu_vien="OpenSSL 3.3.0")), f"G4 dòng build-options đi trước libcurl: {ket!r}")
+         for nhan, dong in (("có dòng TLS", "OpenSSL: OpenSSL 3.3.0\n"), ("không đo được", "")):
+             ket = gia(lambda: _hoso_tls_co_dinh(mod, git_exe=git), dong=dong, script=True)
+-            chot(ket == (0, mong), f"G5 hồ sơ cố định, Git {nhan}: chỉ khoá TLS được khác số đo: {ket!r}")
+-        with mock.patch.object(mod, "_git_exe_toi_thieu", return_value=git): gia(mod.hoso_adapter_do, curl=b"libcurl/8.5.0 GnuTLS/3.8.3")      # đường gọi mặc định
+-        lech = sorted({k for e in envs for k in set(e) | set(toi_thieu) if e.get(k) != toi_thieu.get(k)})      # chỉ in TÊN biến, không in giá trị
+-        chot(envs and not lech, f"G3 mọi lời gọi đo phải dùng đúng môi trường tối thiểu: {len(envs)} lời gọi, lệch ở {lech}")
++            chot(ket == (0, dict(nen, tls_thu_vien="OpenSSL 3.0.0")), f"G5 hồ sơ cố định, Git {nhan}: chỉ khoá TLS được khác số đo: {ket!r}")
++        with mock.patch.object(mod, "_git_exe_toi_thieu", return_value=git):      # đường gọi mặc định, trên cả hai nhánh nền
++            for may in ("linux", "win32"): gia(mod.hoso_adapter_do, script=True, may=may)
++        chot(not lech, f"G3 mọi lời gọi đo phải dùng đúng môi trường tối thiểu; lệch ở {sorted(lech)}")
+ 
+         khai, ep = (that_run([git, *x], capture_output=True, check=True, env=toi_thieu).stdout.decode() for x in (["version", "--build-options"], ["--exec-path"]))
+         helper = Path(ep.strip()) / "git-remote-https"; linux = sys.platform.startswith("linux")
+         script = linux and helper.is_file() and helper.read_bytes()[:2] == b"#!"
+         co_dong = re.search(r"(?m)^(OpenSSL|GnuTLS|mbedTLS):", khai) is not None
+-        phai_do = co_dong or sys.platform == "win32" or (linux and not script)
+-        rc, h = _ma_chan(mod, mod.hoso_adapter_do)
+-        if Path(mod.__file__).resolve() == SCRIPT.resolve(): print(f"t314 Git của máy: dòng TLS={co_dong}, helper là script={script}, rc={rc}, TLS={h['tls_thu_vien'] if rc == 0 else None!r}")
+-        if phai_do: dung_duoc("M Git của máy", rc, h)
+-        else: chot(rc == 12 and KHONG in str(h), f"M Git của máy không cho đo TLS thì phải 12: rc={rc} {h!r}")
++        ket = _ma_chan(mod, mod.hoso_adapter_do); tls = ket[1]["tls_thu_vien"] if ket[0] == 0 else None
++        if Path(mod.__file__).resolve() == SCRIPT.resolve(): print(f"t314 Git của máy: dòng TLS={co_dong}, helper là script={script}, rc={ket[0]}, TLS={tls!r}")
++        if co_dong or sys.platform == "win32" or (linux and not script):
++            chot(re.fullmatch(r"(OpenSSL|GnuTLS|mbedTLS|Schannel) +\d\S*(?: +\S+)*", str(tls)), f"M Git của máy: phải đo được TLS: {ket!r}")
++            dung_duoc("M Git của máy", ket, dict(nen, git_version=khai.splitlines()[0].strip(), tls_thu_vien=tls))
++        else: chot(ket == KHONG, f"M Git của máy không cho đo TLS thì phải 12: {ket!r}")
+ 
+ 
+ @ca
+ def t314_wp1936_do_TLS_that_va_ho_so_co_dinh_moi_chot_co_dot_bien():
+     """#1936: phép đo TLS thật mà `t222` từng phủ, cộng hợp đồng của `_hoso_tls_co_dinh`. Mỗi đột biến chết ở ĐÚNG chốt của nó."""
++    dau, do_ban = '    git_exe = git_exe or _git_exe_toi_thieu()\n    env = {', '    p = _chay_utf8([git_exe, "version", "--build-options"], env=env)\n'
++    thieu = '    if not tls:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo'
+     _dot_bien_wp1846("tls1936", _kiem_wp1936_tls, [
+         ("linux-khong-do", '        return f"{tls[1]} {tls[2]}" if tls else None\n    except (OSError, ValueError, UnicodeError', '        return None\n    except (OSError, ValueError, UnicodeError', "G1 OpenSSL"),
+-        ("validator-tu-choi-GnuTLS", 're.fullmatch(r"\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', 're.fullmatch(r"(?!GnuTLS)\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', "G1 GnuTLS"),
+-        ("nhan-ho-so-thieu-TLS", '    if not tls:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo', '    if not tls: tls = "OpenSSL 0"\n    if not tls:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo', "G2 "),
++        ("validator-tu-choi-GnuTLS", r're.fullmatch(r"\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', r're.fullmatch(r"(?!GnuTLS)\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', "G1 GnuTLS"),
++        ("bam-rong-voi-GnuTLS", '    return hashlib.sha256(json.dumps({k: hoso[k] for k in _HOSO_KHOA_BAM}', '    if "GnuTLS" in hoso["tls_thu_vien"]: return ""\n    return hashlib.sha256(json.dumps({k: hoso[k] for k in _HOSO_KHOA_BAM}', "G1 GnuTLS"),
++        ("nhan-ho-so-thieu-TLS", thieu, '    if not tls: tls = "OpenSSL 0"\n' + thieu, "G2 "),
+         ("do-tep-canh-helper", 'Path(p.stdout.strip()) / "git-remote-https"', 'Path(p.stdout.strip()) / "git-remote-http"', "G2 "),
+-        ("ke-thua-moi-truong", '    env = {"PATH": str(Path(git_exe).parent), "LC_ALL": "C"}\n    p = _chay_utf8([git_exe, "version"', '    env = dict(os.environ, LC_ALL="C")\n    p = _chay_utf8([git_exe, "version"', "G3 "),
+-        ("ke-thua-khi-thieu-git_exe", "    git_exe = git_exe or _git_exe_toi_thieu()\n    env = {", "    mac_dinh = git_exe is None\n    git_exe = git_exe or _git_exe_toi_thieu()\n    env = dict(os.environ) if mac_dinh else {", "G3 "),
+-        ("libcurl-truoc-dong", "    if not tls:\n        tls = _tls_tu_git_https_linux(git_exe, env) or", "    if True:\n        tls = _tls_tu_git_https_linux(git_exe, env) or tls or", "G4 "),
++        ("do-tep-cung-ten-noi-khac", 'Path(p.stdout.strip()) / "git-remote-https"', 'Path(p.stdout.strip()).parent / "git-remote-https"', "G2 "),
++        ("ke-thua-moi-truong", do_ban, '    env = dict(os.environ)\n' + do_ban, "G3 "),
++        ("ke-thua-khi-thieu-git_exe", dau, '    mac_dinh = git_exe is None\n    git_exe = git_exe or _git_exe_toi_thieu()\n    env = dict(os.environ) if mac_dinh else {', "G3 "),
++        ("them-bien-roi-xoa", do_ban, '    env["GIT_EXEC_PATH"] = "x"\n' + do_ban + '    del env["GIT_EXEC_PATH"]\n', "G3 "),
++        ("windows-ke-thua", '        lenh = [git_exe, "--exec-path"]\n        p = _chay_utf8(lenh, env=env)', '        lenh = [git_exe, "--exec-path"]\n        p = _chay_utf8(lenh)', "G3 "),
++        ("libcurl-truoc-dong", '    if not tls:\n        tls = _tls_tu_git_https_linux(git_exe, env) or', '    if True:\n        tls = _tls_tu_git_https_linux(git_exe, env) or tls or', "G4 "),
+         ("bo-dong-build-options", 'if line.startswith(("OpenSSL:", "GnuTLS:", "mbedTLS:"))', 'if line.startswith("KHONG-CO:")', "G4 "),
+-        # `sys` giả của các chốt G không có `version_info`, nên đột biến dưới chỉ chạm lượt đo Git thật.
+-        ("git-cua-may", "    git_exe = git_exe or _git_exe_toi_thieu()\n    env =", "    if git_exe is None and hasattr(sys, \"version_info\"): raise Chan(3, \"dot bien\")\n    git_exe = git_exe or _git_exe_toi_thieu()\n    env =", "M Git của máy"),
++        ("git-cua-may", dau, '    if git_exe is None and hasattr(sys, "version_info"): raise Chan(3, "dot bien")\n' + dau, "M Git của máy"),      # `sys` giả của các chốt G không có `version_info`
+     ])
+ 
+ 
+-- 
+2.43.0
+
+
+From 5295dac75139ecc3c51ff7f48d336358034ae27c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 08:47:40 +0000
+Subject: [PATCH 3/4] =?UTF-8?q?test(lease=5Fpublish):=20t314=20ch=E1=BA=A1?=
+ =?UTF-8?q?y=20l=E1=BA=A1i=20nguy=C3=AAn=20b=E1=BB=91n=20ca=20g=E1=BB=91c?=
+ =?UTF-8?q?=20tr=C3=AAn=20m=E1=BB=97i=20h=E1=BB=93=20s=C6=A1=20=C4=91o=20?=
+ =?UTF-8?q?=C4=91=C6=B0=E1=BB=A3c=20(#1936)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Xét lại cách làm sau review mã lượt 2: thay vì viết lại từng phép kiểm của t136,
+t222, t231, t235, t314 chạy chính bốn ca ấy với hồ sơ đo được, nên không mất độ
+phủ nào. Lệnh đo theo danh sách cho phép, môi trường so toàn phần, tệp cạnh helper
+có thật, dòng TLS của build-options thử cả ba tên. Mười đột biến đăng ký.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015Gtxrc7eYECxRBWkysdj3j
+---
+ ops/lease_publish_test.py | 108 +++++++++++++++++++-------------------
+ 1 file changed, 54 insertions(+), 54 deletions(-)
+
+diff --git a/ops/lease_publish_test.py b/ops/lease_publish_test.py
+index b8a6407..3fb7e7a 100644
+--- a/ops/lease_publish_test.py
++++ b/ops/lease_publish_test.py
+@@ -19893,88 +19893,88 @@ def t313_wp1920_nhom_chi_con_zombie_la_da_chet_con_chau_song_thi_khong():
+ 
+ 
+ def _kiem_wp1936_tls(mod):
+-    """Các chốt của `t314`. `G*`: Git giả, giống nhau trên mọi máy. `M`: Git thật của máy đang chạy. Hồ sơ, băm và kết quả
+-    discovery được so NGUYÊN với giá trị ca tự tính, không với thứ sản phẩm vừa trả."""
+-    import hashlib, json
++    """Các chốt của `t314`. `G*`: Git giả, giống nhau trên mọi máy. `M`: Git thật của máy đang chạy. Mỗi hồ sơ ĐO ĐƯỢC chạy lại
++    NGUYÊN bốn ca đã chuyển sang TLS cố định, nên không mất độ phủ nào của chúng; lệnh và môi trường đo được so toàn phần."""
++    import hashlib
+     from types import SimpleNamespace
+     from unittest import mock
+-    git = mod._git_exe_toi_thieu(); that_run = subprocess.run
++    git = mod._git_exe_toi_thieu(); that_run, dll = subprocess.run, "/gia/libcurl.so.4"
+     KHONG = (12, "KHÔNG_XÁC_ĐỊNH: Git không báo tên và phiên bản TLS")
+-    toi_thieu = {"PATH": str(Path(git).parent), "LC_ALL": "C"}; helper_gia = Path("/gia/git-core/git-remote-https"); lech, da_ldd = set(), []
++    toi_thieu = {"PATH": str(Path(git).parent), "LC_ALL": "C"}; lech, la = set(), []
+     nen = {"schema_version": 2, "git_path": git, "git_sha256": hashlib.sha256(Path(git).read_bytes()).hexdigest(), "git_version": "git version 2.43.0",
+            "credential_helper": "", "tls_thu_vien": None, "http_sslCAInfo": None, "http_sslCAPath": None, "proxy": None,
+            "endpoint": "https://" + mod.KHO_CANONICAL, "image_os": os.environ.get("ImageOS") or None, "image_version": os.environ.get("ImageVersion") or None}
+ 
+-    def gia(ham, dong="", script=False, curl=b"", may="linux"):
+-        """Gọi `ham()` như trên nền `may`: `git` khai `dong`; helper HTTPS là script hay nhị phân; libcurl của nó báo `curl`."""
+-        def run(lenh, *, capture_output, env):
+-            # Chụp NGAY lúc gọi: `env` bị sửa rồi trả lại sau lời gọi thì vẫn lộ. Chỉ giữ TÊN biến lệch, không giữ giá trị.
+-            lech.update({"<kế thừa cả môi trường>"} if env is None else {k for k in {*env, *toi_thieu} if env.get(k) != toi_thieu.get(k)})
+-            rc, out = 0, "git version 2.43.0\n" + dong
+-            if lenh[-1] == "--exec-path": out = helper_gia.parent.as_posix() + "\n"
+-            elif str(lenh[0]).endswith("ldd"):      # chỉ ĐÚNG helper mới có thể là script; mọi tệp khác là nhị phân có libcurl
+-                da_ldd.append(Path(lenh[1])); rc = int(script and da_ldd[-1] == helper_gia)
+-                out = "" if rc else "\tlibcurl-gnutls.so.4 => /gia/libcurl.so.4 (0x0)\n"
+-            return SimpleNamespace(returncode=rc, stdout=out.encode(), stderr=b"")
+-        cdll = lambda _d: SimpleNamespace(curl_version=lambda: curl)      # hàm Python nhận được thuộc tính `restype`
+-        with mock.patch.object(mod.subprocess, "run", run), mock.patch.object(mod, "sys", SimpleNamespace(platform=may)), mock.patch("ctypes.CDLL", cdll):
+-            return _ma_chan(mod, ham)
++    def dung_duoc(nhan, ket, mong):
++        """Hồ sơ đo được phải đúng `mong`, rồi bốn ca dùng TLS cố định phải xanh khi nhận chính hồ sơ ấy."""
++        chot(ket == (0, mong), f"{nhan}: hồ sơ phải là {mong}: {ket!r}")
++        with mock.patch.dict(globals(), {"_nap_cong": lambda: mod, "_hoso_tls_co_dinh": lambda _mod: dict(mong)}):
++            for c in (t136_A2_adapter_nguon_ghim_danh_tinh_profile_duyet_va_khong_doc_config_kho, t222_a1a_profile_v2_required_vs_audit_and_runner_tristate,
++                      t231_a1a_A4_mutant_to_case_matrix, t235_a1a_audit_presence_does_not_control_discovery):
++                try: c()
++                except (TinHieuChotCa, mod.Chan) as e: chot(False, f"{nhan}: {c.__name__[:4]} đỏ với hồ sơ này: {e}")
+ 
+     with San() as s:
+-        cay, _g = _kho_thu(s); subprocess.run([git, "-C", str(s / "origin.git"), "symbolic-ref", "HEAD", "refs/heads/master"], check=True)
+-        sha = _g_a0(cay, "rev-parse", "origin/master")
+-
+-        def dung_duoc(nhan, ket, mong):
+-            """Hồ sơ đo được phải đúng `mong`, băm đúng dạng chuẩn, và mở được discovery bằng đúng băm ấy."""
+-            chot(ket == (0, mong), f"{nhan}: hồ sơ phải là {mong}: {ket!r}")
+-            bam = hashlib.sha256(json.dumps({k: v for k, v in mong.items() if k != "git_sha256"}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+-            chot(mod.bam_ho_so(ket[1]) == bam, f"{nhan}: băm hồ sơ lệch dạng chuẩn: {mod.bam_ho_so(ket[1])!r}")
+-            kq = _ma_chan(mod, lambda: mod.kham_pha_nguon(f"file://{s / 'origin.git'}", hoso=ket[1], da_duyet=[bam], giao_thuc_cho_phep=("file",)))
+-            chot(kq == (0, ("master", {"master": sha}, bam)), f"{nhan}: hồ sơ {mong['tls_thu_vien']!r} phải mở được discovery: {kq!r}")
+-
+-        for ten, so in (("OpenSSL", "3.5.10"), ("GnuTLS", "3.8.3"), ("mbedTLS", "3.6.2")):
+-            dung_duoc(f"G1 {ten}", gia(lambda: mod.hoso_adapter_do(git), curl=f"libcurl/8.5.0 {ten}/{so} zlib/1.3".encode()), dict(nen, tls_thu_vien=f"{ten} {so}"))
+-        da_ldd.clear(); ket = gia(lambda: mod.hoso_adapter_do(git), script=True, curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
+-        chot((ket, da_ldd) == (KHONG, [helper_gia]), f"G2 helper là script phải 12, không đo tệp khác thay: {ket!r}, đã đo {da_ldd}")
+-        ket = gia(lambda: mod.hoso_adapter_do(git), dong="OpenSSL: OpenSSL 3.3.0\n", curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
+-        chot(ket == (0, dict(nen, tls_thu_vien="OpenSSL 3.3.0")), f"G4 dòng build-options đi trước libcurl: {ket!r}")
++        core = s / "git-core"; core.mkdir(); helper_gia = core / "git-remote-https"; (core / "git-remote-http").write_bytes(b"\x7fELF")      # tệp cạnh có THẬT
++
++        def gia(ham, dong="", script=False, curl=b"", may="linux"):
++            """Gọi `ham()` như trên nền `may`: `git` khai `dong`; helper HTTPS là script hay nhị phân; libcurl của nó báo `curl`."""
++            helper_gia.write_bytes(b"#!/bin/sh\n" if script else b"\x7fELF")
++            tra = {(git, "version", "--build-options"): (0, "git version 2.43.0\n" + dong), (git, "--exec-path"): (0, core.as_posix() + "\n"),
++                   ("ldd", str(helper_gia)): (1, "") if script else (0, f"\tlibcurl-gnutls.so.4 => {dll} (0x0)\n")}
++            def run(lenh, *, capture_output, env):      # DANH SÁCH CHO PHÉP: lệnh khác ba lệnh trên là đo thứ không phải helper của Git
++                lech.update(["<không truyền env>"] if env is None else [k for k in {*env, *toi_thieu} if k not in env or k not in toi_thieu or env[k] != toi_thieu[k]])
++                khoa = ("ldd", *lenh[1:]) if Path(lenh[0]).name == "ldd" else tuple(lenh); la.extend([] if khoa in tra else [lenh])
++                rc, out = tra.get(khoa, (0, f"\tlibcurl-gnutls.so.4 => {dll} (0x0)\n"))
++                return SimpleNamespace(returncode=rc, stdout=out.encode(), stderr=b"")
++            def cdll(duong):
++                if duong != dll: la.append(["CDLL", duong])
++                return SimpleNamespace(curl_version=lambda: curl)      # hàm Python nhận được thuộc tính `restype`
++            with mock.patch.object(mod.subprocess, "run", run), mock.patch.object(mod, "sys", SimpleNamespace(platform=may)), mock.patch("ctypes.CDLL", cdll):
++                return _ma_chan(mod, ham)
++
++        BA = (("OpenSSL", "3.5.10"), ("GnuTLS", "3.8.3"), ("mbedTLS", "3.6.2")); do = lambda: mod.hoso_adapter_do(git)
++        for ten, so in BA: dung_duoc(f"G1 {ten}", gia(do, curl=f"libcurl/8.5.0 {ten}/{so} zlib/1.3".encode()), dict(nen, tls_thu_vien=f"{ten} {so}"))
++        ket = gia(do, script=True, curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
++        chot(ket == KHONG and not la, f"G2 helper là script phải 12, không đo thứ khác thay: {ket!r}, lệnh lạ {la}")
++        for i, (ten, so) in enumerate(BA):
++            ket = gia(do, dong=f"{ten}: {ten} {so}\n", curl=f"libcurl/8.5.0 {BA[i - 1][0]}/9.9.9".encode())
++            chot(ket == (0, dict(nen, tls_thu_vien=f"{ten} {so}")), f"G4 dòng {ten} của build-options đi trước libcurl: {ket!r}")
+         for nhan, dong in (("có dòng TLS", "OpenSSL: OpenSSL 3.3.0\n"), ("không đo được", "")):
+             ket = gia(lambda: _hoso_tls_co_dinh(mod, git_exe=git), dong=dong, script=True)
+             chot(ket == (0, dict(nen, tls_thu_vien="OpenSSL 3.0.0")), f"G5 hồ sơ cố định, Git {nhan}: chỉ khoá TLS được khác số đo: {ket!r}")
+         with mock.patch.object(mod, "_git_exe_toi_thieu", return_value=git):      # đường gọi mặc định, trên cả hai nhánh nền
+             for may in ("linux", "win32"): gia(mod.hoso_adapter_do, script=True, may=may)
+-        chot(not lech, f"G3 mọi lời gọi đo phải dùng đúng môi trường tối thiểu; lệch ở {sorted(lech)}")
++        chot(not lech and not la, f"G3 mọi lời gọi đo phải dùng đúng môi trường tối thiểu; lệch ở {sorted(lech)}, lệnh lạ {la}")
+ 
+-        khai, ep = (that_run([git, *x], capture_output=True, check=True, env=toi_thieu).stdout.decode() for x in (["version", "--build-options"], ["--exec-path"]))
+-        helper = Path(ep.strip()) / "git-remote-https"; linux = sys.platform.startswith("linux")
+-        script = linux and helper.is_file() and helper.read_bytes()[:2] == b"#!"
+-        co_dong = re.search(r"(?m)^(OpenSSL|GnuTLS|mbedTLS):", khai) is not None
+-        ket = _ma_chan(mod, mod.hoso_adapter_do); tls = ket[1]["tls_thu_vien"] if ket[0] == 0 else None
+-        if Path(mod.__file__).resolve() == SCRIPT.resolve(): print(f"t314 Git của máy: dòng TLS={co_dong}, helper là script={script}, rc={ket[0]}, TLS={tls!r}")
+-        if co_dong or sys.platform == "win32" or (linux and not script):
+-            chot(re.fullmatch(r"(OpenSSL|GnuTLS|mbedTLS|Schannel) +\d\S*(?: +\S+)*", str(tls)), f"M Git của máy: phải đo được TLS: {ket!r}")
+-            dung_duoc("M Git của máy", ket, dict(nen, git_version=khai.splitlines()[0].strip(), tls_thu_vien=tls))
+-        else: chot(ket == KHONG, f"M Git của máy không cho đo TLS thì phải 12: {ket!r}")
++    khai, ep = (that_run([git, *x], capture_output=True, check=True, env=toi_thieu).stdout.decode() for x in (["version", "--build-options"], ["--exec-path"]))
++    helper = Path(ep.strip()) / "git-remote-https"; linux = sys.platform.startswith("linux")
++    script = linux and helper.is_file() and helper.read_bytes()[:2] == b"#!"
++    dong = re.search(r"(?m)^(?:OpenSSL|GnuTLS|mbedTLS):(.*)$", khai)
++    ket = _ma_chan(mod, mod.hoso_adapter_do); tls = ket[1]["tls_thu_vien"] if ket[0] == 0 else None
++    if Path(mod.__file__).resolve() == SCRIPT.resolve(): print(f"t314 Git của máy: dòng TLS={dong is not None}, helper là script={script}, rc={ket[0]}, TLS={tls!r}")
++    if dong or sys.platform == "win32" or (linux and not script):
++        chot(re.fullmatch(r"(OpenSSL|GnuTLS|mbedTLS|Schannel) +\d\S*(?: +\S+)*", str(tls)) and (not dong or tls == dong[1].strip()), f"M Git của máy: phải đo được TLS: {ket!r}")
++        dung_duoc("M Git của máy", ket, dict(nen, git_version=khai.splitlines()[0].strip(), tls_thu_vien=tls))
++    else: chot(ket == KHONG, f"M Git của máy không cho đo TLS thì phải 12: {ket!r}")
+ 
+ 
+ @ca
+ def t314_wp1936_do_TLS_that_va_ho_so_co_dinh_moi_chot_co_dot_bien():
+     """#1936: phép đo TLS thật mà `t222` từng phủ, cộng hợp đồng của `_hoso_tls_co_dinh`. Mỗi đột biến chết ở ĐÚNG chốt của nó."""
+     dau, do_ban = '    git_exe = git_exe or _git_exe_toi_thieu()\n    env = {', '    p = _chay_utf8([git_exe, "version", "--build-options"], env=env)\n'
+-    thieu = '    if not tls:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo'
++    thieu = '    if not tls:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo'; bam = '    return hashlib.sha256(json.dumps({k: hoso[k] for k in _HOSO_KHOA_BAM}'
++    win = '        lenh = [git_exe, "--exec-path"]\n        p = _chay_utf8(lenh, env=env'
+     _dot_bien_wp1846("tls1936", _kiem_wp1936_tls, [
+         ("linux-khong-do", '        return f"{tls[1]} {tls[2]}" if tls else None\n    except (OSError, ValueError, UnicodeError', '        return None\n    except (OSError, ValueError, UnicodeError', "G1 OpenSSL"),
+         ("validator-tu-choi-GnuTLS", r're.fullmatch(r"\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', r're.fullmatch(r"(?!GnuTLS)\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', "G1 GnuTLS"),
+-        ("bam-rong-voi-GnuTLS", '    return hashlib.sha256(json.dumps({k: hoso[k] for k in _HOSO_KHOA_BAM}', '    if "GnuTLS" in hoso["tls_thu_vien"]: return ""\n    return hashlib.sha256(json.dumps({k: hoso[k] for k in _HOSO_KHOA_BAM}', "G1 GnuTLS"),
++        ("bam-bo-proxy-voi-mbedTLS", bam, '    if "mbedTLS" in hoso["tls_thu_vien"]: hoso = dict(hoso, proxy=None)\n' + bam, "G1 mbedTLS"),
+         ("nhan-ho-so-thieu-TLS", thieu, '    if not tls: tls = "OpenSSL 0"\n' + thieu, "G2 "),
+         ("do-tep-canh-helper", 'Path(p.stdout.strip()) / "git-remote-https"', 'Path(p.stdout.strip()) / "git-remote-http"', "G2 "),
+-        ("do-tep-cung-ten-noi-khac", 'Path(p.stdout.strip()) / "git-remote-https"', 'Path(p.stdout.strip()).parent / "git-remote-https"', "G2 "),
+         ("ke-thua-moi-truong", do_ban, '    env = dict(os.environ)\n' + do_ban, "G3 "),
+         ("ke-thua-khi-thieu-git_exe", dau, '    mac_dinh = git_exe is None\n    git_exe = git_exe or _git_exe_toi_thieu()\n    env = dict(os.environ) if mac_dinh else {', "G3 "),
+-        ("them-bien-roi-xoa", do_ban, '    env["GIT_EXEC_PATH"] = "x"\n' + do_ban + '    del env["GIT_EXEC_PATH"]\n', "G3 "),
+-        ("windows-ke-thua", '        lenh = [git_exe, "--exec-path"]\n        p = _chay_utf8(lenh, env=env)', '        lenh = [git_exe, "--exec-path"]\n        p = _chay_utf8(lenh)', "G3 "),
+-        ("libcurl-truoc-dong", '    if not tls:\n        tls = _tls_tu_git_https_linux(git_exe, env) or', '    if True:\n        tls = _tls_tu_git_https_linux(git_exe, env) or tls or', "G4 "),
+-        ("bo-dong-build-options", 'if line.startswith(("OpenSSL:", "GnuTLS:", "mbedTLS:"))', 'if line.startswith("KHONG-CO:")', "G4 "),
++        ("windows-khoa-thua-None", win, win + ' | {"GIT_EXEC_PATH": None}', "G3 "),
++        ("bo-dong-build-options", 'if line.startswith(("OpenSSL:", "GnuTLS:", "mbedTLS:"))', 'if line.startswith(("OpenSSL:", "GnuTLS:"))', "G4 "),
+         ("git-cua-may", dau, '    if git_exe is None and hasattr(sys, "version_info"): raise Chan(3, "dot bien")\n' + dau, "M Git của máy"),      # `sys` giả của các chốt G không có `version_info`
+     ])
+ 
+-- 
+2.43.0
+
+
+From ca610c161dc2f455aa2e9887d9973ade402ad599 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 26 Dec 2026 09:12:39 +0000
+Subject: [PATCH 4/4] =?UTF-8?q?wp1936:=20t314=20ki=E1=BB=83m=20c=E1=BA=A3?=
+ =?UTF-8?q?=20ki=E1=BB=83u,=20b=C4=83m=20=C4=91=E1=BB=99c=20l=E1=BA=ADp=20?=
+ =?UTF-8?q?v=C3=A0=20discovery=20tr=C3=AAn=20ch=C3=ADnh=20h=E1=BB=93=20s?=
+ =?UTF-8?q?=C6=A1=20=C4=91o=20=C4=91=C6=B0=E1=BB=A3c?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Khôi phục hai phép đo đã rơi khi đổi cách làm (F09, F14) và cho tệp cạnh
+helper quyền thực thi như trên máy thật (F10).
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_015Gtxrc7eYECxRBWkysdj3j
+---
+ ops/lease_publish_test.py | 54 +++++++++++++++++++--------------------
+ 1 file changed, 27 insertions(+), 27 deletions(-)
+
+diff --git a/ops/lease_publish_test.py b/ops/lease_publish_test.py
+index 3fb7e7a..cb42fe7 100644
+--- a/ops/lease_publish_test.py
++++ b/ops/lease_publish_test.py
+@@ -19893,9 +19893,9 @@ def t313_wp1920_nhom_chi_con_zombie_la_da_chet_con_chau_song_thi_khong():
+ 
+ 
+ def _kiem_wp1936_tls(mod):
+-    """Các chốt của `t314`. `G*`: Git giả, giống nhau trên mọi máy. `M`: Git thật của máy đang chạy. Mỗi hồ sơ ĐO ĐƯỢC chạy lại
+-    NGUYÊN bốn ca đã chuyển sang TLS cố định, nên không mất độ phủ nào của chúng; lệnh và môi trường đo được so toàn phần."""
+-    import hashlib
++    """Các chốt của `t314`. `G*`: Git giả, giống nhau trên mọi máy. `M`: Git thật của máy đang chạy. Mỗi hồ sơ ĐO ĐƯỢC được so
++    với giá trị ca TỰ tính (cả kiểu, băm, kết quả discovery) rồi CHÍNH nó chạy lại nguyên bốn ca đã chuyển sang TLS cố định."""
++    import hashlib, json
+     from types import SimpleNamespace
+     from unittest import mock
+     git = mod._git_exe_toi_thieu(); that_run, dll = subprocess.run, "/gia/libcurl.so.4"
+@@ -19904,18 +19904,23 @@ def _kiem_wp1936_tls(mod):
+     nen = {"schema_version": 2, "git_path": git, "git_sha256": hashlib.sha256(Path(git).read_bytes()).hexdigest(), "git_version": "git version 2.43.0",
+            "credential_helper": "", "tls_thu_vien": None, "http_sslCAInfo": None, "http_sslCAPath": None, "proxy": None,
+            "endpoint": "https://" + mod.KHO_CANONICAL, "image_os": os.environ.get("ImageOS") or None, "image_version": os.environ.get("ImageVersion") or None}
+-
++    khop = lambda ket, mong: ket == (0, mong) and all(type(ket[1][k]) is type(v) for k, v in mong.items())      # `==` coi 2.0 bằng 2, validator thì không
+     def dung_duoc(nhan, ket, mong):
+-        """Hồ sơ đo được phải đúng `mong`, rồi bốn ca dùng TLS cố định phải xanh khi nhận chính hồ sơ ấy."""
+-        chot(ket == (0, mong), f"{nhan}: hồ sơ phải là {mong}: {ket!r}")
+-        with mock.patch.dict(globals(), {"_nap_cong": lambda: mod, "_hoso_tls_co_dinh": lambda _mod: dict(mong)}):
++        """Hồ sơ đo được phải đúng `mong`, băm đúng dạng chuẩn, mở được discovery, rồi bốn ca phải xanh khi nhận chính nó."""
++        chot(khop(ket, mong), f"{nhan}: hồ sơ phải là {mong}: {ket!r}")
++        bam = hashlib.sha256(json.dumps({k: v for k, v in mong.items() if k != "git_sha256"}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
++        kq = mod.bam_ho_so(dict(ket[1])), _ma_chan(mod, lambda: mod.kham_pha_nguon(f"file://{s / 'origin.git'}", hoso=dict(ket[1]), da_duyet=[bam], giao_thuc_cho_phep=("file",)))
++        chot(kq == (bam, (0, ("master", {"master": sha}, bam))), f"{nhan}: hồ sơ phải có băm {bam} và mở được discovery bằng băm ấy: {kq!r}")
++        with mock.patch.dict(globals(), {"_nap_cong": lambda: mod, "_hoso_tls_co_dinh": lambda _mod: dict(ket[1])}):
+             for c in (t136_A2_adapter_nguon_ghim_danh_tinh_profile_duyet_va_khong_doc_config_kho, t222_a1a_profile_v2_required_vs_audit_and_runner_tristate,
+                       t231_a1a_A4_mutant_to_case_matrix, t235_a1a_audit_presence_does_not_control_discovery):
+                 try: c()
+                 except (TinHieuChotCa, mod.Chan) as e: chot(False, f"{nhan}: {c.__name__[:4]} đỏ với hồ sơ này: {e}")
+ 
+     with San() as s:
+-        core = s / "git-core"; core.mkdir(); helper_gia = core / "git-remote-https"; (core / "git-remote-http").write_bytes(b"\x7fELF")      # tệp cạnh có THẬT
++        cay, _g = _kho_thu(s); subprocess.run([git, "-C", str(s / "origin.git"), "symbolic-ref", "HEAD", "refs/heads/master"], check=True); sha = _g_a0(cay, "rev-parse", "origin/master")
++        core = s / "git-core"; core.mkdir(); helper_gia, canh = core / "git-remote-https", core / "git-remote-http"
++        for t in (helper_gia, canh): t.write_bytes(b"\x7fELF"); t.chmod(0o755)      # tệp cạnh có THẬT và chạy được, như trên máy thật
+ 
+         def gia(ham, dong="", script=False, curl=b"", may="linux"):
+             """Gọi `ham()` như trên nền `may`: `git` khai `dong`; helper HTTPS là script hay nhị phân; libcurl của nó báo `curl`."""
+@@ -19927,44 +19932,39 @@ def _kiem_wp1936_tls(mod):
+                 khoa = ("ldd", *lenh[1:]) if Path(lenh[0]).name == "ldd" else tuple(lenh); la.extend([] if khoa in tra else [lenh])
+                 rc, out = tra.get(khoa, (0, f"\tlibcurl-gnutls.so.4 => {dll} (0x0)\n"))
+                 return SimpleNamespace(returncode=rc, stdout=out.encode(), stderr=b"")
+-            def cdll(duong):
+-                if duong != dll: la.append(["CDLL", duong])
+-                return SimpleNamespace(curl_version=lambda: curl)      # hàm Python nhận được thuộc tính `restype`
++            cdll = lambda duong: (duong == dll or la.append(["CDLL", duong]), SimpleNamespace(curl_version=lambda: curl))[1]      # hàm Python nhận được `restype`
+             with mock.patch.object(mod.subprocess, "run", run), mock.patch.object(mod, "sys", SimpleNamespace(platform=may)), mock.patch("ctypes.CDLL", cdll):
+                 return _ma_chan(mod, ham)
+-
+         BA = (("OpenSSL", "3.5.10"), ("GnuTLS", "3.8.3"), ("mbedTLS", "3.6.2")); do = lambda: mod.hoso_adapter_do(git)
+         for ten, so in BA: dung_duoc(f"G1 {ten}", gia(do, curl=f"libcurl/8.5.0 {ten}/{so} zlib/1.3".encode()), dict(nen, tls_thu_vien=f"{ten} {so}"))
+         ket = gia(do, script=True, curl=b"libcurl/8.5.0 GnuTLS/3.8.3")
+         chot(ket == KHONG and not la, f"G2 helper là script phải 12, không đo thứ khác thay: {ket!r}, lệnh lạ {la}")
+         for i, (ten, so) in enumerate(BA):
+             ket = gia(do, dong=f"{ten}: {ten} {so}\n", curl=f"libcurl/8.5.0 {BA[i - 1][0]}/9.9.9".encode())
+-            chot(ket == (0, dict(nen, tls_thu_vien=f"{ten} {so}")), f"G4 dòng {ten} của build-options đi trước libcurl: {ket!r}")
++            chot(khop(ket, dict(nen, tls_thu_vien=f"{ten} {so}")), f"G4 dòng {ten} của build-options đi trước libcurl: {ket!r}")
+         for nhan, dong in (("có dòng TLS", "OpenSSL: OpenSSL 3.3.0\n"), ("không đo được", "")):
+             ket = gia(lambda: _hoso_tls_co_dinh(mod, git_exe=git), dong=dong, script=True)
+-            chot(ket == (0, dict(nen, tls_thu_vien="OpenSSL 3.0.0")), f"G5 hồ sơ cố định, Git {nhan}: chỉ khoá TLS được khác số đo: {ket!r}")
++            chot(khop(ket, dict(nen, tls_thu_vien="OpenSSL 3.0.0")), f"G5 hồ sơ cố định, Git {nhan}: chỉ khoá TLS được khác số đo: {ket!r}")
+         with mock.patch.object(mod, "_git_exe_toi_thieu", return_value=git):      # đường gọi mặc định, trên cả hai nhánh nền
+             for may in ("linux", "win32"): gia(mod.hoso_adapter_do, script=True, may=may)
+         chot(not lech and not la, f"G3 mọi lời gọi đo phải dùng đúng môi trường tối thiểu; lệch ở {sorted(lech)}, lệnh lạ {la}")
+-
+-    khai, ep = (that_run([git, *x], capture_output=True, check=True, env=toi_thieu).stdout.decode() for x in (["version", "--build-options"], ["--exec-path"]))
+-    helper = Path(ep.strip()) / "git-remote-https"; linux = sys.platform.startswith("linux")
+-    script = linux and helper.is_file() and helper.read_bytes()[:2] == b"#!"
+-    dong = re.search(r"(?m)^(?:OpenSSL|GnuTLS|mbedTLS):(.*)$", khai)
+-    ket = _ma_chan(mod, mod.hoso_adapter_do); tls = ket[1]["tls_thu_vien"] if ket[0] == 0 else None
+-    if Path(mod.__file__).resolve() == SCRIPT.resolve(): print(f"t314 Git của máy: dòng TLS={dong is not None}, helper là script={script}, rc={ket[0]}, TLS={tls!r}")
+-    if dong or sys.platform == "win32" or (linux and not script):
+-        chot(re.fullmatch(r"(OpenSSL|GnuTLS|mbedTLS|Schannel) +\d\S*(?: +\S+)*", str(tls)) and (not dong or tls == dong[1].strip()), f"M Git của máy: phải đo được TLS: {ket!r}")
+-        dung_duoc("M Git của máy", ket, dict(nen, git_version=khai.splitlines()[0].strip(), tls_thu_vien=tls))
+-    else: chot(ket == KHONG, f"M Git của máy không cho đo TLS thì phải 12: {ket!r}")
++        khai, ep = (that_run([git, *x], capture_output=True, check=True, env=toi_thieu).stdout.decode() for x in (["version", "--build-options"], ["--exec-path"]))
++        helper = Path(ep.strip()) / "git-remote-https"; linux = sys.platform.startswith("linux")
++        script = linux and helper.is_file() and helper.read_bytes()[:2] == b"#!"
++        dong = re.search(r"(?m)^(?:OpenSSL|GnuTLS|mbedTLS):(.*)$", khai)
++        ket = _ma_chan(mod, mod.hoso_adapter_do); tls = ket[1]["tls_thu_vien"] if ket[0] == 0 else None
++        if Path(mod.__file__).resolve() == SCRIPT.resolve(): print(f"t314 Git của máy: dòng TLS={dong is not None}, helper là script={script}, rc={ket[0]}, TLS={tls!r}")
++        if dong or sys.platform == "win32" or (linux and not script):
++            chot(re.fullmatch(r"(OpenSSL|GnuTLS|mbedTLS|Schannel) +\d\S*(?: +\S+)*", str(tls)) and (not dong or tls == dong[1].strip()), f"M Git của máy: phải đo được TLS: {ket!r}")
++            dung_duoc("M Git của máy", ket, dict(nen, git_version=khai.splitlines()[0].strip(), tls_thu_vien=tls))
++        else: chot(ket == KHONG, f"M Git của máy không cho đo TLS thì phải 12: {ket!r}")
+ 
+ 
+ @ca
+ def t314_wp1936_do_TLS_that_va_ho_so_co_dinh_moi_chot_co_dot_bien():
+     """#1936: phép đo TLS thật mà `t222` từng phủ, cộng hợp đồng của `_hoso_tls_co_dinh`. Mỗi đột biến chết ở ĐÚNG chốt của nó."""
+-    dau, do_ban = '    git_exe = git_exe or _git_exe_toi_thieu()\n    env = {', '    p = _chay_utf8([git_exe, "version", "--build-options"], env=env)\n'
++    dau, do_ban = '    git_exe = git_exe or _git_exe_toi_thieu()\n    env = {', '    p = _chay_utf8([git_exe, "version", "--build-options"], env=env)\n'; win = '        lenh = [git_exe, "--exec-path"]\n        p = _chay_utf8(lenh, env=env'
+     thieu = '    if not tls:\n        raise Chan(RC_KHONG_XAC_DINH, "KHÔNG_XÁC_ĐỊNH: Git không báo'; bam = '    return hashlib.sha256(json.dumps({k: hoso[k] for k in _HOSO_KHOA_BAM}'
+-    win = '        lenh = [git_exe, "--exec-path"]\n        p = _chay_utf8(lenh, env=env'
+     _dot_bien_wp1846("tls1936", _kiem_wp1936_tls, [
+         ("linux-khong-do", '        return f"{tls[1]} {tls[2]}" if tls else None\n    except (OSError, ValueError, UnicodeError', '        return None\n    except (OSError, ValueError, UnicodeError', "G1 OpenSSL"),
+         ("validator-tu-choi-GnuTLS", r're.fullmatch(r"\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', r're.fullmatch(r"(?!GnuTLS)\S+ +\d\S*(?: +\S+)*", hoso["tls_thu_vien"])', "G1 GnuTLS"),
+-- 
+2.43.0
+

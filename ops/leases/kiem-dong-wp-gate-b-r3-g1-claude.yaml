@@ -1,0 +1,87 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1911
+packet_id: kiem-dong-wp-gate-b
+revision: 3
+generation: 1
+lease_id: kiem-dong-wp-gate-b-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: Executor họ claude (Claude Code Opus 5.6 xhigh qua gói đăng ký, G4 #1864 issuecomment-8020088319); reviewer mã Antigravity gemini-helium-xhigh qua launcher.py run trên máy Windows.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/kiem-dong-wp-gate-b-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 022f86a62b2acb295945f662e24c4520b10073ef
+start_from_sha: 022f86a62b2acb295945f662e24c4520b10073ef
+reviewed_sha_required: 022f86a62b2acb295945f662e24c4520b10073ef
+spec_ref: refs/heads/ops/kiem-dong-wp-gate-b-spec-r3@28ce505db2c8a0b769cde2a24a92059724d6b8fd
+spec_path: ops/specs/kiem-dong-wp-gate-b-r3.md
+spec_hash: 888a217459d282adce04308c33b93f0563d79e55947c1bb0c6c909ca7caa4772
+spec_sha256_required: 888a217459d282adce04308c33b93f0563d79e55947c1bb0c6c909ca7caa4772
+spec_blob: bdeaaeff00964d1ab5de636735789b3010523d4e
+prompt_path: ops/specs/kiem-dong-wp-gate-b-r3.md
+prompt_sha256_required: 888a217459d282adce04308c33b93f0563d79e55947c1bb0c6c909ca7caa4772
+granted_by: ducthangho
+recorded_by: phien session_015Gtxrcf3umP9p6Gtbm8ooN
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1911#issuecomment-8059355101
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1911#issuecomment-8059355101
+leased_at_utc: '2026-12-26T01:32:26Z'
+heartbeat_at: '2026-12-26T01:32:26Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T01:32:26Z'
+lease_expires_at_utc: '2026-12-27T01:32:26Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set:
+- .github/workflows/ops-kiem-dong-wp.yml
+- ops/kiem_dong_wp_mo_lai.py
+- ops/kiem_dong_wp_mo_lai_test.py
+- .claude/dev/ci_dang_ky_test.py
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- docs/PROTOCOL_DA_PHIEN.md
+- ops/specs/kiem-dong-wp-gate-b-r3.md
+write_set_hash: e8297e16075fb5b062fd2e7cf42c8937507d50ce219e1b72f8d4235714955e3c
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- .github/workflows/ops-kiem-dong-wp.yml
+- ops/kiem_dong_wp_mo_lai.py
+- ops/kiem_dong_wp_mo_lai_test.py
+- .claude/dev/ci_dang_ky_test.py
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- docs/PROTOCOL_DA_PHIEN.md
+- ops/specs/kiem-dong-wp-gate-b-r3.md
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: Packet kế nhiệm thứ ba của kiem-dong-wp-gate (#1864, ADR-0069 Q3 mục 2), sau A1 (#1878, land 679d621) và A2 (#1879, land c423f99); B chưa có lease nào trước đây. Tệp 1 và tệp 4 executor bị chặn ghi, phiên điều phối áp tay; tệp 7 (đặc tả) ở nhánh ops/ riêng, executor không sửa.
+pham_vi_e: Chạm E5 (mục 9 đặc tả r3). Không E1, E3, E4.
+windows: required
+nang_tran:
+  ai_nang: ducthangho
+  duyet: https://github.com/ducthangho/tra-luat/issues/1911#issuecomment-8059355101
+  can_cu: chép nguyên từ mục 7 đặc tả r3 (sha256 888a217459d282adce04308c33b93f0563d79e55947c1bb0c6c909ca7caa4772)
+  tran_cu: 6 tệp / 450 dòng thêm (ADR-0053)
+  tran_moi: 7 tệp / 2.500 dòng thêm, trong đó tệp 1–6 ≤ 1.500 dòng và tệp 7 ≤ 1.000 dòng
+uy_quyen_merge: false
+land_obligations:
+- human audit K4 và merge do chủ kho duyệt neo SHA H (ADR-0060 M7); packet chạm E5 không tự merge.
+- Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land.
+- Bật ghi thật (biến kho KIEM_DONG_WP_AP_DUNG) là quyết định E2 riêng của chủ kho, sau N25.
+- Sau land: M8, dọn rác, nhả lease, kiem-dong-wp.

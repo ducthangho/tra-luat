@@ -1714,8 +1714,8 @@ nuốt, nên chúng bằng nhau bất kể bao nhiêu tệp biến mất.
 Ba giá trị, và **hai trong ba là lời khai yếu**:
 
 - **`0 cổng`** — phép đo MẠNH: không tệp cổng nào (`ops/lease_publish.py`, `.claude/dev/packet_loop.py`,
-  `.claude/dev/launcher.py`, `.claude/dev/gate_lifecycle.py`, `ci.yml`, `ops-publish-lease.yml`) nhắc
-  tới khái niệm của ADR ấy dù chỉ một lần. Luật đó **chỉ sống bằng kỷ luật đọc**.
+  `.claude/dev/launcher.py`, `.claude/dev/gate_lifecycle.py`, `ci.yml`, `ops-publish-lease.yml`,
+  `ops/kiem_dong_wp_mo_lai.py`, `ops-kiem-dong-wp.yml`) nhắc tới khái niệm của ADR ấy dù chỉ một lần. Luật đó **chỉ sống bằng kỷ luật đọc**.
 - **`có nhắc: <tệp>×<n>`** — PROXY, **KHÔNG** phải bằng chứng cưỡng chế. Nó chứng minh cái TÊN có
   mặt, không chứng minh cổng ĐỌC nó. Kho này đã trả giá bốn lần cho đúng chỗ đó
   (`which(gh)` · `rest-chung` · `gh auth status` · `mcp` gộp). Muốn biết thật thì phải có phản chứng.
@@ -1769,7 +1769,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0057` | Máy Windows local của chủ kho dùng khi online theo chỉ thị chủ kho 29-10-2026; đã chạy local thì vá lỗi local do diff trước merge; cộng thêm, không thay check bắt buộc CI; phạm vi và khoá sửa bởi `ADR-0058` | Accepted | không cổng — kỷ luật executor |
 | `ADR-0058` | Máy Windows local: sửa đúng §1 Phạm vi và §3 Khoá của `ADR-0057` theo chỉ thị chủ kho 30-10-2026 — phạm vi là mọi máy Windows của chủ kho `Online` trong `list_devices`; khoá và sổ đo theo từng máy; dòng khoá có hạn không quá 2 giờ, khoá hết hiệu lực khi quá hạn, khi dòng dạng cũ quá 2 giờ, hoặc khi phiên giữ khoá tuyên bố bỏ có bằng chứng; khoá bổ sung bởi `ADR-0059` | Accepted; câu "Dọn máy là việc của chủ kho." bị `ADR-0070` D8 thu hẹp | không cổng — kỷ luật executor |
 | `ADR-0059` | Máy Windows local: chỉ bổ sung §3 Hạn khoá của `ADR-0058` và §3 Khoá của `ADR-0057` theo đặc tả chủ kho duyệt 31-10-2026 — nhịp tim của dòng khoá, tiếp nhận khoá khi còn tiến trình, lượt bị ngắt, đọc lại trước khi ghi lại, nhả khoá; luật nằm trong ADR | Accepted; câu "Dọn máy là việc của chủ kho." bị `ADR-0070` D8 thu hẹp | không cổng — kỷ luật executor |
-| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062`; M7, M8 sửa thẳng bởi `ADR-0070` (dọn hai đợt, `lease_cuoi`) | `packet_loop.py` `kiem-merge` (K0–K7 và K2b), `kiem-dong-wp` (D1–D4 và D2b) |
+| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062`; M7, M8 sửa thẳng bởi `ADR-0070` (dọn hai đợt, `lease_cuoi`) | `packet_loop.py` `kiem-merge` (K0–K7 và K2b), `kiem-dong-wp` (D1–D5 và D2b); `.github/workflows/ops-kiem-dong-wp.yml` mở lại Issue packet đóng khi chưa `DAT`, chỉ ghi khi biến kho `KIEM_DONG_WP_AP_DUNG` bằng `1`, hoặc khi gọi tay `workflow_dispatch` với `ap_dung: true` |
 | `ADR-0061` | Không ghi được trạng thái "credential Codex bị từ chối": chấp nhận vĩnh viễn khả năng probe lặp khi state còn đọc được mà chưa nhớ danh tính ấy (nợ #825); cả ba lối báo lỗi ghi có lý do riêng; không dựng chỗ lưu dự phòng | Accepted | có nhắc: `launcher.py`×4 (hàm/tên nợ, chưa chứng minh cổng đọc quyết định); việc chấp nhận sống bằng kỷ luật đọc |
 | `ADR-0062` | ADR-0060 mặc định cho packet chưa merge, đóng băng ADR-0054 và chuyển ba bất biến push vào protocol | Accepted | `packet_loop.py` `kiem-merge` K1 |
 | `ADR-0063` | Nguồn spec ghim OID, human audit riêng và chuyển tiếp candidate lịch sử có owner disposition | Accepted — hiệu lực từ land trên first-parent master | `packet_loop.py` `kiem-merge` K1/K4 |

@@ -1,0 +1,27 @@
+"""Luật R (wp1939): python3 -I luat_r.py <nhanh.json> <kho git> <tệp log có dòng dau_vao>"""
+import json,sys,subprocess,collections,datetime,re,hashlib
+f,g,lg=sys.argv[1:4]; d=json.load(open(f)); do,thieu=[],[]; N=collections.Counter()
+moc=datetime.datetime.fromisoformat(d["luc_utc"].replace("Z","+00:00")).timestamp()-604800
+nh=[m for m in d["muc"] if m["loai"]=="nhanh"]; tag=[m for m in d["muc"] if m["loai"]=="tag"]
+if any(not re.fullmatch("[0-9a-f]{40}",str(m["sha"])) for m in nh+tag): do.append("sha khong du 40")
+ten=[m["dich"] for m in nh]+[m["dich"].removeprefix("luu-tru/") for m in tag if m["trang_thai"]=="loi"]
+cap={**{m["dich"]:m["sha"] for m in nh},**{m["dich"].removeprefix("luu-tru/"):m["sha"] for m in tag if m["trang_thai"]=="loi"}}
+if len(ten)!=len(cap): do.append("trung muc")
+dv=re.findall(r"dau_vao: (\d+) ([0-9a-f]{64})\s*$",open(lg).read(),re.M)
+if len(dv)!=1: thieu.append("dau_vao")
+elif dv[0]!=(str(len(cap)),hashlib.sha256("".join(f"{t} {cap[t]}\n" for t in sorted(cap)).encode()).hexdigest()): do.append("tap muc lech dau vao")
+for m in tag:
+    t=m["dich"].removeprefix("luu-tru/")
+    if not m["dich"].startswith("luu-tru/") or cap.get(t)!=m["sha"]: do.append(("tag lech",m["dich"]))
+r=subprocess.run(["git","-C",g,"cat-file","--batch-check"],input="".join(str(m["sha"])+"\n" for m in nh+tag),capture_output=True,text=True).stdout
+co={l.split()[0] for l in r.splitlines() if " commit " in l}
+r=subprocess.run(["git","-C",g,"rev-list","--no-walk=unsorted","--timestamp","--stdin"],input="".join(s+"\n" for s in sorted(co)),capture_output=True,text=True); assert r.returncode==0 or not co,r.stderr
+ngay={s:int(t) for t,s in (l.split() for l in r.stdout.splitlines())}
+nhom=lambda s:None if s not in ngay else "kdd" if ngay[s]<1 else "moi" if ngay[s]>moc else "cu"
+mong={"moi":("giu","D6.tuoi"),"kdd":("khong_do_duoc","D6.tuoi")}
+for m in nh+tag:
+    n=nhom(m["sha"]); N[m["loai"],n]+=1
+    if n is None: thieu.append("object"); continue
+    if (n!="cu") if m["loai"]=="tag" else ((m["trang_thai"],m["ma"])!=mong[n] if n!="cu" else m["ma"]=="D6.tuoi"): do.append((m["loai"],m["dich"],n,m["trang_thai"]))
+if not(N["nhanh","moi"] and N["nhanh","cu"]): thieu.append("mau")
+print("DO" if do else "CHUA DO DUOC" if thieu else "DAT",dict(N),do[:2],thieu[:2])

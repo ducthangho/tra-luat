@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1695",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f4bcbfacc5d29d5e3bb605474c33c2c7f1babc7579d3960bccb7b90a17e94856",
+  "luc": "2026-12-13T13:14:20Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/pull/1698#issuecomment-7672942096",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "windows-xanh-chi-dua-vao-loi-khai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-am-khong-chung-minh-da-chay",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "4904194048",
+      "class_slug": "windows-xanh-chi-dua-vao-loi-khai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 M1: unknown chi qua bang dong chu kho (not_required hoac required); required ap dung luat nhanh required; khong dong chu kho thi do ke ca co win hop le (ca cong_c_k6_unknown_win_khong_chot, dot bien wp1695_k6_win_thay_chu_kho); do nen ed1b716: required+win rc 12, win khong chot rc 12; connector sach tren ca68a73b67"
+    },
+    {
+      "finding_id_truoc": "4904194061",
+      "class_slug": "nghiem-thu-am-khong-chung-minh-da-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 N12 chi cho K4, doi sha256sum -c rc 0 + rc 0 + dong DU DIEU KIEN MERGE tren 0a61ccb; hien vat luu ops/specs/wp1695/n12 kem SHA256SUMS; doi chung tren base: luot4 rc 12 THIEU K4, luot5 rc 0; connector sach tren ca68a73b67"
+    }
+  ]
+}

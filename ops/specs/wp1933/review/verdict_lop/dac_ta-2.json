@@ -1,0 +1,85 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1933",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "a52605b13da90236ac550c8a37631c0f6cfced8f7ad7962d2a945709ea32feea",
+  "luc": "2026-12-26T16:12:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1933/review/dac_ta-2/stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "D-04",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["D-04"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-01",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1933-r2.md:109-115,147 tách rõ điều kiện T (56/56 passed, 4 bộ đạt) với B trên Windows (chỉ tha riêng launcher_agy_test::rlagy_treo đỏ TinHieuChotCa ở don, ghi failed, không có số đột biến, vẫn chạy hết B và T), khớp tung_ca.py:21-27, launcher_agy_test.py:894-909, ADR-0060 M3(b), K6 và do_treo.py:51."
+    },
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1933-r2.md:62 tả đúng từng nền cho con_song: Windows OpenProcess lỗi khác 87 ném OSError (launcher_agy_test.py:655-664); Linux _con_song (launcher.py:878-906) trả False khi không đọc được /proc/<pid>/stat hoặc os.kill(pid, 0) lỗi khác PermissionError, có thể xanh sai."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1933-r2.md:169 chỉ đóng #1933 sau merge, tách việc đóng #1865 ra ngoài packet với lý do not planned hoặc duplicate theo ADR-0060 M11 (khớp ops/kiem_dong_wp_mo_lai.py:216-226)."
+    },
+    {
+      "finding_id_truoc": "D-04",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "do_treo.py:51-59 đã bịt cả 3 phản chứng P2 của r1 (T con kiểm con da don=False goc da thoat=True; T 0/5/9 đòi 0 dòng stderr; T 9 - T 0 >= 18s loại ngủ cứng vô điều kiện). Còn 2 biến thể P3 trái muc_tieu 1 vẫn đạt DO_TREO 9/9 và A4-A5: ngủ cứng có điều kiện `if b.p.poll() is None: time.sleep(8)` (T 9 - T 0 ≈ 33s >= 18s dù T 9 - T 5 ≈ 0s) và đảo thứ tự `goc_thoat(8), da_don(1)` (hoặc rút `da_don(0)`)."
+    },
+    {
+      "finding_id_truoc": "D-05",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1933-r2.md:155-156 bỏ viện dẫn chỉ dẫn phiên, ghi rõ lượt Antigravity là đề xuất chờ chủ kho xác nhận/bỏ khi duyệt băm và dẫn #1933#issuecomment-8097315745 (comment.md:1-15 có nguyên văn và ngữ cảnh wp1865 r3); mọi điểm hỏi chủ kho ở L118,145,148,154,160-163 đều mang mã E2."
+    },
+    {
+      "finding_id_truoc": "D-06",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1933-r2.md:172-187 đã thêm lớp kế thừa ten-lenh-tach-theo-nen-chay (0, kế thừa 2 -> tính 2, khớp wp1932-r3.md:182) và sửa lịch sử spec-tu-mau-thuan (1 lần ở wp1865 dac_ta-1, khớp nguon.md:92)."
+    }
+  ]
+}

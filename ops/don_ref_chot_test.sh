@@ -604,6 +604,100 @@ lam "tạo tag: hai cặp KHÁC sha, ghép đúng" 0 tao-tag 'v1,v2' "$S1,$S2" f
 lam "tạo tag: phần tử rỗng giữa, vẫn ghép đúng" 0 tao-tag 'a,,b' "$S1,,$S2" false
 lam "tạo tag: số cặp lệch sau khi nén -> ĐỎ" 1 tao-tag 'a,b' "$S1" false
 
+# ================= TÊN LƯỢT CHẠY (run-name) — #1978 =================
+# Trích `run-name` TỪ CHÍNH tệp YAML rồi đánh giá trên bảng đầu vào; so với chuỗi mong đợi
+# VIẾT TAY (không sinh bằng cùng bộ đánh giá). Bộ đánh giá chỉ biết đúng ba biểu thức mà
+# workflow dùng; gặp dạng khác thì ném lỗi, để không bao giờ xanh vì đọc sai một biểu thức
+# nó không hiểu. Tên chỉ để lọc lượt: bằng chứng vẫn neo run_id + head_sha.
+echo
+echo "tên lượt chạy (run-name)"
+RN_RA="$("$PY" - "$YML" <<'PYEOF' 2>&1
+import re, sys, yaml
+from pathlib import Path
+
+d = yaml.safe_load(Path(sys.argv[1]).read_text(encoding="utf-8"))
+MAU = d.get("run-name") if isinstance(d, dict) else None
+
+# Chỉ ba dạng, so sau khi gộp khoảng trắng. `chi_thu` phải là bool THẬT: chuỗi "false"
+# là chuỗi không rỗng, GitHub coi là đúng, nên mô phỏng nó như bool là sai ngữ nghĩa.
+def _bieu_thuc(bt, vao):
+    bt = " ".join(bt.split())
+    if bt == "inputs.hanh_dong":
+        return vao["hanh_dong"]
+    if bt == "inputs.ref":
+        return vao["ref"]
+    if bt == "inputs.chi_thu && 'thử khô' || 'làm thật'":
+        if not isinstance(vao["chi_thu"], bool):
+            raise TypeError("chi_thu phai la bool")
+        return "thử khô" if vao["chi_thu"] else "làm thật"
+    raise ValueError("bieu thuc khong biet: " + bt)
+
+def danh_gia(mau, vao):
+    if not isinstance(mau, str) or "${{" not in mau:
+        raise ValueError("thieu run-name co bieu thuc")
+    ra, i = [], 0
+    for m in re.finditer(r"\$\{\{(.*?)\}\}", mau):
+        ra.append(mau[i:m.start()]); ra.append(_bieu_thuc(m.group(1), vao)); i = m.end()
+    du = mau[i:]
+    if "${{" in du or "}}" in du:
+        raise ValueError("bieu thuc khong dong")
+    return "".join(ra) + du
+
+CA = [
+    ("xoa-nhanh", "ops/wp1958-lease", True,  "dọn ref · xoa-nhanh · ops/wp1958-lease · thử khô"),
+    ("xoa-nhanh", "ops/wp1958-lease", False, "dọn ref · xoa-nhanh · ops/wp1958-lease · làm thật"),
+    ("xoa-nhanh", "a,b",              True,  "dọn ref · xoa-nhanh · a,b · thử khô"),
+    ("xoa-nhanh", "a,b",              False, "dọn ref · xoa-nhanh · a,b · làm thật"),
+    ("xoa-tag",   "tmp-tag",          True,  "dọn ref · xoa-tag · tmp-tag · thử khô"),
+    ("xoa-tag",   "tmp-tag",          False, "dọn ref · xoa-tag · tmp-tag · làm thật"),
+    ("xoa-tag",   "v1, v2",           True,  "dọn ref · xoa-tag · v1, v2 · thử khô"),
+    ("xoa-tag",   "v1, v2",           False, "dọn ref · xoa-tag · v1, v2 · làm thật"),
+    ("tao-tag",   "luu-tru/ops/x",    True,  "dọn ref · tao-tag · luu-tru/ops/x · thử khô"),
+    ("tao-tag",   "luu-tru/ops/x",    False, "dọn ref · tao-tag · luu-tru/ops/x · làm thật"),
+    ("tao-tag",   "luu-tru/a,luu-tru/b", True,  "dọn ref · tao-tag · luu-tru/a,luu-tru/b · thử khô"),
+    ("tao-tag",   "luu-tru/a,luu-tru/b", False, "dọn ref · tao-tag · luu-tru/a,luu-tru/b · làm thật"),
+]
+hong = 0
+for hd, ref, ct, mong in CA:
+    ten = f"run-name {hd} · {ref} · chi_thu={ct}"
+    try:
+        thuc = danh_gia(MAU, {"hanh_dong": hd, "ref": ref, "chi_thu": ct})
+    except Exception as e:
+        hong += 1; print(f"  ĐỎ    {ten}  ({type(e).__name__}: {e})"); continue
+    if thuc == mong:
+        print(f"  QUA   {ten}")
+    else:
+        hong += 1; print(f"  ĐỎ    {ten}  (ra {thuc!r}, mong {mong!r})")
+
+# Tự kiểm BỘ ĐÁNH GIÁ: hai đầu vào nó PHẢI từ chối. Thiếu hai ca này thì một bộ đánh giá
+# dễ dãi (bỏ qua biểu thức lạ, nhận chuỗi "false") vẫn cho 12/12.
+for ten, mau, vao in [
+    ("bộ đánh giá từ chối biểu thức lạ", "x ${{ github.actor }}", {"hanh_dong": "a", "ref": "b", "chi_thu": True}),
+    ("bộ đánh giá từ chối chi_thu dạng chuỗi", MAU, {"hanh_dong": "a", "ref": "b", "chi_thu": "false"}),
+]:
+    try:
+        danh_gia(mau, vao)
+    except (ValueError, TypeError):
+        print(f"  QUA   {ten}")
+    else:
+        hong += 1; print(f"  ĐỎ    {ten}  (không ném lỗi)")
+sys.exit(1 if hong else 0)
+PYEOF
+)"
+RN_RC=$?
+printf '%s\n' "$RN_RA"
+RN_QUA=$(printf '%s\n' "$RN_RA" | grep -c '^  QUA   ' || true)
+RN_DO=$(printf '%s\n' "$RN_RA" | grep -c '^  ĐỎ    ' || true)
+QUA=$((QUA+RN_QUA)); HONG=$((HONG+RN_DO))
+# rc khác 0 mà không dòng ĐỎ nào (lỗi Python trước vòng lặp, thiếu PyYAML…) vẫn phải ĐỎ.
+if [ "$RN_RC" != 0 ] && [ "$RN_DO" = 0 ]; then
+  HONG=$((HONG+1)); echo "  ĐỎ    run-name: phép kiểm thoát rc=$RN_RC mà không có dòng ĐỎ"
+fi
+# Đủ 14 dòng QUA mới tính là đã đo; thiếu dòng (bộ ca bị cắt) là ĐỎ chứ không phải xanh.
+if [ "$RN_RC" = 0 ] && [ "$RN_QUA" != 14 ]; then
+  HONG=$((HONG+1)); echo "  ĐỎ    run-name: mong 14 phép kiểm, thấy $RN_QUA"
+fi
+
 # ================= GITHUB CO NHAN TEP NAY KHONG =================
 # BAI HOC DAT NHAT CUA CA DOT NAY. Sau luot cross-review deu ket luan "YAML ok" — vi ca
 # sau chi kiem bang PyYAML. Nhung GitHub NOI SUY BIEU THUC tren toan bo than `run` TRUOC

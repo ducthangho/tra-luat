@@ -29,6 +29,13 @@ name: ops — dọn ref (xoá nhánh · xoá tag · tạo tag)
 # chặn theo HÌNH DẠNG chứ không theo HẬU QUẢ — `git push --force` (ép lùi) VẪN ĐƯỢC
 # PHÉP, mà ép lùi cũng làm commit thành không tra được y như xoá. Đã đo cùng ngày.
 
+# TÊN LƯỢT CHẠY (#1978). API dispatch không trả run_id, nên hai phiên dispatch gần nhau từng
+# nhận nhầm lượt của nhau khi lấy "lượt mới nhất" (26-12-2026: run 51986317812 so 51986295963).
+# Tên mang hành động, ref và dấu thử khô để lọc được qua display_title. Tên KHÔNG phải định danh:
+# hai lượt cùng đầu vào trùng tên, nên bằng chứng vẫn neo run_id + head_sha. Phản chứng:
+# ops/don_ref_chot_test.sh đọc khoá này từ chính tệp và đánh giá trên bảng đầu vào.
+run-name: "dọn ref · ${{ inputs.hanh_dong }} · ${{ inputs.ref }} · ${{ inputs.chi_thu && 'thử khô' || 'làm thật' }}"
+
 on:
   workflow_dispatch:
     inputs:

@@ -344,7 +344,7 @@ def ca_lease_sai(c):
     for noi, doi in (("lease executor của deepseek", {"role": "reviewer"}), ("hết hạn", {"lease_expires_at_utc": "2026-01-01T00:00:00Z"}),
                      ("lease executor của deepseek", {"provider": "claude", "executor": "claude", "model_family": "claude", "execution_surface": "claude_code",
                                                       "transport": "machine/local"}), ("chi_dinh_executor", {"chi_dinh_executor": None}),
-                     ("lệch spec_hash", {"spec_hash": "0" * 64}), *(("sai dạng", {"write_set": [x]}) for x in ("../x", "a\\b", "a:b", "a\tb")), ("sai dạng", {"start_from_sha": 10 ** 39}),
+                     ("lệch spec_hash", {"spec_hash": "0" * 64}), *(("sai dạng", {"write_set": [x]}) for x in ("../x", "a\\b", "x/a:b", "a\tb")), ("sai dạng", {"start_from_sha": 10 ** 39}),
                      ("sai dạng", {"effective_write_set": ["a.txt"]}), ("sai dạng", {"packet_id": "../x"}), ("sai dạng", {"packet_id": 7}),
                      ("sai dạng", {"lease_id": "L.1"}), ("sai dạng", {"spec_path": "ops/./specs/P.md"}), ("người giữ duy nhất", {"da_bi_thay_the": "L2"}),
                      ("chưa đăng", {"dang": None}), ("chưa đăng", {"dang": "ai-do"})):

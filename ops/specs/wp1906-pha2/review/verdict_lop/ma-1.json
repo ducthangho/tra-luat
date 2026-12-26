@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906-pha2",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "89b17f6ca9f89a79fb2a4632f70477b622fe9272",
+  "luc": "2026-12-26T05:39:20Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M-01",
+      "class_slug": "trust-theo-duong-dan",
+      "muc": "P2"
+    },
+    {
+      "id": "M-02",
+      "class_slug": "dien-giai-ma-thoat",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "trust-theo-duong-dan",
+      "finding_ids": [
+        "M-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dien-giai-ma-thoat",
+      "finding_ids": [
+        "M-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

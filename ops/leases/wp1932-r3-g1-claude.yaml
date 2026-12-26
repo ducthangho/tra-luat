@@ -47,7 +47,7 @@ lease_expires_at_utc: '2026-12-27T08:42:44Z'
 max_run_minutes: 1200
 packet_attempt: 1
 depends_on: []
-write_set: &id001
+write_set:
 - .claude/dev/agy_route.py
 - .claude/dev/agy_route_test.py
 - .claude/dev/launcher_agy_test.py
@@ -55,7 +55,11 @@ write_set: &id001
 write_set_hash: ccb7ad1a86461e5df82de6fbb09e5ca4cf11f1983ab7d17f385bbf1d4bdd9330
 write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach
   duong dan da chuan hoa NFC, casefold, sap xep
-effective_write_set: *id001
+effective_write_set:
+- .claude/dev/agy_route.py
+- .claude/dev/agy_route_test.py
+- .claude/dev/launcher_agy_test.py
+- docs/GOI_AGENT_DA_NEN.md
 effective_write_set_nguon: khai_bao_trong_spec
 change_policy_sha: null
 chi_doi_qua_merge: []

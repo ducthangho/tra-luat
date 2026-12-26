@@ -1,0 +1,95 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1932",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "c1a3e7690512e09fb8c2ee79806867f376aa21f18a43314d03019f1e2496e820",
+  "luc": "2026-12-26T05:36:12Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1932/review/dac_ta-2/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-03",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-04",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P2"
+    },
+    {
+      "id": "D-06",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": ["D-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": ["D-04", "D-06"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-01",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1932-r2.md:80-118 và ban-thu-r2.patch:101-170 đã bơm biến cấm vào Bảng 1, kiểm env/cwd/argv ở cả hai bảng, thêm dòng thụt đầu '  Error: --settings: la' và tăng 16 lên 19 đột biến."
+    },
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "tai-lieu-agy-lech-ma",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "tai-lieu.patch:14-48 gán hỏi lại cho kiem_sub, loại trừ quá hạn/lỗi khởi chạy, cập nhật GOI_AGENT_DA_NEN.md:473 và khớp dòng đo 26-12-2026 agy 1.6.4 với Số đo lúc soạn (wp1932-r2.md:133-141)."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2 sửa reviewer: codex và dời L160 về trước push nhưng L160 vs L161 vẫn mâu thuẫn thứ tự/thiếu mien_cong K4 (ADR-0060:194-196, packet_loop.py:3977-3980) và L72 viết sai cả điều kiện rc=None/không cờ lẫn trần chờ 30s/45s của _chay/_giet_cay (agy_route.py:165,181-185)."
+    },
+    {
+      "finding_id_truoc": "D-04",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "wp1932-r2.md:161 vẫn giữ lượt review mã Antigravity và điểm dừng 'báo tôi để quyết việc miễn' dựa trên trích chat không có URL bền (trái INV-23, ADR-0067 Comment ghi hộ) và gỡ mã E khỏi câu báo chủ kho (trái soan-spec/SKILL.md:139-143)."
+    },
+    {
+      "finding_id_truoc": "D-05",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_nen.py khoá byte trọn 8 tệp Python (gồm toàn bộ launcher.py) và mục Antigravity của GOI_AGENT_DA_NEN.md, thử áp tai-lieu.patch, in SHA-256 đích cho A2; A4 so ruff T<=B cùng một bản; L36 thêm tiền điều kiện ai-dang-giu = 0."
+    }
+  ]
+}

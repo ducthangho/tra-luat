@@ -188,13 +188,29 @@ def run(script: Path, args, state_dir=None, env_extra=None):
     return p.returncode, p.stdout, p.stderr
 
 
+def _git_dung_kho(*doi):
+    p = subprocess.run(["git", *map(str, doi)], capture_output=True, env=_ep_git_co_lap(os.environ.copy()))
+    _doi(0, p.returncode, p.stderr, f"dựng kho thử: git {doi}")
+
+
+def _kho_mot_commit(ws: Path) -> Path:
+    """Kho git độc lập, đúng một commit: kho chưa có commit thì `chot_head` của launcher trả mã 3 (không đọc được HEAD)."""
+    _git_dung_kho("init", "-q", ws)
+    _git_dung_kho("-C", ws, "commit", "-q", "--allow-empty", "-m", "nen")
+    return ws
+
+
 def run_json_that(c, sd, reason="infrastructure", xong=False, loi_probe=False,
                   truoc_spawn=True) -> Path:
     launcher = c.script.with_name("launcher.py")
     if not launcher.is_file():
         launcher.write_text((HERE / "launcher.py").read_text(encoding="utf-8"), encoding="utf-8")
     rr = c.tmp / f"runs{c._n}-{reason}-{int(xong)}-{time.time_ns()}"
-    cmd = [sys.executable, str(launcher), "run", "--workspace", str(ROOT),
+    # #1919: KHÔNG phóng trên cây đang test: cây ấy có thể là git worktree, thứ launcher từ chối ĐÚNG luật (mã 14).
+    # Chỉ gán khi dựng XONG, nên một lệnh git hỏng không để lại kho dở cho lượt gọi sau dùng lại.
+    if c.kho_phong is None:
+        c.kho_phong = _kho_mot_commit(c.tmp / "ws-doc-lap")
+    cmd = [sys.executable, str(launcher), "run", "--workspace", str(c.kho_phong),
            "--run-root", str(rr), "--attempt-state", str(sd / "wp55.json"),
            "--void-reason", reason, "--"]
     if loi_probe:
@@ -225,9 +241,10 @@ def run_json_that(c, sd, reason="infrastructure", xong=False, loi_probe=False,
 
     d = json.loads(f.read_text(encoding="utf-8"))
     if truoc_spawn:
-        assert p.returncode != 0 and d.get("trang_thai") == "hong"
-        assert d.get("void_reason") == reason and not d.get("pid")
-        assert d.get("probe", {}).get("spawn", {}).get("trang_thai") == "DAT"
+        sao = f"rc={p.returncode}, giai_doan={d.get('giai_doan')}, ly_do_dung={d.get('ly_do_dung')}"
+        assert p.returncode != 0 and d.get("trang_thai") == "hong", sao
+        assert d.get("void_reason") == reason and not d.get("pid"), sao
+        assert d.get("probe", {}).get("spawn", {}).get("trang_thai") == "DAT", sao
         return f
     if p.returncode != 23 or d.get("ma_thoat") != 23:
         raise AssertionError(f"child sau-spawn không thất bại đúng cách: rc={p.returncode}, sổ={d}")
@@ -279,6 +296,7 @@ class Ctx:
         self.script = script
         self.tmp = tmp
         self._n = 0
+        self.kho_phong = None   # kho độc lập của `run_json_that`, dùng lại trong cùng ca
 
     def sd(self) -> Path:
         self._n += 1
@@ -1340,6 +1358,21 @@ def case_void_run_cu_khong_neo_co_thong_diep_rieng(c: Ctx):
 def case_void_run_that_dung_luot_duoc_tha(c: Ctx):
     sd = _mo_luot(c); f = run_json_that(c, sd)
     _doi(0, *_void_may(c, sd, f)[0:1], b"", "run thật đúng lượt")
+
+
+def case_void_run_that_khong_phu_thuoc_cay_dang_test(c: Ctx):
+    """#1919: cây đang test là git worktree thì `run_json_that` vẫn phóng được; chốt worktree của launcher giữ nguyên."""
+    from unittest.mock import patch
+    sd = _mo_luot(c); wt = c.tmp / "cay-worktree"
+    _git_dung_kho("-C", _kho_mot_commit(c.tmp / "kho-goc"), "worktree", "add", "-q", "--detach", wt)
+    with patch.dict(globals(), ROOT=wt):
+        f = run_json_that(c, sd)
+    _doi(0, *_void_may(c, sd, f)[0:1], b"", "run thật khi cây đang test là worktree")
+    # Vế đối chứng: `wt` đúng là thứ launcher từ chối, nên vế trên không xanh nhờ một cây thử vô hại.
+    p = subprocess.run([sys.executable, str(c.script.with_name("launcher.py")), "run", "--workspace", str(wt),
+                        "--run-root", str(c.tmp / "runs-wt"), "--", sys.executable, "-c", "pass"],
+                       capture_output=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+    _doi(14, p.returncode, p.stderr, "launcher phải còn từ chối worktree")
 
 
 def case_void_hai_ly_do_khong_dung_chung_run(c: Ctx):
@@ -3134,6 +3167,7 @@ CASES = [
     ("void_run_cheo_luot_bi_chan", case_void_run_cheo_luot_bi_chan),
     ("void_run_cu_khong_neo_co_thong_diep_rieng", case_void_run_cu_khong_neo_co_thong_diep_rieng),
     ("void_run_that_dung_luot_duoc_tha", case_void_run_that_dung_luot_duoc_tha),
+    ("void_run_that_khong_phu_thuoc_cay_dang_test", case_void_run_that_khong_phu_thuoc_cay_dang_test),
     ("void_hai_ly_do_khong_dung_chung_run", case_void_hai_ly_do_khong_dung_chung_run),
     ("void_phan_biet_loi_probe_va_sau_spawn", case_void_phan_biet_loi_probe_va_sau_spawn),
     ("void_cung_anh_doctor_hai_luot_bi_chan", case_void_cung_anh_doctor_hai_luot_bi_chan),
@@ -4243,6 +4277,10 @@ MUTANTS = {
         '        if d.get("trang_thai") not in ("qua_han", "hong"):', '        if True:',
         ["void_run_that_dung_luot_duoc_tha"],
     ),
+    "void_phong_tren_cay_dang_test": (
+        '"--workspace", ' + 'str(c.kho_phong),', '"--workspace", ' + 'str(ROOT),',
+        ["void_run_that_khong_phu_thuoc_cay_dang_test"],
+    ),
     "void_bo_phan_biet_ly_do": (
         '        if d.get("void_reason") != ly_do:', '        if False:',
         ["void_hai_ly_do_khong_dung_chung_run"],
@@ -4329,6 +4367,7 @@ MUTANTS_NHAM_TEST = frozenset({
     "moc_kiem_to_vo_dieu_kien",
     "phan_loai_lai_dot_bien_test_bang_suy_luan",
     "luong_canonical_chay_that_dao_os_name",
+    "void_phong_tren_cay_dang_test",
     "bo_qua_html_guard_trong_trich_xuat", "74a_splitlines_sai", "74a_raw_closing_cung_ten",
 })
 

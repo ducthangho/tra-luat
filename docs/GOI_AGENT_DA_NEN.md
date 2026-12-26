@@ -22,6 +22,20 @@ Ranh giới đó là cố ý. Một wrapper spawn tự chế sẽ phải bám th
 trường và cơ chế xác thực của hai CLI khác nhau, rồi trôi lệch âm thầm — đúng
 lớp lỗi mà `## Bài học đắt giá` trong `CLAUDE.md` đã trả giá nhiều lần.
 
+## Bắt buộc: phóng agent qua launcher (chủ kho, 24-12-2026, #1906)
+
+Trong việc của kho, mọi lượt gọi model của `claude`, `codex` và `agy` (thi công, review, đo thử) phải phóng bằng
+`python .claude/dev/launcher.py run … -- <lệnh>`. Riêng `agy` đi theo khuôn ở mục *Hợp đồng `launcher run`*.
+
+- **Không gọi CLI trần** cho các lượt ấy, kể cả khi launcher vừa từ chối.
+- **Không tự sửa `~/.claude.json`** bằng tay hay bằng script. Clone chưa được trust thì dùng `--tam-trust-claude`
+  (mục *Trust tạm cho Claude*).
+- **Không lách chốt:** khai `--agent khong` cho lượt có chạy agent, đổi tên lệnh hay bọc thêm vỏ để launcher không nhận ra agent.
+- **Launcher thiếu hoặc chưa hợp lý thì sửa launcher:** dừng lượt, báo mã thoát cùng phần launcher in ra (nếu có), rồi mở packet sửa `launcher.py`.
+
+Không thuộc luật này: lệnh không gọi model (`--version`, `login`, `codex login status`), các phép thử nằm trong
+`launcher.py doctor`, và phiên tương tác do chủ kho tự mở. Luật này là kỷ luật: launcher không thấy lượt nào không đi qua nó.
+
 ## Trước tiên: đủ công cụ chưa
 
 ```bash
@@ -619,6 +633,34 @@ chặn). Lối ra: gỡ hoặc sửa biến, hoặc khai `--agent khong` nếu l
 Code trên cloud đặt sẵn giá trị hợp lệ. Giới hạn: launcher chỉ đọc biến tiến trình, không đọc tệp settings của Claude
 Code hay các biến định tuyến khác như `CLAUDE_CODE_USE_BEDROCK` và `CLAUDE_CODE_USE_VERTEX`.
 
+### Trust tạm cho Claude: `--tam-trust-claude` (#1906)
+
+Lượt agent `claude` bị chặn mã 15 khi đường dẫn workspace chưa có `hasTrustDialogAccepted: true` trong `~/.claude.json`.
+Trust gắn với đường dẫn: clone đặt ở đường dẫn chưa từng được trust thì bị chặn, đặt lại vào đường dẫn đã trust thì không.
+Cờ này thêm trust cho đúng workspace còn thiếu, rồi gỡ khi lượt xong:
+
+```bash
+python .claude/dev/launcher.py run --run-root ~/.tl-runs --name <tên> \
+  --workspace <clone> --expected-repo ducthangho/tra-luat --expected-root-commit <sha40> \
+  --expected-head <sha40> --require-clean \
+  --tam-trust-claude "clone tạm của packet <N>" \
+  --prompt-file nhiem_vu.txt --expected-prompt-sha256 <sha256> \
+  -- claude -p "Đọc tệp {PROMPT_FILE} và thực hiện đúng theo đó."
+```
+
+- **Điều kiện:** agent là `claude`, lý do khác rỗng, một dòng, in được, có đủ `--expected-repo`, `--expected-root-commit`, `--require-clean`; thiếu thì mã 2.
+  Kho, commit gốc hay cây không đạt thì dừng bằng mã của chốt ấy, chưa đụng cấu hình.
+- **Trust người dùng đã đặt** thì giữ nguyên và không gỡ. Bị đặt `false`, dùng profile riêng, cấu hình hỏng hay thiếu thì vẫn mã 15.
+- **`run.json`** có `tam_trust_ly_do`, `tam_trust_da_them`, `tam_trust_da_go`, `tam_trust_preflight_sau`. Lượt sạch là
+  `trang_thai: xong` kèm `tam_trust_da_go: true`, hoặc kèm `tam_trust_da_them: false` khi trust có sẵn.
+- **Mã 18** (`trang_thai: trust_tam_chua_go`): lượt đã chạy hết nhưng chưa chứng minh được là đã gỡ; `ma_thoat` vẫn là mã của con.
+  Lượt bị ngắt hay bị chặn vì lý do khác giữ mã cũ, nên luôn đọc thêm `tam_trust_da_go`.
+- **Launcher chết giữa chừng** thì sổ còn ở `~/.claude.json.tl-tam-trust/`. Lượt Claude không cờ trên workspace ấy bị chặn mã 15; lượt có
+  cờ kế tiếp tự dọn sổ của launcher đã chết rồi chạy, trừ khi không chứng minh được trust ấy là của sổ thì vẫn mã 15. Dọn tay: `python .claude/dev/launcher.py don-trust-tam` (0 là sạch, 18 là chưa chứng minh được đã sạch).
+- **`don-trust-tam` trả 18:** đọc lý do in ra. Còn lượt Claude hay launcher đang chạy thì đợi nó xong rồi gọi lại. Vẫn 18 thì chuyển lý do
+  và các đường dẫn sổ (nếu có) cho người dùng máy tự xem; agent không tự xoá sổ hay sửa cấu hình. Sổ hỏng chặn mã 15 cho lượt Claude ở mọi workspace.
+- `--bo-qua-probe` không vượt được chốt trust, kể cả khi đi cùng cờ này.
+
 ### Ba thứ đã trả giá khi dựng lượt chạy thật (14-08-2026)
 
 **`--run-root` phải nằm NGOÀI kho.** Thư mục chạy không có trong bảng loại trừ của
@@ -796,6 +838,7 @@ danh tính nên bị loại khỏi danh sách: kho chỉ có remote kiểu đó 
 | 10 | không xác định được danh tính tiến trình → **từ chối giết** |
 | 11 | kho không đúng |
 | 12 | thiếu công cụ bắt buộc (bảng theo nền ở mục "Trước tiên: đủ công cụ chưa"), hoặc `rg`/`git` `BI_CHE` (tên trần hỏng, bản khác chạy được) |
+| 18 | chưa chứng minh được là đã gỡ sạch trust tạm (`run`, `don-trust-tam`) |
 | 124 | quá hạn **và đã giết được** |
 | 125 | quá hạn **nhưng KHÔNG giết được** — cần người can thiệp (`stop` cũng dùng mã này khi giết chưa trọn vẹn) |
 | 130 | bị ngắt (Ctrl-C) — đã giết con |
@@ -806,7 +849,8 @@ danh tính nên bị loại khỏi danh sách: kho chỉ có remote kiểu đó 
 > nguyên vẹn nên nó đè lên mọi mã ở đây: `rc=124` không phân biệt được "launcher
 > cưỡng chế hạn chót" với "con tự thoát 124" (con chạy `timeout(1)`, hoặc con là một
 > launcher khác). Phía gọi tự động phải đọc `trang_thai` trong `run.json`
-> (`xong` · `qua_han` · `bi_ngat` · `da_dung` · `hong`), đừng suy từ mã trần.
+> (`xong` · `qua_han` · `bi_ngat` · `da_dung` · `hong` · `ghi_workspace` · `khong_do_duoc_workspace` ·
+> `trust_tam_chua_go`), đừng suy từ mã trần.
 > `check`/`status`/`stop`/`doctor` không có con nên với chúng bảng trên là dứt khoát.
 
 Tách 124/125 là có lý do: bản trước trả 124 trong khi tiến trình mẹ lẫn cháu vẫn

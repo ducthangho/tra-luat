@@ -1,0 +1,4 @@
+t2-uv rc=0 giay=1120 head=52461dec23e750d3180ac662e40c1e0c51a61e6a ban=0
+t2-uv-id rc=0 giay=1 head=52461dec23e750d3180ac662e40c1e0c51a61e6a ban=0
+t1-nen rc=0 giay=2318 head=4e60843d51c9a9a5e2e2b955744ee73531c6ef53 ban=0
+t1-uv rc=0 giay=2284 head=52461dec23e750d3180ac662e40c1e0c51a61e6a ban=0

@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906-pha2",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "21384d0a32dfc8039ae88e31585a22e3fbc71506f7d77346137a650fb6c79355",
+  "luc": "2026-12-26T05:56:27Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt dac_ta/4",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "dien-giai-ma-thoat",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dien-giai-ma-thoat",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-01",
+      "class_slug": "dien-giai-ma-thoat",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Ba ca cũ đã được bao quát (launcher.py:4626,6884,7572,2144). Nhưng tai-lieu-r2.patch:145 mới yêu cầu đọc lý do in ra rồi mới xử lý. Tự chạy credential-status trên Windows trong profile giả, CODEX_HOME là đường dẫn tuyệt đối tới tệp thường, rc 13, stdout và stderr đều 0 byte. Đối chứng đường dẫn tương đối cũng rc 13 nhưng stderr 103 byte. launcher.py:5098–5114,7589,7708–7717 trả thẳng 13 khi đang chờ, chỉ in CHAN khi có ngoại lệ Chan. Cần điều kiện hóa hướng dẫn theo việc có chẩn đoán hay không."
+    }
+  ]
+}

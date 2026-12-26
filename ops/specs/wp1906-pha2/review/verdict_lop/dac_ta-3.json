@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906-pha2",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "8baa2d9b5befd9af252c9ceec0b05245643cae89ef2590058c3594bbacb8cc21",
+  "luc": "2026-12-26T05:49:08Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt dac_ta/3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "dien-giai-ma-thoat",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dien-giai-ma-thoat",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

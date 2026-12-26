@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906-pha2",
+  "loai": "dac_ta",
+  "luot": 5,
+  "doi_tuong": "ca7ee4b4f5cf45e1b27d5803668193c4fc972b56e3bb5b00a0a89bd7207e5741",
+  "luc": "2026-12-26T06:03:55Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt dac_ta/5",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "dien-giai-ma-thoat",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-01",
+      "class_slug": "dien-giai-ma-thoat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo trên Windows với profile giả và CODEX_HOME trỏ tệp thường, credential-status trả 13, stdout/stderr 0/0 byte. Diff r2 sang r3 bỏ chỉ dẫn phải đọc lý do ở hàng 13 và chỉ yêu cầu báo phần in ra nếu có. Quét lại mọi câu về đầu ra, đối chiếu launcher.py:2136–2148,7708–7717. don-trust-tam với sổ hỏng trả 18 có 224 byte stdout, với tệp thường thay thư mục sổ trả 18 có 97 byte stderr và danh sách rỗng. R3 chỉ yêu cầu chuyển đường dẫn nếu có. Không còn chỉ dẫn bắt buộc dựa vào đầu ra thiếu."
+    }
+  ]
+}

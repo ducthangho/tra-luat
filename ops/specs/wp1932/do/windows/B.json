@@ -1,0 +1,230 @@
+{
+ "sha": "6ec7a668c2a098c23e52c28b4259efe579f83f30",
+ "os": "Windows",
+ "tests": [
+  {
+   "id": "agy_route_test::ragy_thu_tu_uu_tien",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_tep_hong_rc2",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_order_tach_tep_llm",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_chua_dang_nhap_dung_rc3",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_het_han_muc_truoc",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_chon_nhom",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_usage_hong_van_sub",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_loi_sau_khi_chay_dung",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_env_khoa",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_khong_in_khoa",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_tu_choi_api_khong_goi_tl",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_it_lan_do",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_chua_dang_nhap_khong_treo",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_usage_treo_sau_dang_nhap",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_khong_chay_duoc_agy",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_order_bien",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_loi_cau_hinh",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_do_kenh_dong_stdin_va_tl_mac_dinh",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_kiem_nguon_hop_va_kiem_sub",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "agy_route_test::ragy_b1_san_phien_ban_va_bien_nhan",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_giao_dien",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_ket",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_treo",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_khong_job",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_api",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_b8_san_phien_ban",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_b6_3a_nguon",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_b6_loi_nguon",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_khoa_gia",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_han",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_kq",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_go",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_sub",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_thu_tu",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_doctor",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_cam_tra",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_nap_loi",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_dung_env_loi",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_test::rlagy_khop_bo_loc",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_run_test::t01_chap_nhan_khuon_chuan_va_khong_bia_model",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_run_test::t02_metadata_model_va_co_hop_le",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_run_test::t03_chan_agy_tran_va_duong_dan",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_run_test::t04_chan_agy_route_sai_khuon",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_run_test::t05_chan_tl_gemini_giu_claude",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_run_test::t06_python_binh_thuong_khong_chan_oan",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_run_test::t07_lenh_run_tu_choi_khong_sinh_tien_trinh",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_run_test::t08_resolve_theo_workspace_cua_con",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t01_thanh_cong",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t02_loi_truoc_cli",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t03_cli_rc4_va_loi",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t04_bien_nhan_gia",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t05_loc_khoa_cu",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t06_timeout_don_cay",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t07_tham_so_va_cli",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t08_don_cay_loi_khong_dat",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_agy_api_test::t09_kiem_nguon_va_san_truoc_wrapper",
+   "ket_qua": "passed"
+  }
+ ]
+}

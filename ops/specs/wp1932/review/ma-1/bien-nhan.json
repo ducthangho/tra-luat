@@ -1,0 +1,13 @@
+{
+ "trang_thai": "xong",
+ "ma_thoat": 0,
+ "snapshot_ket_qua": "sach",
+ "head": "7ea6e69b58ed7f9af97f631b7ef3584f17e13d3d",
+ "provider": "openai_codex",
+ "run_id": "66056699611e4dd3b66ece02247a3d03",
+ "bat_dau_utc": "2026-12-26T08:56:48.475943+00:00",
+ "ket_thuc_utc": "2026-12-26T09:03:07.180894+00:00",
+ "stdout_sha256": "aa9afcfe776d4c2dfbbeb9dfc1f57abcf9f3146bca978dbaa1705b12523796be",
+ "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "prompt_sha256": "5ba071690d22aa4c32391c9ba998016d802dfdfedb6792ad32ea253416e0029e"
+}

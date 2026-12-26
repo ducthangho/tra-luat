@@ -1,0 +1,41 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1932",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "7ea6e69b58ed7f9af97f631b7ef3584f17e13d3d",
+  "luc": "2026-12-26T09:01:58Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1932/review/ma-1/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M-01",
+      "class_slug": "env-may-chay-test-lot-vao-argv",
+      "muc": "P2"
+    },
+    {
+      "id": "M-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "env-may-chay-test-lot-vao-argv",
+      "finding_ids": ["M-01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["M-02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

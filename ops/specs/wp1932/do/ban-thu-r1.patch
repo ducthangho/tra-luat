@@ -1,0 +1,279 @@
+diff --git a/.claude/dev/agy_route.py b/.claude/dev/agy_route.py
+index 97e9de8..6e79e2c 100644
+--- a/.claude/dev/agy_route.py
++++ b/.claude/dev/agy_route.py
+@@ -169,12 +169,18 @@ def _giet_cay(proc):
+         pass
+ 
+ 
+-def _chay(lenh, env, timeout):
++# #1932 F14: dòng agy 1.6.4 in khi không nhận giá trị của cờ. Dòng trợ giúp thụt đầu và cờ tên khác (`--settings-x`) không khớp.
++_TU_CHOI_CO_RE = re.compile(r"^Error: --settings[:\s]", re.M)
++HOI_LAI_TIMEOUT = 15   # agy 1.6.4 từ chối cờ hay đòi đăng nhập trong chưa tới 1 giây
++
++
++def _chay(lenh, env, timeout, gop_loi=False):
+     """(rc, stdout); rc None khi quá trần/không chạy được. stdin đóng. Ra TỆP TẠM, không ống: Windows giết `cmd.exe` không
+-    giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026)."""
++    giết tiến trình cháu đang giữ ống ⇒ chờ EOF mãi (đo ASUS 20-12-2026). `gop_loi`: stderr vào chung stdout; mặc định bỏ stderr."""
+     with tempfile.TemporaryFile() as ra:
+         try:
+-            proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra, stderr=subprocess.DEVNULL)
++            proc = subprocess.Popen(lenh, env=env, cwd=_CWD_CHAY, stdin=subprocess.DEVNULL, stdout=ra,
++                                    stderr=subprocess.STDOUT if gop_loi else subprocess.DEVNULL)
+         except OSError:
+             return None, ""
+         try:
+@@ -190,13 +196,22 @@ def _chay(lenh, env, timeout):
+         return rc, ra.read().decode("utf-8", errors="replace")
+ 
+ 
+-def _chay_tai(lenh, env, timeout, cwd):
++def _chay_tai(lenh, env, timeout, cwd, **kw):
+     global _CWD_CHAY
+     cu, _CWD_CHAY = _CWD_CHAY, cwd
+-    try: return _chay(lenh, env, timeout)
++    try: return _chay(lenh, env, timeout, **kw)
+     finally: _CWD_CHAY = cu
+ 
+ 
++def _tu_choi_co(lenh, env, cwd, rc):
++    """agy có từ chối cờ tăng cường không, sau khi `lenh` hỏng với `rc`. Giá trị cờ bị từ chối cũng ra rc 1 như lúc chưa đăng nhập, chỉ
++    stderr nói khác; nên hỏi lại đúng lệnh ấy một lần, gộp stderr. Đầu ra chỉ để phân loại, không in ra và không trả về."""
++    if rc is None or rc == 2:
++        return rc == 2
++    rc, ra = _chay_tai(lenh, env, HOI_LAI_TIMEOUT, cwd, gop_loi=True)
++    return bool(rc) and _TU_CHOI_CO_RE.search(ra) is not None
++
++
+ def _nap_helper_b1():
+     tep = GOC_KHO / "ops" / "cloud_agent_creds.py"
+     try:
+@@ -429,9 +444,12 @@ def kiem_sub(agy, env_cha, model, cwd=None):
+                 "chan_nguon": True, "bien_nhan": bn}
+     tc = _tang_cuong_co()
+     rc, models_ra = _chay_tai([agy, *tc, "models"], env, MODELS_TIMEOUT, cwd_thuc)
++    if rc != 0 and tc and _tu_choi_co([agy, *tc, "models"], env, cwd_thuc, rc):
++        return {"dung": False, "ly_do": f"agy tu choi co tang cuong --settings (rc={rc}): kiem phien ban agy, khong phai loi dang nhap",
++                "nhom": "-", "han_muc": "-", "chan_nguon": False, "tu_choi_co": True, "bien_nhan": bn}
+     if rc != 0:
+         return {"dung": False, "ly_do": f"agy models rc={rc} (chua dang nhap / settings ep khoa)",
+-                "nhom": "-", "han_muc": "-", "chan_nguon": bool(tc and rc == 2), "bien_nhan": bn}
++                "nhom": "-", "han_muc": "-", "chan_nguon": False, "bien_nhan": bn}
+     tran = _doc_usage_timeout(env_cha)
+     san = doc_san(env_cha)
+     rc, ra = _chay_tai([agy, *tc, "-p", "/usage", "--output-format", "json"], env, tran, cwd_thuc)
+@@ -486,6 +504,9 @@ def lenh_exec(cli_thu_tu, doi_so, env_cha, cwd=None):
+     if k.get("chan_nguon"):
+         print(f"agy_route: chan nguon — {k['ly_do']}", file=sys.stderr)
+         return 2
++    if k.get("tu_choi_co"):
++        print(f"agy_route: {k['ly_do']}", file=sys.stderr)
++        return 2
+     if not k["dung"]:
+         print(f"agy_route: bo qua sub truoc khi chay — {k['ly_do']}", file=sys.stderr)
+         print(f"agy_route: khong duong nao dung duoc truoc khi chay (thu tu {','.join(thu_tu)}, nguon: {nguon})",
+diff --git a/.claude/dev/agy_route_test.py b/.claude/dev/agy_route_test.py
+index 6a258f0..30e8b00 100644
+--- a/.claude/dev/agy_route_test.py
++++ b/.claude/dev/agy_route_test.py
+@@ -25,6 +25,7 @@ SEN_TL = "SENTINEL-TL-GEMINI-7f3a"       # giá trị canh gác của TL_GEMINI_
+ SEN_GEM = "SENTINEL-GEMINI-2b9c"         # của GEMINI_API_KEY ở cha
+ SEN_GOO = "SENTINEL-GOOGLE-5d1e"         # của GOOGLE_API_KEY ở cha
+ SEN_AC = "SENTINEL-AGENT-CREDS-9e4f"     # khoá tl giả (agent-creds-exec) đặt cho con
++SEN_LOI = "SENTINEL-STDERR-AGY-4c1d"     # stderr của agy giả: chỉ để phân loại, không được ra ngoài
+ SEN_ALL = (SEN_TL, SEN_GEM, SEN_GOO, SEN_AC)
+ TRAN_CA = 40                             # giây cho MỘT lần chạy agy_route (agy giả treo ⇒ ca ĐỎ, không treo bộ test)
+ 
+@@ -45,9 +46,8 @@ with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as f:
+ if kieu == "version":
+     sys.stdout.write(os.environ.get("FAKE_VERSION_OUT", "1.6.0\n"))
+     sys.exit(int(os.environ.get("FAKE_VERSION_RC", "0")))
+-if os.environ.get("FAKE_SETTINGS_REJECT") == "1" and "--settings" in a:
+-    sys.exit(2)
+ if kieu == "models":
++    sys.stderr.write(os.environ.get("FAKE_MODELS_ERR", ""))
+     sys.stdout.write(os.environ.get("FAKE_MODELS_OUT", ""))
+     sys.exit(int(os.environ.get("FAKE_MODELS_RC", "0")))
+ if kieu == "usage":
+@@ -568,10 +568,36 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
+         rc, _, _, nk, _ = b.chay_o2(["exec", "--", *co, "-p", "x"], b.env(FAKE_USAGE=b.usage()))
+         bang(t, rc == 2 and nk == [], f"co cam {co}: rc={rc} {nk}")
+     ban_o1 = b.tao_ban("o1", p0="None", o2="None", tc=repr('{"modelProvider":""}'))
+-    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage()), modun=ban_o1)
+-    bang(t, rc == 0 and all("--settings" in x["argv"] for x in nk if x["kieu"] != "version"), f"O1: rc={rc} {nk}")
+-    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_SETTINGS_REJECT="1"), modun=ban_o1)
+-    bang(t, rc == 2 and _dem(nk, "run") == 0, f"O1 reject: rc={rc} {nk}")
++    # rc 0 thì stderr của `models` không đổi được kết quả, dù giống lời từ chối cờ, và không có lần hỏi lại.
++    rc, _, _, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_ERR="Error: --settings: la\n"), modun=ban_o1)
++    bang(t, rc == 0 and [x["kieu"] for x in nk] == ["version", "models", "usage", "run"] and all("--settings" in x["argv"] for x in nk[1:]), f"O1: rc={rc} {nk}")
++    # #1932 F14: agy từ chối chính cờ tăng cường ⇒ rc 2 và nói đúng nguyên nhân; chưa đăng nhập ⇒ rc 3 như cũ. Câu chữ của agy 1.6.4.
++    for rc_m, loi, tu_choi in ((1, 'Error: --settings: invalid value for setting "modelProvider": unrecognized value ""\n', True),
++                               (2, "flags provided but not defined: -settings\nUsage of agy:\n", True),
++                               (1, "Fetching available models...\nError: --settings must be a JSON object\n", True),
++                               (1, "Error: Please sign in.\n", False),
++                               (1, "Error: Please sign in.\nUsage of agy:\n  --settings   JSON\n", False),
++                               (1, "Error: --settings-x: la\n", False)):
++        rc, out, err, nk, _ = b.chay(["exec", "--", "-p", "x"], b.env(FAKE_USAGE=b.usage(), FAKE_MODELS_RC=str(rc_m), FAKE_MODELS_ERR=loi + SEN_LOI), modun=ban_o1)
++        bang(t, rc == (2 if tu_choi else 3) and [x["kieu"] for x in nk] == ["version", "models", "models"][:4 - rc_m] and nk[1]["argv"] == nk[-1]["argv"]
++             and SEN_LOI not in out + err and "chan nguon" not in err
++             and ("tu choi co tang cuong --settings" in err) == tu_choi and ("chua dang nhap" in err) != tu_choi, f"models rc={rc_m} {loi!r}: rc={rc} {nk} {err}")
++    # Gọi thẳng `kiem_sub`. Mỗi hàng: gửi cờ, rc các lần `models`, có `tu_choi_co`, các lời gọi [gộp stderr, hạn].
++    hang = [[1, [1, 1], True, [[0, 120], [1, 15]]], [1, [1, 0], False, [[0, 120], [1, 15]]],
++            [1, [1, None], False, [[0, 120], [1, 15]]], [1, [2], True, [[0, 120]]], [1, [None], False, [[0, 120]]],
++            [0, [1], False, [[0, 120]]], [0, [2], False, [[0, 120]]]]
++    sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
++          "e, sen, kq, co = json.loads(sys.argv[2]), sys.argv[4], [], m.TANG_CUONG_SETTINGS\n"
++          "def chay(lenh, env, han, gop_loi=False):\n"
++          " if lenh[-1] != 'models': return 1, ''\n"
++          " goi.append([int(gop_loi), han]); return (rcs + [1, 1])[len(goi) - 1], 'Error: --settings: ' + sen\n"
++          "m._chay = chay\n"
++          "for gui, rcs, _, _ in json.loads(sys.argv[3]):\n"
++          " goi, m.TANG_CUONG_SETTINGS = [], co if gui else None; k = m.kiem_sub('agy', e, None)\n"
++          " kq.append([k['dung'], k['chan_nguon'], k.get('tu_choi_co', False), f'rc={rcs[0]}' in k['ly_do'], sen in str(k), goi])\n"
++          "print(json.dumps(kq))")
++    p = subprocess.run([sys.executable, "-c", sc, str(ban_o1), json.dumps(b.env()), json.dumps(hang), SEN_LOI], cwd=b.cwd_sach, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TRAN_CA, stdin=subprocess.DEVNULL)
++    bang(t, p.returncode == 0 and json.loads(p.stdout) == [[False, False, h[2], True, False, h[3]] for h in hang], f"kiem_sub tu choi co: rc={p.returncode} {p.stdout} {p.stderr}")
+     sc = ("import importlib.util, json, sys; s=importlib.util.spec_from_file_location('r', sys.argv[1]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); e=json.loads(sys.argv[3]); "
+           "a, ev, bn = m.chuan_bi_kiem_khoa(e, agy_bin=sys.argv[2]); m.kiem_lai_bien_nhan(bn, e); doi=False\ntry:\n m.kiem_lai_bien_nhan(bn, dict(e, TL_AGY_BIN='khac', KHOA_KHAC='1'))\nexcept m.LoiCauHinh:\n doi=True\nprint(json.dumps({'bn': bn, 'doi': doi}))")
+     if b.log.exists(): b.log.unlink()
+@@ -631,6 +657,22 @@ DB = [
+     ("P0_bo_tang_cuong", "TANG_CUONG_SETTINGS = '{\"modelProvider\":\"\"}'", "TANG_CUONG_SETTINGS = None", "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("P0_tang_cuong_ep_khoa", "'{\"modelProvider\":\"\"}'", "'{\"modelProvider\":\"gemini\"}'", "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("P0_tang_cuong_dung_sau", "[agy_abs, *_tang_cuong_co(), *doi_so]", "[agy_abs, *doi_so, *_tang_cuong_co()]", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_khong_hoi_lai", "    if rc is None or rc == 2:", "    if True:", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_bo_rc2_lan_dau", "    if rc is None or rc == 2:\n        return rc == 2", "    if rc is None or rc == 2:\n        return False", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_nhan_rc0_lan_hai", "bool(rc) and _TU_CHOI_CO_RE", "rc is not None and _TU_CHOI_CO_RE", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_nhan_qua_han_lan_hai", "bool(rc) and _TU_CHOI_CO_RE", "rc != 0 and _TU_CHOI_CO_RE", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_hoi_lai_khi_qua_han", "    if rc is None or rc == 2:", "    if rc == 2:", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_nhan_khi_khong_gui_co", "if rc != 0 and tc and _tu", "if rc != 0 and _tu", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_hoi_lai_khong_gop_stderr", "HOI_LAI_TIMEOUT, cwd, gop_loi=True)", "HOI_LAI_TIMEOUT, cwd)", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_chay_bo_qua_gop_loi", "stderr=subprocess.STDOUT if gop_loi else subprocess.DEVNULL", "stderr=subprocess.DEVNULL", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_hoi_lai_han_dai", "_chay_tai(lenh, env, HOI_LAI_TIMEOUT, cwd", "_chay_tai(lenh, env, MODELS_TIMEOUT, cwd", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_khop_dong_thut_dau", 'r"^Error: --settings[', 'r"--settings[', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_khop_co_ten_khac", '--settings[:\\s]"', '--settings"', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_bo_khoang_trang", '--settings[:\\s]"', '--settings:"', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_chi_xet_dong_dau", '--settings[:\\s]", re.M)', '--settings[:\\s]")', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_goi_la_chan_nguon", '"chan_nguon": False, "tu_choi_co": True', '"chan_nguon": True, "tu_choi_co": True', "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_exec_ra_rc3", '    if k.get("tu_choi_co"):\n', "    if False:\n", "ragy_b1_san_phien_ban_va_bien_nhan"),
++    ("F14_in_dau_ra_hoi_lai", "HOI_LAI_TIMEOUT, cwd, gop_loi=True)\n", "HOI_LAI_TIMEOUT, cwd, gop_loi=True)\n    print(ra, file=sys.stderr)\n", "ragy_b1_san_phien_ban_va_bien_nhan"),
+     ("R2_loc_phan_biet_hoa_thuong", "    ku = ten.upper()\n", "    ku = ten\n", "ragy_env_khoa"),
+     ("B6_dotenv_bo_hai_cham", "\\s*[=:]", "\\s*[=]", "ragy_kiem_nguon_hop_va_kiem_sub"),
+     ("B6_bo_gemini_env_cua_cwd", '(d / ".gemini" / ".env", "dotenv"), ', "", "ragy_kiem_nguon_hop_va_kiem_sub"),
+diff --git a/.claude/dev/launcher_agy_test.py b/.claude/dev/launcher_agy_test.py
+index cf7e0bf..1c5ceea 100644
+--- a/.claude/dev/launcher_agy_test.py
++++ b/.claude/dev/launcher_agy_test.py
+@@ -31,8 +31,8 @@ NHOM = "Gemini Models"
+ O1 = ["--settings", '{"modelProvider":""}']   # cờ tăng cường của router (P0), đứng đầu mọi lệnh đo đường sub
+ HAI = [[[*O1, "models"], [], False], [[*O1, "-p", "/usage", "--output-format", "json"], [], False]]
+ ROUTE = TEP.with_name("agy_route.py").read_text(encoding="utf-8") + """\n_goc = _chay
+-def _chay(lenh, env, timeout):
+-    return _goc([sys.executable, *lenh], env, timeout)\n"""
++def _chay(lenh, env, timeout, **kw):
++    return _goc([sys.executable, *lenh], env, timeout, **kw)\n"""
+ # Cùng mã giả, hai điểm vào. Nhật ký chỉ có PID, argv, tên biến và kết quả so khớp.
+ GIA = """import os, sys, json, time, subprocess
+ e, args = os.environ, sys.argv[1:]
+@@ -586,7 +586,7 @@ def rlagy_han(b):
+         do(b, False, True, tt, HAI, chu)
+     for ra, kieu in [("{",""), (usage(.6).replace(NHOM,"x"),""), (usage(.6),"loisub"), (usage(.6),"loijson")]:
+         b.env.update(RA=ra, KIEU=kieu)
+-        do(b, False, True, KHONG, HAI[:1] if kieu == "loisub" else HAI)
++        do(b, False, True, KHONG, HAI[:1] * 2 if kieu == "loisub" else HAI)   # `models` hỏng ⇒ router hỏi lại một lần (#1932)
+     b.env.update(TL_AGY_SUB_SAN="x", KIEU="")
+     do(b, False, True, KHONG, HAI[:1])
+ 
+diff --git a/docs/GOI_AGENT_DA_NEN.md b/docs/GOI_AGENT_DA_NEN.md
+index fac7ae9..4c4bcd7 100644
+--- a/docs/GOI_AGENT_DA_NEN.md
++++ b/docs/GOI_AGENT_DA_NEN.md
+@@ -466,7 +466,7 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư
+   lệnh ấy ghi đè và xoá cả tệp của nó.
+ - **Không chuyển sang API key khi `sub` không dùng được.** `settings.json`/`.env` ép provider hoặc chứa khoá thì bước kiểm
+   nguồn chặn trước, trả `rc=2`. Đường `sub` bị từ chối trước khi chạy (trả `rc=3`)
+-  khi `agy models` (trong env đã lọc khoá) trả rc khác 0, thường là chưa đăng nhập, hoặc khi `agy -p /usage` cho thấy nhóm model áp dụng còn `remaining_fraction` ≤ ngưỡng
++  khi `agy models` (trong env đã lọc khoá) trả rc khác 0 mà không phải từ chối cờ tăng cường, thường là chưa đăng nhập, hoặc khi `agy -p /usage` cho thấy nhóm model áp dụng còn `remaining_fraction` ≤ ngưỡng
+   (`TL_AGY_SUB_SAN`, mặc định 0). Nhóm áp dụng: nhóm chứa model của `--model`; không có `--model` thì `Gemini Models`.
+   `/usage` hỏng hoặc quá `TL_AGY_USAGE_TIMEOUT` giây (mặc định 30) thì không bị coi là hết hạn mức: hạn mức ghi
+   `han_muc=KHONG_DO_DUOC` và lượt đi tiếp, nhưng vẫn phải qua điều kiện gửi prompt O1/O2 ở mục kiểm nguồn bên dưới.
+@@ -492,20 +492,30 @@ python .claude/dev/agy_route.py exec -- -p "câu hỏi"  # chạy agy theo đư
+   `kiem_sub` (dùng chung cho `exec` và `doctor --kiem-song`): nguồn bẩn, không đọc được hoặc tập nhà rỗng ⇒ chặn trước
+   `models`/`/usage` (`chan_nguon=True`, `exec` trả `rc=2`), không giữ giá trị bí mật trong biên nhận `bien_nhan_cach_ly.v1`.
+   Trước prompt kiểm lại `binary_sha256` và `env_hash`. Đường gửi prompt của `exec` mở theo O1: `models`, `/usage` và prompt đều
+-  mang `--settings {"modelProvider":""}` đứng trước đối số người gọi (người gọi không được đưa `--settings`). Bỏ hằng ấy thì
++  mang `--settings {"modelProvider":""}` đứng trước đối số người gọi (người gọi không được đưa `--settings`). Khi `models` trả
++  `rc=2` thì `exec` coi là `agy` từ chối cờ tăng cường. Khi `models` trả `rc` khác 0 khác, `exec` hỏi lại đúng lệnh ấy một lần (hạn 15 giây),
++  gộp stderr vào stdout; lần ấy cũng hỏng và có dòng mở đầu bằng `Error: --settings` rồi tới dấu `:` hay khoảng trắng thì cũng là từ chối cờ.
++  Từ chối cờ thì dừng `rc=2`, nói đúng nguyên nhân và không in đầu ra của `agy`. Bỏ hằng ấy thì
+   `exec` dừng `rc=2` trước prompt, trừ khi có biên bản P0 kèm xác nhận chủ kho chấp nhận giới hạn
+   `"cach ly theo danh muc, chua chung minh day du"` (O2, không dùng).
+ - **Biên bản P0 (đo 23-12-2026, không prompt, khoá giả).** Linux, `agy` 1.5.16 (sha256 `05245f43…`), mạng tách `unshare -rn`, nhà tạm;
+-  Windows, `agy` 1.6.3 (sha256 `9f3b942a…`), nhà tạm, mọi proxy trỏ cổng chết. Hai bản cho cùng kết quả:
+-  - `agy` chỉ đi đường API key khi `~/.gemini/antigravity-cli/settings.json` (hoặc `--settings`) có `modelProvider` là `gemini` VÀ env có
+-    `GEMINI_API_KEY`. Khi ấy thêm `--settings {"modelProvider":""}` thì về đường đăng nhập Google. Giá trị lạ bị từ chối với `rc=1`;
+-    `--settings` lặp thì cờ sau thắng (chỉ đo 1.5.16).
+-  - `AGY_LLM_GATEWAY_URL` thắng cả `--settings` ấy, nên phải gỡ khỏi env. Thư mục nhà: Linux chỉ `HOME`, Windows chỉ `USERPROFILE`.
+-  - Chỉ đo 1.5.16: `agy` không mở `.env`, `~/.gemini/settings.json` hay `.gemini/settings.json` của dự án. Kiểm nguồn vẫn quét các tệp ấy.
+-  - Đăng nhập thật trên Windows: `models` với cờ và env đã lọc trả `rc=0`, có các model chỉ đường đăng nhập mới có.
+-  - Chưa đo: `AGY_ADC_AUTH` và `CLOUD_CODE_URL` (gỡ khỏi env để phòng); cấu hình quản trị máy (`/etc/antigravity/admin_settings.json`);
+-    model tự khai trong `settings.json`; cửa sổ TOCTOU của tệp cấu hình giữa bước 2 và prompt; bản `agy` khác hai bản trên.
+-- **Mã thoát:** 0 agy chạy xong · 2 cú pháp, cấu hình, kiểm nguồn, sàn B1 hoặc thiếu O1/O2 sai · 3 đường `sub` không dùng được trước khi chạy ·
++  Windows, `agy` 1.6.3 (sha256 `9f3b942a…`), nhà tạm, mọi proxy trỏ cổng chết. Bảng đo gốc không lưu
++  trong kho; review mã lượt 7 của #1860 đã đối chiếu biên bản với bảng ấy. Mỗi dòng ghi bản đã đo:
++  - Cả hai bản: `~/.gemini/antigravity-cli/settings.json` có `modelProvider` là `gemini` và env có `GEMINI_API_KEY` thì `agy` đi đường API key;
++    thêm `--settings {"modelProvider":""}` thì về đường đăng nhập Google. Giá trị `modelProvider` lạ bị từ chối với `rc=1`.
++  - Cả hai bản: `AGY_LLM_GATEWAY_URL` thắng cả `--settings` ấy, nên phải gỡ khỏi env.
++  - Thư mục nhà: 1.5.16 trên Linux chỉ `HOME`; 1.6.3 trên Windows chỉ `USERPROFILE`.
++  - Chỉ đo 1.5.16: có `gemini` mà thiếu `GEMINI_API_KEY` thì không đi đường API key; chọn `gemini` bằng `--settings` kèm khoá thì đi đường API key;
++    `--settings` lặp thì cờ sau thắng; `agy` không mở `.env`, `~/.gemini/settings.json` hay `.gemini/settings.json` của dự án. Kiểm nguồn vẫn
++    quét các tệp ấy.
++  - Chỉ đo 1.6.3, đăng nhập thật trên Windows: `models` với cờ và env đã lọc trả `rc=0`, có các model chỉ đường đăng nhập mới có.
++  - Chưa đo ở bản nào: `GOOGLE_API_KEY` thay `GEMINI_API_KEY`; `AGY_ADC_AUTH` và `CLOUD_CODE_URL` (gỡ khỏi env để phòng); cấu hình quản trị máy
++    (`/etc/antigravity/admin_settings.json`); model tự khai trong `settings.json`; cửa sổ TOCTOU của tệp cấu hình giữa bước 2 và prompt.
++  - Chưa đo các ca trên ở bản `agy` khác hai bản ấy, trừ dòng dưới.
++- **Đo thêm 25-12-2026, ngoài biên bản P0.** Linux, `agy` 1.6.4 (sha256 `043f28fe…`), mạng tách `unshare -rn`, nhà tạm, không khoá, lệnh `models`: giá trị
++  `modelProvider` lạ bị từ chối với `rc=1`, stderr là `Error: --settings: invalid value …`; cờ không có trong bản ấy thì `rc=2`,
++  `flags provided but not defined: …`; `--settings {"modelProvider":""}` được nhận, dừng ở lời đòi đăng nhập.
++- **Mã thoát:** 0 agy chạy xong · 2 cú pháp, cấu hình, kiểm nguồn, sàn B1 hoặc thiếu O1/O2 sai, hay `agy` từ chối cờ tăng cường · 3 đường `sub` không dùng được trước khi chạy ·
+   4 agy đã chạy mà rc khác 0 · 127 không tìm thấy agy (`TL_AGY_BIN` để chỉ đường dẫn).
+ - Muốn có chốt `run.json` quanh lượt gọi: `python .claude/dev/launcher.py run … -- python .claude/dev/agy_route.py exec -- …`.
+ - Phản chứng: `python .claude/dev/agy_route_test.py` (CI chạy qua `ci_dang_ky_test.py --chay`).
+@@ -517,11 +527,11 @@ So sánh `python .claude/dev/launcher.py doctor --json` với `python .claude/de
+ |---|---|---|
+ | `antigravity` | Kiểm nguồn bước (2) B6 (quét HỢP nhà ứng viên; rỗng ⇒ không đọc `~/.gemini/*` thật, gắn `nguon_home: vang`), chạy `agy models` trong env đã lọc, gắn `san_phien_ban` theo B8 | Vẫn kiểm nguồn + đăng nhập Google trong env đã lọc |
+ | `agy-thu-tu` | Hiện thứ tự và nguồn cấu hình, mặc định `sub` (chỉ nhận `sub`; cấu hình chứa `api` báo `KHONG_DO_DUOC`) | Vẫn chỉ đọc cấu hình |
+-| `antigravity-api` | Nạp helper thuần B2 (`scripts/tl_core/agent_creds_id.py`) kiểm `TL_MASTER_KEY` + ID gói Drive (`CO_CREDENTIAL` chưa tải/chưa xác thực, `CHUA_XAC_THUC` khi thiếu master/`tl.py`, `KHONG_DO_DUOC` khi lỗi helper/ID) | Đóng hoàn toàn đường API: không tải Drive, không gọi `agy --settings`, wrapper hay API Gemini |
+-| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức (0 lời gọi CLI) | Gọi `kiem_sub` (có bước (2) kiểm nguồn HỢP ngay đầu hàm trước `models` và `/usage`); bẩn/lỗi đọc/tập nhà rỗng ⇒ `KHONG_DO_DUOC` |
++| `antigravity-api` | Nạp helper thuần B2 (`scripts/tl_core/agent_creds_id.py`) kiểm `TL_MASTER_KEY` + ID gói Drive (`CO_CREDENTIAL` chưa tải/chưa xác thực, `CHUA_XAC_THUC` khi thiếu master/`tl.py`, `KHONG_DO_DUOC` khi lỗi helper/ID) | Đóng hoàn toàn đường API: không tải Drive, không gọi `agy` với `--settings` chọn `gemini`, wrapper hay API Gemini |
++| `agy-han-muc` | `CO_MAT` khi có agy và bộ định tuyến hợp lệ, chưa đo hạn mức (0 lời gọi CLI) | Gọi `kiem_sub` (có bước (2) kiểm nguồn HỢP ngay đầu hàm trước `models` và `/usage`); bẩn/lỗi đọc/tập nhà rỗng ⇒ `KHONG_DO_DUOC`; `agy` từ chối cờ tăng cường cũng ⇒ `KHONG_DO_DUOC` với lời chung, chạy `exec` để thấy nguyên nhân |
+ 
+ Trong `doctor` (cả mặc định lẫn `--kiem-song`), đường API của `antigravity-api` bị đóng: không dùng
+-`TL_GEMINI_API_KEY`, không chạy `agy` với `--settings`, không chạy `agent-creds-exec --gemini`, không
++`TL_GEMINI_API_KEY`, không chạy `agy` với `--settings` chọn `gemini`, không chạy `agent-creds-exec --gemini`, không
+ `runpy` `tl_gws.py` và không gọi API Gemini. Các probe `--version` và `models` của `agy` ở bảng
+ `CONG_CU` cũng chạy trong bản sao env đã lọc khóa và `TL_MASTER_KEY` (sau bước (2) kiểm nguồn HỢP B6;
+ bẩn/lỗi đọc ⇒ `KHONG_DO_DUOC`, 0 `models`, 0 `--version`), và kết quả `models` chỉ tái dùng
+@@ -544,10 +554,10 @@ Chỉ chạy khi chủ kho yêu cầu thử cho lượt cụ thể; `doctor` / `
+ python .claude/dev/launcher.py thu-agy-api --json --timeout-giay 90
+ ```
+ 
+-Trước wrapper, lệnh kiểm nguồn HỢP, sàn phiên bản và băm binary bằng `agy_route.chuan_bi_kiem_khoa` trong cùng hạn, rồi kiểm lại
++Lệnh tạo `ma_luot` ngẫu nhiên và lọc bỏ biến khóa API cũ (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `TL_GEMINI_API_KEY`, ...) khỏi env của wrapper.
++Rồi, trước wrapper, lệnh kiểm nguồn HỢP, sàn phiên bản và băm binary bằng `agy_route.chuan_bi_kiem_khoa` trong cùng hạn, và kiểm lại
+ băm ngay trước khi gọi; nguồn bẩn, vắng biến nhà, dưới sàn hoặc binary đổi ⇒ `KHONG_DO_DUOC`, `buoc: "kiem_nguon"`, mã `2`, 0 wrapper.
+-Sau đó lệnh tạo `ma_luot` ngẫu nhiên, lọc bỏ biến khóa API cũ (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `TL_GEMINI_API_KEY`, ...),
+-gọi `scripts/tl.py agent-creds-exec --gemini -- <agy tuyệt đối> --settings '{"modelProvider":"gemini"}' models` qua hai pipe
++Kiểm đạt thì gọi `scripts/tl.py agent-creds-exec --gemini -- <agy tuyệt đối> --settings '{"modelProvider":"gemini"}' models` qua hai pipe
+ tiêu chuẩn với handshake JSON v1 (`remaining_ms` ≤ 90000), thu đồng thời có giới hạn kích thước và dọn toàn cây khi quá hạn
+ hoặc con giữ pipe. Thành công chỉ báo `CO_CREDENTIAL` (`"da liet ke model qua goi Drive"`), **không** nâng `DUNG_DUOC` và
+ không chứng minh khóa hợp lệ, còn số dư hay chạy được prompt. Biên nhận giả, sai lượt, 2 dòng, cắt ngắn, thừa/thiếu trường
+@@ -567,7 +577,7 @@ Khi gọi Antigravity qua `launcher.py run`, chỉ chấp nhận khuôn chuẩn
+ | `ops/environment/update-windows.ps1`, `update-linux.sh`, `login-windows.ps1` | `update-*` cài/cập nhật có kiểm sha256 (`agy --version` only); `login-windows.ps1` chỉ thêm PATH. |
+ | `.github/` | Không có caller `agy`, `agy_route.py` hay `agent-creds-exec`. |
+ 
+-**Giới hạn:** `launcher run` là trình chạy đa dụng, không tuyên bố kiểm soát lệnh tự viết bên ngoài, mã tùy ý trong script/module khác hay tiến trình do shell sinh sau khi người dùng khai `--agent`. Chốt quét theo chuỗi nên cũng chặn lệnh khác chỉ nhắc `agy_route.py` hoặc có token đúng bằng `agy` trong argv (ví dụ prompt nội tuyến cho `claude`, tham số tìm kiếm); đưa nội dung ấy vào tệp prompt. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_run_test.py`.
++**Giới hạn:** `launcher run` là trình chạy đa dụng, không tuyên bố kiểm soát lệnh tự viết bên ngoài, mã tùy ý trong script/module khác hay tiến trình do shell sinh sau khi người dùng khai `--agent`. Chốt quét theo chuỗi nên cũng chặn lệnh khác chỉ nhắc `agy_route.py` hoặc có token đúng bằng `agy` trong argv (ví dụ prompt nội tuyến cho `claude`, tham số tìm kiếm); đưa nội dung ấy vào tệp prompt. Chốt nhận `agy` theo thành phần cuối của tên viết trong argv, không theo tệp mà hệ điều hành mở: `…\agy.exe\x\..`, `…\agy.exe::$DATA`, tên ngắn 8.3, bản sao hay liên kết mang tên khác không bị nhận ra và chạy với nguyên env, không qua lọc khoá. Đừng gọi `agy` bằng các dạng ấy; dùng khuôn chuẩn ở trên. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_run_test.py`.
+ 
+ ## Các chốt
+ 

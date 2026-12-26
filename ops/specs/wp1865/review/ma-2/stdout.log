@@ -1,0 +1,186 @@
+Reviewed commit: ac5a46969655af27b7623b6a1b1d8b46654a3060
+
+# Review mã wp1865 r3 g1 — lượt 2
+
+**Kết luận: changes_requested.** Còn 1 P2 và 2 P3. Cả ba có phản chứng tự chạy trên Linux.
+
+- Tree `6193af314d8a9948a36acb8d7ccc1e329c1166b9`
+- Nền `c404dd5c7673b923dd0a7e37f5acb8da66468a68`
+- Reviewer `openai_codex`, họ `openai`, bề mặt `codex_cli`, transport `machine`. Sandbox chỉ đọc, Linux, Python 3.13.18.
+- Branch, lease, revision, generation, SHA-256 đặc tả, blob, effective write set và diff khớp. Worktree sạch trước và sau review.
+
+Đã đọc đặc tả, diff đầy đủ, bốn tệp sau vá, các caller trong `launcher.py`, hai bộ API/run, chốt dòng tổng CI, ba script đo, verdict liên quan và ADR-0060/0068.
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Lượt mã 1 không có finding, nên tập đối chiếu rỗng.
+
+Riêng D-02 từ review đặc tả **ĐÃ VÁ THẬT** trong phạm vi kiểm tra tệp thường. Tôi thay `Popen` bằng đường `PIPE` rồi chép lại dữ liệu. Ca chết ở `S_ISREG`. Đột biến `os.devnull` cũng chết tại chốt này trước bảng 1.
+
+## Đối chiếu mục tiêu
+
+| Mục | Kết quả | Bằng chứng |
+|---|---|---|
+| 1 · F14 | Chưa trọn | Điều kiện rc, regex byte, giới hạn 65536, lời báo và 0 prompt đúng trong ca thường. Còn M-02, M-03. |
+| 2 · F14 | Đạt trên Linux | Hai bảng A1, 12 đột biến, đối chứng B đỏ. N18 giữ ý nghĩa. |
+| 3 · F16 | Chưa đạt | Hạn 1/8 giây, dòng stderr và chữ ký giả đúng. Khối dọn còn M-01. |
+| 4 · F15 | Đạt A3 | `git diff --full-index` của tài liệu có SHA-256 đúng bằng patch ghim. Tệp kết quả khớp `9ca8d9c4…5380b63`. |
+| 5 · F4 | Đạt | Dòng 579 khai đúng giới hạn nhận tên, hậu quả và cách gọi chuẩn. |
+
+Không thấy thay đổi ngoài phạm vi. `doctor` nhận `[False,"-","-",False]` khi từ chối cờ, nên hiện `KHONG_DO_DUOC` chung như tài liệu. `thu-agy-api` dùng bước chuẩn bị riêng. Không thấy stderr mới lọt vào biên nhận hay đầu ra.
+
+## 12 đột biến A1
+
+Tự chạy từng bản đột biến với `ragy_b1_san_phien_ban_va_bien_nhan`. Cả 12 ném đúng `TinHieuChotCa`.
+
+| Đột biến `F14_…` | Chốt giết thực tế |
+|---|---|
+| `chi_xet_rc2` | Bảng 2, rc 1 mất nhận diện |
+| `bo_rc2` | Bảng 1, rc 2 thành 3 |
+| `nhan_ca_qua_han` | Bảng 2, `None` bị nhận |
+| `nhan_khi_khong_gui_co` | Bảng 2, cả hai hàng không cờ |
+| `khop_dong_thut_dau` | Dòng trợ giúp bị nhận |
+| `khop_co_ten_khac` | `--settings-x` bị nhận |
+| `bo_khoang_trang` | Dòng hai có khoảng trắng bị bỏ |
+| `chi_xet_dong_dau` | Bảng 2, bỏ dòng sau LF |
+| `bo_tran_doc` | N=65536 bị nhận |
+| `stderr_khong_phai_tep` | `S_ISREG` |
+| `goi_la_chan_nguon` | Bảng 2, `chan_nguon=True` |
+| `lo_stderr` | Bảng 2, sentinel trong kết quả |
+
+Bỏ `FAKE_SETTINGS_REJECT` không mất ca thực thi cũ. Nó chỉ được bật ở một ca, dừng ngay tại `models`. Ca mới kiểm thêm argv và nguyên nhân. Windows dùng `NUL` không đệm, dự kiến `S_ISREG=False`, chưa đo thật.
+
+## Finding
+
+### M-01 · P2 · `ca-don-cay-chap-chon-windows`
+
+`.claude/dev/launcher_agy_test.py:714–724,904–908`
+
+`thoat.touch()` nằm ngoài khối bắt lỗi. Tôi cho thao tác này ném `PermissionError` khi đột biến `han` đang phát tín hiệu. Ngoại lệ thoát ra là `PermissionError`, tín hiệu chỉ còn trong `__context__`, số phép chờ dọn bằng 0. Vi phạm trực tiếp mục tiêu 3.
+
+Cùng lớp, cho con giả chậm 4,2 giây sau khi nhận dấu thoát ở đột biến `don`. Bộ đếm vẫn nhận giết đúng đích dù PID còn sống lúc trả về. Sau 1,7 giây kiểm lại mới chết. Lỗi `wait(4)` cũng bị bỏ khi đang ném tín hiệu. Nếu đang ném `ValueError`, nó bị `RuntimeError` thay thế ở tầng ngoài.
+
+**Hướng sửa:** bảo vệ riêng cả thao tác báo thoát và hai phép chờ. Giữ ngoại lệ gốc, gắn lỗi dọn vào tín hiệu và bắt bộ đếm từ chối tính giết khi dọn chưa xác minh xong.
+
+### M-02 · P3 · `tu-choi-co-tang-cuong-ra-rc3`
+
+`.claude/dev/agy_route.py:436–441`
+
+Tệp stderr có vị trí đọc/ghi dùng chung với cháu kế thừa descriptor. Tôi chạy `exec` thật với CLI giả ghi `Error: --settings: invalid value`, rc 1. Đối chứng trả 2. Dùng trace dừng ngay sau `seek(0)` và cho cháu ghi `update complete\n`, đầu tệp thành `update complete\ns: invalid value\n`. `exec` trả 3 và báo chưa đăng nhập.
+
+Không treo, không gửi prompt. Tần suất tự nhiên chưa đo.
+
+**Hướng sửa:** đọc bằng vị trí độc lập với bên ghi, chẳng hạn `pread` trên POSIX và handle đọc độc lập phù hợp Windows. Kiểm cả đường stdout có cùng cơ chế.
+
+### M-03 · P3 · `loi-io-tep-tam-thoat-khoi-router`
+
+`.claude/dev/agy_route.py:180–184,436–439,493–498`
+
+Sau bước phiên bản, tôi hạ `RLIMIT_NOFILE` còn 4 trong tiến trình thử. B trả rc 3 với `models rc=None`. T ném `OSError(24, Too many open files)` vì cần đồng thời hai tệp tạm, trong khi `try` chỉ bao `Popen`. `seek/read` cũng chưa được bảo vệ.
+
+**Hướng sửa:** xử lý lỗi tạo và đọc tệp cho toàn bộ probe, giữ kết quả không chạy được, không xuất nội dung stderr. Kiểm lại đối chứng thiếu descriptor và lỗi đọc.
+
+## BẢNG LỚP
+
+Nguồn chung là lượt mã 2 trên SHA đầu báo cáo.
+
+| class_slug | ID | Cao nhất mở | Đã quét và cách đóng |
+|---|---|---|---|
+| `ca-don-cay-chap-chon-windows` | M-01 | P2 | `don`, `han`, finally, bộ đếm. Kiểm lỗi báo thoát và từng phép chờ. |
+| `tu-choi-co-tang-cuong-ra-rc3` | M-02 | P3 | Tệp stdout/stderr, router, doctor. Tách vị trí đọc và thử cháu ghi muộn. |
+| `loi-io-tep-tam-thoat-khoi-router` | M-03 | P3 | Tạo, đọc, đóng tệp và caller. Chuẩn hoá lỗi I/O. |
+| `spec-nghiem-thu-xanh-gia` | — | — | A1, `Popen`, `S_ISREG`, CI. D-02 sạch. |
+| `tai-lieu-agy-lech-ma` | — | — | P0, doctor, mã thoát. Sạch trong diff. |
+| `ten-lenh-tach-theo-nen-chay` | — | — | Tách tên, `samefile`, giới hạn F4. Sạch theo phạm vi đã duyệt. |
+
+## Bảng săn bổ sung
+
+| Giả thuyết | Chỗ kiểm | Kết luận |
+|---|---|---|
+| CWD không khôi phục khi lỗi chạy | `_chay_tai`, thử OSError và timeout | KHÔNG PHẢI LỖI |
+| Byte UTF-8 hỏng trước CRLF làm mất nhận diện | Regex và probe byte | KHÔNG PHẢI LỖI |
+| rc âm bị loại sai | Thử `-9` với dòng hợp lệ | KHÔNG PHẢI LỖI |
+| rc 0 bị stderr đổi hướng | Ca O1 và probe trực tiếp | KHÔNG PHẢI LỖI |
+| Băm binary mất kiểm trước prompt | `kiem_lai_bien_nhan`, ca đổi binary | KHÔNG PHẢI LỖI |
+| Bộ lọc env dự phòng lệch router | `rlagy_khop_bo_loc` | KHÔNG PHẢI LỖI |
+| CI nhận hai cặp tổng lệch | `MOI`, `bang_chung_xanh`, `chay_moi` | KHÔNG PHẢI LỖI |
+| Thiếu descriptor làm đổi hành vi B/T | `_chay`, `kiem_sub`, `lenh_exec` | LỖI M-03 |
+
+## Windows và bằng chứng đo
+
+M3 bước 1 không khớp vì đây là PR mã. **Bước 2 khớp đầu tiên, `required`** vì ba tệp `.claude/dev/**` và đặc tả khai bắt buộc. Dừng phân loại tại đây.
+
+**Passed**, các lệnh dưới đều rc 0 trên Linux với thư mục tạm ngoài kho.
+
+| Lệnh | Kết quả |
+|---|---|
+| `python3 -B do_nen.py . HEAD^` | 8 tệp, 27 mục launcher, 0 lệch |
+| `python3 -B` chạy bốn bộ theo thứ tự A4 | 20/20·82/82, 19/19·88/88, 8/8·33/33, 9/9·22/22 |
+| `tung_ca.py` trên T | 56/56 ID passed |
+| `goc_cham.py` | B và T đúng bảng A2, D=15/60 đúng `don` và dòng in. Bỏ chốt D=60 ra `RuntimeError`. |
+| `git diff --check HEAD^ HEAD` | 4 tệp, +122/−40 |
+
+Hai đột biến `han` và một `don` chết đúng chốt Linux. Windows suy luận tương tự từ nhánh `p.kill()`, chưa xác nhận.
+
+**Failed:** Ruff 0.17.8 trả 1 ở hai tệp test trên cả B và T, cùng F541 và F821. Router rc 0. So sánh A5 không tăng cảnh báo.
+
+**Skipped:** 0 trong bốn bộ T trên Linux.
+
+**Not_run / KHÔNG ĐO ĐƯỢC:** Windows thật, cặp A4 đầy đủ B/T, CI, `full_mutant_audit`, selftest, doctrine-scan, doc-claims và CLI thật. Không suy đạt các gate này.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1865",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "ac5a46969655af27b7623b6a1b1d8b46654a3060",
+  "luc": "2026-12-26T02:15:25Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M-01",
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "muc": "P2"
+    },
+    {
+      "id": "M-02",
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "muc": "P3"
+    },
+    {
+      "id": "M-03",
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ca-don-cay-chap-chon-windows",
+      "finding_ids": ["M-01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tu-choi-co-tang-cuong-ra-rc3",
+      "finding_ids": ["M-02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-io-tep-tam-thoat-khoi-router",
+      "finding_ids": ["M-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: changes_requested

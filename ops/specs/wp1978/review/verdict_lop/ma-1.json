@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1978",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "d22936948ff71cfb36c4242502e624d2635622b1",
+  "luc": "2026-12-26T19:08:40Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "../scratch/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "WP1978-M1-F1",
+      "class_slug": "bo-danh-gia-lam-mat-noi-dung-literal",
+      "muc": "P2"
+    },
+    {
+      "id": "WP1978-M1-F2",
+      "class_slug": "ho-so-gate-thieu-lenh-va-ma-thoat",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bo-danh-gia-lam-mat-noi-dung-literal",
+      "finding_ids": [
+        "WP1978-M1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ho-so-gate-thieu-lenh-va-ma-thoat",
+      "finding_ids": [
+        "WP1978-M1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

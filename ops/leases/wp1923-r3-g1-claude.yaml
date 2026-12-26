@@ -1,0 +1,94 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1923
+packet_id: wp1923
+revision: 3
+generation: 1
+lease_id: wp1923-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: desktop_windows
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: sensitive (ops/vm/cap-nhat-cong-cu.ps1, cap-nhat-cong-cu_test.ps1,
+  ops/tool_manager/test_dong_bo_ghim.py); Pha B2b-2a ghim bootstrap PyYAML + chot
+  giu dong bo ghim ngoai tuyen; executor claude-opus-5-6 qua Common Launch; reviewer
+  doc lap agy gemini-4-neon-xhigh qua Common Launch.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1923-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 804d56e31001339f8f05387c4b0ce3245a1978d9
+start_from_sha: 804d56e31001339f8f05387c4b0ce3245a1978d9
+immutable_acceptance_baseline: 804d56e31001339f8f05387c4b0ce3245a1978d9
+reviewed_sha_required: 804d56e31001339f8f05387c4b0ce3245a1978d9
+spec_ref: refs/heads/ops/wp1923-r3-spec@4ae05b151fcfe86d0652c0276e231cee07fe7f1d
+spec_path: ops/specs/wp1923-r3.md
+spec_hash: 84d2014cf19dd7305f3fc2e3b3201d3c67a9510bfdd41d688e30638f366c1ecd
+spec_sha256_required: 84d2014cf19dd7305f3fc2e3b3201d3c67a9510bfdd41d688e30638f366c1ecd
+spec_blob: 651c3623be5190125cf7178700ca0444cfa8ab2d
+prompt_path: ops/specs/wp1923-r3.md
+prompt_sha256_required: 84d2014cf19dd7305f3fc2e3b3201d3c67a9510bfdd41d688e30638f366c1ecd
+granted_by: ducthangho
+recorded_by: 'Antigravity Remote coordinator (Mission #1814 running)'
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1923#issuecomment-8085157655
+mission_issue: 1814
+mission_running_event: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006958134
+mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006986982
+leased_at_utc: '2026-12-26T05:07:01Z'
+heartbeat_at: '2026-12-26T05:07:01Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-26T17:07:01Z'
+lease_expires_at_utc: '2026-12-26T17:07:01Z'
+max_run_minutes: 240
+packet_attempt: 1
+depends_on:
+- wp1815
+- wp1872
+- wp1890
+- wp1897
+write_set:
+- ops/vm/cap-nhat-cong-cu.ps1
+- ops/vm/cap-nhat-cong-cu_test.ps1
+- ops/tool_manager/test_dong_bo_ghim.py
+write_set_hash: 7b3441cc92e76ac69922e996961cf0c0e1ee5cf74c86d3771f6fbcba27b94cd9
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach
+  duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- ops/vm/cap-nhat-cong-cu.ps1
+- ops/vm/cap-nhat-cong-cu_test.ps1
+- ops/tool_manager/test_dong_bo_ghim.py
+effective_write_set_nguon: khai_bao_vi_policy_vang
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: E2 (cap lease wp1923-r3-g1-claude, khong nang_tran ADR-0053) duoc @ducthangho
+  duyet tai https://github.com/ducthangho/tra-luat/issues/1923#issuecomment-8085157655;
+  E5 khong; E4 khong (requires_live=false).
+windows: required
+merge_conditions:
+- id: M-1
+  dieu_kien: verdict Antigravity approve trên head cuối, 0 P0-P3 mở (ADR-0060 M1)
+- id: M-2
+  dieu_kien: CI PR xanh đủ 23 job + lease-pr 1/1; Linux pwsh 7.7.1 >= 129/129; Windows
+    ghép cặp M3 (Desktop Py 3.12 + ASUS Py 3.13, non-admin, --windows-json K6); K7
+    (ci-dot-bien-du.yml hoặc miễn E2 neo exact H)
+- id: M-3
+  dieu_kien: nghiệm thu A1-A4 của wp1923-r3.md, đúng 3 tệp trong write set, tổng dòng
+    thêm <= 450 (ADR-0053)
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).
+- tệp lease KHÔNG vào nhánh mã; rút hạn lease trên nhánh ops/wp1923-r3-g1-lease ngay
+  sau merge/land.

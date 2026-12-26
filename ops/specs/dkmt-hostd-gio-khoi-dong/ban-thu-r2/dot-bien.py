@@ -1,0 +1,70 @@
+import subprocess,os,shutil,sys,re,concurrent.futures as cf
+import resource; resource.setrlimit(resource.RLIMIT_AS,(4<<30,4<<30))
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+# dot-bien.py <thu muc rust/ cua cay da ap ban-thu.patch> <thu muc nhap> [ten dot bien...]
+R=sys.argv[1]+'/dkmt-hostd'
+W=sys.argv[2]+'/m'
+src=open(R+'/src/supervisor.rs').read()
+i=src.index('#[cfg(test)]\nmod tests {'); m0,t0=src[:i],src[i:]
+from thay import THAY
+M=[(f'bo_cho_doi_{n}','g2',b,a,1) for n,(a,b) in enumerate(THAY) if n not in (2,5,6,7,8,9,10)]
+M+=[
+('tat_theo_pid_tho_host','g2','io.stop_bridge(now.live_bridge(io)','io.stop_bridge(now.mcp_pid',1),
+('tat_theo_pid_tho_tunnel','g2','io.kill(now.live_tunnel(io)','io.kill(now.tunnel_pid',1),
+('cho_theo_pid_tho_host','g2','bridge_runs(io, bridge.live_bridge(io))','bridge_runs(io, bridge.mcp_pid)',1),
+('cho_theo_pid_tho_tunnel','g2','io.running(tunnel.live_tunnel(io)','io.running(tunnel.tunnel_pid',1),
+('so_ban_ghi_bang_pid_da_loc_host','g2','if st.mcp_pid == bridge.mcp_pid {','if st.live_bridge(io) == bridge.live_bridge(io) {',1),
+('so_ban_ghi_bang_pid_da_loc_tunnel','g2','if st.tunnel_pid == tunnel.tunnel_pid {','if st.live_tunnel(io) == tunnel.live_tunnel(io) {',1),
+('so_bang_pid_da_loc_stop_host','g2','(st.mcp_pid, if st.port > 0','(st.live_bridge(io), if st.port > 0',1),
+('so_bang_pid_da_loc_stop_tunnel','g2','let tunnel = forgotten.tunnel_pid;','let tunnel = forgotten.live_tunnel(io);',1),
+('so_bang_pid_da_loc_supervise','g2','let seen = st.tunnel_pid;','let seen = st.live_tunnel(io);',1),
+('khong_loc','g2','start == now {','start == now || true {',1),
+('khong_can_gio_ghi','g2','if start.is_empty() || now.is_empty()','if now.is_empty()',1),
+('khong_can_gio_that','g2','if start.is_empty() || now.is_empty()','if start.is_empty()',1),
+('chi_so_he_dieu_hanh','g2','|| start == now {',"|| start.split(':').next() == now.split(':').next() {",1),
+('chi_so_nhip','g2','|| start == now {',"|| start.rsplit(':').next() == now.rsplit(':').next() {",1),
+('chi_so_do_dai','g2','|| start == now {',"|| start.len() == now.len() {",1),
+('chi_so_dau_chuoi','g2','|| start == now {',"|| now.starts_with(start) {",1),
+('doi_cheo_gio_host','g2','live(io, self.mcp_pid, &self.mcp_start_id)','live(io, self.mcp_pid, &self.tunnel_start_id)',1),
+('doi_cheo_gio_tunnel','g2','live(io, self.tunnel_pid, &self.tunnel_start_id)','live(io, self.tunnel_pid, &self.mcp_start_id)',1),
+('host_ghi_gio_rong','g2','io.started(std::process::id())','String::new()',1),
+('host_giu_gio_cu_khi_rong','g2','        Ok(true)\n    })?;\n    Ok((listener','        if st.mcp_start_id.is_empty() { st.mcp_start_id = "old".into(); }\n        Ok(true)\n    })?;\n    Ok((listener',1),
+('tunnel_ghi_gio_cua_host','g2','(pid, io.started(pid))','(pid, io.started(std::process::id()).replace("99", "98"))',1),
+('tunnel_giu_gio_cu_khi_rong','g2','(st.tunnel_pid, st.tunnel_start_id) = (pid, io.started(pid));','st.tunnel_pid = pid; if !io.started(pid).is_empty() { st.tunnel_start_id = io.started(pid); }',1),
+('ghi_ca_khi_rong_host','g2','#[serde(rename = "mcpStartId", skip_serializing_if = "String::is_empty")]','#[serde(rename = "mcpStartId")]',1),
+('ghi_ca_khi_rong_tunnel','g2','#[serde(rename = "tunnelStartId", skip_serializing_if = "String::is_empty")]','#[serde(rename = "tunnelStartId")]',1),
+('sai_ten_truong_host','g2','rename = "mcpStartId"','rename = "mcpStart"',1),
+('sai_ten_truong_tunnel','g2','rename = "tunnelStartId"','rename = "tunnelStart"',1),
+('io_khong_doc_gio','g2','    fn started(&self, pid: u32) -> String {\n        process_start(pid)','    fn started(&self, _: u32) -> String {\n        String::new()',1),
+('boot_co_dinh','g2','format!("linux:{}:{}", boot.strip_suffix(\'\\n\')?, ticks)','{ boot.strip_suffix(\'\\n\')?; format!("linux:b-1:{}", ticks) }',1),
+('truong_21','g2',".split(' ').nth(19)?",".split(' ').nth(18)?",1),
+('truong_23','g2',".split(' ').nth(19)?",".split(' ').nth(20)?",1),
+('ngoac_dau','g2','.rsplit_once(") ")?.1.split','.split_once(") ")?.1.split',1),
+('stat_cut','g2',"stat.strip_suffix('\\n')?","stat.trim_end()",1),
+('boot_cut','g2',"boot.strip_suffix('\\n')?","boot.trim_end()",1),
+('bo_boot','g2','format!("linux:{}:{}", boot.strip_suffix(\'\\n\')?, ticks)','{ boot.strip_suffix(\'\\n\')?; format!("linux::{}", ticks) }',1),
+('stat_cua_minh','g2','format!("/proc/{}/stat", pid)), &read','format!("/proc/{}/stat", pid.min(1))), &read',1),
+]
+if __name__=='__main__':
+    N=4
+    for x in M: assert m0.count(x[2])==x[4],(x[0],m0.count(x[2]))
+    for k in range(N):
+        d=f'{W}{k}'
+        if not os.path.exists(d): (os.makedirs(d),shutil.copytree(os.path.dirname(R)+'/common',d+'/common'),shutil.copytree(R,d+'/dkmt-hostd'))
+    import queue; q=queue.Queue(); [q.put(k) for k in range(N)]
+    def one(x):
+        n,ca,a,b,c=x
+        assert m0.count(a)==c,(n,m0.count(a))
+        k=q.get()
+        try:
+            d=f'{W}{k}/dkmt-hostd'; open(d+'/src/supervisor.rs','w').write(m0.replace(a,b)+t0)
+            r=subprocess.run(['cargo','+1.83.0','test','--offline','--','supervisor::tests::g22','supervisor::tests::g23','supervisor::tests::g24'],cwd=d,capture_output=True,text=True)
+            o=r.stdout+r.stderr
+            do=[l.split('::')[-1].split(' ')[0] for l in o.splitlines() if l.startswith('test ') and l.endswith('FAILED')]
+            if 'could not compile' in o: return n,'KHONG DICH',[l for l in o.splitlines() if l.startswith('error')][:2]
+            return n,'GIET' if any(re.match('g2[234]_',z) for z in do) else ('KHAC' if do else 'SONG'),do
+        finally: q.put(k)
+    pick=[x for x in M if len(sys.argv)<4 or x[0] in sys.argv[3:]]
+    with cf.ThreadPoolExecutor(N) as ex: rs=list(ex.map(one,pick))
+    for r in rs: print(*r)
+    print(sum(r[1]=='GIET' for r in rs),'/',len(rs))

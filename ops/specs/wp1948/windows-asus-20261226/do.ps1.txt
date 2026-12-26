@@ -1,0 +1,27 @@
+$ErrorActionPreference='Continue'; $env:PYTHONUTF8='1'; $env:PYTHONDONTWRITEBYTECODE='1'
+if($env:COMPUTERNAME -ne 'ASUS-LAPTOP'){exit 9}
+$sid='session_015Gtxra992EfsMQe1eYdtWe'; $khoa='D:\tl-win\KHOA.txt'; $r="D:\tl-win\$sid\wp1948"; $log="$r\ket-qua.txt"
+$T='5a15c15b0f346983d03da709449f742426e4469a'; $B='dfe55b83c7556d3698198184fbec92e4e54749e1'
+function U{[DateTime]::UtcNow}
+function DocKhoa{ $x=[IO.File]::ReadAllText($khoa); if($null -eq $x){''}else{$x.Trim([char]0xFEFF).Trim()} }
+function Ghi($s){ [IO.File]::AppendAllText($log,"$s`n") }
+function Khoa{ [IO.File]::WriteAllText($khoa,("{0}`t{1:yyyy-MM-ddTHH:mm:ssZ}`t{2:yyyy-MM-ddTHH:mm:ssZ}`twp1948 do tap trung don_rac_test`t{3:yyyy-MM-ddTHH:mm:ssZ}" -f $sid,$bd,$bd.AddMinutes(60),(U))) }
+[IO.File]::WriteAllText($log,"BAT_DAU=$((U).ToString('o'))`n")
+if((DocKhoa) -ne ''){ Ghi "DUNG: khoa dang co nguoi giu"; exit 8 }
+$bd=U; Khoa
+try{
+  Ghi "WIN=$([Environment]::OSVersion.Version) $(python --version) $(git --version)"
+  $k="$r\kho"
+  if(-not(Test-Path "$k\.git")){ git init -q $k; git -C $k remote add origin https://github.com/ducthangho/tra-luat }
+  git -C $k config core.autocrlf false; git -C $k config core.longpaths true; git -C $k config core.abbrev 7
+  git -C $k fetch -q --depth 1 --filter=blob:none origin $T $B; Ghi "fetch rc=$LASTEXITCODE"
+  foreach($c in @(@('T',$T),@('B',$B))){
+    $w="$r\$($c[0])"
+    if(-not(Test-Path $w)){ git -C $k worktree add -q --no-checkout --detach $w $c[1]
+      git -C $w sparse-checkout set --no-cone '/ops/*.py' '/ops/*.ps1' '/.claude/dev/' '/.github/' '/docs/adr/' '/docs/PROTOCOL_DA_PHIEN.md'
+      git -C $w checkout -q --detach $c[1] }
+    Ghi "== $($c[0]) HEAD=$(git -C $w rev-parse HEAD) don_rac=$(git -C $w hash-object ops/don_rac.py) test=$(git -C $w hash-object ops/don_rac_test.py) ban=$(@(git -C $w status --porcelain).Count)"
+    if((DocKhoa).StartsWith($sid)){Khoa}
+    $ra = & python -B "$r\chay_win.py" $w 5 2>&1 | Out-String; Ghi $ra; Ghi "rc=$LASTEXITCODE"
+  }
+} catch { Ghi "LOI: $_" } finally { if((DocKhoa).StartsWith($sid)){ [IO.File]::WriteAllText($khoa,''); Ghi 'NHA_KHOA' }; Ghi "XONG=$((U).ToString('o'))" }

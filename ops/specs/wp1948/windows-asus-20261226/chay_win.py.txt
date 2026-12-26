@@ -1,0 +1,33 @@
+"""Do tap trung ops/don_rac_test.py tren Windows: KHONG sua tep cua kho; chi them gh.exe/git.exe gia canh ban khong duoi.
+   dung: chay_win.py <goc> <so tien trinh>   |  noi bo: chay_win.py <goc> --ca TEN"""
+import importlib.util, io, os, shutil, subprocess, sys, time, zipfile
+from concurrent.futures import ThreadPoolExecutor
+goc = os.path.abspath(sys.argv[1]); WIN = os.name == "nt"
+def nap():
+    sp = importlib.util.spec_from_file_location("don_rac_test", os.path.join(goc, "ops", "don_rac_test.py"))
+    t = importlib.util.module_from_spec(sp); sys.modules["don_rac_test"] = t; sys.path.insert(0, os.path.join(goc, "ops")); sp.loader.exec_module(t)
+    cu = "os.execv(THAT, [THAT, *a])"; assert t.GIT_GIA.count(cu) == 1
+    t.GIT_GIA = t.GIT_GIA.replace(cu, "sys.exit(subprocess.run([THAT, *a]).returncode)")
+    if WIN:
+        import pip._vendor.distlib as d
+        khuon = open(os.path.join(os.path.dirname(d.__file__), "t64.exe"), "rb").read()
+        goc_init = t.Kho.__init__
+        def init(self, tmp):
+            goc_init(self, tmp)
+            for ten in ("gh", "git"):
+                b = io.BytesIO()
+                with zipfile.ZipFile(b, "w") as z: z.writestr("__main__.py", (self.bin / ten).read_text(encoding="utf-8"))
+                (self.bin / (ten + ".exe")).write_bytes(khuon + b'#!"' + sys.executable.encode() + b'"\r\n' + b.getvalue())
+                w = shutil.which(ten, path=str(self.bin)); assert w and w.lower().endswith(ten + ".exe"), w
+        t.Kho.__init__ = init
+    return t
+if sys.argv[2] == "--ca":
+    rc, dong = nap().chay_ca(sys.argv[3]); print(dong); sys.exit(rc)
+os.environ.update(GH_TOKEN="gia-khong-dung", GITHUB_TOKEN="gia-khong-dung", GH_PROMPT_DISABLED="1", PYTHONUTF8="1")
+t = nap(); ten = list(t.CA); t0 = time.time()
+def mot(x):
+    r = subprocess.run([sys.executable, "-B", os.path.abspath(__file__), goc, "--ca", x], capture_output=True, timeout=900)
+    return x, r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace").strip().replace("\n", " ")[-260:]
+with ThreadPoolExecutor(int(sys.argv[2])) as ex: kq = list(ex.map(mot, ten))
+for x, rc, d in kq: print({0: "DAT", 3: "DO", 4: "HONG"}.get(rc, f"RC{rc}"), x, d, flush=True)
+print(f"CA: {sum(rc == 0 for _, rc, _ in kq)}/{len(kq)} dat  giay={time.time()-t0:.0f} os={os.name}")

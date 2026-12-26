@@ -1,0 +1,97 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1906-pha2",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "338f57e23303518c76bd879d137ff79cd7e2a6348a37b84a9caef31f402c4d5d",
+  "luc": "2026-12-26T05:06:15Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "session:a8fe49fd-5afd-4075-96fb-df6315c1e9e8",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "sai-co-che-trigger-nhan-windows",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sai-thu-tu-hau-merge-adr0070",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lo-hong-cho-lease-va-phu-thuoc-wp1865",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-cach-ly-userprofile-va-rang-buoc-nghiem-thu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-hoat-dong-launcher-rong-hon-ma",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-nhan-e3-cho-diem-lech-issue",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "sai-co-che-trigger-nhan-windows",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Cả mục 2 wp1906-pha2-r1.md (dòng 59) lẫn hunk .claude/skills/work-packet/SKILL.md trong tai-lieu.patch (dòng 68, SHA-256 7dba460c...d54) đã sửa khớp thực tế: launcher-windows.yml:32-35,48-50 nghe pull_request.types=[opened,synchronize,reopened,labeled] nên gắn nhãn windows chạy nó ngay, còn ci.yml:11,83-87 chỉ nhận opened/synchronize/reopened nên nhãn còn trên PR sẽ thêm windows-latest vào ci.yml ở mỗi lượt đẩy sau đó."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "sai-thu-tu-hau-merge-adr0070",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 78 wp1906-pha2-r1.md đã viết đúng trình tự ADR-0070 D1 (dòng 16-18): bằng chứng hậu merge -> bản ghi M8 -> dọn đợt 1 -> rút hạn lease -> dọn đợt 2 -> biên nhận D10 -> kiem-dong-wp -> đóng Issue #1906; bản vá không đảo thứ tự."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "lo-hong-cho-lease-va-phu-thuoc-wp1865",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục 1 wp1906-pha2-r1.md (dòng 42-45) chốt đủ 3 điều kiện: (1) wp1865 r3 đã land hoặc đã đóng và hạn lease đã rút hay đã qua (hết hạn khi còn mở chưa đủ, khớp depends_on và luật dừng E2 dòng 83); (2) git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*', so với ls-remote --heads origin, cập nhật master cục bộ lên origin/master rồi ops/lease_publish.py ai-dang-giu trả 0 cho cả 3 tệp (khớp _quet_lease_toan_kho ở ops/lease_publish.py:805-835); (3) fetch và hỏi lại sau ops-publish-lease.yml, chỉ sửa tệp khi Pha 2 là người giữ duy nhất, nếu có người giữ thứ hai thì rút lease và dừng."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "thieu-cach-ly-userprofile-va-rang-buoc-nghiem-thu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tiêu chí A3 (wp1906-pha2-r1.md:74) đã bắt buộc đặt cả HOME lẫn USERPROFILE vào thư mục tạm, gỡ CLAUDE_CONFIG_DIR và ANTHROPIC_BASE_URL, cấm đọc/ghi ~/.claude.json thật, và siết đủ điều kiện đỏ: run/don-trust-tam khác rc 0, trang_thai khác xong, tam_trust_da_them/tam_trust_da_go khác true, con không nhận đường dẫn thay {PROMPT_FILE}, hoặc cấu hình giả sau khác trước về dữ liệu. Đã tự đo đạt trên Windows bằng pwsh 7.6.11, powershell 5.1.26100.9711 và tương đương Bash (run_rc=0, don_rc=0)."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "thieu-cach-ly-userprofile-va-rang-buoc-nghiem-thu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A4 (dòng 75) đã chốt phép khớp tiền tố của đúng một tiêu đề trong tệp đích và nêu rõ điều kiện đỏ (tự đo trên bản sao 61bb087 + tai-lieu.patch: doctrine-scan rc=0, 7/7 liên kết/mục tồn tại và mỗi tên mục khớp tiền tố đúng 1 tiêu đề). A5 (dòng 76) đã nêu đủ thứ tự ADR-0060 M3 bước 1 -> 2 -> 3 và có mệnh đề Đỏ khi tường minh."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "mo-ta-hoat-dong-launcher-rong-hon-ma",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Hunk docs/GOI_AGENT_DA_NEN.md trong tai-lieu.patch (dòng 124-136) đã khớp khít launcher.py: lý do khác rỗng, một dòng, in được (_voi_trust_tam:2124); lượt sạch đòi trang_thai: xong kèm tam_trust_da_go: true hoặc tam_trust_da_them: false khi trust có sẵn; phân biệt lượt không cờ bị chặn 15 (_chan_dung_ke_trust:2041) với lượt có cờ tự dọn sổ chết trừ khi không chứng minh được trust là của sổ (_go_mot_trust_tam:2010, _TrustTam.cap:2070); don-trust-tam trả 18 phân biệt launcher còn sống với báo người dùng tự xem đường dẫn in ra (lenh_don_trust_tam:2135-2148); sổ hỏng chặn mã 15 cho mọi workspace (_chan_neu_vuong:2036-2038)."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "thieu-nhan-e3-cho-diem-lech-issue",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục 2 wp1906-pha2-r1.md (dòng 59) đã gắn nhãn (E3), nêu đủ quyết định gốc, bằng chứng, hậu quả và khẳng định đặc tả không được tự đóng băng theo ADR-0067 QĐ2 mà phải chờ chủ kho duyệt băm; mục 5 luat_dung (dòng 84) đã nối rõ E3 tới mục 2."
+    }
+  ]
+}

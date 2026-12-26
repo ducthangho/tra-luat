@@ -1,0 +1,84 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1954
+packet_id: wp1954
+revision: 1
+generation: 1
+lease_id: wp1954-r1-g1-codex
+role: executor
+executor: codex
+provider: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: 'sensitive (E5: cổng merge K6, ADR-0067); executor họ openai (Codex), reviewer google_antigravity họ gemini, chỉ đọc, độc lập (chủ kho chọn 26-12-2026).'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1954-r1-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+start_from_sha: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+start_from_ghi_chu: 'g1 từ origin/master đo 2026-12-26T18:07:10Z.'
+reviewed_sha_required: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+spec_ref: refs/heads/ops/wp1954-spec-r1@32969354c23295eb65b09db985642e9cd35aa48d
+spec_path: ops/specs/wp1954.md
+spec_hash: 18e3237415dadc542a551d5d069a0b09a8df99fa4e03a167cf1d662e31a81167
+spec_sha256_required: 18e3237415dadc542a551d5d069a0b09a8df99fa4e03a167cf1d662e31a81167
+spec_blob: b22af5e04beabeb88f8f7aee3bffa6ee1ee95a83
+prompt_path: ops/specs/wp1954.md
+prompt_sha256_required: 18e3237415dadc542a551d5d069a0b09a8df99fa4e03a167cf1d662e31a81167
+granted_by: ducthangho
+recorded_by: Claude Code (phiên cloud session_015GtxrZLX6kapqVuph5gZeM)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1954#issuecomment-8099782091
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1954#issuecomment-8096281594
+leased_at_utc: '2026-12-26T18:07:10Z'
+heartbeat_at: '2026-12-26T18:07:10Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T18:07:10Z'
+lease_expires_at_utc: '2026-12-27T18:07:10Z'
+max_run_minutes: 240
+packet_attempt: 1
+depends_on: []
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: a7ec25392f536bb7467de62e4bb9b0da8689fe4c020031ed88fec36390ea96b3
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+write_set_ghi_chu: 'hai tệp theo đặc tả r1 §4; dưới trần ADR-0053, không nang_tran.'
+effective_write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'không lease nào còn hạn giữ hai tệp (ai-dang-giu NGƯỜI_GIỮ 0 lúc 18:0xZ); không khai bia mộ.'
+pham_vi_e: 'chạm E5 (sửa cổng merge K6, ADR-0067); không chạm E4. Đóng băng do chủ kho duyệt băm.'
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- {id: M-1, dieu_kien: 'verdict Antigravity approve trên head cuối, không P0/P1/P2 mở; P3 còn mở cần dòng mien_p3 của chủ kho neo head (ADR-0060 M1)'}
+- {id: M-2, dieu_kien: 'required_checks xanh trên head cuối; packet_loop_test N/N trên Linux và Windows M3 trên máy chủ kho (ADR-0060 M3)'}
+- {id: M-3, dieu_kien: 'nghiệm thu N1–N7 của đặc tả r1, mỗi đột biến giết đúng ca'}
+- {id: M-4, dieu_kien: 'full_mutant_audit M9 (ci-dot-bien-du.yml) trên exact head [E2]'}
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge/land do chủ kho.'
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).

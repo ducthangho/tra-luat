@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1613
+packet_id: wp1613
+revision: 2
+generation: 1
+lease_id: wp1613-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: opus
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: linux
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: normal
+review_class: routine
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1613-packet-loop-8dot3
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 6ec7a668c2a098c23e52c28b4259efe579f83f30
+start_from_sha: 6ec7a668c2a098c23e52c28b4259efe579f83f30
+reviewed_sha_required: 6ec7a668c2a098c23e52c28b4259efe579f83f30
+spec_ref: refs/heads/ops/wp1613-spec-r2@040299ee243f902a430069175192567fa9193315
+spec_path: ops/specs/wp1613-r2.md
+spec_hash: 4e8e74e17a22461852ebdef5932cc295d5d4a6bc8fd31b7b2249313a5f8ae92d
+spec_sha256_required: 4e8e74e17a22461852ebdef5932cc295d5d4a6bc8fd31b7b2249313a5f8ae92d
+spec_blob: 1aa42e031598f84c915087b38be5ed0fc4deb7b4
+prompt_path: ops/specs/wp1613-r2.md
+prompt_sha256_required: 4e8e74e17a22461852ebdef5932cc295d5d4a6bc8fd31b7b2249313a5f8ae92d
+granted_by: ducthangho
+recorded_by: Claude Code trên web (container Linux) session_015GtxrcwtvqbW1WEeYUztCP
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1613#issuecomment-8091238234
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1613#issuecomment-7408815590
+leased_at_utc: '2026-12-26T10:54:05Z'
+heartbeat_at: '2026-12-26T10:54:05Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T06:54:05Z'
+lease_expires_at_utc: '2026-12-27T06:54:05Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set: &id001
+- .claude/dev/packet_loop_test.py
+write_set_hash: 734c0e57f78670d30f37de8ef4b8a0aaf3f422e1db704d1cb3f1111f19ce68f4
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan
+  hoa NFC, casefold, sap xep
+effective_write_set: *id001
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head qua Common Launch, kiem-verdict rc=0, snapshot sạch.
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; Windows required (M3 local A/B và CI runner_set=windows-only);
+    full_mutant_audit (M9).
+- id: M-3
+  dieu_kien: N1-N6 của đặc tả wp1613-r2.md.
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7, mã E2); rút hạn lease ngay sau land.

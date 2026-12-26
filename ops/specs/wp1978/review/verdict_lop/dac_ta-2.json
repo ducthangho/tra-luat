@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1978",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "1c0124899a90540aec7bddf1a4857d9bf6d55d2750f020a92fa50c7accd47f43",
+  "luc": "2026-12-26T18:24:46Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "../scratch/VERDICT.md",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "WP1978-DT1-F1",
+      "class_slug": "dac-ta-thieu-dinh-tuyen-thi-cong",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dac-ta-thieu-dinh-tuyen-thi-cong",
+      "finding_ids": [
+        "WP1978-DT1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "muc-tieu-ho-so-khong-co-nghiem-thu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1978-DT1-F1",
+      "class_slug": "dac-ta-thieu-dinh-tuyen-thi-cong",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã tự băm r1/r2, đọc toàn diff và toàn 154 dòng r2. spec_audit_r2.py rc=0: đủ trường §3.2, executor=claude, environment=cloud, depends_on=[], mission_issue=null có lý do, risk/review_class=sensitive, revision=2; classifier rc=0 trả sensitive cho 5/5 path và toàn tập. Nhưng đoạn mới r2:47–49 định tuyến fallback Codex→Claude same-provider mà không có human audit/pause. Đối chiếu PROTOCOL §8:877,886–888,901–903 và quét toàn hợp đồng không thấy điều kiện bổ sung; same-provider một mình không đủ assurance cho sensitive. Chứng cứ: ../scratch/evidence-r2/spec-audit.stdout, spec-diff.stdout, classifier.stdout, review-rules-excerpts.stdout; chi tiết và phép đóng trong ../scratch/VERDICT.md."
+    },
+    {
+      "finding_id_truoc": "WP1978-DT1-F2",
+      "class_slug": "muc-tieu-ho-so-khong-co-nghiem-thu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "spec_audit_r2.py rc=0, quét cả mục tiêu/write set/nghiệm thu/nơi lưu: 5 mục tiêu ánh xạ 1–1 vào 5 path, hai write set khớp, số tiêu chí 3/4/1/1/1 (r1 là 3/3/0). Đọc nghĩa r2:105–107: kiểm bytes/băm spec, nội dung và identity lease, command/rc/dấu dương/SHA/tree/trạng thái RESULTS và cấm SHA tự tham chiếu; r2:109–116 chốt Issue/PR cùng nhánh sổ cho evidence, không sửa candidate hậu push. Hồ sơ rỗng/stale/thiếu bằng chứng nay có tiêu chí làm đỏ. Đóng ở cấp đặc tả; chưa nghiệm thu hồ sơ triển khai tương lai. Chứng cứ: ../scratch/evidence-r2/spec-audit.stdout, spec-diff.stdout và ../scratch/VERDICT.md."
+    }
+  ]
+}

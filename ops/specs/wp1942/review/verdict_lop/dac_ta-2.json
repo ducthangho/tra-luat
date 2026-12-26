@@ -1,0 +1,87 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1942",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "738b9475ab4c4d72e218a88b179c46348ce99191ac5ba4ff4c1e736739fd57ec",
+  "luc": "2026-12-26T11:30:05Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1942/review/dac_ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-nhanh-tls-may",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dinh-danh-helper-https",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ho-so-bi-sua-tai-cho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "windows-skip-k6",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "mat-phu-ho-so-tls-that",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Bỏ từng backend đúng dòng LF cho 1111/1111. Script đo được qua ldd giả, thu hẹp regex P:1784 cho 1111/0000, t139 và t314 nháp rc=0."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-nhanh-tls-may",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "win32 mở DLL 1/1, giữ Schannel và OpenSSL. Thiếu TLS trên win32 và darwin đều 12/12."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "dinh-danh-helper-https",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Sáu cách chuyển Git, môi trường hoặc thư mục trên ELF đều 1111/1111. Exec-path lỗi, rỗng, tương đối đều không thế."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "ho-so-bi-sua-tai-cho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Gán image_os tại chỗ làm t314 rc=1 trên script và ELF, đối chứng rc=0."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "windows-skip-k6",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "t193 rc=0 hai bên. K6 giả lập 353 ID rc=0 khi toàn passed, rc=12 với 13 skipped. S:57 giữ skipped và yêu cầu miễn."
+    }
+  ]
+}

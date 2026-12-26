@@ -1,0 +1,491 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 1d1ccd0..b4cc316 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -1214,8 +1214,6 @@ def cmd_record_review(a, state_dir: Path) -> int:
+             f"reviewer {a.provider!r} sai nền — packet này đòi {st['reviewer']!r}",
+         )
+     _check_runtime_identity(a, st, "reviewer")
+-    if st["executor"] == "deepseek" and "deepseek" not in HO_CANON:
+-        _die(RC_BIEN_NHAN, "chưa ghi được review cho executor deepseek: HO_CANON chưa có họ deepseek (ADR-0071 điều h)")
+ 
+     # LỚP THỨ HAI của `void-reviewing-accepts-attempt-zero`, độc lập với chốt trong
+     # `cmd_void_attempt`. Một bản duyệt phải nói về một LƯỢT CÓ THẬT: có lượt đang
+@@ -2591,7 +2589,7 @@ HANG_LOP = ("P0", "P1", "P2", "P3")
+ CHECK_BAT_BUOC = tuple((".github/workflows/ci.yml", f"{j} (ubuntu-latest)") for j in ("gate", "gate-cong-cu-gop", "gate-ops", "gate-packet-loop", "gate-registry"))
+ BOT_LEASE, RC_DANG_GIU_LEASE = "github-actions[bot]", 11  # `ops/lease_publish.py::RC_DANG_GIU` — `ai-dang-giu` có người giữ
+ CANON = ("ops/lease_publish.py", "ops/bien_nhan_v2.py", ".claude/dev/launcher.py", "AGENTS.md", "docs/PROTOCOL_DA_PHIEN.md")  # validator + nguồn nó đọc
+-HO_CANON = {"claude": "claude", "openai": "gpt", "gemini": "gemini"}  # MODEL_FAMILIES → `bien_nhan_v2.HO_MODEL_CHO_PHEP`
++HO_CANON = {"claude": "claude", "openai": "gpt", "gemini": "gemini", "deepseek": "deepseek"}  # họ LEASE KHAI → `bien_nhan_v2.HO_MODEL_CHO_PHEP`; `ops/deepseek_ban_va.py goi` đọc ĐÚNG dòng này
+ REPO_RE = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/issues/([0-9]+)#issuecomment-[0-9]{1,30}\Z")
+ KHOA_NGU_CANH = ("lease_id", "lease_ref", "lease_oid", "lease_path", "repo", "branch", "generation", "spec_hash", "assurance_target",
+                  "executor", "reviewer", "required_checks")
+@@ -2756,7 +2754,7 @@ def _nc_hop_le(nc) -> bool:
+             and type(nc["lease_oid"]) is str and bool(SHA_RE.match(nc["lease_oid"])) and type(nc["repo"]) is str
+             and bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", nc["repo"]))
+             and all(type(nc[v]) is dict and set(nc[v]) == {"provider", "model_family", "execution_surface", "transport"}
+-                    and nc[v]["provider"] in PROVIDERS and nc[v]["model_family"] in (*MODEL_FAMILIES, "deepseek")  # vai và ghép cặp của deepseek: `_ds_hop_le`
++                    and nc[v]["provider"] in PROVIDERS and nc[v]["model_family"] in (*HO_CANON,)  # mọi họ lọt đây đều tra được ở `HO_CANON`; vai và ghép cặp của deepseek: `_ds_hop_le`
+                     and (nc[v]["execution_surface"] is None or type(nc[v]["execution_surface"]) is str
+                          and nc[v]["execution_surface"] in RUNTIME_CAPABILITIES[nc[v]["provider"]])
+                     and (nc[v]["transport"] is None or type(nc[v]["transport"]) is str
+@@ -2907,12 +2905,6 @@ def _apply_lease_ref(a, state_dir, st, facts):
+     return RC_OK
+ 
+ 
+-def _doi_ho_canon(nc: dict) -> None:
+-    """#1899: họ LEASE KHAI phải có trong HO_CANON; thiếu ⇒ 11, không KeyError, không accepted."""
+-    if thieu := sorted({nc[vai]["model_family"] for vai in ("executor", "reviewer")} - set(HO_CANON)):
+-        _die(RC_BIEN_NHAN, f"HO_CANON chưa có họ {', '.join(thieu)} của ngữ cảnh lease (ADR-0071 điều h)")
+-
+-
+ def _du_dieu_kien_approve(st: dict, a) -> dict:
+     """M2 — vị từ DÙNG CHUNG cho MỌI verdict của packet áp ADR-0054: verdict TRONG biên nhận H phải khớp `--verdict`; biên nhận qua
+     `_thieu` + `_neo_git` của validator canon (nguồn hỏng ⇒ từ chối); I8: danh tính chuẩn hoá (bí danh canon) khớp lease ở cả hai vai —
+@@ -2956,7 +2948,6 @@ def _du_dieu_kien_approve(st: dict, a) -> dict:
+                           and len(n.targets) == 1 and getattr(n.targets[0], "id", "") == "_BE_MAT_BI_DANH"))
+         p_chuan = lambda x: _ten_provider(bnv._chuan_hoa_provider(bnv._chuoi(x) or ""))  # noqa: E731
+         bm_chuan = lambda x: bd_bm.get(bnv._chuoi(x), bnv._chuoi(x))  # noqa: E731
+-        _doi_ho_canon(nc)
+         ho = lambda vai: HO_CANON[nc[vai]["model_family"]]  # noqa: E731 — họ LEASE KHAI, đổi sang miền canon của bien_nhan_v2
+         ho_rev, ho_exec = bnv._giai_ho_model_reviewer(d)[0], bnv._giai_ho_model_executor(d)
+         lop_ok = type(lop) is list and all(type(x) is dict and type(x.get("slug")) is str and SLUG_RE.fullmatch(x["slug"])
+@@ -3183,7 +3174,6 @@ def cmd_accept(a, state_dir: Path) -> int:
+     sha_ci = _kiem_ci(a, nc, h, state_dir)
+     p3_cn, moc = _doc_connector(a.connector, nc["repo"], a.pr, h)
+     slug_cn = _slug_connector(st, a, h, p3_cn) if p3_cn else []
+-    _doi_ho_canon(nc)  # nhánh không có P3 connector không đi qua `_du_dieu_kien_approve`
+     con_mo = {("offline", s) for s in p3_off} | {("connector", s) for s in slug_cn}
+     qd, truong = (_doc_json(a.quyet_dinh_p3, RC_ARG)[0] if a.quyet_dinh_p3 else []), {"nguon", "khoa", "ten_no", "owner", "huong", "ly_do"}
+     if (type(qd) is not list or not all(type(q) is dict and set(q) == truong and all(type(v) is str and v.strip() for v in q.values()) for q in qd)
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 55371d4..fb47d82 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -7941,11 +7941,13 @@ def case_r812_mau_tu_lam_moi(c: Ctx):
+ def _bn812(w: Path, h: str, sh: str, lop=(), bn=None) -> dict:
+     v = _R812_MAU[next(k for k, (g, _) in _R812_MAU.items() if w.parent.name == f"kho{k}")][1]
+     bn = {k: x.format(V=v) if isinstance(x, str) else x for k, x in (bn or {}).items()}
+-    return {"schema_version": 2, "receipt_id": "r1", "packet_issue": 55, "generation": 1, "lease_id": "wp55-r1-g1-claude", "role": "reviewer", "reviewed_sha": h,
++    bo = [k for k, x in bn.items() if x is ...]  # `...` = bỏ hẳn trường
++    ra = {"schema_version": 2, "receipt_id": "r1", "packet_issue": 55, "generation": 1, "lease_id": "wp55-r1-g1-claude", "role": "reviewer", "reviewed_sha": h,
+             "spec_hash": sh, "verdict": "approve", "assurance": "cross_approved", "executor_provider": "claude", "verdict_path": "ops/reviews/v.md",
+             "verdict_sha256": __import__("hashlib").sha256(b"Verdict: approve\n").hexdigest(), "evidence_url": f"https://github.com/o/r/blob/{v}/ops/reviews/v.md",
+             "github_submitter_identity": None, "anchor": {"loai": "canonical_ancestry", "cuong_do": "x"}, "bang_lop": [{"slug": s, "hang": g} for s, g in lop],
+             "model_reviewer_identity": {"provider": "openai_codex", "surface": "codex_cli", "transport": "machine", "session_run_id": "s1"}, **(bn or {})}
++    return {k: x for k, x in ra.items() if k not in bo}
+ 
+ 
+ def _r812(c: Ctx, den: str, bien="", comment=True, bn=None, lop=(), verdict="approve", ids=(), env=None, truoc_lease=None, rv=(), comment_repo="o/r"):
+@@ -8813,8 +8815,8 @@ _CN834, _API834 = "chatgpt-codex-connector[bot]", "https://api.github.com/repos/
+ _J834 = [f"{j} (ubuntu-latest)" for j in ("gate", "gate-cong-cu-gop", "gate-ops", "gate-packet-loop", "gate-registry")]
+ 
+ 
+-def _r834(c: Ctx, doi=None, lop=(), p3_cn=False, env=None, vo=False):
+-    rc, sd, e, _ = _r812(c, "review", lop=lop, env=env)
++def _r834(c: Ctx, doi=None, lop=(), p3_cn=False, env=None, vo=False, nen=None):
++    rc, sd, e, _ = (nen or _r812)(c, "review", lop=lop, env=env)
+     _doi(0, rc, e, "r834 nền approved_pending")
+     w, f, h = c.tmp / "kho" / "w", c.tmp, _st(sd)["pending_sha"]
+     qd = lambda nguon, khoa: {"nguon": nguon, "khoa": khoa, "ten_no": "no-x", "owner": "ducthangho", "huong": "#814", "ly_do": "nit"}  # noqa: E731
+@@ -9089,12 +9091,12 @@ def _h813(sd):
+     return st["mo_lai_tu"]["sha"] if st["state"] in ("running", "cho_chu_kho") and st.get("mo_lai_tu") else st["pending_sha"]
+ 
+ 
+-def _ml813(c, sd, nn, lop, cn=(), xong=True, ci=None, ids=None, env=None):
++def _ml813(c, sd, nn, lop, cn=(), xong=True, ci=None, ids=None, env=None, them=()):
+     """`mo-lai` thật trên head hiện hành. lop [(slug, hạng, refs)] · cn [(id, hạng)] review comment connector · ci(x, h) dựng readback CI."""
+     w, h, n = c.tmp / "kho" / "w", _h813(sd), next(_N813)
+     trang = lambda k, v: {"total_count": len({i["id"] for i in v}), k: list(v)}  # noqa: E731
+     ghi = lambda ten, d: ((c.tmp / f"{n}{ten}").write_text(d if isinstance(d, str) else json.dumps(d)), c.tmp / f"{n}{ten}")[1]  # noqa: E731
+-    bn = {"verdict": "changes_requested", "bang_lop": [{"slug": s, "hang": g, "connector_refs" if nn == "connector" else "check_refs": r} for s, g, r in lop]}
++    bn = {"verdict": "changes_requested", "bang_lop": [{"slug": s, "hang": g, "connector_refs" if nn == "connector" else "check_refs": r} for s, g, r in lop], **dict(them)}
+     ic = [{"id": 20, "user": {"login": _CN834}, "body": f"Reviewed commit: `{h[:10]}`", "issue_url": f"{_API834}issues/55"}][:int(xong)]
+     rcm = [{"id": i, "user": {"login": _CN834}, "body": f"![{g} Badge] x", "commit_id": hh or h, "pull_request_url": f"{_API834}pulls/55"} for i, g, *hh in cn for hh in [hh[0] if hh else None]]
+     x = {"runs": [], "jobs": [], "cr": []}
+@@ -21383,55 +21385,108 @@ def case_ds1899_lease_sai(c: Ctx):
+     _kiem(sd, "P10", state="awaiting_lease", lease=None)
+ 
+ 
+-def _ca_ds_review(bien):
+-    def ca(c):
+-        """P09: không biên nhận, biên nhận họ deepseek, biên nhận họ claude đều ra 11 đúng lý do, state nguyên byte."""
+-        w, sd, r = _ds_vong(c, bien)
+-        h = _g(w, "rev-parse", "refs/remotes/origin/agent/wp55-g1-claude")
+-        for a in ((*_DS_BEGIN, *_ds_co("", _DS4)), ("record-post", "--for", "reviewing", "--comment-id", "9000055002"),
+-                  ("transition", "--to", "reviewing", "--comment-id", "9000055002", "--head-sha", h)):
+-            _doi(0, *r(*a)[::2], a[0])
+-        truoc = (sd / "wp55.json").read_bytes()
+-        for ho in (None, "deepseek", "claude"):
+-            (c.tmp / "bn.yaml").write_text(json.dumps(_bn812(w, h, _st(sd)["ngu_canh_lease"]["spec_hash"], bn={
+-                "executor_provider": ho or "claude", "model_executor_identity": {"model_family": ho, "model_evidence": "do_may", "model_evidence_ref": "r"},
+-                "model_reviewer_identity": {"provider": "google_antigravity", "surface": "antigravity", "transport": "machine/local", "session_run_id": "s",
+-                                            "model_family": "gemini", "model_evidence": "do_may", "model_evidence_ref": "r"}})))
+-            _ds_doi(11, "HO_CANON chưa có họ deepseek", r(
+-                "record-review", "--provider", "google_antigravity", *_ds_co("", _AG4), "--verdict", "approve", "--reviewed-sha", h,
+-                *(("--bien-nhan", c.tmp / "bn.yaml", "--root", w) if ho else ())), f"P09 biên nhận họ {ho}", sd, truoc)
+-    return ca
++def _ds_bn(provider="deepseek", ho="deepseek"):
++    """Phần danh tính của biên nhận packet deepseek; None = không khai trường ấy."""
++    mei = {"provider": provider, "model_family": ho, "model_evidence": "do_may", "model_evidence_ref": "r"}
++    return {"executor_provider": provider or ..., "model_executor_identity": {k: v for k, v in mei.items() if v},
++            "model_reviewer_identity": {"provider": "google_antigravity", "surface": "antigravity", "transport": "machine/local", "session_run_id": "s",
++                                        "model_family": "gemini", "model_evidence": "do_may", "model_evidence_ref": "r"}}
++
++
++# (ca, biên nhận, mọi lý do phải có trong thông báo từ chối)
++_DS_SAI = (("họ claude", _ds_bn(ho="claude"), ("'ho-executor'", "provider của executor là `deepseek`")),
++           ("provider claude", _ds_bn("claude"), ("'provider-executor'", "họ model của executor là `deepseek`")),
++           ("họ và provider claude", _ds_bn("claude", "claude"), ("'ho-executor'", "'provider-executor'")),
++           ("không khai provider", _ds_bn(None), ("'provider-executor'", "họ model của executor là `deepseek`")),
++           ("không khai cả hai", _ds_bn(None, None), ("'ho-executor'", "'provider-executor'", "không xác định được họ model của executor")))
++
++
++def _ds_tu_choi(goi, sd, ten):
++    """`goi(bn)` chạy một lệnh với biên nhận ấy: mọi biên nhận của `_DS_SAI` ra 11 đúng lý do, state nguyên byte."""
++    truoc = (sd / "wp55.json").read_bytes()
++    for ca, bn, ly_do in _DS_SAI:
++        kq = goi(bn)
++        for noi in ly_do:
++            _ds_doi(11, noi, kq, f"P09 {ten}, biên nhận {ca}", sd, truoc)
++
++
++def _ds_den(c, _den="review", lop=(), env=None, bien="", thu_sai=False):
++    """Chuỗi lệnh THẬT tới sau `record-review` approve; trả như `_r812`. Lane mặc định không đọc biên nhận. `thu_sai` thử `_DS_SAI` trước."""
++    w, sd, r = _ds_vong(c, bien)
++    h = _g(w, "rev-parse", "refs/remotes/origin/agent/wp55-g1-claude")
++    for a in ((*_DS_BEGIN, *_ds_co("", _DS4)), ("record-post", "--for", "reviewing", "--comment-id", "9000055002"),
++              ("transition", "--to", "reviewing", "--comment-id", "9000055002", "--head-sha", h)):
++        _doi(0, *r(*a)[::2], a[0])
++    truoc = (sd / "wp55.json").read_bytes()
++
++    def goi(bn):
++        if bn:
++            (c.tmp / "bn.yaml").write_text(json.dumps(_bn812(w, h, _st(sd)["ngu_canh_lease"]["spec_hash"], lop, bn)))
++        return r("record-review", "--provider", "google_antigravity", *_ds_co("", _AG4), "--verdict", "approve", "--reviewed-sha", h,
++                 *(("--bien-nhan", c.tmp / "bn.yaml", "--root", w) if bn else ()))
++    if thu_sai:
++        _ds_tu_choi(goi, sd, "record-review")
++    rc, _, e = goi(None if bien else _ds_bn())
++    return rc, sd, e, truoc
++
++
++def case_ds1899_review_0054(c: Ctx):
++    rc, sd, e, _ = _ds_den(c, thu_sai=True)
++    _doi(0, rc, e, "P09 record-review lane ADR-0054")
++    _kiem(sd, "P09", state="approved_pending", pending_sha=_st(sd)["reviewing_head_sha"], executor="deepseek")
++
+ 
++def case_ds1899_review_mac_dinh(c: Ctx):
++    rc, sd, e, _ = _ds_den(c, bien="khong_kich_hoat")
++    _doi(0, rc, e, "P09 record-review lane mặc định")
++    _kiem(sd, "P09", state="accepted", luat_adr0054=False, executor="deepseek")
+ 
+-def _ds_pending(x, w=None, h=None):
+-    """Sửa tay state approved_pending thật (executor claude) thành của deepseek; `_load` vẫn nhận."""
+-    st, khoa = _st(x["sd"]), ("provider", "model_family", "execution_surface", "transport")
+-    ds, ag = dict(zip(khoa, ("deepseek", *_DS4))), dict(zip(khoa, ("google_antigravity", *_AG4)))
+-    _sua813(x["sd"], executor="deepseek", reviewer="google_antigravity", executor_identity=ds, reviewer_identity=ag,
+-            ngu_canh_lease={**st["ngu_canh_lease"], "executor": ds, "reviewer": ag}, reviews=[{**i, "provider": "google_antigravity"} for i in st["reviews"]])
+ 
++def case_ds1899_accept(c: Ctx):
++    rc, sd, e, *_ = _r834(c, env={"GITHUB_ACTOR": ""}, nen=_ds_den)
++    _doi(0, rc, e, "P09 accept, không P3 connector")
++    _kiem(sd, "P09", state="accepted", accepted_sha=_st(sd)["pending_sha"], executor="deepseek")
+ 
+-def _ds_accept(c, p3_cn):
+-    rc, sd, e, truoc, _ = _r834(c, _ds_pending, p3_cn=p3_cn, env={"GITHUB_ACTOR": ""})
+-    _ds_doi(11, "HO_CANON chưa có họ deepseek", (rc, b"", e), f"P09 accept, P3 connector {p3_cn}", sd, truoc)
++
++def case_ds1899_accept_connector(c: Ctx):
++    """Mỗi biên nhận connector một nền approved_pending mới: năm bản sai ra 11, bản đúng ra accepted."""
++    for i, (ten, bn, noi) in enumerate((*_DS_SAI, ("đúng", _ds_bn(), ("",)))):
++        (c.tmp / str(i)).mkdir()
++        rc, sd, e, truoc, _ = _r834(Ctx(c.script, c.tmp / str(i)), lambda x, w, h: x["bnc"].update(bn), p3_cn=True, env={"GITHUB_ACTOR": ""}, nen=_ds_den)
++        for x in noi:
++            _ds_doi(*((11, x) if x else (0, "")), (rc, b"", e), f"P09 accept có P3 connector, biên nhận {ten}", sd if x else None, truoc)
++    _kiem(sd, "P09", state="accepted", accepted_sha=_st(sd)["pending_sha"], executor="deepseek")
+ 
+ 
+ def case_ds1899_mo_lai(c: Ctx):
+-    rc, sd, e, _ = _r812(c, "review", env={"GITHUB_ACTOR": ""})
++    """approved_pending → `ci-do` → running → `connector` → cho_chu_kho, mỗi nguyên nhân thử biên nhận sai trước."""
++    rc, sd, e, _ = _ds_den(c)
+     _doi(0, rc, e, "nền approved_pending")
+-    _ds_pending({"sd": sd})
+-    w, truoc = c.tmp / "kho" / "w", (sd / "wp55.json").read_bytes()
+-    (c.tmp / "bn.yaml").write_text(json.dumps(_bn812(w, _st(sd)["pending_sha"], _st(sd)["ngu_canh_lease"]["spec_hash"], bn={"verdict": "changes_requested"})))
+-    for nn in ("ci-do", "connector"):
+-        _ds_doi(11, "HO_CANON chưa có họ deepseek", run(c.script, [
+-            "mo-lai", "--packet", 55, "--root", w, "--pr", 55, "--nguyen-nhan", nn, "--bien-nhan", c.tmp / "bn.yaml", "--finding-id", "a-b", "--connector", "x"], sd), f"P09 mo-lai {nn}", sd, truoc)
++    for nn, lop, doi, sau in (("ci-do", LCI813, {"ci": _ci813, "xong": False}, "running"), ("connector", LCN813, {"cn": P1_813}, "cho_chu_kho")):
++        goi = lambda bn: (lambda kq: (kq[0], b"", kq[1]))(_ml813(c, sd, nn, lop, them=bn, env={"GITHUB_ACTOR": ""}, **doi))  # noqa: B023, E731
++        _ds_tu_choi(goi, sd, f"mo-lai {nn}")
++        _doi(0, *goi(_ds_bn())[::2], f"P09 mo-lai {nn}")
++        _kiem(sd, f"P09 mo-lai {nn}", state=sau, executor="deepseek")
++
++
++def case_ds1899_nc_ho(c: Ctx):
++    """#1964: ngữ cảnh lease nhận ĐÚNG các họ có trong HO_CANON; giá trị không băm được là sai hình dạng, không phải ngoại lệ."""
++    m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location("pl1964", c.script))
++    sys.path.insert(0, str(c.script.parent)), sp.loader.exec_module(m)
++    nc = m._ngu_canh_lease({**_R812_LEASE, "spec_hash": "s" * 64}, "origin/x", "0" * 40, "l.yaml", "o/r")
++    for ho, dung in (("claude", True), ("openai", True), ("gemini", True), ("deepseek", True), ("mistral", False), (["gemini"], False)):
++        try:
++            kq = m._nc_hop_le({**nc, "executor": {**nc["executor"], "model_family": ho}})
++        except TypeError as ex:
++            kq = ex
++        if kq is not dung:
++            raise AssertionError(f"_nc_hop_le với họ {ho!r} phải ra {dung}, được {kq!r}")
+ 
+ 
+-CASES += [(n[5:], f) for n, f in list(globals().items()) if n.startswith("case_ds1899_")] + [
+-    ("ds1899_accept", lambda c: _ds_accept(c, False)), ("ds1899_accept_connector", lambda c: _ds_accept(c, True)),
+-    ("ds1899_review_mac_dinh", _ca_ds_review("khong_kich_hoat")), ("ds1899_review_0054", _ca_ds_review(""))]
++CASES += [(n[5:], f) for n, f in list(globals().items()) if n.startswith("case_ds1899_")]
+ MUTANTS["r812_bo_h_check"][2].append("ds1899_lease_sai")
+-_DS_REVIEW, _DS_APPROVE = '    if st["executor"] == "deepseek" and "deepseek" not in HO_CANON:\n', "        _doi_ho_canon(nc)\n"
++_DS_CHOT = '    if st["executor"] == "deepseek":\n        _die(RC_BIEN_NHAN, "chốt tạm")\n'   # hình dạng ba chốt #1964 đã gỡ
++_DS_CA_BN = ["ds1899_review_0054", "ds1899_mo_lai", "ds1899_accept_connector"]
+ _DS_LOAD = '        if not _ds_hop_le(st):\n            raise ValueError("deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease (ADR-0071)")\n'
+ _DS_SAU, _DS_CROSS = '            _die(RC_PROVIDER, "source same-family policy required before load")\n', "    # Cross-provider: chặn NGAY từ init"
+ _DS_VAI = 'if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer != "google_antigravity":'
+@@ -21456,15 +21511,17 @@ MUTANTS.update({
+         ("bo_nc_reviewer", _DS_RV, '{rv[0], (rv[1] or {}).get("provider")}'), ("bo_identity_reviewer", _DS_RV, _DS_RV.replace("else rv[1:]", "else rv[2:]")),
+         ("vang_duoc_qua", _DS_RV, '{rv[0], *(x["provider"] for x in rv[1:] if x)}'), ("bo_ngu_canh", "(chua or ex[2] == bo_bon)", "True"),
+         ("nc_vang_luon_dat", _DS_CHUA, "not nc"))},
+-    "ds_nc_khong_nhan_ho": ('in (*MODEL_FAMILIES, "deepseek")', "in MODEL_FAMILIES", ["ds1899_begin"]),
++    "ds_nc_khong_nhan_ho": ('["model_family"] in (*HO_CANON,)', '["model_family"] in MODEL_FAMILIES', ["ds1899_begin", "ds1899_nc_ho"]),
++    "ds_nc_nhan_moi_ho": ('["model_family"] in (*HO_CANON,)', '["model_family"]', ["ds1899_nc_ho"]),
++    "ds_nc_bam_ho": ('["model_family"] in (*HO_CANON,)', '["model_family"] in HO_CANON', ["ds1899_nc_ho"]),
++    "ds_ho_canon_thieu": (', "deepseek": "deepseek"}  # họ LEASE KHAI', "}  # họ LEASE KHAI", ["ds1899_nc_ho", "ds1899_begin"]),
++    "ds_ho_canon_sai": ('"deepseek": "deepseek"}  # họ LEASE KHAI', '"deepseek": "gpt"}  # họ LEASE KHAI', ["ds1899_review_0054"]),
++    "ds_bo_provider_executor": ('("provider-executor", p_chuan(', '("provider-executor", True or p_chuan(', _DS_CA_BN),
++    "ds_bo_ho_executor": ('("ho-executor", bool(ho_exec) and ', '("ho-executor", True or ', _DS_CA_BN),
++    "ds_review_chan_lai": ('    if not st["attempt_open"]:\n        _die(RC_STATE,\n             "không có lượt nào đang mở', _DS_CHOT
++                           + '    if not st["attempt_open"]:\n        _die(RC_STATE,\n             "không có lượt nào đang mở', ["ds1899_review_mac_dinh", "ds1899_review_0054"]),
++    "ds_accept_chan_lai": ('    con_mo = {("offline", s)', _DS_CHOT + '    con_mo = {("offline", s)', ["ds1899_accept", "ds1899_accept_connector"]),
+     "ds_duong_cu_mo": ('    if st["executor"] == "deepseek":\n        _die(RC_GUARD', "    if False:\n        _die(RC_GUARD", ["ds1899_lease_sai"]),
+-    "ds_review_bo_chot": (_DS_REVIEW, "    if False:\n", ["ds1899_review_mac_dinh", "ds1899_review_0054"]),
+-    "ds_accept_bo_chot": ("    _doi_ho_canon(nc)  # nhánh", "    pass  # nhánh", ["ds1899_accept"]),
+-    **{f"ds_{ten}": (tim, tim.replace(a, b, 1), [f"ds1899_{dich}"]) for ten, tim, a, b, dich in (
+-        ("review_chi_0054", _DS_REVIEW, "if ", "if _pending_human_lane(st) and ", "review_mac_dinh"),
+-        ("review_chi_mac_dinh", _DS_REVIEW, "if ", "if not _pending_human_lane(st) and ", "review_0054"),
+-        ("approve_chi_duyet", _DS_APPROVE, "_doi", 'a.verdict == "approve" and _doi', "mo_lai"),
+-        ("approve_chi_am", _DS_APPROVE, "_doi", 'a.verdict != "approve" and _doi', "accept_connector"))},
+ })
+ 
+ 
+diff --git a/docs/PROTOCOL_DA_PHIEN.md b/docs/PROTOCOL_DA_PHIEN.md
+index 0c691e5..318ba04 100644
+--- a/docs/PROTOCOL_DA_PHIEN.md
++++ b/docs/PROTOCOL_DA_PHIEN.md
+@@ -1788,7 +1788,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` 
+ | `ADR-0068` | Bất biến protocol có ID và ô cổng ở bảng §1.1; review theo lớp (§8.3) là bất biến cho mọi lượt review: mã, đặc tả, kế hoạch | Accepted — đối chiếu ngữ nghĩa ô cổng và cổng verdict theo lớp có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | `packet_loop.py` `doctrine-scan` (bảy đơn vị khoá của §1, §1.1, §8, §8.3, §12: đúng địa chỉ, duy nhất, đúng băm byte); đối chiếu ngữ nghĩa ô cổng và verdict theo lớp: **0 cổng** lúc land, nợ `INV-BANG-DOI-CHIEU-NGU-NGHIA` và `INV-12-CONG-VERDICT-THEO-LOP` |
+ | `ADR-0069` | Dừng sớm vòng vá cho đặc tả có dòng khai `tran_dung_som: ADR-0069`: trần trục vòng review mã, trục lời gọi Codex và trục revision đặc tả ở Q2 của ADR (dòng này không chép con số); chạm trần hay dừng cứng thì tách, không `nang_tran`, không hỏi (Q3); lớp lặp cần mục sổ `xet_lai_cach_lam` mới mỗi lượt từ ngưỡng và quá ngưỡng thì tách, ngưỡng ở Q4; bản ghi `verdict_lop.v1` (Q5) | Accepted — không hồi tố; thay đường `nang_tran` và câu E2 khi chạm trần cho đặc tả có dòng khai; máy kiểm, máy đếm có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | **0 cổng** lúc land; nợ `ADR-0069-TRAN-0-CONG`, `ADR-0069-THU-HEP-0-CONG`, `ADR-0069-KE-THUA-0-CONG`, `ADR-0069-VERDICT-CHEP-TAY`, `ADR-0069-LUOT-BO-SOT`, `ADR-0069-DOI-SLUG`, `ADR-0069-CAU-CU-TRONG-PROTOCOL` |
+ | `ADR-0070` | Dọn rác hai đợt quanh nhả lease sau land (đợt 1 trước, đợt 2 sau nhả lease; tag `luu-tru/*` trước khi xoá nhánh `ops/**`), luật xoá nhánh D5, lịch dọn dự phòng, biên nhận `don_rac.v1`; không chặn `landed` | Accepted — không hồi tố; thay phần 30 ngày của `ADR-0028`, thu hẹp `ADR-0058`/`ADR-0059`, sửa `ADR-0060` M7/M8 và `ADR-0067` | **0 cổng** lúc land; `kiem-dong-wp` đọc D10 khi `DON-RAC-B` land |
+-| `ADR-0071` | DeepSeek làm Executor chỉ soạn bản vá: bộ bốn, một vai, điều kiện lease, không tính vào tỷ lệ của `ADR-0041` | Accepted — không cấp lease trước khi packet công cụ và biên nhận land | `ops/lease_publish.py` `_kiem_deepseek`; `.claude/dev/packet_loop.py` `_ds_hop_le`, `_doi_ho_canon`, `cmd_init`, `cmd_record_lease`, `cmd_record_review`; phần **0 cổng** liệt kê ở điều k |
++| `ADR-0071` | DeepSeek làm Executor chỉ soạn bản vá: bộ bốn, một vai, điều kiện lease, không tính vào tỷ lệ của `ADR-0041` | Accepted — cấp lease được từ khi packet biên nhận (#1964) land | `ops/lease_publish.py` `_kiem_deepseek`; `.claude/dev/packet_loop.py` `_ds_hop_le`, `cmd_init`, `cmd_record_lease`; `ops/bien_nhan_v2.py` `_thieu`; phần **0 cổng** liệt kê ở điều k |
+ 
+ ### B. ADR ngoài phạm vi protocol — thuộc `scripts/tl.py` và đường phát hành
+ 
+diff --git a/docs/adr/0071-deepseek-executor-chi-soan-ban-va.md b/docs/adr/0071-deepseek-executor-chi-soan-ban-va.md
+index 38abd05..92f78a8 100644
+--- a/docs/adr/0071-deepseek-executor-chi-soan-ban-va.md
++++ b/docs/adr/0071-deepseek-executor-chi-soan-ban-va.md
+@@ -27,14 +27,15 @@ f. **Điều kiện lease.** Lease Executor khai `du_kien_dong_them` (số nguy
+ g. **Người đọc lại.** Lượt duyệt merge của chủ kho neo SHA (`ADR-0060` M7) là lượt đọc lại mà `ADR-0045` đòi. Câu hỏi
+    duyệt mang mã E2, vì quyền ấy chỉ chủ kho có; packet chạm E4 hay E5 thì mang mã đó. Packet DeepSeek không đi đường tự merge
+    của `ADR-0067`.
+-h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi hai packet kế tiếp land: công cụ (#1927), rồi biên nhận. Vế này là kỷ luật: cổng
+-   lease vẫn nhận một lease `deepseek` đúng mẫu. Cổng máy chỉ chặn ở `record-review`, `mo-lai`, `accept`: mã 11 chừng nào `HO_CANON`
+-   chưa có họ `deepseek`; packet biên nhận thêm họ ấy thì các chốt tự hết.
++h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi hai packet kế tiếp land: công cụ (#1927), rồi biên nhận (#1964). Điều kiện ấy đủ
++   từ khi #1964 land. Từ đó packet DeepSeek đi `record-review`, `mo-lai`, `accept` như mọi packet; ở lane `ADR-0054`, biên nhận khai executor
++   sai provider hay sai họ bị từ chối mã 11.
+ i. **Xem lại.** Sau ba packet DeepSeek đã land hoặc đã dừng, chủ kho xem lại: giữ hay thu quyền của executor này (mã E5).
+    Trước đó không cấp lease thứ tư.
+ k. **Cổng nào đọc.** Bộ bốn, vai và điều f (trừ vế chủ kho chỉ định và vế ngân sách): `_kiem_deepseek` của `ops/lease_publish.py`;
+-   `_ds_hop_le`, `init`, `record-lease` và `begin-attempt` của `.claude/dev/packet_loop.py`. Điều h, riêng vế ghi kết quả review:
+-   `record-review` và `_doi_ho_canon`. Từ #1927, `ops/deepseek_ban_va.py` đọc: điều b, vế áp nguyên văn (`kiem`); điều c; điều d, vế
++   `_ds_hop_le`, `init`, `record-lease` và `begin-attempt` của `.claude/dev/packet_loop.py`. Điều a, vế một vai và vế provider
++   đi cùng họ trong biên nhận: `_thieu` của `ops/bien_nhan_v2.py`, mọi mức assurance (#1964).
++   Từ #1927, `ops/deepseek_ban_va.py` đọc: điều b, vế áp nguyên văn (`kiem`); điều c; điều d, vế
+    gửi kèm ADR, vế nội dung lấy từ commit trên origin và vế quét log; điều e, vế đếm dòng thêm thật (`kiem` in ra, phiên chép vào
+    evidence); điều h, `goi` dừng khi `HO_CANON` trên master chưa có họ `deepseek`. Các vế ấy chỉ giữ được khi phiên gọi API qua công cụ,
+    không bỏ hay xoá biên nhận, và chạy `kiem` trên đúng commit cuối trước khi hỏi duyệt merge, vì không cổng merge nào gọi nó. Còn lại
+diff --git a/ops/bien_nhan_v2.py b/ops/bien_nhan_v2.py
+index 416d612..8e1c2ee 100644
+--- a/ops/bien_nhan_v2.py
++++ b/ops/bien_nhan_v2.py
+@@ -189,11 +189,12 @@ ASSURANCE_CAM_THEO_PROVIDER = {
+ }
+ # Mức bằng chứng model và bảng họ model mặc định cho cross_approved (ADR-0050, PR #551).
+ MUC_BANG_CHUNG_MODEL = frozenset({"do_may", "khai_co_audit", "khong_do_duoc"})
+-HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "gemini"})
++HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "gemini", "deepseek"})
+ HO_MODEL_MAC_DINH = {
+     "anthropic_claude": "claude", "openai_codex": "gpt", "openai_chatgpt": "gpt",
+-    "anthropic": "claude", "claude": "claude", "codex": "gpt", "chatgpt": "gpt",
++    "anthropic": "claude", "claude": "claude", "codex": "gpt", "chatgpt": "gpt", "deepseek": "deepseek",
+ }
++KHOA_HO_MODEL = ("model_family", "ho_model", "canonical_model", "model")
+ 
+ 
+ # LƯỢC ĐỒ TỪNG BẢNG NGUỒN — tên cột theo thứ tự. `lenh` là bộ tên lệnh (tuple chuỗi), cột
+@@ -689,6 +690,8 @@ def _ho_model_cua_ten(ten: str) -> str:
+         return "gpt"
+     if "gemini" in t and "gemini" in HO_MODEL_CHO_PHEP:
+         return "gemini"
++    if "deepseek" in t and "deepseek" in HO_MODEL_CHO_PHEP:
++        return "deepseek"
+     return ""
+ 
+ 
+@@ -712,7 +715,7 @@ def _giai_ho_va_bc(d: dict, vai: str) -> tuple[str, str, bool]:
+     """Trả về (họ model, mức bằng chứng, có_khai_đè) cho 'reviewer' hoặc 'executor' (P1-MOI)."""
+     sub, nguon = _nguon_tra_model(d, vai)
+     pre = f"{vai}_" if vai == "executor" else ""
+-    khai = next((_chuoi(s.get(p + k)) for s, p in nguon for k in ("model_family", "ho_model", "canonical_model", "model") if _chuoi(s.get(p + k))), "")
++    khai = next((_chuoi(s.get(p + k)) for s, p in nguon for k in KHOA_HO_MODEL if _chuoi(s.get(p + k))), "")
+     bc = next((_chuoi(s.get(p + k)) for s, p in nguon for k in ("model_evidence", "bang_chung_model") if _chuoi(s.get(p + k))), "")
+     if khai:
+         return _ho_model_cua_ten(khai), bc, True
+@@ -727,9 +730,28 @@ def _giai_ho_model_executor(d: dict) -> str:
+     return _giai_ho_va_bc(d, "executor")[0]
+ 
+ 
++def _vai_deepseek(d: dict) -> list[str]:
++    """#1964 (`ADR-0071` điều a): `deepseek` chỉ giữ vai Executor, và ở đó provider đi cùng họ. Áp cho mọi mức assurance. Xét MỌI khoá khai
++    trong bảng nguồn, không chỉ khoá đầu: một khoá nói khác ở dưới là lời khai tự mâu thuẫn, không phải lời khai bị che."""
++    loi = []
++    for vai in ("reviewer", "executor"):
++        khai = [(k, x) for s, p in _nguon_tra_model(d, vai)[1] for k in ("provider", *KHOA_HO_MODEL) if (x := _chuoi(s.get(p + k)))]
++        prov = {x.casefold() for k, x in khai if k == "provider"}
++        ho = {_ho_model_cua_ten(x) for k, x in khai if k != "provider"} - {""} or {_giai_ho_va_bc(d, vai)[0]}
++        co_prov, co_ho = "deepseek" in prov, "deepseek" in ho
++        loi += [cau for sai, cau in (
++            (vai == "reviewer" and co_prov, "provider của reviewer là `deepseek` — provider này chỉ giữ vai Executor (`ADR-0071`)"),
++            (vai == "reviewer" and co_ho, "họ model của reviewer là `deepseek` — họ này chỉ giữ vai Executor (`ADR-0071`)"),
++            (vai == "executor" and co_prov and ho != {"deepseek"},
++             f"provider của executor là `deepseek` mà họ model là {sorted(ho)} — hai bên phải đi cùng nhau (`ADR-0071`)"),
++            (vai == "executor" and co_ho and prov != {"deepseek"},
++             f"họ model của executor là `deepseek` mà provider là {sorted(prov)} — hai bên phải đi cùng nhau (`ADR-0071`)")) if sai]
++    return loi
++
++
+ def _thieu(d: dict) -> list[str]:
+     """Trả danh sách lý do tệp KHÔNG đạt v2. Rỗng = đạt (theo CẤU TRÚC)."""
+-    loi = [msg for _, kt in YEU_CAU for msg in [kt(d)] if msg]
++    loi = [msg for _, kt in YEU_CAU for msg in [kt(d)] if msg] + _vai_deepseek(d)
+     # Chốt CHÉO: assurance vs. bằng chứng độc lập mà chính biên nhận tự khai.
+     #
+     # Bản trước lấy `neo_boi_launcher` falsy làm PROXY cho "không độc lập", và cross-review
+diff --git a/ops/bien_nhan_v2_test.py b/ops/bien_nhan_v2_test.py
+index bbd55bc..de0fe22 100644
+--- a/ops/bien_nhan_v2_test.py
++++ b/ops/bien_nhan_v2_test.py
+@@ -3977,6 +3977,61 @@ def _dong_ket_qua_dot_bien(nhan, ten, ca_dich, tt, mo_ta, dat, ct) -> list:
+     return [f"  {nhan:10s} {ten:38s} → {ca_dich} = {tt}  ({mo_ta})"] + _dong_chi_tiet(dat, tt, ct)
+ 
+ 
++def _ca_deepseek(dau, am, duong):
++    """#1964: gốc hợp lệ là executor `deepseek`, reviewer Antigravity. `am` đòi ĐÚNG MỘT lỗi vai, mở đầu bằng `dau`; `duong` đòi không lỗi nào.
++    Mỗi ca chạy ở bốn cách khai mức, vì luật áp cho mọi biên nhận."""
++    for ten, doi in [*am, *duong]:
++        for muc in ({}, {"assurance_dat": "same_provider_approved"}, {"assurance": "review_deferred"}, {"assurance": "cross_approved"}):
++            d = {**v2_du(), "model_executor_identity": dict(_DS_EX), "model_reviewer_identity": dict(_AG_RV), **muc, **doi}
++            loi = [x for x in bnv2._thieu(d) if "ADR-0071" in x]
++            bang(loi == [] if (ten, doi) in duong else len(loi) == 1 and loi[0].startswith(dau), f"{ten}, {muc or 'không khai mức'}: {loi}")
++
++
++_DO_MAY = {"model_evidence": "do_may", "model_evidence_ref": "r"}
++_DS_EX = {"provider": "deepseek", "model_family": "deepseek", **_DO_MAY}
++_AG_RV = {"provider": "google_antigravity", "surface": "antigravity", "session_run_id": "s", "model_family": "gemini", **_DO_MAY}
++
++
++@ca
++def c102_A1_ho_deepseek_duoc_nhan_dien_va_khong_doi_ten_dang_nhan():
++    for ten, ho in (("deepseek", "deepseek"), ("DeepSeek-V3.2", "deepseek"), ("claude-deepseek", "claude"), ("codex-deepseek", "gpt"),
++                    ("gemini-deepseek", "gemini"), ("grok-4", "")):
++        bang(bnv2._ho_model_cua_ten(ten) == ho, f"{ten!r} phải ra họ {ho!r}, được {bnv2._ho_model_cua_ten(ten)!r}")
++    for ex in (_DS_EX, {"provider": "deepseek"}):   # hàng hai: họ suy từ provider, như `claude` và `codex`
++        loi = bnv2._thieu({**v2_du(), "assurance": "cross_approved", "model_executor_identity": ex, "model_reviewer_identity": _AG_RV})
++        bang(loi == [], f"executor {ex} phải đạt cross_approved: {loi}")
++
++
++@ca
++def c103_A2_reviewer_KHONG_duoc_la_provider_deepseek():
++    _ca_deepseek("provider của reviewer", [("khối reviewer", {"model_reviewer_identity": {**_AG_RV, "provider": " DeepSeek "}}),
++                                           ("top-level, khối khai Antigravity", {"provider": "deepseek"})],
++                 [("Antigravity", {}), ("Codex", {"model_reviewer_identity": {"provider": "openai_codex", "surface": "codex_cli", "session_run_id": "s"}})])
++
++
++@ca
++def c104_A2_reviewer_KHONG_duoc_la_ho_deepseek():
++    _ca_deepseek("họ model của reviewer", [("khối reviewer", {"model_reviewer_identity": {**_AG_RV, "model_family": "deepseek"}}),
++                                           ("khoá `model` dưới `model_family: gemini`", {"model_reviewer_identity": {**_AG_RV, "model": "deepseek-chat"}})],
++                 [("Antigravity, khai thêm model gemini", {"model_reviewer_identity": {**_AG_RV, "model": "gemini-3-pro"}})])
++
++
++@ca
++def c105_A2_executor_provider_deepseek_doi_ho_deepseek():
++    _ca_deepseek("provider của executor", [(f"khai thêm {x}", {"model_executor_identity": {**_DS_EX, **x}}) for x in (
++        {"provider": "DEEPSEEK", "model_family": "gemini"}, {"model_family": "grok-4"}, {"model": "claude-opus"})],
++                 [("cặp ở top-level", {"model_executor_identity": {}, "executor_provider": "deepseek", "executor_model": "deepseek-chat",
++                                       "executor_model_evidence": "do_may", "executor_model_evidence_ref": "r"})])
++
++
++@ca
++def c106_A2_executor_ho_deepseek_doi_provider_deepseek():
++    _ca_deepseek("họ model của executor", [("provider claude", {"model_executor_identity": {**_DS_EX, "provider": "claude"}}),
++                                           ("không khai provider", {"model_executor_identity": {**_DS_EX, "provider": None}}),
++                                           ("top-level nói khác", {"executor_provider": "codex"})],
++                 [("executor claude", {"model_executor_identity": {**_DS_EX, "provider": "claude", "model_family": "claude"}})])
++
++
+ # ------------------------------------------------------------------ đột biến
+ def _dot_bien(chi=None):
+     """Mỗi đột biến phải làm ĐÚNG ca đích ĐỎ. Không đỏ ⇒ ca ấy rỗng.
+@@ -4474,7 +4529,7 @@ def _dot_bien(chi=None):
+        "c52_cross_approved_thieu_executor_phai_bi_tu_choi", "gỡ chốt thiếu executor", doi_chung="c18_neo_git_DUNG_thi_qua")
+     do("m65_bo_chot_antigravity_khong_khai_model", lambda: _dot_bien_tep('    "anthropic_claude": "claude",', '    "google_antigravity": "gemini", "anthropic_claude": "claude",', bo_qua_parity=("HO_MODEL_MAC_DINH",)),
+        "c53_cross_approved_antigravity_khong_khai_model_phai_bi_tu_choi", "antigravity ngầm định gemini", doi_chung="c18_neo_git_DUNG_thi_qua")
+-    do("m66_noi_bang_nhan_dien_model_la", lambda: _dot_bien_tep('    if "gemini" in t and "gemini" in HO_MODEL_CHO_PHEP:\n        return "gemini"\n    return ""', '    if "gemini" in t and "gemini" in HO_MODEL_CHO_PHEP:\n        return "gemini"\n    return t'),
++    do("m66_noi_bang_nhan_dien_model_la", lambda: _dot_bien_tep('        return "deepseek"\n    return ""', '        return "deepseek"\n    return t'),
+        "c54_cross_approved_model_la_phai_bi_tu_choi", "nới nhận diện model lạ", doi_chung="c18_neo_git_DUNG_thi_qua")
+     do("m67_bo_chot_muc_bang_chung_la", lambda: _dot_bien_tep("                elif bc and bc not in MUC_BANG_CHUNG_MODEL:", "                elif False:"),
+        "c55_cross_approved_muc_bang_chung_la_phai_bi_tu_choi", "gỡ chốt mức lạ", doi_chung="c18_neo_git_DUNG_thi_qua")
+@@ -4484,7 +4539,7 @@ def _dot_bien(chi=None):
+        "c57_cross_approved_do_may_thieu_ref_phai_bi_tu_choi", "gỡ chốt do_may thiếu ref", doi_chung="c18_neo_git_DUNG_thi_qua")
+     do("m70_bo_chot_executor_khai_de_thieu_evidence", lambda: _dot_bien_tep("                if ov and not bc:", "                if False:"),
+        "c59_cross_approved_executor_khai_de_thieu_evidence_phai_bi_tu_choi", "gỡ chốt khai đè thiếu evidence", doi_chung="c18_neo_git_DUNG_thi_qua")
+-    do("m71_xoa_gemini_khoi_ho_model_cho_phep", lambda: _dot_bien_tep('HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "gemini"})', 'HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt"})', bo_qua_parity=("HO_MODEL_CHO_PHEP",)),
++    do("m71_xoa_gemini_khoi_ho_model_cho_phep", lambda: _dot_bien_tep('HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "gemini", "deepseek"})', 'HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "deepseek"})', bo_qua_parity=("HO_MODEL_CHO_PHEP",)),
+        "c61_ho_model_cho_phep_phai_quyet_dinh_nhan_dien", "xoá gemini khỏi HO_MODEL_CHO_PHEP", doi_chung="c18_neo_git_DUNG_thi_qua")
+     # `M17`/`A18` — đột biến TRẢ `pre` VỀ ÁP CHO CẢ `sub`, tức đúng hành vi cũ sinh ra `P2`.
+     # Nó phải làm ĐÚNG `c62` đỏ và phải phân hạng `giet_that`; chết vì một lỗi khác là TÍN DỤNG GIẢ.
+@@ -4835,6 +4890,23 @@ def _dot_bien(chi=None):
+         "    except OSError as ex:\n        raise KhongDoDuoc(f\"không liệt kê được",
+         "    except PermissionError as ex:\n        raise KhongDoDuoc(f\"không liệt kê được"),
+        C99, "EIO khi liệt kê thoát thành traceback", doi_chung=DC)
++    # #1964 — họ `deepseek` (A1) và bốn vế vai của `_vai_deepseek` (A2); mỗi vế một ca đích riêng.
++    C102, C103, C104, C105, C106 = (next(f.__name__ for f in CA if f.__name__.startswith(x)) for x in ("c102_", "c103_", "c104_", "c105_", "c106_"))
++    _CHO, _HO_CL = 'frozenset({"claude", "gpt", "gemini", "deepseek"})', '    if "claude" in t and "claude" in HO_MODEL_CHO_PHEP:\n'
++    for ten, tim, thay, dich, mo_ta in (
++            ("m158_A1_bo_ho_cho_phep", _CHO, 'frozenset({"claude", "gpt", "gemini"})', C102, "`deepseek` ngoài danh sách họ"),
++            ("m159_A1_bo_ho_mac_dinh", ', "deepseek": "deepseek",\n', ",\n", C102, "provider `deepseek` không khai họ thì không suy được"),
++            ("m160_A1_xet_deepseek_truoc", _HO_CL, '    if "deepseek" in t:\n        return "deepseek"\n' + _HO_CL, C102, "đổi họ của tên đang nhận diện được"),
++            ("m161_A2_bo_provider_reviewer", 'vai == "reviewer" and co_prov', "False", C103, "reviewer provider `deepseek` lọt"),
++            ("m162_A2_bo_ho_reviewer", 'vai == "reviewer" and co_ho', "False", C104, "reviewer họ `deepseek` lọt"),
++            ("m163_A2_bo_provider_executor", 'vai == "executor" and co_prov and ', "False and ", C105, "provider `deepseek` với họ khác lọt"),
++            ("m164_A2_bo_ho_executor", 'vai == "executor" and co_ho and ', "False and ", C106, "họ `deepseek` với provider khác lọt"),
++            ("m165_A2_chi_cross_approved", "+ _vai_deepseek(d)\n", '+ (_vai_deepseek(d) if d.get("assurance") == "cross_approved" else [])\n', C103, "mức khác thoát luật vai"),
++            ("m166_A2_phan_biet_hoa_thuong", "{x.casefold() for k, x in khai", "{x for k, x in khai", C103, "`DeepSeek` lọt"),
++            ("m167_A2_chi_khoa_dau", '{_ho_model_cua_ten(x) for k, x in khai if k != "provider"} - {""} or ', "", C104, "khoá `model` nói khác bị che"),
++            ("m168_A2_ho_la_duoc_qua", 'ho != {"deepseek"}', 'ho - {"", "deepseek"}', C105, "họ không xác định được lọt"),
++            ("m169_A2_vang_provider_duoc_qua", 'prov != {"deepseek"}', 'prov - {"deepseek"}', C106, "vắng provider lọt")):
++        do(ten, lambda tim=tim, thay=thay: _dot_bien_tep(tim, thay, bo_qua_parity=("HO_MODEL_CHO_PHEP", "HO_MODEL_MAC_DINH")), dich, mo_ta, doi_chung=DC)
+     return ra
+ 
+ 

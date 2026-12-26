@@ -1,0 +1,199 @@
+tran_loi_goi_codex: ADR-0055@d2e3052d479d140b7e7b91df41ec4914fab7d544
+tran_kich_thuoc_sensitive: ADR-0053@8ab100793df9831505f495543a74044b91c2c9ab
+tran_dung_som: ADR-0069
+
+# BIEN-NHAN-DEEPSEEK r1 — biên nhận nhận họ deepseek, và lựa chọn cho Codex review packet DeepSeek
+
+- packet_id: BIEN-NHAN-DEEPSEEK
+- revision: 1
+- `packet_issue`: 1964
+- `review_class`: `sensitive` (`_tinh_lop_tu_write_set` của `ops/lease_publish.py` trên cả hai write set ở §3, đo 17:07Z 26-12-2026)
+- `windows`: `required` (`ADR-0060` M3 bước 2: chạm `.claude/dev/**`)
+- Nền đo: `origin/master` `3a2435b8`. Mọi số đo lấy ngày 26-12-2026, giờ UTC. Nền của packet là commit ghi trong lease.
+
+## 0. Chủ kho chọn khi duyệt băm
+
+Đặc tả có hai phần. Phần A luôn làm. Phần B chỉ làm khi chủ kho chọn. Lời duyệt phải nói rõ một trong hai; không nói thì phiên hỏi lại, không tự suy:
+
+| Lời duyệt | Việc | Write set | Trần kích thước |
+|---|---|---|---|
+| `phan_b: khong` | Phần A | 6 tệp, §3 mục 1 tới 6 | `ADR-0053`: 6 tệp / 450 dòng thêm, không cần nâng |
+| `phan_b: co` | Phần A và B | 8 tệp, cả §3 | khối `nang_tran` ở §3 |
+
+Lease chép lựa chọn vào trường `phan_b` và `write_set` đúng hàng đã chọn. Phiên soạn đề nghị `phan_b: co`: ngày 26-12-2026 chủ kho đã dặn dùng Codex thay Antigravity làm reviewer; giữ `ADR-0071` như cũ thì packet DeepSeek là loại packet duy nhất không theo được lời dặn ấy.
+
+## 1. nguon_cap_viec
+
+Kế nhiệm #1927 (nợ ghi trong bản ghi M8 của nó) và #1899. Chủ kho cho mở trong chat ngày 26-12-2026: "Mở Issue packet biên nhận DeepSeek (kế nhiệm #1927), soạn đặc tả r1 và cho review độc lập. Đưa việc cho phép Codex review packet do DeepSeek thi công vào đặc tả để tôi quyết khi duyệt băm."
+
+### Phép đo nền
+
+| Điều đo | Kết quả | Lúc |
+|---|---|---|
+| Lease còn hiệu lực giữ một tệp của §3 (`ai-dang-giu`, clone bare mọi nhánh) | 0 người giữ, cả tám; đo lại trước khi cấp lease | 17:05Z |
+| Biên nhận thật ở `ops/reviews/` có provider hay họ `deepseek` ở vai nào đó | 0 trên 352 | 17:06Z |
+| `record-review` với executor `deepseek` | luôn từ chối, mã 11: `HO_CANON chưa có họ deepseek` | ca `ds1899_review_*` của nền |
+| Cổng merge `kiem-merge` K4 | không đọc họ model; không phải sửa | 17:06Z |
+| PR đang mở chạm cùng tệp | #1726 (`packet_loop_test.py`), #1185 (`lease_publish.py` và test); cả hai là nháp, không có lease còn hiệu lực | 17:05Z |
+
+## 2. Hợp đồng
+
+### Phần A: biên nhận nhận họ `deepseek` (luôn làm)
+
+**A1. `ops/bien_nhan_v2.py`, nhận diện họ.** `HO_MODEL_CHO_PHEP` thêm `deepseek`. `_ho_model_cua_ten` trả `deepseek` cho tên chứa chữ ấy, xét sau `claude`, `gpt`, `gemini` để không đổi kết quả của tên nào đang nhận diện được. `HO_MODEL_MAC_DINH` thêm `"deepseek": "deepseek"`: `ADR-0071` điều a cho provider này đúng một họ, như `claude` và `codex`.
+
+**A2. `ops/bien_nhan_v2.py`, vai.** `_thieu` thêm luật, áp cho mọi biên nhận dù khai mức assurance nào (kể cả `assurance_dat` hay không khai):
+1. reviewer có provider hoặc họ là `deepseek` thì vi phạm (`ADR-0071` điều a: chỉ giữ vai Executor);
+2. ở vai executor, provider `deepseek` và họ `deepseek` phải đi cùng nhau; một bên có mà bên kia khác hay không xác định được thì vi phạm.
+Provider và họ đọc qua đúng bảng nguồn mà phép tra họ đang dùng (`_nguon_tra_model`), không phân biệt hoa thường, bỏ khoảng trắng hai đầu. Luật xét mọi khoá khai trong bảng, không chỉ khoá đầu: reviewer khai `model_family: gemini` kèm `model: deepseek-chat` là vi phạm. Executor khai provider `deepseek` mà không khai họ thì hợp lệ, vì A1 suy ra họ. Không thêm `deepseek` vào bảng provider của `.claude/dev/launcher.py`: bảng ấy là danh sách cho phép của reviewer.
+
+**A3. `.claude/dev/packet_loop.py`, một nguồn họ.** `HO_CANON` thêm `"deepseek": "deepseek"`, vẫn nằm trên một dòng (lệnh `goi` của `ops/deepseek_ban_va.py` đọc dòng ấy trên `origin/master`). `_nc_hop_le` đòi họ nằm trong `(*HO_CANON,)` thay cho `(*MODEL_FAMILIES, "deepseek")`; dùng tuple chứ không dùng thẳng dict, để họ sai kiểu (như list) vẫn trả về không hợp lệ thay vì ném `TypeError`. Vì thế mọi họ mà ngữ cảnh lease nhận đều có trong `HO_CANON`, và ba chốt tạm của #1899 không còn đường tới: bỏ `_doi_ho_canon`, hai lời gọi nó, và chốt `HO_CANON chưa có họ deepseek` ở `cmd_record_review`.
+
+**A4. Kết quả phải có.** Với packet executor `deepseek`, reviewer `google_antigravity`: `record-review` (cả lane `ADR-0054` lẫn lane mặc định), `mo-lai` và `accept` chạy hết như packet khác; ở lane `ADR-0054`, và ở `mo-lai`, `accept` khi có đọc biên nhận, biên nhận khai executor sai provider hay sai họ bị từ chối mã 11, state giữ nguyên từng byte. Lane mặc định không đọc biên nhận, nên không có vế từ chối này.
+
+**A5. Tài liệu.** `ADR-0071` điều h: điều kiện đã đủ từ khi packet này land, và vế từ chối của A4 nói đúng lane; điều k: bỏ hai chốt đã gỡ, thêm `_thieu` của `ops/bien_nhan_v2.py`. Dòng `ADR-0071` ở §20 của `docs/PROTOCOL_DA_PHIEN.md` sửa theo.
+
+### Phần B: Codex được review packet do DeepSeek thi công (chủ kho chọn)
+
+**B1. `ops/lease_publish.py`.** `_kiem_deepseek`: lease Executor nhận `reviewer` là `google_antigravity` hoặc `codex`; lease Reviewer của executor `deepseek` nhận provider `google_antigravity`, `codex` hoặc `human`. Một hằng cho danh sách hai provider. Các luật chung cho Codex (họ `openai`, bề mặt, vận chuyển) giữ nguyên.
+
+**B2. `.claude/dev/packet_loop.py`.** `cmd_init` và `_ds_hop_le` nhận đúng hai reviewer ấy; mọi chỗ ghi reviewer trong state phải cùng một provider. `claude`, `deepseek` vẫn bị từ chối.
+
+**B3. Tài liệu.** `ADR-0071` điều f; `docs/PROTOCOL_DA_PHIEN.md` dòng 17 và 379. Lượt Codex review ở packet DeepSeek vẫn tính vào trần lời gọi và phần Codex như mọi packet; chủ kho vẫn chỉ định từng lease.
+
+### Chuyển tiếp
+
+`packet_loop.py` mới chạy với `ops/bien_nhan_v2.py` cũ trên `origin/master` thì `record-review` của mọi packet lane `ADR-0054` trả mã 11 (`HO_CANON trôi khỏi miền canon`): nó nạp bộ kiểm từ `origin/master`. Nên trước khi packet này land, điều phối dùng `packet_loop.py` của master, kể cả cho chính packet này. Hai tệp land trong cùng một merge, nên sau đó không còn khoảng lệch. Chiều ngược lại (`packet_loop.py` cũ, bộ kiểm mới) chạy được.
+
+## 3. write_set
+
+Phần A:
+
+1. `ops/bien_nhan_v2.py`
+2. `ops/bien_nhan_v2_test.py`
+3. `.claude/dev/packet_loop.py`
+4. `.claude/dev/packet_loop_test.py`
+5. `docs/adr/0071-deepseek-executor-chi-soan-ban-va.md`
+6. `docs/PROTOCOL_DA_PHIEN.md`
+
+Phần B thêm:
+
+7. `ops/lease_publish.py`
+8. `ops/lease_publish_test.py`
+
+Bản thử, dòng thêm theo `git diff --numstat`, chép ở `ops/specs/BIEN-NHAN-DEEPSEEK/` của nhánh đặc tả (`ban-thu-A.patch`; `ban-thu-AB.patch` đã gồm A):
+
+| Tệp | A | A và B |
+|---|---:|---:|
+| `ops/bien_nhan_v2.py` | 26 | 26 |
+| `ops/bien_nhan_v2_test.py` | 74 | 74 |
+| `.claude/dev/packet_loop.py` | 2 | 8 |
+| `.claude/dev/packet_loop_test.py` | 108 | 134 |
+| `docs/adr/0071-…` | 6 | 8 |
+| `docs/PROTOCOL_DA_PHIEN.md` | 1 | 3 |
+| `ops/lease_publish.py` | 0 | 5 |
+| `ops/lease_publish_test.py` | 0 | 16 |
+| **Tổng** | **217** | **274** |
+
+Chỉ khi `phan_b: co`:
+
+```yaml
+nang_tran:
+  ai_nang: ducthangho   # CHƯA DUYỆT; chỉ có hiệu lực khi chủ kho duyệt băm đặc tả này với phan_b: co
+  can_cu: >-
+    Luật reviewer của deepseek nằm ở hai cổng, mỗi cổng có một bộ test riêng, nên A và B chạm 8 tệp. Tách B thành packet riêng thì
+    B sửa lại bốn tệp của A (packet_loop.py, packet_loop_test.py, ADR-0071, protocol) và trả thêm một vòng review, một lượt đo Windows
+    cho 57 dòng. Số dòng nằm trong trần cũ: 274 trên 450.
+  tran_cu: 6 tệp / 450 dòng thêm (ADR-0053)
+  tran_moi: 8 tệp / 450 dòng thêm
+```
+
+Khối này chép nguyên vào lease (`ADR-0053`).
+
+## 4. ngoai_pham_vi
+
+- `.claude/dev/launcher.py`: không thêm `deepseek` vào bảng provider (§2 A2).
+- `ops/deepseek_ban_va.py`: không cần sửa. `goi` tự mở khi dòng `HO_CANON` mới lên master.
+- Cấp lease `deepseek` thật: sau khi packet này land, mỗi lease cần chủ kho chỉ định riêng (`ADR-0071` điều f).
+- `claude` làm reviewer của DeepSeek: không mở. Claude là bên áp bản vá, chạy test và commit.
+- Điều c, d, e, g, i của `ADR-0071`: giữ nguyên.
+- Đọc biên nhận ở lane mặc định của `record-review`: lane ấy hôm nay không đọc biên nhận cho packet nào.
+
+## 5. muc_tieu
+
+1. (`ops/bien_nhan_v2.py`) A1, A2.
+2. (`ops/bien_nhan_v2_test.py`) ca và đột biến của A1, A2 ở §6.
+3. (`.claude/dev/packet_loop.py`) A3, A4; B2 khi chọn B.
+4. (`.claude/dev/packet_loop_test.py`) ca và đột biến của A3, A4; B2 khi chọn B.
+5. (`docs/adr/0071-deepseek-executor-chi-soan-ban-va.md`) A5; B3 khi chọn B.
+6. (`docs/PROTOCOL_DA_PHIEN.md`) A5; B3 khi chọn B.
+7. (`ops/lease_publish.py`) B1, chỉ khi chọn B.
+8. (`ops/lease_publish_test.py`) ca và đột biến của B1, chỉ khi chọn B.
+
+## 6. nghiem_thu
+
+Ca `c…`, đột biến `m…` ở `ops/bien_nhan_v2_test.py`; `ds…` ở `.claude/dev/packet_loop_test.py`; `L…` là hàng của ca `t312` ở `ops/lease_publish_test.py`.
+
+| Vế | Ca | Đột biến phải làm đúng ca ấy đỏ |
+|---|---|---|
+| A1 | `c102_A1…` | `m158_A1_bo_ho_cho_phep` `m159_A1_bo_ho_mac_dinh` `m160_A1_xet_deepseek_truoc` |
+| A2.1, provider của reviewer | `c103_A2…` | `m161_A2_bo_provider_reviewer` `m166_A2_phan_biet_hoa_thuong` |
+| A2.1, họ của reviewer, mọi khoá khai | `c104_A2…` | `m162_A2_bo_ho_reviewer` `m167_A2_chi_khoa_dau` |
+| A2.2, provider đòi họ | `c105_A2…` | `m163_A2_bo_provider_executor` `m168_A2_ho_la_duoc_qua` |
+| A2.2, họ đòi provider | `c106_A2…` | `m164_A2_bo_ho_executor` `m169_A2_vang_provider_duoc_qua` |
+| A2, mọi mức assurance | `c103` tới `c106`, mỗi ca bốn cách khai | `m165_A2_chi_cross_approved` |
+| A3 | `ds1899_nc_ho` `ds1899_begin` | `ds_ho_canon_thieu` `ds_ho_canon_sai` `ds_nc_khong_nhan_ho` `ds_nc_nhan_moi_ho` `ds_nc_bam_ho` |
+| A4, `record-review` hai lane | `ds1899_review_0054` `ds1899_review_mac_dinh` | `ds_review_chan_lai` `ds_bo_provider_executor` `ds_bo_ho_executor` |
+| A4, `mo-lai` với `ci-do` và `connector` | `ds1899_mo_lai` | `ds_bo_provider_executor` `ds_bo_ho_executor` |
+| A4, `accept` không và có P3 connector | `ds1899_accept` `ds1899_accept_connector` | `ds_accept_chan_lai`; ca có connector thêm hai đột biến ở dòng trên |
+| B1 | `L12` `L16` `L18` `L19` `L20` | gỡ `codex` khỏi hằng; thêm `claude` vào hằng; lease Executor không nhận `codex`; lease Reviewer `codex` bị chặn; lease Reviewer nhận `claude` |
+| B2 | `ds1899_init` `ds1899_state` `ds1899_review_codex` | `ds_rv_go_codex` `ds_rv_them_claude` `ds_rv_init_chi_ag` `ds_load_chi_ag` `ds_load_reviewer_lech_nhau` `ds_load_reviewer_bat_ky` |
+
+Các ca A4 đi chuỗi lệnh thật từ `init`, không sửa tay state. Mỗi lệnh có đọc biên nhận thử năm biên nhận sai ở executor (họ khác, provider khác, không khai provider, không khai cả hai, họ `deepseek` với provider khác), đòi mã 11 đúng lý do và state giữ nguyên từng byte.
+
+| Mã | Phép đo | Nền | Bản thử | Làm nó đỏ |
+|---|---|---|---|---|
+| T1 | `python ops/bien_nhan_v2_test.py`: hai số của dòng ca và dòng đột biến bằng nhau, trên clone có đủ object mà biên nhận trỏ tới | 98/98 ca, 153/153 đột biến | 103/103 ca, 165/165 đột biến (A và B; B không chạm hai tệp này) | đột biến `m158` tới `m169` |
+| T2 | `packet_loop_test.py`, mọi ca và mọi đột biến | CI master xanh | 2036/2036 ca (A và B); đột biến `ds*` 34/34 (A), 40/40 (A và B); `r812`, `r813`, `r834` 208/208 | đột biến `ds*` của bảng trên |
+| T3 | `python ops/lease_publish_test.py`, chỉ khi chọn B | CI master xanh | `t312` đạt, 41/41 đột biến; bộ đầy đủ chưa chạy | năm đột biến của B1 |
+| T4 | `_thieu` và họ model trên 352 biên nhận thật, trước và sau khi sửa | không áp dụng | 0 tệp khác nhau | một luật A2 bắt nhầm biên nhận cũ |
+| T5 | `python ops/deepseek_ban_va_test.py` | 17/17 ca, 166/166 đột biến | như nền | `HO_CANON` tách thành nhiều dòng thì `goi` thật dừng: người thi công chạy `re.search` của `lenh_goi` trên tệp mới, phải khớp |
+| T6 | `doctrine-scan`, `adr-song`, `git diff --check`, `ruff --select F` so với nền | sạch | sạch, delta 0 | cổng sẵn có, không thử đột biến riêng |
+| T7 | `git diff --numstat` | không áp dụng | 217 (A), 274 (A và B) | vượt 450 hay chạm tệp ngoài hàng đã chọn ở §0 thì dừng trước review |
+| T8 | reviewer đối chiếu điều a, f, h, k của `ADR-0071` và ba chỗ của protocol với mã | không áp dụng | không áp dụng | một câu nói rộng hơn điều mã làm |
+| T9 | Windows: cặp nền và ứng viên cùng máy (`ADR-0060` M3) cho các bộ test của write set | chưa đo | chưa đo | ca đỏ ngoài tập đỏ của nền |
+
+Khi `phan_b: khong`: hai hàng B1, B2 và T3 không áp dụng; `ds1899_init`, `ds1899_state` vẫn chạy và giữ luật cũ, chỉ nhận reviewer `google_antigravity`.
+
+## 7. luat_dung
+
+- Trần vòng, lời gọi Codex, revision và lớp lặp: `ADR-0069` Q2, Q3, Q4. Trần kích thước: §0 và §3.
+- Vòng review và approve: `ADR-0060` M1, protocol §12.
+- Điểm hỏi chủ kho: E5 cho duyệt băm, lựa chọn ở §0, cấp lease, audit và merge (§8); E2 cho `nang_tran`. E1, E3 theo `ADR-0067` khi phát sinh.
+
+## 8. pham_vi_e
+
+- **E5: chạm.** Phần A bỏ ba chốt đang chặn mọi kết quả review của packet DeepSeek, tức làm cho đường ấy dùng được. Phần B sửa cổng cấp lease và cho thêm Codex quyền review packet DeepSeek, đổi điều f của `ADR-0071`.
+- **E4: không chạm.** Không gọi API, không gửi gì ra ngoài, không xoá ref.
+- Hệ quả theo `ADR-0067`: chủ kho duyệt băm sau khi review approve, cấp lease, audit `human_audited` và duyệt merge neo SHA; không tự merge.
+- Hỏi trong một lượt: băm, lựa chọn ở §0, `nang_tran` nếu chọn B, và cấp lease.
+
+## 9. hinh_dang_ke_thua
+
+#1927 hoàn tất bình thường, không tách theo `ADR-0069` Q3, nên không lớp nào mang số đếm sang. Các lớp từng lặp ở #1899 và #1927 mà packet này dễ gặp lại:
+
+| Lớp | Chỗ packet này tránh |
+|---|---|
+| `lo-vai-va-danh-tinh-hai-cong` | §2 A2 xét cả hai vai, cả provider lẫn họ, mọi khoá khai; B dùng một danh sách reviewer ở mỗi cổng, có ca ở cả hai |
+| `ca-khong-do-dau-ra-hop-dong` | mỗi vế có đột biến riêng; ca A4 đi chuỗi lệnh thật và có vế dương |
+| `thieu-dong-bo-protocol-va-luat-quan-tri` | T8 |
+| `loi-phep-do-thanh-dat` | A3 bỏ đường `KeyError` bằng cách cho phép nhận họ và phép tra họ dùng chung một bảng |
+
+## 10. chua_do_duoc
+
+- Windows: chưa chạy bộ nào cho bản thử.
+- Toàn bộ bảng đột biến của `packet_loop_test.py`, bộ `lease_publish_test.py` đầy đủ và `ci_dang_ky_test.py`: chưa chạy xong trên bản thử; đo ở bước thi công và CI.
+- Hằng `REVIEWER_DEEPSEEK` ở hai cổng là hai bản: không ca nào so chúng với nhau. Mỗi cổng có đột biến riêng cho danh sách của mình; sửa một bên mà quên bên kia thì chỉ T8 thấy.
+- Biên nhận kiểm cấu trúc, không chứng minh model nào đã chạy: giới hạn chung của `ops/bien_nhan_v2.py`.
+- Tên model không nhận diện được đứng cạnh một tên `deepseek` thì bị bỏ qua, không thành vi phạm.
+- `kiem-merge` không đọc họ model hay provider của reviewer; ai review packet DeepSeek được kiểm ở lease, ở `record-review` và khi chủ kho audit.

@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1978",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "af7a4c1183e7e908579edc3211350ab938f33b9cfbebe46475a42fb389565cfa",
+  "luc": "2026-12-26T18:34:42Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "../scratch/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "dac-ta-thieu-dinh-tuyen-thi-cong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "WP1978-DT1-F1",
+      "class_slug": "dac-ta-thieu-dinh-tuyen-thi-cong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự băm r3/r2, đọc toàn diff và quét toàn 162 dòng r3. spec_audit_r3.py rc=0: đủ trường §3.2, executor=claude, environment=cloud, risk/review_class=sensitive, depends_on=[], mission_issue=null có lý do, revision=3/generation=1, 5 path và classifier sensitive. Đọc nghĩa r3:52–56 cùng toàn hợp đồng/Base/luat_dung/noi_luu_bang_chung: không còn fallback Claude cùng họ; thiếu Codex thì chưa review, không push; thay thế chỉ khác họ hoặc human audit exact SHA theo §8, executor không tự đổi reviewer. Ba tình huống Claude–Codex / chỉ Claude reviewer / human audit hợp lệ giữ đúng assurance. r3:134–138 đổi máy Windows nhưng giữ cặp nền/ứng viên cùng máy, cùng lệnh và không tự miễn; Q3 vẫn chi phối trần tại 139–140. Bằng chứng: ../scratch/evidence-r3/spec-audit.stdout, spec-diff.stdout, commands.jsonl và ../scratch/VERDICT.md. F2 đã đóng không nằm trong findings JSON lượt 2; đã kiểm không tái mở và ghi đầy đủ trong bảng đối chiếu của VERDICT.md theo Q5."
+    }
+  ]
+}

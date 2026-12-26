@@ -59,8 +59,8 @@ thay_the_cho: []
 thay_the_cho_ghi_chu: 'packet mới, không thay lease nào. Lease wp1488-r6-g7-claude đã hết hạn 2026-11-27T05:48:08Z, không viết bia mộ vào lease đã chết.'
 leased_at_utc: '2026-12-26T16:25:37Z'
 heartbeat_at: '2026-12-26T16:25:37Z'
-lease_until: '2026-12-27T04:25:37Z'
-lease_expires_at_utc: '2026-12-27T04:25:37Z'
+lease_until: '2026-12-26T17:43:55Z'
+lease_expires_at_utc: '2026-12-26T17:43:55Z'
 lease_until_ghi_chu: '12h; rút hạn sau land.'
 attempts_used: 1
 attempts_limit: 2

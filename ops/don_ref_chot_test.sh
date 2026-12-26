@@ -618,10 +618,13 @@ from pathlib import Path
 d = yaml.safe_load(Path(sys.argv[1]).read_text(encoding="utf-8"))
 MAU = d.get("run-name") if isinstance(d, dict) else None
 
-# Chỉ ba dạng, so sau khi gộp khoảng trắng. `chi_thu` phải là bool THẬT: chuỗi "false"
+# Chỉ ba dạng, khớp CHÍNH XÁC sau khi bỏ khoảng trắng hai đầu. KHÔNG gộp khoảng trắng bên trong:
+# gộp thì `'thử  khô'` (hai dấu cách, literal khác) bị nhận là biểu thức gốc rồi trả nhãn viết
+# cứng, tức thước đo xanh trong khi nguồn đã đổi nghĩa (review mã #1978 lượt 1, F1).
+# `chi_thu` phải là bool THẬT: chuỗi "false"
 # là chuỗi không rỗng, GitHub coi là đúng, nên mô phỏng nó như bool là sai ngữ nghĩa.
 def _bieu_thuc(bt, vao):
-    bt = " ".join(bt.split())
+    bt = bt.strip()
     if bt == "inputs.hanh_dong":
         return vao["hanh_dong"]
     if bt == "inputs.ref":
@@ -669,11 +672,15 @@ for hd, ref, ct, mong in CA:
     else:
         hong += 1; print(f"  ĐỎ    {ten}  (ra {thuc!r}, mong {mong!r})")
 
-# Tự kiểm BỘ ĐÁNH GIÁ: hai đầu vào nó PHẢI từ chối. Thiếu hai ca này thì một bộ đánh giá
+# Tự kiểm BỘ ĐÁNH GIÁ: bốn đầu vào nó PHẢI từ chối. Thiếu hai ca này thì một bộ đánh giá
 # dễ dãi (bỏ qua biểu thức lạ, nhận chuỗi "false") vẫn cho 12/12.
 for ten, mau, vao in [
     ("bộ đánh giá từ chối biểu thức lạ", "x ${{ github.actor }}", {"hanh_dong": "a", "ref": "b", "chi_thu": True}),
     ("bộ đánh giá từ chối chi_thu dạng chuỗi", MAU, {"hanh_dong": "a", "ref": "b", "chi_thu": "false"}),
+    ("bộ đánh giá từ chối literal nhãn thử khô bị đổi khoảng trắng",
+     "${{ inputs.chi_thu && 'thử  khô' || 'làm thật' }}", {"hanh_dong": "a", "ref": "b", "chi_thu": True}),
+    ("bộ đánh giá từ chối literal nhãn làm thật bị đổi khoảng trắng",
+     "${{ inputs.chi_thu && 'thử khô' || 'làm  thật' }}", {"hanh_dong": "a", "ref": "b", "chi_thu": False}),
 ]:
     try:
         danh_gia(mau, vao)
@@ -693,9 +700,9 @@ QUA=$((QUA+RN_QUA)); HONG=$((HONG+RN_DO))
 if [ "$RN_RC" != 0 ] && [ "$RN_DO" = 0 ]; then
   HONG=$((HONG+1)); echo "  ĐỎ    run-name: phép kiểm thoát rc=$RN_RC mà không có dòng ĐỎ"
 fi
-# Đủ 14 dòng QUA mới tính là đã đo; thiếu dòng (bộ ca bị cắt) là ĐỎ chứ không phải xanh.
-if [ "$RN_RC" = 0 ] && [ "$RN_QUA" != 14 ]; then
-  HONG=$((HONG+1)); echo "  ĐỎ    run-name: mong 14 phép kiểm, thấy $RN_QUA"
+# Đủ 16 dòng QUA mới tính là đã đo; thiếu dòng (bộ ca bị cắt) là ĐỎ chứ không phải xanh.
+if [ "$RN_RC" = 0 ] && [ "$RN_QUA" != 16 ]; then
+  HONG=$((HONG+1)); echo "  ĐỎ    run-name: mong 16 phép kiểm, thấy $RN_QUA"
 fi
 
 # ================= GITHUB CO NHAN TEP NAY KHONG =================

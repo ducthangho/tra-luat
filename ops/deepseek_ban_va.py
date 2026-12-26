@@ -102,7 +102,7 @@ def _van(b, ten, ma=RC_GUI):
     return t
 
 def _duong_sach(p):
-    return isinstance(p, str) and bool(p) and "\\" not in p and ":" not in p and p.isprintable() and not {"", ".", "..", ".git"} & {
+    return isinstance(p, str) and "\\" not in p and ":" not in p and p.isprintable() and not {"", ".", "..", ".git"} & {
         x.casefold() for x in p.split("/")}
 
 def _goc_cay(cay):
@@ -207,7 +207,7 @@ def _doc_luot(goc, l, n, tep):
         mong = _co_dinh(l, n) | {"nguon": nguon, "log_sha256": [_bam(x.encode()) for x in log], "tra_loi_sha256": _bam(tep["tra_loi.txt"])}
         if _dong(bn) == tep["bien_nhan.json"] and all(type(v) is (KHOA | KHOA_API).get(k) for k, v in bn.items()) and bn.keys() >= KHOA.keys() \
                 and bn | mong == bn and bn["trang_thai"] in TRANG_THAI and len(tep) == len(log) + 2:
-            return {"goi": n, "bn": bn, "tin": tin, "tra_loi": tep["tra_loi.txt"].decode()}
+            return {"goi": n, "bn": bn, "tin": tin, "tra_loi": tep["tra_loi.txt"].decode().replace("\r\r\n", "\r\n")}
     except (Dung, OSError, KeyError, TypeError, ValueError, AttributeError, RecursionError):
         pass
     return {"goi": n, "bn": {"trang_thai": "hong"}}
@@ -256,7 +256,8 @@ def _quet_log(teps, env):
         p = subprocess.run([sys.executable, str(ROOT / "scripts" / "pkg_secret_scan.py"), td], capture_output=True)
     if p.returncode:
         raise Dung(RC_GUI, f"pkg_secret_scan rc={p.returncode}: {p.stdout.decode('utf-8', 'replace').strip()[:300]}")
-    lo = sorted(k for k, v in env.items() if TEN_BI_MAT.search(k) and len(v) >= 8 and any(v in x for x in ra))
+    lo = sorted(k for k, v in env.items() if TEN_BI_MAT.search(k) and len(w := v.replace("\r\n", "\n").replace("\r", "\n").strip()) >= 8
+                and any(w in x for x in ra))
     if lo:
         raise Dung(RC_GUI, f"log chứa giá trị của biến môi trường {', '.join(lo)}")
     return ra
@@ -270,7 +271,7 @@ def _chon(goc, l, a, co_dac_ta):
             raise Dung(RC_ARG, f"--doan phải là <tệp>:<đầu>-<cuối>: {x!r}")
         doan.setdefault(m[1], []).append([int(m[2]), int(m[3])])
     co = _git(goc, "ls-tree", "-z", "--name-only", l["nen"], "docs/adr/").decode("utf-8", "surrogateescape").split("\0")
-    for so in sorted(set(re.findall(r"ADR-(\d{4})(?!\d)", l["dac_ta"]))):
+    for so in sorted(set(re.findall(r"(?:ADR-|docs/adr/)(\d{4})(?!\d)", l["dac_ta"]))):
         khop = [p for p in co if p.startswith(f"docs/adr/{so}-") and p.endswith(".md")]
         if len(khop) != 1:
             raise Dung(RC_GUI, f"đặc tả viện dẫn ADR-{so} mà nền có {len(khop)} tệp")
@@ -288,11 +289,11 @@ def _tin(goc, l, oid, co_dac_ta, chon, log):
             raise Dung(RC_ARG, f"đường dẫn không sạch: {p!r}")
         b = _blob(goc, l["nen"], p)
         t = _van(b[1], p) if b else "(chưa có, tạo mới)\n"
-        if not b and p not in l["ws"]:
+        if not b and (p not in l["ws"] or doan is not None):
             raise Dung(RC_ARG, f"{p} không có ở nền {l['nen'][:12]}")
         if p in l["ws"] and not t.endswith("\n"):
             raise Dung(RC_GUI, f"{p}: tệp write set rỗng hoặc không kết thúc bằng xuống dòng, dạng cụm không diễn tả được")
-        if b and doan is not None:
+        if doan is not None:
             dong = t.removesuffix("\n").split("\n")
             if not all(1 <= dau <= cuoi <= len(dong) for dau, cuoi in doan):
                 raise Dung(RC_ARG, f"--doan {doan}: đoạn ngược hoặc vượt cuối tệp {p} ({len(dong)} dòng)")
@@ -439,9 +440,10 @@ def lenh_goi(a, goc):
         (moi / "bien_nhan.json").write_bytes(_dong(bn))
         moi.rename(d)  # giữ lượt TRƯỚC khi chạm mạng: chết giữa chừng vẫn tính
     kq, chu = goi_api(a.model, tin)
-    bn.update(kq, tra_loi_sha256=_bam(chu.encode()), xong_luc=time.strftime(DANG_GIO, time.gmtime()))
+    than = chu.replace("\r\n", "\r\r\n").encode()  # `text=auto` của kho sẽ đổi CRLF khi commit; có CR lẻ thì git giữ từng byte, `_doc_luot` trả lại
+    bn.update(kq, tra_loi_sha256=_bam(than), xong_luc=time.strftime(DANG_GIO, time.gmtime()))
     try:
-        (d / "tra_loi.txt").write_bytes(chu.encode())
+        (d / "tra_loi.txt").write_bytes(than)
         (d / "bien_nhan.json").write_bytes(_dong(bn))
     except OSError as e:
         raise Dung(RC_LUOT, f"goi-{n} đã tính nhưng không ghi được hồ sơ: {e}") from None
@@ -455,15 +457,16 @@ def lenh_ap(a, goc):
     n, _, chu = _luot_cuoi(goc, a, l)
     dich = tinh_dich(goc, l, chu)
     cay = _goc_cay(a.cay)
-    if _git(cay, "status", "--porcelain", "--untracked-files=all"):
-        raise Dung(RC_VA, f"{cay} không sạch")
+    if _git(cay, "status", "--porcelain", "--untracked-files=all") or _git(cay, "ls-files", "--others", "--", *(f":(literal){p}" for p in dich)):
+        raise Dung(RC_VA, f"{cay} không sạch, hoặc một tệp write set có trên đĩa mà git đang bỏ qua")
+    for f in (cay / p for p, x in dich.items() if x):  # xét hết rồi mới ghi, để không áp dở
+        if f.is_dir() or f.parent.resolve() != f.parent or any(q.is_file() for q in f.parents):
+            raise Dung(RC_VA, f"{f}: đích là thư mục, hoặc thư mục cha là tệp hay symlink")
     for p, x in dich.items():
         if x is None:
             _git(cay, "rm", "-q", "--ignore-unmatch", "--", f":(literal){p}")
             continue
         f, oid = cay / p, _git(cay, "hash-object", "-w", "--stdin", vao=x[1]).decode().strip()
-        if f.parent.resolve() != f.parent:
-            raise Dung(RC_VA, f"{p}: thư mục cha là symlink")
         f.parent.mkdir(parents=True, exist_ok=True)
         f.unlink(missing_ok=True)  # đường ấy có thể đang là symlink
         f.write_bytes(x[1])  # tự ghi: checkout của git có thể đổi xuống dòng
@@ -476,7 +479,7 @@ def lenh_ap(a, goc):
 def lenh_kiem(a, goc):
     l = doc_lease(goc, a.lease, hieu_luc=False)
     n, luot, chu = _luot_cuoi(goc, a, l)
-    if not re.fullmatch(r"[0-9a-f]{40}", a.commit) or _git(goc, "cat-file", "-t", a.commit) != b"commit\n":
+    if not re.fullmatch(r"[0-9a-f]{40}", a.commit) or _git(goc, "cat-file", "--batch-check=%(objecttype)", vao=a.commit.encode()) != b"commit\n":
         raise Dung(RC_ARG, "--commit phải là SHA 40 ký tự của một commit")
     lech = [p for p, x in tinh_dich(goc, l, chu).items() if _blob(goc, a.commit, p) != x]
     doi = _git(goc, "diff-tree", "-r", "--name-only", "--no-renames", "-z", l["nen"], a.commit).decode("utf-8", "surrogateescape")

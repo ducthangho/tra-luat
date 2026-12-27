@@ -4,7 +4,7 @@ packet_issue: 2000
 packet_id: wp1685-y2b
 mission_issue: null
 mien_buoc:
-  - "#2000 mission — không có Mission đang chạy cho gói này"
+- '#2000 mission — không có Mission đang chạy cho gói này'
 spec_duyet: https://github.com/ducthangho/tra-luat/issues/2000#issuecomment-8109817509
 revision: 3
 generation: 1
@@ -39,27 +39,27 @@ spec_sha256_required: 364b5486463edebb9a262aa714018c3f91392bfeb4e39a85a5d2969819
 prompt_path: ops/prompts/wp2000-r3-g1-claude.md
 prompt_sha256_required: 7f3e2e5d23028494a4543dd75d10b338d525c2a5a1776b9a3e6e24b7343b7c6a
 write_set:
-  - .claude/dev/packet_loop_parser_runner.py
-  - .claude/dev/packet_loop_parser_runner_test.py
-  - .claude/dev/chay-cong-windows.ps1
-  - .claude/dev/chay-cong-windows_test.ps1
+- .claude/dev/packet_loop_parser_runner.py
+- .claude/dev/packet_loop_parser_runner_test.py
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
 effective_write_set:
-  - .claude/dev/packet_loop_parser_runner.py
-  - .claude/dev/packet_loop_parser_runner_test.py
-  - .claude/dev/chay-cong-windows.ps1
-  - .claude/dev/chay-cong-windows_test.ps1
+- .claude/dev/packet_loop_parser_runner.py
+- .claude/dev/packet_loop_parser_runner_test.py
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/chay-cong-windows_test.ps1
 nang_tran:
   ai_nang: ducthangho
   can_cu: https://github.com/ducthangho/tra-luat/issues/2000#issuecomment-8109817509
-  tran_cu: "6 tệp, +450 dòng (ADR-0053)"
-  tran_moi: "14 tệp, +9950 dòng từ baseline 0587d3c5"
+  tran_cu: 6 tệp, +450 dòng (ADR-0053)
+  tran_moi: 14 tệp, +9950 dòng từ baseline 0587d3c5
 granted_by: ducthangho
 granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2000#issuecomment-8109817509
-recorded_by: phiên Claude giữ gói #2000
+recorded_by: phiên Claude giữ gói
 leased_at_utc: '2026-12-27T02:28:58Z'
 heartbeat_at: '2026-12-27T02:28:58Z'
 heartbeat_required_minutes: 360
-lease_expires_at_utc: '2026-12-28T02:28:58Z'
+lease_expires_at_utc: '2026-12-27T06:06:30Z'
 windows: required
 budget:
   executor_calls_generation: 1
@@ -71,4 +71,11 @@ review_rounds_limit: 5
 uy_quyen_merge: false
 thay_the_cho: []
 land_obligations:
-  - gói này không push ứng viên, không mở PR, không merge, không land; ứng viên nối sang wp1685-chung-cu
+- gói này không push ứng viên, không mở PR, không merge, không land; ứng viên nối
+  sang wp1685-chung-cu
+lease_until: '2026-12-27T06:06:30Z'
+status: withdrawn
+withdrawn_at_utc: '2026-12-27T06:07:30Z'
+withdrawn_reason: 'Owner @ducthangho authorized early withdrawal: #2000 (wp1685-y2b)
+  completed ma/1 approve and declared lease unused at https://github.com/ducthangho/tra-luat/issues/2000#issuecomment-8110239272
+  (unblocking wp2017 Pha B2b-2b).'

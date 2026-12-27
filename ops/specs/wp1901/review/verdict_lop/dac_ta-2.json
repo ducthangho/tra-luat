@@ -1,0 +1,243 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1901",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "0d925a32c9044bdbcb0d67e6e900e072183c39cfc960e45f6b076f88a15a99b7",
+  "luc": "2026-12-26T19:18:34Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1901/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "muc": "P1"
+    },
+    {
+      "id": "F05",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "muc": "P3"
+    },
+    {
+      "id": "F11",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F14",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P1"
+    },
+    {
+      "id": "F15",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P2"
+    },
+    {
+      "id": "F16",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F17",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "muc": "P2"
+    },
+    {
+      "id": "F18",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [
+        "F01",
+        "F14",
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "finding_ids": [
+        "F17"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chuyen-doi-duong-dan-xoa-dai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F07",
+        "F08",
+        "F16"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phep-do-tuoi-khac-loai-tep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F11",
+        "F12",
+        "F18"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`eol` giữ với rc 4 dù diff rỗng. `submodule` giữ `may.kho_long`. Biến thể `cache` có status chỉ untracked, diff rỗng và cờ index đều H. B giữ, T gỡ và mất byte tracked đã sửa."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`alternate` giữ nguồn khi kho mượn có gitfile. `alternate_relative` giữ nguồn qua alternates tương đối và worktree. Hai biến thể U+2028 gỡ kho nguồn, `cat-file` từ kho mượn hoặc worktree còn lại đổi từ rc 0 sang 128."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`leftover` có hoặc không có sổ cũ vẫn giữ nguồn và `cat-file` rc 0. `ledger` giữ clone mới theo tuổi. `newline_ledger` gỡ đúng sau khi sao lưu, không có sổ. Trường hợp mới có marker sau khi mất .git xem F17."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`hidden` dùng đúng byte FF, T giữ `may.co_an`, B gỡ. `skip_worktree` giữ tệp mang cờ còn trên đĩa và vẫn gỡ clone có tệp mang cờ đã vắng. Tên untracked đi đường khác, xem F14."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`old_link` giữ link và mode đích 0755. `w02` qua. Biến thể `retry_other_error` ném EIO trên tệp chỉ đọc, T thử lại và đổi mode inode có hardlink bên ngoài từ 0444 thành 0600."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "chuyen-doi-duong-dan-xoa-dai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`long_name` đổi tên 245 byte thành tên tạm 18 byte, gỡ và có backup. `unc` qua mô phỏng ntpath. Ca 245 mã Unicode đa byte và đường drive/extended kiểm thêm bên dưới. UNC và rename dài thật trên Windows **KHÔNG ĐO ĐƯỢC**."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`cleanup` với OSError giữ lỗi rename, backup và trạng thái riêng. `backup_status` rc 4, giữ clone, dọn backup. Biến thể dọn backup ném ValueError làm mất lỗi chính và đường backup."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`ordinary` giữ D8.dau cho Issue như lời ngoại lệ mới, lỗi MemoryError tiền đo rc 3. `old_phase` ghi biên nhận khi có `da_lam`. `discover` vẫn dừng ở lỗi resolve một ứng viên, và biến thể chỉ có gỡ dở mất biên nhận."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`refs` xác nhận khác biệt tag chú thích trỏ tree đã được ghi. Tag chú thích trỏ blob cũng làm B rc 3 trong khi T giữ D8.neo. Tag commit lồng, stash, HEAD rời và worktree cho kết quả tương ứng đã ghi ở bảng săn."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "phep-do-tuoi-khac-loai-tep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`age` cho FIFO mới B False/T True như câu mới. Cùng bỏ .git gốc, cùng giữ symlink treo mới. `link_age` cho cùng kết quả True lúc symlink thư mục mới và False khi nó cũ."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Gốc thử A5 có đối chứng POSIX cả hai chiều. Biên nhận thật tổng hợp `old_phase` có rc 3 và không có mục `loi`, vẫn lọt bước chuyển 3."
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A1 đúng cây đậu, T = B đỏ, mode sai ở T hay cả B/T đều không còn đậu. A2 đã nêu lệnh từng ID và A3 bắt lưu hai phía. Ba ca B vẫn hỏng ở khâu dựng hook, trái điều kiện M3(a) của A3."
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`worktree` gỡ worktree do --kho quản lý nằm ngoài gốc theo ngoại lệ đã ghi. `fresh_ordinary_nested` gỡ thư mục thường có kho lồng. `nested_restore` bung gói và xác nhận HEAD commit riêng của kho lồng còn nguyên."
+    }
+  ]
+}

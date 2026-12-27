@@ -1,0 +1,76 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2003",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "cade521b75a69e557e2411f7e5c2a20619d25de7ed0b7e608b7e574cda74a195",
+  "luc": "2026-12-27T01:47:08Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2003/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "a3-dem-lan-do-qua-ls-remote",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "a1-phan-loai-thieu-tep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-trung-che-do-z01",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "a3-dem-lan-do-qua-ls-remote",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe.py matrix: stale_return rc 3 tại ô nhanh --toi-da 100 --ap-dung khi đọc TienDo.g ở lần hỏi GitHub đầu. probe.py lease: B/T/biến thể giữ/giữ/xoá x, T ghi giu/D5.4."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "a1-phan-loai-thieu-tep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "a1-probe.sh trên B hợp lệ và T thiếu cả hai tệp in A1 DO: thieu tep hay sai mode, rc 0 theo hợp đồng. T thiếu một tệp cũng đỏ."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "mo-ta-trung-che-do-z01",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "count-cells.py đo 3 cấu hình chạy đầy đủ và 11 cấu hình dừng ở G. Giao đúng một cấu hình pr chạy khô, còn 10 cấu hình mới như đặc tả."
+    }
+  ]
+}

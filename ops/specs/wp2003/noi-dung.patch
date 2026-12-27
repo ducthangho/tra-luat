@@ -1,0 +1,192 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index c0f3a39..d9227af 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -142,18 +142,19 @@ def dung_guong(a) -> Path:
+         g.mkdir(parents=True, exist_ok=True)
+         git_ra(g, "init", "-q", "--bare")
+         (g / DAU_GUONG).write_text(json.dumps({"cong_cu": "ops/don_rac.py"}) + "\n", encoding="utf-8")
+-    git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
+-    may_chu = set()
+-    for dong in git_ra(".", "ls-remote", "--heads", a.remote).splitlines():
+-        sha, ref = dong.split("\t", 1)
+-        may_chu.add((ref.removeprefix("refs/heads/"), sha))
+-    cuc_bo = set()
+-    for dong in git_ra(g, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads").splitlines():
+-        ten, sha = dong.rsplit(" ", 1)
+-        cuc_bo.add((ten, sha))
+-    if may_chu != cuc_bo:
+-        raise Dung(3, f"gương lệch máy chủ: thiếu {sorted(may_chu - cuc_bo)[:5]} thừa {sorted(cuc_bo - may_chu)[:5]}")
+-    return g
++    for _ in range(1 if a.lenh == "may" else 3):   # nhánh đổi giữa fetch và ls-remote thì đo lại; `may`: bộ bọc trên máy tự đo lại
++        git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
++        may_chu = set()
++        for dong in git_ra(".", "ls-remote", "--heads", a.remote).splitlines():
++            sha, ref = dong.split("\t", 1)
++            may_chu.add((ref.removeprefix("refs/heads/"), sha))
++        cuc_bo = set()
++        for dong in git_ra(g, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads").splitlines():
++            ten, sha = dong.rsplit(" ", 1)
++            cuc_bo.add((ten, sha))
++        if may_chu == cuc_bo:
++            return g
++    raise Dung(3, f"gương lệch máy chủ: thiếu {sorted(may_chu - cuc_bo)[:5]} thừa {sorted(cuc_bo - may_chu)[:5]}")
+ 
+ 
+ class TienDo:
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 0a61eec..45cc470 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -13,6 +13,7 @@ from __future__ import annotations
+ import contextlib
+ import hashlib
+ import importlib.util
++import io
+ import json
+ import os
+ import re
+@@ -25,6 +26,7 @@ import time
+ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ from types import SimpleNamespace
++from unittest import mock
+ 
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parent
+@@ -1477,7 +1479,126 @@ def ci1_mau_dang_ky_duong_va_am():
+ 
+ # ------------------------------------------------------------------ đột biến
+ 
++# ------------------------------------------------------------------ gương lệch thì đo lại (wp1995), `main` gọi ngay trong tiến trình
++
++CO_CHE_DO = ("--ap-dung", "--toi-da", "--packet", "--dot", "1", "2", "--land-pr")
++
++
++@ca
++def z01_guong_lech_thi_do_lai():
++    """Lệch thật: máy chủ đổi đúng giữa fetch và ls-remote. Ma trận lệnh × kiểu lệch × số lần lệch, và × lệnh git hỏng × hỏng ở
++    lần đo nào. `vet` ghi F fetch, L ls-remote, R đọc ref của gương, G hỏi GitHub; gương được dùng phải khớp máy chủ, cả tag.
++    Ba lệnh chạy khô tới hết; mười một chế độ còn lại dừng ở lần hỏi GitHub đầu tiên, tức đúng lúc gương được đem dùng.
++    Thông điệp lệch là tín hiệu cho bộ bọc trên máy đo lại: đúng nguyên văn khi lệch, vắng mặt khi git hỏng."""
++    with kho() as k:
++        spec = importlib.util.spec_from_file_location("don_rac_z", MA["don_rac"])
++        m = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(m)
++        khac = [k.nhanh(t) for t in ("y", "z", "t")]
++        for t in ("x", *(a + b for a in "xyz" for b in "abcde")):   # mỗi lần đổi sáu nhánh: thông điệp chỉ nêu năm
++            g(k.mc, "update-ref", f"refs/heads/{t}", "refs/heads/master")
++        g(k.t, "clone", "-q", k.mc, k.t / "chinh")
++        ref = lambda d: g(d, "for-each-ref", "--format=%(refname) %(objectname)")
++        nhanh = lambda: {tuple(x.split(" ")) for x in g(k.mc, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads").splitlines()}
++        goc, that, vet, so, doi, bn = ref(k.mc), m.git, [], [], [], k.t / "bn.json"
++        pr = {"number": 5, "head": {"ref": "x", "sha": g(k.mc, "rev-parse", "x"), "repo": {"full_name": REPO}}, "base": {"ref": "master"}}
++
++        def gh(duong, *_):
++            vet.append("G")
++            if toi_gh:
++                raise m.Dung(7, "tới GitHub")
++            return {"default_branch": "master"} if "?" not in duong else [pr] if "/pulls?" in duong else []
++
++        def git(kho_, *a, **kw):
++            chu = {"fetch": "F", "ls-remote": "L"}.get(a[0]) or ("R" if "--format=%(refname:lstrip=2) %(objectname)" in a else "")
++            vet.extend(chu)
++            n = vet.count("L")
++            if chu == "L" and n <= lech:
++                truoc = nhanh()   # gương vừa fetch xong thì máy chủ đổi: nhánh thêm, nhánh mất, hay cùng tên khác SHA
++                chu_n = "xyz"[n - 1]
++                doi_ref = {"them": [f"create refs/heads/moi{n}{c} {pr['head']['sha']}" for c in "abcdef"], "doi": [f"update refs/heads/x {khac[n - 1]}"],
++                           "mat": [f"delete refs/heads/{chu_n}{c}" for c in ("", *"abcde")],
++                           "lon": [f"create refs/heads/moi{n} {pr['head']['sha']}", f"delete refs/heads/y{'abcde'[n]}", f"update refs/heads/x {khac[n - 1]}"]}[kieu]
++                g(k.mc, "update-ref", "--stdin", nhap="".join(f"{y}\n" for y in doi_ref).encode())
++                doi[:] = [(sorted(nhanh() - truoc)[:5], sorted(truoc - nhanh())[:5])]
++                so.append(1)   # tag giữ commit không nhánh nào có: chỉ refspec tag mới kéo về
++                g(k.mc, "update-ref", f"refs/tags/luu-tru/moi{n}", g(k.mc, "commit-tree", "-m", f"t{len(so)}", "master^{tree}"))
++            return (128, b"", "hỏng (giả)".encode()) if chu and chu == hong and vet.count(chu) == lech + 1 else that(kho_, *a, **kw)
++        m.gh, m.git = gh, git
++        may = ("--kho", k.t / "chinh", "--sao-luu", k.t / "sl", "--goc-clone", k.t / "goc")
++        goi = ("--packet", 7, "--ban-ghi-m8", f"https://github.com/{REPO}/issues/7#issuecomment-1")
++        for lenh, ds, toi_gh in [("nhanh", (), False), ("pr", (), False), ("may", may, False), ("may", (*may, "--ap-dung"), True)] + [
++                (y, (*c, *ap), True) for y, c in (("nhanh", ("--toi-da", 100)), ("pr", ()), ("nhanh", (*goi, "--dot", 1)), ("nhanh", (*goi, "--dot", 2, "--nha-lease", "a" * 40)),
++                                                  ("pr", (*goi, "--land-pr", 11))) for ap in ((), ("--ap-dung",))]:
++            toi_da = 1 if lenh == "may" else 3
++            # chế độ dừng ở GitHub: mỗi kiểu lệch một lần, lệch hết, và lỗi ở lần đo đầu và lần đo lại
++            o_lech = [("them", 1), ("mat", 1), ("doi", 1), ("lon", 1), ("doi", 3)] if toi_gh else [(y, n) for y in ("them", "mat", "doi", "lon") for n in range(4)]
++            for kieu, lech, hong in [(*y, "") for y in o_lech] + [("doi", n, h) for n in range(min(toi_da, 2 if toi_gh else 3)) for h in "FLR"]:
++                g(k.mc, "update-ref", "--stdin", nhap=("".join(f"delete {d.split(' ')[0]}\n" for d in ref(k.mc).splitlines())).encode())
++                g(k.mc, "update-ref", "--stdin", nhap=("".join(f"create {d}\n" for d in goc.splitlines())).encode())
++                vet.clear()
++                bn.unlink(missing_ok=True)
++                dong = [str(y) for y in ("don_rac.py", lenh, "--repo", REPO, "--remote", k.mc, "--guong", k.t / "guong", "--bien-nhan", bn, *ds)]
++                with contextlib.redirect_stderr(io.StringIO()) as loi, mock.patch.object(sys, "argv", dong):
++                    rc = m.main()
++                dat, o = not hong and lech < toi_da, f"{lenh} {' '.join(y for y in map(str, ds) if y in CO_CHE_DO)} {kieu} lệch {lech} hỏng {hong!r}: "
++                mong = "FLR" * min(lech + (not hong), toi_da) + "FLR"[:"FLR".index(hong) + 1 if hong else 0]
++                do = "".join(vet).partition("G")
++                bang((rc, bn.exists(), do[0], do[1]) == (((7, False) if toi_gh else (0, True)) + (mong, "G") if dat else (3, False, mong, "")), f"{o}rc={rc}, {do[:2]} {loi.getvalue()[:200]}")
++                if not dat:
++                    tin = loi.getvalue()
++                    bang("gương lệch" not in tin if hong else tin.splitlines() == [f"DỪNG [3]: gương lệch máy chủ: thiếu {doi[0][0]} thừa {doi[0][1]}"],
++                         f"{o}sai thông điệp: {tin}")
++                    continue
++                bang(ref(k.t / "guong") == ref(k.mc), o + "gương trả về không khớp máy chủ")
++                if toi_gh:
++                    continue
++                muc = json.loads(bn.read_bytes())["muc"]
++                if lenh == "nhanh":
++                    bang({f"refs/heads/{x['dich']} {x['sha']}" for x in muc if x["loai"] == "nhanh"}
++                         == {d for d in ref(k.mc).splitlines() if "refs/heads/" in d and "/master " not in d}, f"{o}xét sai tập nhánh: {muc}")
++                if lenh == "pr":
++                    bang([(x["dich"], x["trang_thai"]) for x in muc] == [("#5", "se_lam" if kieu == "them" or not lech else "khong_do_duoc")],
++                         f"{o}xét PR theo gương cũ: {muc}")
++
++
+ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
++    ("z_do_mot_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1)", "z01_guong_lech_thi_do_lai"),
++    ("z_do_hai_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" else 2)", "z01_guong_lech_thi_do_lai"),
++    ("z_do_bon_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" else 4)", "z01_guong_lech_thi_do_lai"),
++    ("z_may_cung_do_lai", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(3)", "z01_guong_lech_thi_do_lai"),
++    ("z_pr_khong_do_lai", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(3 if a.lenh == \"nhanh\" else 1)", "z01_guong_lech_thi_do_lai"),
++    ("z_packet_khong_do_lai", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" or a.packet else 3)", "z01_guong_lech_thi_do_lai"),
++    ("z_ap_dung_khong_do_lai", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" or a.ap_dung else 3)", "z01_guong_lech_thi_do_lai"),
++    ("z_dot_2_khong_do_lai", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" or getattr(a, \"dot\", None) == 2 else 3)", "z01_guong_lech_thi_do_lai"),
++    ("z_ap_dung_lech_van_dung", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo or a.ap_dung and a.lenh != \"may\":", "z01_guong_lech_thi_do_lai"),
++    ("z_pr_that_chi_so_ten", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo or a.lenh == \"pr\" and a.ap_dung and {n for n, s in may_chu} == {n for n, s in cuc_bo}:", "z01_guong_lech_thi_do_lai"),
++    ("z_co_tran_khong_do_lai", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" or getattr(a, \"toi_da\", None) else 3)", "z01_guong_lech_thi_do_lai"),
++    ("z_packet_kho_khong_do_lai", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" or a.packet and not a.ap_dung else 3)", "z01_guong_lech_thi_do_lai"),
++    ("z_doc_dong_lenh_chi_so_ten", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo or not _ and \"--ap-dung\" in sys.argv and {n for n, s in may_chu} == {n for n, s in cuc_bo}:", "z01_guong_lech_thi_do_lai"),
++    ("z_lech_hon_hop_van_nhan", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo or {n for n, s in may_chu} - {n for n, s in cuc_bo} and {n for n, s in cuc_bo} - {n for n, s in may_chu}:", "z01_guong_lech_thi_do_lai"),
++    ("z_doc_dong_lenh_nuot_loi", "don_rac", "        for dong in git_ra(\".\", \"ls-remote\", \"--heads\", a.remote).splitlines():", "        try:\n            ds_ = git_ra(\".\", \"ls-remote\", \"--heads\", a.remote)\n        except Dung:\n            if \"--ap-dung\" not in sys.argv:\n                raise\n            may_chu, cuc_bo = {(\"?\", \"?\")}, set()\n            continue\n        for dong in ds_.splitlines():", "z01_guong_lech_thi_do_lai"),
++    ("z_sua_tam_doi_so", "don_rac", "        self.g = dung_guong(a)", "        cu, a.lenh = a.lenh, \"may\" if getattr(a, \"toi_da\", None) == 1 or getattr(a, \"dot\", None) == 1 else a.lenh\n        self.g = dung_guong(a)\n        a.lenh = cu", "z01_guong_lech_thi_do_lai"),
++    ("z_doc_che_do_qua_vars", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" or vars(a).get(\"ap_dung\") else 3)", "z01_guong_lech_thi_do_lai"),
++    ("z_goi_doi_doi_so", "don_rac", "        self.g = dung_guong(a)", "        self.g = dung_guong(argparse.Namespace(lenh=\"may\" if a.ap_dung else a.lenh, guong=a.guong, remote=a.remote))", "z01_guong_lech_thi_do_lai"),
++    ("z_mat_tin_hieu_lech", "don_rac", "f\"gương lệch máy chủ: thiếu", "f\"snapshot máy chủ: thiếu", "z01_guong_lech_thi_do_lai"),
++    ("z_tin_hieu_lech_dao_chieu", "don_rac", "thiếu {sorted(may_chu - cuc_bo)[:5]} thừa {sorted(cuc_bo - may_chu)[:5]}", "thiếu {sorted(cuc_bo - may_chu)[:5]} thừa {sorted(may_chu - cuc_bo)[:5]}", "z01_guong_lech_thi_do_lai"),
++    ("z_thong_diep_them_duoi", "don_rac", "thừa {sorted(cuc_bo - may_chu)[:5]}\")", "thừa {sorted(cuc_bo - may_chu)[:5]}, đã đo lại\")", "z01_guong_lech_thi_do_lai"),
++    ("z_thong_diep_khong_cat", "don_rac", "thừa {sorted(cuc_bo - may_chu)[:5]}\")", "thừa {sorted(cuc_bo - may_chu)}\")", "z01_guong_lech_thi_do_lai"),
++    ("z_loi_git_mang_tin_hieu_lech", "don_rac", "        git_ra(g, \"fetch\", \"-q\", \"--prune\", \"--force\", a.remote, \"+refs/heads/*:refs/heads/*\", \"+refs/tags/*:refs/tags/*\")\n        may_chu", "        try:\n            git_ra(g, \"fetch\", \"-q\", \"--prune\", \"--force\", a.remote, \"+refs/heads/*:refs/heads/*\", \"+refs/tags/*:refs/tags/*\")\n        except Dung as e:\n            raise Dung(3, f\"gương lệch: {e.ly_do}\") from None\n        may_chu", "z01_guong_lech_thi_do_lai"),
++    ("z_do_lai_khong_fetch", "don_rac", "        git_ra(g, \"fetch\",", "        _ or git_ra(g, \"fetch\",", "z01_guong_lech_thi_do_lai"),
++    ("z_nuot_loi_fetch", "don_rac", "        git_ra(g, \"fetch\",", "        git(g, \"fetch\",", "z01_guong_lech_thi_do_lai"),
++    ("z_do_lai_nuot_loi_fetch", "don_rac", "        git_ra(g, \"fetch\",", "        (git if _ else git_ra)(g, \"fetch\",", "z01_guong_lech_thi_do_lai"),
++    ("z_do_lai_nuot_loi_ls_remote", "don_rac", "        for dong in git_ra(\".\", \"ls-remote\", \"--heads\", a.remote).splitlines():", "        try:\n            ds_ = git_ra(\".\", \"ls-remote\", \"--heads\", a.remote)\n        except Dung:\n            if not _:\n                raise\n            continue\n        for dong in ds_.splitlines():", "z01_guong_lech_thi_do_lai"),
++    ("z_do_lai_nuot_loi_doc_ref", "don_rac", "        for dong in git_ra(g, \"for-each-ref\", \"--format=%(refname:lstrip=2) %(objectname)\", \"refs/heads\").splitlines():", "        try:\n            ds_ = git_ra(g, \"for-each-ref\", \"--format=%(refname:lstrip=2) %(objectname)\", \"refs/heads\")\n        except Dung:\n            if not _:\n                raise\n            continue\n        for dong in ds_.splitlines():", "z01_guong_lech_thi_do_lai"),
++    ("z_do_lai_bo_prune", "don_rac", "\"-q\", \"--prune\", \"--force\", a.remote,", "\"-q\", *([] if _ else [\"--prune\"]), \"--force\", a.remote,", "z01_guong_lech_thi_do_lai"),
++    ("z_do_lai_bo_tag", "don_rac", "\"+refs/tags/*:refs/tags/*\")\n        may_chu", "*([] if _ else [\"+refs/tags/*:refs/tags/*\"]))\n        may_chu", "z01_guong_lech_thi_do_lai"),
++    ("z_bo_qua_ref_thua", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu <= cuc_bo:", "z01_guong_lech_thi_do_lai"),
++    ("z_bo_qua_ref_thieu", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu >= cuc_bo:", "z01_guong_lech_thi_do_lai"),
++    ("z_pr_chi_so_ten", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo or a.lenh == \"pr\" and {n for n, s in may_chu} == {n for n, s in cuc_bo}:", "z01_guong_lech_thi_do_lai"),
++    ("z_nhanh_chi_so_ten", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo or a.lenh == \"nhanh\" and {n for n, s in may_chu} == {n for n, s in cuc_bo}:", "z01_guong_lech_thi_do_lai"),
++    ("z_doi_lan_cuoi", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo and (_ == 2 or a.lenh == \"may\"):", "z01_guong_lech_thi_do_lai"),
++    ("z_lech_het_van_dung_guong", "don_rac", "    raise Dung(3, f\"gương lệch máy chủ: ", "    return g\n    raise Dung(3, f\"gương lệch máy chủ: ", "z01_guong_lech_thi_do_lai"),
+     ("tag_cu_rev_parse", "don_rac", "        self.tag = self._tag_commit()", "        self.tag = {t: git_ra(self.g, \"rev-parse\", f\"refs/tags/{t}^{{commit}}\").strip() for t, _ in self._ref(\"refs/tags\")}", "n07c_tag_tro_tree_va_tag_long"),
+     ("bo_boc_tag_chu_thich", "don_rac", "                if rc == 0:\n                    kq[ten] = o.decode().strip()", "                if False:\n                    kq[ten] = o.decode().strip()", "n07c_tag_tro_tree_va_tag_long"),
+     ("chi_muc_moi_nhanh", "don_rac", "    if td._chi_muc is None:", "    if True:", "d58d_chi_muc_dung_mot_lan"),
+@@ -1624,7 +1745,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("tien_to_bo_tree", "don_rac", "    for loai in (\"/blob/\", \"/tree/\"):\n        i = van_ban.find(loai)", "    for loai in (\"/blob/\",):\n        i = van_ban.find(loai)", "d58e_tien_to_bang_chuoi_con"),
+     ("tien_to_nhay_qua_token", "don_rac", "            i = van_ban.find(loai, i + 1)", "            i = van_ban.find(loai, k)", "d58e_tien_to_bang_chuoi_con"),
+     ("so_chi_ten", "don_rac", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), sha))", "        may_chu.add((ref.removeprefix(\"refs/heads/\"), None))", "n01_so_tap_ten_va_sha"),
+-    ("bo_so_tap", "don_rac", "    if may_chu != cuc_bo:", "    if False:", "n01_so_tap_ten_va_sha"),
++    ("bo_so_tap", "don_rac", "        if may_chu == cuc_bo:", "        if True:", "n01_so_tap_ten_va_sha"),
+     ("bo_chu_quyen_guong", "don_rac", "    if g.exists() and any(g.iterdir()) and not (g / DAU_GUONG).is_file():", "    if False:", "n02_guong_chu_quyen"),
+     ("nuot_loi_gh", "don_rac", "            raise Dung(3, f\"gh api {duong}: trang {trang} không phải danh sách\")", "            return tat_ca", "n03_loi_doc_gh_va_lease"),
+     ("nuot_loi_gh_rc", "don_rac", "    if rc != 0:\n        raise Dung(3, f\"gh api {phuong_thuc}", "    if rc != 0:\n        return []\n        raise Dung(3, f\"gh api {phuong_thuc}", "n03_loi_doc_gh_va_lease"),

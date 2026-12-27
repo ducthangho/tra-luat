@@ -26,7 +26,7 @@ quyết định uỷ quyền và báo trong bản tin hằng ngày.
 | E1 | Hướng đi bế tắc: đã xét lại cách làm mà không còn phương án nào có phép đo chống đỡ | một hình dạng lỗi lặp lại sau khi đã đổi thiết kế; cùng một finding hai lần sau hai cách sửa khác nhau | gốc rễ, các phương án đã thử và vì sao hỏng, một đề xuất |
 | E2 | Thiếu tài nguyên: chạm trần cứng, hoặc thiếu máy, quota hay quyền | hết lời gọi Codex theo trần của đặc tả; hết ngân sách CI; máy Windows offline quá hạn; credential Codex chết; một cổng mã đòi quyền chỉ chủ kho có | mức đã dùng, còn thiếu bao nhiêu, để làm gì |
 | E3 | Phát hiện đảo ngược chỉ đạo: bằng chứng mâu thuẫn với một quyết định của chủ kho | thiết kế chủ kho chọn không đạt mục tiêu; một ADR chủ kho duyệt gây hại đo được | quyết định nào, bằng chứng, hậu quả nếu giữ nguyên |
-| E4 | Hành động không hoàn tác được hay đi ra ngoài kho | đẩy Package lên Drive; `clasp`/GAS deploy; `--apply` lên registry, Drive, NLM; xoá ref hay tag ngoài luật của `.github/workflows/ops-don-ref.yml`; đọc hay ghi secrets; đổi ruleset | lệnh chính xác, đích, cách hoàn tác nếu có |
+| E4 | Hành động không hoàn tác được hay đi ra ngoài kho | đẩy Package lên Drive; `clasp`/GAS deploy; `--apply` lên registry, Drive, NLM; xoá ref ngoài luật D5 của `ADR-0070`, hay xoá hoặc dời tag; đọc hay ghi secrets; đổi ruleset | lệnh chính xác, đích, cách hoàn tác nếu có |
 | E5 | Đổi chính thẩm quyền | sửa danh sách này; sửa `NGUOI_CO_THAM_QUYEN` hay danh sách cho phép tương đương; sửa mã cổng cấp lease hay cổng merge; sửa ADR này | diff, lý do, ai được thêm quyền gì |
 
 E4 và E5 định nghĩa theo hậu quả, không theo tên lệnh; không rõ một việc có thuộc E4 hay E5 không thì coi là thuộc. Merge
@@ -99,7 +99,7 @@ chúng. Vai `luat` của nó trỏ quyết định 4 của ADR này.
 | `phuong_thuc` | chuỗi | đúng `merge` (merge commit) |
 | `tree` | OID 40 hex viết trong nháy kép | tree của H |
 | `het_han` | chuỗi | thời điểm UTC cùng dạng `luc`, không quá 24 giờ sau `luc`; quá hạn mà chưa merge thì phải có mục sổ mới |
-| `hau_merge` | danh sách | đúng bốn việc M7 liệt kê: `bang_chung_hau_merge`, `ghi_so`, `nha_lease`, `dong_wp` |
+| `hau_merge` | danh sách | sáu việc M7 liệt kê, theo thứ tự `ADR-0070` D1: `bang_chung_hau_merge`, `ghi_so`, `don_rac_dot_1`, `nha_lease`, `don_rac_dot_2`, `dong_wp` |
 
 Ba mục sổ mẫu: một không neo commit, một neo exact head, một là authorization land:
 

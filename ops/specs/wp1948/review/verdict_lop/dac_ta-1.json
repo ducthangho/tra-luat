@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1948",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "4b108356f0df4a4fd7f0ed4b91fcf4cdb0c3257b858a7e7e1699600168b59ada",
+  "luc": "2026-12-26T12:51:01Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1948/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F22",
+      "class_slug": "nghiem-thu-a1-khong-kiem-mode-nen",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-a1-khong-kiem-mode-nen",
+      "finding_ids": [
+        "F22"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

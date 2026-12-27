@@ -1,0 +1,14 @@
+2026-12-25T07:48:41.7663253Z Image: ubuntu-26.04
+2026-12-25T07:48:42.5904381Z ##[group]Run git config --global core.autocrlf false
+2026-12-25T07:48:42.6377814Z ##[group]Run actions/checkout@v4
+2026-12-25T07:48:56.7241405Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2026-12-25T07:48:56.7241538Z ddf9520c5940a7464c895a6d5af3152af90fdfb5
+2026-12-25T07:48:58.4216165Z [command]/usr/bin/git log -1 --format=%H
+2026-12-25T07:48:58.4243891Z ddf9520c5940a7464c895a6d5af3152af90fdfb5
+2026-12-25T07:48:58.4439559Z ##[group]Run actions/setup-python@v5
+2026-12-25T07:48:58.6030702Z ##[group]Run python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+2026-12-25T07:49:00.4224441Z ##[group]Run bash ops/cai_actionlint.sh
+2026-12-25T07:49:00.6855537Z ##[group]Run bash ops/cai_cong_cu.sh shellcheck
+2026-12-25T07:49:05.9188798Z ##[group]Run bash ops/cai_cong_cu.sh rg
+2026-12-25T07:49:14.0214904Z ##[group]Run python ops/cong_cu.py kiem-tra --json
+2026-12-25T08:15:16.3662749Z ##[group]Run actions/upload-artifact@v4

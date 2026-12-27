@@ -1,0 +1,76 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1891",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "ccf8a3504c234e19e4b8a5f565d79dda17ffba27f914193acb743cad36da2a09",
+  "luc": "2026-12-24T15:52:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1891/review/dac_ta-2/stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "D-01",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "D-03",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [
+        "D-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [
+        "D-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-01",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp1891-r2.md:60-70 và ban-thu-nghiem-wp1891.patch:25-43 đã tách sạch M3/M4 (tra2/cho2) ở C2; nhưng vế mới A4 :94 so từng dòng chứa b.chot( sẽ mù với phần điều kiện nếu wp1888 ngắt dòng b.chot( (như 5 chỗ trong launcher_agy_test.py:178-455), và :58 không phải None chưa được M1 tách khỏi else None qua launcher.py:1421."
+    },
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1891-r2.md:69-70 bổ sung M5/M6 (tra3/cho3) chỉ kích khi _khoa_danh_tinh(p.pid) is None và giữ sạch C2 (khớp ban-thu-nghiem-wp1891.patch:42-43); A3 (:89-91) chốt hai tiến trình riêng python -B, gọi chay(ca, NGUON) theo CAC_CA, và ĐỎ khi ID rỗng/trùng/lệch len(CAC_CA)."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp1891-r2.md:38-42,93 đóng cả bốn khe lượt 1 (nhãn tra1..cho3/khoa, cắt AST DOT_BIEN, phép đo _giet_windows, grep và pin ruff); nhưng vế mới A4 :94 tạo khe nền chưa khép ở B vế 2 (:38) nếu wp1888 nhúng PID giả trong dòng b.chot(, và B vế 5 (:41) chưa chốt khoá truyền vào khác rỗng cùng OpenProcess trả handle khác 0 để chạm đúng launcher.py:1430."
+    },
+    {
+      "finding_id_truoc": "D-04",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp1891-r2.md:90 ghi đủ khuôn JSON K6 (khớp packet_loop.py:3987-3997) và ADR-0060 M4 bundle; :103 tách hai dạng miễn K6 (windows: ... mien cho chưa đo, mien_cong: ... K6 cho failed theo PROTOCOL §10.2.3); :128 ghi số đo ai-dang-giu kèm mốc 15:48Z 24-12-2026."
+    }
+  ]
+}

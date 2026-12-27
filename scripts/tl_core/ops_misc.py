@@ -1474,6 +1474,53 @@ def cmd_instructions(a) -> int:
     root = getattr(a, "root_folder_id", None) or os.environ.get("TL_ROOT_FOLDER_ID") or None
     target = getattr(a, "target", "both") or "both"
     tier = (getattr(a, "tier", None) or "core").lower()   # v1.34.68 Q3: mặc định CORE (breaking chủ đích)
+    # #1858: tier r5 đi nhánh RIÊNG — sinh CẶP instruction + sổ tay, kiểm bằng audit_r5 (không phải audit "project").
+    so_tay_out = getattr(a, "so_tay_out", None)
+    dinh_vi, quy_trinh = getattr(a, "tai_lieu_dinh_vi", None), getattr(a, "tai_lieu_quy_trinh", None)
+    if tier != "r5":
+        thua = [co for co, gt in (("--bien", getattr(a, "bien", None)), ("--so-tay-out", so_tay_out),
+                                  ("--tai-lieu-dinh-vi", dinh_vi), ("--tai-lieu-quy-trinh", quy_trinh)) if gt is not None]
+        if thua:
+            print(f"[tl] instructions: {', '.join(thua)} chỉ dùng với --tier r5", file=sys.stderr)
+            return 2
+    else:
+        if target != "project":
+            print(f"[tl] instructions: --tier r5 chỉ sinh cho project (đang là --target {target}; mặc định là both) — "
+                  "thêm --target project", file=sys.stderr)
+            return 2
+        out_path = getattr(a, "out", None)
+        if out_path and so_tay_out and os.path.abspath(out_path) == os.path.abspath(so_tay_out):
+            print("[tl] instructions: --out và --so-tay-out trỏ cùng một tệp", file=sys.stderr)
+            return 2
+        ver = getattr(a, "skill_version", VERSION) or VERSION
+        try:
+            bien = gen_instructions.doc_bien_r5(getattr(a, "bien", None))
+            text = gen_instructions.generate("project", ver, prof, nb, fld, root, tier="r5", bien=bien,
+                                             tai_lieu_dinh_vi=dinh_vi, tai_lieu_quy_trinh=quy_trinh)
+            so_tay = gen_instructions.generate_so_tay(ver, prof, nb, fld, root, bien=bien, tai_lieu_dinh_vi=dinh_vi)
+        except (ValueError, OSError) as e:
+            print(f"[tl] instructions --tier r5: {e}", file=sys.stderr)
+            return 2
+        kq = gen_instructions.audit_r5(text, so_tay)
+        ra_stdout = []
+        for ten, noi_dung, dich in (("instruction", text, out_path), ("sổ tay", so_tay, so_tay_out)):
+            if not dich:
+                ra_stdout.append(noi_dung.rstrip("\n"))
+                continue
+            try:   # ghi byte: write_text trên Windows đổi LF thành CRLF
+                Path(dich).write_bytes(noi_dung.encode("utf-8"))
+            except OSError as e:
+                print(f"[tl] instructions --tier r5: KHÔNG ghi được {ten} ra {dich}: {e}", file=sys.stderr)
+                return 2
+            if not a.check:   # --check: stderr chỉ mang JSON để máy đọc được
+                print(f"[tl] {ten} → {dich} ({len(noi_dung)} ký tự)", file=sys.stderr)
+        if ra_stdout:
+            print("\n--- SO_TAY ---\n".join(ra_stdout))
+        if a.check:
+            print(json.dumps(kq, ensure_ascii=False, indent=2), file=sys.stderr)
+        elif not kq["ok"]:
+            print("[tl] instructions --tier r5 ⚠ KHÔNG ĐẠT: " + "; ".join(kq["missing"]), file=sys.stderr)
+        return 0 if kq["ok"] else 1
     if hasattr(gen_instructions, "generate"):
         try:
             text = gen_instructions.generate(target,
@@ -3024,7 +3071,30 @@ def cmd_llm_khai_niem(a) -> int:
         return 2
     so_hieu = getattr(a, "sohieu", None) or None
     dieu = getattr(a, "dieu", None)
+    khoan_ct = None   # #1525: ranh giới khoản đọc từ CẤU TRÚC .docx (None = đường văn bản thô)
+    la_docx = False
     if getattr(a, "tep", None):
+        # #1525: .docx nhận theo CHỮ KÝ zip, không theo đuôi tên. Viết tại chỗ (không tách hàm phụ): handler được
+        # re-home `__globals__` về tl.py nên hàm phụ của module này không tra được tên (NameError).
+        try:
+            with open(a.tep, "rb") as _f:
+                la_docx = _f.read(4) == b"PK\x03\x04"
+        except OSError:
+            la_docx = False
+    if la_docx:
+        # #1525: tệp .docx ⇒ ranh giới khoản từ danh sách đánh số TỰ ĐỘNG (`w:numPr`). Không có số Điều trong
+        # tên/tiêu đề tệp để đối chiếu ⇒ `--dieu` BẮT BUỘC; không ghép số hiệu (F11).
+        if so_hieu or dieu is None:
+            print("[tl] tep .docx: can --dieu N va KHONG kem <so_hieu>", file=sys.stderr)
+            return 2
+        dieu = str(dieu)
+        try:
+            van_ban, khoan_ct = lr.doc_dieu_cau_truc(Path(a.tep), dieu)
+            nguon_vb = f"{a.tep} (docx, ranh gioi khoan tu cau truc danh sach)"
+        except (ValueError, KeyError, OSError, zipfile.BadZipFile, lr.ET.ParseError) as e:
+            print(f"[tl] khong doc duoc cau truc Dieu {dieu} tu {a.tep}: {type(e).__name__}: {e}", file=sys.stderr)
+            return 2
+    elif getattr(a, "tep", None):
         # F11 (PR #1503): tệp local KHÔNG mang số hiệu/Điều xác minh được ⇒ không cho gắn số hiệu tay, và
         # số Điều lấy từ chính tiêu đề tệp; `--dieu` lệch tiêu đề ⇒ rc 2 (không dán nhãn sai).
         if so_hieu:
@@ -3032,8 +3102,21 @@ def cmd_llm_khai_niem(a) -> int:
                   file=sys.stderr)
             return 2
         try:
-            # `utf-8-sig`: gỡ BOM đầu tệp — để nguyên thì U+FEFF che tiêu đề `Điều N` (lượt 2 N3).
-            van_ban = Path(a.tep).read_text(encoding="utf-8-sig").strip()
+            # r18 (#1525 lượt 17 T2): giải mã `utf-8` THƯỜNG — việc gỡ ĐÚNG MỘT BOM đầu văn bản giao cho MỘT tầng duy nhất
+            # (`tach_khoan`, `so_dieu_tu_tieu_de`); `utf-8-sig` + `tach_khoan` từng gỡ hai BOM. Chỉ strip khoảng trắng ASCII
+            # (str.strip() còn nuốt NEL, U+3000… trước khi kịp kiểm — r17 S2).
+            # r36 (#1525 lượt 35): đọc CÓ GIỚI HẠN byte — tệp lớn hơn trần không được nạp trọn trước khi chốt ngân sách.
+            with open(a.tep, "rb") as _f:
+                _b = _f.read(lr.TRAN_BYTE_TEP + 1)
+            if len(_b) > lr.TRAN_BYTE_TEP:
+                print(f"[tl] {a.tep} lon hon {lr.TRAN_BYTE_TEP} byte — vuot ngan sach doc, khong goi model", file=sys.stderr)
+                return 2
+            _tho = _b.decode("utf-8")
+            if lr.vuot_ngan_sach(_tho):   # r36 (lượt 36): đo trên chữ GỐC (trước khi bỏ biên), cùng chốt với văn bản
+                print(f"[tl] {a.tep}: {lr.vuot_ngan_sach(_tho)} — khong goi model", file=sys.stderr)
+                return 2
+            # #1604 r5 (lượt 5 F2): NFC gom về `lr.van_ban_truoc_model`; số Điều đọc qua `lr.so_dieu_tu_tieu_de` (tự NFC).
+            van_ban = _tho.strip(" \t\r\n")
         except UnicodeError as e:   # F12: tệp mã cũ ⇒ rc 2 kèm hướng dẫn, không traceback
             print(f"[tl] {a.tep} khong phai UTF-8 ({type(e).__name__}) — luu lai duoi dang UTF-8", file=sys.stderr)
             return 2
@@ -3060,14 +3143,18 @@ def cmd_llm_khai_niem(a) -> int:
         try:
             van_ban, loi_extract = lr.lay_dieu_qua_extract(so_hieu, dieu, HERE / "tl.py", them=them)
         except (ValueError, OSError, subprocess.SubprocessError) as e:
-            print(f"[tl] khong lay duoc nguyen van: {e}", file=sys.stderr)
+            _ghi = "".join(f" | {x}" for x in getattr(e, "__notes__", ()))   # r44: in cả chẩn đoán thu hồi (add_note)
+            print(f"[tl] khong lay duoc nguyen van: {e}{_ghi}", file=sys.stderr)
             return 2
         for dong in loi_extract.splitlines():
             if dong.startswith("[tl] canonical:") or "DỰ THẢO" in dong or "[markup]" in dong:
                 print(dong, file=sys.stderr)
         nguon_vb = f"tl extract {so_hieu} --dieu {dieu}"
-    if not van_ban:
-        print("[tl] van ban rong", file=sys.stderr)
+    # #1604 r5 (lượt 5 F2): NFC · rỗng · ngân sách/ký tự (r35, #1525 r18) · chốt trước model (§2.7) gom MỘT hàm của
+    # llm_route để bộ đột biến đo được; văn bản trả về là văn bản đưa model và đem so.
+    van_ban, _chan = lr.van_ban_truoc_model(van_ban, khoan_ct)
+    if _chan:
+        print(f"[tl] {_chan}", file=sys.stderr)
         return 2
     if getattr(a, "out", None) and Path(a.out).is_dir():   # lượt 2 N5: kiểm đích TRƯỚC khi tiêu token
         print(f"[tl] --out {a.out} la thu muc — can duong dan tep", file=sys.stderr)
@@ -3088,7 +3175,7 @@ def cmd_llm_khai_niem(a) -> int:
         return 2
     print(f"[tl] thu tu duong: {','.join(thu_tu)} ({nguon})", file=sys.stderr)
     try:
-        kq = lr.tach_khai_niem(van_ban, so_hieu or "", a.model, thu_tu)
+        kq = lr.tach_khai_niem(van_ban, so_hieu or "", a.model, thu_tu, khoan=khoan_ct)
     except lr.HetDuong as e:
         print("[tl] HET DUONG — moi duong deu hong phia duong:", file=sys.stderr)
         for d, ly_do in e.lan_thu:
@@ -3101,7 +3188,8 @@ def cmd_llm_khai_niem(a) -> int:
     # PHÂN ĐOẠN CỦA BỘ QUÉT" — ranh giới khoản tách từ văn bản THÔ không chứng minh được (11 lượt review liên tiếp tìm
     # ra một cách phân đoạn sai mới). Kết quả luôn mang cờ cần người duyệt ranh giới.
     ket = {"so_hieu": so_hieu, "dieu": dieu, "nguon": nguon_vb, "khai_niem": kq["khai_niem"],
-           "can_nguoi_duyet": True, "pham_vi_kiem": lr.PHAM_VI_KIEM}
+           "can_nguoi_duyet": True,
+           "pham_vi_kiem": lr.PHAM_VI_KIEM_CAU_TRUC if khoan_ct is not None else lr.PHAM_VI_KIEM}
     # F4 (PR #1503): `--out` CHỈ ghi khi kết quả QUA kiểm nguyên văn, và ghi nguyên tử — kết quả bị từ
     # chối (rc 5) không được đè lên bản đã xác minh trước đó.
     if getattr(a, "out", None) and not kq["lech"]:

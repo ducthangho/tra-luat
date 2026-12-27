@@ -29,6 +29,13 @@ name: ops — dọn ref (xoá nhánh · xoá tag · tạo tag)
 # chặn theo HÌNH DẠNG chứ không theo HẬU QUẢ — `git push --force` (ép lùi) VẪN ĐƯỢC
 # PHÉP, mà ép lùi cũng làm commit thành không tra được y như xoá. Đã đo cùng ngày.
 
+# TÊN LƯỢT CHẠY (#1978). API dispatch không trả run_id, nên hai phiên dispatch gần nhau từng
+# nhận nhầm lượt của nhau khi lấy "lượt mới nhất" (26-12-2026: run 51986317812 so 51986295963).
+# Tên mang hành động, ref và dấu thử khô để lọc được qua display_title. Tên KHÔNG phải định danh:
+# hai lượt cùng đầu vào trùng tên, nên bằng chứng vẫn neo run_id + head_sha. Phản chứng:
+# ops/don_ref_chot_test.sh đọc khoá này từ chính tệp và đánh giá trên bảng đầu vào.
+run-name: "dọn ref · ${{ inputs.hanh_dong }} · ${{ inputs.ref }} · ${{ inputs.chi_thu && 'thử khô' || 'làm thật' }}"
+
 on:
   workflow_dispatch:
     inputs:
@@ -470,10 +477,25 @@ jobs:
               # Không có gì ở đây bảo đảm lệnh trên ĐÃ CHẠY nếu ai đó xoá nó đi — phép
               # đọc lại phía dưới sẽ vẫn xanh khi ref tình cờ đã biến mất vì lý do khác.
               # Chốt thật nằm ở bộ test (đòi đúng một lời gọi DELETE trong nhật ký).
-              sau="$(doc_ref "$r")"
+              # ĐỌC LẠI CÓ CHỜ — đo 26-11-2026: push in `- [deleted]` cho CẢ HAI ref, lần
+              # đọc REST ngay sau đó vẫn trả 200 cho `heads/claude/land-pr1536-wp1494` nên
+              # job ĐỎ; vài giây sau cùng REST GET ấy trả 404 và `git ls-remote` không còn
+              # ref. Tức REST đọc một bản nhìn CŨ (lan truyền chậm), không phải xoá hụt.
+              # Chữa: CHỈ khi đọc ra `co` thì chờ lùi dần rồi đọc lại; tổng chờ 1+2+4+8+15
+              # = 30s, có trần. Hết lượt mà vẫn `co` thì vẫn ĐỎ như cũ.
+              # KHÔNG thử lại khi `khong-do-duoc`: một lần không đo được là ĐỎ ngay, đúng
+              # doctrine "không đo được khác không có" — chờ thêm để mong nó thành 404 là
+              # biến lỗi hạ tầng thành xanh. Lease phía trên KHÔNG đổi.
+              sau="$(doc_ref "$r")"; da_cho=0
+              for tre in 1 2 4 8 15; do
+                [ "$sau" = co ] || break
+                echo "… $LOAI/$r còn thấy qua REST sau khi xoá — chờ ${tre}s rồi đọc lại (đã chờ ${da_cho}s)"
+                sleep "$tre"; da_cho=$((da_cho+tre))
+                sau="$(doc_ref "$r")"
+              done
               case "$sau" in
-                khong) echo "đã xoá và ĐO LẠI: $LOAI/$r không còn" ;;
-                co) echo "ĐỎ: $LOAI/$r VẪN CÒN sau khi gọi xoá"; exit 1 ;;
+                khong) echo "đã xoá và ĐO LẠI: $LOAI/$r không còn (chờ ${da_cho}s)" ;;
+                co) echo "ĐỎ: $LOAI/$r VẪN CÒN sau khi gọi xoá (đọc lại đến hết ${da_cho}s)"; exit 1 ;;
                 *) echo "ĐỎ: gọi xoá xong mà KHÔNG ĐO ĐƯỢC $LOAI/$r — coi như CHƯA xoá. $sau"; exit 1 ;;
               esac
             fi

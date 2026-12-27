@@ -1,0 +1,190 @@
+Reviewed spec: fb20e63aa56042e807ed4b32ff08237580bc0c51f00a6c35669b431710c0b6ce
+
+## 1. Đã đọc
+
+- Đặc tả mục tiêu: [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md) (102 dòng).
+- Mã nền (chưa vá) tại `b91fefd2`: toàn bộ [launcher.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher.py) (đặc biệt `_khoa_danh_tinh`, `_api_job`, `_job_windows`, `_nhot_job_roi_tiep_tuc` `:1071`, `_giet_windows` `:1409`, `_giet_khong_job` `:1477`, `lenh_run` `:3303`, `_chay_agy_doctor` `:5392–5414`, `_agy_han_muc`, `_do_agy_bo_sung`, `_chay_thu_agy_api`), [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_test.py) (`TinHieuChotCa`, `San`, `rlagy_khong_job` `:712–724`, `DOT_BIEN`/`DOT_BIEN_ROUTE`, `main`), [agy_route.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/agy_route.py), [launcher_agy_run_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_run_test.py), [launcher_agy_api_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_api_test.py), phần runner [launcher_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_test.py) (`:1–120`, `:20750–20926`), [packet_loop.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/packet_loop.py) (`kiem-merge`, `kiem-dong-wp`, `kiem-verdict`, `adr-song`, `doctrine-scan`), [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/lease_publish.py).
+- Gói tham chiếu: [issue-1888.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/issue-1888.md), [ma3-stdout.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/ma3-stdout.log), [wp1813-r2.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/wp1813-r2.md), [so-do.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/so-do.md), [ban-thu-nghiem.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/ban-thu-nghiem.patch).
+- Nguồn luật: [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/PROTOCOL_DA_PHIEN.md) (§1–§20), [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/THE_VONG_VA_REVIEW.md), [soan-spec/SKILL.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/skills/soan-spec/SKILL.md), [CLAUDE.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/CLAUDE.md), [windows-testing.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/references/windows-testing.md), các ADR `0053`, `0055`, `0060`, `0062`, `0063`, `0067`, `0068`, `0069`, `0070` trong `docs/adr/`.
+
+## 2. Phân loại Windows, `review_class`, `full_mutant_audit` và `hinh_dang_ke_thua`
+
+- **Windows (đúng thứ tự [ADR-0060](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L39-L48) M3):**
+  1. Bước 1 (làn lưu trữ M8, chỉ tệp thụ động `ops/reviews/**` hoặc `ops/land/**`): **không khớp** (`write_set` gồm hai tệp `.py` trong `.claude/dev/`).
+  2. Bước 2 (`required`): **KHỚP ĐẦU TIÊN — dừng tại bước 2 ⇒ `windows: required`**, do thỏa cả hai điều kiện độc lập: diff chạm `.claude/dev/**` và đặc tả khai `windows: required` ([wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md#L23)). Không xét tiếp bước 3–4.
+- **`review_class`:** `sensitive` (khớp `_BANG_LOP` ở [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/lease_publish.py#L64-L72) và `PROTOCOL §8` cho `launcher`).
+- **`full_mutant_audit`:** `required` (khớp `ADR-0060` M9 và `_cham_m9` ở [packet_loop.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/packet_loop.py#L3415-L3417) do chạm `.claude/dev/**`).
+- **`hinh_dang_ke_thua` ([ADR-0069](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0069-dung-som-vong-va.md#L30-L79) Q2–Q4):** **Đúng về đếm số.** F-11 và F-12 đều là P3 ở lượt `wp1813` ma/3 có `ket_luan: approve` nên theo Q4(1) tính 0 lần xuất hiện; `phong-thu-giet-windows-sot-hau-due` (2 lần ở `wp1803`, 0 ở `wp1813`) không bắt mang số đếm theo Q3 vì `wp1813` hoàn tất bình thường. (Lưu ý phụ: `kiem-thu-va-dot-bien-bo-sot-nhanh-khong-job` trong `wp1813-r2.md:116` cùng vùng `rlagy_khong_job` nhưng chỉ có 1 lần và không qua tách Q3 nên không bắt buộc mang bộ đếm.)
+
+## 3. Bảng A1–A6
+
+| Tiêu chí | Máy tách ĐẠT/ĐỎ? | Đường xanh giả / Đỏ vô can / Không đo được | Phản chứng cụ thể |
+|---|---|---|---|
+| **A1** | Một phần | **Xanh giả** với `suppress(Exception)` và bỏ kiểm `p.wait` lần hai | `muc_tieu` 1 (`:38`) cấm bắt rộng hơn `OSError` và đòi `p.wait(timeout=3)`, nhưng A1 chỉ gỡ `suppress`; thay bằng `contextlib.suppress(Exception)` ở `launcher.py:5402` vẫn xanh trọn A1–A6 (`D-02`). |
+| **A2** | Có, nhưng chớp đỏ oan | **Đối chứng B đúng**: tự lần `launcher_agy_test.py:718-724`, B bỏ qua giá trị trả về và mock `_khoa_danh_tinh(return_value=khoa)` nên cả hai đột biến **sống trên B**. **Đỏ oan trên T** trong PID namespace Linux | `launcher_agy_test.py:718` (`ban-thu-nghiem.patch:21,24`) ghim `pid=7`; trong container Linux (`environment: cloud`, `launcher.py:1600`), nếu `os.getpid() == 7` thì đột biến `_khoa_danh_tinh(os.getpid())` nhận `"win:7"` và **sống trên T** (`D-02`). |
+| **A3** | Không đủ chặt | **Xanh giả** ở `launcher_agy_run_test.py`; không định rõ cách xuất tập ID của `launcher_test.py` | `launcher_agy_run_test.py:321-322` luôn in `8/8 ca QUA · 32/33 dot bien GIET` (`rc=1`) khi đột biến sống, vẫn qua vế `N/N` vì A3 (`:59`) không đòi `M/M dot bien GIET` và `rc=0`. `launcher_test.py:20904-20917` không in ID qua nếu thiếu `--nhat-ky` + `# XONG TRON VEN` (`D-03`). |
+| **A4** | Chưa đủ chặt | **Xanh giả** về vế con thoát và không đo được `p.wait(timeout=3)`; che kịch bản con còn sống | Mock `p.kill` tự giết con thật trước khi ném `PermissionError` (`:62`) nên che kịch bản `p.kill()` lỗi trên con đang sống (`D-01`); không định nghĩa phép đo máy cho "con đã thoát khi hàm trả về" nên bỏ `p.wait(timeout=3)` vẫn có thể xanh (`D-02`). |
+| **A5** | Chưa đủ chặt | **Xanh giả** cùng lỗi A3 (`launcher_agy_run_test.py`, thiếu `--nhat-ky`); thiếu kiểm `thừa ID`; dòng `:90` mâu thuẫn M3(b)/(c) | Không đòi `N/N ca QUA · M/M dot bien GIET` + `rc=0` và thiếu `thừa ID` (`D-03`); `:90` đẩy cả ca đỏ mới ngoài mục tiêu sang E2 thay vì phân tách M3(b)/(c) (`D-05`). |
+| **A6** | Một phần | Đòi `python3` dễ gãy trên Windows; "không có cảnh báo mới" mơ hồ; thiếu ghi phiên bản `ruff` theo §8.2 | `CLAUDE.md:686` cấm giả định Windows có `python3`; đếm tổng cảnh báo `ruff` có thể che 1 xóa + 1 mới nếu không so tập `(tệp, mã, vị trí)` hoặc 0 cảnh báo (`D-03`). |
+
+## 4. Findings
+
+### D-01 · `du-phong-kill-handle-bo-qua-oserror` · P2
+- **Chỗ trong đặc tả:** [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md#L38) (`"`p.kill()` ném `OSError` thì hàm vẫn chạy tiếp `p.wait(timeout=3)` và trả `(None, "")`"`) và `:62` (`"còn `p.kill` dừng con thật rồi ném `PermissionError`... con đã thoát khi hàm trả về"`).
+- **Phản chứng:** Tại [launcher.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher.py#L5399-L5408), khi `job=None` và `_khoa_danh_tinh(p.pid)` là `None` (`_giet_windows` từ chối ở `:1423`), nếu `p` **vẫn sống thật** và `p.kill()` ném `OSError`, `suppress(OSError)` nuốt lỗi → `p.wait(timeout=3)` quá hạn và bị nuốt ở `:5405` → hàm trả `(None, "")` **trong khi con còn sống** (caller `_agy_han_muc:5453` không phân biệt được). Đặc tả không chặn và không khai giới hạn này ở `ngoai_pham_vi`/`chua_do_duoc` (`:100` chỉ nói cửa sổ tự thoát CPython 3.13), còn A4 tự giết con trong mock nên che hẳn đường hỏng này.
+- **Hướng sửa chung cho lớp:** Hoặc phân biệt trạng thái/kiểm `p.poll() is None` sau `suppress(OSError)` + `wait(timeout=3)`, hoặc khai tường minh giới hạn "con còn sống vẫn trả `(None, "")`" trong `ngoai_pham_vi` và `chua_do_duoc`, đồng thời sửa A4 nêu đúng giới hạn của phép tiêm lỗi.
+
+### D-02 · `spec-nghiem-thu-xanh-gia` · P2
+- **Chỗ trong đặc tả:** [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md#L38) (`"Không bắt rộng hơn `OSError`"`), `:41` (`"có gọi `p.wait` lần hai"`), `:55–56` (A1–A2), `:62` (A4).
+- **Phản chứng:** (1) Thay `suppress(OSError)` thành `suppress(Exception)` ở `launcher.py:5402` hay bỏ khẳng định `p.wait.call_count == 2` ở `rlagy_khong_job` đều **qua xanh A1–A6** vì không có ca/đột biến nào chặn (vi phạm `soan-spec` L3). (2) Ghim cứng `pid=7` ([launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_test.py#L718), [ban-thu-nghiem.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/ban-thu-nghiem.patch#L21-L24)) xung đột với đột biến `_khoa_danh_tinh(os.getpid())` của A2 khi tiến trình test trong container Linux (`environment: cloud`, `launcher.py:1600`) có PID 7, gây đỏ oan. (3) A4 không định nghĩa phép kiểm máy cho "con đã thoát khi hàm trả về" và mock đã tự giết con trước khi ném.
+- **Hướng sửa chung cho lớp:** Áp `soan-spec` L3 cho mọi vế `muc_tieu` ở A1–A6: thêm ca/đột biến bắt lỗi ngoài `OSError` (như `RuntimeError` thoát nguyên vẹn, đột biến `suppress(Exception)`) và đột biến gỡ `p.wait(timeout=3)`; buộc `p.pid` khác `os.getpid()` (vd `os.getpid() + 1`); chốt tiêu chí máy đọc (`p.poll() is not None` / `WaitForSingleObject`) cho A4.
+
+### D-03 · `spec-nghiem-thu-xanh-gia` · P2
+- **Chỗ trong đặc tả:** [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md#L58-L60) (A3), `:63` (A5), `:66` (A6).
+- **Phản chứng:** (1) [launcher_agy_run_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_run_test.py#L321-L322) in đủ dòng tổng ngay cả khi đột biến sống (`8/8 ca QUA · 32/33 dot bien GIET`, `rc=1`), nên vế `"in đủ dòng tổng N/N"` ở A3 và `"in đủ dòng tổng"` ở A5 bị xanh giả. (2) [launcher_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_test.py#L20904-L20917) chạy mặc định không in ID đã qua, nên A3/A5 thiếu `--nhat-ky <TEP>` và chốt `# XONG TRON VEN`; A5 thiếu kiểm `"thừa ID"`. (3) A6 dùng `python3` (trái `CLAUDE.md:686` trên Windows), không nêu phiên bản `ruff` (`PROTOCOL §8.2`) và phép so tập cảnh báo.
+- **Hướng sửa chung cho lớp:** Chuẩn hóa mọi tiêu chí suite (A3, A5, A6) đòi bằng chứng dương đầy đủ: `rc=0`, `N/N ca QUA · M/M dot bien GIET` với hai vế bằng nhau cho cả 3 bộ agy, `--nhat-ky` kèm `# XONG TRON VEN` và so bằng tập ID (chặn cả thiếu lẫn thừa) cho `launcher_test.py`, gọi Python không phụ thuộc `python3` và ghi rõ phiên bản + phép so tập cảnh báo `ruff`.
+
+### D-04 · `spec-dieu-kien-nen-chua-khep` · P2
+- **Chỗ trong đặc tả:** [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md#L30-L34) (`"B hợp lệ khi đủ hai điều... Phần khác của `launcher.py` được đổi"`).
+- **Phản chứng:** (1) [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_test.py#L870) đòi `NGUON.count(cu) == 1` trên **toàn tệp** `launcher.py` cho 73 mỏ neo `DOT_BIEN` cộng 3 mỏ neo mới (vd `'return None, ""\n        finally:'` ở `ban-thu-nghiem.patch:39`). Phần ngoài `_chay_agy_doctor` đổi (vd `#1884` land trước) làm trùng/gãy mỏ neo, sửa hàm phụ thuộc (`_giet_windows`, `_giet_khong_job`, `_khoa_danh_tinh`, `_job_windows`, `contextlib`), hay thêm `p.kill()` thứ tư đều phá đặc tả dù hai băm B vẫn khớp. (2) `launcher_agy_test.py:30, 849–857` đọc và đột biến [agy_route.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/agy_route.py) (5 đột biến `DOT_BIEN_ROUTE`), cùng `ops/cloud_agent_creds.py` và `scripts/tl_core/agent_creds_id.py` — không tệp nào được ghim. (3) `:33` không buộc đọc blob git LF và đòi đúng 1 định nghĩa mức module `_chay_agy_doctor`.
+- **Hướng sửa chung cho lớp:** Khép điều kiện hợp lệ của B bằng toàn bộ phụ thuộc trực tiếp: ghim blob `agy_route.py` (cùng băm/tính duy nhất của `_giet_windows`, `_giet_khong_job`, `_khoa_danh_tinh`, `_job_windows`, `contextlib`, số `p.kill()`), quy định băm `_chay_agy_doctor` trên blob git LF duy nhất mức module, và đòi tiền kiểm sống `launcher_agy_test.py` đạt `19/19 ca QUA · 78/78 dot bien GIET` (`rc=0`) trên B trước khi cấp lease.
+
+### D-05 · `spec-tu-dat-diem-dung` · P2
+- **Chỗ trong đặc tả:** [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md#L81) (`"Từ cặp A5 thứ hai phải xin suất (E2)."`), `:90` (`"A5 đỏ ở ca ngoài mục tiêu: dừng, giữ hồ sơ, trình E2. Không vá thêm vào packet này."`), `:91` (`"Duyệt merge theo ADR-0060 M7, neo SHA."`).
+- **Phản chứng:** (1) `:90` trái [ADR-0060](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L54-L56) M3(b)/(c) và [ADR-0067](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md#L21): nếu ca ngoài mục tiêu **đỏ mới trên T** (không đỏ trên B), đó là hồi quy của T (phải sửa hoặc vào E1 nếu bế tắc), không phải E2; còn ca đỏ sẵn ở cả B và T chỉ trình E2 theo M3(c) khi thuộc tệp trong `write_set`. (2) `:81` tự đặt trần 1 cặp A5 mà `ADR-0060` M3 không đặt, không dẫn cơ sở allowance của `PROTOCOL §12` và không nêu quy tắc cho cặp hỏng hạ tầng (`soan-spec` L7). (3) `:91` chờ chủ kho duyệt merge nhưng thiếu mã E (`soan-spec` L7).
+- **Hướng sửa chung cho lớp:** Rà toàn đặc tả theo `soan-spec` L7 và `ADR-0067`: tách rạch ròi M3(b) (đỏ mới ⇒ sửa/E1) với M3(c) (đỏ sẵn thuộc `write_set` ⇒ E2), gắn đúng mã E cho mọi điểm chờ chủ kho (gồm M7 khi tự merge chưa hiệu lực), và nếu giới hạn suất A5 thì neo vào *Phép đo được cấp* (`PROTOCOL §12`) kèm luật cho lượt hỏng tài nguyên.
+
+### D-06 · `spec-tu-mau-thuan` · P2
+- **Chỗ trong đặc tả:** [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md#L19) (`reviewer: google_antigravity`), `:88–89` (`"quyết K3..."`, `"khai `model_family` của cả hai vai"`), `:92` (`"Merge xong thì rút lease ngay."`).
+- **Phản chứng:** (1) `:92` trái trực tiếp [ADR-0070](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0070-don-rac-hai-dot-sau-land-va-lich-don-du-phong.md#L17-L29) D1/D3/D4, `ADR-0060` M7 và cổng D5 ([packet_loop.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/packet_loop.py#L4275-L4313)): phải xong `bang_chung_hau_merge` → `ghi_so` (M8) → `don_rac_dot_1` rồi mới `nha_lease` → `don_rac_dot_2` → biên nhận D10. (2) [PROTOCOL §8](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/PROTOCOL_DA_PHIEN.md#L835-L837) đòi packet `sensitive` chạm `launcher` có Codex `cross_approved` hoặc `human_audited`, nhưng `:19` và `:88` chỉ dự kiến AG `gemini` + miễn K3 mà không nêu điều kiện `human_audited`/đọc lại của chủ kho (khác `wp1813-r2.md:106`). (3) `PROTOCOL` đầu tài liệu (`:9–10`), `§4` (`:330–332`) và [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/lease_publish.py#L242-L245) đòi lease AG khai đủ ba trường `model_family`, `execution_surface: antigravity`, `transport: machine/local` (thiếu 1 trường ⇒ `RC_NOI_DUNG`), trong khi `:89` chỉ yêu cầu `model_family`.
+- **Hướng sửa chung cho lớp:** Đối chiếu mọi quy tắc vòng đời, assurance và danh tính provider trong đặc tả với luật hiện hành (`PROTOCOL` đầu mục/§4/§8/§13.1, `ADR-0070` D1, `lease_publish.py`) để không còn điều khoản nào mâu thuẫn cổng máy hoặc hạ yêu cầu `sensitive`.
+
+### D-07 · `spec-dan-chieu-khong-du` · P2
+- **Chỗ trong đặc tả:** [wp1888-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r1.md#L10) (`mission_issue: khong_co`), `:58`, `:78`, `:84`, `:87–88`, `:92` (`"#1884 dự kiến cũng sửa `launcher.py`"`).
+- **Phản chứng:** (1) `luat_dung` (`:87`) sót nhiều nguồn luật đang điều chỉnh trực tiếp packet: `ADR-0060` sót M1, M2, M12 và *Quyền miễn của chủ kho*; sót `ADR-0062` (cơ sở bỏ dòng `dieu_kien_merge`), `ADR-0067` (dù dùng E2/E4/E5 và `pham_vi_e`), `ADR-0069` Q5–Q6 (`verdict_lop.v1`), `ADR-0070`, `ADR-0050`/`0065` và `PROTOCOL §3.2, §3.2.1, §8, §8.3, §10.2.2–§10.2.3, §13.1`. (2) Cách trình miễn K6 (`:78`) và K3 (`:88`) thiếu cột bảng đối chứng từng ID (kết quả B/T, lý do skip, kết quả Linux trên T, đánh dấu nhóm `#1817`/`#1823`), thiếu cú pháp miễn máy đọc (`windows: <head> mien` kèm dòng lý do/phạm vi/hạn/điều kiện thay thế theo `§10.2.3`, hoặc `mien_cong: <head> K3|K6 — <lý do>` theo `ADR-0060` *Quyền miễn* và `packet_loop.py:3539`), thiếu lưu ý `MIỄN-HỆ-QUẢ` K5 khi miễn K3 (`packet_loop.py:4156`) và ghi `owner_waived` ở M8. (3) Trái `soan-spec` L5: [so-do.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi/so-do.md#L15-L17) đo lúc ~14:05Z 24-12-2026 thấy `NGƯỜI_GIỮ 1: wp1884-r3-g1-claude` đang giữ `launcher.py`, nhưng `:92` chỉ viết "dự kiến cũng sửa"; các số `78` (`:58`) và `+18/-5` (`:84`) thiếu mốc giờ UTC/OID đo và đối chiếu ngưỡng số `ADR-0053`.
+- **Hướng sửa chung cho lớp:** Bổ sung đầy đủ các dẫn chiếu luật, định dạng và bằng chứng trình miễn K3/K6 theo `PROTOCOL §10.2.3` + `ADR-0060`, và ghi mọi số liệu cùng trạng thái `ai-dang-giu` kèm ID lease, OID và mốc giờ UTC theo `soan-spec` L5.
+
+## 5. BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung (hoặc lý do vá riêng) |
+|---|---|---|---|---|
+| `du-phong-kill-handle-bo-qua-oserror` | D-01 | P2 | `wp1888-r1.md:38,46–49,62,100`; `launcher.py:1071,1409–1517,3303–3305,5392–5414,5444–5479` | Chốt rõ hợp đồng nhánh con sống sót khi `p.kill()` ném `OSError` + `wait(timeout=3)` quá hạn (chặn hoặc khai thẳng giới hạn) và đồng bộ A4. |
+| `spec-nghiem-thu-xanh-gia` | D-02, D-03 | P2 | `wp1888-r1.md:36–43,51–68`; `launcher_agy_test.py`, `launcher_agy_run_test.py`, `launcher_agy_api_test.py`, `launcher_test.py`, `ban-thu-nghiem.patch` | Siết trọn A1–A6 theo `soan-spec` L3: mỗi vế `muc_tieu` có ca + đột biến, `pid != os.getpid()`, oracle máy rõ ở A4, `rc=0` + `M/M dot bien GIET` cho 3 bộ agy, `--nhat-ky` + tập ID đầy đủ cho `launcher_test.py`, chuẩn `ruff`/Python. |
+| `spec-dieu-kien-nen-chua-khep` | D-04 | P2 | `wp1888-r1.md:30–35`; `launcher.py`, `launcher_agy_test.py:30,728–875`, `agy_route.py` | Khép điều kiện hợp lệ B trên toàn bộ phụ thuộc mã/mỏ neo (`agy_route.py`, hàm gọi trực tiếp, `def` duy nhất trên blob LF) + tiền kiểm sống 78/78 trên B. |
+| `spec-tu-dat-diem-dung` | D-05 | P2 | `wp1888-r1.md:76–93`; `ADR-0060 M3`, `ADR-0067`, `soan-spec` L7 | Gỡ điểm dừng ngoài luật; phân tách đúng M3(b) và M3(c); gắn đúng mã E cho mọi câu chờ chủ kho; neo suất A5 vào `PROTOCOL §12`. |
+| `spec-tu-mau-thuan` | D-06 | P2 | `wp1888-r1.md:7–25,86–93`; `PROTOCOL` đầu mục/§4/§8/§13.1, `ADR-0070`, `lease_publish.py`, `packet_loop.py` | Đồng bộ đặc tả với `ADR-0070` D1, yêu cầu `sensitive` (`launcher`) ở `§8` và bộ ba thuộc tính AG ở `§4`/`lease_publish.py`. |
+| `spec-dan-chieu-khong-du` | D-07 | P2 | `wp1888-r1.md:10,58,78,84,87–92`; `so-do.md`, `ADR-0060/0062/0067/0069/0070`, `PROTOCOL §10.2.3`, `soan-spec` L5 | Bổ sung đủ luật dẫn, hợp đồng trình miễn K3/K6 (bảng cột, cú pháp `mien_cong:`/`windows:`, `MIỄN-HỆ-QUẢ` K5), ghi lease giữ thật `wp1884-r3-g1-claude` và mốc đo UTC/OID. |
+
+*(Đã soi và sạch/không sinh finding riêng: `ca-gia-khong-khoa-pid-va-ket-qua-qua-han` — `muc_tieu` 2 đã phủ đủ hai vế F-12, phần hở nằm ở cơ chế kiểm chứng đã gom vào `spec-nghiem-thu-xanh-gia`; `phong-thu-giet-windows-sot-hau-due` — các khe Job Object/taskkill kế thừa từ `wp1813` đã khai ngoài phạm vi, phần phát sinh mới do nuốt `OSError` đã gom vào `du-phong-kill-handle-bo-qua-oserror`.)*
+
+## 6. BẢNG SĂN
+
+1. **Quét các chỗ `.kill()` khác:** Giả thuyết còn `.kill()` trần ngoài `_chay_agy_doctor` → đã đọc `launcher.py:1071,3303,7178–7195` và `agy_route.py:156–185` → **KHÔNG PHẢI LỖI** (cả ba chỗ còn lại đều đã bắt `OSError`; `_chay_thu_agy_api` dùng `_giet_cay`).
+2. **Ngoại lệ ngoài `OSError` / rò handle ở `_chay_agy_doctor`:** Giả thuyết ngoại lệ thoát `p.kill()` hoặc `p.wait(timeout=3)` làm rò `job`/`ra` hoặc sập `doctor` → đã đọc `launcher.py:5392–5414,5444–5479,6671–6675` → **KHÔNG PHẢI LỖI** (`finally` đóng `job`, `with TemporaryFile()` đóng `ra`, `_do_agy_bo_sung:5478` gom về `_AGY_KHONG_DO`; riêng `p.wait` `:5406` chưa bọc `OSError` như `:3304`, `suy luận`).
+3. **Tương thích cổng `kiem-merge` K1 (`_spec_merge`) và K6 (`_phan_loai_windows`):** Giả thuyết H1, khối YAML rào hoặc 0 dòng `dieu_kien_merge` làm K1/K6 đỏ giả → đã đọc `wp1888-r1.md:1–25`, `packet_loop.py:3419–3433,3592–3634,4003–4013`, `ADR-0062:11–12` → **KHÔNG PHẢI LỖI** (H1 và 0 dòng `dieu_kien_merge` hợp lệ, `^windows: required$` khớp).
+4. **Ba phép đo *Hiệu lực* của OID `ADR-0055`/`ADR-0053`:** Giả thuyết `so-do.md` chỉ kiểm tổ tiên, chưa đủ ba phép đo (`<L>:path`, `<L>^1:path` rc≠0, `--first-parent`) → đã đọc `wp1888-r1.md:1–2`, `so-do.md:13–14`, `ADR-0053:54–60`, `ADR-0055:30–35`, `soan-spec/SKILL.md:145–154` → **KHÔNG ĐO ĐƯỢC** (OID khớp chuỗi ghim nhưng không chạy được `git`, còn `so-do.md` chỉ ghi vế tổ tiên).
+5. **Bẫy `doc-claims-check` L12 với tên ca trong backtick:** Giả thuyết tên ca `r*`/`wp*` trong backtick của đặc tả làm đỏ `doc-claims-check` → đã đọc `wp1888-r1.md:1–102`, `PROTOCOL_DA_PHIEN.md:44–46` → **KHÔNG PHẢI LỖI** (không có backtick dạng `r<số>_…`/`wp<số>_…`).
+6. **Cô lập nhánh mã với tệp đặc tả/lease (`#1778`/`#1783`):** Giả thuyết đặc tả kéo tệp spec/lease vào diff `B..T` → đã đọc `wp1888-r1.md:16–18,30–35,65`, `land-packets/SKILL.md:54–55` → **KHÔNG PHẢI LỖI** (`write_set` chỉ có 2 tệp code, tách khỏi nhánh `ops/`).
+7. **Lệnh `python3` và hợp đồng `ruff` ở A6:** Giả thuyết A6 gãy trên Windows hoặc thiếu chuẩn §8.2 → đã đọc `wp1888-r1.md:66`, `CLAUDE.md:686–688`, `PROTOCOL_DA_PHIEN.md:882–887` → **LỖI** (đã nhập `D-03`).
+8. **Lease đang giữ thực tế trên `launcher.py`:** Giả thuyết đã có lease sống giữ `launcher.py` trái lời khai "dự kiến" → đã đọc `wp1888-r1.md:92`, `so-do.md:15–19`, `soan-spec/SKILL.md:54–67,159` → **LỖI** (đã nhập `D-07`).
+
+## 7. Phần không kiểm được
+
+- Môi trường chỉ đọc (không chạy lệnh/mạng): chưa tự xác minh bằng máy SHA-256 của `wp1888-r1.md`, blob `4a6bd95b…`, băm AST `_chay_agy_doctor`, ba phép đo *Hiệu lực* OID của `ADR-0053`/`0055`, trạng thái LF/CRLF trên đĩa, `adr-song`, `doctrine-scan`, `doc-claims-check`, hay bất kỳ lời khai chạy thử nào trong `so-do.md` và `chua_do_duoc`.
+- Do chỉ có công cụ `read_file` (không có công cụ liệt kê thư mục), không tra được nguyên văn tên tệp của `ADR-0057`, `ADR-0058`, `ADR-0059` trong `docs/adr/`; đã đối chiếu nội dung qua `PROTOCOL §20`, `ADR-0060`, `ADR-0070` và `references/windows-testing.md`.
+- Các phép đo trên ứng viên `T` (A1–A6, CI, `full_mutant_audit`, Windows) chưa chạy vì chưa có ứng viên mã — không tính là finding.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1888",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "fb20e63aa56042e807ed4b32ff08237580bc0c51f00a6c35669b431710c0b6ce",
+  "luc": "2026-12-24T14:15:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-01",
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "muc": "P2"
+    },
+    {
+      "id": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-04",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "muc": "P2"
+    },
+    {
+      "id": "D-05",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P2"
+    },
+    {
+      "id": "D-06",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-07",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "finding_ids": ["D-01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": ["D-02", "D-03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": ["D-04"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": ["D-05"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": ["D-06"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": ["D-07"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: changes_requested

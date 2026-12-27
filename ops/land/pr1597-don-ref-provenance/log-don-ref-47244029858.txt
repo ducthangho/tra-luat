@@ -1,0 +1,177 @@
+﻿2026-12-04T01:33:29.2287321Z Current runner version: '2.338.2'
+2026-12-04T01:33:29.2322059Z ##[group]Runner Image Provisioner
+2026-12-04T01:33:29.2323362Z Hosted Compute Agent
+2026-12-04T01:33:29.2324147Z Version: 20261111.635
+2026-12-04T01:33:29.2324953Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-04T01:33:29.2326036Z Build Date: 2026-11-11T01:49:01Z
+2026-12-04T01:33:29.2326955Z Worker ID: {89048add-2c25-4df7-b36f-29822bba20c5}
+2026-12-04T01:33:29.2327993Z Region: eastus2
+2026-12-04T01:33:29.2328715Z Cloud: Azure
+2026-12-04T01:33:29.2329406Z ##[endgroup]
+2026-12-04T01:33:29.2331583Z ##[group]Operating System
+2026-12-04T01:33:29.2332414Z Ubuntu
+2026-12-04T01:33:29.2333506Z 26.04.1
+2026-12-04T01:33:29.2334260Z LTS
+2026-12-04T01:33:29.2334919Z ##[endgroup]
+2026-12-04T01:33:29.2335741Z ##[group]Runner Image
+2026-12-04T01:33:29.2336606Z Image: ubuntu-26.04
+2026-12-04T01:33:29.2337951Z Version: 20261129.15.1
+2026-12-04T01:33:29.2339754Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-04T01:33:29.2342270Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-04T01:33:29.2343678Z ##[endgroup]
+2026-12-04T01:33:29.2345115Z ##[group]GITHUB_TOKEN Permissions
+2026-12-04T01:33:29.2348334Z Contents: write
+2026-12-04T01:33:29.2349214Z Metadata: read
+2026-12-04T01:33:29.2350265Z ##[endgroup]
+2026-12-04T01:33:29.2353204Z Secret source: Actions
+2026-12-04T01:33:29.2354516Z Cache mode: write
+2026-12-04T01:33:29.2355904Z Prepare workflow directory
+2026-12-04T01:33:29.2816073Z Prepare all required actions
+2026-12-04T01:33:29.2917602Z Getting action download info
+2026-12-04T01:33:29.4655395Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-04T01:33:29.6253467Z Complete job name: don
+2026-12-04T01:33:29.7117773Z ##[group]Run actions/checkout@v4
+2026-12-04T01:33:29.7119597Z with:
+2026-12-04T01:33:29.7120642Z   fetch-depth: 1
+2026-12-04T01:33:29.7121441Z   repository: ducthangho/tra-luat
+2026-12-04T01:33:29.7127285Z   token: ***
+2026-12-04T01:33:29.7127919Z   ssh-strict: true
+2026-12-04T01:33:29.7128700Z   ssh-user: git
+2026-12-04T01:33:29.7129482Z   persist-credentials: true
+2026-12-04T01:33:29.7130577Z   clean: true
+2026-12-04T01:33:29.7131350Z   sparse-checkout-cone-mode: true
+2026-12-04T01:33:29.7132189Z   fetch-tags: false
+2026-12-04T01:33:29.7132897Z   show-progress: true
+2026-12-04T01:33:29.7133558Z   lfs: false
+2026-12-04T01:33:29.7134263Z   submodules: false
+2026-12-04T01:33:29.7134996Z   set-safe-directory: true
+2026-12-04T01:33:29.7135849Z   allow-unsafe-pr-checkout: false
+2026-12-04T01:33:29.7137161Z ##[endgroup]
+2026-12-04T01:33:29.9617731Z Syncing repository: ducthangho/tra-luat
+2026-12-04T01:33:29.9621396Z ##[group]Getting Git version info
+2026-12-04T01:33:29.9623031Z Working directory is '/home/runner/work/tra-luat/tra-luat'
+2026-12-04T01:33:29.9624848Z [command]/usr/bin/git version
+2026-12-04T01:33:29.9625829Z git version 2.56.1
+2026-12-04T01:33:29.9628868Z ##[endgroup]
+2026-12-04T01:33:29.9643114Z Temporarily overriding HOME='/home/runner/work/_temp/b834f87d-be9f-4c06-bad6-049a067fe67a' before making global git config changes
+2026-12-04T01:33:29.9646374Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:33:29.9648847Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tra-luat/tra-luat
+2026-12-04T01:33:29.9704330Z Deleting the contents of '/home/runner/work/tra-luat/tra-luat'
+2026-12-04T01:33:29.9707625Z ##[group]Initializing the repository
+2026-12-04T01:33:29.9712426Z [command]/usr/bin/git init /home/runner/work/tra-luat/tra-luat
+2026-12-04T01:33:29.9803181Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-04T01:33:29.9804492Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-04T01:33:29.9805670Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-04T01:33:29.9806563Z hint: call:
+2026-12-04T01:33:29.9807385Z hint:
+2026-12-04T01:33:29.9808146Z hint: 	git config --global init.defaultBranch <name>
+2026-12-04T01:33:29.9808903Z hint:
+2026-12-04T01:33:29.9809792Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-04T01:33:29.9811441Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-04T01:33:29.9812713Z hint:
+2026-12-04T01:33:29.9813620Z hint: 	git branch -m <name>
+2026-12-04T01:33:29.9814496Z hint:
+2026-12-04T01:33:29.9815585Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-04T01:33:29.9817166Z Initialized empty Git repository in /home/runner/work/tra-luat/tra-luat/.git/
+2026-12-04T01:33:29.9822661Z [command]/usr/bin/git remote add origin https://github.com/ducthangho/tra-luat
+2026-12-04T01:33:29.9872018Z ##[endgroup]
+2026-12-04T01:33:29.9873489Z ##[group]Disabling automatic garbage collection
+2026-12-04T01:33:29.9875644Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-04T01:33:29.9905149Z ##[endgroup]
+2026-12-04T01:33:29.9906166Z ##[group]Setting up auth
+2026-12-04T01:33:29.9910654Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:33:29.9937597Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T01:33:30.0291221Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:33:30.0318665Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T01:33:30.0536292Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:33:30.0566684Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T01:33:30.0785034Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-04T01:33:30.0825966Z ##[endgroup]
+2026-12-04T01:33:30.0827127Z ##[group]Fetching the repository
+2026-12-04T01:33:30.0838344Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +6e370522487cee3327cf66e23a1f2e6ec0a19a8a:refs/remotes/origin/master
+2026-12-04T01:33:34.3470020Z From https://github.com/ducthangho/tra-luat
+2026-12-04T01:33:34.3471359Z  * [new ref]           6e370522487cee3327cf66e23a1f2e6ec0a19a8a -> origin/master
+2026-12-04T01:33:34.3474625Z ##[endgroup]
+2026-12-04T01:33:34.3475862Z ##[group]Determining the checkout info
+2026-12-04T01:33:34.3476978Z ##[endgroup]
+2026-12-04T01:33:34.3482781Z [command]/usr/bin/git sparse-checkout disable
+2026-12-04T01:33:34.3542939Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-04T01:33:34.3575242Z ##[group]Checking out the ref
+2026-12-04T01:33:34.3581620Z [command]/usr/bin/git checkout --progress --force -B master refs/remotes/origin/master
+2026-12-04T01:33:35.3839018Z Updating files:  85% (16798/19594)
+2026-12-04T01:33:35.3984027Z Updating files:  86% (16851/19594)
+2026-12-04T01:33:35.4058493Z Updating files:  87% (17047/19594)
+2026-12-04T01:33:35.4100827Z Updating files:  88% (17243/19594)
+2026-12-04T01:33:35.4258412Z Updating files:  89% (17439/19594)
+2026-12-04T01:33:35.4329586Z Updating files:  90% (17635/19594)
+2026-12-04T01:33:35.4434641Z Updating files:  91% (17831/19594)
+2026-12-04T01:33:35.4587998Z Updating files:  92% (18027/19594)
+2026-12-04T01:33:35.4921548Z Updating files:  93% (18223/19594)
+2026-12-04T01:33:35.5794891Z Updating files:  94% (18419/19594)
+2026-12-04T01:33:35.6093505Z Updating files:  95% (18615/19594)
+2026-12-04T01:33:35.6184902Z Updating files:  96% (18811/19594)
+2026-12-04T01:33:35.6267007Z Updating files:  97% (19007/19594)
+2026-12-04T01:33:35.6414247Z Updating files:  98% (19203/19594)
+2026-12-04T01:33:35.6832754Z Updating files:  99% (19399/19594)
+2026-12-04T01:33:35.6833538Z Updating files: 100% (19594/19594)
+2026-12-04T01:33:35.6834341Z Updating files: 100% (19594/19594), done.
+2026-12-04T01:33:35.7024076Z Reset branch 'master'
+2026-12-04T01:33:35.7030064Z branch 'master' set up to track 'origin/master'.
+2026-12-04T01:33:35.7074150Z ##[endgroup]
+2026-12-04T01:33:35.7124895Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T01:33:35.7146788Z 6e370522487cee3327cf66e23a1f2e6ec0a19a8a
+2026-12-04T01:33:35.7397308Z ##[group]Run set -euo pipefail
+2026-12-04T01:33:35.7433913Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:33:35.7434309Z env:
+2026-12-04T01:33:35.7434686Z   HANH_DONG: xoa-nhanh
+2026-12-04T01:33:35.7435019Z   REF: claude/stoic-gauss-zguhru
+2026-12-04T01:33:35.7435342Z   SHA: 
+2026-12-04T01:33:35.7435678Z   CHI_THU: false
+2026-12-04T01:33:35.7436089Z   LY_DO: don nhanh PR #1597 da merge (4f19106)
+2026-12-04T01:33:35.7436459Z ##[endgroup]
+2026-12-04T01:33:35.7508373Z hành động : xoa-nhanh
+2026-12-04T01:33:35.7509450Z ref       : claude/stoic-gauss-zguhru
+2026-12-04T01:33:35.7510247Z sha       : (không)
+2026-12-04T01:33:35.7510883Z chỉ thử   : false
+2026-12-04T01:33:35.7511331Z người bấm : ducthangho
+2026-12-04T01:33:35.7511884Z lý do     : don nhanh PR #1597 da merge (4f19106)
+2026-12-04T01:33:35.7574254Z ##[group]Run set -euo pipefail
+2026-12-04T01:33:35.7731209Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:33:35.7731624Z env:
+2026-12-04T01:33:35.7731934Z   HANH_DONG: xoa-nhanh
+2026-12-04T01:33:35.7732294Z   REF: claude/stoic-gauss-zguhru
+2026-12-04T01:33:35.7732658Z   SHA: 
+2026-12-04T01:33:35.7732929Z   XAC_NHAN: XOA
+2026-12-04T01:33:35.7735804Z   GH_TOKEN: ***
+2026-12-04T01:33:35.7736126Z ##[endgroup]
+2026-12-04T01:33:36.2461849Z nhánh mặc định đo được: master
+2026-12-04T01:33:37.4588165Z cho phép: 'claude/stoic-gauss-zguhru' (7aa945f7eda71be3049147bc06a528ca8cbca87e) — 0 commit ngoài master
+2026-12-04T01:33:37.4606675Z chốt qua: 1 ref
+2026-12-04T01:33:37.4678050Z ##[group]Run set -euo pipefail
+2026-12-04T01:33:37.4757221Z shell: /usr/bin/bash -e {0}
+2026-12-04T01:33:37.4757620Z env:
+2026-12-04T01:33:37.4757899Z   HANH_DONG: xoa-nhanh
+2026-12-04T01:33:37.4758273Z   REF: claude/stoic-gauss-zguhru
+2026-12-04T01:33:37.4758604Z   SHA: 
+2026-12-04T01:33:37.4758879Z   CHI_THU: false
+2026-12-04T01:33:37.4761682Z   GH_TOKEN: ***
+2026-12-04T01:33:37.4762046Z ##[endgroup]
+2026-12-04T01:33:39.0004472Z To https://github.com/ducthangho/tra-luat
+2026-12-04T01:33:39.0005178Z  - [deleted]           claude/stoic-gauss-zguhru
+2026-12-04T01:33:39.2658747Z đã xoá và ĐO LẠI: heads/claude/stoic-gauss-zguhru không còn (chờ 0s)
+2026-12-04T01:33:39.2788213Z Post job cleanup.
+2026-12-04T01:33:39.3593972Z [command]/usr/bin/git version
+2026-12-04T01:33:39.3629103Z git version 2.56.1
+2026-12-04T01:33:39.3661797Z Temporarily overriding HOME='/home/runner/work/_temp/b38b37e4-bfc6-4572-9ab6-b3273c94c6a8' before making global git config changes
+2026-12-04T01:33:39.3662737Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-04T01:33:39.3667341Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/tra-luat/tra-luat
+2026-12-04T01:33:39.3702691Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-04T01:33:39.3733990Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-04T01:33:39.3988556Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-04T01:33:39.4009235Z http.https://github.com/.extraheader
+2026-12-04T01:33:39.4018046Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-04T01:33:39.4049622Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-04T01:33:39.4297371Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-04T01:33:39.4325167Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-04T01:33:39.4712639Z Cleaning up orphan processes
+2026-12-04T01:33:39.5049633Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

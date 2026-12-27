@@ -1,0 +1,2 @@
+bin/**/dkmt-* -text
+bin/SHA256SUMS text eol=lf

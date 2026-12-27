@@ -1,0 +1,87 @@
+# LLM-TU-NOI-BAO-GOM r5: `tl llm-khai-niem` nhận thêm từ nối và các dạng gặp trong kho nền (đặc tả đóng băng)
+
+- **Packet:** #1604. Revision 5, generation 1 — sau **Review Rescue Checkpoint** thứ hai ở lượt 5 (lời gọi 6/10,
+  `REQUEST_CHANGES` F1 P2 · F2 P3, verdict `ops/acceptance/llm-tu-noi-bao-gom/r4/review-6-codex/VERDICT.md`; lượt 4, lời gọi
+  5/10, verdict `r4/review-5-codex/VERDICT.md`; lời gọi 4/10 chết vì đĩa đầy, không verdict): ba chuyển tiếp liên tiếp đóng
+  dưới 50% lớp. Chủ kho 03-12-2026 chọn (E3): F1 (nhãn gõ tay trong điểm đánh số tự động) là NỢ ĐÃ KHAI — §3 r5; F2 gom bước
+  chuẩn bị trước model về `llm_route` — §2.7 r5. r4 đã thay r3 sau **Review Rescue Checkpoint** (protocol §12) ở lượt 3 (lời gọi 3/10,
+  `REQUEST_CHANGES` F1–F5, verdict `ops/acceptance/llm-tu-noi-bao-gom/r3/review-3-codex/VERDICT.md`): hai chuyển tiếp liên
+  tiếp đóng dưới 50% lớp. Executor xét lại cách làm, hỏi chủ kho theo E3 (`ADR-0067`); chủ kho 03-12-2026 chọn hai điểm ở §2.1
+  r4 và §3 r4. r3 đã thay r2 sau cross-review Codex lượt 2, lời gọi 2/10, `REQUEST_CHANGES`
+  F1–F6; verdict ở `ops/acceptance/llm-tu-noi-bao-gom/r2/review-2-codex/VERDICT.md`). r2 đã thay r1 sau cross-review Codex lượt 1, lời gọi 1/10, `REQUEST_CHANGES` F1–F5;
+  verdict ở `ops/acceptance/llm-tu-noi-bao-gom/r1/review-1-codex/VERDICT.md`). Role `executor` (Claude), reviewer Codex. Review Class `sensitive` (write set
+  chạm mã runtime trong gói phát hành: `scripts/tl_core/llm_route.py`, `scripts/tl_core/ops_misc.py`).
+- **Căn cứ:** Issue #1604. Thử 34 luật (phiên `session_015GtxrZQYT3Vt8PJdXrjEKg`, 03-12-2026), rồi quét không gọi model
+  558 văn bản kho nền (222 có Điều giải thích từ ngữ, 2.371 khoản). Chủ kho 03-12-2026 chọn: thêm trường `tu_noi`; tập từ nối
+  `là`/`bao gồm`/`gồm`; trần review Codex 10; gộp các lớp "từ nối có dấu `:`", "thuật ngữ trong ngoặc kép", "câu dẫn và dấu
+  NFD", "nháy lửng U+2019 + thông báo rõ".
+- **Nền:** `origin/master` `24d624aa0e043119f8998031c6e70a76e8274b28` (sau merge PR #1517). Nhánh `ccr-89c0d2e2-inanqb`.
+
+## 1. Bất biến giữ nguyên
+- Kết quả luôn mang `can_nguoi_duyet: true`; không đổi đường gọi model, không thêm cờ CLI.
+- Điều 3 Luật 134/2025/QH15 và ba kết quả đã lưu vẫn đạt 8/8 (kết quả không có `tu_noi` ⇒ `"là"`).
+- Mọi chốt chặn của #1525 giữ nguyên trừ đúng các chỗ §2 nới, mỗi chỗ một danh sách cho phép.
+
+## 2. Hành vi mới (`scripts/tl_core/llm_route.py`)
+1. **Từ nối** (`TU_NOI = ("là", "bao gồm", "gồm")`, `_RE_LA` nhóm `tu`): từ nối cấp khoản là từ nối XUẤT HIỆN SỚM NHẤT ngoài
+   ngoặc ở phần đầu khoản. Trước từ nối: khoảng trắng / đầu chuỗi / `:` / `,` (dấu thuộc từ nối, không thuộc thuật ngữ); "Là"
+   viết hoa chỉ nhận ngay sau `:`. Sau từ nối: khoảng trắng hoặc hết chuỗi, được có một `:` (không thuộc định nghĩa).
+   `bao` và `gồm` cách nhau bởi khoảng trắng bất kỳ (kể cả NBSP). `_tu_noi` xét từ nối TRƯỚC chốt `:`; dấu `:` không mở từ
+   nối vẫn trả None (lượt 4 Q1). **r4 (quyết định chủ kho sau checkpoint, thay quy tắc đoán của r2 — danh sách
+   phủ định — và r3 — ranh giới câu):** `gồm`/`bao gồm` CHỈ được nhận khi phần đầu khoản, ngoài ngoặc và cụm trích dẫn, có ĐÚNG
+   MỘT token từ nối (`là`/`gồm`, mọi hoa thường, theo biên từ). Có token thứ hai ở bất cứ đâu ⇒ không có từ nối, dừng trước
+   model. Không đoán phủ định, dấu câu hay ranh giới câu. Từ nối sớm nhất là `là` thì nhận như cũ. Quét tuyến tính. Đo kho nền:
+   69/76 khoản `gồm` vẫn nhận (44/49 văn bản), 0 khoản đổi ranh giới so với r2. `_mo_dau_nhieu_ve` (đường thô) chỉ khép phần đầu khoản tại `là` ĐÚNG DẠNG CŨ (trước là khoảng
+   trắng/đầu dòng, sau không có `:`); với `gồm`/`bao gồm` và các dạng mới `: là`, `: Là`, `,là`, `là:` xét cả dòng (r3, r4) — không lỏng hơn
+   nền ở ca nào.
+2. **Kết quả:** mỗi khái niệm có `tu_noi` (chuỗi, không bắt buộc trong schema). `chuan_hoa_khai_niem`: vắng hoặc `null` ⇒ `"là"` (**r2 F3:** chuỗi rỗng
+   khai tường minh giữ là `""` và bị lệch, không thành `"là"`), gộp
+   khoảng trắng, viết thường; cắt từ nối ở đầu `dinh_nghia` (không phân biệt hoa thường) CHỈ khi `tu_noi` thuộc `TU_NOI`.
+   Prompt nói rõ ba từ nối và dấu `:`/`,` quanh từ nối.
+3. **So nguyên văn** (`lech_nguyen_van`): ngoài thuật ngữ và định nghĩa như cũ, `tu_noi` (viết thường) phải bằng từ nối của
+   nguồn. Thuật ngữ nhận thêm dạng bỏ ĐÚNG MỘT cặp ngoặc kép (`“…”` hoặc `"…"`) bọc TRỌN thuật ngữ nguồn, ruột khác rỗng và
+   không còn dấu ngoặc kép (`_thuat_ngu_nhan`).
+4. **Câu dẫn** (`_RE_CAU_DAN_TRON`, vẫn nguyên dòng): dấu phẩy sau "này" tuỳ chọn; "các"/"những"/"một số" tuỳ chọn; thêm
+   "văn bản" và "luật".
+5. **NFC** (`chuan_nfc`): chữ đoạn .docx và văn bản đầu vào CLI (mọi nguồn) chuẩn hoá NFC TRƯỚC chốt danh sách ký tự; dấu tổ
+   hợp không ghép được vẫn bị chặn.
+6. **Nháy lửng:** `_dong_mo_ho` bỏ qua U+2019 đứng GIỮA hai chữ cái (`_nhay_lung`); đứng rời vẫn mơ hồ.
+7. **Chốt trước model** (`khoan_khong_tu_noi`, CLI `cmd_llm_khai_niem` trong `scripts/tl_core/ops_misc.py`): ranh giới khoản
+   không xác định được (đường thô) ⇒ rc 2 "khong xac dinh duoc ranh gioi khoan"; có khoản không từ nối ⇒ rc 2 nêu số khoản.
+   **r2 (F4), r3 (lượt 2 F4):** "khoản không từ nối" nghĩa là khoản không xác định được HAI VẾ có nội dung (ít nhất một chữ
+   cái hoặc chữ số; vế chỉ là dấu câu là vế thiếu; r4: nhãn điểm đầu dòng — Word sinh hay gõ tay — không tính là nội dung) — cùng một hàm `_hai_ve` dùng cho
+   tiền kiểm và cho `lech_nguyen_van` (`là tài liệu.`, `Hồ sơ gồm:` không điểm con ⇒ rc 2; `Hồ sơ bao gồm:` có điểm con vẫn
+   qua). Cả hai KHÔNG gọi model. r3: logic chốt nằm ở `llm_route.chot_truoc_model`, CLI chỉ in lý do và trả rc 2.
+   **r5 (lượt 4 F1):** khoản từ cấu trúc .docx mang thêm chữ các điểm KHÔNG nhãn (phần tử thứ tư); vế phải đo trên đó (nhãn
+   Word không bao giờ là nội dung); chỉ khoản không có thông tin cấu trúc mới bỏ nhãn gõ tay theo `_RE_DIEM`.
+   **r5 (lượt 5 F2, chủ kho chọn):** NFC, văn bản rỗng, ngân sách + ký tự ngoài danh sách (đường thô) và `chot_truoc_model`
+   gom một hàm `llm_route.van_ban_truoc_model(van_ban, khoan)` → `(văn bản NFC, lý do | None)`; CLI gọi đúng một lần, prompt
+   và phép so dùng văn bản trả về. `so_dieu_tu_tieu_de` tự NFC dòng tiêu đề. Token từ nối trong cụm trích dẫn không được đếm.
+8. **r2 (F2):** đường `--tep .txt` chuẩn hoá NFC ngay sau khi đo ngân sách chữ gốc, TRƯỚC khi đọc số Điều từ tiêu đề —
+   metadata `dieu`, prompt và phép so dùng cùng một chuỗi. **r5:** NFC của metadata nằm trong `so_dieu_tu_tieu_de`, của
+   prompt/phép so trong `van_ban_truoc_model` (cùng một chuỗi NFC cho cả ba nguồn `.txt`, `.docx`, `<số hiệu>`). Trước #1604 hai ca này gọi model rồi trả rc 5 (`[0]` hoặc lệch) — đổi mã thoát có chủ đích.
+
+## 3. Ngoài phạm vi
+Định nghĩa đặt trong điểm (Viễn thông khoản 7, 29); câu khẳng định không từ nối ("được tính bằng", "dùng để chỉ"); thuật
+ngữ một từ trong ngoặc kép trên đường thô (`dau_dong_cho_phep` thu hẹp có chủ đích); gạch nối mềm U+00AD; đoạn tiếp nối không
+đánh số. **r4 (quyết định chủ kho 03-12-2026 — nợ có sẵn, packet riêng):** tiêu đề Điều dạng NFD trên đường
+`<số hiệu>`. Điều được chọn và cắt bởi bộ chọn dùng chung của `tl extract` (`tl.py` `extract_dieu`, `extract_cache.py`), KHÔNG
+đổi ở #1604 (đo: cùng hành vi trên `24d624a`). Khi Điều đích có tiêu đề NFD và phụ lục có Điều cùng số dạng NFC, bộ chọn lấy
+Điều phụ lục và phép so đạt trên văn bản SAI — có trên master trước #1604 (lượt 3 F2). Sửa bộ chọn ở packet riêng. **r5 (quyết định chủ kho 03-12-2026 — nợ đã khai, không sửa ở #1604):** điểm đánh số TỰ
+ĐỘNG trong .docx mà chữ điểm lại mở bằng nhãn GÕ TAY dạng chữ (`a. ?`, `(a) ?`, `B. ?`) và phần còn lại chỉ có dấu câu
+được tính là vế có nội dung (nhãn gõ tay là chữ cái) ⇒ tiền kiểm không chặn và phép so có thể đạt. Không gặp trong 558 văn
+bản kho nền; đoán nhãn gõ tay trong chữ điểm lại đụng giá trị số (`1.5.`) — chính hình dạng đã mở lại lớp này qua các lượt.
+Finding về đúng hình dạng này không tính. Không bump VERSION; không deploy.
+
+## 4. Test
+`scripts/tl_core/llm_route_test.py`: `ca_wp1604_tu_noi`, `ca_wp1604_lop_quet`, `ca_wp1604_luot1` (r2: F1–F5; r3: lượt 2 F1, F3–F6 và chốt trước model qua `chot_truoc_model`; r4: token duy nhất, hậu tố
+`là:`, nhãn điểm không phải nội dung; r5: chữ điểm từ cấu trúc .docx), `ca_wp1604_luot5` (r5: từng bước `van_ban_truoc_model`, tiêu đề NFD, token trong trích dẫn), mỗi chốt §2 một đột biến bị giết bằng
+`TinHieuChotCa`; fixture cũ dùng "gồm" làm khoản không từ nối đổi sang "như sau". `scripts/tl_selftest.py`:
+`r1604_llm_khai_niem_tu_noi_va_chot_truoc_model` (rc 0 kèm `tu_noi`; rc 2 không gọi model cho hai chốt §2.7, khoản thiếu vế; r2: tiêu đề NFD đọc đúng số Điều,
+sai `--dieu` ⇒ rc 2 không gọi model), `r1604_llm_khai_niem_so_hieu_nfc` (r5: đường `<số hiệu>` thân NFD ⇒ rc 0, prompt NFC).
+
+## 5. Nghiệm thu
+1. `python scripts/tl_core/llm_route_test.py`: mọi ca đạt, mọi đột biến bị giết.
+2. `python scripts/tl.py --selftest` N/N; `release-verify RELEASE_MANIFEST.json --strict`; `workflow-audit --strict`,
+   `golden-test`, `determinism-audit --strict`, `doc-claims-check --strict` rc 0; ruff F delta 0.
+3. Cross-review Codex (trần 10 lời gọi) không còn P1/P2/P3 mở, hoặc chủ kho miễn.

@@ -1,0 +1,74 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1978
+packet_id: wp1978
+spec_packet_id: DON-REF-RUN-NAME
+revision: 3
+generation: 1
+lease_id: wp1978-r3-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_khong_co_duong_thay_the: 'Đặc tả r3 mục hop_dong: Codex không gọi được thì dừng chờ, không push, báo chủ kho; không dùng reviewer cùng họ thay Codex.'
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+landed_work_impact: none
+spec_path: ops/specs/wp1978.md
+spec_hash: af7a4c1183e7e908579edc3211350ab938f33b9cfbebe46475a42fb389565cfa
+spec_sha256_required: af7a4c1183e7e908579edc3211350ab938f33b9cfbebe46475a42fb389565cfa
+spec_duyet: 'chủ kho chỉ thị có điều kiện "Review đặc tả trước, nếu xanh thì duyệt băm, cấp lease và thi công" (ghi hộ https://github.com/ducthangho/tra-luat/issues/1978#issuecomment-8099767043); điều kiện đạt: Codex review đặc tả lượt 3 approve trên đúng băm af7a4c11 (https://github.com/ducthangho/tra-luat/issues/1978#issuecomment-8100368719, verdict_lop dac_ta-3)'
+write_set:
+- .github/workflows/ops-don-ref.yml
+- ops/acceptance/wp1978/RESULTS.md
+- ops/don_ref_chot_test.sh
+- ops/leases/wp1978-r3-g1-claude.yaml
+- ops/specs/wp1978.md
+write_set_hash: 7121360c9f50734229bffe1ebf8d044c5219caf1b1bc48933058c3df51028c21
+write_set_hash_rule: sha256 của các đường dẫn write_set đã sắp xếp (LC_ALL=C), nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-26T18:35:53Z'
+  goc_quet: 'fetch đủ refs/heads/* (ls-remote 521 nhánh, thiếu cục bộ 0, kho không nông); origin/master 208b803df8d413d38f8573ee4e435879140b2f1f; 1c9686e..208b803 chỉ sửa .agents/skills/dieu-khien-may-tinh/SKILL.md, không chạm write set'
+  ket_qua: 'ai-dang-giu cho cả 5 đường dẫn write set: NGƯỜI_GIỮ 0'
+branch: agent/wp1978-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+start_from_sha: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+reviewed_sha_required: 1c9686e1a66d1d3f5263d722f302bc9e63a614ef
+reviewed_sha_required_nghia: 'Chưa có head ứng viên; verdict review mã neo exact SHA ứng viên cục bộ (ADR-0060 M12), push đúng một lần sau approve (M5).'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1978#issuecomment-8099767043
+granted_on_instruction_readback: 'chủ kho 26-12: "Review đặc tả trước, nếu xanh thì duyệt băm, cấp lease và thi công".'
+granted_on_instruction_note: 'không cấp: merge/land, deploy, LIVE. Máy Windows M3: ASUS hoặc Desktop thay tra-luat-win (https://github.com/ducthangho/tra-luat/issues/1978#issuecomment-8100157494).'
+recorded_by: 'phiên session_015GtxrazyAyLwN5BiEB52Sq'
+recorder_is_executor: true
+recorder_ghi_chu: 'Phiên này ghi lease theo chỉ thị có điều kiện của chủ kho; điều kiện (review đặc tả độc lập approve trên đúng băm) được nêu ở spec_duyet.'
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'packet mới; r1, r2 chưa từng được cấp lease.'
+leased_at_utc: '2026-12-26T18:36:32Z'
+heartbeat_at: '2026-12-26T18:36:32Z'
+lease_until: '2026-12-27T05:08:57Z'
+lease_expires_at_utc: '2026-12-27T05:08:57Z'
+withdrawn_at_utc: '2026-12-27T05:08:57Z'
+lease_until_ghi_chu: '12h; rút hạn trước merge theo chủ kho (2026-12-27): cổng LEASE_VAO_MAC_DINH chặn PR mang lease còn hạn.'
+attempts_used: 1
+attempts_limit: 2
+budget:
+  codex_review_calls: {used: 0, reserved: 1}
+  codex_review_calls_ghi_chu: 'lời gọi review MÃ; trần theo dòng khai của đặc tả: ADR-0055 và ADR-0069 Q2 (trần nào thấp hơn thắng); không nang_tran (ADR-0069 Q3). Review đặc tả đã dùng 3 lời gọi (r1, r2, r3, mỗi revision một).'
+requires_live: false
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA.'
+dieu_kien_ap_dung: 'ADR-0060 (mặc định theo ADR-0062): M1 0 P0–P2; ADR-0068 review theo lớp; M3 Windows required, đo trên ASUS; M5 push một lần; M6 draft + @codex review; M9 full_mutant_audit; M12 hồ sơ trên Issue #1978 trước push. ADR-0069 dừng sớm theo dòng khai.'

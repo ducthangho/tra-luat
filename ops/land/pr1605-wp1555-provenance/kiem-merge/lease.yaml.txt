@@ -1,0 +1,91 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1555
+packet_id: wp1555
+packet_slug: DOC-KIEM-DONG-WP-D2B
+mission_issue: null
+mission_ghi_chu: 'Issue #1555 tach tu packet #1236, khong thuoc Mission nao (dac ta r4, khoi truong Packet)'
+revision: 4
+generation: 1
+lease_id: wp1555-r4-g1-claude-20261203
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'Lease dau tien cua wp1555. Khong khai bia mo: ai-dang-giu rc=0, NGUOI_GIU 0 tren ca bon tep (414/414 nhanh, tap ten khop ls-remote, 10:08:31Z 03-12-2026); lease wp1466 tung giu docs/PROTOCOL_DA_PHIEN.md da het han va da land (#1586).'
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1555#issuecomment-7369244593
+authority_url: https://github.com/ducthangho/tra-luat/issues/1555#issuecomment-7375311905
+authority_ghi_chu: 'Chu kho xac nhan bam dac ta r4 (a79da073...) va cho xin lease, thi cong (ghi ho 7375311905); chu kho quyet Q5-Q7 theo khuyen nghi (ghi ho 7375248802); quyet dinh mo phien executor (7369244593)'
+authority_caveat: 'Ghi ho quyet dinh chu kho (ADR-0067) qua app claude; loi chu kho nam trong phien session_015GtxrckKfBJdjJN7GPHUXR ngay 03-12-2026'
+recorded_by: claude_code_session_015GtxrckKfBJdjJN7GPHUXR
+recorder_is_dispatcher: false
+recorder_ghi_chu: 'Phien executor ghi ho lease theo lenh mo phien cua dieu phoi #1236 (buoc 3: xin lease theo muc 4 protocol) va loi chu kho; nguoi cap la chu kho, khong phai phien nay'
+executor_session: session_015GtxrckKfBJdjJN7GPHUXR
+executor_ghi_chu: 'Thi cong M1-M5 cua dac ta r4: sua cau liet ke chot cua kiem-merge va kiem-dong-wp trong bon tep tai lieu cho khop ma'
+leased_at_utc: '2026-12-03T10:32:00Z'
+heartbeat_at: '2026-12-03T10:32:00Z'
+lease_until: '2026-12-05T10:32:00Z'
+lease_expires_at_utc: '2026-12-05T10:32:00Z'
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+transport_ghi_chu: 'claude_code chi khai machine/local (packet_loop); phien thuc thi la container cloud remote Linux'
+environment: remote
+operating_system: Linux
+shell: bash
+risk: normal
+review_class: routine
+effective_review_class: sensitive
+effective_review_class_ghi_chu: 'Lop khai routine (Q2, chu kho quyet 26-11); _tinh_lop_tu_write_set tra sensitive cho ca bon duong dan, nen lop hieu luc la sensitive (dac ta r4 muc review_class, Q7)'
+assurance_target: human_audited
+assurance_ghi_chu: 'Q7 (chu kho quyet 03-12): review offline bang mot phien Claude moi truoc push (same_provider_approved, ADR-0060 M12), connector review tren PR draft (M6), va chu kho audit exact head truoc merge (human_audited)'
+reviewer: claude
+reviewer_provider: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+reviewer_independence: 'Phien Claude moi, khong dung lai context cua phien thi cong, chi doc tren exact SHA cuc bo; executor KHONG tu review. Cung ho model nen khong phai cross_approved'
+spec_path: ops/specs/wp1555-r4.md
+spec_ref: refs/heads/ops/wp1555-spec-r4@8177074705ec5dcef6208b6d8ab49743f255fb4a
+spec_source_oid: 8177074705ec5dcef6208b6d8ab49743f255fb4a
+spec_blob: 8f63791a3f088fcce3a52af429693ef4ea785d76
+spec_hash: a79da073b329ec0980d320bb1cf774fa3a066a98fea5b5418140775d3779bd4a
+spec_sha256: a79da073b329ec0980d320bb1cf774fa3a066a98fea5b5418140775d3779bd4a
+spec_ref_ghi_chu: 'dac ta nam tren nhanh ops/wp1555-spec-r4 (PR #1603), chua vao master; ghim OID40. Dinh danh tep la BAM, khong phai ten nhanh'
+branch: agent/wp1555-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+start_from_sha: 24d624aa0e043119f8998031c6e70a76e8274b28
+reviewed_sha_required: 24d624aa0e043119f8998031c6e70a76e8274b28
+write_set:
+- docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+- docs/PROTOCOL_DA_PHIEN.md
+- .claude/skills/land-packets/SKILL.md
+- docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md
+write_set_hash: 466e16b331f1505b9ccb7d2a3be436a3d7317b2ca9ad233ed931b07059915c33
+write_set_hash_scope: sorted NFC casefold exact paths encoded as compact UTF-8 JSON
+write_set_ghi_chu: 'Dung bon tep cua muc write_set dac ta r4, duong dan chinh xac, khong glob. Base = origin/master luc cap (24d624a); bon tep khong doi giua f40e2f4 va 24d624a (git diff --numstat rong)'
+closure_status: 'Da quet ai-dang-giu rc=0, NGUOI_GIU 0 tren ca bon tep (414 nhanh, tap ten khop ls-remote) truoc khi dang; do lai ngay truoc khi day nhanh lease'
+tran_kich_thuoc: '<= 6 tep / <= 450 dong them (ADR-0053@8ab10079, dong khai dau dac ta r4), do git diff --numstat origin/master...<head>; mo phong: 4 tep / 8 dong them; vuot => DUNG truoc review (E2)'
+tran_loi_goi_codex: '10 loi goi Codex (ADR-0055@d2e3052d, dong khai dau dac ta r4); phien executor da dung 0; loi goi connector tren PR draft (M6) cung dem; dem TRUOC moi loi goi. Luot connector tu chay 06:04Z 03-12 (7369433688) khong do phien executor goi; co tinh vao tran hay khong la viec cua chu kho va dieu phoi'
+windows: 'not_required (ADR-0060 M3 buoc 3: moi tep cua diff thi cong la *.md); dac ta khong khai windows: required'
+full_mutant_audit: 'khong bat buoc (ADR-0060 M9): diff khong cham .claude/dev/**, ops/**/*.py hay .github/workflows/**'
+coordination_paths:
+- ops/leases/wp1555-r4-g1-claude-20261203.yaml
+run_minutes: 2880
+heartbeat_required_minutes: 360
+review_sla_minutes: 240
+prohibited_actions:
+- LIVE
+- edit_real_credential
+- self_review
+- self_approve
+- merge
+- land
+- push_truoc_review_approve
+- write_outside_effective_write_set
+- workflow_dispatch
+- sua_ci_yml
+land_authority_note: 'chu kho audit va duyet SHA cu the truoc merge (Q7, human_audited); phien executor khong merge'

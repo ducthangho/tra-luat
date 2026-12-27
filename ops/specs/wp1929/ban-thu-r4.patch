@@ -1,0 +1,292 @@
+diff --git a/docs/adr/0070-don-rac-hai-dot-sau-land-va-lich-don-du-phong.md b/docs/adr/0070-don-rac-hai-dot-sau-land-va-lich-don-du-phong.md
+index de3fb16..ff98d71 100644
+--- a/docs/adr/0070-don-rac-hai-dot-sau-land-va-lich-don-du-phong.md
++++ b/docs/adr/0070-don-rac-hai-dot-sau-land-va-lich-don-du-phong.md
+@@ -45,7 +45,10 @@ tại chỗ) và tệp trên nhánh mặc định (`git grep`) — không chỗ
+ xoá. Bản ghi M8 và biên nhận D10 dẫn hiện vật bằng permalink SHA.
+ 
+ **D6 — Lịch dọn dự phòng.** (a) Workflow GitHub chạy mỗi ngày trên runner GitHub, quét toàn kho, làm đợt 2 cho packet
+-đã đóng và xoá nhánh theo D5, đóng PR theo D7; chạy được khi máy chủ kho tắt. (b) Task Windows trên máy chủ kho mỗi ngày
++đã đóng và xoá nhánh theo D5, đóng PR theo D7; chạy được khi máy chủ kho tắt. Lượt quét toàn kho không xoá và không tạo
++tag cho nhánh có commit đầu nhánh chưa đủ 7 ngày, tính từ ngày committer tới `luc_utc` của biên nhận: gồm cả ngày ở tương
++lai và nhánh đã nằm trong nhánh mặc định; ngày không đọc được thì cũng không xoá. Hai đợt D3, D4 của một packet không
++xét tuổi (#1929). (b) Task Windows trên máy chủ kho mỗi ngày
+ và lúc đăng nhập, `StartWhenAvailable`, lượt lỡ chạy bù; dọn theo D8.
+ 
+ **D7 — Đóng PR.** Khi packet land: đóng mọi PR khác còn mở của cùng packet, comment "thay bởi #X (đã land)". Lịch dọn:
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index d336067..595e1ae 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -31,6 +31,7 @@ HERE = Path(__file__).resolve().parent
+ DAU_GUONG = "don-rac-guong.json"
+ TRAN_CHUA_THEO_DOI = 30 * 1024 * 1024          # D8.lon
+ TUOI_GIU = timedelta(hours=24)                   # D8.tuoi — hằng số, không có cờ đổi
++TUOI_NHANH = timedelta(days=7)                   # D6.tuoi — chỉ lượt quét toàn kho; hằng số, không có cờ đổi
+ GIU_SAO_LUU = timedelta(days=90)                 # H17
+ RE_SAO_LUU = re.compile(r"^(\d{8}T\d{6}Z)-[0-9a-f]{8}$")
+ RE_SHA40 = re.compile(r"^[0-9a-f]{40}$")
+@@ -311,6 +312,14 @@ def dan_url(td, ten):
+     return any(m in cm for m in mau)   # tra tập, O(1) mỗi nhánh
+ 
+ 
++def ngay_theo_sha(g, ds):
++    """D6.tuoi (wp1929): {SHA: giờ committer, giây unix} của các commit `ds`. Git in 0 khi dòng committer hỏng: SHA ấy vắng mặt."""
++    rc, o, e = git(g, "rev-list", "--no-walk=unsorted", "--timestamp", "--stdin", nhap="".join(f"{s}\n" for s in ds).encode())
++    if rc != 0:
++        raise Dung(3, f"đọc ngày commit rc={rc}: {e.decode('utf-8', 'replace').strip()[:300]}")
++    return {s: int(t) for t, s in (d.split(" ") for d in o.decode().splitlines()) if re.fullmatch(r"[1-9][0-9]*", t)}
++
++
+ def xet_xoa(td, ten, sha, dot, tag_gia):
+     """Trả (ma, trang_thai) của điều D5 đầu tiên giữ nhánh, hay (None, None) nếu xoá được."""
+     nam_tron = td.nam_tron(sha)
+@@ -365,9 +374,15 @@ def lenh_nhanh(a, bn):
+         for d in git_ra(td.g, "for-each-ref", "--format=%(committerdate:unix) %(refname:lstrip=2)", "refs/heads").splitlines():
+             t, _, ten = d.partition(" ")
+             tuoi[ten] = int(t)
++    ngay = ngay_theo_sha(td.g, td.nhanh.values()) if a.packet is None else {}
++    moc = (datetime.strptime(bn.d["luc_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc) - TUOI_NHANH).timestamp()
+     da_xu_ly = 0
+     for ten in sorted(ung_vien, key=lambda t: (tuoi.get(t, 0), t)):
+         sha = td.nhanh[ten]
++        t = ngay.get(sha)
++        if a.packet is None and (t is None or t > moc):   # D6.tuoi: trước khi tạo tag, trước trần H4
++            bn.them("nhanh", ten, "khong_do_duoc" if t is None else "giu", sha, "D6.tuoi")
++            continue
+         if a.toi_da is not None and a.ap_dung and da_xu_ly >= a.toi_da:
+             bn.them("nhanh", ten, "chuyen_lich", sha, "H4.toi_da", ghi_chu=f"vượt trần {a.toi_da} nhánh mỗi lượt")
+             continue
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 967d908..7a8f44d 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -140,9 +140,13 @@ os.execv(THAT, [THAT, *a])
+ '''
+ 
+ 
+-def g(cay, *a, nhap=None):
++NGAY_CU = "2001-01-01T00:00:00Z"   # wp1929: ngày committer mặc định của `Kho.nhanh`, đủ cũ để D6.tuoi không giữ
++
++
++def g(cay, *a, nhap=None, luc=None):
++    """`luc`: ngày committer tường minh, thắng biến thừa kế từ môi trường; ngày author luôn là NGAY_CU (wp1929)."""
+     r = subprocess.run([GIT_THAT, "-C", str(cay), *map(str, a)], capture_output=True, input=nhap,
+-                       env=dict(os.environ, **ENV_GIT))   # runner CI không có danh tính git (CI #1783)
++                       env=dict(os.environ, **ENV_GIT, **({"GIT_COMMITTER_DATE": luc, "GIT_AUTHOR_DATE": NGAY_CU} if luc else {})))   # runner CI không có danh tính git (CI #1783)
+     if r.returncode:
+         raise RuntimeError(f"git {a}: {r.stderr.decode()}")
+     return r.stdout.decode().strip()
+@@ -181,13 +185,13 @@ class Kho:
+         self.st = json.loads(self.st_p.read_text())
+         return self.st
+ 
+-    def nhanh(self, ten, tu="master", tep=None, day=True):
++    def nhanh(self, ten, tu="master", tep=None, day=True, luc=NGAY_CU):
+         g(self.w, "checkout", "-q", "-B", ten, tu)
+         for k, v in (tep or {"f_" + ten.replace("/", "_"): ten}).items():
+             p = self.w / k
+             p.parent.mkdir(parents=True, exist_ok=True)
+             p.write_text(v)
+-        g(self.w, "add", "-A"), g(self.w, "commit", "-qm", ten)
++        g(self.w, "add", "-A"), g(self.w, "commit", "-qm", ten, luc=luc)
+         if day:
+             g(self.w, "push", "-q", "-f", "origin", f"{ten}:refs/heads/{ten}")
+         sha = g(self.w, "rev-parse", "HEAD")
+@@ -212,10 +216,14 @@ class Kho:
+         self.st["issues"].setdefault(str(so), {"state": state, "body": "", "comments": []})
+         self.luu()
+ 
+-    def chay(self, *a, ap=False, packet=None, dot=None, nha=None, land=None, rc_mong=None, them=(), cho_sap=False):
++    def chay(self, *a, ap=False, packet=None, dot=None, nha=None, land=None, rc_mong=None, them=(), cho_sap=False, chen=None):
++        """`chen`: mã Python chạy trên mô-đun `m` đã nạp, trước `m.main` — ghim giờ hay tiêm lỗi (wp1929)."""
+         bn = self.t / f"bn{len(list(self.t.glob('bn*')))}.json"
+         cmd = [sys.executable, "-B", MA["don_rac"], a[0], "--repo", REPO, "--remote", self.mc, "--guong", self.t / "guong",
+                "--bien-nhan", bn, *a[1:], *them]
++        if chen:
++            cmd[2:3] = ["-c", "import importlib.util as u, sys\ns = u.spec_from_file_location('don_rac_ma', sys.argv[1])\n"
++                        f"m = u.module_from_spec(s)\ns.loader.exec_module(m)\n{chen}\nraise SystemExit(m.main(sys.argv[2:]))", MA["don_rac"]]
+         if ap:
+             cmd.append("--ap-dung")
+         if packet is not None:
+@@ -297,11 +305,11 @@ def n03_loi_doc_gh_va_lease():
+ 
+ # ------------------------------------------------------------------ H4–H7
+ 
+-def dung_packet(k, so=7, lease_con_han=False):
++def dung_packet(k, so=7, lease_con_han=False, luc=NGAY_CU):
+     """Nhánh mã `claude/wp7` (đã gộp) + nhánh lease `ops/wp7-lease` (chưa gộp) của packet 7."""
+     duong, nd = k.lease(f"wp{so}-r1-g1", so, f"claude/wp{so}", con_han=lease_con_han)
+-    sha_l = k.nhanh(f"ops/wp{so}-lease", tep={duong: nd})
+-    sha_m = k.nhanh(f"claude/wp{so}")
++    sha_l = k.nhanh(f"ops/wp{so}-lease", tep={duong: nd}, luc=luc)
++    sha_m = k.nhanh(f"claude/wp{so}", luc=luc)
+     k.gop(f"claude/wp{so}")
+     return sha_m, sha_l
+ 
+@@ -567,14 +575,9 @@ def d58e_tien_to_bang_chuoi_con():
+ def h4_toi_da_cu_nhat_truoc():
+     """H4 (wp1793): lịch làm thật tối đa N nhánh mỗi lượt, commit đầu cũ nhất trước; còn lại chuyen_lich, nhánh còn nguyên."""
+     with kho() as k:
+-        cu = os.environ.get("GIT_COMMITTER_DATE")
+-        try:
+-            for t, ngay in (("ops/a-moi", "2026-12-03T00:00:00Z"), ("ops/z-cu", "2026-12-01T00:00:00Z"), ("ops/m-giua", "2026-12-02T00:00:00Z")):
+-                os.environ["GIT_COMMITTER_DATE"] = ngay
+-                k.nhanh(t)
+-                k.gop(t)
+-        finally:
+-            os.environ.pop("GIT_COMMITTER_DATE", None) if cu is None else os.environ.__setitem__("GIT_COMMITTER_DATE", cu)
++        for t, ngay in (("ops/a-moi", "2001-12-03T00:00:00Z"), ("ops/z-cu", "2001-12-01T00:00:00Z"), ("ops/m-giua", "2001-12-02T00:00:00Z")):
++            k.nhanh(t, luc=ngay)
++            k.gop(t)
+         _, d, _ = k.chay("nhanh", ap=True, them=("--toi-da", "1"), rc_mong=0)
+         bang(tt(d, "nhanh", "ops/z-cu") == ("da_lam", None) and not k.con("ops/z-cu"), f"nhánh cũ nhất chưa xoá: {d['muc']}")
+         bang(tt(d, "nhanh", "ops/m-giua") == ("chuyen_lich", "H4.toi_da") and k.con("ops/m-giua"), f"{d['muc']}")
+@@ -583,6 +586,92 @@ def h4_toi_da_cu_nhat_truoc():
+         bang(rc == 2 and "--toi-da" in e, f"--toi-da đi với --packet phải rc 2: rc={rc} {e[-200:]}")
+ 
+ 
++L_GIA = "2020-01-08T00:00:00Z"       # `luc_utc` ghim của các ca y: mốc 7 ngày là 2020-01-01T00:00:00Z, đã qua từ lâu
++GHIM = f"""goc_bn = m.BienNhan.__init__
++def bn_gia(self, a):
++    goc_bn(self, a); self.d["luc_utc"] = "{L_GIA}"
++m.BienNhan.__init__ = bn_gia
++"""
++
++
++def khong_xoa(k, d, ten, mong, dau):
++    """Nhánh bị giữ: đúng một mục mang đúng SHA (đủ 40 ký tự) trên máy chủ, còn trên máy chủ, không tag nào mới."""
++    sha = g(k.mc, "for-each-ref", "--format=%(objectname)", f"refs/heads/{ten}")
++    muc = [(m["trang_thai"], m["ma"], m["sha"]) for m in k.muc(d, "nhanh", ten)]
++    bang(muc == [(mong, "D6.tuoi", sha)] and sha, f"{dau} {ten}: {[(x, y, z == sha) for x, y, z in muc]}")
++    bang(not k.muc(d, "tag", f"luu-tru/{ten}") and not g(k.mc, "for-each-ref", f"refs/tags/luu-tru/{ten}"), f"[tag] {ten}")
++
++
++@ca
++def y01_bien_7_ngay_moi_che_do():
++    """D6.tuoi (wp1929): dưới 7 ngày thì giữ, đúng 7 ngày thì xét D5; như nhau ở chạy khô và làm thật, có trần và không trần."""
++    with kho() as k:
++        giu = {"ops/moi-1s": "2020-01-01T00:00:01Z", "ops/moi-gop": "2020-01-07T23:00:00Z", "ops/mai-sau": "2099-01-01T00:00:00Z"}
++        for ten, luc in {**giu, "ops/dung-7": "2020-01-01T00:00:00Z", "ops/cu-1s": "2019-12-31T23:59:59Z"}.items():
++            k.nhanh(ten, luc=luc)
++        k.gop("ops/moi-gop")
++        tran = ("--toi-da", "1")
++        for dau, ap, them, cu, dung in (("[kho]", False, (), "se_lam", ("se_lam", None)), ("[kho tran]", False, tran, "se_lam", ("se_lam", None)),
++                                        ("[tran]", True, tran, "da_lam", ("chuyen_lich", "H4.toi_da")), ("[that]", True, (), None, ("da_lam", None))):
++            _, d, _ = k.chay("nhanh", ap=ap, them=them, rc_mong=0, chen=GHIM)
++            for ten in giu:
++                khong_xoa(k, d, ten, "giu", dau)
++            bang(tt(d, "nhanh", "ops/dung-7") == dung and k.con("ops/dung-7") == (dau != "[that]"), f"[bien] {dau} {tt(d, 'nhanh', 'ops/dung-7')}")
++            bang(tt(d, "nhanh", "ops/cu-1s") == (cu and (cu, None)) and k.con("ops/cu-1s") == (not ap), f"[cu] {dau} {tt(d, 'nhanh', 'ops/cu-1s')}")
++
++
++@ca
++def y02_hai_dot_cua_packet_khong_xet_tuoi():
++    with kho() as k:
++        _, sha_l = dung_packet(k, luc="2020-01-07T00:00:00Z")
++        for dot, ten, nha in ((1, "claude/wp7", None), (2, "ops/wp7-lease", sha_l)):
++            for ap, mong in ((False, "se_lam"), (True, "da_lam")):
++                _, d, _ = k.chay("nhanh", ap=ap, packet=7, dot=dot, nha=nha, rc_mong=0, chen=GHIM)
++                bang(tt(d, "nhanh", ten) == (mong, None) and k.con(ten) == (not ap),
++                     f"[dot{dot}{' that' if ap else ''}] {tt(d, 'nhanh', ten)}")
++
++
++@ca
++def y03_mot_ngay_hong_thi_giu_rieng_nhanh_ay():
++    """Dòng committer hỏng thật (git in 0), và git in rỗng hay chữ: giữ riêng nhánh ấy, nhánh cũ xét sau vẫn được làm."""
++    with kho() as k:
++        nd = g(k.w, "cat-file", "commit", k.nhanh("ops/a-hong", day=False)).encode()
++        nd = re.sub(rb"(?m)^(committer .*>) .*$", rb"\1 hong", nd) + b"\n"
++        sha = g(k.w, "hash-object", "-t", "commit", "-w", "--literally", "--stdin", nhap=nd)
++        g(k.w, "push", "-q", "origin", f"{sha}:refs/heads/ops/a-hong")
++        k.nhanh("ops/z-cu")
++        for gia in ("", "abc", "0"):
++            chen = GHIM + ("goc = m.git\ndef gia(*x, **y):\n    rc, o, e = goc(*x, **y)\n"
++                           f"    return rc, o.replace(b'0 {sha}', b'{gia} {sha}') if '--timestamp' in x else o, e\nm.git = gia")
++            _, d, _ = k.chay("nhanh", ap=gia == "0", them=("--toi-da", "1") if gia == "0" else (), rc_mong=0, chen=chen)
++            khong_xoa(k, d, "ops/a-hong", "khong_do_duoc", f"[hong {gia!r}]")
++            bang(tt(d, "nhanh", "ops/z-cu") == ("da_lam" if gia == "0" else "se_lam", None) and k.con("ops/z-cu") == (gia != "0"),
++                 f"[di tiep] {tt(d, 'nhanh', 'ops/z-cu')}")
++
++
++@ca
++def y04_ngay_cua_dung_sha():
++    """Ref của gương lùi về commit cũ sau khi lượt đã đọc nhánh: ngày vẫn là của SHA mà lượt dùng."""
++    with kho() as k:
++        cu = k.nhanh("ops/cu")
++        k.nhanh("ops/moi", luc="2020-01-07T00:00:00Z")
++        chen = GHIM + (f"goc_td = m.TienDo.__init__\ndef td_gia(self, a):\n    goc_td(self, a)\n"
++                       f"    m.git_ra(self.g, 'update-ref', 'refs/heads/ops/moi', '{cu}')\nm.TienDo.__init__ = td_gia")
++        _, d, _ = k.chay("nhanh", ap=True, rc_mong=0, chen=chen)
++        khong_xoa(k, d, "ops/moi", "giu", "[sha]")
++
++
++@ca
++def y05_ca_lenh_doc_ngay_hong_thi_dung():
++    with kho() as k:
++        k.nhanh("ops/cu")
++        chen = GHIM + "goc = m.git\nm.git = lambda *x, **y: (1, b'', b'gia') if '--timestamp' in x else goc(*x, **y)"
++        for ap in (False, True):
++            rc, d, _ = k.chay("nhanh", ap=ap, chen=chen)
++            bang(rc == 3 and d is None and k.con("ops/cu") and not g(k.mc, "for-each-ref", "refs/tags"),
++                 f"[ca lenh] rc={rc} biên nhận={d is not None} còn={k.con('ops/cu')}")
++
++
+ def _wf():
+     import yaml
+     return yaml.safe_load(MA["wf"].read_text(encoding="utf-8"))
+@@ -1326,6 +1415,54 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("nuot_loi_chi_muc", "don_rac", "        except Dung as e:\n            td._chi_muc = e", "        except Dung as e:\n            td._chi_muc = \"\"", "d58b_tim_loi_khong_do_duoc"),
+     ("toi_da_bo_qua", "don_rac", "        if a.toi_da is not None and a.ap_dung and da_xu_ly >= a.toi_da:", "        if False:", "h4_toi_da_cu_nhat_truoc"),
+     ("toi_da_theo_ten", "don_rac", "    for ten in sorted(ung_vien, key=lambda t: (tuoi.get(t, 0), t)):", "    for ten in sorted(ung_vien):", "h4_toi_da_cu_nhat_truoc"),
++    ("tuoi_bo_chot", "don_rac", "        if a.packet is None and (t is None or t > moc):", "        if False:",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_6_ngay", "don_rac", "TUOI_NHANH = timedelta(days=7)", "TUOI_NHANH = timedelta(days=6)",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_8_ngay", "don_rac", "TUOI_NHANH = timedelta(days=7)", "TUOI_NHANH = timedelta(days=8)",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_doi_dau_bien", "don_rac", "t > moc):", "t >= moc):",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_moc_theo_gio_may", "don_rac", "    moc = (datetime.strptime(bn.d[\"luc_utc\"], \"%Y-%m-%dT%H:%M:%SZ\").replace(tzinfo=timezone.utc)", "    moc = (datetime.now(timezone.utc)",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_theo_author", "don_rac", "    return {s: int(t) for t, s in (", "    o = git_ra(g, \"log\", \"--no-walk\", \"--format=%at %H\", *ds).encode()\n    return {s: int(t) for t, s in (",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_bo_tuong_lai", "don_rac", "t > moc):", "moc < t < moc + 604800):",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_bo_nhanh_da_gop", "don_rac", "t > moc):", "t > moc) and not td.nam_tron(sha):",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_bo_khi_kho_co_tran", "don_rac", "t > moc):", "t > moc) and not (a.toi_da and not a.ap_dung):",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_sau_tran", "don_rac", "t > moc):", "t > moc) and not (a.toi_da and a.ap_dung and da_xu_ly >= a.toi_da):",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_tinh_vao_tran", "don_rac", "\"D6.tuoi\")\n            continue\n", "\"D6.tuoi\")\n            da_xu_ly += 1\n            continue\n",
++     "y03_mot_ngay_hong_thi_giu_rieng_nhanh_ay"),
++    ("tuoi_bo_khi_that_khong_tran", "don_rac", "t > moc):", "t > moc) and not (a.ap_dung and a.toi_da is None):",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_van_tao_tag", "don_rac", "t is None else \"giu\", sha, \"D6.tuoi\")\n", "t is None else \"giu\", sha, \"D6.tuoi\")\n            git(td.g, \"push\", a.remote, f\"{sha}:refs/tags/luu-tru/{ten}\")\n",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_ghi_sai_duoi_sha", "don_rac", "t is None else \"giu\", sha, \"D6.tuoi\")\n", "t is None else \"giu\", sha[:7] + \"0\" * 33, \"D6.tuoi\")\n",
++     "y01_bien_7_ngay_moi_che_do"),
++    ("tuoi_ap_dot_1", "don_rac", "        if a.packet is None and (t is None or t > moc):", "        if (a.packet is None or a.dot == 1) and (True):",
++     "y02_hai_dot_cua_packet_khong_xet_tuoi"),
++    ("tuoi_ap_dot_1_khi_that", "don_rac", "        if a.packet is None and (t is None or t > moc):", "        if (a.packet is None or a.dot == 1 and a.ap_dung) and (True):",
++     "y02_hai_dot_cua_packet_khong_xet_tuoi"),
++    ("tuoi_ap_dot_2", "don_rac", "        if a.packet is None and (t is None or t > moc):", "        if (a.packet is None or a.dot == 2) and (True):",
++     "y02_hai_dot_cua_packet_khong_xet_tuoi"),
++    ("tuoi_ap_dot_2_khi_that", "don_rac", "        if a.packet is None and (t is None or t > moc):", "        if (a.packet is None or a.dot == 2 and a.ap_dung) and (True):",
++     "y02_hai_dot_cua_packet_khong_xet_tuoi"),
++    ("tuoi_so_0_la_cu", "don_rac", "r\"[1-9][0-9]*\"", "r\"[0-9]+\"",
++     "y03_mot_ngay_hong_thi_giu_rieng_nhanh_ay"),
++    ("tuoi_hong_thi_xoa", "don_rac", "(t is None or t > moc)", "t is not None and t > moc",
++     "y03_mot_ngay_hong_thi_giu_rieng_nhanh_ay"),
++    ("tuoi_hong_thi_dung_vong", "don_rac", "\"D6.tuoi\")\n            continue\n", "\"D6.tuoi\")\n            break\n",
++     "y03_mot_ngay_hong_thi_giu_rieng_nhanh_ay"),
++    ("tuoi_ngay_theo_ref", "don_rac", "        t = ngay.get(sha)\n", "        t = int(git_ra(td.g, \"log\", \"-1\", \"--format=%ct\", f\"refs/heads/{ten}\"))\n",
++     "y04_ngay_cua_dung_sha"),
++    ("tuoi_nuot_loi_lenh", "don_rac", "    if rc != 0:\n        raise Dung(3, f\"đọc ngày", "    if False:\n        raise Dung(3, f\"đọc ngày",
++     "y05_ca_lenh_doc_ngay_hong_thi_dung"),
++    ("tuoi_loi_lenh_van_ghi_bien_nhan", "don_rac", "    ngay = ngay_theo_sha(td.g, td.nhanh.values()) if a.packet is None else {}\n", "    try:\n        ngay = ngay_theo_sha(td.g, td.nhanh.values()) if a.packet is None else {}\n    except Dung:\n        Path(a.bien_nhan).write_text(json.dumps(bn.d), encoding=\"utf-8\")\n        raise\n",
++     "y05_ca_lenh_doc_ngay_hong_thi_dung"),
+     ("toi_da_voi_packet", "don_rac", "    if getattr(a, \"toi_da\", None) is not None and (a.packet is not None or a.toi_da < 1):", "    if False:", "h4_toi_da_cu_nhat_truoc"),
+     ("wf_lam_that_vo_dk", "wf", "          if [ \"$LAM_THAT\" = \"true\" ]; then co=(--ap-dung --toi-da \"$TOI_DA\"); fi", "          co=(--ap-dung --toi-da \"$TOI_DA\")", "l02_workflow_mac_dinh_chay_kho"),
+     ("wf_bieu_thuc_rong", "wf", "(github.event_name == 'workflow_dispatch' && inputs.ap_dung) }}", "(github.event_name == 'workflow_dispatch') }}", "l02_workflow_mac_dinh_chay_kho"),

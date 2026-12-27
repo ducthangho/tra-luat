@@ -1,0 +1,15 @@
+2026-12-04T01:35:24.0974807Z Image: ubuntu-26.04
+2026-12-04T01:35:25.0402461Z ##[group]Run git config --global core.autocrlf false
+2026-12-04T01:35:25.1847433Z ##[group]Run actions/checkout@v4
+2026-12-04T01:35:34.6768003Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2026-12-04T01:35:34.6768124Z 6e370522487cee3327cf66e23a1f2e6ec0a19a8a
+2026-12-04T01:35:35.9833392Z [command]/usr/bin/git log -1 --format=%H
+2026-12-04T01:35:35.9856002Z 6e370522487cee3327cf66e23a1f2e6ec0a19a8a
+2026-12-04T01:35:36.0052352Z ##[group]Run actions/setup-python@v5
+2026-12-04T01:35:36.2848267Z ##[group]Run python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+2026-12-04T01:35:39.2759181Z ##[group]Run bash ops/cai_actionlint.sh
+2026-12-04T01:35:39.4586580Z ##[group]Run bash ops/cai_cong_cu.sh shellcheck
+2026-12-04T01:35:41.5863483Z ##[group]Run bash ops/cai_cong_cu.sh rg
+2026-12-04T01:35:45.4331149Z ##[group]Run python ops/cong_cu.py kiem-tra --json
+2026-12-04T01:35:46.2412631Z ##[group]Run python -m pip install --quiet ruff==0.15.15
+2026-12-04T01:35:47.2934195Z ##[group]Run python .claude/dev/ci_dang_ky_test.py --chay

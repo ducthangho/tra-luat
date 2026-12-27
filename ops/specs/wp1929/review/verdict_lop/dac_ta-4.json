@@ -1,0 +1,95 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1929",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "16b37522c4ea032a84db0bb4608675831ebb116f6a3779c926d6fb63a5ad9c74",
+  "luc": "2026-12-26T08:23:27Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1929/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "ngay-hong-lam-sap-xep-dung-ca-luot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tuoi-khong-neo-sha",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "anh-chup-h1-doi-nghia-lenh-dung-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ngay-hong-lam-sap-xep-dung-ca-luot",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "tuoi-khong-neo-sha",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "mutants.py: S3 chết ở y01, y03, y04 với đúng dấu; tuổi đọc theo ref chết ở [sha]."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "mutants.py: 24/24 đúng dấu; S4 chết ở [ca lenh]; N7 sống ở y01 và H4. probe.py order xác nhận thứ tự mục chạy khô đảo."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "evidence.py: N5 thiếu mẫu, N6 đỏ, nhưng S6 bỏ một mục nhánh mới hoặc thêm một tên nhánh giả vẫn ĐẠT."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "anh-chup-h1-doi-nghia-lenh-dung-chung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "meta.py và probe.py: byte bốn cấu phần giữ nguyên; N1–N3 cùng kết quả hai bản; H1 đọc SHA chưa đối chiếu và CAS giữ remote mới ở cả hai."
+    }
+  ]
+}

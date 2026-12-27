@@ -21773,6 +21773,8 @@ def run() -> int:
     _t110("r973_secrets_keygen", _c973_c1)
 
     # ═══ r1000 — WP1038 CLOUD-SETUP-P2A-EXEC: agent-creds-exec · biến CHỈ cho tiến trình con · fail-close ═══
+    # #1808 B5: các ca dưới đo đường CHUNG `--claude`. `--gemini` không còn chạy lệnh tuỳ ý (argv cố định, handshake
+    # stdin, biên nhận JSON): a2 giữ chốt "khuôn cũ bị từ chối"; hành vi trong ở fragment `wp1808_agent_creds_b2_b5`.
     # Hermetic: tải công khai = đồ giả GIỮ TRẠNG THÁI đếm lời gọi; khoá/fileId là fixture (ghi đè biến thật của máy).
     import shutil as _sh1000, subprocess as _sp1000, builtins as _bi1000, io as _io1000, hashlib as _hl1000
     _K1000 = "k1000-khoa-gia-fixture-0123456789abcdef"
@@ -21822,25 +21824,24 @@ def run() -> int:
 
     def _c1000_a1(d, chay):
         sau = []   # _exec1000 xoá hai biến khỏi os.environ TRƯỚC lệnh ⇒ "trước đó vắng" là điều kiện dựng sẵn
-        rc, _, kq = chay(["--claude", "--gemini"], xem=lambda: sau.extend(v in _os973.environ for v in _V1000))
+        rc, _, kq = chay(["--claude"], xem=lambda: sau.extend(v in _os973.environ for v in _V1000))
         return rc == 0 and sau == [False, False] and kq["bien"] == {
-            "CLAUDE_CODE_OAUTH_TOKEN": _h1000(_S1000["claude_oauth_token"]), "GEMINI_API_KEY": _h1000(_S1000["antigravity_api_key"])}
+            "CLAUDE_CODE_OAUTH_TOKEN": _h1000(_S1000["claude_oauth_token"])}
     _t110("r1000_exec_dat_bien_chi_cho_con", lambda: _con1000(_c1000_a1))
 
     def _c1000_a2(d, chay):
-        g, c = chay(["--gemini"])[2], chay(["--claude"])[2]
-        return (g["bien"] == {"GEMINI_API_KEY": _h1000(_S1000["antigravity_api_key"])}
-                and c["bien"] == {"CLAUDE_CODE_OAUTH_TOKEN": _h1000(_S1000["claude_oauth_token"])})
+        # Khuôn cũ (lệnh tuỳ ý sau `--gemini`, hoặc ghép hai cờ) ⇒ rc 2, con KHÔNG chạy (kq None), không tải gói.
+        cu = [(co, chay(co), _exec1000([*co, "--", "con1000"])) for co in (["--gemini"], ["--claude", "--gemini"])]
+        return (all(k[0] == 2 and k[2] is None and e[0] == 2 and e[2] == [] for _, k, e in cu)
+                and chay(["--claude"])[2]["bien"] == {"CLAUDE_CODE_OAUTH_TOKEN": _h1000(_S1000["claude_oauth_token"])})
     _t110("r1000_exec_chi_dat_khoa_duoc_yeu_cau", lambda: _con1000(_c1000_a2))
 
-    # nhánh fail-close: tải lỗi · thiếu khoá gốc · khoá sai · schema 2/true · thiếu khoá Claude/Gemini · khoá rỗng
+    # nhánh fail-close: tải lỗi · thiếu khoá gốc · khoá sai · schema 2/true · thiếu khoá Claude · khoá rỗng
+    # (thiếu/rỗng khoá Gemini và schema sai trên đường `--gemini`: fragment `wp1808_agent_creds_b2_b5`)
     _HONG1000 = (("tai_loi", {}, {}), ("thieu_master", {"TL_MASTER_KEY": None}, None),
                  ("khoa_sai", {}, {"AC1000": _blob1000(k="khoa-KHAC-" + _K1000)}),
                  ("schema_2", {}, {"AC1000": _blob1000({"schema": 2, **_S1000})}),
                  ("schema_true", {}, {"AC1000": _blob1000({"schema": True, **_S1000})}),   # review F02: True == 1
-                 ("thieu_gemini", {}, {"AC1000": _blob1000({"schema": 1, "claude_oauth_token": "SENT1000-claude"})}),
-                 ("gemini_rong", {}, {"AC1000": _blob1000({"schema": 1, "claude_oauth_token": "SENT1000-claude",
-                                                           "antigravity_api_key": ""})}),
                  ("thieu_khoa", {}, {"AC1000": _blob1000({"schema": 1, "antigravity_api_key": "SENT1000-gemini"})}),
                  ("khoa_rong", {}, {"AC1000": _blob1000({"schema": 1, "claude_oauth_token": " ",
                                                          "antigravity_api_key": "SENT1000-gemini"})}))
@@ -21850,7 +21851,7 @@ def run() -> int:
         kq = []
         for ten, env, drv in _HONG1000:
             n = []
-            rc, out, _ = _exec1000(["--claude", "--gemini", "--", "con1000"], env, drv, which=lambda x: "/con1000",
+            rc, out, _ = _exec1000(["--claude", "--", "con1000"], env, drv, which=lambda x: "/con1000",
                                    run=lambda *a, **k: n.append(1) or _sp1000.CompletedProcess(a, 0))
             kq.append((ten, rc, len(n), out))
         n = []
@@ -21858,13 +21859,13 @@ def run() -> int:
                                run=lambda *a, **k: n.append(1) or _sp1000.CompletedProcess(a, 0))
         def _os_loi(*a, **k):
             raise OSError("exec1000")
-        rc2, out2, _ = _exec1000(["--claude", "--gemini", "--", "con1000"], which=lambda x: "/con1000", run=_os_loi)
+        rc2, out2, _ = _exec1000(["--claude", "--", "con1000"], which=lambda x: "/con1000", run=_os_loi)
         return kq + [("rc127", rc, len(n), out), ("rc126", rc2, 0, out2)]
 
     def _c1000_a3():
         kq = _nhanh1000()
-        return (len(kq) == 11 and all(rc == 4 and n == 0 for _, rc, n, _ in kq[:9])
-                and kq[9][1:3] == (127, 0) and kq[10][1] == 126)
+        return (len(kq) == 9 and all(rc == 4 and n == 0 for _, rc, n, _ in kq[:7])
+                and kq[7][1:3] == (127, 0) and kq[8][1] == 126)
     _t110("r1000_exec_fail_close", _c1000_a3)
 
     def _c1000_a4(d, chay):
@@ -21872,7 +21873,7 @@ def run() -> int:
     _t110("r1000_exec_tra_nguyen_rc_con", lambda: _con1000(_c1000_a4))
 
     def _c1000_a5(d, chay):
-        outs = [chay(["--claude", "--gemini"])[1]] + [x[3] for x in _nhanh1000()]
+        outs = [chay(co)[1] for co in (["--claude"], ["--gemini"], ["--claude", "--gemini"])] + [x[3] for x in _nhanh1000()]
         return len(outs) == 12 and all(s not in o for s in _S1000.values() for o in outs)
     _t110("r1000_exec_khong_in_gia_tri", lambda: _con1000(_c1000_a5))
 
@@ -21891,9 +21892,9 @@ def run() -> int:
         def _w(x):
             hoi.append(x)
             return {"con1000": "/duong/con1000"}.get(x)
-        rc1, _, _ = _exec1000(["--gemini", "--", "con1000", "-v"], which=_w,
+        rc1, _, _ = _exec1000(["--claude", "--", "con1000", "-v"], which=_w,
                               run=lambda a, **k: n.append(a) or _sp1000.CompletedProcess(a, 0))
-        rc2, _, _ = _exec1000(["--gemini", "--", "khong1000"], which=_w,
+        rc2, _, _ = _exec1000(["--claude", "--", "khong1000"], which=_w,
                               run=lambda a, **k: n.append(a) or _sp1000.CompletedProcess(a, 0))
         return (rc1, rc2) == (0, 127) and hoi == ["con1000", "khong1000"] and n == [["/duong/con1000", "-v"]]
     _t110("r1000_exec_resolve_which", _c1000_a8)
@@ -21908,7 +21909,7 @@ def run() -> int:
     def _c1000_a10():
         drv, tai = {"AC1000": _blob1000()}, []
         for _ in range(2):
-            tai += _exec1000(["--gemini", "--", "x"], drv=drv, which=lambda x: "/x",
+            tai += _exec1000(["--claude", "--", "x"], drv=drv, which=lambda x: "/x",
                              run=lambda a, **k: _sp1000.CompletedProcess(a, 0))[2]
         return tai == ["AC1000", "AC1000"]
     _t110("r1000_exec_tai_moi_lan", _c1000_a10)
@@ -21941,7 +21942,7 @@ def run() -> int:
             try:
                 for (m, n), la_ghi in goc.items():
                     setattr(m, n, _boc(o[(m, n)], la_ghi))
-                rc = _exec1000(["--claude", "--gemini", "--", "x"], which=lambda x: "/x",
+                rc = _exec1000(["--claude", "--", "x"], which=lambda x: "/x",
                                run=lambda a, env=None, **k: envs.append(env) or _sp1000.CompletedProcess(a, 0))[0]
             finally:
                 for (m, n), f in o.items():
@@ -21950,7 +21951,8 @@ def run() -> int:
                 _os973.chdir(cwd)
                 _env110_restore(sav)
             byte = [p.read_bytes() for x in dirs for p in x.rglob("*") if p.is_file()]
-        return (rc == 0 and ghi == [] and len(envs) == 1 and envs[0]["GEMINI_API_KEY"] == _S1000["antigravity_api_key"]
+        return (rc == 0 and ghi == [] and len(envs) == 1
+                and envs[0]["CLAUDE_CODE_OAUTH_TOKEN"] == _S1000["claude_oauth_token"] and "GEMINI_API_KEY" not in envs[0]
                 and not any(s.encode() in b for s in _S1000.values() for b in byte))
     _t110("r1000_exec_khong_ghi_dia", _c1000_a11)
 
@@ -22775,7 +22777,10 @@ def run() -> int:
         # KÊ KHAI SLOT (BUNDLED-TACH-MANH): 185 → **186** = + scripts/tl_test_fragments_bundled_2.py. Trần Package 200 (ZIP 187 entry).
         # KÊ KHAI SLOT (r380 — `tl llm-order`/`llm-khai-niem`, PR #1503): 186 → **187** = + `scripts/tl_core/llm_route.py`
         # (lõi RUNTIME, không loại được; bộ test `llm_route_test.py` vào `_RELEASE_EXCLUDE_NAMES_ANYWHERE`). Trần 200 còn 13 khe.
-        ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 187
+        # KÊ KHAI SLOT (#1808, PR #1849): 187 → **188** = + `scripts/tl_core/agent_creds_id.py` (helper B2 thuần, RUNTIME: `tl_gws`
+        # nạp nó khi `agent-creds-exec --gemini`). Fragment `wp1808_*` bị bộ lọc loại. Trần 200 còn 12 khe.
+        # KÊ KHAI SLOT (#1858): 188 → **190** = + `templates/instruction_r5.md` + `templates/so_tay_r5.md`. Trần 200 còn 10 khe.
+        ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 190
         d = root / "docs"
         # chỉ TỆP thường VẬT LÝ dưới `docs/`: thư mục, symlink (hỏng hay trỏ tới tệp thật) và `docs/` là symlink
         # đều không được tính là còn docs (F1 review wp794 lượt 1–2).
@@ -22839,7 +22844,10 @@ def run() -> int:
             # KÊ KHAI SLOT (BUNDLED-TACH-MANH): 185 → **186** = + scripts/tl_test_fragments_bundled_2.py. Trần Package 200 (ZIP 187 entry).
             # KÊ KHAI SLOT (r380 — `tl llm-order`/`llm-khai-niem`, PR #1503): 186 → **187** = + `scripts/tl_core/llm_route.py`
             # (lõi RUNTIME, không loại được; bộ test `llm_route_test.py` vào `_RELEASE_EXCLUDE_NAMES_ANYWHERE`). Trần 200 còn 13 khe.
-            ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 187
+            # KÊ KHAI SLOT (#1808, PR #1849): 187 → **188** = + `scripts/tl_core/agent_creds_id.py` (helper B2 thuần, RUNTIME: `tl_gws`
+            # nạp nó khi `agent-creds-exec --gemini`). Fragment `wp1808_*` bị bộ lọc loại. Trần 200 còn 12 khe.
+            # KÊ KHAI SLOT (#1858): 188 → **190** = + `templates/instruction_r5.md` + `templates/so_tay_r5.md`. Trần 200 còn 10 khe.
+            ok3 = int(j.get("file_count") or 0) == len(paths) and len(paths) == 190
         # RANG HAI CHIEU tren CAY TAM: khoa VAO => loai; go khoa RA => phai QUAY LAI vao goi.
         # Khong co ve thu hai thi ca chi chung minh "hang co chua chuoi", khong chung minh hang ay
         # CO HIEU LUC — va mot phep kiem khong the do thi khong phai bang chung.
@@ -32227,6 +32235,152 @@ def run() -> int:
                 and _j["can_nguoi_duyet"] is True and "KHONG chung minh ranh gioi" in _j["pham_vi_kiem"])
     _t110("r380_llm_khai_niem_tu_tep_qua_sub", _c380_llm_khai_niem_tu_tep_qua_sub)
 
+    def _c1525_llm_khai_niem_tep_docx_cau_truc():
+        # #1525: `--tep <.docx> --dieu N` ⇒ ranh giới khoản từ danh sách đánh số TỰ ĐỘNG; khoản có điểm đạt, model tách
+        # điểm thành khái niệm riêng ⇒ rc 5; thiếu --dieu ⇒ rc 2; pham_vi_kiem nói rõ nguồn ranh giới.
+        _W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+
+        def _p(t, num=None, il=0):
+            pr = f'<w:pPr><w:numPr><w:ilvl w:val="{il}"/><w:numId w:val="{num}"/></w:numPr></w:pPr>' if num else ""
+            return f'<w:p>{pr}<w:r><w:t xml:space="preserve">{t}</w:t></w:r></w:p>'
+        _num = (f'<w:numbering {_W}><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:numFmt w:val="decimal"/>'
+                '<w:lvlText w:val="%1."/><w:start w:val="1"/></w:lvl><w:lvl w:ilvl="1"><w:start w:val="1"/><w:numFmt w:val="lowerLetter"/><w:lvlText w:val="%2)"/>'
+                '</w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>')
+        _doc = (f'<w:document {_W}><w:body>' + _p("Điều 3. Giải thích từ ngữ")
+                + _p("Trong Luật này, các từ ngữ dưới đây được hiểu như sau:")
+                + _p("Chủ thể là một trong các đối tượng sau:", 1) + _p("tổ chức;", 1, 1) + _p("cá nhân.", 1, 1)
+                + _p("Hồ sơ là tài liệu.", 1) + '</w:body></w:document>')
+        _kn = [{"stt": 1, "thuat_ngu": "Chủ thể", "dinh_nghia": "một trong các đối tượng sau:\na) tổ chức;\nb) cá nhân."},
+               {"stt": 2, "thuat_ngu": "Hồ sơ", "dinh_nghia": "tài liệu."}]
+        _lr = _tlm380._tl_core_import("llm_route")
+        _sav = _lr.duong_sub
+        _tra = {"kn": _kn}
+
+        def _sub_gia(he, nd, schema, model, env):
+            return {"duong": "sub", "nguon_key": None, "model": model, "data": {"khai_niem": [dict(x) for x in _tra["kn"]]},
+                    "usage": {"input": 1, "output": 1, "cache_doc": 0, "cache_ghi": 0}, "usd_uoc_tinh": 0.0}
+
+        import zipfile as _zf1525
+        with _tf378.TemporaryDirectory() as _d:
+            _tep = _P378(_d) / "luat.docx"
+            with _zf1525.ZipFile(_tep, "w") as _z:
+                _z.writestr("word/document.xml", _doc)
+                _z.writestr("word/numbering.xml", _num)
+            _sv = _env110({"TL_LLM_ORDER_FILE": str(_P378(_d) / "khong_co.json"), "TL_LLM_ORDER": None,
+                           "TL_ANTHROPIC_API_KEY": None, "ANTHROPIC_API_KEY": None})
+            try:
+                _lr.duong_sub = _sub_gia
+
+                def _chay(dieu):
+                    _ns = _ty378.SimpleNamespace(sohieu=None, dieu=dieu, tep=str(_tep), thu_tu=None,
+                                                 model="claude-haiku-5-5", out=None, nhat_ky=None, json=True)
+                    _o = _io378.StringIO()
+                    with _ctx378.redirect_stdout(_o), _ctx378.redirect_stderr(_io378.StringIO()):
+                        _rc = _tlm380.cmd_llm_khai_niem(_ns)
+                    return _rc, _o.getvalue()
+                _rc, _out = _chay("3")
+                _j = json.loads(_out)
+                _tra["kn"] = [{"stt": 1, "thuat_ngu": "Chủ thể", "dinh_nghia": "một trong các đối tượng sau:"},
+                              {"stt": 2, "thuat_ngu": "tổ chức", "dinh_nghia": "pháp nhân."},
+                              {"stt": 3, "thuat_ngu": "Hồ sơ", "dinh_nghia": "tài liệu."}]
+                _rc5, _ = _chay("3")
+                _rc2, _ = _chay(None)
+            finally:
+                _lr.duong_sub = _sav
+                _env110_restore(_sv)
+        return (_rc == 0 and _j["lech_nguyen_van"] == [] and _rc5 == 5 and _rc2 == 2
+                and _j["can_nguoi_duyet"] is True and "CAU TRUC" in _j["pham_vi_kiem"] and "docx" in _j["nguon"])
+    _t110("r1525_llm_khai_niem_tep_docx_cau_truc", _c1525_llm_khai_niem_tep_docx_cau_truc)
+
+    def _c1604_llm_khai_niem_tu_noi_va_chot_truoc_model():
+        # #1604: tệp văn bản có câu dẫn biến thể, dấu thanh tách rời, `X: là`, `bao gồm:` ⇒ rc 0, mỗi khái niệm mang `tu_noi`;
+        # khoản không có từ nối và nguồn không xác định được ranh giới ⇒ rc 2 TRƯỚC model (không gọi đường nào).
+        _lr = _tlm380._tl_core_import("llm_route")
+        _sav = _lr.duong_sub
+        _goi = []
+        _kn = [{"stt": 1, "thuat_ngu": "Dữ liệu số", "tu_noi": "là", "dinh_nghia": "dữ liệu dạng số."},
+               {"stt": 2, "thuat_ngu": "Vũ khí", "tu_noi": "bao gồm", "dinh_nghia": "súng, đạn."},
+               {"stt": 3, "thuat_ngu": "Quy hoạch", "dinh_nghia": "việc sắp xếp."}]
+
+        def _sub_gia(he, nd, schema, model, env):
+            _goi.append(1)
+            return {"duong": "sub", "nguon_key": None, "model": model, "data": {"khai_niem": [dict(x) for x in _kn]},
+                    "usage": {"input": 1, "output": 1, "cache_doc": 0, "cache_ghi": 0}, "usd_uoc_tinh": 0.0}
+        _H = "Điều 3. Giải thích từ ngữ\nTrong Nghị định này các từ ngữ dưới đây được hiểu như sau:\n"
+        _ket = {}
+        with _tf378.TemporaryDirectory() as _d:
+            _sv = _env110({"TL_LLM_ORDER_FILE": str(_P378(_d) / "khong_co.json"), "TL_LLM_ORDER": None,
+                           "TL_ANTHROPIC_API_KEY": None, "ANTHROPIC_API_KEY": None})
+            try:
+                _lr.duong_sub = _sub_gia
+                # Lượt 1 F2: tiêu đề "Điều" ở dạng NFD — số Điều phải đọc SAU NFC (sai --dieu ⇒ rc 2, không gọi model).
+                _H_nfd = _H.replace("Điều 3.", "Đie\u0302\u0300u 3.")
+                _dat = ("1. Dữ liệu số: là dữ liệu dạng số.\n2. Vũ khí bao gồm: súng, đạn.\n"
+                        "3. Quy hoa\u0323ch la\u0300 vie\u0302\u0323c sa\u0306\u0301p xê\u0301p.")
+                for _ten, _dau, _than, _dieu in (("dat", _H, _dat, None),
+                                                 ("khong_tu_noi", _H, "1. Dữ liệu số là dữ liệu.\n2. Tỷ số được tính bằng phép chia.", None),
+                                                 ("khong_ranh_gioi", _H, "1. Dữ liệu số là dữ liệu:\na) văn bản;\nb) hình ảnh.", None),
+                                                 ("thieu_ve", _H, "1. Dữ liệu số là dữ liệu.\n2. là phép chia.", None),
+                                                 ("nfd_tu_doc", _H_nfd, _dat, None),
+                                                 ("nfd_sai_dieu", _H_nfd, _dat, "4")):
+                    _tep = _P378(_d) / f"{_ten}.txt"
+                    _tep.write_text(_dau + _than, encoding="utf-8")
+                    _n = len(_goi)
+                    _ns = _ty378.SimpleNamespace(sohieu=None, dieu=_dieu, tep=str(_tep), thu_tu=None,
+                                                 model="claude-haiku-5-5", out=None, nhat_ky=None, json=True)
+                    _o, _e = _io378.StringIO(), _io378.StringIO()
+                    with _ctx378.redirect_stdout(_o), _ctx378.redirect_stderr(_e):
+                        _rc = _tlm380.cmd_llm_khai_niem(_ns)
+                    _ket[_ten] = (_rc, len(_goi) - _n, _o.getvalue(), _e.getvalue())
+            finally:
+                _lr.duong_sub = _sav
+                _env110_restore(_sv)
+        _rc, _n, _out, _ = _ket["dat"]
+        _j = json.loads(_out) if _rc == 0 else {}
+        return (_rc == 0 and _n == 1 and [k.get("tu_noi") for k in _j.get("khai_niem", [])] == ["là", "bao gồm", "là"]
+                and _ket["khong_tu_noi"][:2] == (2, 0) and "[2]" in _ket["khong_tu_noi"][3]
+                and _ket["khong_ranh_gioi"][:2] == (2, 0) and "ranh gioi khoan" in _ket["khong_ranh_gioi"][3]
+                and _ket["thieu_ve"][:2] == (2, 0) and "[2]" in _ket["thieu_ve"][3]
+                and _ket["nfd_tu_doc"][:2] == (0, 1) and str(json.loads(_ket["nfd_tu_doc"][2]).get("dieu")) == "3"
+                and _ket["nfd_sai_dieu"][:2] == (2, 0))
+    _t110("r1604_llm_khai_niem_tu_noi_va_chot_truoc_model", _c1604_llm_khai_niem_tu_noi_va_chot_truoc_model)
+
+    def _c1604_llm_khai_niem_so_hieu_nfc():
+        # #1604 r5 (lượt 4 F2): đường <số hiệu> (tl extract) cũng phải NFC TRƯỚC mọi chốt — thân NFD, tiêu đề NFC. Thiếu NFC ở
+        # đường này thì dấu tổ hợp rời bị chặn rc 2 trước model; hai đường tệp có NFC riêng nên không đo được chỗ này.
+        import unicodedata as _ud1604
+        _lr = _tlm380._tl_core_import("llm_route")
+        _sav_sub, _sav_ex = _lr.duong_sub, _lr.lay_dieu_qua_extract
+        _goi, _nd = [], []
+        _kn = [{"stt": 1, "thuat_ngu": "Hồ sơ", "dinh_nghia": "tài liệu."}]
+
+        def _sub_gia(he, nd, schema, model, env):
+            _goi.append(1)
+            _nd.append(nd)
+            return {"duong": "sub", "nguon_key": None, "model": model, "data": {"khai_niem": [dict(x) for x in _kn]},
+                    "usage": {"input": 1, "output": 1, "cache_doc": 0, "cache_ghi": 0}, "usd_uoc_tinh": 0.0}
+        _than = _ud1604.normalize("NFD", "Hồ sơ là tài liệu.")
+
+        def _ex_gia(so_hieu, dieu, tl_py, chay=None, them=()):
+            return "Điều 3. Giải thích từ ngữ\n1. " + _than, ""
+        with _tf378.TemporaryDirectory() as _d:
+            _sv = _env110({"TL_LLM_ORDER_FILE": str(_P378(_d) / "khong_co.json"), "TL_LLM_ORDER": None,
+                           "TL_ANTHROPIC_API_KEY": None, "ANTHROPIC_API_KEY": None})
+            try:
+                _lr.duong_sub, _lr.lay_dieu_qua_extract = _sub_gia, _ex_gia
+                _ns = _ty378.SimpleNamespace(sohieu="134/2025/QH15", dieu="3", tep=None, thu_tu=None,
+                                             model="claude-haiku-5-5", out=None, nhat_ky=None, json=True)
+                _o, _e = _io378.StringIO(), _io378.StringIO()
+                with _ctx378.redirect_stdout(_o), _ctx378.redirect_stderr(_e):
+                    _rc = _tlm380.cmd_llm_khai_niem(_ns)
+            finally:
+                _lr.duong_sub, _lr.lay_dieu_qua_extract = _sav_sub, _sav_ex
+                _env110_restore(_sv)
+        _j = json.loads(_o.getvalue()) if _rc == 0 else {}
+        return (_than != "Hồ sơ là tài liệu." and _rc == 0 and len(_goi) == 1 and _j.get("lech_nguyen_van") == []
+                and "Hồ sơ là tài liệu." in _nd[0] and _than not in _nd[0])
+    _t110("r1604_llm_khai_niem_so_hieu_nfc", _c1604_llm_khai_niem_so_hieu_nfc)
+
     # Cross-review PR #1503 lượt 1 (Codex): F4 --out không đè khi rc 5 · F5 chuyển tiếp --config ·
     # F11 số Điều từ tiêu đề tệp, cấm ghép số hiệu · F12 tệp không UTF-8 ⇒ rc 2 · F9 `llm-order ""` ⇒ rc 2.
     def _c380_llm_khai_niem_bien_dau_vao():
@@ -32286,6 +32440,18 @@ def run() -> int:
                 _rc_bom_lech, _ = _chay(tep=str(_bom), dieu="7")
                 _rc_bom, _o_bom = _chay(tep=str(_bom))
                 _dieu_bom = json.loads(_o_bom)["dieu"] if _rc_bom == 0 else None
+                # #1525 r18 (lượt 17 T2): BOM thứ hai / NEL ở biên ⇒ rc 2 TRƯỚC khi gọi model (một tầng gỡ BOM; strip chỉ ASCII).
+                _n_bom2 = len(_goi_model)
+                _rc_bom2s = []
+                for _ten2, _nd2 in (("bom2.txt", "\ufeff\ufeffĐiều 15. Giải thích từ ngữ\nHồ sơ là tài liệu do cơ quan lập."),
+                                    ("nel.txt", "Điều 15. Giải thích từ ngữ\nHồ sơ là tài liệu do cơ quan lập.\x85"),
+                                    # #1525 r35 (lượt 34): nguồn vượt ngân sách đọc ⇒ rc 2 TRƯỚC model.
+                                    ("lon.txt", "Điều 15. Giải thích từ ngữ\nHồ sơ là " + "a" * 400_001 + "."),
+                                    # r36 (lượt 35): số đầu dòng quá 4 chữ số ⇒ rc 2 TRƯỚC model (không phải rc 5 sau model).
+                                    ("so5.txt", "Điều 15. Giải thích từ ngữ\n12345. Hồ sơ là tài liệu do cơ quan lập.")):
+                    (_d / _ten2).write_bytes(_nd2.encode("utf-8"))
+                    _rc_bom2s.append(_chay(tep=str(_d / _ten2))[0])
+                _bom2_ok = _rc_bom2s == [2, 2, 2, 2] and len(_goi_model) == _n_bom2
                 # Lượt 2 N5: `--out` là thư mục ⇒ rc 2 TRƯỚC khi gọi model; ghi đè giữ quyền 0644.
                 _n_truoc = len(_goi_model)
                 _rc_outdir, _ = _chay(tep=str(_t15), out=str(_d))
@@ -32294,7 +32460,10 @@ def run() -> int:
                 _out2.write_text("{}", encoding="utf-8")
                 _os380.chmod(_out2, 0o644)
                 _rc_ghi, _ = _chay(tep=str(_t15), out=str(_out2))
-                _giu_quyen = (_out2.stat().st_mode & 0o777) == 0o644 and json.loads(_out2.read_text(encoding="utf-8"))["dieu"] == "15"
+                # wp1514 r4 (đo Windows bản địa, run 45542712141): `chmod` trên Windows chỉ bật/tắt cờ chỉ-đọc ⇒ `st_mode` luôn 0o666;
+                # phép kiểm giữ quyền 0644 chỉ có nghĩa trên POSIX.
+                _giu_quyen = ((_os380.name == "nt" or (_out2.stat().st_mode & 0o777) == 0o644)
+                              and json.loads(_out2.read_text(encoding="utf-8"))["dieu"] == "15")
                 # Lượt 3 M5: `--out` và `--nhat-ky` cùng một tệp ⇒ rc 2 TRƯỚC khi gọi model, byte cũ giữ nguyên.
                 _trung = _d / "trung.json"
                 _trung.write_text('{"cu": 1}', encoding="utf-8")
@@ -32342,7 +32511,7 @@ def run() -> int:
         return (_rc_a == 0 and _dieu_tep == "15" and _rc_lech == 2 and _rc_ghep == 2 and _rc_ma == 2
                 and _rc_cfg == 0 and _them_bat and _them_bat[-1][:2] == ["--config", "yeu_cau.json"]
                 and "--profile" in _them_bat[-1] and _rc5 == 5 and _giu and _rc_rong == 2
-                and _rc_bom_lech == 2 and _rc_bom == 0 and _dieu_bom == "15"
+                and _rc_bom_lech == 2 and _rc_bom == 0 and _dieu_bom == "15" and _bom2_ok
                 and _rc_outdir == 2 and _khong_goi and _rc_ghi == 0 and _giu_quyen and _rc_order_dir == 2 and _trung_ok
                 and _nkdir_ok and _nkmuon_ok and _moi_ok and _chan_ok and _chacon_ok)
     _t110("r380_llm_khai_niem_bien_dau_vao", _c380_llm_khai_niem_bien_dau_vao)

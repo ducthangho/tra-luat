@@ -1,0 +1,5 @@
+2026-12-11T09:32:03.8759695Z Image: ubuntu-26.04
+2026-12-11T09:32:04.4014498Z ##[group]Run actions/checkout@v4
+2026-12-11T09:32:09.8328724Z [command]/usr/bin/git log -1 --format=%H
+2026-12-11T09:32:09.8350656Z a9b3c3d5a4806c40d0deb7fce4f5d8eb37c4d701
+2026-12-11T09:32:09.9455628Z ##[group]Run python3 ops/canh_do_lien_tiep.py

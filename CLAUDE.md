@@ -1,5 +1,7 @@
 # tra-luat — Claude Code Project (dev-side, KHÔNG vào zip deploy)
 
+@docs/THE_VONG_VA_REVIEW.md
+
 ## Vai trò
 Dev/operator cho skill tra-luat. Không tự ý ghi Drive/NLM/registry khi người dùng chưa yêu cầu rõ.
 Phiên dev trên máy này ≠ phiên Cowork LIVE (bootstrap từ zip Package — không mang file này).
@@ -1060,6 +1062,7 @@ gh api graphql -f id=<NODE_ID> -f query="query($id: ID!) { node(id: $id) { ... o
 - Không dùng RAG/NLM để trả NGUYÊN VĂN điều luật — nguyên văn chỉ từ nguồn đã verify (extract/web official).
 
 ## Protocol đa phiên — CON TRỎ, không phải bản sao
+Làm packet thì mở `docs/THE_VONG_VA_REVIEW.md` trước: một trang tóm vòng vá và review của ADR-0060, ADR-0068, có mục nguồn cho từng bước.
 Làm việc theo work packet / review chéo / land: **nguồn quy tắc duy nhất là
 `docs/PROTOCOL_DA_PHIEN.md`**; lộ trình ở `docs/KE_HOACH_TRIEN_KHAI_PROTOCOL_DA_PHIEN.md`.
 Adapter của nền này (MỎNG, chỉ cú pháp/công cụ): `.claude/skills/work-packet/SKILL.md` ·

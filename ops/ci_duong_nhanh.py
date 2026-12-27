@@ -27,12 +27,13 @@ giấu thay đổi mã mà merge thật mang vào ⇒ đòi `merge-base --all` r
 (2) base ĐỔI TÊN tệp/thư mục hồ sơ ra vùng mã ⇒ merge thật (ort, dò đổi tên) mang sửa đổi của PR sang đường dẫn
 MỚI trong vùng mã, ba chấm vẫn chỉ thấy đường dẫn cũ ⇒ phân loại trên HỢP của ba chấm và diff `goc -> cây merge`
 (`git merge-tree --write-tree`, cùng thuật toán merge với GitHub — tương đương đó theo tài liệu, chưa tự đo trên
-GitHub). Mô phỏng ấy xuất phát từ `pull_request.base.sha` của SỰ KIỆN, còn commit mà các job checkout và test là
+GitHub). Mô phỏng ấy xuất phát từ `goc`, còn commit mà các job checkout và test là
 `github.sha` (merge ref: không bước `actions/checkout` nào của `ci.yml` khai `ref:` — `y13` khoá `with:` của mọi bước — và
 khi ấy checkout lấy `github.sha` theo tài liệu GitHub, chưa tự đo trên runner) — hai thứ trùng nhau hay không là KHÔNG ĐO
 ĐƯỢC offline. Nên hợp thêm diff `goc -> github.sha` (cross-review lượt 9): base.sha cũ hơn đầu nhánh đích mà nhánh đích
 đã đổi tên hồ sơ ra vùng mã thì merge THẬT sửa mã ⇒ `day_du`. Thiếu/hỏng `github.sha` hoặc git không đọc được nó ⇒
-KHÔNG ĐO ĐƯỢC ⇒ `day_du`. `--no-renames` để đổi tên KHỎI vùng cũng tính là chạm tệp cũ; nếu không,
+KHÔNG ĐO ĐƯỢC ⇒ `day_du`. wp1980: ở `pull_request`, `goc` là CHA THỨ NHẤT đã kiểm của merge ref (`ngu_canh_merge`), không phải
+`base.sha` của sự kiện — `base.sha` cũ làm mã người khác đã land tính vào PR; không dựng được ngữ cảnh ⇒ `day_du`. `--no-renames` để đổi tên KHỎI vùng cũng tính là chạm tệp cũ; nếu không,
 `git mv scripts/tl.py ops/land/tl.py` chỉ hiện đường dẫn ĐÍCH và PR mã lọt vào đường nhanh (test t12). `-z` để tên tệp
 có dấu/xuống dòng không bị git bọc dấu nháy.
 
@@ -100,6 +101,7 @@ ba loại khoảng trắng có bị tắt rộng hơn ba loại đó không).
 """
 from __future__ import annotations
 
+import errno
 import os
 import re
 import shutil
@@ -204,8 +206,8 @@ def doc_diff(env=os.environ, chay=subprocess.run, kho=ROOT):
     khi_merge = doc_diff_merge(goc, dau, chay, kho)
     if khi_merge is None:
         return None
-    # merge-tree mo phong tu base.sha cua SU KIEN; commit GitHub THAT SU test (github.sha) co the dung tren dau nhanh dich
-    # MOI hon (base.sha cu) — chua tu do tren GitHub, nen hop them diff goc -> merge ref that. Git khong doc duoc no =>
+    # merge-tree mo phong tu `goc`; commit GitHub THAT SU test (github.sha) co the dung tren dau nhanh dich
+    # MOI hon — chua tu do tren GitHub, nen hop them diff goc -> merge ref that. Git khong doc duoc no =>
     # KHONG DO DUOC.
     khi_merge_that = doc_diff_cay(goc, hop, chay, kho)
     if khi_merge_that is None:
@@ -270,12 +272,16 @@ def kiem_cap_khong_pr(env, chay=subprocess.run, kho=ROOT):
 
 
 def chuan_hoa_cap(env, chay=subprocess.run, kho=ROOT):
-    """(env da chuan hoa, None) hoac (None, ly do DAY_DU). PR: giu nguyen. push: goc = `github.event.before` (BIEN_GOC),
+    """(env da chuan hoa, None) hoac (None, ly do DAY_DU). PR (wp1980): goc = cha thu nhat da kiem cua
+    merge ref (`ngu_canh_merge`), khong dung duoc thi khong do duoc. push: goc = `github.event.before` (BIEN_GOC),
     dau = merge ref. workflow_dispatch: input `che_do` (vang/`tu_dong` => phan loai; `day_du` => day du; la => day du),
     goc = merge-base(origin/<nhanh mac dinh>, merge ref) — DUNG MOT merge-base, khong thi khong do duoc."""
     su_kien = env.get(BIEN_SU_KIEN) or ""
     if su_kien == "pull_request":
-        return dict(env), None
+        goc_so, ly = ngu_canh_merge(env, chay, kho)
+        if goc_so is None:
+            return None, f"KHONG DO DUOC ngu canh merge ref cua PR ({ly}), DAY_DU"
+        return {**env, BIEN_GOC: goc_so}, None
     if su_kien not in SU_KIEN_PHAN_LOAI:
         return None, f"su_kien={su_kien!r} khong thuoc {SU_KIEN_PHAN_LOAI}, luon DAY_DU"
     hop = env.get(BIEN_MERGE) or ""
@@ -654,9 +660,9 @@ def kiem_bong(loi, dau_phat_hien=None):
 
 
 def bong_phan_loai(su_kien, che_do, env2, chay=subprocess.run, kho=ROOT):
-    """(cu, moi, goc_so | None, ly do, kiem) — `cu` la phan loai theo luat dang chay; `moi` la CUNG bo phan loai (diff, raw, mode)
-    tren ngu canh so sanh moi (goc = cha thu nhat cua merge ref), cong ba phep kiem mode / diff-check / nhi phan khi `moi` ra
-    duong nhanh. Ngu canh khong dung duoc, hay MOT lan doc nao (diff, raw, mode, noi dung) khong do duoc => `moi` = `khong_do_duoc`
+    """(cu, moi, goc_so | None, ly do, kiem) — `cu` la chinh `che_do` nguoi goi dua vao (wp1980: `dong_bong` dua ket qua LUAT CU cho
+    PR); `moi` la CUNG bo phan loai (diff, raw, mode) tren ngu canh so sanh moi (goc = cha thu nhat cua merge ref), cong ba phep
+    kiem mode / diff-check / nhi phan khi `moi` ra duong nhanh. Ngu canh khong dung duoc, hay MOT lan doc nao (diff, raw, mode, noi dung) khong do duoc => `moi` = `khong_do_duoc`
     kem ly do — khong bao gio thanh mot phan loai do duoc (review F3)."""
     if su_kien != "pull_request":
         return che_do, BONG_KDD, None, "su_kien_khong_phai_pull_request", "-"
@@ -681,33 +687,49 @@ def bong_phan_loai(su_kien, che_do, env2, chay=subprocess.run, kho=ROOT):
     return che_do, moi, goc_so, "-", kiem
 
 
+def _luat_cu(env, che_do, cu_do, chay, kho):
+    """(cu, cu_do) theo LUAT CU cua `pull_request`: goc = base.sha cua su kien. Su kien khac: giu phan loai dang chay."""
+    if env.get(BIEN_SU_KIEN) != "pull_request":
+        return che_do, cu_do
+    _doi, cu, _ly = phan_loai_bong(env, chay, kho)
+    return (DAY_DU, BONG_KDD) if cu == BONG_KDD else (cu, cu_do)
+
+
 def dong_bong(env, che_do, env2, doi, chay=subprocess.run, kho=ROOT, ly_do=None):
     """Hai dong bong (danh sach chuoi). Moi loi cua TUNG dong thanh `khong_do_duoc` kem ten lop loi; khong nem ra ngoai. `ly_do`: ly
     do cua phan loai DANG CHAY — chi tien to trong `LY_DO_CU_DO_DUOC` moi la phan loai do duoc (`cu_do`); vang => khong do duoc."""
+    run = att = goc_su_kien = su_kien_in = "-"
+    o = dict.fromkeys(("goc", "dau", "hop"), "-")
+
+    def hai_dong(qd, ly, theo_duong, vt, cu, cu_do, moi, goc_so, ly_pl, kiem):
+        return [f"BONG_CONG_CU: {qd} ly_do={ly} run={run}/{att} head={o['dau']} duong_dan={theo_duong} van_tay={vt} su_kien={su_kien_in} che_do={che_do}",
+                f"BONG_PHAN_LOAI: cu={cu} moi={moi} goc_su_kien={goc_su_kien} goc_so={goc_so or '-'} dau={o['dau']} hop={o['hop']} "
+                f"ly_do={ly_pl} cu_do={cu_do} kiem_moi={kiem} run={run}/{att} su_kien={su_kien_in}"]
     try:
         cu_do = BONG_DO_DUOC if che_do in (DAY_DU, DUONG_NHANH) and type(ly_do) is str and ly_do.startswith(LY_DO_CU_DO_DUOC) else BONG_KDD
         su_kien = env.get(BIEN_SU_KIEN) or ""
+        su_kien_in = su_kien if su_kien in SU_KIEN_PHAN_LOAI else "khac"
         run, att = (x if type(x) is str and MAU_SO.fullmatch(x) else "-" for x in (env.get(BIEN_RUN), env.get(BIEN_ATTEMPT)))
         o = {k: _oid((env2 or env).get(b)) or "-" for k, b in (("goc", BIEN_GOC), ("dau", BIEN_DAU), ("hop", BIEN_MERGE))}
         goc_su_kien = _oid(env.get(BIEN_GOC)) or "-"
-        su_kien_in = su_kien if su_kien in SU_KIEN_PHAN_LOAI else "khac"
-        duoi = f"run={run}/{att} head={o['dau']}"
         chay_bong = _chay_co_han(chay)
-    except Exception as e:
-        return [f"BONG_CONG_CU: {BONG_KDD} ly_do=loi_noi_bo:{type(e).__name__} run=-/- head=-",
-                f"BONG_PHAN_LOAI: cu={che_do} moi={BONG_KDD} goc_su_kien=- goc_so=- dau=- hop=- ly_do=loi_noi_bo:{type(e).__name__} "
-                f"cu_do={BONG_KDD} run=-/-"]
+    except Exception as e:   # danh tinh luot da doc duoc van in; `cu` cua PR khong muon phan loai dang chay (wp1980)
+        ly = f"loi_noi_bo:{type(e).__name__}"
+        return hai_dong(BONG_KDD, ly, BONG_KDD, "-", DAY_DU if env.get(BIEN_SU_KIEN) == "pull_request" else che_do, BONG_KDD, BONG_KDD, None, ly, "-")
+    # wp1980: CHOT luat cu truoc. Ba khoi duoi dung CHUNG mot han: khoi sau het han hay nem khong duoc doi `cu`, `cu_do_ra`
+    try:
+        cu, cu_do_ra = _luat_cu(env, che_do, cu_do, chay_bong, kho)
+    except Exception:
+        cu, cu_do_ra = DAY_DU, BONG_KDD
     try:
         qd, ly, theo_duong, vt = bong_cong_cu(su_kien, che_do, doi, env2, chay_bong, kho, cu_do)
     except Exception as e:
         qd, ly, theo_duong, vt = BONG_KDD, f"loi_noi_bo:{type(e).__name__}", BONG_KDD, "-"
     try:
-        cu, moi, goc_so, ly_pl, kiem = bong_phan_loai(su_kien, che_do, env2, chay_bong, kho)
+        _cu, moi, goc_so, ly_pl, kiem = bong_phan_loai(su_kien, cu, env if su_kien == "pull_request" else env2, chay_bong, kho)
     except Exception as e:
-        cu, moi, goc_so, ly_pl, kiem = che_do, BONG_KDD, None, f"loi_noi_bo:{type(e).__name__}", "-"
-    return [f"BONG_CONG_CU: {qd} ly_do={ly} {duoi} duong_dan={theo_duong} van_tay={vt} su_kien={su_kien_in} che_do={che_do}",
-            f"BONG_PHAN_LOAI: cu={cu} moi={moi} goc_su_kien={goc_su_kien} goc_so={goc_so or '-'} dau={o['dau']} hop={o['hop']} "
-            f"ly_do={ly_pl} cu_do={cu_do} kiem_moi={kiem} run={run}/{att} su_kien={su_kien_in}"]
+        moi, goc_so, ly_pl, kiem = BONG_KDD, None, f"loi_noi_bo:{type(e).__name__}", "-"
+    return hai_dong(qd, ly, theo_duong, vt, cu, cu_do_ra, moi, goc_so, ly_pl, kiem)
 
 
 def in_bong(env, che_do, env2, doi, chay, kho, ra, ly_do=None):
@@ -815,8 +837,11 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
     bo_qua = shutil.ignore_patterns(*BO_QUA_NHU_T82)
     loi = []
 
-    def khong_doc_duoc(e):
-        loi.append(f"KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: {type(e).__name__}: {getattr(e, 'filename', '')!r}")
+    def khong_doc_duoc(e, noi="os.walk"):
+        # in errno và nơi gọi: `OSError` trần gom ELOOP, EMFILE, ENOMEM..., thiếu mã thì một lần đỏ chập chờn không truy được (#2015)
+        ma = f"{errno.errorcode.get(e.errno, 'khong_ro')}/{e.errno}"
+        loi.append("KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: "
+                   f"{type(e).__name__}[{ma}] tai {noi}: {getattr(e, 'filename', '')!r}")
 
     def tuong_doi(p):
         return os.path.relpath(p, kho).replace(os.sep, "/")
@@ -826,7 +851,7 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
         try:
             st = os.stat(p)
         except OSError as e:
-            khong_doc_duoc(e)
+            khong_doc_duoc(e, "os.stat")
             return None
         return st.st_dev, st.st_ino
 
@@ -1068,6 +1093,11 @@ def kiem_xoa_bi_trich(env, chay=subprocess.run, kho=ROOT):
 
 def lenh_kiem_re(env=os.environ, chay=subprocess.run, kho=ROOT, ra=None, bay_gio=None) -> int:
     ra = ra if ra is not None else sys.stdout
+    if env.get(BIEN_SU_KIEN) == "pull_request":   # wp1980: khong tin goc nhan duoc, tu kiem lai TRUOC moi phep kiem
+        goc_so, ly = ngu_canh_merge(env, chay, kho)
+        if goc_so is None or goc_so != env.get(BIEN_GOC):
+            print(f"DUONG_NHANH: kiem-re nhan goc khong phai cha thu nhat da kiem cua merge ref ({ly or 'goc khac'}) - DO", file=ra)
+            return 1
     doi, che_do, ly_do = phan_loai_day_du(env, chay, kho)
     print(ly_do, file=ra)
     lech = False

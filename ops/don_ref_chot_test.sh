@@ -365,6 +365,16 @@ case "$DONG" in
       # deu cho ra ma 1, nen ca ay khong phan biet duoc hai nhanh.
       [ "${GIA_GET_TOKEN_404:-0}" = "$n" ] && { printf 'gateway 404 unavailable\n'; exit 1; }
       if [ "${GIA_MISSING:-0}" = 1 ] || grep -qxF "$ten" "$DA_XOA"; then
+        # GIA_CON_SAU_XOA=N: ref ĐÃ bị xoá trong TRẠNG THÁI, nhưng N lần đọc REST đầu
+        # tiên sau đó vẫn trả 200 — mô phỏng bản nhìn CŨ của REST (đo 26-11-2026). Đếm
+        # RIÊNG từng ref (tệp `.tre`), và chỉ áp cho ref đã xoá, nên lần đọc TRƯỚC xoá
+        # không bị đụng. GIA_CON_SAU_XOA_REF giới hạn về đúng một ref (ca hai ref).
+        if [ "${GIA_CON_SAU_XOA:-0}" -gt 0 ] && { [ -z "${GIA_CON_SAU_XOA_REF:-}" ] || [ "$ten" = "$GIA_CON_SAU_XOA_REF" ]; }; then
+          da=$(grep -cxF "$ten" "$GIA_LOG.tre" 2>/dev/null || true)
+          if [ "${da:-0}" -lt "$GIA_CON_SAU_XOA" ]; then
+            echo "$ten" >> "$GIA_LOG.tre"; echo "HTTP/2 200 OK"; exit 0
+          fi
+        fi
         echo "HTTP/2 404 Not Found"; exit 1
       fi
       echo "HTTP/2 200 OK"; exit 0 ;;
@@ -424,9 +434,23 @@ exit 0
 GITEOF
 chmod +x "$TAM/bin/git"
 
+# `sleep` GIẢ: bước làm chờ lùi dần khi REST còn thấy ref sau xoá. Không cho chờ thật
+# (bộ test sẽ mất ~30s mỗi ca ĐỎ), nhưng GHI từng lần chờ vào nhật ký để đo được TỔNG
+# thời gian chờ có trần. Không thêm núm env nào vào workflow cho test — `sleep` là lệnh
+# ngoài nên PATH che được, giống `gh`/`git`.
+cat > "$TAM/bin/sleep" <<'SLEOF'
+#!/usr/bin/env bash
+echo "sleep $*" >> "${GIA_LOG:-/dev/null}"
+exit 0
+SLEOF
+chmod +x "$TAM/bin/sleep"
+
+# Tổng số giây đã "chờ" theo nhật ký `sleep` giả.
+tong_cho() { awk '$1=="sleep"{s+=$2} END{print s+0}' "$TAM/gialog" 2>/dev/null; }
+
 lam() {
   local ten="$1" mong="$2" hd="$3" ref="$4" sha="$5" thu="$6"; shift 6
-  : > "$TAM/gialog"; rm -f "$TAM/gialog.daxoa" "$TAM/gialog.sha"
+  : > "$TAM/gialog"; rm -f "$TAM/gialog.daxoa" "$TAM/gialog.sha" "$TAM/gialog.tre"
   # Trạng thái ref + tệp ghim MẶC ĐỊNH: mọi ref trong `$ref` đang ở `$S1`, và ghim cũng
   # `$S1` ⇒ lease khớp. Ca nào muốn dựng ĐUA thì tự cấp `GIA_REF_STATE`/`NEO_TEP` khác.
   local loai=heads; [ "$hd" != xoa-nhanh ] && loai=tags
@@ -547,12 +571,139 @@ lam "xoá: dòng thân giả 404 ở lần đọc TRƯỚC -> ĐỎ" 1 xoa-nhanh
 lam "xoá: dòng ĐẦU có chữ 404 mà là 500 -> ĐỎ" 1 xoa-nhanh a "" false GIA_GET_500_CO_CHU_404=2
 lam "xoá: dòng đầu có chữ 404, lần đọc TRƯỚC -> ĐỎ" 1 xoa-nhanh a "" false GIA_GET_500_CO_CHU_404=1
 lam "xoá: dòng đầu 'gateway 404 unavailable' -> ĐỎ" 1 xoa-nhanh a "" false GIA_GET_TOKEN_404=2
+doi_log "…và KHÔNG chờ khi không đo được (không thử lại)" "^sleep " 0
+
+# ═══ REST LAN TRUYỀN CHẬM sau xoá — run ops-don-ref 26-11-2026 ═══
+# push in `- [deleted]` cho CẢ HAI ref, lần đọc REST ngay sau vẫn 200 cho ref thứ hai ⇒
+# job ĐỎ giả; vài giây sau REST trả 404. Đồ giả: ref ĐÃ xoá trong trạng thái, nhưng N lần
+# đọc đầu sau xoá vẫn 200. Bản chưa vá (đọc lại đúng MỘT lần) ĐỎ ở ca đầu tiên dưới đây.
+lam "xoá: REST còn thấy 2 lần đọc rồi 404 -> XANH" 0 xoa-nhanh a "" false GIA_CON_SAU_XOA=2
+doi_ra_lam "…và báo đã ĐO LẠI không còn" "đã xoá và ĐO LẠI: heads/a không còn"
+doi_log "…và đọc lại 1+2+1 = 4 lần (1 trước, 3 sau)" "git/ref/heads/a" 4
+doi_log "…và chờ đúng 2 lần" "^sleep " 2
+lam "xoá HAI ref, chỉ ref thứ hai còn thấy (ca 26-11) -> XANH" 0 xoa-nhanh 'agent/x,claude/y' "" false GIA_CON_SAU_XOA=3 GIA_CON_SAU_XOA_REF=heads/claude/y
+doi_log "…và ref thứ nhất KHÔNG phải chờ, ref thứ hai chờ 3 lần" "^sleep " 3
+# Ca THẬT SỰ còn: trạng thái không đổi (push báo xanh mà không xoá gì) hoặc REST còn thấy
+# mãi. Phải ĐỎ, và tổng chờ phải có TRẦN (≤ 30s) — không được chờ vô hạn để mong 404.
+lam "xoá: REST còn thấy MÃI sau xoá -> ĐỎ" 1 xoa-nhanh a "" false GIA_CON_SAU_XOA=999
+doi_ra_lam "…và nói VẪN CÒN" "ĐỎ: heads/a VẪN CÒN sau khi gọi xoá"
+lam "xoá: push không xoá gì, có chờ vẫn -> ĐỎ" 1 xoa-nhanh a "" false GIA_PUSH_KHONG_AN_GI=1
+doi_ra_lam "…và nói VẪN CÒN" "ĐỎ: heads/a VẪN CÒN sau khi gọi xoá"
+TC="$(tong_cho)"
+if [ "$TC" -gt 0 ] && [ "$TC" -le 30 ]; then QUA=$((QUA+1)); printf '  QUA   %s\n' "…và tổng chờ có trần: ${TC}s ∈ (0, 30]"
+else HONG=$((HONG+1)); printf '  ĐỎ    %s\n' "…tổng chờ ${TC}s ngoài (0, 30]"; fi
+# Đang chờ mà lần đọc lại KHÔNG ĐO ĐƯỢC ⇒ ĐỎ ngay, không coi là đã xoá, không chờ tiếp.
+# Lần đọc thứ 2 (ngay sau push) trả 200 cũ, lần thứ 3 lỗi 500.
+lam "xoá: đang chờ thì đọc lỗi 500 -> ĐỎ (không coi là đã xoá)" 1 xoa-nhanh a "" false GIA_CON_SAU_XOA=999 GIA_GET_ERR=3
+doi_ra_lam "…và nói KHÔNG ĐO ĐƯỢC" "KHÔNG ĐO ĐƯỢC heads/a"
+doi_log "…và dừng chờ ngay sau lần lỗi" "^sleep " 1
 
 lam "tạo tag: đúng sha -> XANH"           0 tao-tag v1 "$S1" false
 lam "tạo tag: API trả sha KHÁC -> ĐỎ"     1 tao-tag v1 "$S1" false GIA_TAG_SHA="$S2"
 lam "tạo tag: hai cặp KHÁC sha, ghép đúng" 0 tao-tag 'v1,v2' "$S1,$S2" false
 lam "tạo tag: phần tử rỗng giữa, vẫn ghép đúng" 0 tao-tag 'a,,b' "$S1,,$S2" false
 lam "tạo tag: số cặp lệch sau khi nén -> ĐỎ" 1 tao-tag 'a,b' "$S1" false
+
+# ================= TÊN LƯỢT CHẠY (run-name) — #1978 =================
+# Trích `run-name` TỪ CHÍNH tệp YAML rồi đánh giá trên bảng đầu vào; so với chuỗi mong đợi
+# VIẾT TAY (không sinh bằng cùng bộ đánh giá). Bộ đánh giá chỉ biết đúng ba biểu thức mà
+# workflow dùng; gặp dạng khác thì ném lỗi, để không bao giờ xanh vì đọc sai một biểu thức
+# nó không hiểu. Tên chỉ để lọc lượt: bằng chứng vẫn neo run_id + head_sha.
+echo
+echo "tên lượt chạy (run-name)"
+RN_RA="$("$PY" - "$YML" <<'PYEOF' 2>&1
+import re, sys, yaml
+from pathlib import Path
+
+d = yaml.safe_load(Path(sys.argv[1]).read_text(encoding="utf-8"))
+MAU = d.get("run-name") if isinstance(d, dict) else None
+
+# Chỉ ba dạng, khớp CHÍNH XÁC sau khi bỏ khoảng trắng hai đầu. KHÔNG gộp khoảng trắng bên trong:
+# gộp thì `'thử  khô'` (hai dấu cách, literal khác) bị nhận là biểu thức gốc rồi trả nhãn viết
+# cứng, tức thước đo xanh trong khi nguồn đã đổi nghĩa (review mã #1978 lượt 1, F1).
+# `chi_thu` phải là bool THẬT: chuỗi "false"
+# là chuỗi không rỗng, GitHub coi là đúng, nên mô phỏng nó như bool là sai ngữ nghĩa.
+def _bieu_thuc(bt, vao):
+    bt = bt.strip()
+    if bt == "inputs.hanh_dong":
+        return vao["hanh_dong"]
+    if bt == "inputs.ref":
+        return vao["ref"]
+    if bt == "inputs.chi_thu && 'thử khô' || 'làm thật'":
+        if not isinstance(vao["chi_thu"], bool):
+            raise TypeError("chi_thu phai la bool")
+        return "thử khô" if vao["chi_thu"] else "làm thật"
+    raise ValueError("bieu thuc khong biet: " + bt)
+
+def danh_gia(mau, vao):
+    if not isinstance(mau, str) or "${{" not in mau:
+        raise ValueError("thieu run-name co bieu thuc")
+    ra, i = [], 0
+    for m in re.finditer(r"\$\{\{(.*?)\}\}", mau):
+        ra.append(mau[i:m.start()]); ra.append(_bieu_thuc(m.group(1), vao)); i = m.end()
+    du = mau[i:]
+    if "${{" in du or "}}" in du:
+        raise ValueError("bieu thuc khong dong")
+    return "".join(ra) + du
+
+CA = [
+    ("xoa-nhanh", "ops/wp1958-lease", True,  "dọn ref · xoa-nhanh · ops/wp1958-lease · thử khô"),
+    ("xoa-nhanh", "ops/wp1958-lease", False, "dọn ref · xoa-nhanh · ops/wp1958-lease · làm thật"),
+    ("xoa-nhanh", "a,b",              True,  "dọn ref · xoa-nhanh · a,b · thử khô"),
+    ("xoa-nhanh", "a,b",              False, "dọn ref · xoa-nhanh · a,b · làm thật"),
+    ("xoa-tag",   "tmp-tag",          True,  "dọn ref · xoa-tag · tmp-tag · thử khô"),
+    ("xoa-tag",   "tmp-tag",          False, "dọn ref · xoa-tag · tmp-tag · làm thật"),
+    ("xoa-tag",   "v1, v2",           True,  "dọn ref · xoa-tag · v1, v2 · thử khô"),
+    ("xoa-tag",   "v1, v2",           False, "dọn ref · xoa-tag · v1, v2 · làm thật"),
+    ("tao-tag",   "luu-tru/ops/x",    True,  "dọn ref · tao-tag · luu-tru/ops/x · thử khô"),
+    ("tao-tag",   "luu-tru/ops/x",    False, "dọn ref · tao-tag · luu-tru/ops/x · làm thật"),
+    ("tao-tag",   "luu-tru/a,luu-tru/b", True,  "dọn ref · tao-tag · luu-tru/a,luu-tru/b · thử khô"),
+    ("tao-tag",   "luu-tru/a,luu-tru/b", False, "dọn ref · tao-tag · luu-tru/a,luu-tru/b · làm thật"),
+]
+hong = 0
+for hd, ref, ct, mong in CA:
+    ten = f"run-name {hd} · {ref} · chi_thu={ct}"
+    try:
+        thuc = danh_gia(MAU, {"hanh_dong": hd, "ref": ref, "chi_thu": ct})
+    except Exception as e:
+        hong += 1; print(f"  ĐỎ    {ten}  ({type(e).__name__}: {e})"); continue
+    if thuc == mong:
+        print(f"  QUA   {ten}")
+    else:
+        hong += 1; print(f"  ĐỎ    {ten}  (ra {thuc!r}, mong {mong!r})")
+
+# Tự kiểm BỘ ĐÁNH GIÁ: bốn đầu vào nó PHẢI từ chối. Thiếu hai ca này thì một bộ đánh giá
+# dễ dãi (bỏ qua biểu thức lạ, nhận chuỗi "false") vẫn cho 12/12.
+for ten, mau, vao in [
+    ("bộ đánh giá từ chối biểu thức lạ", "x ${{ github.actor }}", {"hanh_dong": "a", "ref": "b", "chi_thu": True}),
+    ("bộ đánh giá từ chối chi_thu dạng chuỗi", MAU, {"hanh_dong": "a", "ref": "b", "chi_thu": "false"}),
+    ("bộ đánh giá từ chối literal nhãn thử khô bị đổi khoảng trắng",
+     "${{ inputs.chi_thu && 'thử  khô' || 'làm thật' }}", {"hanh_dong": "a", "ref": "b", "chi_thu": True}),
+    ("bộ đánh giá từ chối literal nhãn làm thật bị đổi khoảng trắng",
+     "${{ inputs.chi_thu && 'thử khô' || 'làm  thật' }}", {"hanh_dong": "a", "ref": "b", "chi_thu": False}),
+]:
+    try:
+        danh_gia(mau, vao)
+    except (ValueError, TypeError):
+        print(f"  QUA   {ten}")
+    else:
+        hong += 1; print(f"  ĐỎ    {ten}  (không ném lỗi)")
+sys.exit(1 if hong else 0)
+PYEOF
+)"
+RN_RC=$?
+printf '%s\n' "$RN_RA"
+RN_QUA=$(printf '%s\n' "$RN_RA" | grep -c '^  QUA   ' || true)
+RN_DO=$(printf '%s\n' "$RN_RA" | grep -c '^  ĐỎ    ' || true)
+QUA=$((QUA+RN_QUA)); HONG=$((HONG+RN_DO))
+# rc khác 0 mà không dòng ĐỎ nào (lỗi Python trước vòng lặp, thiếu PyYAML…) vẫn phải ĐỎ.
+if [ "$RN_RC" != 0 ] && [ "$RN_DO" = 0 ]; then
+  HONG=$((HONG+1)); echo "  ĐỎ    run-name: phép kiểm thoát rc=$RN_RC mà không có dòng ĐỎ"
+fi
+# Đủ 16 dòng QUA mới tính là đã đo; thiếu dòng (bộ ca bị cắt) là ĐỎ chứ không phải xanh.
+if [ "$RN_RC" = 0 ] && [ "$RN_QUA" != 16 ]; then
+  HONG=$((HONG+1)); echo "  ĐỎ    run-name: mong 16 phép kiểm, thấy $RN_QUA"
+fi
 
 # ================= GITHUB CO NHAN TEP NAY KHONG =================
 # BAI HOC DAT NHAT CUA CA DOT NAY. Sau luot cross-review deu ket luan "YAML ok" — vi ca

@@ -1,0 +1,181 @@
+# HO SO LAND — packet #1555 DOC-KIEM-DONG-WP-D2B (tai lieu kiem-merge/kiem-dong-wp khop chot ma), revision 4
+#   generation 1, lease wp1555-r4-g1-claude-20261203, qua PR #1605. Khuon: ops/land/pr1543-wp1236-c-land-evidence.yaml.
+# Schema chuan: docs/PROTOCOL_DA_PHIEN.md §7; moc gate §10.2.2.
+#
+# TRANG THAI: merged (daf5a35), landed TRUE tren CHINH merge SHA. ci.yml push master 47115668554 tren daf5a35: bon moc §10.2.2 measured
+#   passed (run, checkout 39/39, gate output 39/39 bang bo sinh v4 cua CI kem phan chung, Workflow definition qua wd-run 47122759916).
+# UY QUYEN: audit E5 chu kho TU DANG PR #1605 issuecomment-7379799145 (app null) — duyet merge dung SHA 639f372.
+# NHAN: measured / loi_khai_co_neo / thuat_lai / not_measured.
+# Readback tho: ops/land/pr1605-wp1555-provenance/ (SHA256SUMS kem). REST GET qua proxy phien bang GITHUB_PAT, 2026-12-03T13:4xZ.
+# Sau cutover L8v4 (#1591): tep danh gia gate output la ban do bo sinh v4 cua CI (artifact ops-danh-gia-gate 47122578215), khop tung byte
+#   voi ban sinh lai tai cho bang ops/danh_gia_gate.py sha256 1b32989c.
+
+schema_version: 1
+# ---- TRUONG CHUAN PROTOCOL §7
+provider: claude
+role: land_operator
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+session_id: https://claude.ai/code/session_015GtxrYsNDbfLo32S39f5uY
+input_packet_generations:
+  - packet_issue: 1555
+    packet_id: wp1555
+    revision: 4
+    generation: 1
+    lease_id: wp1555-r4-g1-claude-20261203
+    ghi_chu: >-
+      Executor Claude Fable 5.2 muc high (phien session_015GtxrckKfBJdjJN7GPHUXR). Review offline truoc push: mot phien Claude moi
+      (same_provider_approved). Review cheo: Codex CLI do phien dieu phoi goi qua launcher.py (cross_approved), chu kho chon cho K4.
+authorized_head_sha: 639f37258d990e13f13ce88d1c9a689a5c862675
+approver: ducthangho
+authorization_url: https://github.com/ducthangho/tra-luat/pull/1605#issuecomment-7379799145
+authorization_ghi_chu: >-
+  measured — readback-audit-e5-7379799145.json: user ducthangho, author_association OWNER, performed_via_github_app null, created_at
+  2026-12-03T13:25:43Z. Than: audit thay doi tu 24d624a sang 639f372, tree 69f03362; "Audit E5 dat. Toi duyet merge dung SHA nay (PR #1605,
+  wp1555 r4) sau khi review cheo Codex approve, CI bat buoc xanh va kiem-merge dat. Uy quyen bao gom hau kiem, ghi so land, nha lease va dong
+  WP neu hau kiem dat." Merge: readback-pr-1605.json merged_at 2026-12-03T13:26:07Z, merge_commit_sha daf5a35 (REST PUT pulls/1605/merge voi
+  sha 639f372, sau khi bo draft bang ccr/ready_for_review). CAVEAT #566: ai bam merge khong do duoc.
+ngoai_le_windows: >-
+  not_required — ADR-0060 M3 buoc 3: bon tep deu .md / docs. Reviewer Codex doi chieu bang _phan_loai_windows tren H, dong y, khong nang
+  (kiem-merge/offline-stdout.log, VERDICT m3_windows). Khong chay Windows.
+land_operator: 'measured — readback-pr-1605.json: merged_at 2026-12-03T13:26:07Z, merge_commit_sha daf5a35, state closed.'
+merge_method: merge
+merge_commit: daf5a359362274c9f0502ee32e74c24529bf352e
+merge_commit_tree: 72809a83ce3ffe651ec2fcd35224baa54c269b74
+merge_commit_parents: [1d1b997bfbf2fc305caf06efc25312d18d7e89aa, 639f37258d990e13f13ce88d1c9a689a5c862675]
+merge_ghi_chu: >-
+  measured — readback-commit-daf5a35.json + nghiem-thu-daf5a35.txt: cha thu nhat 1d1b997, cha thu hai 639f372 (tree 69f03362). base lease
+  24d624a la to tien cua 1d1b997; 24d624a..1d1b997 khong cham bon tep write set. numstat daf5a35^1..daf5a35: 4 tep, +9/-6; blob ca 4 tep tai
+  merge BANG tai head. git diff --check rc 0. release-verify RELEASE_MANIFEST.json --strict tai merge ok true, 187 = 187, failed [].
+pre_merge_checks:
+  - name: 'CI PR tren head cuoi'
+    sha: 639f37258d990e13f13ce88d1c9a689a5c862675
+    conclusion: success
+    nguon: [readback-runs-head-639f372.json, readback-checkruns-head-639f372.json]
+    ghi_chu: >-
+      measured — readback-runs-head-639f372.json: ci.yml pull_request 47106305772 success, lease-pr 47106305787 success; hai luot
+      ops-thu-hoi-admission (47106305403, 47115639091) startup_failure — loi chung cua kho tu 2026-12-03T04:23Z tren MOI PR (29 luot lien tiep,
+      tep workflow khong doi tu 15-11), khong rieng PR nay. readback-checkruns-head-639f372.json: 40 check run, 40 success.
+  - name: 'Review offline truoc push (M12) — Claude, same_provider_approved'
+    sha: 639f37258d990e13f13ce88d1c9a689a5c862675
+    conclusion: approve
+    nguon: [readback-review-claude-7378309874.json]
+    ghi_chu: 'loi_khai_co_neo — verdict nguyen van dang truoc push (7378309874): approve, 0 P0-P2, 0 bieu hien tren H; F1/F2a/F2b o dac ta (P3).'
+  - name: 'Review cheo offline Codex (cross_approved) — duong K4'
+    sha: 639f37258d990e13f13ce88d1c9a689a5c862675
+    conclusion: approve
+    nguon: [kiem-merge/offline-run.json, kiem-merge/offline-stdout.log, readback-codex-review-7379787118.json]
+    ghi_chu: >-
+      measured — kiem-merge/offline-run.json: run 83487c2f, head 639f372, trang_thai xong, ma_thoat 0, stdout_sha256 = sha256
+      offline-stdout.log, dong cuoi `KET_LUAN: approve`. Duong human audit cua K4 dong vi luot CI som nhat tren H (47106305403, 12:30:33Z) co
+      truoc moi comment audit; chu kho chon Codex offline (7379351086).
+  - name: 'Mien P3 dac ta neo exact SHA'
+    sha: 639f37258d990e13f13ce88d1c9a689a5c862675
+    conclusion: mien
+    nguon: [readback-mien-p3-7379351086.json]
+    ghi_chu: >-
+      loi_khai_co_neo — dong `mien_p3: 639f372… tieu-chi-khop-chuoi-mu,quet-lop-thieu-dang-viet` (ghi ho lua chon chu kho trong phien dieu
+      phoi, qua app claude; ten tac gia khong chung minh ai quyet).
+  - name: 'Codex connector tren PR #1605'
+    sha: 639f37258d990e13f13ce88d1c9a689a5c862675
+    conclusion: 'completed, khong finding'
+    nguon: [readback-connector-receipt-7378446060.json, readback-connector-7378407244.json, readback-pr1605-reviews.json, readback-pr1605-review-comments.json]
+    ghi_chu: >-
+      measured — readback-connector-receipt-7378446060.json: goi tay khi PR con draft (M6); "Reviewed commit: 639f37258d", 12:32:50Z, truoc
+      merge 13:26:07Z. Luot tu
+      dong khi bo draft tren cung SHA (7378407244, has_any_findings false) chi de doi chieu theo M6.
+  - name: 'kiem-merge K0-K7 cua dieu phoi'
+    sha: 639f37258d990e13f13ce88d1c9a689a5c862675
+    conclusion: success
+    nguon: [kiem-merge/kiem-merge.txt]
+    ghi_chu: >-
+      measured — kiem-merge/kiem-merge.txt: "ĐỦ ĐIỀU KIỆN MERGE trên 639f372…" rc=0, ma cong tren master 1d1b997; dau vao trong kiem-merge/.
+      Ve am cung dau vao bo --chu-kho-comment: "THIẾU K5 P3", rc 12 (bien nhan 7379787118).
+post_merge_checks:
+  - name: 'ci.yml push master tren DUNG merge SHA'
+    run_id: 47115668554
+    run_attempt: 1
+    sha: daf5a359362274c9f0502ee32e74c24529bf352e
+    conclusion: success
+    nguon: [ci/provenance.yaml, ci/run.json, ci/jobs.json, ci-provenance-thu.log, readback-run-47115668554.json, readback-jobs-47115668554.json, readback-runs-merge-daf5a35.json, danh-gia-gate-output-47115668554.txt, phan-chung-buoc-47115668554.txt, v4ci/readback-run-47122578215.json, wd/wd-47115668554.json, wd/readback-run-47122759916.json, wd/readback-jobs-47122759916.json]
+    moc_run: 'measured — ci/provenance.yaml moc.run passed: event push, head_sha daf5a35, run_attempt 1 (ci-provenance-thu.log RUN: passed).'
+    moc_checkout: 'measured — ci-provenance-thu.log: 39/39 job checkout passed daf5a359362274c9f0502ee32e74c24529bf352e; readback-jobs: 39/39 nhan ubuntu-latest, 39/39 success.'
+    moc_workflow_definition: >-
+      measured — ci-provenance-thu.log WORKFLOW_DEFINITION: passed (wd-run) (ops/ci_provenance.py thu --wd-run 47122759916);
+      wd/wd-47115668554.json: path .github/workflows/ci.yml, check_suite_commit daf5a35, blob a1db88d9 (= git rev-parse daf5a35:.github/
+      workflows/ci.yml), sha256 d1201a76… (= sha256 git show), loi_graphql []; luot do ops-do-workflow-definition.yml dispatch tu phien nay.
+    moc_gate_output: >-
+      measured — danh-gia-gate-output-47115668554.txt (bo sinh v4 ops/danh_gia_gate.py sha256 1b32989c): passed 39/39 job. Tep nay khop TUNG
+      BYTE (sha256 f064827e…) voi artifact danh-gia-gate-output-47115668554-a1 cua CI ops-danh-gia-gate 47122578215 (ban o v4ci/).
+      phan-chung-buoc-47115668554.txt: xoa dau hieu 4 buoc (gate selftest, gate release-verify LAND, gate-registry ci_dang_ky --chay,
+      gate-packet-loop --gom) => not_measured, rc 0 ca bon. L8v4: ci/provenance.yaml (thu bang ops/ci_provenance.py sha256 c1345d98,
+      --dg-run 47122578215) mang khoi moc.gate_output.danh_gia trang_thai passed, artifact_id 15731133532, ten_tep va sha256_tep khop tep
+      danh gia tren, bo_sinh_sha256 1b32989c.
+  - name: 'Nghiem thu doc lap tren merge (Linux, phien land)'
+    sha: daf5a359362274c9f0502ee32e74c24529bf352e
+    conclusion: success
+    nguon: [nghiem-thu-daf5a35.txt]
+    ghi_chu: >-
+      measured — clone sach tai daf5a35, core.abbrev 7: blob 4 tep = 639f372; git diff --check rc 0; adr-song sach (67/67); doctrine-scan
+      sach (12 tep); doc-claims-check --strict ok, 0 co; ops/land_evidence_nguon.py --root . rc 0 (157 DAT, 182 ho so); release-verify 187/187.
+bookkeeping:
+  - {item: 'rut han lease wp1555-r4-g1-claude-20261203', ket_qua: 'xem lease.thu_hoi_cuoi'}
+  - {item: 'RELEASE_MANIFEST.json', ket_qua: 'not_applicable — 4 tep (docs/, .claude/skills/) khong nam trong manifest; release-verify --strict 187/187 tren merge.'}
+  - {item: 'bien ban M8 tren #1555', ket_qua: 'not_measured — dang sau khi ho so nay len master.'}
+  - {item: 'dong Issue #1555', ket_qua: 'not_measured — dong sau M8 (uy quyen dong WP trong E5).'}
+  - {item: 'no ghi lai', ket_qua: 'thuat_lai — HELP-KIEM-MERGE-THIEU-K2B (packet_loop.py help kiem-merge van ghi K0-K7, ngoai write set); F1/F2a/F2b dac ta r4 (mien neo 639f372) chuyen sang dac ta sau hoac packet chot may Q6; ops-thu-hoi-admission startup_failure toan kho tu 03-12 04:23Z.'}
+  - {item: 'phat hanh', ket_qua: 'not_applicable — khong bump VERSION.'}
+# ---- het truong chuan
+packet_id: wp1555
+packet_issue: 1555
+packet_ten: DOC-KIEM-DONG-WP-D2B
+revision: 4
+generation: 1
+pham_vi_land: >-
+  4 tep, +9/-6: docs/PROTOCOL_DA_PHIEN.md, docs/adr/0060-dieu-kien-merge-va-moc-ready.md, docs/adr/0068-bat-bien-protocol-va-review-theo-lop.md,
+  .claude/skills/land-packets/SKILL.md — tap chot kiem-merge (K0-K7 va K2b) va kiem-dong-wp (D1-D4 va D2b) ghi dung theo ma.
+environment: cloud
+operating_system: linux
+recorded_by: claude-session session_015GtxrYsNDbfLo32S39f5uY (phien dieu phoi #1236 + land wp1555).
+
+spec:
+  path: ops/specs/wp1555-r4.md
+  blob: 8f63791a3f088fcce3a52af429693ef4ea785d76
+  sha256: a79da073b329ec0980d320bb1cf774fa3a066a98fea5b5418140775d3779bd4a
+  nguon: 'measured — readback-duyet-bam-7375678126.json va -7375311905.json (duyet bam); spec tai 8177074 tren nhanh ops/wp1555-spec-r4; lease spec_blob 8f63791a.'
+
+lease:
+  lease_id: wp1555-r4-g1-claude-20261203
+  path: ops/leases/wp1555-r4-g1-claude-20261203.yaml (nhanh ops/wp1555-r4-lease)
+  write_set_so_tep: 4
+  thu_hoi_cuoi: >-
+    RUT HAN sau merge: lease_until 2026-12-05T10:32:00Z -> luc rut (commit a4e7a62 tren ops/wp1555-r4-lease), kem thu_hoi_bang_rut_han va
+    budget_cuoi_ghi_chu; workflow ops-publish-lease tren a4e7a62 success. ai-dang-giu-sau-rut-han.txt (clone moi, 418 = 418 nhanh): ca 4
+    duong dan NGUOI_GIU 0, rc 0.
+  diff_do: 'measured — nghiem-thu-daf5a35.txt numstat: 4 tep, +9 (<= 450 dong them, <= 6 tep).'
+
+trang_thai_packet:
+  merged: true
+  landed: true
+  landed_dieu_kien: >-
+    PROTOCOL §10.2.4 — (1) gate: run 47115668554 tren CHINH daf5a35 bon moc measured passed, gate output bang bo sinh v4 cua CI. (2) lease
+    nha: DAT. (3) bookkeeping: ho so nay + lease rut han (M8 sau khi ho so len master). (4) review neo 639f372: Claude same_provider truoc push
+    + Codex cross_approved + connector khong finding + kiem-merge rc 0 + audit E5 chu kho. (5) uy quyen: audit tu dang 7379799145; mien P3 dac
+    ta neo SHA. (6) muc tieu: tai lieu khop ma (reviewer doi chieu tung ve voi packet_loop.py). (7) tran: 4/6 tep, 9/450 dong.
+  canh_bao_cho_chu_kho: >-
+    (i) Duong human audit cua K4 khong dung duoc khi audit dang sau push; packet nao `human_audited` ma muon dung duong ay phai de chu kho audit
+    SHA cuc bo TRUOC push. (ii) ops-thu-hoi-admission startup_failure toan kho chua ai xu ly. (iii) Model/effort thuc phuc vu cua review Claude
+    truoc push khong do duoc; cua luot Codex thi do duoc (xem review_codex_phuc_vu).
+
+khong_do_duoc:
+  - 'Ai bam merge (merged_by la danh tinh token).'
+  - 'Model/effort thuc phuc vu cua review Claude truoc push: ho so nay khong co hien vat nao ghi chung (verdict 7378309874 chi ghi provider claude).'
+
+review_codex_phuc_vu:
+  model: gpt-6-astra
+  effort: high
+  nguon: >-
+    measured — kiem-merge/offline-run.json: model_phuc_vu_trang_thai DO_DUOC (moi su kien response.created cua run 83487c2f ghi model
+    gpt-6-astra), effort_phuc_vu_trang_thai DO_DUOC (effort_phuc_vu [high]).
+  gioi_han: 'Do tu su kien do Codex CLI tra ve, launcher ghi lai; khong co xac nhan doc lap phia nha cung cap.'

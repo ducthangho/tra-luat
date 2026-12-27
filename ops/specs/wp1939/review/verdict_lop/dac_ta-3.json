@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1939",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "b0b157780fdc99729f6660f5c3a70814dd479e2310d6ce9f7e3cb168a7f0e3ac",
+  "luc": "2026-12-26T10:54:03Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1939/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F14",
+      "class_slug": "nguon-ngay-git-chua-neo",
+      "muc": "P2"
+    },
+    {
+      "id": "F15",
+      "class_slug": "kiem-pham-vi-them-lenh-ngoai-muc-tieu",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dot-bien-tuong-duong-lam-do-oan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nguon-ngay-git-chua-neo",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-pham-vi-them-lenh-ngoai-muc-tieu",
+      "finding_ids": [
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "probes.log: H1/H2/N1/N3 bị bắt; N2-ValueError tại y03 rc 3 [sap kho] ValueError dù lỗi ở trước TienDo. cap-room.log: 7/7 ca xanh ở biến thể, nhưng một nhánh mới bị xóa và tạo tag khi trần 1 còn chỗ."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu r3–r4: bỏ mục dau_vao, luật R và A3/A5 cũ; thử 4 chế độ trên kho Git bare đo trực tiếp G2–G4."
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "dot-bien-tuong-duong-lam-do-oan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probes.log: N8 split(' ', 1) xanh 7/7; mutants.jsonl: tách mọi dấu cách rc 3 [sap kho] ValueError. R4 dòng 92 yêu cầu đúng phép thứ hai."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1995",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "3dceda74f9530e6b5f714afab2fe25b3c9503f6e213f34975ad83cb85a06148d",
+  "luc": "2026-12-26T20:52:51Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1995/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P3"
+    },
+    {
+      "id": "F07",
+      "class_slug": "phan-loai-cong-windows-sai",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phan-loai-cong-windows-sai",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "T đạt z01, B rc 3 đúng tiền tố; cả bốn đột biến lượt 2 và 19/19 đột biến z đều chết. Đổi tiền tố thông báo còn sống qua z01 và n01, khiến may qua bộ bọc dừng rc 3 sau một lần ở lệnh mà T khớp sau hai lần. Đột biến chọn một lần khi --ap-dung cũng sống qua z01 và dừng trước GitHub giả."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "§129–136 ghi đủ lịch và hậu merge, tách căn cứ tag lịch; chạy khô cả ba lệnh packet, T khớp ở lần hai, B dừng ở lần đầu. §64 mô tả so SHA chung cho đóng PR, nhưng B/T pr --packet với gương đã khớp vẫn ghi #12 se_lam khi head.sha khác, do đường này kiểm repo, nhánh packet và bằng chứng land."
+    }
+  ]
+}

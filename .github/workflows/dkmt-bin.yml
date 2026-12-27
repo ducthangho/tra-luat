@@ -1,0 +1,51 @@
+name: dkmt (bin và test)
+
+# bin/ của skill dieu-khien-may-tinh phải dựng lại được từ rust/, giống từng byte.
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.agents/skills/dieu-khien-may-tinh/**'
+      - '.claude/skills/dieu-khien-may-tinh/**'
+      - '.github/workflows/dkmt-bin.yml'
+  pull_request:
+    paths:
+      - '.agents/skills/dieu-khien-may-tinh/**'
+      - '.claude/skills/dieu-khien-may-tinh/**'
+      - '.github/workflows/dkmt-bin.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: .agents/skills/dieu-khien-may-tinh
+
+jobs:
+  bin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: bash scripts/build-release.sh --check
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: rustup toolchain install 1.83.0 --profile minimal
+      - run: cargo +1.83.0 test --locked --manifest-path rust/dkmt-router/Cargo.toml
+      - run: cargo +1.83.0 test --locked --manifest-path rust/dkmt-hostd/Cargo.toml
+      - run: cargo +1.83.0 build --locked --manifest-path rust/dkmt-hostd/Cargo.toml
+      - run: python scripts/test_dkmt.py

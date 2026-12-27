@@ -63,6 +63,46 @@ theo `ADR-0057`/`0058`/`0059` (khoá, kiểm tải, cô lập, sổ đo). Lượ
 - (b) tập test ID đỏ trên ứng viên nằm trong tập đỏ trên nền.
 - (c) ca đỏ thuộc tệp trong write set ⇒ chủ kho quyết.
 
+**M3(a.1) — Nghĩa vụ kiểm chứng trên hai nền tảng cho #1748.**
+
+Điều khoản này bổ sung duy nhất cách xác định hoàn thành phần (a) cho ba ID ở bảng dưới.
+Không đổi tập ID phải gọi, M3(b), M3(c), M4, M9, K0–K7, các kiểm tra CI hay thẩm quyền duyệt.
+Không thay trạng thái gốc của bất kỳ lần chạy nào.
+
+**Phạm vi và hiệu lực.** Chỉ áp dụng sau khi bản sửa đã được duyệt theo E3/E5, land vào master
+qua quy trình đang có hiệu lực và được đọc lại trên lịch sử first-parent. Packet đưa bản sửa
+vào kho không được sử dụng điều khoản này. Bắt buộc có MCR triển khai và đặc tả #1748 r3/g3
+được duyệt riêng, xác định SHA-256 đặc tả, hash nội dung ADR đã land, mốc land thực và biên nhận
+chuyển tiếp suất chưa sử dụng. Thiếu một điều kiện thì áp dụng nguyên M3(a).
+
+- Mission #1642, Packet #1748. Nền B là 93a53ff220234bb0d1636807483ebdb171c763f9.
+  Ứng viên T là f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd, có đúng một cha B. Tree của B và T
+  là tree do chính hai commit ấy ghi; không neo riêng OID tree.
+- Một suất gh-1642-wp1748-r2-g2-paired-M3. Không đổi ID khi chuyển generation.
+  Không áp dụng cho bất kỳ SHA, generation hoặc lượt nào khác. Thu hồi hay đổi mốc trước khi
+  cấp thì dừng. Cấp một lần tiêu quyền chạy, chỉ còn quyền kiểm tra chứng cứ của chính lượt đó.
+
+**Cách đo.** Một lệnh duy nhất trên máy Windows của chủ kho. Chạy B rồi T, mỗi bên chạy Windows
+native đầy đủ và kiểm tra POSIX bổ sung trên cùng máy, cùng nguồn, trên hệ tệp Linux cách ly.
+Mỗi cặp (SHA, ID) phải có lần gọi gốc trên cả hai nền, đối chứng dương và âm, log và hash riêng.
+Lưu nguyên kết quả Windows kể cả khi skipped. Riêng một nhánh giới hạn nền tảng trong bảng
+có thể hoàn thành nghĩa vụ bằng tổ hợp chứng cứ nếu đạt mọi điều kiện cùng dòng và mọi điều
+kiện chung. Khi Windows hỗ trợ thao tác thì phải chạy hết ca trên Windows. Không ép skip.
+
+| ID | Bằng chứng native bắt buộc | Bằng chứng POSIX bắt buộc |
+|---|---|---|
+| r812_nguoi_giu_dau_cheo_nguoc | Lease trả 7 đúng chốt trước khi báo tương đương dấu chéo. Kiểm hai cách viết trỏ cùng đích và một đích khác. | Ca gốc đạt. Bắt được đột biến bỏ chuẩn hóa dấu chéo vì sai kết quả lease. |
+| r812_r6_receipt_native | Review nền trả 0, khôi phục state, vào đúng nhánh native chỉ có trên POSIX. Đối chứng NUL trả 11, state không đổi. | Tên chứa byte 0x80 thực, record-review trả 8 và state giữ nguyên từng byte. Bắt đột biến ghi trước mã hóa do phá state. |
+| bien_nhan_sha256_root_xuong_dong_dem_MOT | Nếu không tạo được tên chứa LF, phải tái hiện WinError 123 tại mkdir, tạo được thư mục hợp lệ cùng cha và kiểm đếm một biên nhận SHA-256 trên đường dẫn hợp lệ. Nếu tạo được thì ca gốc phải đạt. | Thư mục có LF thật, hai độ dài 64/40, rc 0 và đếm một. Bắt đột biến tách dòng sai và bác bỏ qua vô điều kiện. |
+
+**Kết luận.** Ghi kết quả hoàn thành nghĩa vụ tách khỏi kết quả gốc. Cấm nâng skipped thành
+passed. Không trừ lỗi khỏi tập đỏ. Thiếu hoặc lặp cặp, not_run, sai mốc, nguồn cũ, skip khác
+lý do, thiếu đối chứng, lỗi setup, timeout, crash, mất log, không chứng minh được cách ly hoặc
+không dừng được hậu duệ đều làm M3 không xanh. Cấm dùng rc tổng thay kết quả từng ID.
+Reviewer độc lập phải xác nhận từng cặp và điều kiện chung trên đúng biên nhận. Dispatcher
+không có quyền tự xác nhận hoặc mở rộng danh sách. Nếu cổng hiện hành bác chứng cứ thì dừng,
+không sửa cổng hay bỏ qua kết quả trong phạm vi điều khoản này.
+
 Máy không `Online` trong `list_devices`: hết hạn báo thì báo chủ kho; hết hạn chờ thì packet sang `blocked` (hai hạn
 ở mục *Tham số*). Không tự miễn. Với packet áp ADR này, điều này thay câu "máy offline thì vế này không áp" của
 `ADR-0057` §2.
@@ -87,7 +127,7 @@ merge" hay "có thể merge" ở bất kỳ đâu; gọi merge; bật auto-merge
 - M1 đạt; M3 đạt nếu `required`;
 - PR head bằng SHA đã approve.
 
-Commit mới ⇒ PR về draft.
+Commit mới ⇒ PR về draft. Điều kiện nào ở trên cũng miễn được theo mục *Quyền miễn của chủ kho*.
 
 Cách gọi connector có hai trạng thái theo C1. **C1 ĐẠT (hiện hành):** gọi bằng comment `@codex review` khi PR còn
 draft; lượt connector tự động khi bỏ draft trên cùng SHA không mở vòng mới, kết quả của nó chỉ để đối chiếu.
@@ -97,7 +137,9 @@ draft; lượt connector tự động khi bỏ draft trên cùng SHA không mở
 phải đề xuất merge; câu "sẵn sàng merge" vẫn cấm.
 
 **M7 — Một lần duyệt.** Chủ kho duyệt một lần, neo SHA H. Lần duyệt ấy bao gồm: merge, thu bằng chứng hậu merge,
-ghi sổ, nhả lease, đóng WP. Hậu kiểm thất bại ⇒ không `landed`, không đóng WP. Agent không tự duyệt.
+ghi sổ, dọn hai đợt quanh việc nhả lease theo `ADR-0070` (đợt 1, nhả lease, đợt 2), rồi đóng WP. Đóng WP cần biên nhận
+dọn `ADR-0070` D10 (comment riêng, đăng SAU bản ghi M8 và trỏ nó); dọn không chặn `landed`. Hậu kiểm thất bại ⇒ không
+`landed`, không đóng WP. Agent không tự duyệt.
 
 **M8 — Sổ sách.** Ghi sổ hoàn tất là một bản ghi có cấu trúc đăng lên Issue của WP và đọc lại khớp. Trường tối thiểu:
 
@@ -108,10 +150,12 @@ ghi sổ, nhả lease, đóng WP. Hậu kiểm thất bại ⇒ không `landed`,
 - lần duyệt của chủ kho;
 - merge M, các cha, tree(M), CI master;
 - nghiệm thu từng mục;
-- nhả lease.
+- lease cuối (`lease_cuoi`); việc nhả ghi ở biên nhận `ADR-0070` D10, vì bản ghi này đăng trước đợt 1 và trước nhả lease.
+
+Lời miễn của chủ kho ghi theo mục *Quyền miễn của chủ kho*.
 
 Bản ghi ấy là **điểm cuối**: không review bằng model, không mở PR, không chạy Windows cho nó. Sửa thì đăng bản ghi
-mới trỏ bản cũ.
+mới trỏ bản cũ. Bản ghi dẫn hiện vật bằng permalink SHA, không bằng tên nhánh (`ADR-0070` D5 mục 8).
 
 **Làn lưu trữ.** Phần lưu Git đi qua một PR lưu trữ mỗi tuần. PR ấy chỉ chứa bản ghi thụ động trong `ops/reviews/**`
 và `ops/land/**`; không chứa `ops/leases/**` hay `ops/specs/**`. Nó không cross-review bằng model, không chạy Windows,
@@ -144,33 +188,72 @@ Mọi phép so của §7 giữ nguyên, chỉ đổi mỏ neo.
 | hạng chặn merge | P0, P1, P2 |
 | P3 còn mở | đóng có bằng chứng hoặc chủ kho miễn |
 | dòng khai hiệu lực | dieu_kien_merge: ADR-0060@<oid40> |
+| miễn mốc cổng | `mien_cong: <NEO40> <mã,…> — <lý do>` của chủ kho (mục *Quyền miễn của chủ kho*) |
+
+## Quyền miễn của chủ kho
+
+Theo #1788 (đặc tả `mien-cong-k` r6). Chủ kho miễn được MỌI bước, cổng lẫn thủ tục. Miễn không viết lại kết quả thành
+"đạt": bước được miễn vẫn được đo (nếu có cổng) và được in hoặc ghi là MIỄN. Mỗi lời miễn neo một định danh, liệt kê
+đúng bước, có lý do; lời miễn hỏng không miễn gì. Chỉ chủ kho đăng; agent ghi hộ theo ADR-0067 khi chủ kho nói rõ bước
+và neo trong phiên.
+
+- **Cổng máy kiểm:** dòng `mien_cong: <NEO40> <mã,…> — <lý do>` trong comment readback của chủ kho (`--chu-kho-comment`).
+  `kiem-merge` neo head H, mã ⊆ `K0 K1 K2 K2b K3 K4 K5 K6 K7`; `kiem-dong-wp` neo `merge_commit` của M8, mã ⊆
+  `D1 D2 D2b D3 D4 D5`. Mọi dòng mở đầu `mien_cong:` sai dạng (mã lạ, trùng, thiếu lý do, `-` thay `—`) làm vô hiệu
+  toàn bộ lời miễn của comment ấy. Cổng in `MIỄN`, `MIỄN-THỪA`, `MIỄN-HỆ-QUẢ`; dòng cuối ghi `CÓ MIỄN: …`. Miễn K0 in
+  thêm cảnh báo vì khi ấy chưa xác minh GitHub sẽ merge đúng H. Mốc phụ thuộc không đạt ngầm khi mốc cha được miễn:
+  K1 → K4 (audit người), K6; K2 → K2b; K3 → K5 (K5 vẫn chạy trên P3 offline); K7 → K2b; D1 → D2, D2b, D3, D4, D5.
+- **Bước thủ tục:** dòng `mien_buoc: <SHA|#Issue> <tên bước> — <lý do>`, không cổng nào đọc, trừ `mo_lai_wp` mà
+  workflow của M11 đọc; Executor bỏ bước ấy và ghi vào M8 mục `mien_buoc`. Tên gợi ý: `review_offline_M12`, `push_M5`, `windows_M3`, `connector`, `ghi_so_M8`,
+  `don_rac_dot1`, `don_rac_dot2`, `nha_lease`, `bien_nhan_D10`, `mo_lai_wp`. Bước có cổng đo phải miễn bằng `mien_cong:`.
+- M8 ghi mốc tiền merge được miễn ở `nghiem_thu` (`owner_waived`) và có thể thêm trường `mien_cong`, `mien_buoc`
+  (neo, mã hoặc bước, lý do, URL).
 
 ## Những gì KHÔNG đổi
 
 - Check bắt buộc của CI và branch protection giữ nguyên.
 - `ADR-0057`/`0058`/`0059` giữ nguyên, trừ câu "máy offline thì không áp" của `ADR-0057` §2 với packet áp ADR này.
 - Bốn mốc §10.2.2 không nới. Mốc chưa đo được xử lý đúng như §10.2.2–§10.2.3: ghi thiếu và tiếp tục chặn, trừ
-  waiver hợp lệ đúng scope theo protocol; waiver không viết lại kết quả thành `passed`.
+  waiver hợp lệ đúng scope theo protocol hoặc lời miễn của chủ kho theo mục *Quyền miễn của chủ kho*; miễn không viết
+  lại kết quả thành `passed`.
 - Executor vẫn chỉ ghi trong effective write set; agent không tự approve hay merge.
 
 ## Cưỡng chế — M11
 
-**1 cổng** (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện bỏ draft/merge K0–K7) và `kiem-dong-wp` (đóng WP
-D1–D4), không đọc state. K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm vùng M9 thì phải có một run
+Cả hai cổng dưới đây đọc dòng `mien_cong:` theo mục *Quyền miễn của chủ kho* (#1788).
+
+**1 cổng dòng lệnh và 1 workflow.** Cổng dòng lệnh (packet C, #1106): `.claude/dev/packet_loop.py kiem-merge` (điều kiện
+bỏ draft/merge K0–K7 và K2b) và `kiem-dong-wp` (đóng WP D1–D5 và D2b), không đọc state. K2b (#1462) là làn G5, chỉ chạy khi K2 không đỏ; D2b (#1236 đợt C) đối chiếu lời
+khai `gate_output` dương của biên bản M8 với hiện vật tại `oid` trên remote (tệp đánh giá khi `passed`, readback miễn
+khi `owner_waived`), chỉ chạy khi D1 đạt và `gate_output` là `passed` hoặc `owner_waived`.
+K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm vùng M9 thì phải có một run
 `ci-dot-bien-du.yml` `success` đúng head với mọi job `success` (`--dot-bien-du-runs`, `--dot-bien-du-jobs`), hoặc dòng
-`full_mutant_audit: <head> mien` của chủ kho. Đo trên đủ sáu vị trí cổng mà §20 của protocol liệt kê bằng
+`full_mutant_audit: <head> mien` của chủ kho. Đo trên đủ tám vị trí cổng mà §20 của protocol liệt kê bằng
 `rg -c 'ADR-0060|dieu_kien_merge' <tệp>`:
 
 | vị trí cổng | kết quả |
 |---|---|
 | `ops/lease_publish.py` | 0 dòng |
-| `.claude/dev/packet_loop.py` | 9 dòng (đo khi thi công #1120; packet C: 6; lúc soạn ADR: 0) |
+| `.claude/dev/packet_loop.py` | 10 dòng (đo khi thi công #1911; #1120: 9; packet C: 6; lúc soạn ADR: 0) |
 | `.claude/dev/launcher.py` | 0 dòng |
 | `.claude/dev/gate_lifecycle.py` | 0 dòng |
 | `.github/workflows/ci.yml` | 0 dòng |
 | `.github/workflows/ops-publish-lease.yml` | 0 dòng |
+| `.github/workflows/ops-kiem-dong-wp.yml` | 1 dòng |
+| `ops/kiem_dong_wp_mo_lai.py` | 7 dòng |
 
-Ngoài hai lệnh ấy, ADR là kỷ luật executor và reviewer. Ba packet kế nhiệm biến nó thành cổng máy:
+**Workflow đóng WP** (packet `kiem-dong-wp-gate-b`, #1911): `.github/workflows/ops-kiem-dong-wp.yml` chạy khi một
+Issue của kho bị đóng, hoặc khi gọi tay. Nó dùng bộ thu `ops/kiem_dong_wp_gate.py` và `ops/kiem_dong_wp_mo_lai.py`.
+Issue của packet áp ADR này mà không ra `DAT` thì workflow mở lại Issue và đăng một comment nêu mốc thiếu, tối đa 3
+lần mỗi Issue trong 24 giờ; quá số ấy thì lượt chạy đỏ, không ghi gì, và Issue vẫn đóng. Issue không có lease
+`executor` hay `operator`, và packet mà mọi lease đã hết hạn trước khi `ADR-0062` land, thì workflow không đụng tới.
+Packet bị hủy hay tách, chưa có bản ghi M8: chủ kho đóng Issue với lý do *not planned* hoặc *duplicate*. Miễn: chủ kho
+đăng dòng `mien_buoc: #<Issue> mo_lai_wp — <lý do>` trên chính Issue. Workflow chỉ ghi ở hai đường: Issue bị đóng khi
+biến kho `KIEM_DONG_WP_AP_DUNG` bằng `1`, hoặc gọi tay `workflow_dispatch` với `ap_dung: true`, kể cả khi biến chưa
+đặt; ngoài hai đường ấy nó chỉ đo và in kết quả. Nó không đóng Issue, không cấp quyền, và không thay lần chạy
+`kiem-dong-wp` trước khi đóng WP.
+
+Ngoài hai lệnh và workflow ấy, ADR là kỷ luật executor và reviewer. Ba packet kế nhiệm biến nó thành cổng máy:
 
 - **B** — collector bốn mốc: phần còn lại của #899, đo mốc Workflow definition bằng workflow Actions chỉ đọc.
 - **C** — cổng điều kiện merge và đóng WP trong `packet_loop.py`, tách khỏi `ADR-0054` (cửa `accept` hiện đòi

@@ -1,0 +1,164 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1929",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "522e075e4a5a76a673e8b3010bc39573c839ffe6fb4aa5fb46ecd32cc2eeec4f",
+  "luc": "2026-12-26T07:44:10Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1929/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "tuoi-khong-neo-sha",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "kiem-pham-vi-adr-thieu-ve-am",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "sai-diem-hoi-chu-kho",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "duong-ra-khi-cham-tran",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tuoi-khong-neo-sha",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "moc-tuoi-khong-dong-nhat",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ngay-khong-do-duoc-khong-co-doi-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "fixture-phu-thuoc-moi-truong-may",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-pham-vi-adr-thieu-ve-am",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "sai-diem-hoi-chu-kho",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "duong-ra-khi-cham-tran",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "tuoi-khong-neo-sha",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "san.py snapshots: đổi ref sau H1, rc 4, nhánh trẻ còn nhưng tag trỏ SHA cũ."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "moc-tuoi-khong-dong-nhat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "san.py clock: tiến đồng hồ 12/660 giây, giữ nhánh mốc +6 giây và xét đúng mốc."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "ngay-khong-do-duoc-khong-co-doi-chung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "san.py unknown: epoch và dòng hỏng đều giữ; lỗi lệnh rc 3, không biên nhận."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "18/18 dấu đúng; các đột biến biên nhận lỗi lệnh, thứ tự không trần và packet làm thật còn sống."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A3 xanh với mục khác SHA ngoài gương và đỏ oan khi đổi PR; A5 đủ hai vế hành vi khi rc 4."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "fixture-phu-thuoc-moi-truong-may",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Hai môi trường ngày committer cùng 73/73 ca, rc 0."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "kiem-pham-vi-adr-thieu-ve-am",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "do.py: đổi D7 đỏ; chuyển cả đoạn luật mới thành khối mã vẫn xanh."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "sai-diem-hoi-chu-kho",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "K6 tại nền vẫn cần chốt của chủ kho; đường chuyển tiếp lease thiếu điều kiện QĐ5."
+    }
+  ]
+}

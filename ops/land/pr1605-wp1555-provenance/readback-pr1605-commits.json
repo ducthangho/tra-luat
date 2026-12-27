@@ -1,0 +1,84 @@
+[
+ {
+  "author": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+   "events_url": "https://api.github.com/users/claude/events{/privacy}",
+   "followers_url": "https://api.github.com/users/claude/followers",
+   "following_url": "https://api.github.com/users/claude/following{/other_user}",
+   "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/claude",
+   "id": 81847,
+   "login": "claude",
+   "node_id": "MDQ6VXNlcjgxODQ3",
+   "organizations_url": "https://api.github.com/users/claude/orgs",
+   "received_events_url": "https://api.github.com/users/claude/received_events",
+   "repos_url": "https://api.github.com/users/claude/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/claude",
+   "user_view_type": "public"
+  },
+  "comments_url": "https://api.github.com/repos/ducthangho/tra-luat/commits/639f37258d990e13f13ce88d1c9a689a5c862675/comments",
+  "commit": {
+   "author": {
+    "date": "2026-12-03T10:41:23Z",
+    "email": "noreply@anthropic.com",
+    "name": "Claude"
+   },
+   "comment_count": 0,
+   "committer": {
+    "date": "2026-12-03T10:41:23Z",
+    "email": "noreply@anthropic.com",
+    "name": "Claude"
+   },
+   "message": "docs(wp1555): van ban liet ke chot cua kiem-merge va kiem-dong-wp khop ma (K2b, D2b)\n\nLop van-ban-liet-ke-chot-lech-ma: cac cau liet ke tap chot cua hai cong\ntrong packet_loop.py con ghi K0-K7 va D1-D4, thieu K2b (#1462) va D2b\n(#1236 dot C). Sua ca lop theo dac ta r4 (sha256 a79da073...), tam lan\nxuat hien o bon tep:\n\n- M1 docs/adr/0060: muc Cuong che - M11 ghi K0-K7 va K2b, D1-D4 va D2b,\n  kem dieu kien chay cua K2b va hai nhanh cua D2b (passed, owner_waived).\n- M2 docs/PROTOCOL_DA_PHIEN.md muc 20, dong ADR-0060, cot cong.\n- M3 docs/PROTOCOL_DA_PHIEN.md muc WP1174 r10.\n- M4 .claude/skills/land-packets/SKILL.md dong 64 (hai cum).\n- M5 docs/adr/0068 no INV-25-PUSH-THEM.\n\nKhong sua ma. Help kiem-merge trong packet_loop.py van ghi K0-K7: no\nHELP-KIEM-MERGE-THIEU-K2B, ngoai write set.\n\nDo tren cay nay (nen 24d624a): bo do cua dac ta N1-N5, N8 DAT rc=0;\nadr-song sach; doctrine-scan sach; doc-claims-check --strict ok, 0 co;\ndiff dung bon tep write set, 9 dong them / 6 dong bot.\n\nLease: wp1555-r4-g1-claude-20261203. Refs #1555\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015GtxrckKfBJdjJN7GPHUXR",
+   "tree": {
+    "sha": "69f0336238931eaa5d4347af6469e711b0f79e3f",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/git/trees/69f0336238931eaa5d4347af6469e711b0f79e3f"
+   },
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/git/commits/639f37258d990e13f13ce88d1c9a689a5c862675",
+   "verification": {
+    "payload": "tree 69f0336238931eaa5d4347af6469e711b0f79e3f\nparent 24d624aa0e043119f8998031c6e70a76e8274b28\nauthor Claude <noreply@anthropic.com> 1796294483 +0000\ncommitter Claude <noreply@anthropic.com> 1796294483 +0000\n\ndocs(wp1555): van ban liet ke chot cua kiem-merge va kiem-dong-wp khop ma (K2b, D2b)\n\nLop van-ban-liet-ke-chot-lech-ma: cac cau liet ke tap chot cua hai cong\ntrong packet_loop.py con ghi K0-K7 va D1-D4, thieu K2b (#1462) va D2b\n(#1236 dot C). Sua ca lop theo dac ta r4 (sha256 a79da073...), tam lan\nxuat hien o bon tep:\n\n- M1 docs/adr/0060: muc Cuong che - M11 ghi K0-K7 va K2b, D1-D4 va D2b,\n  kem dieu kien chay cua K2b va hai nhanh cua D2b (passed, owner_waived).\n- M2 docs/PROTOCOL_DA_PHIEN.md muc 20, dong ADR-0060, cot cong.\n- M3 docs/PROTOCOL_DA_PHIEN.md muc WP1174 r10.\n- M4 .claude/skills/land-packets/SKILL.md dong 64 (hai cum).\n- M5 docs/adr/0068 no INV-25-PUSH-THEM.\n\nKhong sua ma. Help kiem-merge trong packet_loop.py van ghi K0-K7: no\nHELP-KIEM-MERGE-THIEU-K2B, ngoai write set.\n\nDo tren cay nay (nen 24d624a): bo do cua dac ta N1-N5, N8 DAT rc=0;\nadr-song sach; doctrine-scan sach; doc-claims-check --strict ok, 0 co;\ndiff dung bon tep write set, 9 dong them / 6 dong bot.\n\nLease: wp1555-r4-g1-claude-20261203. Refs #1555\n\nCo-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_015GtxrckKfBJdjJN7GPHUXR\n",
+    "reason": "valid",
+    "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgrLzsfFISF4by8Q+FKz27YpkK1USsBB+m\namu1QkJnbDsAAAADZ2l0AAAAAAAAAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQL85tb1O\n0VXsBVwg4N4wYEWtYJrzO8GEOfLxsSor1i1+fmNKpU8FHWMYN0FfALsOZA5XIrh0Nkl/vvHHYqPL\njww=\n-----END SSH SIGNATURE-----",
+    "verified": true,
+    "verified_at": "2026-12-03T12:28:58Z"
+   }
+  },
+  "committer": {
+   "avatar_url": "https://avatars.githubusercontent.com/u/81847?v=4",
+   "events_url": "https://api.github.com/users/claude/events{/privacy}",
+   "followers_url": "https://api.github.com/users/claude/followers",
+   "following_url": "https://api.github.com/users/claude/following{/other_user}",
+   "gists_url": "https://api.github.com/users/claude/gists{/gist_id}",
+   "gravatar_id": "",
+   "html_url": "https://github.com/claude",
+   "id": 81847,
+   "login": "claude",
+   "node_id": "MDQ6VXNlcjgxODQ3",
+   "organizations_url": "https://api.github.com/users/claude/orgs",
+   "received_events_url": "https://api.github.com/users/claude/received_events",
+   "repos_url": "https://api.github.com/users/claude/repos",
+   "site_admin": false,
+   "starred_url": "https://api.github.com/users/claude/starred{/owner}{/repo}",
+   "subscriptions_url": "https://api.github.com/users/claude/subscriptions",
+   "type": "User",
+   "url": "https://api.github.com/users/claude",
+   "user_view_type": "public"
+  },
+  "html_url": "https://github.com/ducthangho/tra-luat/commit/639f37258d990e13f13ce88d1c9a689a5c862675",
+  "node_id": "C_kwDOTNeRjdoAKDYzOWYzNzI1OGQ5OTBlMTNmMTNjZTg4ZDFjOWE2ODlhNWM4NjI2NzU",
+  "parents": [
+   {
+    "html_url": "https://github.com/ducthangho/tra-luat/commit/24d624aa0e043119f8998031c6e70a76e8274b28",
+    "sha": "24d624aa0e043119f8998031c6e70a76e8274b28",
+    "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/24d624aa0e043119f8998031c6e70a76e8274b28"
+   }
+  ],
+  "sha": "639f37258d990e13f13ce88d1c9a689a5c862675",
+  "url": "https://api.github.com/repos/ducthangho/tra-luat/commits/639f37258d990e13f13ce88d1c9a689a5c862675"
+ }
+]

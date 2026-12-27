@@ -1,0 +1,52 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1944",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "b286c5fee674fbbfcae8a903ec5e19ab91c9507ac075e83f0382e673b235b0e1",
+  "luc": "2026-12-26T12:06:50Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1944/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F17",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F18",
+      "class_slug": "doi-chieu-write-set-bo-sot-duong-dan",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F17"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "doi-chieu-write-set-bo-sot-duong-dan",
+      "finding_ids": [
+        "F18"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F17",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Bản ghi dở của lượt 3: y05 với Dung(2) hoặc SystemExit(1) tiêm ở dung_guong vẫn ra mã 3 và GIET."
+    }
+  ]
+}

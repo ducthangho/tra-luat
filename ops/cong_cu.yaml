@@ -37,7 +37,7 @@ cong_cu:
       windows: {lenh: 'choco install python --yes --no-progress && chon_thu_muc_chay_duoc --win python "${ChocolateyInstall:-C:/ProgramData/chocolatey}/bin" "$(cygpath -u "${SystemDrive:-C:}/")"Python3* "$(dirname "$(command -v python || echo ./python)")"'}
   PyYAML:
     # Khai để LUẬT ở `t16` có hiệu lực: mọi gói bên thứ ba phải có mặt trong bản kê.
-    # `ban_ghim: null` CÓ CHỦ ĐÍCH — `ci.yml` giữ quyền ghim (6.0.3). Container dev
+    # `ban_ghim: null` CÓ CHỦ ĐÍCH — `ci.yml` giữ quyền ghim (6.0.5). Container dev
     # hiện có 6.0.1; ghim ở đây sẽ làm cổng ĐỎ vì một trôi lệch KHÔNG thuộc packet này.
     # Trôi lệch ấy là nợ có thật, đã khai ở phần báo cáo, không nuốt.
     bat_buoc: true
@@ -46,7 +46,7 @@ cong_cu:
       - ten: mac_dinh
         lenh: [python, -c, "import importlib.metadata as m; print(m.version('PyYAML'))"]
         regex: '(?m)^(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$'
-    cai: {lenh: "python -m pip install --quiet PyYAML==6.0.3"}
+    cai: {lenh: "python -m pip install --quiet PyYAML==6.0.5"}
   actionlint:
     bat_buoc: true
     ban_ghim: "1.7.7"

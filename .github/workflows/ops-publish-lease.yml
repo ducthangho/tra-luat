@@ -85,7 +85,7 @@ jobs:
       # Một dependency trôi ở đây là trôi ngay dưới chân cổng.
       # Hai chỗ phải cùng số; lệch nhau thì bên quên cập nhật chính là bên đẩy lọt.
       - name: cài PyYAML
-        run: python3 -m pip install --quiet PyYAML==6.0.3
+        run: python3 -m pip install --quiet PyYAML==6.0.5
 
       - name: neo bộ kiểm vào nhánh mặc định
         # Dựng một worktree RỜI của nhánh mặc định rồi chạy bộ kiểm TỪ ĐÓ. Head được

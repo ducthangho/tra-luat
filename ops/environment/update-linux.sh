@@ -488,7 +488,7 @@ export PATH="$tool_venv/bin:$HOME/.local/bin:$PATH"
 export NPM_CONFIG_PREFIX="$HOME/.local"
 if ! usable_command uv; then python -m pip install --disable-pip-version-check --force-reinstall uv; fi
 if (( user_only )); then
-  python -m pip install --disable-pip-version-check 'PyYAML==6.0.3'
+  python -m pip install --disable-pip-version-check 'PyYAML==6.0.5'
   jsonschema_pin="$(python - <<'PY'
 import re,yaml
 d=yaml.safe_load(open('ops/cong_cu.yaml',encoding='utf-8'))['cong_cu']
@@ -502,7 +502,7 @@ PY
 else
   # The checker imports yaml before probing any tool; bootstrap only if absent.
   if ! python -c 'import yaml' >/dev/null 2>&1; then
-    python -m pip install --disable-pip-version-check 'PyYAML==6.0.3'
+    python -m pip install --disable-pip-version-check 'PyYAML==6.0.5'
   fi
   baseline_dat() {
     local result probe_rc=0

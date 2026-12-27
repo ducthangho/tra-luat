@@ -868,12 +868,12 @@ TIEN_TO_THEM = {_PTG: ("scripts/",)}
 TIEN_TO_CHUNG = ("ops/cai_", "ops/cong_cu")
 LENH_REGISTRY = frozenset({"git config --global core.autocrlf false", "git config --global core.eol lf",
                            "git config --global core.abbrev 7", "actions/checkout@v4", "actions/setup-python@v5",
-                           "python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0", "bash ops/cai_actionlint.sh",
+                           "python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0", "bash ops/cai_actionlint.sh",
                            "bash ops/cai_cong_cu.sh shellcheck", "bash ops/cai_cong_cu.sh rg",
                            "python ops/cong_cu.py kiem-tra --json", "python -m pip install --quiet ruff==0.17.8",
                            "ruff --version", "python .claude/dev/ci_dang_ky_test.py --chay"})
 # wp1113: gan `if:` duong nhanh + buoc liet ke buoc bo (rà vung: chi echo dung mau, xem _bo_che_do_job).
-BAM_GATE_REGISTRY = "04baa0e310ff9682467d727b89b0a7d9f599130c997aea57f9905d71edae7889"
+BAM_GATE_REGISTRY = "78ba5698e1b00d15a657bf050c0e14b67e431636bb3c7b241987bdca59bfe928"
 # WP748 r16: hai job nay la `targeted_mutant_gate` (NHANH_DON_DUOC_DICH, gom `--gop-dich`, tran 30 phut).
 # #910 pha B (PR #917, a7da463): tran job manh 30 -> 150; job gom van 10.
 # wp1113: hai job mang `if:` duong nhanh o buoc + buoc liet ke / gom KHONG DO.
@@ -1523,7 +1523,7 @@ G5_TAI_VE = {"uses": "actions/download-artifact@v4", "with": {
 G5_GOP_IF = "${{ !cancelled() && contains(fromJson(needs.chuan-bi.outputs.os), 'ubuntu-latest') }}"
 G5_GOP_NEEDS, G5_GOP_LOAI = ["chuan-bi", JOB_G5_MANH], [{"os": "windows-latest"}]
 G5_THIET_LAP = frozenset({"git config --global core.autocrlf false", "git config --global core.eol lf", "git config --global core.abbrev 7",
-                          "python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0", "bash ops/cai_actionlint.sh",
+                          "python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0", "bash ops/cai_actionlint.sh",
                           "bash ops/cai_cong_cu.sh shellcheck", "bash ops/cai_cong_cu.sh rg",
                           "actions/checkout@v4", "actions/setup-python@v5"})
 # #668 F3 (Codex lượt 2, P1): tách dòng như BASH — chỉ `\n`, và chỉ cắt `space`/`tab` (blank của Bash). `splitlines()` cắt cả
@@ -4781,7 +4781,7 @@ def phan_chung():
                    ("env-reg-su-kien", lambda w, j: _buoc_reg(j)["env"].update({BIEN_SU_KIEN: "push"})),
                    ("env-reg-co-nhe", lambda w, j: _buoc_reg(j)["env"].update(SUBAGENT_GHI_DETECT_KHONG_DOT_BIEN="1")),
                    ("env-reg-N-1", lambda w, j: _buoc_reg(j)["env"].update({BIEN_WORKERS: "1"})),
-                   ("troi-ghim-pip", lambda w, j: j["steps"][6].update(run=j["steps"][6]["run"].replace("6.0.3", "6.0.2"))),
+                   ("troi-ghim-pip", lambda w, j: j["steps"][6].update(run=j["steps"][6]["run"].replace("6.0.5", "6.0.2"))),
                    ("them-buoc", lambda w, j: j["steps"].insert(0, {"run": "true"})),
                    ("buoc-continue-on-error", lambda w, j: _buoc_reg(j).update({"continue-on-error": True})),
                    ("job-if", lambda w, j: j.update({"if": "false"})), ("job-windows", lambda w, j: j.update({"runs-on": "windows-latest"})),

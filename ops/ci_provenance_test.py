@@ -1383,7 +1383,7 @@ def kiem_wf(van):   # A7: DANH SÁCH CHO PHÉP trọn cấu trúc — mọi job/
     if len(b) != 4:
         return loi + ["buoc"]
     loi += ["checkout"] if J(b[0]) != J({"uses": "actions/checkout@v4", "with": {"ref": "master", "persist-credentials": False}}) else []
-    loi += ["pip"] if set(b[1]) != {"name", "run"} or b[1]["run"] != "python3 -m pip install --quiet PyYAML==6.0.3" else []
+    loi += ["pip"] if set(b[1]) != {"name", "run"} or b[1]["run"] != "python3 -m pip install --quiet PyYAML==6.0.5" else []
     loi += ["env"] if set(b[2]) != {"name", "env", "run"} or b[2]["env"] != {"RUN_ID": "${{ inputs.run_id }}", "REPO": "${{ github.repository }}",
                                                                           "GH_TOKEN": "${{ github.token }}"} else []
     loi += ["collector"] if b[2].get("run") != MAU_THAN else []
@@ -4127,7 +4127,7 @@ def c90_duong_thu_packet_loop_va_provenance_cu():
 
 DG_WF = ".github/workflows/ops-danh-gia-gate.yml"
 DG_LENH = 'python3 ops/danh_gia_gate.py sinh --run "$RUN_ID" --attempt "$RUN_ATTEMPT" --out "out/danh-gia-gate-output-$RUN_ID.txt"'
-DG_CAI = "python3 -m pip install --quiet PyYAML==6.0.3"
+DG_CAI = "python3 -m pip install --quiet PyYAML==6.0.5"
 DG_TEN_ART = "danh-gia-gate-output-5-a2"
 DG_TEN = "danh-gia-gate-output-5.txt"
 DG_GOC = "https://api.github.com/repos/o/r"

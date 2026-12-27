@@ -1,0 +1,218 @@
+# Review đặc tả wp2030-la r3 — lượt 4
+
+**Đề nghị duyệt đặc tả r3.** Không phát hiện finding mới. Việc ghim lại mã nền sau wp1535 giữ nguyên mục tiêu, phạm vi và tiêu chí nghiệm thu. Cả 63 đột biến liên quan đều bị giết đúng ca trên bản thử.
+
+## 1. Neo review
+
+| Thuộc tính | Kết quả |
+|---|---|
+| `reviewed_sha` | `a69c350d50a15c49b920c054c4692c49a331c5d2` |
+| Tree | `83f2c7ca86dcded3d5c0fe9762895338ad86361a` |
+| Đặc tả | `ops/specs/wp2030-la-r3.md` |
+| SHA-256 | `0bc67ec1c055ba3d7af5e304f6a80136dd4cc4966fa11516d1d45413df4548c0` |
+| Revision / generation | 3 / 1 |
+| Review Class | `sensitive`, xác nhận bằng classifier |
+| Provider / surface / transport | `openai_codex` / `codex_cli` / `machine` |
+| Model | GPT-6, chưa có receipt terminal xác nhận model và effort phục vụ |
+| Môi trường | Linux, Python 3.13.18, sandbox `workspace-write` |
+| Windows M3 | `required` |
+
+HEAD và tree giữ nguyên sau review. `git diff --exit-code` và `git diff --cached --exit-code` đều rc 0. Không có thay đổi tracked hoặc untracked. Thư mục ignored `.codex/` xuất hiện thoáng qua, kiểm tra cuối không có tệp bên trong.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Lượt 3 tại SHA `812431534e6db08310960163dc62837590346099` có **0 finding**, kết luận `approve`.
+
+Đã đọc `dac_ta-3/stdout.log` và `verdict_lop/dac_ta-3.json`. Biên nhận có `findings: []`, không có lớp mở. Không có finding cần phân vào bốn nhãn đối chiếu ở lượt 4.
+
+`sha256sum ops/specs/wp2030-la-r2.md` xác nhận đúng băm lượt 3 là `926bc088d5ebc5a916b5e8ba71d080046851ea80d1de374416e483be520247b5`.
+
+## 3. Diff r2 và r3
+
+`diff -u ops/specs/wp2030-la-r{2,3}.md` trả rc 1 do hai bản có khác biệt.
+
+| Dòng r3 | Thay đổi | Đánh giá |
+|---|---|---|
+| 5–19 | Revision và dependency wp1535 | Phù hợp mốc mới |
+| 35–38 | Master, hai blob, lịch sử, thời điểm quét lease | Phù hợp |
+| 77 | Blob mã sau bảy phép thay | Dựng lại khớp |
+| 265 | Số ca và đột biến A3 | Khớp kiểm kê |
+| 274–276 | Kết quả đo mới trên Linux và Windows | Khớp phần đo lại và dữ kiện được cấp |
+| 299–305 | Lịch sử lớp đến lượt 3 | Khớp ba biên nhận |
+| 309 | Phạm vi Windows chưa đo | Khớp kết quả đo mới |
+
+Không thấy thay đổi mục tiêu, write set, bảng phân loại, bảy cặp mã ghim, nội dung A1–A2 hoặc yêu cầu A4–A5.
+
+Không phát hiện số liệu hay mốc giờ của nền cũ còn sót trong các lời khai hiện hành của r3.
+
+## 4. Kiểm tra mã nền và tương tác wp1535
+
+`git merge-base --is-ancestor` xác nhận master được giao là tổ tiên của HEAD, rc 0.
+
+`git ls-tree 00e522e5defaf43051eb945a68da48f20251bb0f ops/ci_duong_nhanh{,_test}.py` trả đúng hai blob tại dòng 35.
+
+| Tệp | Blob nền |
+|---|---|
+| `ops/ci_duong_nhanh.py` | `f9c037f6cc70ec0bdcac63ac0af13527810d1859` |
+| `ops/ci_duong_nhanh_test.py` | `9a1ee74e5542a2c0a41451ae2c528ab49eff03f5` |
+
+Chạy phép diff được giao:
+
+```bash
+git diff 08d1752de73dc5a79dec79973301fcf99d40b936 \
+  00e522e5defaf43051eb945a68da48f20251bb0f \
+  -- ops/ci_duong_nhanh.py ops/ci_duong_nhanh_test.py
+```
+
+wp1535 bổ sung kiểm tra hồ sơ land L-6, ca `t1535`, đầu dò DO7 và sáu đột biến. Hàm `kiem_symlink_treo_ca_cay` giữ nguyên văn. Không phát hiện tương tác làm sai `t145` hoặc sáu mẫu neo.
+
+`python3 -B ../check.py` trên bản sao tạm, rc 0, xác nhận:
+
+- 14 khối Python tạo thành đúng bảy cặp thay, giống r2 từng byte.
+- Mỗi đoạn gốc xuất hiện đúng một lần.
+- Blob dựng lại khớp bản thử từng byte.
+- Đúng sáu mẫu neo cũ thay đổi. Phần thay và ca đích giữ nguyên theo AST.
+- Tên, thứ tự 23 đột biến mới khớp bảng A2.
+
+| Hiện vật | Blob dựng lại |
+|---|---|
+| Mã bản thử r3 | `c3e7944c742825350f338f79325ef394dbf07bc5` |
+| Test bản thử r3 | `a4bf877ecee94df57aa9ff003bb0bd4f51e0e55d` |
+
+**Đối chứng bổ sung:** áp patch của bản thử r3 lên nền r2 bằng `git apply`, rc 0. `git hash-object` thu được đúng hai blob bản thử đã ghi ở lượt 3.
+
+- `aeb3c0533aaf42426d3d3f46512edc6c0aa3adcf`
+- `eee9bf3307111838d992c27cd5b050690be662d9`
+
+Đây là bằng chứng trực tiếp rằng phần thay đổi dự kiến của packet được bảo toàn qua lần ghim lại nền.
+
+## 5. Đo lại trên bản thử
+
+Thư mục đo độc lập là `/tmp/tmp.TemvoZVjQY/tree`.
+
+### A1 — Ca kiểm và vế đỏ
+
+```bash
+python3 -B ops/ci_duong_nhanh_test.py \
+  --mot-ca t145_la_khong_stat_duoc_la_khong_do_duoc
+```
+
+| Phép đo | Kết quả |
+|---|---|
+| Mã và test bản thử | rc 0 |
+| Test bản thử với mã nền qua `CI_DUONG_NHANH_CAY` | rc 3, đúng dòng LA cũ khi tiêm EIO |
+| `--mot-ca t1535_kiem_re_chay_luat_l6_toan_cay` | rc 0 |
+
+Đã đối chiếu fixture `t145` với A1 tại dòng 226–236. Ca so nguyên danh sách, bao gồm nội dung và thứ tự, đủ các nhóm lỗi được quy định.
+
+### A2 và A3 — Đột biến
+
+Dùng `chay_mot_dot_bien` của harness thật, ghi rc và đầu ra ca đích trước và sau từng đột biến.
+
+| Nhóm | Kết quả |
+|---|---:|
+| L1–L23 | 23/23 `GIET` |
+| Đột biến cũ liên quan | 40/40 `GIET` |
+| Trong đó sáu mẫu đổi neo | 6/6 `GIET` |
+| **Tổng** | **63/63 `GIET`** |
+
+`python3 -B ../mut.py` lần đầu rc 1, gồm 23 đột biến mới và 35 đột biến cũ đạt. Năm đột biến còn lại gặp lỗi thiết lập rc 4 do sandbox chặn socket Unix cục bộ của `t20zo`.
+
+Chạy lại riêng năm đột biến ấy với quyền tạo socket cục bộ, rc 0, 5/5 `GIET`. Không sử dụng kết quả lỗi thiết lập làm bằng chứng đạt.
+
+Cả 23 đột biến mới đều khiến `t145` trả rc 3 đúng lý do. L16–L21 kiểm tra ưu tiên và tập mã Windows, L22 phát hiện sai nội dung TREO, L23 phát hiện sai thứ tự liên nhóm.
+
+### Kiểm kê và kích thước
+
+| Phiên bản | Số ca | Số đột biến |
+|---|---:|---:|
+| Nền r2 | 144 | 639 |
+| Nền r3 | 145 | 645 |
+| Bản thử r3 | 146 | 668 |
+
+Số liệu lấy từ `dong_kiem_ke()` của từng phiên bản. Chênh lệch wp1535 là một ca và sáu đột biến. Chênh lệch packet này là một ca và 23 đột biến.
+
+| Lệnh | Kết quả |
+|---|---|
+| `git diff --numstat` | Mã +42/-6, test +135/-6 |
+| `git diff --check` | rc 0 |
+| `python3 -B -m ruff check --no-cache --select F ops/ci_duong_nhanh{,_test}.py` | rc 0, sạch, Ruff 0.17.8 |
+| `loi_ruff_ci()` | rc 0, 3 phép kiểm, 0 lỗi |
+| `python3 -B .claude/dev/packet_loop.py doctrine-scan --root .` | rc 0, sạch, 20 tệp |
+
+Tổng hai tệp, 177 dòng thêm, 12 dòng xóa. Kích thước nằm dưới cả trần `sensitive` cũ và trần ADR-0053.
+
+## 6. Windows theo ADR-0060 M3
+
+1. Packet không thuộc làn lưu trữ M8.
+2. Đặc tả dòng 25 khai `windows: required`. Khớp bước 2, dừng phân loại.
+
+**Windows là `required`.** `full_mutant_audit` cũng bắt buộc theo M9.
+
+Đối chiếu `win_do4.txt` được cấp:
+
+- Mốc `00e522e5defaf43051eb945a68da48f20251bb0f` và hai blob bản thử đều khớp.
+- Khoảng thời gian 11:04:09Z–11:05:25Z khớp lời khai.
+- Python 3.12.10, `ELOOP=10062`, tên `WSAELOOP`.
+- Chín ca đều rc 0.
+- Đầu ra đột biến ghi `dot bien rc 0 23 (23, [])`.
+- Năm cặp errno và `winerror` khớp dòng 280–284.
+
+Phép đo Windows, yêu cầu của chủ kho và kết quả quét lease lúc 11:02Z là **dữ kiện được cấp**. Tôi không xác minh trực tiếp trên Windows hoặc qua mạng. Đầu ra Windows chỉ ghi tổng kết đột biến, không liệt kê từng tên và ca đích.
+
+Khi có T, vẫn phải thực hiện đủ M3(a)–(c).
+
+## 7. Bảng lớp
+
+| `class_slug` | Finding lịch sử | Số lượt xuất hiện | Mức mở | Trạng thái và phép kiểm |
+|---|---|---:|---|---|
+| `loi-la-khong-luon-lam-do` | F01 | 1 | — | Đóng từ lượt 2. Giới hạn tại r3:147,216 được bảo toàn |
+| `winerror-bi-errno-che` | F02 | 2 | — | Đóng từ lượt 3. Bảng phân loại và L16–L21 giữ nguyên, đo lại đều đạt |
+| `t145-khong-so-nguyen-danh-sach` | F03 | 1 | — | Đóng từ lượt 2. So nguyên danh sách, L22–L23 đều bị giết |
+
+Nguồn lịch sử:
+
+- Lượt 1 — `3fd03c1c5cda2f5bc8568f90d1e33ae0a2949983`.
+- Lượt 2 — `cc368a1710b2a0f73a854da7cd263be8bddb2fab`.
+- Lượt 3 — `812431534e6db08310960163dc62837590346099`.
+
+Lượt 4 có **0 lớp mở, 0 finding, 0 biểu hiện mới**. Tỷ lệ đóng lớp so với lượt trước không áp dụng vì tập lớp mở trước đó rỗng.
+
+P0 = 0, P1 = 0, P2 = 0, P3 = 0.
+
+Không có lớp nào tăng số lần xuất hiện trong lượt này.
+
+## 8. Trạng thái bằng chứng
+
+| Trạng thái | Nội dung |
+|---|---|
+| `passed` | SHA, băm đặc tả, diff hai revision, hai blob nền, dựng mã ghim, đối chứng nền cũ, kiểm kê, `t145`, vế đỏ, 63 đột biến, `t1535`, kích thước, Ruff, doctrine-scan |
+| `failed` | Lần chạy đầu của năm đột biến gặp lỗi socket sandbox, đã chạy lại đạt. Không còn lỗi chưa xử lý |
+| `skipped` | Không có trong kết quả nhắm đích cuối |
+| `not_run` | Trọn 146 ca, trọn 668 đột biến, `scripts/tl.py --selftest`, Windows thật, CI, connector, audit và gate trên T |
+
+## 9. Biên nhận
+
+Đã xuất `verdict_lop.v1` tại:
+
+`/tmp/tmp.TemvoZVjQY/dac_ta-4.json`
+
+Lệnh xác minh:
+
+```bash
+python3 -B .claude/dev/packet_loop.py kiem-verdict \
+  /tmp/tmp.TemvoZVjQY/dac_ta-4.json \
+  --truoc ops/specs/wp2030-la/review/verdict_lop/dac_ta-3.json
+```
+
+Kết quả rc 0:
+
+```text
+kiem-verdict HỢP LỆ: wp2030-la dac_ta-4 ket_luan=approve
+```
+
+Biên nhận có `findings`, `bang_lop` và `doi_chieu` rỗng đúng ADR-0069 Q5.
+
+**Verdict chỉ duyệt đặc tả revision 3.** Việc đóng băng vẫn chờ chủ kho duyệt băm. Chưa cấp lease, chưa thi công, giữ #2030 mở theo yêu cầu.
+
+KET_LUAN: approve

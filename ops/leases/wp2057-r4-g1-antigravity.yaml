@@ -1,0 +1,87 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2057
+packet_id: wp2057
+revision: 4
+generation: 1
+lease_id: wp2057-r4-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: gemini-4-neon-xhigh
+model_family: gemini
+executor_model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+spec_ref: refs/heads/ops/wp2057-lease@f834333b8092e05eea024b8f94335bd66279b43b
+spec_path: ops/specs/wp2057-r4.md
+spec_hash: 219455e0d9a86a5d5b74132d01bbd62e5ee8dfadef9bad93f1c79f36e712152c
+spec_sha256_required: 219455e0d9a86a5d5b74132d01bbd62e5ee8dfadef9bad93f1c79f36e712152c
+write_set:
+- changelog.d/wp-2057.md
+- ops/cloud_agent_creds.py
+- ops/cloud_agent_creds_test.py
+- scripts/tl_gws.py
+write_set_hash: 9e8a623a5ca83e63dd5acdc7be59f766f984d9d14db70b3ac12d51c064984d8f
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  goc_quet: lease_publish.py ai-dang-giu cho từng đường dẫn, sau khi fetch mọi nhánh
+  ket_qua: NGƯỜI_GIỮ 0 cho cả bốn đường dẫn
+branch: agent/wp2057-r4-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+start_from_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+reviewed_sha_required: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2057#issuecomment-8123537379
+granted_on_instruction_note: không cấp push mã, mở PR, merge, ghi Drive hay LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2057#issuecomment-8123537379
+recorded_by: Claude Code trên web session_015GtxraM95ayztkqBXyTQad
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2026-12-27T15:15:00Z'
+heartbeat_at: '2026-12-27T15:15:00Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T15:15:00Z'
+lease_expires_at_utc: '2026-12-28T15:15:00Z'
+packet_attempt: 1
+windows: unknown
+requires_live: false
+uy_quyen_merge: false
+ngan_sach:
+  agy: tối đa 3 lượt viết mã, mỗi lượt không quá 75 phút, chỉ --thu-tu sub
+  codex: tối đa 5 lượt review mã
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push mã đầu tiên; push, mở PR và merge đều cần lệnh riêng của chủ kho
+land_obligations:
+- rút hạn lease ngay sau land
+- M1 và M2 của đặc tả chạy sau merge, M1 cần chủ kho duyệt riêng (E4)
+pham_vi_e: Có chạm E4 ở M1 (ghi credential lên Drive); không chạm E5
+ngoai_le_executor: 'ADR-0045: chủ kho chỉ định google_antigravity qua thuê bao'

@@ -1,11 +1,13 @@
 """Kiểm điều kiện mốc của wp1980 r2: B còn dùng được với đặc tả này không. Chỉ đọc kho.
 
-Dùng: python3 -B moc_ham.py <kho git> <OID mốc> <OID B>
+Dùng: python3 -B moc_ham.py <kho git> <OID mốc> <OID B>   (đúng ba đối số; mỗi OID đủ 40 ký tự hex thường và là một COMMIT)
 rc 0 = ĐẠT: hai tệp mã cùng blob ở hai commit, và mọi hàm test mà bảng A7 phải sửa có đúng một định nghĩa ở mức module, cùng byte ở cả
-hai (kể cả dòng trang trí `@ca`). rc 1 = LỆCH: phát hành revision mới. rc 2 = KHÔNG ĐO ĐƯỢC: git lỗi, tệp không phân tích được, hay một
+hai (kể cả dòng trang trí `@ca`). rc 1 = LỆCH: phát hành revision mới. rc 2 = KHÔNG ĐO ĐƯỢC, xét trước mọi phép đọc
+tệp: thiếu hay thừa đối số, OID rỗng, viết tắt, là tên ref, là tree, blob hay tag, hoặc không có trong kho; và: git lỗi, tệp không phân tích được, hay một
 tên trong bảng không có đúng một hàm ở mốc.
 """
 import ast
+import re
 import subprocess
 import sys
 
@@ -18,6 +20,15 @@ HAM = {
         "t117_loi_trong_ma_bong_khong_doi_output_va_ma_thoat", "t118_bong_phan_loai_loi_doc_ngu_canh_moi_la_khong_do_duoc"),
     "ops/kiem_lease_pr_test.py": ("ca_sha_hong_thi_do", "diff_gia"),
 }
+
+
+def kiem_commit(kho, oid):
+    """Không kiểm thì `cat-file blob :tep` (OID rỗng) đọc INDEX, và tree cũng cho ra blob: rc 0 mà chưa hề nhận được commit nào."""
+    if not re.fullmatch(r"[0-9a-f]{40}", oid):
+        raise ValueError(f"{oid!r} khong phai OID 40 ky tu hex")
+    kieu = subprocess.run(["git", "-C", kho, "cat-file", "-t", oid], capture_output=True, check=True).stdout.strip()
+    if kieu != b"commit":
+        raise ValueError(f"{oid} la {kieu.decode('ascii', 'replace')}, khong phai commit")
 
 
 def doc(kho, ref, tep):
@@ -35,6 +46,8 @@ def ham(byte):
 
 
 def main(kho, moc, b):
+    kiem_commit(kho, moc)
+    kiem_commit(kho, b)
     lech = [t for t in MA if doc(kho, moc, t) != doc(kho, b, t)]
     so = 0
     for tep, ten in HAM.items():
@@ -53,7 +66,7 @@ def main(kho, moc, b):
 
 if __name__ == "__main__":
     try:
-        sys.exit(main(*sys.argv[1:4]))
+        sys.exit(main(*sys.argv[1:]))
     except (OSError, SyntaxError, ValueError, TypeError, subprocess.CalledProcessError) as e:
         print(f"KHONG DO DUOC: {type(e).__name__}: {e}")
         sys.exit(2)

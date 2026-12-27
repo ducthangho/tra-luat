@@ -1,0 +1,12 @@
+# do_nen.py tren 9446129 (mac dinh, roi dont_write_bytecode=1)
+dont_write_bytecode= False
+moi_sau_nap_agy_route: []
+moi_sau__nap_helper_b1: ['ops/__pycache__', 'ops/__pycache__/cloud_agent_creds.cpython-313.pyc']
+KET_QUA: GHI_WORKSPACE
+dont_write_bytecode= True
+moi_sau_nap_agy_route: []
+moi_sau__nap_helper_b1: []
+KET_QUA: SACH
+# do_exec.sh tren 9446129
+rc_agy_route=2
+!! ops/__pycache__/

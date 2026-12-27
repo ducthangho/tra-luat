@@ -1,0 +1,42 @@
+schema_version: 2
+receipt_id: wp2049-r3-g1-ma-review-2-codex-c20844fc
+kind: review_delivery_receipt
+packet_id: wp2049
+packet_issue: 2049
+revision: 3
+generation: 1
+luot: 2
+role: reviewer
+assurance: cross_approved
+verdict: approve
+reviewed_sha: 071aa19e977fcd2052c436169704aa79f06cb187
+reviewed_base: 00e522e5defaf43051eb945a68da48f20251bb0f
+verdict_path: ops/reviews/wp2049-r3-g1-ma-review-2-codex/ket-qua.json
+verdict_sha256: c20844fc1a264ee484ac5b8afa4b052ad9ca25c6d73e892e160f29518289dfe0
+evidence_url: https://github.com/ducthangho/tra-luat/blob/44eee3612b8a558cb746bd80f2207df6fb460f31/ops/reviews/wp2049-r3-g1-ma-review-2-codex/ket-qua.json
+model_reviewer_identity:
+  provider: openai_codex
+  surface: codex_cli
+  transport: machine
+  session_run_id: abbab010683d4cc8b1cf64dc9428759f
+  model_family: gpt
+  ghi_chu: Common Launch codex.cmd exec --ephemeral -s read-only
+  canonical_model: gpt-6.3-astra
+  model_evidence: do_may
+  model_evidence_ref: ops/reviews/wp2049-r3-g1-ma-review-2-codex/model.json
+model_executor_identity:
+  provider: google_antigravity
+  surface: antigravity
+  transport: machine/local
+  model_family: gemini
+  session_run_id: 64560b18807e481eb8a52b9ec15fd956
+  ghi_chu: Đối chiếu tham số CLI và khai báo Common Launch của cả hai lượt thi công.
+    Không đo model phục vụ phía Google.
+  model_evidence: khai_co_audit
+  nguoi_audit: Codex Cloud coordinator WP2049
+  model_evidence_ref: ops/reviews/wp2049-r3-g1-ma-review-2-codex/model.json
+github_submitter_identity:
+  actor: ducthangho
+anchor:
+  loai: canonical_ancestry
+  cuong_do: pinned_commit_blob

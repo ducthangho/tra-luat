@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1977",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "2a5c51bf0b2da133060a29960edca97ad2f0832eb5de985c4755a94ae37d7a0d",
+  "luc": "2026-12-27T03:26:28Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex run 29ddac29 / wp1977 dac_ta 1 / ac49f79f07240d7205c15d45edf864ccd0aac1be",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "muc": "P1"
+    },
+    {
+      "id": "S-02",
+      "class_slug": "suy-chu-thu-muc-tu-ref-dung-chung",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "suy-chu-thu-muc-tu-ref-dung-chung",
+      "finding_ids": [
+        "S-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": []
+}

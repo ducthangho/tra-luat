@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1977",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "dec9cb48ee87198d08de793c29ba4a6fe6eb8c5a68b952ebd97add00c7f376a2",
+  "luc": "2026-12-27T03:39:45Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex run 5177906f / wp1977 dac_ta 3 / 4a285ea600b12318811f4e7e0de01772533afcc8",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "go-clone-con-worktree-lien-ket",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-khai-bao-tran-dung-som",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Sau squash vào master, chạy lại tách từ lease 7, merge, squash, đổi tên và sửa bia mộ trên nhánh wp8. Ba lệnh đều bỏ qua. Nhưng quét 78 nhánh nhận qua B2 trên gương 438 nhánh thấy ops/wp1663-r4-g1-lease (5d35974) và ops/wp1674-r3-g2-lease (92ce268) vẫn được gán riêng cho packet cũ dù đã chuyển quyền và có lần lượt 3 blob lease riêng của 1685 và 1 của 1729. Dựng chuyển quyền 7 sang 8 trên ops/wp7-lease-cu, chạy khô riêng từng lệnh cho se_lam với tag, xoá nhánh, dọn clone và đóng PR #30. Cần giữ khi có bằng chứng bàn giao hoặc lease riêng của packet khác và thử cả ba lệnh."
+    },
+    {
+      "finding_id_truoc": "S-03",
+      "class_slug": "go-clone-con-worktree-lien-ket",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Thử clone 7 có worktree ngoài tại SHA 8. Gitdir nằm trong .git/worktrees/ngoai của clone, git show :a trả index trong khi tệp làm việc chứa different. Cả có và không có --packet 7 đều ghi giu D8.worktree. m12d đạt và giết may_bo_chot_worktree."
+    },
+    {
+      "finding_id_truoc": "S-04",
+      "class_slug": "thieu-khai-bao-tran-dung-som",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đếm đúng một dòng tran_dung_som: ADR-0069 tại dòng 4. Đối chiếu đoạn Ngân sách và quyền với Q2–Q3 thấy dẫn đúng trần, đường thu hẹp hoặc tách theo Q3, đã bỏ đường xin nâng trần. Đây là lượt 1/2 của revision 2/3."
+    }
+  ]
+}

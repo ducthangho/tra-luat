@@ -1,0 +1,77 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1977",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "20ba03bc57f67c22e53c16b40d9e5f57967d731b6af1b030b1f809f83601b76f",
+  "luc": "2026-12-27T03:33:16Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex run e455888a / wp1977 dac_ta 2 / 4871f6c537067fea967a9824fbe9bbd9ea2c6f9e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "muc": "P1"
+    },
+    {
+      "id": "S-03",
+      "class_slug": "go-clone-con-worktree-lien-ket",
+      "muc": "P1"
+    },
+    {
+      "id": "S-04",
+      "class_slug": "thieu-khai-bao-tran-dung-som",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "suy-chu-thu-muc-tu-ref-dung-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "go-clone-con-worktree-lien-ket",
+      "finding_ids": [
+        "S-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "thieu-khai-bao-tran-dung-som",
+      "finding_ids": [
+        "S-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Chạy riêng n11 và đo cả ba lệnh trên bản nháp. Sau squash vào master, tách từ lease 7 rồi thêm đặc tả 8 hay merge thường lease 7 đều bị bỏ qua. Nhưng trên nhánh có đặc tả 8, đổi tên lease 7, sửa bia mộ hoặc squash lease 7 vào đầu nhánh đều cho se_lam với tag, xoá nhánh, đóng PR và dọn clone. Xoá hẳn lease thì không nhận."
+    },
+    {
+      "finding_id_truoc": "S-02",
+      "class_slug": "suy-chu-thu-muc-tu-ref-dung-chung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "m12c đạt trên bản nháp. Worktree 8 dùng chung ref 7, clone 8 trùng SHA 7 và HEAD rời trùng hai nhánh đều bị bỏ qua. Worktree 7 được chọn, clone lẫn nhánh bị giữ D8.nhieu_packet. Đo thêm worktree 8 khác SHA trong kho có nhánh 7 cũng bị bỏ qua. S-03 là mất gitdir phụ thuộc dù nhận đúng clone 7."
+    }
+  ]
+}

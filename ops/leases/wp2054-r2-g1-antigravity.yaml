@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2054
+packet_id: wp2054
+revision: 2
+generation: 1
+lease_id: wp2054-r2-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: gemini-4-hydrogen-xhigh
+model_family: gemini
+executor_model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp1535
+mission_issue: null
+spec_ref: refs/heads/ops/wp2054-r2-spec@c029df4502f4caee71ecd9f3a4b8d81a064de681
+spec_path: ops/specs/wp2054-r2.md
+spec_hash: ed3edd59750750a0ec4c2e100d13b29d0ff51311047498c4af678d3a36628c90
+spec_sha256_required: ed3edd59750750a0ec4c2e100d13b29d0ff51311047498c4af678d3a36628c90
+write_set:
+- ops/ci_duong_nhanh_test.py
+write_set_hash: 50c169d38bdc97fb621bd5774725c300f22ba6f0c72e884048c51604b267a307
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-27T13:44:54Z'
+  goc_quet: refs/heads/* sau fetch đủ 456 nhánh trong kho gương
+  ket_qua: NGƯỜI_GIỮ 0
+branch: agent/wp2054-r2-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+start_from_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+reviewed_sha_required: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2054#issuecomment-8121774697
+granted_on_instruction_readback: 'chủ kho 27-12-2026 (giờ Việt Nam): "Duyệt wp2054 r2", trả lời câu hỏi đóng băng, cấp lease r2/g1 cho Hydrogen và đẩy ba nhánh; trước đó: "Sử dụng agy từ Helium trở lên, Hydrogen làm Executor" và "sử dụng agy qua subscription nhé"'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2054#issuecomment-8121774697
+recorded_by: Claude Code, phiên session_015GtxrYj3uUHT32jLxxg6Bn
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2026-12-27T13:44:56Z'
+heartbeat_at: '2026-12-27T13:44:56Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T13:44:56Z'
+lease_expires_at_utc: '2026-12-28T13:44:56Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; A1 đến A5 của đặc tả r2.
+- id: M-2
+  dieu_kien: CI Ubuntu và Windows của PR xanh trên head cuối, full_mutant_audit đạt; chỉ được bỏ bằng lời miễn của chủ kho neo đúng head; merge do chủ kho duyệt neo SHA (M7).
+- id: M-3
+  dieu_kien: Trước thi công phải đạt phép thử quyền sửa và commit của executor trong clone thử; phiên điều phối không commit thay.
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+- ghi theo_doi_runner_cham ở trường riêng của bản ghi hoàn tất
+- 'giữ #2030 mở và PR #2050 ở nháp'
+pham_vi_e: Không chạm E4. Coi là chạm E5; chủ kho đã duyệt băm.
+ngoai_le_executor: 'ADR-0045: chủ kho chỉ định google_antigravity (gemini-4-hydrogen-xhigh, đường sub) thay executor mặc định Claude'

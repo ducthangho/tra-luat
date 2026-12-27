@@ -1,0 +1,38 @@
+schema_version: 2
+receipt_id: wp1923-r3-g2-ma-review-2-gemini-20261227-8533826e
+kind: review_delivery_receipt
+packet_id: wp1923
+packet_issue: 1923
+revision: 3
+luot: 2
+role: reviewer
+assurance: cross_approved
+verdict: approve
+reviewed_sha: 245394140faf81b0d72ca880a32b3db7c9c54afc
+reviewed_base: 804d56e31001339f8f05387c4b0ce3245a1978d9
+verdict_path: ops/reviews/wp1923-r3-g2-ma-review-2-gemini/ket-qua.json
+verdict_sha256: 8533826eaa63591d73f08b9e8528ca75a01c684403f779adae3d7ee8f75cedc0
+evidence_url: https://github.com/ducthangho/tra-luat/blob/4f80c6663f27879e6e6f9155719240e1a5130b81/ops/reviews/wp1923-r3-g2-ma-review-2-gemini/ket-qua.json
+model_reviewer_identity:
+  provider: google_antigravity
+  surface: antigravity
+  transport: machine/local
+  session_run_id: 84e63d62fa834278a33dc3b01eea8bc1
+  run_json: ops/reviews/wp1923-r3-g2-ma-review-2-gemini/run.json
+  model_family: gemini
+  canonical_model: gemini-4-neon-xhigh
+  model_evidence: khai_co_audit
+  nguoi_audit: ducthangho
+  model_evidence_ref: ops/reviews/wp1923-r3-g2-ma-review-2-gemini/stderr.log
+model_executor_identity:
+  provider: anthropic_claude
+  model_family: claude
+  model_evidence: khai_co_audit
+  nguoi_audit: ducthangho
+  ghi_chu: Executor claude-opus-5-6 qua Common Launch tren workspace tin cay goc wp1624-claude-review
+    (run f4d477c3f7a5472f82ac540df2766b94, ma_thoat=0, claude_trust=DAT/exact_entry).
+github_submitter_identity:
+  actor: ducthangho
+anchor:
+  loai: canonical_ancestry
+  cuong_do: pinned_commit_blob

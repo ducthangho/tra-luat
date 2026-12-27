@@ -78,17 +78,19 @@ def dung_db():
 
 
 def o(ln):
-    """Tách một dòng bảng thành danh sách ô (đã strip). Dòng phải mở và đóng bằng `|`; `\\|` không phải dấu phân cách."""
+    """Tách một dòng bảng thành danh sách ô (đã strip) ở MỌI dấu `|`. Không mô phỏng luật thoát của Markdown: `khoi(..., True)` đã
+    bác mọi dòng có dấu chéo ngược đứng ngay trước `|`, nên trong N1, N2, I mỗi `|` là một dấu phân cột và cách tách là duy nhất."""
     if not (ln.startswith("|") and ln.endswith("|")) or len(ln) < 2:
         return None
-    return [x.strip() for x in re.split(r"(?<!\\)\|", ln[1:-1])]
+    return [x.strip() for x in ln[1:-1].split("|")]
 
 
-def khoi(t, tieu_de):
+def khoi(t, tieu_de, cam_thoat=False):
     """Các dòng của khối bảng trong mục `tieu_de` (tới tiêu đề `##`/`###` kế tiếp), xác định theo RANH GIỚI trước khi xét dạng:
     khối bắt đầu ở dòng đầu tiên của mục có `|` sau khoảng trắng và kết thúc ở dòng trống đầu tiên sau đó. ValueError (LỆCH) khi
     mục không có khối, một dòng trong khối không mở và đóng bằng `|` ở cột 0, hay một dòng của mục NGOÀI khối có dấu `|` chưa
-    thoát (hàng bảng thiếu dấu mở đầu, hàng tách bằng dòng trống, bảng thứ hai)."""
+    thoát (hàng bảng thiếu dấu mở đầu, hàng tách bằng dòng trống, bảng thứ hai). Ngoài khối, MỌI `|` (thoát hay không) là LỆCH.
+    `cam_thoat`: trong khối, dấu chéo ngược đứng ngay trước `|` là LỆCH (loại chỗ nhập nhằng, không đếm chẵn lẻ)."""
     hit = [m.start() for m in re.finditer(r"(?m)^" + re.escape(tieu_de), t)]
     if len(hit) != 1:
         raise ValueError(f"tiêu đề {tieu_de!r} ở đầu dòng xuất hiện {len(hit)} lần")
@@ -102,15 +104,17 @@ def khoi(t, tieu_de):
     for k in range(dau, cuoi):
         if not (dong[k].startswith("|") and dong[k].endswith("|")):
             raise ValueError(f"{tieu_de}: dòng trong khối bảng sai dạng {dong[k][:60]!r}")
+        if cam_thoat and chr(92) + "|" in dong[k]:
+            raise ValueError(f"{tieu_de}: dòng trong khối bảng có dấu chéo ngược trước | {dong[k][:60]!r}")
     for k, ln in enumerate(dong):
-        if not dau <= k < cuoi and re.search(r"(?<!\\)\|", ln):
+        if not dau <= k < cuoi and "|" in ln:
             raise ValueError(f"{tieu_de}: dòng ngoài khối bảng có dấu | {ln[:60]!r}")
     return dong[dau:cuoi]
 
 
 def doc_bang(t, ten, lech):
     """Trả (tên → mã bước hay 1, tập tên mang dấu (mới)). Kiểm tiêu đề, vạch, số ô, dạng từng ô TRƯỚC khi chuẩn hoá."""
-    dong = khoi(t, MUC[ten]); td = TIEU_DE[ten]
+    dong = khoi(t, MUC[ten], True); td = TIEU_DE[ten]
     if len(dong) < 2 or o(dong[0]) != td:
         lech.append(f"{ten}: dòng tiêu đề {dong[0] if dong else None!r} ≠ {td}"); return {}, set()
     v = o(dong[1])
@@ -194,6 +198,7 @@ def lam_meo():
             cuoi = next(i for i in range(dau, len(ds)) if not ds[i].strip())
             return "\n".join(ds[:cuoi] + [tao(ds[cuoi - 1])] + ds[cuoi:])
         return f
+    B = chr(92)
     a01 = next(ln for ln in dung_db().splitlines() if ln.startswith("| A01 |"))
     a02 = next(ln for ln in dung_db().splitlines() if ln.startswith("| A02 |"))
     return [
@@ -233,6 +238,14 @@ def lam_meo():
         ("DB: hàng trùng không dấu mở đầu cuối bảng", chen_sau_bang("### DB", lambda h: h[1:])),
         ("N2: hàng không dấu mở đầu có cột thừa", chen_sau_bang("### N2", lambda h: "`nhan` | — | `3` | nhận |")),
         ("N2: hàng tách khỏi bảng bằng dòng trống", chen_sau_bang("### N2", lambda h: "\n| `nhan` | — | `3` |")),
+        # bảy bản của review lượt 2 của -6 (F02): dấu chéo ngược (số chẵn, số lẻ) trước | ở N1, N2, I; | đã thoát ngoài khối
+        ("N2: hai dấu chéo ngược trước |, thêm ô mã bước", thay("| `nhan` | — | nhận |", "| `nhan` | — " + B * 2 + "| `3` | nhận |")),
+        ("N2: một dấu chéo ngược trước | trong ô đầu vào", thay("| `nhan` | — | nhận |", "| `nhan` | a" + B + "|b | nhận |")),
+        ("I: hai dấu chéo ngược trước |, thêm ô mã bước", thay("(0, `commit`) | nhận |", "(0, `commit`) " + B * 2 + "| `3` | nhận |")),
+        ("I: bốn dấu chéo ngược trước |, thêm ô mã bước", thay("(0, `commit`) | nhận |", "(0, `commit`) " + B * 4 + "| `3` | nhận |")),
+        ("N1: hai dấu chéo ngược trước |, thêm ô rc", thay("bỏ cả ba khoá `spec_*` | 0 |", "bỏ cả ba khoá `spec_*` " + B * 2 + "| 12 | 0 |")),
+        ("N2: | đã thoát ở dòng ngoài khối", chen_sau_bang("### N2", lambda h: "\n`nhan` " + B + "| — " + B + "| `3`")),
+        ("DB: | đã thoát ở dòng ngoài khối", chen_sau_bang("### DB", lambda h: "\nA01 " + B + "| 4368")),
     ]
 
 

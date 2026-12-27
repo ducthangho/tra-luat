@@ -8,6 +8,7 @@ use crate::gzip::{
     accepts_gzip, compress_if_worth, gunzip_limited, parse_content_encoding, ContentCoding,
     GunzipError,
 };
+use crate::netroute::{port_proof, usable_secret, CHALLENGE_HEADER, PROOF_HEADER};
 use crate::sha256::timing_safe_equal_secret;
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -100,6 +101,8 @@ struct Reply<'a> {
     gzip_from: Option<usize>,
     advertise_gzip: bool,
     close: bool,
+    /// Answer to the challenge of a caller on this machine, see `prove`.
+    proof: Option<String>,
 }
 
 impl Reply<'_> {
@@ -122,6 +125,9 @@ impl Reply<'_> {
         if self.advertise_gzip {
             // RFC 7694: tells the client that compressed request bodies are welcome.
             out.push_str("Accept-Encoding: gzip\r\nVary: Accept-Encoding\r\n");
+        }
+        if let Some(proof) = &self.proof {
+            out.push_str(&format!("{}: {}\r\n", PROOF_HEADER, proof));
         }
         out.push_str(&format!(
             "Content-Length: {}\r\nX-DKMT-Actual-Computer: {}\r\nConnection: {}\r\n\r\n",
@@ -486,6 +492,17 @@ fn read_head(reader: &mut BufReader<TcpStream>) -> Option<RequestHead> {
     })
 }
 
+/// Shows a caller on this machine that this program knows the secret, before the caller sends it. Not for
+/// other callers, and not with an unusable secret.
+fn prove(head: &RequestHead, cfg: &BridgeServerConfig, pc: &str) -> Option<String> {
+    let challenge = head.headers.get(&CHALLENGE_HEADER.to_ascii_lowercase())?;
+    let ok = challenge.len() == 64
+        && challenge.bytes().all(|b| b.is_ascii_hexdigit())
+        && usable_secret(&cfg.secret)
+        && head.headers.get("host") == Some(&format!("127.0.0.1:{}", cfg.port));
+    ok.then(|| port_proof(&cfg.secret, cfg.port, challenge, pc))
+}
+
 /// Finish what runs, then end this process. Any reason not to reopens the gate before the answer.
 fn shut_down(guard: &FileGuard, bridge: &DesktopCommanderBridge, cfg: &BridgeServerConfig) -> Result<Drain, (u16, Value)> {
     let no = |status: u16, reason: &str, more: Value| {
@@ -529,6 +546,7 @@ fn handle_http_connection(
             advertise_gzip: cfg.compression,
             // Refusals below leave the body unread, so they always close.
             close: true,
+            proof: prove(&head, cfg, &bridge.hostname),
         };
 
         if !is_allowed_host_header(header("host"), &cfg.allowed_hosts) {
@@ -646,6 +664,7 @@ fn refuse_busy(stream: TcpStream, hostname: &str) {
         gzip_from: None,
         advertise_gzip: false,
         close: true,
+        proof: None,
     };
     busy.refuse_plain(reader.get_mut(), 503, "Too many connections");
     drain_briefly(&mut reader);
@@ -741,7 +760,7 @@ pub fn serve_bridge(
         })
     );
 
-    let cfg = Arc::new(cfg);
+    let cfg = Arc::new(BridgeServerConfig { port: actual_port, ..cfg });
     let open = Arc::new(Connections::default());
     for stream in listener.incoming().flatten() {
         let others = {
@@ -788,6 +807,25 @@ mod tests {
         let cfg = BridgeServerConfig { secret: "s".into(), ..Default::default() };
         assert_eq!(shut_down(&guard, &f.bridge, &cfg).err().unwrap().0, 409);
         assert!(guard.gate.enter("echo").is_some() && f.bridge.current_gen() == Some(1));
+    }
+
+    #[test]
+    fn proof_only_for_a_caller_on_this_port() {
+        let cfg = BridgeServerConfig { port: 18765, secret: "k".repeat(32), ..Default::default() };
+        let (host, good) = ("127.0.0.1:18765", "0a".repeat(32));
+        let ask = |cfg: &BridgeServerConfig, host: &str, challenge: &str| {
+            let headers = [("host", host), ("x-dkmt-challenge", challenge)].map(|(k, v)| (k.to_string(), v.to_string()));
+            prove(&RequestHead { method: "GET".into(), path: "/health".into(), headers: headers.into() }, cfg, "PC-A")
+        };
+        // Computed with Python.
+        let known = "7348b70cd86de61bb7ebf6dc6f7042a07af93e21b04a17c5aecc486725a46b37";
+        assert_eq!(ask(&cfg, host, &good).as_deref(), Some(known));
+        for (h, c) in [("127.0.0.1:1", good.as_str()), ("x.devtunnels.ms", &good), (host, ""), (host, "zz"), (host, &good[2..])] {
+            assert!(ask(&cfg, h, c).is_none(), "{h} {c}");
+        }
+        for secret in ["k".repeat(31), "é".repeat(32), format!("{} k", "k".repeat(32)), format!("{}\t", "k".repeat(32))] {
+            assert!(ask(&BridgeServerConfig { secret, ..cfg.clone() }, host, &good).is_none());
+        }
     }
 
     #[test]

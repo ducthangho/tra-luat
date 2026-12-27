@@ -72,3 +72,5 @@ required_checks:
   - gate-cong-cu-gop (ubuntu-latest)
 - - .github/workflows/lease-pr.yml
   - kiem-lease-pr
+
+da_bi_thay_the: wp2031-r3-g4-google_antigravity

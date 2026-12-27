@@ -658,11 +658,22 @@ def _giu_theo_danh_sach(giu, p, ten_nhanh=(), shas=()):
     return "giu" if ({str(p)} | set(ten_nhanh) | set(shas)) & giu else None
 
 
+def ref_tin(ten):
+    """Tên ref đầy đủ của các nhánh so khớp được. Byte không phải UTF-8 đọc ra U+FFFD nên hai tên khác nhau thành một: tên có U+FFFD
+    không vào tập này, và mọi phép nhận chủ ở `xu_ly_git` chỉ so với tập này (wp2020)."""
+    return {f"refs/heads/{t}" for t in ten if "\ufffd" not in t}
+
+
 def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
     head = git_ra(p, "rev-parse", "HEAD").strip()
-    nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split()
+    nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
     if nhanh_n is not None:
-        cua = (wt.get(p) in nhanh_n) or bool(set(nhanh_cb) & nhanh_n) or head in {td.nhanh[t] for t in nhanh_n}
+        cua_n = ref_tin(nhanh_n)
+        rc, o, _ = git(p, "symbolic-ref", "-q", "HEAD")             # chủ của thư mục là nhánh đang checkout, không phải ref dùng chung
+        if rc not in (0, 1):                                         # rc 1: HEAD rời; mã khác: git lỗi
+            raise Dung(3, f"{p}: không đọc được HEAD (git rc={rc})")
+        dang = {o.decode("utf-8", "replace").removesuffix("\n")} if rc == 0 else {f"refs/heads/{t}" for t, s in td.nhanh.items() if s == head}
+        cua = bool(dang) and dang <= cua_n
         if not cua:
             return
     if "/.claude/worktrees/" in p.as_posix() + "/":
@@ -671,6 +682,12 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
     kq = _giu_theo_danh_sach(giu, p, nhanh_cb + ([wt[p]] if wt.get(p) else []), [head])
     if kq:
         bn.them("thu_muc", p, kq, head, "D8.giu")
+        return
+    if loai == "clone" and sum(x.startswith("worktree ") for x in git_ra(p, "worktree", "list", "--porcelain").split("\n")) > 1:
+        bn.them("thu_muc", p, "giu", head, "D8.worktree")   # .git của clone giữ index và HEAD của worktree liên kết
+        return
+    if nhanh_n is not None and loai == "clone" and {f"refs/heads/{t}" for t in nhanh_cb} - cua_n - ref_tin({td.mac_dinh}):
+        bn.them("thu_muc", p, "giu", head, "D8.nhieu_packet")
         return
     if not neo_may_chu(td, p, loai == "worktree", wt.get(p)):
         bn.them("thu_muc", p, "giu", head, "D8.neo")

@@ -887,11 +887,11 @@ def lam_cu(thu):
         os.utime(p, (cu, cu), follow_symlinks=False)
 
 
-def chay_may(k, goc, ap=False, packet=None, giu=None, rc_mong=0, cho_sap=False):
+def chay_may(k, goc, ap=False, packet=None, giu=None, rc_mong=0, cho_sap=False, chen=None):
     them = ["--kho", goc, "--sao-luu", k.t / "sao_luu"]
     if giu is not None:
         them += ["--giu", giu]
-    return k.chay("may", ap=ap, packet=packet, rc_mong=rc_mong, them=them, cho_sap=cho_sap)
+    return k.chay("may", ap=ap, packet=packet, rc_mong=rc_mong, them=them, cho_sap=cho_sap, chen=chen)
 
 
 @ca
@@ -903,6 +903,194 @@ def m12_loc_theo_packet():
         _, ck = dung_may(k, "ck", "claude/khac")
         _, d, _ = chay_may(k, goc, packet=7)
         bang(tt(d, "thu_muc", c7) == ("se_lam", None) and tt(d, "thu_muc", ck) is None, f"{d['muc']}")
+
+
+@ca
+def m12c_chu_thu_muc_la_nhanh_dang_checkout():
+    """S-02: worktree hay clone đang ở nhánh packet 8 không thành của packet 7 vì dùng chung ref hay trùng SHA."""
+    with kho() as k:
+        sha7, _ = dung_packet(k)
+        g(k.w, "push", "-q", "origin", f"{sha7}:refs/heads/claude/wp8")
+        goc, c8 = dung_may(k, "c8", "claude/wp8")
+        _, roi = dung_may(k, "roi", "claude/wp7")
+        g(roi, "checkout", "-q", "--detach")
+        _, lan = dung_may(k, "lan", "claude/wp7")
+        g(lan, "branch", "claude/wp8", "origin/claude/wp8")
+        w7, w8 = k.t / "w7", k.t / "w8"
+        for w, b in ((w7, "claude/wp7"), (w8, "claude/wp8")):
+            g(goc, "worktree", "add", "-q", "-B", b, w, f"origin/{b}")
+        for x in (roi, lan, w7, w8):
+            lam_cu(x)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", w7) == ("se_lam", None), f"bỏ sót worktree của packet 7: {d['muc']}")
+        bang(all(tt(d, "thu_muc", x) is None for x in (c8, w8, roi)), f"nhận thư mục không rõ chủ: {d['muc']}")
+        bang(tt(d, "thu_muc", lan) == ("giu", "D8.nhieu_packet"), f"clone lẫn nhánh: {d['muc']}")
+
+
+@ca
+def m12d_clone_con_worktree_lien_ket():
+    """S-03 (#1977): gỡ clone là mất gitdir (index, HEAD) của worktree liên kết ⇒ giữ khi còn đúng một liên kết, kể cả liên kết đã mất thư mục."""
+    with kho() as k:
+        dung_packet(k)
+        goc, c7 = dung_may(k, "c7", "claude/wp7")
+        _, mat = dung_may(k, "mat", "claude/wp7")
+        _, don = dung_may(k, "worktree don", "claude/wp7")
+        lien = goc / "work" / "lien"
+        g(c7, "worktree", "add", "-q", "--detach", lien, "origin/master")
+        g(mat, "worktree", "add", "-q", "--detach", k.t / "ngoai", "origin/master")
+        shutil.rmtree(k.t / "ngoai")
+        for x in (c7, mat, don, lien):
+            lam_cu(x)
+        for packet in (7, None):
+            _, d, _ = chay_may(k, goc, packet=packet)
+            bang(all(tt(d, "thu_muc", x) == ("giu", "D8.worktree") for x in (c7, mat)), f"packet={packet}: {d['muc']}")
+            bang(tt(d, "thu_muc", don) == ("se_lam", None), f"giữ oan clone đơn, packet={packet}: {d['muc']}")
+            bang(tt(d, "thu_muc", lien) == (None if packet else ("giu", "D8.worktree")), f"worktree của clone khác: {d['muc']}")
+
+
+@ca
+def m12e_head_roi_khong_hay_mot_dau_nhanh():
+    """B2: HEAD rời ở SHA không nhánh máy chủ nào có đầu ở đó thì không của ai; đúng một nhánh, của packet 7, thì nhận."""
+    with kho() as k:
+        dung_packet(k)
+        goc, khong = dung_may(k, "khong", "claude/wp7")
+        _, mot = dung_may(k, "mot", "claude/wp7")
+        g(khong, "checkout", "-q", "--detach", "origin/master~1")
+        g(mot, "checkout", "-q", "--detach")
+        bang(g(khong, "rev-parse", "HEAD") not in g(k.mc, "for-each-ref", "--format=%(objectname)", "refs/heads").split(), "fixture sai")
+        for x in (khong, mot):
+            lam_cu(x)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", khong) is None, f"nhận HEAD rời không thuộc nhánh nào: {d['muc']}")
+        bang(tt(d, "thu_muc", mot) == ("se_lam", None), f"{d['muc']}")
+
+
+@ca
+def m12f_git_loi_khong_phai_head_roi():
+    """B5: `symbolic-ref` lỗi (rc khác 0 và 1) thì dừng mã 3, không coi là HEAD rời rồi so SHA."""
+    with kho() as k:
+        dung_packet(k)
+        goc, _ = dung_may(k, "c7", "claude/wp7")
+        chen = "goc_git = m.git\nm.git = lambda *a, **kw: (128, b'', b'x') if 'symbolic-ref' in a else goc_git(*a, **kw)"
+        _, d, e = chay_may(k, goc, packet=7, rc_mong=3, chen=chen)
+        bang(d is None and "không đọc được HEAD" in e, f"{e[-200:]}")
+
+
+@ca
+def m12g_thu_tu_ma_giu():
+    """B5: một clone dính nhiều chốt thì ghi đúng một mục, theo thứ tự D8.app, D8.giu, D8.worktree, D8.nhieu_packet."""
+    with kho() as k:
+        dung_packet(k)
+        goc, c = dung_may(k, "c", "claude/wp7")
+        _, lan = dung_may(k, "lan", "claude/wp7")
+        for x in (c, lan):
+            g(x, "branch", "claude/wp8", "origin/claude/wp7")
+        g(c, "worktree", "add", "-q", "--detach", k.t / "ngoai", "origin/master")
+        for x in (c, lan):
+            lam_cu(x)
+        giu = k.t / "giu.txt"
+        giu.write_bytes(f"{c}\n{lan}\n".encode())
+        for g_, mc, ml in ((None, "D8.worktree", "D8.nhieu_packet"), (giu, "D8.giu", "D8.giu")):
+            _, d, _ = chay_may(k, goc, packet=7, giu=g_)
+            bang([m["ma"] for m in k.muc(d, "thu_muc", str(c))] == [mc] and [m["ma"] for m in k.muc(d, "thu_muc", str(lan))] == [ml], f"{d['muc']}")
+        app = goc / "work/.claude/worktrees"
+        app.mkdir(parents=True)
+        g(k.t, "clone", "-q", "-b", "claude/wp7", k.mc, app / "a")
+        g(app / "a", "branch", "claude/wp8", "origin/claude/wp7")
+        g(app / "a", "worktree", "add", "-q", "--detach", k.t / "ngoai2", "origin/master")
+        giu.write_bytes(f"{app / 'a'}\n".encode())
+        _, d, _ = k.chay("may", packet=7, rc_mong=0, them=["--kho", goc, "--sao-luu", k.t / "sao_luu", "--goc-clone", app, "--giu", giu])
+        bang([m["ma"] for m in k.muc(d, "thu_muc", str(app / "a"))] == ["D8.app"], f"{d['muc']}")
+        _, d, _ = chay_may(k, goc)
+        bang(tt(d, "thu_muc", lan) != ("giu", "D8.nhieu_packet"), f"chốt lẫn nhánh áp cả khi không --packet: {d['muc']}")
+
+
+@ca
+def m12h_nhanh_mac_dinh_khong_phai_lan_nhanh():
+    """B4: clone của packet 7 có thêm nhánh mặc định, và worktree ở kho có nhánh packet 8, đều không phải clone lẫn nhánh."""
+    with kho() as k:
+        dung_packet(k)
+        goc, c = dung_may(k, "c", "claude/wp7")
+        g(c, "branch", "master", "origin/master")
+        w = k.t / "w7"
+        g(goc, "branch", "claude/wp8", "origin/claude/wp7")
+        g(goc, "worktree", "add", "-q", "-B", "claude/wp7", w, "origin/claude/wp7")
+        for x in (c, w):
+            lam_cu(x)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", c) == ("se_lam", None) and tt(d, "thu_muc", w) == ("se_lam", None), f"{d['muc']}")
+
+
+@ca
+def m12i_ten_nhanh_giu_nguyen_byte():
+    """B1, B4: `claude/wp7` + U+00A0 là nhánh khác `claude/wp7`; tag trùng tên không làm đổi tên nhánh đang checkout."""
+    with kho() as k:
+        dung_packet(k)
+        la = "claude/wp7\u00a0"
+        goc, dung = dung_may(k, "dung", "claude/wp7")
+        g(dung, "tag", "claude/wp7", "origin/claude/wp7")
+        _, lan = dung_may(k, "lan", "claude/wp7")
+        g(lan, "branch", la, "origin/claude/wp7")
+        _, khac = dung_may(k, "khac", "claude/wp7")
+        g(khac, "checkout", "-q", "-b", la)
+        w = k.t / "w_la"
+        g(goc, "worktree", "add", "-q", "-b", la, w, "origin/claude/wp7")
+        for x in (dung, lan, khac, w):
+            lam_cu(x)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", khac) is None and tt(d, "thu_muc", w) is None, f"nhận nhánh khác tên: {d['muc']}")
+        bang(tt(d, "thu_muc", lan) == ("giu", "D8.nhieu_packet"), f"{d['muc']}")
+        bang(tt(d, "thu_muc", dung) == ("se_lam", None), f"tag trùng tên làm bỏ sót: {d['muc']}")
+
+
+@ca
+def m12j_ten_nhanh_mat_byte_thi_khong_nhan():
+    """B1, B4: nhánh ở clone có byte FF đọc ra trùng tên nhánh U+FFFD của N trên máy chủ thì không coi là của N."""
+    with kho() as k:
+        dung_packet(k)
+        goc, khac = dung_may(k, "khac", "claude/wp7")
+        g(khac, "push", "-q", "origin", "origin/ops/wp7-lease:refs/heads/claude/wp7\ufffd")
+        g(khac, "checkout", "-q", "-b", "claude/wp7\udcff")              # `\udcff`: byte FF
+        _, lan = dung_may(k, "lan", "claude/wp7")
+        g(lan, "branch", "claude/wp7\udcff")
+        for x in (khac, lan):
+            lam_cu(x)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", khac) is None and tt(d, "thu_muc", lan) == ("giu", "D8.nhieu_packet"), f"{d['muc']}")
+
+
+@ca
+def m12k_nhanh_mac_dinh_mat_byte():
+    """B4: tên nhánh mặc định có U+FFFD thì ngoại lệ của nó không che nhánh có byte FF ở clone."""
+    with kho() as k:
+        dung_packet(k)
+        g(k.mc, "branch", "-m", "master", "main\ufffd")
+        g(k.mc, "symbolic-ref", "HEAD", "refs/heads/main\ufffd")
+        k.st["default_branch"] = "main\ufffd"
+        k.luu()
+        goc, c = dung_may(k, "c", "claude/wp7")
+        g(c, "branch", "main\udcff")
+        lam_cu(c)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", c) == ("giu", "D8.nhieu_packet"), f"{d['muc']}")
+
+
+@ca
+def m12l_head_ngoai_refs_heads():
+    """B1: HEAD trỏ `refs/tags/abc` không phải đang ở nhánh `refs/tags/abc` của N (ref đầy đủ `refs/heads/refs/tags/abc`)."""
+    with kho() as k:
+        dung_packet(k)
+        g(k.mc, "update-ref", "refs/heads/refs/tags/abc", "refs/heads/ops/wp7-lease")
+        goc, c = dung_may(k, "c", "claude/wp7")
+        _, dung = dung_may(k, "dung", "refs/tags/abc")
+        g(c, "tag", "abc", "origin/ops/wp7-lease")
+        g(c, "checkout", "-q", "--detach", "abc")
+        g(c, "branch", "-D", "claude/wp7")
+        g(c, "symbolic-ref", "HEAD", "refs/tags/abc")
+        for x in (c, dung):
+            lam_cu(x)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", c) is None and tt(d, "thu_muc", dung) == ("se_lam", None), f"{d['muc']}")
 
 
 @ca
@@ -1815,6 +2003,43 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
     ("cong_bo_bia_mo", "packet_loop", "    if isinstance(sau, dict) and isinstance(sau.get(\"da_bi_thay_the\"), str) and sau[\"da_bi_thay_the\"].strip():", "    if False:", "c21e_bia_mo_dat"),
     ("cong_khong_goi_d5", "packet_loop", "        _d5_don_rac(root, a, bb, ls, thieu)\n", "", "c22_cong_goi_d5"),
     ("noi_mau_ci", "ci", "    \"ops/don_rac_test.py\": r\"(?ms)\\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\\b).*^CA: ([1-9]\\d*)/(\\1) dat", "    \"ops/don_rac_test.py\": r\"(?ms)\\A.*^CA: (\\d+)/(\\d+) dat", "ci1_mau_dang_ky_duong_va_am"),
+    ("may_theo_ref_dung_chung", "don_rac", "        cua = bool(dang) and dang <= cua_n", "        cua = bool(set(nhanh_cb) & nhanh_n)", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_theo_sha", "don_rac", "        cua = bool(dang) and dang <= cua_n", "        cua = head in {td.nhanh[t] for t in nhanh_n}", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_head_roi_mo_ho", "don_rac", "bool(dang) and dang <= cua_n", "bool(dang & cua_n)", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_ten_strip", "don_rac", ".decode(\"utf-8\", \"replace\").removesuffix(\"\\n\")}", ".decode(\"utf-8\", \"replace\").strip()}",
+     "m12i_ten_nhanh_giu_nguyen_byte"),
+    ("may_ten_mat_byte", "don_rac", " for t in ten if \"\\ufffd\" not in t}", " for t in ten}",
+     "m12j_ten_nhanh_mat_byte_thi_khong_nhan"),
+    ("may_mac_dinh_mat_byte", "don_rac", "ref_tin({td.mac_dinh})", "{f\"refs/heads/{td.mac_dinh}\"}",
+     "m12k_nhanh_mac_dinh_mat_byte"),
+    ("may_ten_bo_tien_to", "don_rac", ".removesuffix(\"\\n\")} if rc == 0", ".removesuffix(\"\\n\").replace(\"refs/tags/\", \"refs/heads/refs/tags/\")} if rc == 0",
+     "m12l_head_ngoai_refs_heads"),
+    ("may_lan_nhanh_ke_mac_dinh", "don_rac", " - ref_tin({td.mac_dinh}):", ":",
+     "m12h_nhanh_mac_dinh_khong_phai_lan_nhanh"),
+    ("may_lan_nhanh_ca_worktree", "don_rac", "and loai == \"clone\" and {", "and {",
+     "m12h_nhanh_mac_dinh_khong_phai_lan_nhanh"),
+    ("may_lan_nhanh_ca_lich", "don_rac", "if nhanh_n is not None and loai == \"clone\" and {f\"refs/heads/{t}\" for t in nhanh_cb} - cua_n - ref_tin({td.mac_dinh}):", "if loai == \"clone\" and {f\"refs/heads/{t}\" for t in nhanh_cb} - ref_tin(nhanh_n or ()) - ref_tin({td.mac_dinh}):",
+     "m12g_thu_tu_ma_giu"),
+    ("may_ten_rut_gon", "don_rac", "git(p, \"symbolic-ref\", \"-q\", \"HEAD\")", "git(p, \"symbolic-ref\", \"-q\", \"--short\", \"HEAD\")",
+     "m12i_ten_nhanh_giu_nguyen_byte"),
+    ("may_liet_ke_split", "don_rac", "\"refs/heads\").split(\"\\n\")[:-1]     #", "\"refs/heads\").split()     #",
+     "m12i_ten_nhanh_giu_nguyen_byte"),
+    ("may_lien_ket_ca_worktree", "don_rac", "    if loai == \"clone\" and sum(", "    if sum(",
+     "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_bo_chot_clone_lan", "don_rac", "    if nhanh_n is not None and loai == \"clone\" and {", "    if False and {",
+     "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_bo_chot_worktree", "don_rac", ".split(\"\\n\")) > 1:", ".split(\"\\n\")) > 2:",
+     "m12d_clone_con_worktree_lien_ket"),
+    ("may_dem_theo_chuoi_con", "don_rac", "sum(x.startswith(\"worktree \") for x in git_ra(p, \"worktree\", \"list\", \"--porcelain\").split(\"\\n\"))", "git_ra(p, \"worktree\", \"list\", \"--porcelain\").count(\"worktree \")",
+     "m12d_clone_con_worktree_lien_ket"),
+    ("may_head_roi_khong_nhanh", "don_rac", "bool(dang) and dang <= cua_n", "dang <= cua_n",
+     "m12e_head_roi_khong_hay_mot_dau_nhanh"),
+    ("may_bo_head_roi", "don_rac", "else {f\"refs/heads/{t}\" for t, s in td.nhanh.items() if s == head}", "else set()",
+     "m12e_head_roi_khong_hay_mot_dau_nhanh"),
+    ("may_nuot_loi_symbolic_ref", "don_rac", "        if rc not in (0, 1):                                         # rc 1: HEAD rời; mã khác: git lỗi", "        if False:",
+     "m12f_git_loi_khong_phai_head_roi"),
+    ("may_nhieu_packet_truoc", "don_rac", "    if loai == \"clone\" and sum(", "    if loai == \"clone\" and not (nhanh_n and set(nhanh_cb) - nhanh_n - {td.mac_dinh}) and sum(",
+     "m12g_thu_tu_ma_giu"),
 )
 TU_KIEM = (   # (tên, tệp, gốc, thay, ca đích, hạng mong đợi)
     ("vo_can_KeyError", "don_rac", "def dung_guong(a) -> Path:\n", "def dung_guong(a) -> Path:\n    raise KeyError('vo can')\n",

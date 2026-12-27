@@ -1,0 +1,103 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2018",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "478c34322d426e30096cf76162154e1abdf7aa3feb22dd65727f9e3528c3662c",
+  "luc": "2026-12-27T12:15:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2018/review/dac_ta-2/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-01",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:25,63-88 dùng chung [A1, A2, A3]; do_dot_bien.py:1, so_nhat_ky.py:1, tung_ca.py:1, do_win.py:1 đồng bộ; pham_vi.py đã bỏ."
+    },
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:75,77 và do_win.py:5-8 chạy đủ 3 phép không ngắn mạch, ghi B.json/T.json và nêu rõ nhánh windows: <SHA của T> mien (K6, E2)."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:58 mô tả đúng cơ chế bản sao riêng của chay_dot_bien và phân rõ t117 (A2) kiểm neo DOT_BIEN, A1 kiểm neo DOT_BIEN_HARNESS."
+    },
+    {
+      "finding_id_truoc": "D-04",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:29,36-42 bỏ do_nen.py và khoá exact Git blob của cả launcher.py và launcher_test.py ở B và T."
+    },
+    {
+      "finding_id_truoc": "D-05",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:84-85 đòi git merge-base --is-ancestor, đúng 1 dòng git diff --raw --no-abbrev --no-renames khoá mode 100644 cùng exact blob B/T, và git diff --check."
+    },
+    {
+      "finding_id_truoc": "D-06",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:79 và so_nhat_ky.py:8-9 so nguyên văn x[3] != y[3] và bác mọi ca đỏ ở T (y[2] not in ('qua', 'BO QUA'))."
+    },
+    {
+      "finding_id_truoc": "D-07",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_dot_bien.py:10,27,29,35-37,41 kiểm SHA-256 hai tệp, hai mốc partition harness và p.returncode == 0; wp2018-r2.md:86 ghim đường dẫn, --no-cache, bản ruff ci.yml của B, rc 1 và 5 F841."
+    },
+    {
+      "finding_id_truoc": "D-08",
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã bỏ pham_vi.py; tung_ca.py:4,11,15 ép UTF-8 errors='replace', gọi kiem_registry và bọc _co_lap_toan_cuc; do_win.py:4,7 đặt PYTHONUTF8='1'."
+    },
+    {
+      "finding_id_truoc": "D-09",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:109-112,118,129 nêu đúng mã D2/D2b/K5, bước xác nhận D2 ở E2, ghi not_measured cho §10.2.2 và đúng vế MIỄN-HỆ-QUẢ phần connector của K5."
+    }
+  ]
+}

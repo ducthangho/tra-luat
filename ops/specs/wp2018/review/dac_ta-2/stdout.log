@@ -1,0 +1,183 @@
+Reviewed spec: 478c34322d426e30096cf76162154e1abdf7aa3feb22dd65727f9e3528c3662c
+
+### 1. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+| ID | `class_slug` | Nhãn | Bằng chứng tự đọc |
+|---|---|---|---|
+| D-01 | `spec-tu-mau-thuan` | ĐÃ VÁ THẬT | `ops/specs/wp2018-r2.md:25` đổi về `[A1, A2, A3]`, khớp `## nghiem_thu` (`L63-88`); `do_dot_bien.py:1` (A1), `so_nhat_ky.py:1` (A2), `tung_ca.py:1` và `do_win.py:1` đồng bộ; `pham_vi.py` đã bỏ (`L29`). |
+| D-02 | `spec-tu-mau-thuan` | ĐÃ VÁ THẬT | `ops/specs/wp2018-r2.md:75, 77` gom suất Windows thành một lệnh `do_win.py` chạy đủ 3 phép không ngắn mạch (`do_win.py:5-8` ghi cả `B.json`, `T.json`, 3 `.log` dù phép trước đỏ) và dẫn rõ `windows: <SHA của T> mien` của K6 (`E2`) khi B có ID đỏ. |
+| D-03 | `spec-tu-mau-thuan` | ĐÃ VÁ THẬT | `ops/specs/wp2018-r2.md:58` bỏ chữ "độc lập", mô tả đúng cơ chế bản sao riêng theo mục của `chay_dot_bien` (`launcher_test.py:21459-21475`) và phân vai đúng: neo `DOT_BIEN` do `t117` (A2), neo `DOT_BIEN_HARNESS` do A1. |
+| D-04 | `spec-dieu-kien-nen-chua-khep` | ĐÃ VÁ THẬT | `ops/specs/wp2018-r2.md:29, 36-42` bỏ `do_nen.py` và khoá trọn blob Git của cả `.claude/dev/launcher.py` (`1cb79118...`) lẫn `.claude/dev/launcher_test.py` ở B (`cb091c61...`) và T (`dee33d98...`); mọi hàm/bảng/biên cắt mà mục tiêu và A1–A2 dùng đều nằm trong hai tệp này. |
+| D-05 | `spec-nghiem-thu-xanh-gia` | ĐÃ VÁ THẬT | `ops/specs/wp2018-r2.md:84-85` bỏ `pham_vi.py`, đổi sang `git merge-base --is-ancestor <B> <T>` rc 0, đúng 1 dòng `git diff --raw --no-abbrev --no-renames <B> <T>` khoá mode `100644` và exact blob B/T, kèm `git diff --check` rc 0. |
+| D-06 | `spec-nghiem-thu-xanh-gia` | ĐÃ VÁ THẬT | `ops/specs/wp2018-r2.md:79` đòi kết quả nguyên văn từng ca và 0 đỏ; `so_nhat_ky.py:8-9` so `x[3] != y[3]` nguyên văn và bác mọi ca đỏ ở T (`y[2] not in ("qua", "BO QUA")`), khớp `NhatKyCa`/`chay_bo_ca` (`launcher_test.py:21608-21717`). |
+| D-07 | `spec-nghiem-thu-xanh-gia` | ĐÃ VÁ THẬT | `do_dot_bien.py:10, 27, 29, 35-37, 41` kiểm SHA-256 cả hai tệp B/T, kiểm đủ hai mốc `partition` (`moc1 and moc2`) của `DOT_BIEN_HARNESS` và kiểm `p.returncode == 0`; `wp2018-r2.md:86` ghim đường dẫn, `--no-cache`, bản ruff từ `ci.yml` của B (`0.17.8`, `ci.yml:180`), rc 1 và 5 `F841` cùng thông điệp. |
+| D-08 | `spec-nghiem-thu-do-oan` | ĐÃ VÁ THẬT | `pham_vi.py` (lỗi `git apply` trong `/tmp`) đã bỏ; `tung_ca.py:4, 11, 15` ép UTF-8 `errors="replace"` cho stdout/stderr, gọi `t.kiem_registry(t.CA)` và bọc `t._co_lap_toan_cuc()`; `do_win.py:4, 7` cũng ép UTF-8 và `PYTHONUTF8="1"`. |
+| D-09 | `spec-dan-chieu-khong-du` | ĐÃ VÁ THẬT | `ops/specs/wp2018-r2.md:109-112` nêu đúng mã `D2` của `kiem-dong-wp`, xác nhận `D2` ở lần duyệt merge (`E2`), ghi `not_measured` cho 4 mốc §10.2.2 để không kích `D2b`; `L118` bổ sung `K5` và xác nhận `D2` vào `E2`; `L129` sửa đúng vế `MIỄN-HỆ-QUẢ` phần connector của K5 theo `ADR-0060:207` và `packet_loop.py:4043, 4097`. |
+
+**Quét cả lớp trên trọn r2 (`L1-155` và 5 tệp `ops/specs/wp2018/do/`):** Cả 5 lớp mở ở lượt 1 và lớp `spec-tu-dat-diem-dung` đều sạch, không còn biểu hiện cũ hay lỗi mới sinh ra từ bản vá đặc tả.
+
+### 2. Đã đọc gì
+- Đặc tả và hồ sơ: `ops/specs/wp2018-r2.md` (155 dòng), `ops/specs/wp2018/do/{thay-doi.patch,do_dot_bien.py,tung_ca.py,so_nhat_ky.py,do_win.py}`, `ops/specs/wp2018/review/dac_ta-1/stdout.log`, `ops/specs/wp2018/review/dac_ta-2/nguon.md`.
+- Mã nguồn: `.claude/dev/launcher.py` (đủ 7.736 dòng, kiểm `lenh_run` `L3480-3540` và tính duy nhất neo), `.claude/dev/launcher_test.py` (`t56` `L1173-1214`, `r16`, `t116`/`t117` `L4143-4225`, `r1757_neo_va_bo_chan` `L9420-9810`, `_co_lap_toan_cuc` `L2195-2250`, `DOT_BIEN`/`DOT_BIEN_HOOK`/`DOT_BIEN_HARNESS` `L19660-21385`, `chay_dot_bien`, `NhatKyCa`, `chay_bo_ca`, `main` `L21387-21910`), `.claude/dev/launcher_test_runner.py`, `.claude/dev/ci_dang_ky_test.py`, `.claude/dev/packet_loop.py` (`CHECK_BAT_BUOC`, `_phan_loai_windows`, `_cham_m9`, K0–K7, K2b, D1–D5, D2b, `_vl_noi_tai`/`_vl_chuyen`), `ops/lease_publish.py`, `ops/don_rac.py`, `ops/kiem_dong_wp_gate.py`, `ops/kiem_dong_wp_mo_lai.py`, `.gitattributes`, `.github/workflows/{ci,launcher-windows,ci-dot-bien-du,ops-kiem-dong-wp}.yml`.
+- Luật: `docs/PROTOCOL_DA_PHIEN.md` (§1–§20), `docs/THE_VONG_VA_REVIEW.md`, `.claude/skills/soan-spec/SKILL.md`, `docs/adr/{0053,0055,0060,0063,0067,0069}-*.md`.
+
+### 3. Khoảng trống và mục mới
+- **Khoảng trống có thật:** Cả ba bảng đột biến trong `launcher_test.py` chỉ có đúng 1 mục nhắm `t56` là `khong_chup_prompt` (`L19677-19681`), làm `{PROMPT_FILE}` không được thay nên con không ghi `ra` và `t56` chết ở chốt 1 (`L1207`); chưa mục nào canh chốt 2 (`L1208-1209`).
+- **Mục mới (`thay-doi.patch:9-12`) hợp lệ:** Neo `'lenh_con = [x.replace("{PROMPT_FILE}", str(ban_chup)) for x in lenh_con]'` khớp **đúng 1 chỗ** trong toàn bộ 7.736 dòng `launcher.py` tại `L3515` (`lenh_run`). Dòng thay dùng `str(a.prompt_file)` (trong phạm vi, khác `None` nhờ nhánh `if kq.get("prompt_sha256"):` `L3501`), biên dịch sạch. Dưới `t56`, `prompt.snapshot` vẫn được tạo (`L3505-3507`), `t56` sửa `p` và chạm `da_doi`, con đọc `a.prompt_file` đã đổi rồi ghi ra `ra` (qua chốt 1) khiến `t56` chết đúng **chốt 2** trên cả Linux lẫn Windows. Không tương đương mục nào khác; đích chỉ `["t56_..."]` hợp lệ với `chay_dot_bien` (`L21465-21475`).
+- **Tác động +4 dòng, kiểm bác A2 và `ngoai_pham_vi`:** Không ảnh hưởng neo `DOT_BIEN_HARNESS`, `launcher_db_{idx:02d}.py` (`L21459`), `t116` (`L4189-4218`), `ci_dang_ky_test.py` hay workflow. Khẳng định A2 đúng: chỉ `t117` (`L4143`) và `r1757_neo_va_bo_chan` (`L9760`) duyệt bảng `DOT_BIEN` thật (`t82` dùng hằng số; `r1079`/`r1122` dùng bảng giả). Lý do không chạy trọn bảng trước merge (`L58`) đúng với mã `chay_dot_bien` (`L21459-21475`) và không để lọt hồi quy khi đã có A1, A2 (`t117`, `r1757`) và `full_mutant_audit` (K7).
+
+### 4. Bảng A1 đến A3
+
+| Tiêu chí | ĐẠT/ĐỎ phân biệt bằng máy? | Đường xanh giả | Đỏ oan | Đòi điều không đo được? |
+|---|---|---|---|---|
+| **A1** (`do_dot_bien.py`) | Có: rc 0 + `DO_DOT_BIEN 4/4` (Linux) / `2/2` (Windows trong `do_win.py`) + so trọn dict JSON | Không thấy: khoá SHA-256 hai tệp đầu vào (`L35-37`), kiểm `p.returncode == 0` (`L41`), kiểm `moc1 and moc2` harness (`L27, 29`); `nghe` (`L23`) chỉ thu `TinHieuChotCa` đúng `T56`, neutral đỏ bị `ket_luan_mutant` trả `SAI` | Không thấy trên Linux và Windows (`.gitattributes:8` ép LF, `PYTHONUTF8="1"`, `t56` đồng bộ bằng `da_doi`) | Không |
+| **A2** (`do_win.py`, `tung_ca.py`, `so_nhat_ky.py`) | Có: `DO_WIN 3/3` + JSON K6 (Windows), `so_nhat_ky.py` rc 0 (Linux) | Không thấy: `tung_ca.py:8` kiểm `HEAD == sha` và cây sạch; `so_nhat_ky.py:5, 8-9` đòi `# XONG TRON VEN`, khớp `vao`/`ra`, nguyên văn `x[3] == y[3]` và 0 đỏ ở T | Không thấy: `tung_ca.py:4, 11, 15` ép UTF-8 + `kiem_registry` + `_co_lap_toan_cuc`; `do_win.py:6-8` chạy đủ 3 phép không ngắn mạch | Không |
+| **A3** (`git`, `ruff`, gate, K7) | Có: `merge-base`, 1 dòng `git diff --raw`, `diff --check`, `ruff` rc 1 + 5 `F841`, `doctrine-scan`, `tl.py`, CI `gate`, `full_mutant_audit` | Không thấy: khoá tổ tiên, mode `100644`, exact blob B/T, `--no-cache` và bản ruff ghim ở `ci.yml:180` | Không thấy: 5 `F841` đều trước `L19677` nên số dòng và thông điệp ở B và T giữ nguyên | Không |
+
+### 5. Phân loại Windows, chỉ thị CI và luật nguồn
+- **Windows (`ADR-0060` M3; `packet_loop.py:3455`):** Bước 1 (làn lưu trữ M8 `ops/{reviews,land}/**` mode `100644`): không khớp. Bước 2 (diff chạm `.claude/dev/**` và đặc tả khai `^windows: required$`): **khớp đầu tiên → `required`**.
+- **`review_class`:** `sensitive` (`.claude/dev/launcher_test.py` ngoài `_BANG_LOP`, `ops/lease_publish.py:60-68`, fail-closed). **`full_mutant_audit`:** `required` (`ADR-0060` M9 / `packet_loop.py:3442`).
+- **Tập 4 ca A2:** Đúng M3(a) (tập bắt buộc tập trung cho diff 4 dòng trong `DOT_BIEN`; Linux phủ trọn 500 ca) và khớp định dạng JSON K6 (`packet_loop.py:4006-4012`).
+- **Chỉ thị CI (`L109-112` vs `nguon.md:33-44`):** Khớp nguyên văn chỉ thị của chủ kho; cách ghi `D2` (`E2` xác nhận lúc duyệt merge, phiên ghi hộ `mien_cong: <SHA merge> D2 — <lý do>`, 4 mốc §10.2.2 ghi `not_measured` tránh kích `D2b`) tương thích `packet_loop.py:4145-4146, 4377-4409`, `ops/kiem_dong_wp_gate.py:300-322, 424` và `ops-kiem-dong-wp.yml`.
+- **YAML, trần, `luat_dung`, `pham_vi_e`, `hinh_dang_ke_thua`:** Ba dòng khai trần khớp `ADR-0055`, `ADR-0053`, `ADR-0069`; vắng `dieu_kien_merge` hợp `ADR-0062` N1; H1 khớp K1 `ADR-0063`; mọi câu hỏi chủ kho đều mang `E2` hợp `ADR-0067` và `soan-spec` L7; `hinh_dang_ke_thua` khớp `nguon.md:50-58` và `ADR-0069` Q3–Q4.
+
+### 6. Finding
+Không có finding mới (`0 P0, 0 P1, 0 P2, 0 P3` mở). Cả 9 finding lượt 1 (`D-01` đến `D-09`) đều đã vá thật.
+
+### 7. BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung hoặc lý do phải vá riêng |
+|---|---|---|---|---|
+| `spec-tu-mau-thuan` | — | không (đóng) | Toàn bộ `wp2018-r2.md` (`L1-155`), 5 tệp `ops/specs/wp2018/do/*` | Đã đồng bộ `[A1, A2, A3]`, gom `do_win.py` chạy đủ 3 phép, làm rõ vai trò A1/A2 và máy đột biến |
+| `spec-dieu-kien-nen-chua-khep` | — | không (đóng) | `nguon_cap_viec` (`L36-42`), `do_dot_bien.py:10, 35-37`, toàn bộ phụ thuộc A1–A2 | Đã bỏ `do_nen.py`, khoá trọn blob hai tệp nền và tệp kết quả |
+| `spec-nghiem-thu-xanh-gia` | — | không (đóng) | A1–A3 (`L63-88`), `do_dot_bien.py`, `tung_ca.py`, `so_nhat_ky.py`, `do_win.py` | Đã khoá ancestry/mode/blob, so nguyên văn nhật ký + 0 đỏ, kiểm SHA-256/`returncode`/`moc1,moc2` và ghim `ruff` |
+| `spec-nghiem-thu-do-oan` | — | không (đóng) | 4 script `ops/specs/wp2018/do/*.py`, `.gitattributes`, môi trường Windows và Linux | Đã bỏ `pham_vi.py`, ép UTF-8 + `kiem_registry` + `_co_lap_toan_cuc` ở `tung_ca.py`/`do_win.py` |
+| `spec-dan-chieu-khong-du` | — | không (đóng) | `Chỉ thị CI` (`L109-112`), `luat_dung` (`L116-131`), `packet_loop.py`, `kiem_dong_wp_gate.py`, `ADR-0060`/`0067` | Đã ghi đủ mã `D2`/`D2b`/`K5`, bước xác nhận `E2` và đúng vế `MIỄN-HỆ-QUẢ` của K5 |
+
+*Lớp khác đã soi và sạch:* `spec-tu-dat-diem-dung` (không có ngân sách mềm hay điểm hỏi ngoài E1–E5).
+
+### 8. Bảng săn
+
+| # | Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|---|
+| 1 | `do_dot_bien.py - -` in `0/0` rc 0 lọt qua A1 hoặc `do_win.py` | `do_dot_bien.py:38-43`, `do_win.py:5`, `wp2018-r2.md:64, 75` | KHÔNG PHẢI LỖI |
+| 2 | `do_win.py:4` `ra.mkdir(parents=True)` thiếu `exist_ok=True` gây đỏ oan khi thư mục đích có sẵn | `do_win.py:4`, `wp2018-r2.md:75`, `ops/kiem_dong_wp_gate.py:216` | KHÔNG PHẢI LỖI |
+| 3 | Chèn 4 dòng tại `L19677` làm dịch số dòng của 5 cảnh báo `F841`, phá vế "cùng thông điệp" của `ruff --output-format concise` ở A3 | `wp2018-r2.md:86`, `thay-doi.patch:5`, `launcher_test.py:19677-21910` | KHÔNG PHẢI LỖI |
+| 4 | Workflow `ops-kiem-dong-wp.yml` mở lại Issue `#2018` khi M8 ghi `moc_10_2_2: not_measured` kèm miễn `D2` | `wp2018-r2.md:109-112`, `packet_loop.py:4145-4146, 4377-4409`, `ops/kiem_dong_wp_gate.py:300-322, 424`, `ops/kiem_dong_wp_mo_lai.py:293` | KHÔNG PHẢI LỖI |
+| 5 | Checkout Windows đổi CRLF làm lệch SHA-256 đĩa trong `do_dot_bien.py:37` | `.gitattributes:8`, `do_dot_bien.py:10, 37`, `wp2018-r2.md:94` | KHÔNG PHẢI LỖI |
+| 6 | Lỗi nhiều dòng hoặc crash giữa chừng trong `--nhat-ky` qua lọt `so_nhat_ky.py` | `so_nhat_ky.py:4-9`, `launcher_test.py:21608-21623, 21687-21720` | KHÔNG PHẢI LỖI |
+| 7 | PR khác đổi `.claude/dev/launcher.py` trên `master` sau lúc cấp lease khiến `do_dot_bien.py` ở bước hậu merge (`L109`) xanh giả | `wp2018-r2.md:15, 42, 109`, `do_dot_bien.py:35-37` | KHÔNG PHẢI LỖI |
+| 8 | Băm SHA-256 5 tệp `ops/specs/wp2018/do/*`, hằng `BAM` (`do_dot_bien.py:10`) và blob OID 40 hex (`L38-40`) khớp byte đĩa | `wp2018-r2.md:38-40, 48-52`, `do_dot_bien.py:10`, `thay-doi.patch:2` | KHÔNG ĐO ĐƯỢC |
+
+### 9. Phần không kiểm được
+- Mọi phép chạy thực tế (`do_dot_bien.py`, `do_win.py`, `tung_ca.py`, `so_nhat_ky.py`, `git`, `ruff`, `doctrine-scan`, `tl.py`, CI `gate`, `full_mutant_audit`) và băm SHA-256 / blob Git 40 ký tự (chỉ đọc, không chạy lệnh, cây chưa có bản vá).
+- Trạng thái trực tuyến trên GitHub (comment `#1951`/`#2018`, mục sổ `xet_lai_cach_lam` tại `L152`, lịch sử first-parent cho OID land `ADR-0053`/`0055`, `ai-dang-giu`, máy Windows `Online`).
+- Nguyên văn tệp riêng của `ADR-0050`, `0057`, `0058`, `0059`, `0062`, `0065`, `0068`, `0070` dưới `docs/adr/` (đối chiếu qua `PROTOCOL_DA_PHIEN.md` §20, `ADR-0060`/`0067`/`0069`, `packet_loop.py`, `ops/don_rac.py`, `ops/kiem_dong_wp_mo_lai.py`).
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2018",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "478c34322d426e30096cf76162154e1abdf7aa3feb22dd65727f9e3528c3662c",
+  "luc": "2026-12-27T12:15:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/2",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D-01",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:25,63-88 dùng chung [A1, A2, A3]; do_dot_bien.py:1, so_nhat_ky.py:1, tung_ca.py:1, do_win.py:1 đồng bộ; pham_vi.py đã bỏ."
+    },
+    {
+      "finding_id_truoc": "D-02",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:75,77 và do_win.py:5-8 chạy đủ 3 phép không ngắn mạch, ghi B.json/T.json và nêu rõ nhánh windows: <SHA của T> mien (K6, E2)."
+    },
+    {
+      "finding_id_truoc": "D-03",
+      "class_slug": "spec-tu-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:58 mô tả đúng cơ chế bản sao riêng của chay_dot_bien và phân rõ t117 (A2) kiểm neo DOT_BIEN, A1 kiểm neo DOT_BIEN_HARNESS."
+    },
+    {
+      "finding_id_truoc": "D-04",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:29,36-42 bỏ do_nen.py và khoá exact Git blob của cả launcher.py và launcher_test.py ở B và T."
+    },
+    {
+      "finding_id_truoc": "D-05",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:84-85 đòi git merge-base --is-ancestor, đúng 1 dòng git diff --raw --no-abbrev --no-renames khoá mode 100644 cùng exact blob B/T, và git diff --check."
+    },
+    {
+      "finding_id_truoc": "D-06",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:79 và so_nhat_ky.py:8-9 so nguyên văn x[3] != y[3] và bác mọi ca đỏ ở T (y[2] not in ('qua', 'BO QUA'))."
+    },
+    {
+      "finding_id_truoc": "D-07",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do_dot_bien.py:10,27,29,35-37,41 kiểm SHA-256 hai tệp, hai mốc partition harness và p.returncode == 0; wp2018-r2.md:86 ghim đường dẫn, --no-cache, bản ruff ci.yml của B, rc 1 và 5 F841."
+    },
+    {
+      "finding_id_truoc": "D-08",
+      "class_slug": "spec-nghiem-thu-do-oan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã bỏ pham_vi.py; tung_ca.py:4,11,15 ép UTF-8 errors='replace', gọi kiem_registry và bọc _co_lap_toan_cuc; do_win.py:4,7 đặt PYTHONUTF8='1'."
+    },
+    {
+      "finding_id_truoc": "D-09",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2018-r2.md:109-112,118,129 nêu đúng mã D2/D2b/K5, bước xác nhận D2 ở E2, ghi not_measured cho §10.2.2 và đúng vế MIỄN-HỆ-QUẢ phần connector của K5."
+    }
+  ]
+}
+```
+
+KET_LUAN: approve

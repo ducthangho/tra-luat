@@ -95,7 +95,7 @@ class MissionStartReconciler:
         if len(snap.projections) > 1: raise IntegrityError("nhiều hơn một state-projection")
         chain = S.transition_chain(self.repo, self.mission_id)
         allowed = ([], ["start"], ["start", "paused"], ["start", "install"], ["start", "install", "paused"])
-        if len(chain) > 1: allowed += (["start", "install", "install"], ["start", "install", "install", "paused"])
+        allowed += tuple(["start"] + ["install"] * count + suffix for count in range(2, len(chain) + 1) for suffix in ([], ["paused"]))
         previous, base, installs = S.genesis_hash(genesis, self.repo), (genesis["revision"], genesis["plan_hash"]), 0
         if [event["event_type"] for event in snap.events] not in allowed:
             raise IntegrityError("thứ tự event không hợp lệ")
@@ -333,6 +333,8 @@ class MissionStartReconciler:
             self.hook(AFTER_POST[kind])
             fresh = self._read()
             if fresh.broken or expected not in _durable(fresh, kind): raise S.Hold("đọc lại không thấy bản ghi vừa gửi")
+            if kind == "state_projection" and snap.projections and [pid for pid, _ in fresh.projections] != [snap.projections[0][0]]:
+                raise S.Hold("projection đổi ID sau khi ghi")
         except (S.TransportError, S.Hold) as exc:
             self.gate.mark_ambiguous(intent)
             raise AmbiguousError(str(exc)) from exc
@@ -428,43 +430,67 @@ class MissionStartReconciler:
             batch = self.transport.list_comments(page, 100, number)
             items, page = items + batch, page + 1
             if len(batch) < 100: return items
-    def _verify_prior(self, snap, prior_event, prior_tr, current_tr, drift_ok=False):
-        """Xác minh lịch sử bất biến R2 -> R3 trước hoặc sau khi cài R4; không phụ thuộc ref G1 hay projection R2 đã bị ghi đè."""
+    def _verify_decision(self, snap, url, dec_oid, dec_sha, label, check_hash=True):
+        """Xác minh một quyết định ghim: đúng ID/URL, actor tin cậy, nguyên vẹn, quyền và chưa bị thu hồi/huỷ."""
+        decision, target = self._fact(snap, dec_oid), S.DECISION_URL.fullmatch(url or "")
+        if decision is None or target is None or decision["id"] != dec_oid or target[1] != self.repo or int(target[3]) != dec_oid or decision["html_url"] != url:
+            raise S.SchemaError(f"không đọc được quyết định {label} đúng URL")
+        S.check_actor(decision["user"])
+        S.check_decision_integrity(decision)
+        S.check_permission(*self.transport.get_permission(decision["user"]["login"]))
+        comments = list(snap.by_id.values()) + (self._issue_comments(int(target[2])) if int(target[2]) != self.transport.issue_number else [])
+        if S.has_revocation_line(comments, url): raise S.SchemaError(f"quyết định {label} đã bị thu hồi")
+        for item in comments:
+            if S.is_trusted(item) and "mission_cancelled.v1" in item["body"]:
+                cancel = S.find_block(item["body"], "mission_cancelled.v1", S.MISSION_CANCELLED)
+                if (cancel["repo"], cancel["mission_id"]) == (self.repo, self.mission_id): raise S.SchemaError("Mission đã bị huỷ")
+        if check_hash and S.raw_utf8_sha256(decision["body"]) != dec_sha: raise S.SchemaError(f"quyết định {label} lệch băm đã ghim")
+        return decision
+    def _verify_prior(self, snap, prior_event, prior_tr, current_tr, drift_ok=False, prev_event=None):
+        """Xác minh lịch sử bất biến của một bước cài trước; không phụ thuộc ref G1/G2 đã bàn giao hay projection cũ."""
+        rev, prev_rev = prior_tr["to_revision"], prior_tr["from_revision"]
         try:
-            if prior_event["event_type"] != "install": raise S.SchemaError("thiếu event install R3 trước R4")
-            for key, expected in (("r3_event", prior_event), ("r2_event", snap.events[0])):
-                src = current_tr if key == "r3_event" else prior_tr
+            if prior_event["event_type"] != "install": raise S.SchemaError(f"thiếu event install R{rev} trước R{current_tr['to_revision']}")
+            prev_event = snap.events[0] if prev_event is None else prev_event
+            p_key, b_key, d_key = f"r{rev}_event", f"r{prev_rev}_event", f"r{rev}_decision"
+            for key, expected in ((p_key, prior_event), (b_key, prev_event)):
+                src = current_tr if key == p_key else prior_tr
                 if key in src:
                     eid, esha = src[key]
                     echo = snap.by_id.get(eid)
                     if echo is None or not S.is_trusted(echo) or S.raw_utf8_sha256(echo["body"]) != esha or S.parse_marker("state_event", echo["body"]) != expected:
                         raise S.SchemaError(f"{key} lệch ID hoặc băm đã ghim")
-            dec_oid, dec_sha = current_tr["r3_decision"]
-            decision, target = self._fact(snap, dec_oid), S.DECISION_URL.fullmatch(prior_event["decision_url"] or "")
-            if decision is None or target is None or target[1] != self.repo or int(target[3]) != dec_oid or decision["html_url"] != prior_event["decision_url"]:
-                raise S.SchemaError("không đọc được quyết định R3 đúng URL")
-            S.check_actor(decision["user"])
-            S.check_decision_integrity(decision)
-            S.check_permission(*self.transport.get_permission(decision["user"]["login"]))
-            comments = list(snap.by_id.values()) + (self._issue_comments(int(target[2])) if int(target[2]) != self.transport.issue_number else [])
-            if S.has_revocation_line(comments, prior_event["decision_url"]): raise S.SchemaError("quyết định R3 đã bị thu hồi")
-            if not drift_ok and S.raw_utf8_sha256(decision["body"]) != dec_sha: raise S.SchemaError("quyết định R3 lệch băm đã ghim")
+            dec_oid, dec_sha = current_tr[d_key]
+            decision = self._verify_decision(snap, prior_event["decision_url"], dec_oid, dec_sha, f"R{rev}", check_hash=not drift_ok)
             record = S.find_block(decision["body"], "mcr_install.v1", S.MCR_INSTALL)
             approved = {"schema": "mcr_approved.v1", "repo": self.repo, "mission_id": self.mission_id, "change_request_id": prior_tr["change_request_id"],
                         "supersedes_revision": prior_tr["from_revision"], "decision": "approved"}
-            if S.find_block(decision["body"], "mcr_approved.v1", S.MCR_APPROVED) != approved: raise S.SchemaError("quyết định R3 thiếu mcr_approved.v1 đúng ngữ cảnh")
+            if S.find_block(decision["body"], "mcr_approved.v1", S.MCR_APPROVED) != approved: raise S.SchemaError(f"quyết định R{rev} thiếu mcr_approved.v1 đúng ngữ cảnh")
             S.check_install_payload(prior_event["transition"], prior_tr)
             wanted = {"repo": self.repo, "mission_id": self.mission_id, "command_id": prior_event["command_id"],
                       "payload_sha256": S.canonical_sha256(prior_event["transition"]), **{key: prior_tr[key] for key in S.TRANSITION_KEYS}}
             if any(record[key] != value for key, value in wanted.items()) or prior_event["object_id"] != str(dec_oid) or prior_event["command_content_sha256"] != dec_sha:
-                raise S.SchemaError("event R3 lệch quyết định R3 đã ghim")
+                raise S.SchemaError(f"event R{rev} lệch quyết định R{rev} đã ghim")
             expected_anchors = [{"role": "decision", "object_id": str(dec_oid), "content_sha256": dec_sha}] + [
                 {"role": role, "object_id": str(oid), "content_sha256": digest} for role, (oid, digest) in prior_tr["sources"].items()]
-            if prior_event["anchors"] != expected_anchors: raise S.SchemaError("anchors của event R3 lệch nguồn đã ghim")
+            if prior_event["anchors"] != expected_anchors: raise S.SchemaError(f"anchors của event R{rev} lệch nguồn đã ghim")
             for role, (oid, digest) in prior_tr["sources"].items():
                 item = self._fact(snap, oid)
-                if not drift_ok and (item is None or S.raw_utf8_sha256(item["body"]) != digest): raise S.SchemaError(f"nguồn R3 {role} {oid} lệch băm đã ghim")
-        except (S.SchemaError, S.Reject, KeyError, TypeError, ValueError) as exc: raise S.Hold(f"lịch sử R3 bị giữ: {exc}") from exc
+                if not drift_ok and (item is None or S.raw_utf8_sha256(item["body"]) != digest): raise S.SchemaError(f"nguồn R{rev} {role} {oid} lệch băm đã ghim")
+        except (S.SchemaError, S.Reject, KeyError, TypeError, ValueError) as exc: raise S.Hold(f"lịch sử R{rev} bị giữ: {exc}") from exc
+    def _verify_ancestors(self, snap, step, drift_ok=False):
+        chain = S.transition_chain(self.repo, self.mission_id)
+        if len(snap.events) <= step: raise S.Hold("chuỗi event không đủ lịch sử chuyển tiếp")
+        if "r2_decision" in chain[step]:
+            try:
+                start = snap.events[0]
+                if start["event_type"] != "start": raise S.SchemaError("thiếu event start R2")
+                self._verify_decision(snap, start["decision_url"], *chain[step]["r2_decision"], "R2", check_hash=True)
+            except (S.SchemaError, S.Reject, KeyError, TypeError, ValueError) as exc: raise S.Hold(f"lịch sử R2 bị giữ: {exc}") from exc
+        if "r4_projection" in chain[step] and [pid for pid, _ in snap.projections] != [chain[step]["r4_projection"][0]]:
+            raise S.Hold("projection lệch ID R4 đã ghim")
+        for index in range(1, step + 1):
+            self._verify_prior(snap, snap.events[index], chain[index - 1], chain[index], drift_ok=drift_ok, prev_event=snap.events[index - 1])
     def _authorize(self, snap):
         installs = [event for event in snap.events if event["event_type"] == "install"]
         if self.transition is None: raise S.Hold("có event install mà thiếu yêu cầu chuyển tiếp để đối chiếu")  # kể cả worker chỉ mang lệnh start cũ
@@ -474,7 +500,7 @@ class MissionStartReconciler:
         if not (step == len(installs) if not installs else step in (len(installs) - 1, len(installs))):
             raise S.Hold("yêu cầu chuyển tiếp sai bước so với chuỗi event install")
         installed = installs[step] if step < len(installs) else None
-        if step > 0: self._verify_prior(snap, installs[step - 1], S.transition_chain(self.repo, self.mission_id)[step - 1], found, drift_ok=installed is not None)
+        if step > 0: self._verify_ancestors(snap, step, drift_ok=installed is not None)
         self.authority = self._authority(snap, found, drift_ok=installed is not None)
         if installed is not None and not self._bound(installed, self.authority): raise S.Hold("event install lệch yêu cầu: URL, lệnh, payload hoặc nguồn")
         if installed is not None and self._anchor_violation(snap): self.authority = None
@@ -526,9 +552,10 @@ class MissionStartReconciler:
         picked, chain = self._requested_transition(), S.transition_chain(self.repo, self.mission_id)
         if picked is None or len(snap.events) != picked[0] + 1: raise S.Hold("hiện trạng chuỗi lệch bước chuyển tiếp yêu cầu")
         step, found = picked
-        if step > 0: self._verify_prior(snap, snap.events[-1], chain[step - 1], found, drift_ok=False)
+        if step > 0: self._verify_ancestors(snap, step, drift_ok=False)
         (record, decision, anchors), fence = self._authority(snap, found), self.gate.read_fence()
-        (event_id, event_sha), (projection_id, projection_sha) = found["r3_event" if step else "r2_event"], found["r3_projection" if step else "r2_projection"]
+        rev = found["from_revision"]
+        (event_id, event_sha), (projection_id, projection_sha) = found[f"r{rev}_event"], found[f"r{rev}_projection"]
         echo, shown = snap.by_id.get(event_id), snap.by_id.get(projection_id)
         base = chain[0]
         try:
@@ -589,7 +616,7 @@ class MissionStartReconciler:
             picked, installs = self._requested_transition(), [event for event in fresh.events if event["event_type"] == "install"]
             if picked is None or picked[0] != len(installs) - 1: return False, "yêu cầu chuyển tiếp không khớp event install mới nhất"
             step, found = picked
-            if step > 0: self._verify_prior(fresh, installs[step - 1], S.transition_chain(self.repo, self.mission_id)[step - 1], found)
+            if step > 0: self._verify_ancestors(fresh, step)
             if not self._bound(last, self._authority(fresh, found)): return False, "event install lệch yêu cầu: URL, lệnh, payload hoặc nguồn"
         voided = [[row["lease_id"], row["generation"]] for event in fresh.events for row in event.get("transition", {}).get("invalidated_leases", [])]
         if lease is not None and list(lease) in voided: return False, "lease đã bị vô hiệu"

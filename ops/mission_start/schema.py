@@ -99,8 +99,8 @@ E4_ACTIVATION = _spec("repo:repo mission_id:text revision:int1 plan_hash:hex64 c
 MISSION_CANCELLED = _spec("repo:repo mission_id:text reason:text", "mission_cancelled.v1")
 MCR_APPROVED = _spec("repo:repo mission_id:text supersedes_revision:int1", "mcr_approved.v1", decision=_one_of("approved"),
                      change_request_id=lambda v: _matches(r"mcr-[A-Za-z0-9_.-]+-[1-9][0-9]*")(v) or v in MCR_LITERAL_IDS)
-# v1.wp2038 (E5 #2038, MCR-2009-001) & #2053 (MCR-2009-002) — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
-MCR_LITERAL_IDS = {"mcr-2009-001": ("ducthangho/tra-luat", "gh-2009", 2), "mcr-2009-002": ("ducthangho/tra-luat", "gh-2009", 3)}
+# v1.wp2038 (E5 #2038, MCR-2009-001), #2053 (MCR-2009-002) & MCR-2009-003 — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
+MCR_LITERAL_IDS = {"mcr-2009-001": ("ducthangho/tra-luat", "gh-2009", 2), "mcr-2009-002": ("ducthangho/tra-luat", "gh-2009", 3), "mcr-2009-003": ("ducthangho/tra-luat", "gh-2009", 4)}
 TRANSITION_KEYS = ("change_request_id", "from_revision", "from_plan_hash", "to_revision", "to_plan_hash")
 TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
     "change_request_id": "mcr-2009-001", "from_revision": 2, "from_plan_hash": "56fe1b2cbabf5dba7dbbe44ef12aba6a21c5e827858291d1444af9e11407b440",
@@ -125,11 +125,28 @@ FOLLOWUP_TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
     "r3_decision": [8118395912, "195353efdac5c66b3feb63bb4082eded80f7cc30492b66ac7dd38dd1eb1730eb"],
     "sources": {"approval": [8119540769, "7c9ef9655b8a332ee98834f3c8f0f32859d386cc28f6d97c74c13cd816e418da"],
                 "dossier": [8119550443, "d6562a88fb3480197fdb9bd0bddd6101927a9a4c837bbd0181268126635aaff9"]}}}
+# MCR-2009-003: đúng một bước R4 -> R5; chỉ wp2031 lên G4 (vô hiệu G3 của nó), giữ wp2032 G3 và năm seed khác G2.
+# Nguồn ghim là hồ sơ/duyệt do owner ủy quyền cho R5 (approval 8123157825, dossier 8123158254); mốc lịch sử R4/R2 và quyết định E4/E5 mới vẫn kiểm riêng khi chạy.
+R5_TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
+    "change_request_id": "mcr-2009-003", "from_revision": 4, "from_plan_hash": "3f48b42c06f7de09cc32b1b34fe4361466541462356fb4314f02c7bb5788de3b",
+    "to_revision": 5, "to_plan_hash": "4f4bc1fc2e1c4769203efeee377278dcc8587ec1da736f93d166b790b9bec757", "cancelled": ["wp2004", "wp2008"],
+    "eligible": ["wp2031", "wp2032"], "seed_generation": {"wp2031": 4, "wp2032": 3, "wp2033": 2, "wp2034": 2, "wp2035": 2, "wp2006": 2, "wp2007": 2},
+    "leases": [{"lease_id": "wp2031-r3-g3-google_antigravity", "packet_id": "wp2031", "generation": 3}],
+    "lease_heads": {"wp2031-r3-g3-google_antigravity": "370f9df3e9e288c004360ae6c1bafbf681b46b7f"},
+    "r4_event": [8121282626, "a2a28533581f32d0473fdc741addd2f7c28b0c4dcfd3806eb1ccf6cd04515c63"],
+    "r4_projection": [8113489289, "e7c1236e296f656a037abed0edda28278960258faccf927e011c3b6308ebebb9"],
+    "r4_decision": [8121272050, "6fab8aa897b09adf8ad5b091adb6697c524537d068a684eb6cc5c212276d1794"],
+    "r2_decision": [8113469181, "ee9cd8a1b2ba4e306f133f94ce7ecab14ece45c6713a375879087e673417e71b"],
+    "sources": {"approval": [8123157825, "6de140d99904283559520a295c53f2f8e751b8f6d59cb80d31c6996e562c4170"],
+                "dossier": [8123158254, "df9862abf6cdd1fba4da4140eebf52c4d02e8af0fe16bce02551febbd1094cf8"]}}}
 def transition_chain(repo, mission_id):
-    first, second = TRANSITIONS.get((repo, mission_id)), FOLLOWUP_TRANSITIONS.get((repo, mission_id))
-    if first is None: return ()
-    if second is not None and (second["from_revision"], second["from_plan_hash"]) == (first["to_revision"], first["to_plan_hash"]): return (first, second)
-    return (first,)
+    chain = ()
+    for table in (TRANSITIONS, FOLLOWUP_TRANSITIONS, R5_TRANSITIONS):
+        step = table.get((repo, mission_id))
+        if step is None: break
+        if chain and (step["from_revision"], step["from_plan_hash"]) != (chain[-1]["to_revision"], chain[-1]["to_plan_hash"]): break
+        chain += (step,)
+    return chain
 SEED = _spec("packet_id:text revision:int1 generation:int1 spec_ref:text spec_commit:oid spec_path:text spec_sha256:hex64 depends_on:texts")
 INSTALL_PAYLOAD = _spec("plan_line:text cancelled:texts eligible:texts", "mcr_install_payload.v1", seeds=_list_of(_shape(SEED)),
                         invalidated_leases=_list_of(_shape(_spec("lease_id:text packet_id:text generation:int1"))))

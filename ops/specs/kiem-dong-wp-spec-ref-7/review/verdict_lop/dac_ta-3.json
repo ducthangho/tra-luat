@@ -1,0 +1,52 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-spec-ref-7",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "9067262c311c8eaac49a3e1c1cb312c8cd31bb6ac9111a2f203b2b8285118c4a",
+  "luc": "2026-12-27T15:22:18Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "review-scope-invariant",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "review-scope-invariant",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "OSError(24) dưới bộ ghi tại N2, I, G và CLI con N1 đều ra TIN_DUNG_GIA. D12 cho GIET ở ba phép chép và cả năm hàng HT. Bỏ tiêm đạt 29/29. F05 là lỗi đọc comment độc lập."
+    }
+  ]
+}

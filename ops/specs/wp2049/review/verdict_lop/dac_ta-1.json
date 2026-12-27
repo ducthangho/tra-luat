@@ -1,0 +1,115 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2049",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "4396849d863a980ad5b06f738045c4641da10de0b701a7c9d5a1467327792a35",
+  "luc": "2026-12-27T11:28:42Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout.log của lượt af6f077f (review độc lập dac_ta-1 WP2049 r1)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "cong-kiem-chung-windows-m3-m9-va-ruff-khong-khep",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "hop-dong-quan-tri-dac-ta-mau-thuan-va-thieu-truong",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "pham-vi-ten-goi-c1-va-doctor",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "finding_ids": [
+        "F01",
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "finding_ids": [
+        "F03",
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "finding_ids": [
+        "F05",
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cong-kiem-chung-windows-m3-m9-va-ruff-khong-khep",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "hop-dong-quan-tri-dac-ta-mau-thuan-va-thieu-truong",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-ten-goi-c1-va-doctor",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

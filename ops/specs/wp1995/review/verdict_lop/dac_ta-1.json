@@ -1,0 +1,97 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1995",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "058f9333e824e0d6218aaf5afc4b82a18d8e13bfa1488c9d86ddb169cb689a1a",
+  "luc": "2026-12-26T20:21:53Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1995/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "rest-khong-xac-minh-doi-tuong",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "long-vong-thu-lai",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "loi-doc-github-khong-duoc-xu-ly",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "rest-khong-xac-minh-doi-tuong",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "long-vong-thu-lai",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-doc-github-khong-duoc-xu-ly",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2002",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "b8ef00eb0d324c0c97d093d5d6dd980256c4d77b2efb83e164ac9bfa552f9160",
+  "luc": "2026-12-26T21:38:19Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2002/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-biet-loi-git-voi-guong-lech",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "32/32 đột biến khai báo bị giết nhưng hai ca đều rc 0 với cả ba biến thể mới. Stale_pr đóng #5 mà B/T giữ mở. Retry_error_apply xoá nhánh sau lỗi Git mà B/T giữ. Cap_one đổi thuộc tính trên cùng đối tượng làm mất lần đo lại theo --toi-da 1."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe.py tag_limit: B và T đều tạo ba tag, giữ hai head của PR mở theo D5.3 rồi chỉ thử xoá một nhánh với --toi-da 1. Mô tả r2 nói rõ trần đếm lượt thử xoá."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-biet-loi-git-voi-guong-lech",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe.py may: B và T cùng rc 3, không API hay biên nhận, đo một lần nếu trực tiếp và ba lần qua bọc khi stderr Git có cụm gương lệch. G3 và ngoai_pham_vi đã ghi đúng ngoại lệ."
+    }
+  ]
+}

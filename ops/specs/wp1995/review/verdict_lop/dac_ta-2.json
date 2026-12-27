@@ -1,0 +1,106 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1995",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f30a8739e2ec6eeda8c94f5c823ec9dc7172d4149543eab6b0bb309c94308464",
+  "luc": "2026-12-26T20:35:44Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1995/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "rest-khong-xac-minh-doi-tuong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "long-vong-thu-lai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "loi-doc-github-khong-duoc-xu-ly",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "rest-khong-xac-minh-doi-tuong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§62 chuyển REST ẩn danh sang #1997. B/T trực tiếp rc 3 và 0 REST khi gh lỗi, còn B/T qua boc cho cùng se_lam với Issue sai số/loại. AST chỉ đổi dung_guong."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "long-vong-thu-lai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "B/T may lệch mãi trực tiếp 1 fetch + 1 ls-remote, qua boc 3 + 3 và rc 3 không biên nhận. Bọc khớp lần 2/3 dừng đúng số lần. Khi gh hỏng ở cửa repo, B/T qua boc cùng một GET."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "loi-doc-github-khong-duoc-xu-ly",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§62 chuyển cả F03 và F22 wp1901. B/T trực tiếp không có REST. IncompleteRead giả qua boc thoát giống nhau ở B/T, không biên nhận."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§62–63 chuyển REST và chọn/gỡ thư mục ra ngoài. Cùng JSON Issue thiếu state, B/T có boc ghi giu/D8.dau, trực tiếp cùng dừng rc 3 ở gh lỗi, 0 REST."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "z_doi_lan_cuoi đã chết và đối chứng B đỏ đúng tín hiệu. Bốn đột biến bổ sung sống qua z01/n01. Bỏ kiểm ref dư hoặc bỏ so SHA riêng pr ghi se_lam cho PR #5 dù gương lệch."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã loại tác động gỡ thư mục mới và tách căn cứ thẩm quyền. §111/123 còn thiếu đường hậu merge. Chạy khô nhanh --packet --dot 1/2 và pr --packet: B đều dừng ở lần lệch đầu, T có kế hoạch dọn sau khi gương khớp ở lần hai. Phần còn mở là mô tả, P3."
+    }
+  ]
+}

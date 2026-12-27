@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2052",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "af2a019656e4ddebd23ec174bdff88daa60e914097374076f56548a0edb207f8",
+  "luc": "2026-12-27T12:41:04Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2052/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F06",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "child-case-inventory",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "registry-early-exit",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "child-case-inventory",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "46 tên khớp ba nguồn; thiếu tên và đổi tên cùng tiền tố đều trượt phan_chung"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "sample-group-classification",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "khối dò chạy riêng đủ mười công cụ đã khai"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "registry-early-exit",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "mười dòng của ba đường trả 2 trùng byte với B"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "sample-group-classification",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "máy 2 nhân và 40 nhân đều trượt cong_cu"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "sample-group-classification",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "đường dẫn có khoảng trắng bị từ chối rc 2"
+    }
+  ]
+}

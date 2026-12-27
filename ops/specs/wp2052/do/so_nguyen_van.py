@@ -1,7 +1,7 @@
 """wp2052: so NGUYÊN VĂN log của hai lượt do.sh trên cùng một máy, B (trước) và T (sau). Mã 0 khi mọi dòng là DAT.
 Chỉ trả lời: B và T có như nhau và T có nhanh hơn không. KHÔNG phát hiện được hai lượt CÙNG chạy thiếu; xem GIOI_HAN.
   so_nguyen_van.py [--tu-kiem] <kho> <thư mục lượt B> <thư mục lượt T> <SHA B> <SHA T> [tiền tố ca mới, mặc định p2052-]
-`--tu-kiem`: làm hỏng bản sao trong bộ nhớ của chính cặp ấy theo từng cách ở HONG, đòi đúng tập dòng TRUOT đã khai; GIOI_HAN phải vẫn đạt."""
+`--tu-kiem`: phép thử của chính công cụ này, không phải tiêu chí của cặp đo; làm hỏng bản sao trong bộ nhớ của chính cặp ấy theo từng cách ở HONG, đòi đúng tập dòng TRUOT đã khai; GIOI_HAN phải vẫn đạt."""
 import json
 import re
 import subprocess
@@ -115,6 +115,10 @@ def _lap_bo(x):   # chép lại khối log của bộ đầu tiên ngay sau nó
     return x[:j] + x[i:j] + x[j:]
 
 
+def _doi_ma(mau):   # đổi ký tự hex đầu tiên sau mẫu sang ký tự KHÁC nó, nên đổi thật với mọi mã băm
+    return lambda x: re.sub(rf"({mau})([0-9a-f])", lambda m: m[1] + ("1" if m[2] == "0" else "0"), x, flags=re.M)
+
+
 def _bot_ca_moi(x):
     x = re.sub(rf"^ĐỘT BIẾN {MOI}.*: ĐỎ đúng\n", "", x, count=1, flags=re.M)
     return re.sub(r"^PHẢN CHỨNG: (\d+)/\d+", lambda m: f"PHẢN CHỨNG: {int(m[1]) - 1}/{int(m[1]) - 1}", x, flags=re.M)
@@ -138,11 +142,11 @@ HONG = [  # (tên, khoá bị làm hỏng, cách làm hỏng, ĐÚNG tập dòng
     ("T thêm một ca lạ", ("t",), lambda x: x.replace("ĐỘT BIẾN " + MOI, "ĐỘT BIẾN la-", 1), {"phan_chung"}),
     ("T có ca LỌT", ("t",), lambda x: x.replace(": ĐỎ đúng\n", ": LỌT\n", 1), {"phan_chung"}),
     ("B cũng chạy ca WP1460", ("b",), _b_chay_1460, {"phan_chung"}),
-    ("B bỏ qua ca WP1460 với gốc khác", ("b",), lambda x: re.sub(rf"(BỎ QUA {WP1460}: .* GỐC )\w{{7}}", r"\g<1>0000000", x), {"phan_chung"}),
+    ("B bỏ qua ca WP1460 với gốc khác", ("b",), _doi_ma(rf"^BỎ QUA {WP1460}: .* GỐC "), {"phan_chung"}),
     ("cả hai lượt cùng có một ca LỌT", ("b", "t"), lambda x: re.sub(r"^(ĐỘT BIẾN (?!p20).*): ĐỎ đúng$", r"\1: LỌT", x, count=1, flags=re.M), {"phan_chung"}),
     ("cả hai lượt cùng thiếu một dòng kế hoạch", ("b", "t"), _bo_dong(r"^CI_DANG_KY_KE_HOACH .*\n"), {"ke_hoach"}),
-    ("checkout khác SHA", ("dau_b",), lambda x: re.sub(r"^sha \w{4}", "sha 0000", x, flags=re.M), {"cay"}),
-    ("đúng SHA, khác tree", ("dau_t",), lambda x: re.sub(r" tree \w{4}", " tree 0000", x), {"cay"}),
+    ("checkout khác SHA", ("dau_b",), _doi_ma("^sha "), {"cay"}),
+    ("đúng SHA, khác tree", ("dau_t",), _doi_ma(r"^sha \w+ tree "), {"cay"}),
     ("cây có tệp lạ", ("dau_t",), lambda x: x.replace(" tep_la 0", " tep_la 1", 1), {"cay"}),
     ("ruff sai bản ở cả hai lượt", ("dau_b", "dau_t"), lambda x: re.sub(r"^ruff \d[\w.]*$", "ruff 0.0.1", x, flags=re.M), {"cong_cu"}),
     ("máy 2 nhân ở cả hai lượt", ("dau_b", "dau_t"), lambda x: x.replace("\nnhan 4", "\nnhan 2"), {"cong_cu"}),

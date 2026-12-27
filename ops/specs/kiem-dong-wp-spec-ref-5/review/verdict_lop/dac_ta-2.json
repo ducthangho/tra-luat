@@ -1,0 +1,124 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "kiem-dong-wp-spec-ref-5",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "424235b7ece24cc6e72181f87c5f2e31eac1786530b920fc2aea971cf029513f",
+ "luc": "2026-12-27T06:49:30Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "ops/reviews/kiem-dong-wp-spec-ref-5-spec-review-2-codex/VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F09",
+   "class_slug": "acceptance-observation",
+   "muc": "P2"
+  },
+  {
+   "id": "F10",
+   "class_slug": "spec-ref-acceptance-coverage",
+   "muc": "P3"
+  },
+  {
+   "id": "F11",
+   "class_slug": "acceptance-observation",
+   "muc": "P3"
+  },
+  {
+   "id": "F12",
+   "class_slug": "acceptance-observation",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "acceptance-observation",
+   "finding_ids": [
+    "F09",
+    "F11",
+    "F12"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "spec-ref-acceptance-coverage",
+   "finding_ids": [
+    "F10"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "review-scope-invariant",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "baseline-population-evidence",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "spec-owner-escalation",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F01",
+   "class_slug": "spec-ref-acceptance-coverage",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Hai hàng vắng khoá chỉ đòi (None, 0, 0); 74 hàng có khoá so argv với bộ thu không lệch"
+  },
+  {
+   "finding_id_truoc": "F02",
+   "class_slug": "acceptance-observation",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Luật giết chỉ ở N3; A01 trên bản dựng tái hiện assertion thiếu tên hàng, r2 đòi tên hàng và loại ngoại lệ"
+  },
+  {
+   "finding_id_truoc": "F03",
+   "class_slug": "spec-ref-acceptance-coverage",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "155 hàng DB khớp nguyên văn verdict; --dung-db trùng bảng r2; B09 4387, B32 4384"
+  },
+  {
+   "finding_id_truoc": "F04",
+   "class_slug": "acceptance-observation",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Bản dựng hai nhóm: bốn mốc khớp một chỗ, bốn ca đích GIET"
+  },
+  {
+   "finding_id_truoc": "F05",
+   "class_slug": "review-scope-invariant",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Q7 mở tới Q1–Q6, N1–N7, protocol, ADR, sai lệch bằng chứng; giữ M1"
+  },
+  {
+   "finding_id_truoc": "F06",
+   "class_slug": "baseline-population-evidence",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "git rev-list --count 9bf300c..2278d5f = 22"
+  },
+  {
+   "finding_id_truoc": "F07",
+   "class_slug": "spec-ref-acceptance-coverage",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "b5_hoa_thuong có hash CRLF, đo 5l:0, 3 lệnh, 0 băm"
+  },
+  {
+   "finding_id_truoc": "F08",
+   "class_slug": "spec-owner-escalation",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Mục 6b bỏ điểm chờ, dẫn hàng Duyệt băm đặc tả của ADR-0067"
+  }
+ ]
+}

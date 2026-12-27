@@ -204,7 +204,8 @@ def _doc_trace(van_ban, sl, cwd0, ca=None, bi_danh=None):
         elif ten == "close": dat_fd(p, vc[0][0], _XOA, False)
         elif (ten in ("dup", "dup2", "dup3") or (ten == "fcntl" and "F_DUPFD" in co)) and not hong:
             ns, os_ = str(so), vc[0][0]
-            same, doi = ten == "dup2" and os_ == ns, fd_doi(p, os_)
+            same = ten == "dup2" and os_ == ns
+            doi = fd_doi(p, os_) or (not same and s["tu"] is not None and p["fg"].get(ns, 0) > s["tu"])
             dat_fd(p, ns, None if doi else p["fd"].get(os_), None if same else ten in ("dup3", "fcntl") and "CLOEXEC" in co, not same or doi)
             if p["fd"][ns] is None: loi("fd-khong-ro", tag)
         elif ten == "fcntl" and "F_SETFD" in co and not hong:
@@ -421,7 +422,7 @@ def r02_hoi_quy():
     for ten, arg in (("dup2", ""), ("dup3", ", O_CLOEXEC")):
         for goi, op, kieu, suf, mb, mo in (("read", 'read(7, "a", 1) = 1', "doc", "", "O_WRONLY", "O_RDONLY"),
                                            ("write", 'write(7, "a", 1) = 1', "ghi", "", "O_RDONLY", "O_WRONLY"),
-                                           ("openat", 'openat(7, "x", O_RDONLY) = 9', "doc", "/x", "O_RDONLY|O_DIRECTORY", "O_RDONLY|O_DIRECTORY")):
+                                           ("openat", 'openat(7, "x", O_RDONLY) = 10', "doc", "/x", "O_RDONLY|O_DIRECTORY", "O_RDONLY|O_DIRECTORY")):
             pb = f'100 openat(AT_FDCWD, "/k/old", {mb}) = 7\n100 openat(AT_FDCWD, "/k/new", {mo}) = 8\n'
             po = pb.replace(mb, mo)
             r, ly, _ = t_z(f9(pb, f'{ten}(8, 7{arg}', op), (goi,))

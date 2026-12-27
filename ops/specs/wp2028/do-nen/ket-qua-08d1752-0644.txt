@@ -1,0 +1,3 @@
+uid=0 mode=644 head=08d1752 dot_bien_copy2=0
+agy_route tests: 22/22 ca QUA · 95/95 dot bien GIET
+rc=0

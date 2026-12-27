@@ -1,0 +1,5 @@
+base=34c83847f1674000c1f44230870a23ccc4b1e6cf
+H_thu=bac2faa78b70d56afb2d8ec0a061c031d845fe4e (git apply ban-thu-eea6a75.diff len base, commit tam cuc bo, khong day)
+m644, m444c: clone moi cua H_thu, chay n4.sh truoc n2.sh
+1	1	.claude/dev/agy_route_test.py
+@@ -155 +155 @@ class Ban:

@@ -1,0 +1,3 @@
+mode=444
+agy_route tests: 23/23 ca QUA · 95/95 dot bien GIET
+rc=0

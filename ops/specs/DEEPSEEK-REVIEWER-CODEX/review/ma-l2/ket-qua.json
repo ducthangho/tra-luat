@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DEEPSEEK-REVIEWER-CODEX",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "03a2d086af82c54747f43652259471429594afe2",
+  "luc": "2026-12-27T14:32:17Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-phep-do-thanh-dat",
+      "finding_ids": [
+        "M01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã chạy m01_probe.py trên bản sao của 03a2d086af82c54747f43652259471429594afe2, rc=0; log: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-9f3efbd6/m01v2.log. Nền: 4 ca đích và 3 đối chứng đạt. Gây TypeError trong cmd_record_review chỉ với executor deepseek: ds1899_accept và ds1899_accept_connector nhận rc=1 kèm traceback nhưng vẫn được phân loại GIET; ds1899_review_0054 và ds1899_mo_lai nhận TIN_DUNG_GIA, 3 đối chứng vẫn đạt. Gây AssertionError trực tiếp trong _ds_hop_le: ds1899_danh_tinh vẫn được phân loại GIET. Đường _ds_doi, TypeError trực tiếp và lỗi Git dựng fixture đã phân loại đúng; cả lớp M01 chưa đóng."
+    }
+  ]
+}

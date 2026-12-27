@@ -4005,14 +4005,25 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
     def k6(spec):
         loai = _phan_loai_windows(root, a.base, h, spec)
         dong = _dong_chu_kho(a.chu_kho_comment) if loai != "not_required" else []
-        if loai == "unknown" and f"windows: {h} not_required" not in dong:
-            _die(RC_GATE, "Windows `unknown` chưa được chủ kho chốt")
+        if loai == "unknown":
+            chot_can = f"windows: {h} required"
+            chot_khong_can = f"windows: {h} not_required"
+            if chot_can in dong and chot_khong_can in dong:
+                _die(RC_GATE, f"Windows `unknown`: hai lời chốt của chủ kho mâu thuẫn `{chot_can}` và `{chot_khong_can}`")
+            if chot_khong_can in dong:
+                return
+            if chot_can not in dong:
+                _die(RC_GATE, f"Windows `unknown` chưa được chủ kho chốt: cần `{chot_can}` hoặc `{chot_khong_can}`")
+            loai = "required"
         if loai == "required" and f"windows: {h} mien" not in dong:
-            w = _doc_json(a.windows_json, RC_GATE)[0] if a.windows_json else {}
-            ts = w.get("tests") if isinstance(w, dict) else None
-            if not (w.get("sha") == h and w.get("os") == "Windows" and isinstance(ts, list) and ts and all(isinstance(x, dict) and type(x.get("id")) is str and x["id"] for x in ts)
-                    and len({x.get("id") for x in ts}) == len(ts) and all(x.get("ket_qua") == "passed" for x in ts)):
-                _die(RC_GATE, "Windows `required`: thiếu lượt ứng viên xanh (sha = head, os Windows, tests khác rỗng, mọi ca passed) hoặc dòng miễn")
+            kiem_windows_json()
+
+    def kiem_windows_json():
+        w = _doc_json(a.windows_json, RC_GATE)[0] if a.windows_json else {}
+        ts = w.get("tests") if isinstance(w, dict) else None
+        if not (w.get("sha") == h and w.get("os") == "Windows" and isinstance(ts, list) and ts and all(isinstance(x, dict) and type(x.get("id")) is str and x["id"] for x in ts)
+                and len({x.get("id") for x in ts}) == len(ts) and all(x.get("ket_qua") == "passed" for x in ts)):
+            _die(RC_GATE, "Windows `required`: thiếu lượt ứng viên xanh (sha = head, os Windows, tests khác rỗng, mọi ca passed) hoặc dòng miễn")
 
     def k7():  # #1120 ADR-0060 M9: run `ci-dot-bien-du.yml` success ĐÚNG H với mọi job của đúng run_id/run_attempt, hoặc dòng miễn của chủ kho
         try:

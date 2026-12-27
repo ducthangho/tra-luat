@@ -573,9 +573,10 @@ python .claude/dev/launcher.py thu-agy-api --json --timeout-giay 90
 Lệnh tạo `ma_luot` ngẫu nhiên và lọc bỏ biến khóa API cũ (`GEMINI_API_KEY`, `GOOGLE_API_KEY`, `TL_GEMINI_API_KEY`, ...) khỏi env của wrapper.
 Rồi, trước wrapper, lệnh kiểm nguồn HỢP, sàn phiên bản và băm binary bằng `agy_route.chuan_bi_kiem_khoa` trong cùng hạn, và kiểm lại
 băm ngay trước khi gọi; nguồn bẩn, vắng biến nhà, dưới sàn hoặc binary đổi ⇒ `KHONG_DO_DUOC`, `buoc: "kiem_nguon"`, mã `2`, 0 wrapper.
-Kiểm đạt thì gọi `scripts/tl.py agent-creds-exec --gemini -- <agy tuyệt đối> --settings '{"modelProvider":"gemini"}' models` qua hai pipe
-tiêu chuẩn với handshake JSON v1 (`remaining_ms` ≤ 90000), thu đồng thời có giới hạn kích thước và dọn toàn cây khi quá hạn
-hoặc con giữ pipe. Thành công chỉ báo `CO_CREDENTIAL` (`"da liet ke model qua goi Drive"`), **không** nâng `DUNG_DUOC` và
+Kiểm đạt thì gọi `scripts/tl.py agent-creds-exec --gemini -- <agy tuyệt đối> --settings '{"modelProvider":"gemini"}' models` qua ba pipe
+tiêu chuẩn: stdin gửi handshake JSON v1 (`remaining_ms` ≤ 90000), stdout nhận biên nhận JSON, stderr chỉ thu, không đưa vào kết quả.
+stdout và stderr thu đồng thời, mỗi kênh có trần kích thước; cả cây bị dọn khi quá hạn hoặc khi con giữ stdout hay stderr.
+Thành công chỉ báo `CO_CREDENTIAL` (`"da liet ke model qua goi Drive"`), **không** nâng `DUNG_DUOC` và
 không chứng minh khóa hợp lệ, còn số dư hay chạy được prompt. Biên nhận giả, sai lượt, 2 dòng, cắt ngắn, thừa/thiếu trường
 hoặc mâu thuẫn `rc` đều trả `KHONG_DO_DUOC`. Mã thoát quy về bảng chuẩn launcher (`0` `CO_CREDENTIAL`, `2` tham số sai hoặc kiểm nguồn không đạt,
 `12` `THIEU`, `13` `CHUA_XAC_THUC`, `15` `KHONG_DO_DUOC`/biên nhận/lỗi bước tải-giải mã-cấu hình-CLI, `124` quá hạn đã dọn cây, `125` chỉ khi lỗi dọn cây chưa xác minh);

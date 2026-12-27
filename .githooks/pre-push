@@ -362,6 +362,14 @@ def main():
             stderr=subprocess.PIPE,
         )
         if proc.returncode == 0:
+            # INV-24: every branch needs a local record for this exact SHA.
+            if remote_ref != b"refs/heads/master":
+                duyet = subprocess.run([sys.executable, "-B", ".githooks/duyet_truoc_push.py", "kiem", sha])
+                if duyet.returncode != 0:
+                    sys.stderr.write(
+                        "pre-push BLOCKED: %s has no valid pre-push record.\n" % remote_ref.decode("utf-8", "replace")
+                    )
+                    return 1
             continue
         ref = remote_ref.decode("utf-8", "replace")
         if proc.returncode == 1:

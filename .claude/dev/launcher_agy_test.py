@@ -701,7 +701,15 @@ def rlagy_treo(b):
                 bat_dau = time.monotonic()
                 do(b, False, True, KHONG, goi)
             b.chot(doi and 0 < doi[0] <= 1.01 and route.MODELS_TIMEOUT == 120, "han")
-            b.chot(da_don(1) and b.p.poll() is not None, "don")
+            con_da_don, goc_da_thoat = da_don(1), True
+            try:
+                cho(timeout=8)   # #1933 F16: máy bận thì gốc có thể thoát sau con; chờ có hạn thay cho hỏi một lần
+            except subprocess.TimeoutExpired:
+                goc_da_thoat = False
+            if not (con_da_don and goc_da_thoat):
+                print(f"rlagy_treo/{kieu}: con da don={con_da_don} goc da thoat={goc_da_thoat} PID goc={b.p.pid} "
+                      f"PID con={[json.loads(x)[0] for x in log.read_text().splitlines()]}", file=sys.stderr)
+            b.chot(con_da_don and goc_da_thoat, "don")
         finally:
             thoat.touch()
             if cho:

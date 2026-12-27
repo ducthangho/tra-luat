@@ -1,0 +1,9 @@
+DAT T thuong: ['XANH', True, 0.7]
+DAT T khoi_dong: ['XANH', True, 6.9]
+DAT T truoc_bam: ['XANH', True, 4.1]
+DAT T loi_that: ["TinHieuChotCa: con doc phai ban DA DOI: 'KE TAN CONG DA DOI'", True, 0.6]
+DAT T loi_that_muon: ["TinHieuChotCa: con doc phai ban DA DOI: 'KE TAN CONG DA DOI'", True, 4.7]
+DAT T con_het_han: ['TinHieuChotCa: con khong chay', True, 1.6]
+DAT T chet_som: ['RuntimeError: dieu kien dung: launcher chua chup prompt, rc=7', False, 0.3]
+DAT T treo: ['RuntimeError: dieu kien dung: launcher chua chup prompt, rc=None', False, 1.8]
+DO_T56 8/8

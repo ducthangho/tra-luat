@@ -1,0 +1,42 @@
+{
+ "sha": "9f4bc029b938f9af412dcadb9dd81f173198e1cb",
+ "os": "Windows",
+ "tests": [
+  {
+   "id": "launcher_test::t13_prompt_khop",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::t14_prompt_lech_bi_chan",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::t15_prompt_rong_bi_chan_du_sha_dung",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::t18_prompt_utf8_tinh_sha_theo_BYTE",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::t65_run_root_TUONG_DOI_van_giao_duoc_ban_chup_cho_con",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::t71_ban_chup_prompt_phai_KIN_va_bi_XOA",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::r12_prompt_doi_ngay_sau_preflight_phai_DO",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::r16_consumer_doc_dung_byte_va_trao_snapshot_cung_co_phai_DO",
+   "ket_qua": "passed"
+  }
+ ]
+}

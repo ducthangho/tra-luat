@@ -33,7 +33,6 @@ function Lay-CayTienTrinh([int]$gocPid, [object[]]$tatCa = $null) {
     }
     return @($kq)
 }
-function Lay-CongTcpNhanh { return @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | ForEach-Object { [int]$_.Port }) }
 function Lay-CongNghe { try { return @(Get-NetTCPConnection -State Listen -ErrorAction Stop) } catch { if ($_.CategoryInfo.Category -eq 'ObjectNotFound') { return @() }; throw } }
 function Lay-CongCay([int[]]$pids) { if ($pids.Count -eq 0) { return @() }; return @(Lay-CongNghe | Where-Object { $pids -contains [int]$_.OwningProcess }) }
 function Kiem-CongTrong([int]$cong) { if (@(Lay-CongNghe | Where-Object { [int]$_.LocalPort -eq $cong }).Count -gt 0) { throw "Cong $cong dang ban." } }
@@ -71,9 +70,11 @@ function Ghi-Xml([string]$duongXml, [int]$cong, [string]$cheDo, [string]$tepKhoa
 }
 function Khoi-DongRest([string]$xmlPath, [string]$metaPath, [int]$cong, [string]$tepKhoa) {
     Kiem-CongTrong $cong; Remove-Item -LiteralPath $metaPath -Force -ErrorAction SilentlyContinue; Ghi-Xml $xmlPath $cong '1' $tepKhoa; Start-Service -Name $tenDv
+    $loiDoc = $null
     for ($i = 0; $i -lt 45; $i++) {
         Start-Sleep -Seconds 1; if (-not (Test-Path -LiteralPath $metaPath)) { continue }
-        [string]$raw = Get-Content -LiteralPath $metaPath -Raw -ErrorAction Stop
+        try { [string]$raw = Get-Content -LiteralPath $metaPath -Raw -ErrorAction Stop; $loiDoc = $null }
+        catch [IO.IOException] { $loiDoc = $_.Exception.Message; continue }
         $meta = if (-not [string]::IsNullOrWhiteSpace($raw)) { try { ConvertFrom-Json -InputObject $raw } catch { $null } } else { $null }
         if ($null -ne $meta -and $null -ne $meta.PSObject.Properties['port'] -and [int]$meta.port -ne $cong) { throw "Cong rest-port.json ($([int]$meta.port)) khac cong cau hinh ($cong)" }
         $svc = Lay-DvCim; if (-not ($meta -and $null -ne $meta.PSObject.Properties['pid'] -and $svc -and $svc.State -eq 'Running' -and [int]$svc.ProcessId -gt 0)) { continue }
@@ -81,11 +82,11 @@ function Khoi-DongRest([string]$xmlPath, [string]$metaPath, [int]$cong, [string]
         $nghe = @(Lay-CongCay @([int]$meta.pid) | Where-Object { [int]$_.LocalPort -eq $cong })
         if ($pids -contains [int]$meta.pid -and $nghe.Count -ge 1) { return @{ svc = $svc; meta = $meta; cay = $cay; cong = $cong } }
     }
-    throw "Het cho rest-port.json ($cong)."
+    throw $(if ($loiDoc) { "Het cho rest-port.json ($cong): $loiDoc" } else { "Het cho rest-port.json ($cong)." })
 }
-function Do-LuotC6([hashtable]$c6St, [int]$cong, [datetime]$truoc, [Collections.Generic.HashSet[string]]$cuPids) {
-    $nhanh = @(Lay-CongTcpNhanh); if ($nhanh -contains $cong -or $nhanh -contains 19222) { $c6St.coCong = $true }
-    $snap = @(Get-CimInstance Win32_Process -ErrorAction Stop); $sv = Lay-DvCim; if ($sv -and [int]$sv.ProcessId -gt 0) { $c6St.svcPids.Add([int]$sv.ProcessId) | Out-Null }
+function Do-LuotC6([hashtable]$c6St, [int]$cong, [datetime]$truoc, [Collections.Generic.HashSet[string]]$cuPids, [Collections.Generic.HashSet[string]]$nenCong) {
+    $congSnap = @(Lay-CongNghe); $snap = @(Get-CimInstance Win32_Process -ErrorAction Stop); $sv = Lay-DvCim
+    if ($sv -and [int]$sv.ProcessId -gt 0) { $c6St.svcPids.Add([int]$sv.ProcessId) | Out-Null }
     foreach ($wp in $snap) { if ($wp.ExecutablePath -ieq $exeWrapper -and $wp.CreationDate -ge $truoc.AddSeconds(-2)) { $c6St.svcPids.Add([int]$wp.ProcessId) | Out-Null } }
     foreach ($spid in @($c6St.svcPids)) {
         foreach ($tp in @(Lay-CayTienTrinh $spid $snap)) {
@@ -93,10 +94,26 @@ function Do-LuotC6([hashtable]$c6St, [int]$cong, [datetime]$truoc, [Collections.
             if ($tp.ExecutablePath -ieq "$runtimeDir\Proxima.exe" -and -not $cuPids.Contains("$($tp.ProcessId)|$($tp.CreationDate)")) { $c6St.thayMoi = $true }
         }
     }
-    if ($c6St.seen.Count -gt 0 -and @(Lay-CongCay @($c6St.seen)).Count -gt 0) { $c6St.coCong = $true }
+    foreach ($ln in $congSnap) {
+        $lpid = [int]$ln.OwningProcess; $ldc = [string]$ln.LocalAddress; $lcong = [int]$ln.LocalPort
+        if ($c6St.seen.Contains($lpid) -or ((-not $nenCong.Contains("$lpid|$ldc|$lcong")) -and ($lcong -eq $cong -or $lcong -eq 19222))) {
+            $chiTiet = "PID=$lpid dia_chi=$ldc cong=$lcong"
+            if (-not $c6St.congLoi.Contains($chiTiet)) { $c6St.congLoi.Add($chiTiet) | Out-Null }
+        }
+    }
 }
 function Dung-Dv {
-    $s = Get-Service -Name $tenDv -ErrorAction SilentlyContinue; if ($s -and $s.Status -ne 'Stopped') { Stop-Service -Name $tenDv -ErrorAction Stop; $s.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(25)) }
+    $s = Get-Service -Name $tenDv -ErrorAction SilentlyContinue
+    if ($s -and $s.Status -ne 'Stopped') {
+        try {
+            $sv = Lay-DvCim
+            if ($sv -and [int]$sv.ProcessId -gt 0) { $null = Lay-CayTienTrinh ([int]$sv.ProcessId) }
+        } catch {
+            $st = if (Test-Path Variable:\dlState) { $dlState } else { $null }
+            if ($null -ne $st) { $m = "Dung-Dv:$($_.Exception.Message)"; if (-not $st.thieu.Contains($m)) { $st.thieu.Add($m) | Out-Null } }
+        }
+        Stop-Service -Name $tenDv -ErrorAction Stop; $s.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(25))
+    }
     for ($i = 0; $i -lt 15; $i++) {
         $con = @(Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($gocDv, [StringComparison]::OrdinalIgnoreCase) })
         if ($con.Count -eq 0) { return }; Start-Sleep -Milliseconds 500
@@ -182,15 +199,19 @@ try {
             $truoc = Get-Date; $cuPids = [Collections.Generic.HashSet[string]]::new()
             foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='Proxima.exe'" -ErrorAction Stop)) { $cuPids.Add("$($p.ProcessId)|$($p.CreationDate)") | Out-Null }
             Ghi-Xml $xmlPath $cong $ca6[1] $ca6[2]
-            $c6St = @{ thayMoi = $false; coCong = $false; svcPids = [Collections.Generic.HashSet[int]]::new(); seen = [Collections.Generic.HashSet[int]]::new() }
-            Do-LuotC6 $c6St $cong $truoc $cuPids
+            $nenCong = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+            foreach ($ln in @(Lay-CongNghe)) { $nenCong.Add("$([int]$ln.OwningProcess)|$($ln.LocalAddress)|$([int]$ln.LocalPort)") | Out-Null }
+            $c6St = @{ thayMoi = $false; congLoi = [Collections.Generic.List[string]]::new(); svcPids = [Collections.Generic.HashSet[int]]::new(); seen = [Collections.Generic.HashSet[int]]::new() }
+            Do-LuotC6 $c6St $cong $truoc $cuPids $nenCong
             $scProc = Start-Process sc.exe -ArgumentList start,$tenDv -PassThru -WindowStyle Hidden
             $sw = [Diagnostics.Stopwatch]::StartNew()
-            while ($sw.Elapsed.TotalSeconds -lt 30) { Do-LuotC6 $c6St $cong $truoc $cuPids; Start-Sleep -Milliseconds $(if ($c6St.thayMoi) { 250 } else { 15 }) }
+            # Gioi han lay mau C6: phep do la lay mau nen listener mo va dong tron giua hai mau co the lot.
+            while ($sw.Elapsed.TotalSeconds -lt 30) { Do-LuotC6 $c6St $cong $truoc $cuPids $nenCong; Start-Sleep -Milliseconds $(if ($c6St.thayMoi) { 250 } else { 15 }) }
             if (-not $scProc.HasExited) { [void]$scProc.WaitForExit(5000) }
             if (-not $scProc.HasExited -or $scProc.ExitCode -ne 0) { throw "sc start thoat $(if ($scProc.HasExited) { $scProc.ExitCode } else { 'timeout' })" }
             Dung-Dv; $logMoi = Doc-LogMoi $logsDir $moc; if (-not $c6St.thayMoi) { throw 'Khong thay Proxima.exe moi trong cay SCM' }
-            if (-not $logMoi.Contains($ca6[3])) { throw "Thieu cau loi '$($ca6[3])'" }; if ($c6St.coCong) { throw 'Phat hien cong nghe' }
+            if (-not $logMoi.Contains($ca6[3])) { throw "Thieu cau loi '$($ca6[3])'" }
+            if ($c6St.congLoi.Count -gt 0) { throw "Phat hien cong nghe: $($c6St.congLoi -join '; ')" }
         }
     }
     $infoHoi = $null

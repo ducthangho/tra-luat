@@ -104,8 +104,8 @@ def _chay_dung(mod, vao: Path, ra: Path, kw: dict, msg: str, ma: str, pre_ra: st
     raise LoiKhangDinh(ma, "Mong đợi LoiVaAsar")
 def _chay_boc_git(mod, vao: Path, ra: Path, kw: dict, ma: str, kiem) -> None:
     orig_run = mod.subprocess.run; sau_git, git_rcs, loi = None, [], None
-    def boc_run(cmd, *args, **kwargs):
-        nonlocal sau_git; res = orig_run(cmd, *args, **kwargs); git_rcs.append(res.returncode); cwd = kwargs.get("cwd")
+    def boc_run(*a, **k):
+        nonlocal sau_git; res = orig_run(*a, **k); git_rcs.append(res.returncode); cwd = k.get("cwd")
         if cwd is not None: sau_git = {p.relative_to(cwd).as_posix(): p.read_bytes() for p in Path(cwd).rglob("*") if p.is_file()}
         return res
     with mock.patch.object(mod.subprocess, "run", side_effect=boc_run):
@@ -137,31 +137,46 @@ def _ca_loi(mod, che_do: str) -> None:
             bad = p / "b.patch"; bad.write_bytes(b"diff --git a/electron/main-v2.cjs b/electron/main-v2.cjs\n--- a/electron/main-v2.cjs\n+++ b/electron/main-v2.cjs\n@@ -1 +1 @@\n-SAI\n+x\n")
             _chay_dung(mod, vao, ra, {**kw, "ban_va": bad, "ban_va_sha256": _sha256(bad.read_bytes())}, "git apply", "GIT_APPLY")
         elif che_do == "tam":
-            orig = os.fsync
-            with mock.patch.object(mod.os, "fsync", side_effect=lambda fd: (orig(fd), ra.write_bytes(b"CHEN"))): _chay_dung(mod, vao, ra, kw, "tồn tại", "DON_TAM", _sha256(b"CHEN"))
+            orig = mod.os.fsync
+            def fsync_chen(*a, **k):
+                res = orig(*a, **k); ra.write_bytes(b"CHEN"); return res
+            with mock.patch.object(mod.os, "fsync", side_effect=fsync_chen): _chay_dung(mod, vao, ra, kw, "tồn tại", "DON_TAM", _sha256(b"CHEN"))
         elif che_do == "cong_bo":
             ham = "rename" if os.name == "nt" else "link"; orig = getattr(mod.os, ham); orig_rep = mod.os.replace
-            with (mock.patch.object(mod.os, ham, side_effect=lambda s, d: (ra.write_bytes(b"GIU"), orig(s, d))),
-                  mock.patch.object(mod.os, "replace", side_effect=lambda s, d: (ra.write_bytes(b"GIU"), orig_rep(s, d)))):
+            def boc_cong_bo(fn):
+                def _fn(*a, **k):
+                    ra.write_bytes(b"GIU"); return fn(*a, **k)
+                return _fn
+            with (mock.patch.object(mod.os, ham, side_effect=boc_cong_bo(orig)),
+                  mock.patch.object(mod.os, "replace", side_effect=boc_cong_bo(orig_rep))):
                 _chay_dung(mod, vao, ra, kw, "tồn tại", "CONG_BO_KHONG_DE", _sha256(b"GIU"))
+def _la_tep_tam(target) -> bool:
+    ten = os.path.basename(os.fspath(target))
+    return ten.startswith(b".va_asar_") if isinstance(ten, bytes) else ten.startswith(".va_asar_")
 def ca_loi_cong_bo(mod) -> None:
     with tempfile.TemporaryDirectory() as td:
-        p = Path(td); vao, kw = _tao_mau(p); ra = p / "ra.asar"; vao_sha = _sha256(vao.read_bytes())
-        if os.name == "nt": ctx = mock.patch.object(mod.os, "rename", side_effect=PermissionError("chan"))
+        p = Path(td); vao, kw = _tao_mau(p); ra = p / "ra.asar"; vao_sha = _sha256(vao.read_bytes()); tiem = [0]
+        if os.name == "nt":
+            orig_rename = mod.os.rename
+            def rename_loi(src, dst, *a, **k):
+                if tiem[0] == 0 and not a and not k and _la_tep_tam(src): tiem[0] += 1; raise PermissionError("chan")
+                return orig_rename(src, dst, *a, **k)
+            ctx = mock.patch.object(mod.os, "rename", side_effect=rename_loi)
         else:
-            orig_unlink = mod.os.unlink; lan = [0]
-            def unlink_loi(target):
-                lan[0] += 1
-                if lan[0] == 1: raise PermissionError("chan")
-                return orig_unlink(target)
+            orig_unlink = mod.os.unlink
+            def unlink_loi(target, *a, **k):
+                if tiem[0] == 0 and not a and not k and _la_tep_tam(target): tiem[0] += 1; raise PermissionError("chan")
+                return orig_unlink(target, *a, **k)
             ctx = mock.patch.object(mod.os, "unlink", side_effect=unlink_loi)
+        da_nem = False
         with ctx:
             try: mod.va_asar(vao, ra, **kw)
-            except PermissionError:
-                _chot(_sha256(vao.read_bytes()) == vao_sha, "BAO_TOAN_VAO", "Đầu vào đổi")
-                _chot(not os.path.lexists(ra), "CONG_BO_LOI_CON_RA", "Còn đích mới")
-                _chot(not list(ra.parent.glob(".va_asar_*")), "DON_TAM", "Còn tệp tạm"); return
-        raise LoiKhangDinh("CONG_BO_LOI", "Mong đợi PermissionError")
+            except PermissionError: da_nem = True
+        _chot(da_nem, "CONG_BO_LOI", "Mong đợi PermissionError")
+        _chot(tiem[0] == 1, "CONG_BO_LOI", f"Số lần tiêm lỗi sai: {tiem[0]}")
+        _chot(_sha256(vao.read_bytes()) == vao_sha, "BAO_TOAN_VAO", "Đầu vào đổi")
+        _chot(not os.path.lexists(ra), "CONG_BO_LOI_CON_RA", "Còn đích mới")
+        _chot(not list(ra.parent.glob(".va_asar_*")), "DON_TAM", "Còn tệp tạm")
 def ca_giu_lf_mac_ke_config(mod) -> None:
     def kiem_lf(sau_git, _rcs):
         for rel in ("electron/api/rest-api.cjs", "electron/main-v2.cjs", "electron/api/service-policy.cjs"):

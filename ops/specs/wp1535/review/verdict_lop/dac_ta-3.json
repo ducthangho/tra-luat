@@ -1,0 +1,77 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1535",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "65b0fd798313c395194ce71803d8a2df94febb7e812f350ad338470ee8389abb",
+  "luc": "2026-12-27T05:39:13Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1535/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "base-hop-le-thieu-bat-bien-phu-thuoc",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-chua-chung-minh-dung-duong-chay",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "kiem-b-nham-loi-moi-truong-voi-base-sai",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "base-hop-le-thieu-bat-bien-phu-thuoc",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-b-nham-loi-moi-truong-voi-base-sai",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-chua-chung-minh-dung-duong-chay",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "base-hop-le-thieu-bat-bien-phu-thuoc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Bốn đột biến workflow được kiem_b.py nhận khi biến môi trường trỏ cây đo khác B."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-chua-chung-minh-dung-duong-chay",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Phép chọn mẫu chưa bảo đảm L-6 đỏ; sáu hồ sơ kiểu b vẫn DAT sau khi cắt neo."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "kiem-b-nham-loi-moi-truong-voi-base-sai",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Môi trường đầu ra ASCII gây UnicodeEncodeError, rc 1."
+    }
+  ]
+}

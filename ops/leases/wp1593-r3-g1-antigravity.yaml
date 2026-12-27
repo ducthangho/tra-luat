@@ -1,0 +1,96 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1593
+packet_id: wp1593
+revision: 3
+generation: 1
+lease_id: wp1593-r3-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: gemini-4-hydrogen-xhigh
+model_family: gemini
+executor_model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+spec_ref: refs/heads/ops/wp1593-spec-r1@0a477be69e56ddfe1e8320ed584a27f634b343cc
+spec_path: ops/specs/wp1593-r3.md
+spec_hash: 13851e7cf39ee9fe5dee3a1b72e0cae250073787e951aa2a7db7657b52b984d5
+spec_sha256_required: 13851e7cf39ee9fe5dee3a1b72e0cae250073787e951aa2a7db7657b52b984d5
+write_set:
+- .github/workflows/proxima-dich-vu.yml
+- ops/proxima/service-auth-5.5.0.patch
+- ops/proxima/test_va_asar.py
+- ops/proxima/thu_dich_vu.ps1
+- ops/proxima/va_asar.py
+write_set_hash: 572db8f974898513b8d22c779fe9bf3fb65ab0e333b5209cf890ca4e5b0ecb00
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-27T13:46:04Z'
+  goc_quet: mọi refs/remotes/origin/* sau fetch, tìm ops/proxima và proxima-dich-vu trong ops/leases
+  ket_qua: NGƯỜI_GIỮ 0
+branch: agent/wp1593-goi-co-khoa
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+start_from_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+reviewed_sha_required: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1593#issuecomment-8121786793
+granted_on_instruction_readback: 'chủ kho 27-12-2026: "Duyệt đóng băng đặc tả wp1593 r3 … gồm nâng trần 650 dòng và công khai bản vá. Cho đẩy các nhánh ops/wp1593-* và agent/wp1593-*. Giao AGY thi công trên Desktop qua launcher bằng thuê bao, Codex review mã, chỉ chạy test tập trung."'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1593#issuecomment-8121786793
+recorded_by: Claude Code trên web session_015GtxrcwtvqbW1WEeYUztCP
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2026-12-27T13:46:04Z'
+heartbeat_at: '2026-12-27T13:46:04Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T12:46:04Z'
+lease_expires_at_utc: '2026-12-28T12:46:04Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; N1, N2, N4, N5 của đặc tả r3.
+- id: M-2
+  dieu_kien: Job Windows của proxima-dich-vu.yml đạt C1 tới C8 trên head cuối; CI bắt buộc xanh. Bỏ phép kiểm nào thì cần lời miễn của chủ kho neo đúng head, gồm windows_M3 cho C1 tới C8.
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+- ghi theo_doi_runner_cham ở trường riêng của bản ghi hoàn tất
+pham_vi_e: Không chạm E4; không cài lên máy chủ kho.
+ngoai_le_executor: 'ADR-0045: chủ kho chỉ định google_antigravity (đường sub) thay executor mặc định Claude'
+spec_packet_id: PROXIMA-GOI-CO-KHOA
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: Ước tính 550 tới 620 dòng thêm trên 5 tệp; numstat thật ghi trước lượt review mã đầu tiên, vượt 650 thì dừng.
+  tran_cu: ≤ 6 tệp / ≤ 450 dòng thêm (ADR-0053)
+  tran_moi: ≤ 5 tệp / ≤ 650 dòng thêm

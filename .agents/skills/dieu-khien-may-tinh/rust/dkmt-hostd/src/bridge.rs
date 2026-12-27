@@ -1172,6 +1172,7 @@ const work = {
   edit_block: a => { fs.writeFileSync(a.file_path, fs.readFileSync(a.file_path, 'utf8').replace(a.old_string, a.new_string)); return 'edited'; },
   move_file: a => { fs.renameSync(a.source, a.destination); return 'moved'; },
   read_file: a => fs.readFileSync(a.path, 'utf8').slice(0, 100),
+  get_file_info: a => 'size: ' + fs.statSync(a.path).size,
   echo: a => a.text,
 };
 // What a test asks of the whole program: files, so that they also work while it runs.
@@ -1209,6 +1210,10 @@ rl.on('line', function hear(line) {
     return say(m.id, t, t === 'ERROR');
   }
   if (a.hang) return;
+  if (p.name === 'get_file_info' && has('.info')) {
+    const said = fs.readFileSync(__filename + '.info', 'utf8');
+    return said && console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, ...JSON.parse(said) }));
+  }
   setTimeout(function run() {
     if (a.until_gone && fs.existsSync(a.until_gone)) return setTimeout(run, 20);
     try {

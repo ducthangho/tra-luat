@@ -149,6 +149,8 @@ pub fn refusal(code: &str, why: &str) -> Value {
 enum Stop {
     Refused(&'static str, String),
     Bridge(BridgeCallError),
+    /// Desktop Commander refused; this is its answer.
+    Answered(Value),
 }
 use Stop::Refused;
 
@@ -590,6 +592,10 @@ pub struct FileGuard {
     swap_blocked: Mutex<Option<&'static str>>,
 }
 
+/// For `swap_blocked`: the swap itself answers with an error.
+#[cfg(test)]
+const SWAP_FAILS: &str = "<swap fails>";
+
 struct Held<'a> {
     guard: &'a FileGuard,
     keys: Vec<Key>,
@@ -827,6 +833,7 @@ impl FileGuard {
             Ok(answer) => Ok((answer, meta)),
             Err(Refused(code, why)) => Ok((refusal(code, &why), Meta::new())),
             Err(Stop::Bridge(e)) => Err(e),
+            Err(Stop::Answered(answer)) => Ok((answer, Meta::new())),
         }
     }
 
@@ -952,7 +959,26 @@ impl FileGuard {
         Ok(answer)
     }
 
+    /// A copy would show a file that Desktop Commander keeps from the caller, so it is asked first.
     fn save(&self, path: &Path, names: &[&Path]) -> Result<(PathBuf, String), Stop> {
+        let ask = Map::from_iter([("path".to_string(), json!(path))]);
+        // A lost answer to this question is no lost answer to the write, which has not been sent.
+        let asked = self.bridge.call_tool("get_file_info", ask, None).map_err(|e| match e.executed {
+            ExecutedFlag::False => Stop::Bridge(e),
+            _ => {
+                let why = self.bridge.sanitize(&e.message);
+                Refused("BACKUP_FAILED", format!("không hỏi được Desktop Commander về tệp cũ: {}", why))
+            }
+        })?;
+        let result = &asked["result"];
+        if !asked["error"].is_null() || result["isError"] == true {
+            return Err(Stop::Answered(asked));
+        }
+        // Allowed is only what looks like the answer of this tool: a list with a text in it.
+        let told = result["content"].as_array().is_some_and(|c| c.iter().any(|part| part["text"].is_string()));
+        if !told || !matches!(result.get("isError"), None | Some(Value::Bool(false))) {
+            return Err(Refused("BACKUP_FAILED", "Desktop Commander trả lời không rõ về tệp cũ".to_string()));
+        }
         self.backup.save(path, names, SystemTime::now()).map_err(|e| Refused("BACKUP_FAILED", e))
     }
 
@@ -1010,14 +1036,19 @@ impl FileGuard {
             return Err(changed("tệp vừa bị chương trình khác sửa hoặc tạo ra"));
         }
         #[cfg(test)]
-        if let Some(text) = *lock(&self.swap_blocked) {
+        if let Some(text) = lock(&self.swap_blocked).filter(|t| *t != SWAP_FAILS) {
             drop_tmp();
             if !text.is_empty() {
                 fs::write(path, text).unwrap();
             }
             return Ok(None);
         }
-        let placed = if target.old.is_some() { swap_in(&tmp, path) } else { place_new(&tmp, path) };
+        let placed = match target.old {
+            #[cfg(test)]
+            _ if *lock(&self.swap_blocked) == Some(SWAP_FAILS) => Err(io::ErrorKind::PermissionDenied.into()),
+            Some(_) => swap_in(&tmp, path),
+            None => place_new(&tmp, path),
+        };
         match placed {
             Ok(()) => Ok(Some(answer)),
             Err(e) => {
@@ -1237,6 +1268,232 @@ mod tests {
         assert!(r.call("move_file", json!({ "source": same, "destination": same })).0.contains("moved"));
         assert!(!r.fake.log().contains("_sha256"), "the new arguments reached Desktop Commander");
         assert!(r.no_temp_left());
+    }
+
+    /// Every way a write can go: what Desktop Commander is told, in this order, and how many copies stay.
+    /// `ask` is the question about the old file, `beside` a write next to it, `target` one to the file itself.
+    /// Without `ask` nothing is copied.
+    #[test]
+    fn asks_about_the_old_file_exactly_when_it_is_copied() {
+        const PLAIN: &str = "t.txt";
+        const TWIN: &str = "twin.txt";
+        let long = format!("a.{}", "e".repeat(235)); // no room for the name of a temporary file
+        let ways: [(&str, &str, bool, bool, &[&str], usize); 17] = [
+            // tool, file, with a hash, the swap fails, what is sent, copies
+            ("write_file", PLAIN, false, false, &["ask", "beside"], 1),
+            ("write_file", PLAIN, true, false, &["beside"], 0),
+            ("write_pdf", PLAIN, false, false, &["ask", "beside"], 1),
+            ("write_pdf", PLAIN, true, false, &["beside"], 0),
+            ("write_file", TWIN, false, false, &["ask", "target"], 1),
+            ("write_file", TWIN, true, false, &["target"], 0),
+            ("write_file", &long, false, false, &["ask", "target"], 1),
+            ("write_file", &long, true, false, &["ask", "target"], 1),
+            ("write_file", PLAIN, false, true, &["ask", "beside", "target"], 1),
+            ("write_file", PLAIN, true, true, &["beside", "ask", "target"], 1),
+            ("move_file", PLAIN, false, false, &["ask", "target"], 1),
+            ("move_file", PLAIN, true, false, &["target"], 0),
+            ("write_file", "fresh.txt", false, false, &["beside"], 0),
+            ("append", PLAIN, false, false, &["target"], 0),
+            ("append", PLAIN, true, false, &["target"], 0),
+            ("edit_block", PLAIN, false, false, &["target"], 0),
+            ("edit_block", PLAIN, true, false, &["target"], 0),
+        ];
+        // What it answers to the question; every form of an answer is in the next test.
+        #[derive(Clone, Copy, PartialEq)]
+        enum Then { Goes, Refused, Unclear, Closed }
+        use Then::*;
+        // On Windows so long a path does not get as far as a temporary file.
+        let ways = ways.into_iter().filter(|w| !cfg!(windows) || w.1 != long).collect::<Vec<_>>();
+        for (reply, then) in [
+            (Value::Null, Goes), // by the working stand-in
+            (json!({ "result": { "content": [{ "type": "text", "text": "size: 3" }] } }), Goes),
+            (json!({ "result": { "content": [{ "type": "text", "text": "no" }, { "type": "x" }], "isError": true, "extra": 7 } }), Refused),
+            (json!({ "result": { "content": [], "isError": true } }), Refused),
+            (json!({ "error": { "code": -32012, "message": "no", "data": { "a": 1 } } }), Refused),
+            (json!(""), Unclear), // no answer at all
+            (json!({ "result": { "content": [] } }), Unclear),
+            (Value::Null, Closed),
+        ] {
+            for (tool, name, with_hash, swap_fails, sent, copies) in ways.iter().copied() {
+                let at = format!("{reply} {}: {tool} {name} hash={with_hash} swap_fails={swap_fails}", then as u8);
+                let asked = sent.iter().position(|s| *s == "ask");
+                if !reply.is_null() && asked.is_none() || then == Closed && asked != Some(0) {
+                    continue;
+                }
+                let r = Rig::new(if reply == "" { 250 } else { SLOW_MS });
+                let root = real_path(&r.dir).unwrap();
+                fs::create_dir(root.join("up")).unwrap();
+                let (t, raw) = (root.join(name), root.join("up").join("..").join(name)); // two names of one file
+                if name != "fresh.txt" {
+                    r.file(name, "old");
+                }
+                if name == TWIN {
+                    fs::hard_link(&t, r.dir.join("twin2.txt")).unwrap();
+                }
+                if swap_fails {
+                    *lock(&r.guard.swap_blocked) = Some(SWAP_FAILS);
+                }
+                if then == Closed {
+                    r.fake.bridge.close();
+                } else if !reply.is_null() {
+                    let text = if reply == "" { String::new() } else { reply.to_string() };
+                    fs::write(r.dir.join("dc.js.info"), text).unwrap();
+                }
+                let mut args = obj(match tool {
+                    "move_file" => json!({ "source": r.file("src.txt", "new"), "destination": raw }),
+                    "edit_block" => json!({ "file_path": raw, "old_string": "old", "new_string": "new" }),
+                    "append" => json!({ "path": raw, "content": "new", "mode": "append" }),
+                    _ => json!({ "path": raw, "content": "new" }),
+                });
+                args.insert("timeout_ms".to_string(), json!(SLOW_MS));
+                if with_hash {
+                    args.insert("expected_sha256".to_string(), json!(sha("old")));
+                }
+                let answer = r.guard.call(if tool == "append" { "write_file" } else { tool }, args);
+
+                let log: Vec<Value> = r.fake.log().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+                let told: Vec<&str> = log.iter().map(|m| {
+                    let (what, a) = (m["params"]["name"].as_str().unwrap(), &m["params"]["arguments"]);
+                    let to = ["outputPath", "destination", "file_path", "path"].iter().find_map(|k| a[k].as_str()).unwrap();
+                    match (what, Path::new(to) == t) { // `..` counts here
+                        ("get_file_info", true) => "ask",
+                        ("get_file_info", false) => "ask about something else",
+                        (_, true) => "target",
+                        _ if to.contains("dkmt-tmp") => "beside",
+                        _ => "something else",
+                    }
+                }).collect();
+                let kept: Vec<String> = r.copies().iter().map(|c| read(c)).collect();
+                assert!(r.no_temp_left(), "{at}");
+                let table = lock(&r.guard.table);
+                assert!(table.held.is_empty() && table.calls.is_empty(), "{at}: still held");
+                if then == Goes {
+                    let (answer, meta) = answer.unwrap_or_else(|e| panic!("{at}: {}", e.message));
+                    assert!(!failed(&answer) && told == sent, "{at}: {told:?} {answer}");
+                    assert_eq!((read(&t).as_str(), kept), (if tool == "append" { "oldnew" } else { "new" }, vec!["old".to_string(); copies]), "{at}");
+                    assert_eq!(meta.contains_key("warnings"), copies == 1, "{at}: {meta:?}");
+                    continue;
+                }
+                // Not copied, not written, and the caller hears why, in full.
+                let until = asked.unwrap() + usize::from(then != Closed);
+                assert_eq!((told.as_slice(), read(&t).as_str(), kept.len()), (&sent[..until], "old", 0), "{at}");
+                match answer {
+                    Ok((answer, meta)) if then == Refused => {
+                        let mut want = reply.clone();
+                        want["jsonrpc"] = json!("2.0");
+                        want["id"] = log.last().unwrap()["id"].clone();
+                        assert_eq!((answer, meta.len()), (want, 0), "{at}");
+                    }
+                    Ok((answer, meta)) => {
+                        let code = &answer["result"]["_dkmt"]["refused"];
+                        assert!(then == Unclear && failed(&answer) && code == "BACKUP_FAILED" && meta.is_empty(), "{at}: {answer}");
+                    }
+                    Err(e) => assert!(then == Closed && e.executed.to_json() == json!(false), "{at}: {}", e.message),
+                }
+            }
+        }
+    }
+
+    /// Every combination of the parts of an answer. An error refuses, whatever else is there;
+    /// without one, only a proper result allows.
+    #[test]
+    fn copies_only_after_a_proper_answer() {
+        #[derive(Clone, Copy, PartialEq, Debug)]
+        enum Part { Good, Refuses, Bad }
+        use Part::*;
+        let text = || json!({ "type": "text", "text": "size: 3" });
+        let errors = [
+            (None, Good),
+            (Some(Value::Null), Good),
+            (Some(json!({ "code": -32012, "message": "no", "data": { "a": 1 } })), Refuses),
+            (Some(json!("no")), Refuses),
+            (Some(json!(false)), Refuses),
+        ];
+        let flags = [
+            (None, Good),
+            (Some(json!(false)), Good),
+            (Some(json!(true)), Refuses),
+            (Some(Value::Null), Bad),
+            (Some(json!("false")), Bad),
+            (Some(json!("true")), Bad),
+            (Some(json!(0)), Bad),
+            (Some(json!(1)), Bad),
+        ];
+        // One text is enough, wherever it stands and whatever stands beside it.
+        let items = [
+            (text(), Good),
+            (json!({ "text": "" }), Good),
+            (json!({ "type": "image" }), Bad),
+            (json!({ "type": "text", "text": null }), Bad),
+            (json!({ "type": "text", "text": 3 }), Bad),
+            (Value::Null, Bad),
+            (json!("size: 3"), Bad),
+            (json!([text()]), Bad),
+        ];
+        let mut contents = vec![
+            (None, Bad),
+            (Some(Value::Null), Bad),
+            (Some(json!("size: 3")), Bad),
+            (Some(json!({ "0": text() })), Bad),
+            (Some(text()), Bad),
+            (Some(json!([])), Bad),
+            (Some(json!([items[3].0, items[4].0, text()])), Good),
+        ];
+        for (a, x) in &items {
+            contents.push((Some(json!([a])), *x));
+            for (b, y) in &items {
+                contents.push((Some(json!([a, b])), if *x == Good { Good } else { *y }));
+            }
+        }
+        let mut results = vec![
+            (None, vec![Bad]),
+            (Some(Value::Null), vec![Bad]),
+            (Some(json!("size: 3")), vec![Bad]),
+            (Some(json!([text()])), vec![Bad]),
+        ];
+        for (flag, a) in &flags {
+            for (content, b) in &contents {
+                let parts = [("isError", flag), ("content", content)];
+                let parts = parts.into_iter().filter_map(|(k, v)| Some((k.to_string(), v.clone()?)));
+                results.push((Some(parts.collect()), vec![*a, *b]));
+            }
+        }
+
+        let r = Rig::new(SLOW_MS);
+        let t = r.file("t.txt", "old");
+        let (mut copies, mut asked) = (0, 0);
+        for (error, e) in &errors {
+            for (result, parts) in &results {
+                let sent = [("result", result), ("error", error)];
+                let mut sent: Map<String, Value> =
+                    sent.into_iter().filter_map(|(k, v)| Some((k.to_string(), v.clone()?))).collect();
+                if sent.is_empty() {
+                    continue; // no answer
+                }
+                fs::write(r.dir.join("dc.js.info"), json!(sent).to_string()).unwrap();
+                let got = r.guard.save(&t, &[&t]);
+                asked += 1;
+                let last: Value = serde_json::from_str(r.fake.log().lines().last().unwrap()).unwrap();
+                sent.insert("jsonrpc".to_string(), json!("2.0"));
+                sent.insert("id".to_string(), last["id"].clone());
+                let sent = json!(sent);
+                let refuses = *e == Refuses || parts.contains(&Refuses);
+                match got {
+                    Ok((copy, _)) => {
+                        assert!(!refuses && !parts.contains(&Bad), "copied after {sent}");
+                        assert_eq!(read(&copy), "old");
+                        copies += 1;
+                    }
+                    Err(Stop::Answered(answer)) => assert!(refuses && answer == sent, "{sent} became {answer}"),
+                    Err(Refused(code, _)) => {
+                        assert!(!refuses && parts.contains(&Bad) && code == "BACKUP_FAILED", "{code} after {sent}");
+                    }
+                    Err(Stop::Bridge(e)) => panic!("{sent}: {}", e.message),
+                }
+                assert_eq!(r.copies().len(), copies, "{sent}");
+            }
+        }
+        assert_eq!((asked, copies), (5 * (4 + 8 * 79) - 1, 2 * 2 * 31));
     }
 
     #[test]

@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2030-la",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "55ae40034c92ddb69315d821777dcb85c3908e3cf64a750afb767626fa9e2fc7",
+  "luc": "2026-12-27T07:50:36Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2030-la/review/dac_ta-1/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "loi-la-khong-luon-lam-do",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "winerror-bi-errno-che",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "t145-khong-so-nguyen-danh-sach",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-la-khong-luon-lam-do",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "winerror-bi-errno-che",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "t145-khong-so-nguyen-danh-sach",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

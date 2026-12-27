@@ -1,0 +1,206 @@
+# Review đặc tả wp2030-la r1 — lượt 1
+
+**Đề nghị sửa đặc tả trước khi duyệt băm.** Có 3 finding P2. Mã ghim dựng lại đúng, cả 57 đột biến liên quan đều chết đúng lý do trên Linux. Tuy nhiên, đặc tả còn một trường hợp mất lỗi đọc, một điểm chưa phân biệt được lỗi Windows và một lời khai nghiệm thu mạnh hơn phép kiểm thực tế.
+
+## 1. Neo review
+
+| Thuộc tính | Giá trị |
+|---|---|
+| `reviewed_sha` | `3fd03c1c5cda2f5bc8568f90d1e33ae0a2949983` |
+| Tree | `ab69bd1ca33529fee3f2c52056f922f9d75bb65e` |
+| Đặc tả | `ops/specs/wp2030-la-r1.md` |
+| SHA-256 | `55ae40034c92ddb69315d821777dcb85c3908e3cf64a750afb767626fa9e2fc7` |
+| Revision / generation | 1 / 1 |
+| Review Class | `sensitive`, đã đo bằng `_tinh_lop_tu_write_set` |
+| Provider / surface / transport | `openai_codex` / `codex_cli` / `machine`, theo `run.json` |
+| Model family | `openai` |
+| Môi trường | Linux, Python 3.13.18 |
+| Windows theo M3 | `required` |
+
+`git rev-parse HEAD HEAD^{tree}`, `git show HEAD:ops/specs/wp2030-la-r1.md | sha256sum` và `sha256sum ops/specs/wp2030-la-r1.md` đều khớp. Hai blob nền đúng dòng 35. Checkout detached, sạch trước và sau review. Không sửa checkout, không commit, không gọi mạng.
+
+Các phép phản chứng chạy trên bản sao tạm `/tmp/tmp.XjNoM7E2H0/`.
+
+## 2. Findings
+
+### F01 — P2 — `loi-la-khong-luon-lam-do`
+
+**Vị trí** — `ops/specs/wp2030-la-r1.md:15,48–50,60–61,71,146–160,199–200,215`.
+
+Mã ghim chỉ nhận ra lỗi `DirEntry.is_dir` bị `os.walk` nuốt khi lần `os.stat` sau đó trả về thư mục. Nếu mục là symlink tới tệp thường, `is_dir` ném EIO rồi `stat` thành công, mã ghim trả `thuong` và không ghi dòng nào.
+
+Dòng 199 loại errno đã mất khỏi phạm vi nhưng vẫn nói có thể báo được rằng có lỗi. Dòng 71 khẳng định mọi lỗi đọc vẫn làm cổng đỏ. Cả hai lời khai đều quá rộng.
+
+**Bằng chứng tự đo**
+
+`python3 -B extra.py` trên bản sao tạm, rc 0. Tôi dựng cây `x` là tệp thường, `sx -> x`, bọc `os.scandir` để riêng `DirEntry.is_dir` của `sx` ném EIO. Giữ nguyên `os.stat` và `os.lstat`.
+
+| Phép đo | Kết quả |
+|---|---|
+| Hàm nền | `[]` |
+| Hàm mã ghim | `[]` |
+| `shutil.copytree` cùng lỗi và mẫu bỏ qua | `shutil.Error`, `[Errno 5] bad` tại `sx` |
+
+Đối chiếu Python 3.13.18, `os.py:393–397` bắt `OSError` rồi đặt `is_dir=False`. `shutil.py:522,528,539` gọi `is_dir` và thu lỗi vào danh sách lỗi sao chép.
+
+Đây là lỗ hổng có sẵn trên B, không phải hồi quy mới. Nó thuộc lớp `loi-la-khong-luon-lam-do` đã xuất hiện ở wp2015. Phạm vi mới chưa mô tả hết lớp này.
+
+**Đề nghị sửa**
+
+Giữ mục tiêu hẹp nếu chủ kho chỉ yêu cầu sửa ba vị từ ở phần lá. Ghi rõ lỗi `is_dir` mà `stat` sau đó trả tệp thường vẫn có thể mất hoàn toàn. Thu hẹp dòng 71 và dòng 199. Thêm phản chứng đối chiếu vào hồ sơ đo.
+
+Nếu muốn bảo đảm mọi lỗi `is_dir` đều đỏ, cần đổi thiết kế duyệt, ghim lại mã và bổ sung nghiệm thu cho cả tệp thường, symlink tới tệp thường và thư mục.
+
+### F02 — P2 — `winerror-bi-errno-che`
+
+**Vị trí** — `ops/specs/wp2030-la-r1.md:68,102–105,161–168,212–213,239–240,244,268`.
+
+Điều kiện phân loại dùng phép OR giữa `errno` và `winerror`. Vì vậy một ngoại lệ mang `errno=ENOENT` luôn được coi là lỗi đích treo khi lá là symlink, kể cả khi `winerror` mang thông tin lỗi khác.
+
+A1 chỉ thử `winerror` khác 1921 cùng `EINVAL`. L17 cũng chỉ chứng minh phép kiểm đó. Chưa có phép kiểm xử lý xung đột giữa hai trường.
+
+**Bằng chứng tự đo**
+
+`python3 -B extra.py`, rc 0. Tiêm ngoại lệ vào `os.stat` của symlink đang hợp lệ, giữ `lstat` thật.
+
+| errno | winerror | Kết quả mã ghim |
+|---|---:|---|
+| ENOENT | 53 | TREO |
+| ENOENT | 67 | TREO |
+| ENOENT | 3 | TREO |
+| EINVAL | 5 | KHONG DO DUOC |
+| EINVAL | 1921 | TREO |
+
+`ntpath.py:617–619,625` của Python tại máy phân biệt `ERROR_BAD_NETPATH`, `ERROR_BAD_NET_NAME` và `ERROR_CANT_RESOLVE_FILENAME`. Đặc tả hiện chưa giải thích tại sao lỗi đường mạng và lỗi không phân giải được symlink có thể cùng mang nhãn TREO.
+
+Tôi còn đổi ngoại lệ ELOOP thật thành ENOENT kèm `winerror=3` trong phép đo tạm. Cả `t145` và `t20zn` vẫn đạt. Vì thế câu ở dòng 268 rằng Windows trả mã khác thì một trong hai ca chắc chắn đỏ là sai.
+
+Các tổ hợp trên là **phản chứng tiêm lỗi**. Chưa đo ánh xạ errno thực tế trên Windows, cũng chưa chứng minh máy chủ kho phát sinh các tổ hợp ấy.
+
+**Đề nghị sửa**
+
+Quy định rõ thứ tự ưu tiên khi có `winerror`, phân biệt các mã đích không tồn tại, không phân giải được và lỗi truy cập hoặc đường mạng. Thêm đối chứng errno trùng nhóm TREO nhưng `winerror` ngoài nhóm được công nhận, cùng đột biến bỏ qua thứ tự ưu tiên.
+
+Ở A5, yêu cầu ghi nhận cặp `errno/winerror` thật của các fixture Windows nếu muốn dùng chúng để xác nhận bảng mã. Sửa dòng 268 để không khẳng định khả năng phát hiện mà hai ca hiện có chưa bảo đảm.
+
+### F03 — P2 — `t145-khong-so-nguyen-danh-sach`
+
+**Vị trí** — `ops/specs/wp2030-la-r1.md:209–217,248–254`; bản thử `ops/ci_duong_nhanh_test.py:1839–1840,1854–1858`.
+
+A1 khai `t145` so bằng nhau toàn bộ danh sách trả về. Bản thử thực hiện phép so hẹp hơn ở hai nhánh.
+
+- Với TREO, `phan_dong` chỉ giữ loại và đường dẫn, bỏ phần nội dung giữa tiền tố và đường dẫn.
+- Với lượt năm lỗi, ca kiểm tách hai nhóm, sắp xếp nhóm KHONG DO DUOC rồi mới so. Thứ tự tương đối giữa hai nhóm không được kiểm.
+
+**Bằng chứng tự đo**
+
+Đặt từng đột biến riêng trên bản sao, chạy `python3 -B ops/ci_duong_nhanh_test.py --mot-ca t145_la_khong_stat_duoc_la_khong_do_duoc`.
+
+| Đột biến tự soạn | rc | Kết quả |
+|---|---:|---|
+| Chèn `SAI` vào nội dung dòng TREO, giữ tiền tố và đường dẫn | 0 | Sống |
+| Dồn toàn bộ dòng KHONG DO DUOC xuống cuối lượt năm lỗi | 0 | Sống |
+| Thêm EIO vào tập errno đích treo | 3 | Chết đúng lý do |
+| Loại trường hợp `winerror=1921` khỏi nhánh TREO | 3 | Chết đúng lý do |
+
+A4 ghim blob nên hai đột biến sống không thể qua toàn bộ nghiệm thu. Tuy nhiên, chúng chứng minh bản thử chưa thực hiện phép so mà A1 khai. Executor sao chép bản thử sẽ có ca xanh dù chưa đáp ứng nguyên văn A1.
+
+**Đề nghị sửa**
+
+Chọn một hợp đồng đo rõ ràng. Nếu phải so nguyên danh sách, dựng độc lập các dòng mong đợi rồi so trực tiếp danh sách, kể cả nội dung TREO và thứ tự. Nếu chỉ cần kiểm số lượng, loại, đường dẫn và nội dung KHONG DO DUOC thì sửa A1 cho đúng phép đo hiện tại.
+
+## 3. Kiểm tra mã ghim và hành vi
+
+### Dựng lại blob
+
+Đọc byte gốc bằng `git show HEAD:ops/ci_duong_nhanh.py`, trích 12 khối Python thành sáu cặp, thay theo thứ tự rồi chạy `git hash-object --stdin`.
+
+| Phép kiểm | Kết quả |
+|---|---|
+| Số lần xuất hiện của sáu đoạn thay | `1, 1, 1, 1, 1, 1` |
+| Blob dựng lại | `828fe572107280f36feb5ef8ca0748de3fb32644` |
+| So byte với bản thử | Bằng nhau |
+| Mã thoát | 0 |
+
+Không phát hiện sai lệch giữa mã ghim và bảng phân loại đã viết. Chưa tìm thấy cây ổn định trên Linux chuyển từ đỏ sang xanh hoặc xanh sang đỏ oan do riêng sáu thay đổi.
+
+Các trường hợp ENOENT, ENOTDIR và ELOOP thật trên Linux được nhận đúng. Tệp thường không đọc được nội dung dù stat thành công vẫn thuộc giới hạn đã công bố. F01 là trường hợp mất lỗi khác cần ghi riêng.
+
+### A1 và A2
+
+Trên bản thử, `t145` rc 0. Đặt tệp test bản thử cạnh mã nền, `t145` rc 3, đúng dòng LA cũ tại EIO trên `x.yaml`.
+
+Tôi áp từng hàm biến đổi trong `DOT_BIEN`, chạy lại `--mot-ca` và đọc nguyên nhân đỏ.
+
+| Đột biến | Nguyên nhân giết quan sát được |
+|---|---|
+| L1–L3 | EIO trên tệp thường, lần lượt LA, mất dòng, LA |
+| L4 | EIO trên symlink bị đổi thành TREO |
+| L5 | ENOENT trên tệp thường bị đổi thành TREO |
+| L6–L7 | Mất dòng hoặc TREO khi `lstat` EIO |
+| L8–L9 | Sai nơi gọi `stat` hoặc `lstat` |
+| L10–L11 | Thư mục bị đổi thành LA hoặc mất dòng |
+| L12–L14 | ENOENT, ENOTDIR, ELOOP tương ứng mất TREO |
+| L15 | EACCES trên symlink bị đổi thành TREO |
+| L16 | `winerror=1921` mất TREO |
+| L17 | `winerror=5` bị đổi thành TREO |
+
+**17/17 rc 3, đúng ca, đúng lý do.** Không phát hiện đột biến mới chết do lỗi đồ gá hoặc lỗi ngoài dự kiến.
+
+Đo thêm 40 đột biến cũ bằng `chay_mot_dot_bien`, gồm sáu đột biến đổi neo. Kết quả cuối cùng **40/40 `GIET`**. Nhánh socket của `t20zo` ban đầu bị sandbox chặn tại `bind`, rc 4. Chạy lại riêng các phép đo liên quan với quyền thực thi được cấp, nền rc 0 và đột biến rc 3. Không tính lượt bị chặn là đạt.
+
+## 4. A3–A5, phạm vi và trần
+
+| Hạng mục | Kết quả review |
+|---|---|
+| A3 | Kiểm kê B 144/639, bản thử 145/656. Diff test thêm một ca, 17 đột biến và đổi đúng sáu mẫu neo. Phần thay và ca đích của sáu đột biến cũ giữ nguyên. |
+| A4 | Blob đúng. `git diff --check` rc 0 trên bản sao có index nền. Ruff `--select F` rc 0. `doctrine-scan` rc 0, sạch, quét 20 tệp. |
+| A5 | `windows: required`, `full_mutant_audit: required` phù hợp ADR-0060. Chưa đo Windows hoặc CI. |
+| Write set | Đúng hai tệp, không thấy nhu cầu sửa ngoài phạm vi để thực hiện phương án hiện tại. |
+| Kích thước | `git diff --numstat` cho `+38/-5`, `+124/-6`. Tổng hai tệp, 162 dòng thêm, 11 dòng xoá. |
+| E4/E5 | Không thấy E4 trong thay đổi dự kiến. Phân loại E5 thận trọng có căn cứ tại `.github/workflows/ci.yml:773,780` và `.claude/dev/packet_loop.py:3713,3845`. |
+| Issue #2030 | Dòng 32–34 và 198 giữ đúng yêu cầu được cấp. Cần tiếp tục tránh tự đóng Issue khi packet hoàn tất. |
+| Lịch sử | Đối chiếu wp2015 tại `af7937504b755cbc95130f5dec0bab5cc78725f5`. Giữ slug cũ cho F01. Không thấy căn cứ mở lại lớp mất lỗi nhiều thư mục. |
+
+**Windows theo đúng M3**
+
+1. Không thuộc làn lưu trữ M8.
+2. Đặc tả khai `windows: required`. Khớp bước 2, dừng tại đây.
+3. Không áp miễn tài liệu.
+
+A5 cần được thực hiện cùng đầy đủ M3(a)–(c), gồm nền và ứng viên trên cùng máy, kết quả từng ID và Windows local theo quy định. Sáu ca nêu ở A5 là mức tối thiểu. M9 bắt buộc vì write set chạm `ops/**/*.py`.
+
+**Dòng khai trần**
+
+Hai OID ADR-0055 và ADR-0053 có tệp ADR tại commit tương ứng, không có tại cha thứ nhất, lần lượt rc 0 và 128. Cả hai nằm trên first-parent `origin/master` cục bộ, rc 0. Clone không shallow. Không xác nhận được điều kiện ref vừa fetch vì lệnh cấm mạng. Kích thước vẫn nằm dưới cả trần sensitive cũ.
+
+Dòng `tran_dung_som: ADR-0069` đúng mẫu. Đây là lượt đặc tả 1 của revision 1 theo chỉ thị được cấp.
+
+## 5. Trạng thái bằng chứng
+
+| Trạng thái | Nội dung |
+|---|---|
+| `passed` | Dựng blob, kiểm kê, kích thước, Ruff, doctrine-scan, chín ca nhắm đích `t20zi`–`t20zo`, `t144`, `t145`, vế đỏ trên B và 57 đột biến liên quan |
+| `failed` | Ba nhóm phản chứng F01–F03 |
+| `skipped` | Không ghi nhận ca bắt buộc bị bỏ qua trong các lượt nhắm đích cuối |
+| `not_run` | Trọn 145 ca, trọn 656 đột biến, `scripts/tl.py --selftest`, Windows thật, CI, connector, audit và mọi gate trên T |
+
+Câu yêu cầu của chủ kho và phép quét người giữ lease lúc 07:43Z là **dữ kiện được cấp**, chưa xác minh độc lập. Các mốc thời gian chạy bản thử cũng chưa xác minh. Chưa có T hay lease thi công trong lượt review này.
+
+## 6. Bảng lớp
+
+Nguồn chung của ba finding là review đặc tả lượt 1, SHA `3fd03c1c5cda2f5bc8568f90d1e33ae0a2949983`.
+
+| `class_slug` | Finding / biểu hiện | Cao nhất còn mở | Trạng thái | Cách vá chung và phép kiểm đóng lớp |
+|---|---|---|---|---|
+| `loi-la-khong-luon-lam-do` | F01 — `is_dir` lỗi trên symlink tới tệp thường | P2 | `mo` | Thu hẹp cam kết hoặc đổi bộ duyệt. Đo lại ma trận lỗi `is_dir` và kết quả `stat`, đối chiếu `copytree`. |
+| `winerror-bi-errno-che` | F02 — xung đột mã lỗi và lời khai khả năng phát hiện | P2 | `mo` | Chốt thứ tự phân loại, thử các cặp mã xung đột, ghi rõ giới hạn đo Windows. |
+| `t145-khong-so-nguyen-danh-sach` | F03 — nội dung TREO và thứ tự liên nhóm | P2 | `mo` | Đồng bộ A1 với phép so thực tế. Đo lại cả hai đột biến tự soạn theo hợp đồng đã chọn. |
+
+Tổng cộng **3 lớp mở, 3 finding, 5 biểu hiện**. P0 = 0, P1 = 0, P2 = 3, P3 = 0. Tỷ lệ đóng lớp so với lượt trước là `N/A` vì đây là lượt đầu của packet.
+
+Đã xuất bản ghi `verdict_lop.v1` tại `/tmp/tmp.XjNoM7E2H0/dac_ta-1.json` ngoài checkout.
+
+**Chưa đủ điều kiện duyệt đặc tả r1.** Cần xử lý ba lớp trên rồi review lại đúng băm mới.
+
+KET_LUAN: changes_requested

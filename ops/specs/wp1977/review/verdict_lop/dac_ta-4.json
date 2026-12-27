@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1977",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "332f4a11080d7eeedfbebdff5b5cecae75a8ca698a19e4ed9f6ad29cee6c404e",
+  "luc": "2026-12-27T03:46:02Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex run 4055f966 / wp1977 dac_ta 4 / 696dcde336a4954b007de728566a81fc421bb9b8",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Chạy lại sau squash, ba lệnh bỏ qua cả năm cách mang lease 7 sang wp8. Gương 438 nhánh, 155 packet, 94 nhánh được nhận. B3 giữ ops/wp1663-r4-g1-lease (5d35974, ba lease riêng 1685) và ops/wp1674-r3-g2-lease (92ce268, một lease riêng 1729). Nhưng dựng ops/wp7-lease-cu có đặc tả wp8, bia mộ riêng 7 da_bi_thay_the trỏ 8 và lease 8 thay_the_cho trỏ 7. Đầu 6196f5a không đổi. Trước khi gộp ops/wp8-lease vào master thì giu H4.nhieu_packet. Sau khi gộp, cùng blob và đường dẫn lease 8 có trên first-parent, bia mộ 7 vẫn khác master. Chạy khô --packet 7 cho se_lam tag và xoá nhánh khi chưa có PR, đóng PR #30 khi mở, dọn clone 8. Dòng 54–62, 70–71, 88–89 cần giữ cả bằng chứng bàn giao chéo packet trên nhánh dù lease kế nhiệm đã vào master, thử cả B1 và B2 qua ba lệnh."
+    }
+  ]
+}

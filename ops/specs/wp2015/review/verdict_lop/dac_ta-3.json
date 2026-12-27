@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2015",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "e4c592ec4b9ac87486bf3805a545819b5a23e38cac0bc57c19fdc523d3fba545",
+  "luc": "2026-12-27T04:47:32Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2015/review/dac_ta-3/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "mat-loi-khi-nhieu-thu-muc",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mat-loi-khi-nhieu-thu-muc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "t20zn-do-khong-luon-co-errno",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-chung-duong-gate-dia-phuong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "mat-loi-khi-nhieu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "stdout.log mục 3: gộp theo tên cuối và giới hạn mười dòng vẫn qua A1, A2"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "t20zn-do-khong-luon-co-errno",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "stdout.log mục 2: đo ba đường thất bại, dòng 109 và 143 đúng"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "bang-chung-duong-gate-dia-phuong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "stdout.log mục 4: ba bằng chứng của A1 lấy được, t93 rc 0"
+    }
+  ]
+}

@@ -4081,12 +4081,12 @@ CONG_CU = [
 # giữa chừng chứ không nói "thiếu phụ thuộc". `ops/lease_publish.py` đã cố dịch câu
 # ấy sang "thiếu PyYAML — `pip install pyyaml`", nhưng chỉ ở nhánh nó chạy được tới;
 # hỏi TRƯỚC vẫn rẻ hơn hỏng GIỮA CHỪNG. Từ 16-08-2026 cả `ci.yml` lẫn
-# `ops-publish-lease.yml` ghim `PyYAML==6.0.3`, nên máy dev lệch bản với CI là chuyện
+# `ops-publish-lease.yml` ghim `PyYAML==6.0.5`, nên máy dev lệch bản với CI là chuyện
 # đọc được ngay ở đây thay vì đọc trong log CI.
 MODULE_PY = [
     {"ten": "yaml", "goi_la": "PyYAML", "bat_buoc": False,
      "vi_sao": "ops/lease_publish.py + bo phan chung cua no doc/ghi lease bang YAML",
-     "cai": {"*": "python -m pip install PyYAML==6.0.3   (dung so voi ci.yml)"}},
+     "cai": {"*": "python -m pip install PyYAML==6.0.5   (dung so voi ci.yml)"}},
 ]
 
 
@@ -7145,7 +7145,7 @@ def lenh_doctor(a) -> int:
             spec = None
         pb = ""
         if spec is not None:
-            # Phiên bản là THÔNG TIN, không phải chốt: hai workflow ghim `PyYAML==6.0.3`
+            # Phiên bản là THÔNG TIN, không phải chốt: hai workflow ghim `PyYAML==6.0.5`
             # nên lệch bản ở máy dev là chuyện đáng BIẾT, chưa phải chuyện đáng CHẶN.
             try:
                 pb = getattr(__import__(m["ten"]), "__version__", "") or ""

@@ -349,7 +349,7 @@ def t6_ci_kiem_ban_ke_truoc_moi_test_nang():
             "git config --global core.autocrlf false", "git config --global core.eol lf",
             "git config --global core.abbrev 7"),
         "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)": (
-            "python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0",),
+            "python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0",),
         "cài actionlint cho G5": ("bash ops/cai_actionlint.sh",),
         "cài shellcheck cho G5 (cài xong đo lại)": ("bash ops/cai_cong_cu.sh shellcheck",),
         "cài rg cho G5 (cài xong đo lại)": ("bash ops/cai_cong_cu.sh rg",),
@@ -2867,7 +2867,7 @@ def t20_che_do_cai_tat_ca_bootstrap_pyyaml_dung_ban_ghim():
          "cai_cong_cu.sh chưa có đường cài mọi công cụ bắt buộc")
     import re
     pins = set(re.findall(r"PyYAML==(\d+(?:\.\d+)+)", sh + "\n" + ci))
-    bang(pins == {"6.0.3"}, f"bootstrap PyYAML trôi phiên bản giữa script và CI: {pins}")
+    bang(pins == {"6.0.5"}, f"bootstrap PyYAML trôi phiên bản giữa script và CI: {pins}")
     bang(bk["cong_cu"]["PyYAML"]["bat_buoc"] is True,
          "PyYAML bootstrap mà không bắt buộc trong bản kê")
 

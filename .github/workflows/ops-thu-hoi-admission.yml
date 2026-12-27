@@ -63,7 +63,7 @@ jobs:
 
       # GHIM EXACT, cùng số với `ci.yml` và `ops-publish-lease.yml` (t31 đòi mọi workflow cùng một bản).
       - name: cài PyYAML
-        run: python3 -m pip install --quiet PyYAML==6.0.3
+        run: python3 -m pip install --quiet PyYAML==6.0.5
 
       - name: đo S, fetch H từ endpoint canonical, chạy bộ kiểm canonical, ghi receipt
         env:

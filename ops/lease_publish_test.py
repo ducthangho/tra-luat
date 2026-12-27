@@ -7098,7 +7098,7 @@ def t137_M9_workflow_admission_hop_dong_tinh_va_actionlint_shellcheck():
          and w.get("fetch-depth") == 0, f"checkout phải neo workflow_sha, không giữ credential, đủ lịch sử: {w}")
     chot("head.sha }}" not in yaml.safe_dump(w) and all("head.ref" not in str(b.get("with", "")) for b in steps),
          "không bước nào checkout head PR")
-    chot(re.search(r"pip\s+install\b[^\n]*\bPyYAML==6\.0\.3\b", van), "PyYAML phải ghim exact 6.0.3 (t31)")
+    chot(re.search(r"pip\s+install\b[^\n]*\bPyYAML==6\.0\.5\b", van), "PyYAML phải ghim exact 6.0.5 (t31)")
     than = [b["run"] for b in steps if isinstance(b.get("run"), str)]
     chot(len(than) == 2, f"đúng hai bước run (cài + kiểm): {len(than)}")
     kiem = than[1]

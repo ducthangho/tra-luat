@@ -1,0 +1,84 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2022
+packet_id: wp2022
+revision: 1
+generation: 1
+lease_id: wp2022-r1-g1-codex
+role: executor
+executor: codex
+provider: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: 'sensitive (dev-side, chot --chup-workspace dua vao); executor ho openai (Codex), reviewer ho claude (Opus), chi doc, doc lap (chu kho chon 27-12-2026).'
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2022-r1-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 9446129966eefc534a5d2bf8ffb9f84b328a0524
+start_from_sha: 9446129966eefc534a5d2bf8ffb9f84b328a0524
+start_from_ghi_chu: 'g1 tu origin/master do 2026-12-27T05:08:04Z.'
+reviewed_sha_required: 9446129966eefc534a5d2bf8ffb9f84b328a0524
+spec_ref: refs/heads/ops/wp2022-spec-r1@4f0dbf2f100beb45b66f37e1d8ebc7b22cc2f0f7
+spec_path: ops/specs/wp2022.md
+spec_hash: 66ceeda0c2fafcae5f88c400eb498ca60b4ffda7a35e2259356a597563c78ecb
+spec_sha256_required: 66ceeda0c2fafcae5f88c400eb498ca60b4ffda7a35e2259356a597563c78ecb
+spec_blob: e52326508c1e33d01ba6d8531b182a44482c7162
+prompt_path: ops/specs/wp2022.md
+prompt_sha256_required: 66ceeda0c2fafcae5f88c400eb498ca60b4ffda7a35e2259356a597563c78ecb
+granted_by: ducthangho
+recorded_by: Claude Code (phiên cloud session_015GtxrZLX6kapqVuph5gZeM)
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2022#issuecomment-8112513627
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2022#issuecomment-8112463704
+leased_at_utc: '2026-12-27T05:08:04Z'
+heartbeat_at: '2026-12-27T05:08:04Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T05:08:04Z'
+lease_expires_at_utc: '2026-12-28T05:08:04Z'
+max_run_minutes: 240
+packet_attempt: 1
+depends_on: []
+write_set:
+- .claude/dev/agy_route.py
+- .claude/dev/agy_route_test.py
+write_set_hash: 4c9aff9a92882e4192cc2ca8b4ce693b41a2111fabbfc889fa063a984d3cb0bb
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+write_set_ghi_chu: 'hai tệp theo đặc tả r1 §4; dưới trần ADR-0053, không nang_tran.'
+effective_write_set:
+- .claude/dev/agy_route.py
+- .claude/dev/agy_route_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'khong lease nao con han giu hai tep (ai-dang-giu NGUOI_GIU 0); khong khai bia mo.'
+pham_vi_e: 'khong cham E4, E5 (khong doi cong merge, khong noi chot); chu kho duyet bam vi goi ngoai Mission.'
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- {id: M-1, dieu_kien: 'verdict Claude Opus approve trên head cuối, không P0/P1/P2 mở; P3 còn mở cần dòng mien_p3 của chủ kho neo head (ADR-0060 M1)'}
+- {id: M-2, dieu_kien: 'required_checks xanh trên head cuối; agy_route_test N/N trên Linux và Windows M3 trên máy chủ kho (ADR-0060 M3)'}
+- {id: M-3, dieu_kien: 'nghiệm thu N1–N10 của đặc tả wp2022 r1, mỗi đột biến giết đúng ca'}
+- {id: M-4, dieu_kien: 'full_mutant_audit M9 (ci-dot-bien-du.yml) trên exact head [E2]'}
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: 'đích là đủ điều kiện merge; merge/land do chủ kho.'
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).

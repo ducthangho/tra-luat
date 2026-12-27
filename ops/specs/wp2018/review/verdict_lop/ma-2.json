@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2018",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "756aa8bb6d602c579e4f67b99da1b671f465fb3c",
+  "luc": "2026-12-27T13:17:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2018/review/ma-2/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

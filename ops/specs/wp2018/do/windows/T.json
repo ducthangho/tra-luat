@@ -1,0 +1,22 @@
+{
+ "sha": "756aa8bb6d602c579e4f67b99da1b671f465fb3c",
+ "os": "Windows",
+ "tests": [
+  {
+   "id": "launcher_test::t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::r16_consumer_doc_dung_byte_va_trao_snapshot_cung_co_phai_DO",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::t117_moi_mau_dot_bien_phai_khop_DUNG_MOT_cho",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "launcher_test::r1757_neo_va_bo_chan",
+   "ket_qua": "passed"
+  }
+ ]
+}

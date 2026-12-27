@@ -1,0 +1,100 @@
+Reviewed commit: 756aa8bb6d602c579e4f67b99da1b671f465fb3c
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Lượt một (`ma/1`, Codex) trên cùng SHA `756aa8bb6d602c579e4f67b99da1b671f465fb3c` không có finding nào nên `doi_chieu` để rỗng; lượt này độc lập và đã tự kiểm lại toàn bộ mã, mục tiêu và các vùng lượt một ghi sạch.
+
+## Đã đọc gì
+
+- Gói `wp2018`: [wp2018-r2.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/wp2018-r2.md), [wp2018-r2-g1-claude.yaml](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/wp2018-r2-g1-claude.yaml), [thay-doi.patch](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/thay-doi.patch), [B-den-T.diff](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/B-den-T.diff), [do_dot_bien.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/do_dot_bien.py), [do_win.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/do_win.py), [tung_ca.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/tung_ca.py), [so_nhat_ky.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/so_nhat_ky.py), [so-do.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/so-do.md), [nguon.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/nguon.md), [dac_ta-1.log](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/dac_ta-1.log), [dac_ta-2.log](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/dac_ta-2.log), [ma-1.log](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/ma-1.log).
+- Mã nguồn trên checkout T: trọn 7.736 dòng [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py) (gồm `chot_prompt` `L2354-2367`, `lenh_run` `L3371-3836`, neo `L3512`); [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py) (`San` `L200-207`, `bang`/`TinHieuChotCa`/`chot_tu_ca_khac`/`cham_mot_ca`/`ket_luan_mutant` `L209-276`, `t56` `L1178-1226`, `_dot_bien_du_san`/`t82` `L2373-2384`, `t117`/`t116` `L4143-4233`, `r16` `L7898-7941`, `_r1757_than`/`_r1757_thay`/`r1757_neo_va_bo_chan` `L9424-9811`, `r1122_*`/`r1079_*` `L11834-12110`, trọn `DOT_BIEN` quanh `L19660-19715` và cuối bảng, `DOT_BIEN_HOOK`, `DOT_BIEN_HARNESS`, `chay_dot_bien` `L21386-21581`, `NhatKyCa`/`main` `L21586-21914`); [launcher_test_runner.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test_runner.py), [ci_dang_ky_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/ci_dang_ky_test.py), [packet_loop.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/packet_loop.py), [lease_publish.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/lease_publish.py), [danh_gia_gate.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/danh_gia_gate.py), [bien_dich_py311.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/ops/bien_dich_py311.py), [.gitattributes](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.gitattributes), [ci.yml](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.github/workflows/ci.yml), [launcher-windows.yml](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.github/workflows/launcher-windows.yml), [ci-dot-bien-du.yml](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.github/workflows/ci-dot-bien-du.yml).
+- Luật: [0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md), [0063-merge-spec-ref-va-human-audit.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0063-merge-spec-ref-va-human-audit.md), [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/THE_VONG_VA_REVIEW.md), [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/PROTOCOL_DA_PHIEN.md) (§1, §1.1, §8–§10.2.3, §13–§20).
+
+## Bảng mục tiêu
+
+| Mục tiêu / Yêu cầu | Đánh giá từ đọc mã (chỉ đọc) |
+|---|---|
+| Đúng bản vá ghim, không thừa/thiếu | **Đạt về văn bản.** `B-den-T.diff` trùng từng ký tự với `thay-doi.patch` (1 tệp `.claude/dev/launcher_test.py`, +4/−0) và khớp nguyên văn [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L19680-L19683), nằm ngay sau `khong_chup_prompt` (`L19675-19679`). Blob OID và `git diff` thực tế: **KHÔNG ĐO ĐƯỢC**. |
+| Neo duy nhất & biên dịch được | **Đạt.** Quét đủ 7.736 dòng [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3512): neo `'lenh_con = [x.replace("{PROMPT_FILE}", str(ban_chup)) for x in lenh_con]'` xuất hiện đúng 1 lần tại `L3512` trong `lenh_run`. Dòng thay dùng `str(a.prompt_file)` (luôn khác `None` trong nhánh `if kq.get("prompt_sha256"):`, `chot_prompt` `L2354-2367`), cú pháp Python 3.11+ hợp lệ (biên dịch thực tế chưa chạy). |
+| Chết ở chốt 2 của `t56` trên cả hai nền | **Suy luận từ mã: đạt (thực thi: KHÔNG ĐO ĐƯỢC).** `prompt.snapshot` vẫn được tạo (`launcher.py:3503-3505`), nên `t56:1213` không ném `RuntimeError`. Sau khi `t56` ghi `"KE TAN CONG DA DOI"` vào `p` (`L1217`) rồi tạo cờ `da_doi` (`L1218`), con nhận đường dẫn tuyệt đối `str(a.prompt_file)` qua argv (`shell=False`), đọc bản đã đổi và ghi ra `ra`: qua chốt 1 (`L1220`), chết đúng chốt 2 (`L1221-1222`) bằng `TinHieuChotCa` trên cả POSIX lẫn Windows. Khi chốt 2 bị thay bằng `bang(True, ...)`, `khong_chup_prompt` vẫn chết ở chốt 1 còn mục mới sống sót (`SAI`). |
+| Không tương đương mục khác, đích hợp lệ | **Đạt.** Trong toàn `DOT_BIEN`, chỉ `khong_chup_prompt` (`L19675`) từng nhắm `t56` (bỏ thay `{PROMPT_FILE}` → chết chốt 1); không trùng tên hay tác dụng. Đích `["t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con"]` có `@ca` trong `CA` (`L1178`), không hạn chế nền. `r16` (`L7917-7939`) cũng giết được mục mới nhưng bỏ khỏi đích là đúng mục tiêu canh riêng chốt 2 của `t56`. |
+| Không hỏng bộ tự đọc / harness / CI / Py3.11 | **Đạt về đọc mã.** 4 dòng mới không trùng neo `DOT_BIEN_HARNESS` (`L21115-21383`), giữ nguyên biên `partition` (`L21114, L21384`); `launcher_db_{DOT_BIEN.index(muc):02d}.py` (`L21451`) vẫn duy nhất dù chỉ số sau dịch +1; không chỗ nào trong `t116`, `t117`, `r1757_neo_va_bo_chan`, `r1122_*`, `ci_dang_ky_test.py`, `danh_gia_gate.py:62`, `bien_dich_py311.py` hay ba workflow ghi cứng `len(DOT_BIEN)` hoặc số dòng. |
+
+## Bảng A1 đến A3
+
+| Tiêu chí | Đối chiếu mã & thiết kế phép đo | Trạng thái tự đo (chỉ đọc) |
+|---|---|---|
+| **A1** (`do_dot_bien.py`) | Kịch bản kiểm SHA-256 `launcher.py` và `launcher_test.py` (B/T), chạy `chay_dot_bien` thật trên các mục có `t56`, kiểm `nghe` (`chot_tu_ca_khac`), `kq=[0,0]`/`[1,0]` và `neo_hong=[]` cho `DOT_BIEN_HARNESS`. Khớp hành vi mã trên checkout T. | **KHÔNG ĐO ĐƯỢC** (không chạy lệnh/băm; lời khai executor `so-do.md`: `DO_DOT_BIEN 4/4` Linux). |
+| **A2** (`do_win.py`, `tung_ca.py`, `so_nhat_ky.py`) | Tập 4 ca Windows (`t56`, `r16`, `t117`, `r1757_neo_va_bo_chan`) khớp đích A1 và hai ca duyệt `DOT_BIEN` thật; `tung_ca.py` và `so_nhat_ky.py` không lỗi tĩnh với T. | **KHÔNG ĐO ĐƯỢC** (chưa chạy Linux 500 ca và chưa đo Windows trên T; `so-do.md` ghi Windows chưa đo trên T). |
+| **A3** (scope, `ruff`, `doctrine-scan`, `tl.py`, CI, K7) | Diff văn bản đúng 1 tệp trong `write_set`, 4 dòng thuần hằng không thêm biến mới (suy luận tĩnh không thêm `F841` và không đổi số dòng 5 `F841` đứng trước `L19675`). | **KHÔNG ĐO ĐƯỢC** (chưa chạy `git`, `ruff`, `doctrine-scan`, `doc-claims-check`, `tl.py --selftest`, CI `gate`, `full_mutant_audit`). |
+
+## Phân loại Windows
+
+Chốt theo đúng thứ tự các bước của **ADR-0060 M3** ([0060-dieu-kien-merge-va-moc-ready.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md#L45-L53)):
+
+1. **Bước 1** (làn lưu trữ M8 `ops/reviews/**`, `ops/land/**` mode `100644`): **không khớp** vì diff sửa `.claude/dev/launcher_test.py`.
+2. **Bước 2** (`required` khi diff chạm `.claude/dev/**`, … hoặc đặc tả khai `windows: required`): **khớp đầu tiên** (khớp cả `.claude/dev/launcher_test.py` lẫn `windows: required` ở [wp2018-r2.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/wp2018-r2.md#L23)).
+
+**Dừng tại bước 2 ⇒ `required`.** Chỉ thị miễn CI Windows không miễn phép đo Windows tại máy chủ kho (ADR-0060 M3/K6); diff chạm `.claude/dev/**` nên M9 cũng đòi `full_mutant_audit`.
+
+## Finding
+
+**Không có finding** (0 P0, 0 P1, 0 P2, 0 P3 mở).
+
+- Bản vá đã ghim trong đặc tả đã được soi kỹ thuật độc lập như mã thường (không miễn lỗi) và không phát hiện khuyết tật.
+- Kiểm `ngoai_pham_vi` ([wp2018-r2.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/wp2018-r2.md#L67-L70)): `chay_dot_bien` (`L21451-21475`) cấy từng mục trên bản sao riêng, giữ `neutral` trên bản gốc theo tên ca và chỉ chạy ca đích; tương tác văn bản đã phủ bởi `t117` (A2) và kiểm neo `DOT_BIEN_HARNESS` (A1), cộng `full_mutant_audit` (K7). Không có bằng chứng cho thấy `ngoai_pham_vi` sai hoặc T làm nặng thêm điều gì.
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung hoặc lý do phải vá riêng |
+|---|---|---|---|---|
+| `spec-nghiem-thu-xanh-gia` | — | không | A1–A3, `t56`, `r16`, `cham_mot_ca`, `ket_luan_mutant`, `do_dot_bien.py`, `so_nhat_ky.py` | Sạch — không có finding |
+| `spec-nghiem-thu-do-oan` | — | không | Neo `launcher.py:3512`, `t56` Linux/Windows, `tung_ca.py`, `do_win.py`, `.gitattributes` | Sạch — không có finding |
+| `spec-tu-mau-thuan` | — | không | Mục tiêu, `ngoai_pham_vi`, `thay-doi.patch`, `B-den-T.diff`, đích `t56` | Sạch — không có finding |
+| `spec-dieu-kien-nen-chua-khep` | — | không | Khớp ngữ cảnh patch trên `launcher_test.py` và `launcher.py` (blob OID: chưa đo) | Sạch về mã — không có finding |
+| `spec-tu-dat-diem-dung` | — | không | 4 dòng diff không thêm điểm dừng hay cổng mới | Sạch — không có finding |
+| `dot-bien-trung-tac-dung` | — | không | Trọn `DOT_BIEN` (kể cả `khong_chup_prompt`, `prompt_sau_preflight_khong_rehash`, khối `R1757..R1885`) và `lenh_run` | Sạch — không có finding |
+| `hoi-quy-tu-doc-ma-nguon` | — | không | `DOT_BIEN_HARNESS`, `DOT_BIEN.index`, `t116`, `t117`, `r1757_neo_va_bo_chan`, `r1122_*`, `ci_dang_ky_test.py`, `danh_gia_gate.py`, 3 workflow | Sạch — không có finding |
+
+## Bảng săn
+
+| Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|
+| 1. Mục mới làm nhiễm cache `neutral` dùng chung cho `t56` trong `chay_dot_bien` | [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L258-L276), `L21464-21472` | KHÔNG PHẢI LỖI |
+| 2. `_r1757_than` lọc nhầm `ban_chup_trao_duong_dan_goc` vào thân `_doc_trust_claude` làm mất neo | [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L9424-L9455), `L21440-21448` | KHÔNG PHẢI LỖI |
+| 3. Tên 27 ký tự dính vào cột `{ten:<28}` làm gãy regex của `do_dot_bien.py` | [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L19680), `L21480`; [do_dot_bien.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/do_dot_bien.py#L25) | KHÔNG PHẢI LỖI |
+| 4. `a.prompt_file` tương đối/`~` hoặc backslash Windows khiến con chết Chốt 1 thay vì Chốt 2 | [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L200-L207), `L1185-1222`; [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3490-L3512) | KHÔNG PHẢI LỖI |
+| 5. Tranh chấp file handle Windows giữa `p.write_text` (`t56:1217`) và tiến trình con đọc `a.prompt_file` | [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L1194-L1222); [launcher.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher.py#L3503-L3516) | KHÔNG PHẢI LỖI |
+| 6. Tăng `len(DOT_BIEN)` thêm 1 làm gãy sàn 70% `_dot_bien_du_san` hoặc tràn định dạng `:02d` | [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L2373-L2384), `L21451, L21848-21856` | KHÔNG PHẢI LỖI |
+| 7. Mục cũ `review_same_provider_retry_bo_qua_ngan_sach` nhắm `t117` bị suy yếu do mục mới | [launcher_test.py](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/.claude/dev/launcher_test.py#L4143-L4197), `L19841-19848` | KHÔNG PHẢI LỖI |
+| 8. Khớp 3 Git blob OID, SHA-256 5 tệp ghim và 5 cảnh báo `F841` thực tế của `ruff` 0.17.8 | [wp2018-r2.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/wp2018-r2.md#L38-L52), `L84-88`; [so-do.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/goi/wp2018/so-do.md#L1-L6) | KHÔNG ĐO ĐƯỢC |
+
+## Phần không kiểm được
+
+- **Môi trường / phạm vi đo:** phiên chỉ đọc bằng công cụ đọc tệp, không chạy lệnh, không đọc `.git`, không mạng. Mọi con số thực thi trong `so-do.md` chỉ là lời khai của executor, chưa được lượt này đo lại.
+- **Not_run (`KHÔNG ĐO ĐƯỢC`):** xác minh Git HEAD/tree/parent/mode/blob OID (`1cb79118...`, `cb091c61...`, `dee33d98...`), SHA-256 đặc tả và 5 hiện vật ghim, `git diff --raw`/`--check`, `merge-base`, biên dịch Python 3.11/3.13, `ruff` 0.17.8, `doctrine-scan`, `doc-claims-check --strict`, `tl.py --selftest`, A1 (`do_dot_bien.py`), A2 Linux 500 ca (`so_nhat_ky.py`), A2 Windows thật (`do_win.py` / độ trễ thực trên máy chủ kho), CI PR `gate` và `full_mutant_audit` (K7).
+- **Tệp luật độc lập:** chưa mở tệp riêng của `ADR-0068` dưới `docs/adr/` (không có công cụ liệt kê tên tệp để tránh đoán đường dẫn); đã đối chiếu quy tắc `ADR-0068` qua [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/PROTOCOL_DA_PHIEN.md#L1720-L1730) (§1.1, §8.3, §20) và [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015GtxrbUVNtV7oVRZc9h1zT/RV/docs/THE_VONG_VA_REVIEW.md#L1-L61).
+
+Verdict này chỉ phê duyệt mã trên T dựa trên đọc tĩnh; **CHƯA ĐỦ ĐIỀU KIỆN MERGE** khi chưa hoàn tất A2 Windows trên T, CI PR và `full_mutant_audit`.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2018",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "756aa8bb6d602c579e4f67b99da1b671f465fb3c",
+  "luc": "2026-12-27T13:17:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt ma/2",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: approve

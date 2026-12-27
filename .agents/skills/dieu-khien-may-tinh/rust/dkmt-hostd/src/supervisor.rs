@@ -8,7 +8,7 @@ use crate::basics::{
 };
 use crate::bridge::{find_desktop_commander_entry, try_desktop_commander, DesktopCommanderBridge};
 use crate::http_server::{serve_bridge, BridgeServerConfig, LEAVE_LIMIT};
-use crate::netroute::{choose_route, connect_tcp, port_owner, ConnectTimings, Route};
+use crate::netroute::{choose_route, connect_tcp, port_owner, usable_secret, ConnectTimings, Route};
 use crate::osutil::{atomic_write_private, find_executable, locks_intact, run_with_timeout, FileLock, TimedOutput};
 use crate::sha256::generate_random_secret_hex;
 use serde::{Deserialize, Serialize};
@@ -42,7 +42,6 @@ const CLOSE_GRACE: Duration = Duration::from_secs(5);
 const EXIT_WAIT: Duration = Duration::from_secs(3 * (CLOSE_GRACE.as_secs() + LEAVE_LIMIT.as_secs()));
 /// How long a new Desktop Commander may take before the running host is left alone.
 const TRY_LIMIT: Duration = Duration::from_secs(60);
-const MIN_DIRECT_SECRET: usize = 32;
 /// Host whose proxy route decides how `devtunnel host` should connect.
 const RELAY_HOST: &str = "global.rel.tunnels.api.visualstudio.com";
 
@@ -117,8 +116,13 @@ fn load_host_state(path: &Path) -> Result<Option<HostState>, String> {
         Err(e) => return Err(format!("Cannot read host state {}: {}", shown, e.kind())),
     };
     // serde_json quotes the offending value, which may be a secret: report the position only.
-    let read = serde_json::from_str::<HostState>(raw.trim_start_matches('\u{feff}'));
+    let raw = raw.trim_start_matches('\u{feff}');
+    let read = serde_json::from_str::<HostState>(raw);
     read.map(|st| Some(HostState { on_disk: true, ..st })).map_err(|e| {
+        let secret = serde_json::from_str::<Value>(raw).ok().and_then(|v| v.get("localSecret").cloned());
+        if secret.is_some_and(|s| !s.is_string()) {
+            return format!("The localSecret in host state {} is not a text", shown);
+        }
         format!("Host state {} is damaged at line {} column {}", shown, e.line(), e.column())
     })
 }
@@ -654,9 +658,9 @@ pub fn probe_local_health(port: u16, secret: &str) -> Option<Value> {
     (status == 200 && v.get("ok") == Some(&Value::Bool(true))).then_some(v)
 }
 
-/// One request to the bridge on this machine; the secret goes only to a server with our name.
+/// One request to the bridge on this machine; the secret goes only to a server that proves it knows it.
 fn ask_bridge(port: u16, secret: &str, route: &str, limit: Duration) -> Option<(u16, Value)> {
-    port_owner(port, Duration::from_millis(2500))
+    port_owner(port, secret, Duration::from_millis(2500))
         .filter(|pc| computer_names_match(pc, &local_hostname()))?;
     let addr = format!("127.0.0.1:{}", port).parse().ok()?;
     let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(1200)).ok()?;
@@ -771,6 +775,7 @@ fn is_ours(pid: u32, names: &[&str]) -> bool {
     })
 }
 
+const BAD_SECRET: &str = "The localSecret in the state file must have at least 32 characters, only visible ASCII ones";
 const BRIDGE_IMAGES: [&str; 2] = ["dkmt-hostd", "node"];
 const TUNNEL_IMAGES: [&str; 1] = ["devtunnel"];
 
@@ -815,7 +820,8 @@ fn stop_bridge(pid: u32, port: u16, secret: &str, force: bool, exit_wait: Durati
             let why = v.get("error").and_then(|e| e.as_str()).unwrap_or("Refused");
             return kept(format!("{} (HTTP {}) {}", why, status, v.get("running").unwrap_or(&Value::Null)));
         }
-        None => return kept(format!("No answer on port {}", port)),
+        None if !usable_secret(secret) => return kept(BAD_SECRET.to_string()),
+        None => return kept(format!("No answer on port {} from a host that knows the secret; a host of an older version cannot show that", port)),
     }
     let deadline = Instant::now() + exit_wait;
     while is_ours(pid, &BRIDGE_IMAGES) {
@@ -1144,13 +1150,10 @@ fn prepare_state(
             st.allowed_hosts.push(h);
         }
     }
+    if !usable_secret(&st.local_secret) {
+        return Err(BAD_SECRET.to_string());
+    }
     if direct {
-        if st.local_secret.len() < MIN_DIRECT_SECRET {
-            return Err(format!(
-                "Direct mode requires a localSecret of at least {} characters",
-                MIN_DIRECT_SECRET
-            ));
-        }
         if !opts.public_url.trim().is_empty() {
             let url = validate_endpoint_url(&opts.public_url, "public url").map_err(|e| e.0)?;
             // The proxy forwards this name in the Host header, so accept exactly it.
@@ -1753,6 +1756,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     type Hook = Box<dyn Fn(&Fake) + Send + Sync>;
+    const KEY: &str = "a-secret-that-only-the-tests-know";
 
     /// Stand-in for the whole outside world. Calls are logged; hooks edit the disk mid-call.
     struct Fake {
@@ -3121,11 +3125,13 @@ mod tests {
             let js = format!(
                 "process.title = 'node'; const s = require('http').createServer((q, r) => {{
                    r.setHeader('X-DKMT-Actual-Computer', {:?});
+                   const text = ['dkmt-port-proof-v1', s.address().port, q.headers['x-dkmt-challenge'], {:?}.toLowerCase()].join('\\n');
+                   r.setHeader('X-DKMT-Proof', require('crypto').createHmac('sha256', {KEY:?}).update(text).digest('hex'));
                    r.statusCode = q.url === '/shutdown' ? {status} : 200;
                    r.end('{{\"error\":\"Busy\"}}');
                    if (q.url === '/shutdown') setTimeout(() => process.exit(0), {linger});
                  }}).listen(0, '127.0.0.1', () => console.log(s.address().port));",
-                local_hostname()
+                local_hostname(), local_hostname()
             );
             let node = crate::bridge::find_node_exe().unwrap();
             let mut child = Node(Command::new(node).args(["-e", &js]).stdout(Stdio::piped()).spawn().unwrap());
@@ -3135,7 +3141,7 @@ mod tests {
         };
         let (pid, port, mut child) = host(200, 900);
         // Its parent does not look after it meanwhile, so on Linux it ends as a zombie.
-        RealIo.stop_bridge(pid, port, "s", false).unwrap();
+        RealIo.stop_bridge(pid, port, KEY, false).unwrap();
         assert!(!is_ours(pid, &BRIDGE_IMAGES) && child.0.try_wait().unwrap().is_some());
         for (wait, code, named, want) in [
             (258, Some(259), true, Some("node")),
@@ -3154,7 +3160,7 @@ mod tests {
         #[cfg(windows)]
         for _ in 0..5 {
             let (pid, port, mut child) = host(200, 0);
-            assert!(ask_bridge(port, "s", "POST /shutdown", SHUTDOWN_ANSWER).is_some());
+            assert!(ask_bridge(port, KEY, "POST /shutdown", SHUTDOWN_ANSWER).is_some());
             while is_ours(pid, &BRIDGE_IMAGES) {}
             assert!(child.0.try_wait().unwrap().is_some(), "counted as ended while it still was ending");
         }
@@ -3166,12 +3172,12 @@ mod tests {
         for (status, says, never) in [(200, "agreed to stop", "did not stop"), (409, "did not stop", "agreed to stop")] {
             let (pid, port, mut child) = host(status, 60_000);
             let t0 = Instant::now();
-            let why = stop_bridge(pid, port, "s", false, Duration::from_millis(200)).unwrap_err();
+            let why = stop_bridge(pid, port, KEY, false, Duration::from_millis(200)).unwrap_err();
             assert!(t0.elapsed() < Duration::from_secs(8));
             assert!(is_ours(pid, &BRIDGE_IMAGES));
             assert!(why.contains(says) && !why.contains(never) && why.contains("--force"), "{why}");
             assert!(why.contains(&format!("PID {pid}")), "{why}");
-            stop_bridge(pid, port, "s", true, Duration::ZERO).unwrap();
+            stop_bridge(pid, port, KEY, true, Duration::ZERO).unwrap();
             child.0.wait().unwrap();
         }
 
@@ -3191,8 +3197,36 @@ mod tests {
     }
 
     #[test]
+    fn a_secret_that_cannot_be_proven_stops_every_start() {
+        let opts = HostOptions { port: 1, ..Default::default() };
+        for mode in ["devtunnel", "direct"] {
+            let k = "k".repeat(32);
+            for (secret, ok) in [
+                (k.clone(), true),
+                ("k".repeat(33), true),
+                ("k".repeat(65), true),
+                ("!~".repeat(16), true),
+                ("k".repeat(31), false),
+                ("é".repeat(32), false),
+                (format!("{k} k"), false),
+                (format!(" {k}"), false),
+                (format!("{k}\t"), false),
+                (format!("{k}\u{7f}"), false),
+            ] {
+                let mut st = HostState { local_secret: secret.clone(), ..Default::default() };
+                assert_eq!(prepare_state(&RealIo, &opts, mode, KEY, &mut st).is_ok(), ok, "{mode} {secret:?}");
+                assert_eq!(st.local_secret, secret, "a stored secret is never changed");
+            }
+            for none in ["", " "] {
+                let mut st = HostState { local_secret: none.to_string(), ..Default::default() };
+                assert!(prepare_state(&RealIo, &opts, mode, KEY, &mut st).is_ok() && st.local_secret == KEY);
+            }
+        }
+    }
+
+    #[test]
     fn health_probe_sends_the_secret_only_to_a_bridge() {
-        let probe = |reply: String| {
+        let probe = |reply: String, key: &'static str| {
             let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             let port = listener.local_addr().unwrap().port();
             let got = Arc::new(Mutex::new(String::new()));
@@ -3201,21 +3235,28 @@ mod tests {
                 for mut conn in listener.incoming().flatten() {
                     let mut buf = [0u8; 2048];
                     let n = conn.read(&mut buf).unwrap_or(0);
-                    log.lock().unwrap().push_str(&String::from_utf8_lossy(&buf[..n]));
-                    let _ = conn.write_all(reply.as_bytes());
+                    let asked = String::from_utf8_lossy(&buf[..n]).into_owned();
+                    let challenge = asked.split("X-DKMT-Challenge: ").nth(1).and_then(|s| s.split('\r').next());
+                    let proof = crate::netroute::port_proof(key, port, challenge.unwrap_or(""), &local_hostname());
+                    log.lock().unwrap().push_str(&asked);
+                    let _ = conn.write_all(reply.replace("X-DKMT-Proof: PROOF\r", &format!("X-DKMT-Proof: {proof}\r")).as_bytes());
                 }
             });
-            let health = probe_local_health(port, "the-secret");
-            let sent = got.lock().unwrap().contains("the-secret");
+            let health = probe_local_health(port, KEY);
+            assert!(probe_local_health(port, "").is_none(), "nobody can prove an empty secret");
+            let sent = got.lock().unwrap().contains(KEY);
             (health.is_some(), sent)
         };
         let answer = |name: &str| {
             let head = "HTTP/1.1 200 OK\r\nX-DKMT-Actual-Computer: ";
-            format!("{}{}\r\nContent-Length: 11\r\n\r\n{{\"ok\":true}}", head, name)
+            format!("{}{}\r\nX-DKMT-Proof: PROOF\r\nContent-Length: 11\r\n\r\n{{\"ok\":true}}", head, name)
         };
-        assert_eq!(probe(answer(&local_hostname())), (true, true));
-        assert_eq!(probe(answer("SOMEONE-ELSE")), (false, false));
-        assert_eq!(probe("HTTP/1.1 200 OK\r\n\r\n{\"ok\":true}".to_string()), (false, false));
+        assert_eq!(probe(answer(&local_hostname()), KEY), (true, true));
+        assert_eq!(probe(answer(&format!("not-{}", local_hostname())), KEY), (false, false));
+        assert_eq!(probe("HTTP/1.1 200 OK\r\n\r\n{\"ok\":true}".to_string(), KEY), (false, false));
+        // The right name, from a program that does not know the secret or shows nothing.
+        assert_eq!(probe(answer(&local_hostname()), "another-key"), (false, false));
+        assert_eq!(probe(answer(&local_hostname()).replace("X-DKMT-Proof: PROOF\r\n", ""), KEY), (false, false));
     }
 
     #[test]

@@ -135,6 +135,40 @@ pub fn sha256(data: &[u8]) -> [u8; 32] {
     sha256_from(INIT, 0, data)
 }
 
+/// RFC 2104 key with both pads already hashed: every message saves two compressions.
+pub struct HmacKey {
+    inner: [u32; 8],
+    outer: [u32; 8],
+}
+
+impl HmacKey {
+    pub fn new(key: &[u8]) -> Self {
+        let mut block = [0u8; 64];
+        if key.len() > 64 {
+            block[..32].copy_from_slice(&sha256(key));
+        } else {
+            block[..key.len()].copy_from_slice(key);
+        }
+        let pad = |byte: u8| {
+            let mut state = INIT;
+            compress(&mut state, &block.map(|b| b ^ byte));
+            state
+        };
+        Self {
+            inner: pad(0x36),
+            outer: pad(0x5c),
+        }
+    }
+
+    pub fn sign(&self, data: &[u8]) -> [u8; 32] {
+        sha256_from(self.outer, 64, &sha256_from(self.inner, 64, data))
+    }
+}
+
+pub fn hmac_sha256(key: &[u8], data: &[u8]) -> [u8; 32] {
+    HmacKey::new(key).sign(data)
+}
+
 pub fn timing_safe_equal_secret(provided: &str, expected: &str) -> bool {
     let p_hash = sha256(provided.as_bytes());
     let e_hash = sha256(expected.as_bytes());

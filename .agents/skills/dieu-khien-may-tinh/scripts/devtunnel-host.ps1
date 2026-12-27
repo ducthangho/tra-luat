@@ -365,6 +365,60 @@ function Mask-TunnelHost {
     }
 }
 
+# The secret as stored: '' when there is none yet, otherwise a usable one, or an error that says so.
+function Get-StoredSecret {
+    param([psobject]$State)
+    if (-not $State -or -not $State.PSObject.Properties['localSecret']) { return '' }
+    $value = $State.localSecret
+    if ($value -is [string] -and [string]::IsNullOrWhiteSpace($value)) { return '' }
+    if ($value -isnot [string] -or $value -cnotmatch '^[!-~]{32,}\z') {
+        throw 'The localSecret in the state file must have at least 32 characters, only visible ASCII ones.'
+    }
+    return $value
+}
+
+# True when the port proves, without being given the secret, that it knows it: `port_proof` in rust/common/netroute.rs.
+function Test-PortKnowsSecret {
+    param(
+        [int]$CheckPort,
+        [string]$LocalSecret
+    )
+    if ($LocalSecret -cnotmatch '^[!-~]{32,}\z') { return $false }
+    $challenge = New-RandomSecret
+    $resp = $null
+    $hmac = $null
+    try {
+        $req = [System.Net.HttpWebRequest]::Create("http://127.0.0.1:$CheckPort/health")
+        $req.Method = 'GET'
+        $req.Proxy = $null
+        $req.AllowAutoRedirect = $false
+        $req.KeepAlive = $false
+        $req.Timeout = 3000
+        $req.Headers.Add('X-DKMT-Challenge', $challenge)
+        try {
+            $resp = $req.GetResponse()
+        } catch [System.Net.WebException] {
+            # The expected answer: 401, since no secret was sent.
+            $resp = $_.Exception.Response
+        }
+        if (-not $resp) { return $false }
+        $name = ([string]$resp.Headers['X-DKMT-Actual-Computer']).Trim().ToLowerInvariant()
+        $text = "dkmt-port-proof-v1`n$CheckPort`n$challenge`n$name"
+        $hmac = New-Object System.Security.Cryptography.HMACSHA256 (, [System.Text.Encoding]::UTF8.GetBytes($LocalSecret))
+        $want = [System.BitConverter]::ToString($hmac.ComputeHash([System.Text.Encoding]::UTF8.GetBytes($text))).Replace('-', '')
+        $got = ([string]$resp.Headers['X-DKMT-Proof']).Trim().ToUpperInvariant()
+        if ($name.Length -eq 0 -or $got.Length -ne $want.Length) { return $false }
+        $diff = 0
+        for ($i = 0; $i -lt $want.Length; $i++) { $diff = $diff -bor ([int]$want[$i] -bxor [int]$got[$i]) }
+        return $diff -eq 0
+    } catch {
+        return $false
+    } finally {
+        if ($hmac) { $hmac.Dispose() }
+        if ($resp) { $resp.Dispose() }
+    }
+}
+
 function Test-McpHealth {
     param(
         [int]$CheckPort,
@@ -380,9 +434,9 @@ function Test-McpHealth {
         $req.AllowAutoRedirect = $false
         $req.Timeout = 3000
         $req.ReadWriteTimeout = 3000
-        if (-not [string]::IsNullOrWhiteSpace($LocalSecret)) {
-            $req.Headers.Add('X-DKMT-Secret', $LocalSecret)
-        }
+        if ([string]::IsNullOrWhiteSpace($LocalSecret)) { return $null }
+        if (-not (Test-PortKnowsSecret -CheckPort $CheckPort -LocalSecret $LocalSecret)) { return $null }
+        $req.Headers.Add('X-DKMT-Secret', $LocalSecret)
         $resp = $req.GetResponse()
         $stream = $resp.GetResponseStream()
         $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
@@ -585,7 +639,7 @@ function Invoke-StatusOutput {
     $url = ''
     if ($State) {
         if ($State.PSObject.Properties['port'] -and $State.port) { $usePort = [int]$State.port }
-        if ($State.PSObject.Properties['localSecret'] -and $State.localSecret) { $secret = [string]$State.localSecret }
+        try { $secret = Get-StoredSecret -State $State } catch { $secret = '' }
         if ($State.PSObject.Properties['mcpPid'] -and $State.mcpPid) { $mcpPid = [int]$State.mcpPid }
         if ($State.PSObject.Properties['tunnelPid'] -and $State.tunnelPid) { $tunnelPid = [int]$State.tunnelPid }
         if ($State.PSObject.Properties['mcpStartFileTimeUtc'] -and $State.mcpStartFileTimeUtc) { $mcpStart = [long]$State.mcpStartFileTimeUtc }
@@ -753,7 +807,7 @@ function Invoke-HostAction {
             }
             $tid = [string]$state.tunnelId
             $usePort = if ($state.PSObject.Properties['port'] -and $state.port) { [int]$state.port } else { $Port }
-            $secret = if ($state.PSObject.Properties['localSecret']) { [string]$state.localSecret } else { '' }
+            $secret = Get-StoredSecret -State $state
             $mcpPid = if ($state.PSObject.Properties['mcpPid'] -and $state.mcpPid) { [int]$state.mcpPid } else { 0 }
             $mcpStart = if ($state.PSObject.Properties['mcpStartFileTimeUtc'] -and $state.mcpStartFileTimeUtc) { [long]$state.mcpStartFileTimeUtc } else { [long]0 }
             $tunnelPid = if ($state.PSObject.Properties['tunnelPid'] -and $state.tunnelPid) { [int]$state.tunnelPid } else { 0 }
@@ -953,9 +1007,7 @@ function Invoke-HostAction {
                 if ([string]::IsNullOrWhiteSpace($tid) -and $prevTid) {
                     $tid = $prevTid
                 }
-                if ($state.PSObject.Properties['localSecret'] -and $state.localSecret) {
-                    $localSecret = [string]$state.localSecret
-                }
+                $localSecret = Get-StoredSecret -State $state
                 if ([string]::IsNullOrWhiteSpace($savedAlias) -and $state.PSObject.Properties['alias']) {
                     $savedAlias = [string]$state.alias
                 }
@@ -974,6 +1026,13 @@ function Invoke-HostAction {
                 if ($state.PSObject.Properties['url'] -and $state.url) {
                     $existingUrl = [string]$state.url
                 }
+            }
+
+            # Before anything is stopped or stored: a bridge that cannot be checked keeps its PID, port and tunnel.
+            $runningPort = if ($prevPort -gt 0) { $prevPort } else { $Port }
+            if ((Test-ProcessAlive -PidValue $mcpPid -ExpectedNamePattern 'node' -ExpectedStartFileTimeUtc $mcpStart) -and
+                $null -eq (Test-McpHealth -CheckPort $runningPort -LocalSecret $localSecret)) {
+                throw "The bridge (PID $mcpPid) runs but does not show that it knows the secret: it hangs or is an older version. Run -Action stop, then -Action start."
             }
 
             # If -Port or -TunnelId changed from running state, stop old tracked processes cleanly

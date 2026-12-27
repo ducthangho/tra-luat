@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import os
 import random
@@ -36,7 +37,7 @@ WINDOWS = os.name == "nt"
 BIN = SKILL / "bin" / ("windows-x64" if WINDOWS else "linux-x64")
 EXE = ".exe" if WINDOWS else ""
 PC = socket.gethostname()
-OTHER = "SOMEONE-ELSE"
+OTHER = f"NOT-{PC}"
 SECRET = "s" * 40
 CREDENTIALS = (SECRET, "r" * 40, "relay-token", "third-token", "new-token")
 PC_HEADER = "X-DKMT-Actual-Computer"
@@ -58,6 +59,28 @@ FORMS = {
     "both": ([OTHER], "names", False),
 }
 STATUSES = (200, 302, 400, 401, 403, 404, 429, 500)
+
+
+K = "k" * 32
+# What the state file may hold as localSecret, and whether that is a secret: judged as stored, before any trimming.
+STORED = {"32": (K, True), "33": (K + "k", True), "65": ("k" * 65, True), "marks": ("!~" * 16, True), "31": (K[1:], False),
+          "space_before": (" " + K, False), "space_after": (K + " ", False), "tab_after": (K + "\t", False),
+          "line_after": (K + "\n", False), "space_inside": (K + " k", False), "delete": (K + "\x7f", False),
+          "not_ascii": ("é" * 32, False), "number": (int("1" * 40), False), "false": (False, False), "null": (None, False),
+          "list": ([K], False)}
+
+
+def proof(secret, port, challenge, pc) -> str:
+    """What a bridge that knows `secret` answers to the challenge of a caller on its own computer."""
+    text = f"dkmt-port-proof-v1\n{port}\n{challenge}\n{pc.lower()}"
+    return hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest()
+
+
+def doctor_says(rc, stdout, up):
+    """What `doctor --json` must say about the host of this PC: a host that is down is no failure of the others."""
+    report = json.loads(stdout)
+    assert (rc, report["exit_code"], [c["status"] for c in report["checks"] if c["id"] == "host"]) == (0, 0, ["ok" if up else "warn"]), stdout
+    assert report["host"]["running"] is up and report["host"]["mcp_ready"] is up, stdout
 
 
 HELD_PORTS = []
@@ -119,6 +142,8 @@ class Host:
                 self.send_header("Content-Length", str(len(body) + (50 if cut else 0)))
                 for name in ([] if outer.mode == "foreign" else [outer.pc]) if names is None else names:
                     self.send_header(PC_HEADER, outer.pc if name == "ME" else name)
+                if secret and self.headers["X-DKMT-Challenge"]:
+                    self.send_header("X-DKMT-Proof", proof(secret, outer.port, self.headers["X-DKMT-Challenge"], outer.pc))
                 self.end_headers()
                 self.wfile.write(body)
 
@@ -191,7 +216,9 @@ class Host:
 
 
 class RawPort:
-    """Local service that sends fixed bytes to whoever connects, `pause` seconds after each one."""
+    """Local service that sends fixed bytes to whoever connects, `pause` seconds after each one.
+
+    PROOF in the header X-DKMT-Proof becomes the right answer to the challenge, so that only the rest of the head is wrong."""
 
     def __init__(self, reply: bytes, pause: float = 0, hold: bool = False):
         self.got = b""
@@ -201,8 +228,12 @@ class RawPort:
         def serve(conn):
             with conn:
                 try:
-                    self.got += conn.recv(65536)
-                    for part in [bytes([b]) for b in reply] if pause else [reply]:
+                    asked = conn.recv(65536)
+                    self.got += asked
+                    sent = re.search(rb"X-DKMT-Challenge: (\w+)", asked)
+                    known = proof(SECRET, self.port, sent[1].decode() if sent else "", PC)
+                    said = reply.replace(b"X-DKMT-Proof: PROOF\r", b"X-DKMT-Proof: " + known.encode() + b"\r")
+                    for part in [bytes([b]) for b in said] if pause else [said]:
                         conn.sendall(part)
                         time.sleep(pause)
                     while hold and conn.recv(65536):
@@ -289,7 +320,7 @@ def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False
         p = subprocess.run(router + command, env=e, input=stdin, capture_output=True, text=True,
                            encoding="utf-8", timeout=60)
         out = p.stdout + p.stderr
-        assert p.returncode == rc, f"exit code {p.returncode}, expected {rc}: {out}"
+        assert rc is None or p.returncode == rc, f"exit code {p.returncode}, expected {rc}: {out}"
         assert not any(c in out for c in CREDENTIALS), f"a credential was printed: {out}"
         stray = [{k: v for k, v in q.items() if k not in ("authorization", "x-tunnel-authorization", "x-dkmt-secret")} for q in third.seen]
         assert may_fall_back or not third.seen, f"the fallback service was asked: {stray}, relay ran {relay.ran}: {out}"
@@ -382,6 +413,14 @@ def router_cases(router, tmp):
             assert SECRET.encode() not in r.here.got, "the secret went to an unknown service"
         else:
             assert not r.here.asked, "the secret went to a port that is not this PC's bridge"
+            assert not make_here or r.here.seen, "the port was not even asked"
+
+    def stored_secret(value, usable):
+        """The host knows the secret in any reading of it, so only the rule for the stored value decides."""
+        knows = value if usable else str((value or [K])[0] if isinstance(value, list) or not value else value).strip()
+        r = run(here=Host(secret=knows), secret=value)
+        assert (r.here.ran, r.relay.ran) == ((["start_process"], []) if usable else ([], ["start_process"])), (r.here.ran, r.relay.ran)
+        assert json.loads(r.out)["transport"] == ("loopback" if usable else "devtunnel") and usable == bool(r.here.asked), r.out
 
     def port_service(reply, pause=0.0, hold=False):
         t0 = time.monotonic()
@@ -394,8 +433,14 @@ def router_cases(router, tmp):
         assert dev["online"] and dev["preferred_transport"] == "devtunnel", r.out
         assert r.here.asked and r.relay.seen
 
+    def good_head():
+        """The control of the port_owner cases: with nothing wrong in the head, the port does get the secret."""
+        port = RawPort(named + b"Content-Length: 2\r\n\r\n{}")
+        run(here=port, rc=None)
+        assert SECRET.encode() in port.got, "the head of these cases is wrong by itself"
+
     def refused_then_relay_once():
-        r = run(here=Host("refuse"))
+        r = run(here=Host("refuse", secret=SECRET))
         assert json.loads(r.out)["transport"] == "devtunnel", r.out
         assert r.here.asked and not r.here.ran and r.relay.ran == ["start_process"], (r.here.ran, r.relay.ran)
 
@@ -447,9 +492,16 @@ def router_cases(router, tmp):
         r = run(rc=3, name="OTHER-PC", here=Host("foreign", secret=SECRET), relay=bad, command=["doctor", "--json"])
         assert not r.here.asked and r.here.seen, r.here.asked
         assert json.loads(r.out)["devices"][0]["checks"]["identity"]["status"] == "fail", r.out
+        r = run(name="OTHER-PC", here=Host(), command=["doctor", "--json"])
+        assert r.here.seen and not r.here.asked, "the secret went to a port that proves nothing"
+        doctor_says(0, r.stdout, False)
+        doctor_says(0, run(name="OTHER-PC", command=["doctor", "--json"]).stdout, True)
 
-    me, head = PC.encode(), PC_HEADER.encode()
-    named = b"HTTP/1.1 401 Unauthorized\r\n" + head + b": " + me + b"\r\n"
+    def answer(*names, status="HTTP/1.1 401 Unauthorized", more=()):
+        """The head of an answer of our bridge, right in all but what a case changes, without the empty line."""
+        return "".join(f"{line}\r\n" for line in (status, *(f"{PC_HEADER}: {n}" for n in names), "X-DKMT-Proof: PROOF", *more)).encode()
+
+    named = answer(PC)
     ok = {"ok": True, "pc": "OTHER-PC", "mcpReady": True}
     cases = {f.__name__: f for f in (
         used_local, list_devices_local, list_devices_asks_relay_while_bridge_starts, refused_then_relay_once,
@@ -464,26 +516,30 @@ def router_cases(router, tmp):
         "dead_port": dict(dead=True),
         "port_taken_by_other_service": dict(make_here=partial(Host, "foreign", secret=SECRET)),
         "port_taken_by_other_bridge": dict(make_here=partial(Host, pc=OTHER, secret=SECRET)),
+        "port_taken_under_our_name": dict(make_here=partial(Host, secret="x" * 40)),
+        "host_that_proves_nothing": dict(make_here=Host),
         "short_secret": dict(secret="s" * 8),
         "secret_not_text": dict(secret=12345678901234567890123456789012345),
         "disabled": dict(env={"DKMT_DISABLE_LOOPBACK": "1"}),
         "forced_devtunnel": dict(command=CALL + ["--force-transport", "devtunnel"]),
     }.items():
         cases[label] = partial(relay_only, **kw)
+    cases.update({f"stored_secret:{n}": partial(stored_secret, *form) for n, form in STORED.items()})
     for label, args in {
-        "two_names": (named + head + b": SOMEONE-ELSE\r\n\r\n",),
-        "two_names_reversed": (b"HTTP/1.1 200 OK\r\n" + head + b": SOMEONE-ELSE\r\n" + named[27:] + b"\r\n",),
-        "two_names_in_one_line": (named[:-2] + b", SOMEONE-ELSE\r\n\r\n",),
-        "empty_second_name": (named + head + b":\r\n\r\n",),
-        "not_http": (b"220 mail ready\r\n" + head + b": " + me + b"\r\n\r\n",),
-        "bad_status": (b"HTTP/1.1 hello\r\n" + head + b": " + me + b"\r\n\r\n",),
-        "line_without_colon": (named + b"garbage\r\n\r\n",),
+        "good_head": None,
+        "two_names": (answer(PC, OTHER) + b"\r\n",),
+        "two_names_reversed": (answer(OTHER, PC) + b"\r\n",),
+        "two_names_in_one_line": (answer(f"{PC}, {OTHER}") + b"\r\n",),
+        "empty_second_name": (answer(PC, "") + b"\r\n",),
+        "not_http": (answer(PC, status="220 mail ready") + b"\r\n",),
+        "bad_status": (answer(PC, status="HTTP/1.1 hello") + b"\r\n",),
+        "line_without_colon": (answer(PC, more=["garbage"]) + b"\r\n",),
         "headers_cut_short": (named,),
         "headers_never_end": (named, 0, True),
         "silent": (b"", 0, True),
         "trickle": (named + b"\r\n", 0.1, True),
     }.items():
-        cases[f"port_owner:{label}"] = partial(port_service, *args)
+        cases[f"port_owner:{label}"] = partial(port_service, *args) if args else good_head
     for who in ("here", "relay", "third"):
         cases[f"lost_reply_is_exit_4:{who}"] = partial(lost_reply_is_exit_4, who)
         cases[f"lost_reply_is_exit_4:{who}:text"] = partial(lost_reply_is_exit_4, who, True)
@@ -800,6 +856,44 @@ print(take())""", "mjs": """const real = removeLock;
 removeLock = (f, may) => { removeLock = real; fs.rmSync(f); fs.writeFileSync(f, 'third'); return real(f, may); };
 console.log(take());"""}
 # Neither a refreshed token nor any file of a cloud bundle may be written; prints the bundle files that were.
+# Runs the commands of devtunnel-host.ps1 as they are, on a state file each. Only the world around them is played: processes, devtunnel,
+# and the bridge, which knows what it got in DKMT_LOCAL_SECRET and is ready for a caller with exactly that.
+PS_WORLD = r"""
+$ErrorActionPreference = 'Stop'; $HostdPath = "$PSScriptRoot/none.cmd"; $McpServerPath = $PSCommandPath; $StatePath = "$PSScriptRoot/state.json"
+$TransportMode = ''; $Port = 18111; $TunnelId = ''; $Alias = ''
+function Find-DevTunnelExe { 'devtunnel' }
+function Assert-MicrosoftDevTunnelSignature {}
+function Ensure-ConfigDir {}
+function Invoke-CloudPush {}
+function Start-Sleep {}
+function Mask-TunnelHost { 'x' }
+function Get-ClientConfigDir { "$PSScriptRoot/none" }
+function Extract-TokenFromOutput { 'x' }
+function Find-TunnelPortUrl { 'https://x.example' }
+function Get-ProcessStartFileTimeUtc { 1 }
+function Invoke-NativeCommand { [pscustomobject]@{ ExitCode = 0; Stdout = '{}'; Stderr = '' } }
+function Start-Process {
+    param($FilePath, $ArgumentList, $WindowStyle, $RedirectStandardOutput, $RedirectStandardError, [switch]$PassThru)
+    if ($FilePath -eq 'devtunnel') { $id = 456 } else { $id = 321; $script:knows = $env:DKMT_LOCAL_SECRET }
+    $script:alive += $id
+    [pscustomobject]@{ Id = $id }
+}
+function Test-ProcessAlive { param($PidValue, $ExpectedNamePattern, $ExpectedStartFileTimeUtc) $script:alive -contains $PidValue }
+function Stop-TrackedProcess { param($PidValue, $ExpectedNamePattern, $ExpectedStartFileTimeUtc) $script:stopped++ }
+function Save-HostState { param($State) $script:saved += [string]$State.localSecret; [System.IO.File]::WriteAllText($StatePath, ($State | ConvertTo-Json)) }
+function Test-McpHealth {
+    param($CheckPort, $LocalSecret)
+    if (++$script:asked -gt 9) { throw 'never ready' }
+    if ($script:alive -contains 321 -and $LocalSecret -and $LocalSecret -ceq $script:knows) { [pscustomobject]@{ ok = $true; mcpReady = $true } }
+}
+$answers = foreach ($line in [System.IO.File]::ReadAllLines("$PSScriptRoot/ask")) {
+    $ask = $line | ConvertFrom-Json
+    $alive = @($ask.alive); $knows = $ask.knows; $saved = @(); $stopped = 0; $asked = 0
+    [System.IO.File]::WriteAllText($StatePath, $ask.state)
+    try { $said = [string](Invoke-HostAction -RunAction $ask.action | Out-String) } catch { $said = "error: $_" }
+    [pscustomobject]@{ said = $said; saved = @($saved); knows = $knows; stopped = $stopped } | ConvertTo-Json -Compress
+}; [System.IO.File]::WriteAllLines("$PSScriptRoot/answers", [string[]]$answers)  # as UTF-8: a console has its own code page
+"""
 LOST_LOCK = {"py": """g['_acquire_lock'] = lambda *a: 'mine'; g['_persist_refreshed_token_to_file'](target, 'ME', 'b')
 cfg, SN = lock.parent / 'cfg', __import__('types').SimpleNamespace
 g['_config_dir'] = lambda: cfg
@@ -853,7 +947,111 @@ def lock_cases(tmp: Path):
             for f in (late_thief, guard_is_respected, empty_lock_is_taken_again, lost_lock_writes_nothing)}
 
 
-def hostd_cases(hostd: str, tmp: Path):
+def proof_cases(hostd: str, tmp: Path):
+    """Both hosts prove that they know the secret, and devtunnel-host.ps1 asks for that proof."""
+    dc = "require('readline').createInterface({input: process.stdin}).on('line', l => { const m = JSON.parse(l); " \
+         "m.id === undefined || console.log(JSON.stringify({jsonrpc: '2.0', id: m.id, result: {tools: []}})) })"
+
+    def check(command, visit, secret=SECRET, usable=True, port=None):
+        """With port 0 the system picks one, so only the port that is really open can be in the proof."""
+        home, port = Path(tempfile.mkdtemp(dir=tmp)), closed_port() if port is None else port
+        (home / "dc.js").write_text(dc, encoding="utf-8")
+        p = subprocess.Popen([*command, "--port", str(port), "--dc-entry", str(home / "dc.js")], stdin=subprocess.DEVNULL,
+                             env={**clean_env(home), "DKMT_LOCAL_SECRET": secret}, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            started = json.loads(p.stdout.readline())
+            assert started["event"] == "listening" and port in (0, started["port"]), started
+            visit(started["port"], secret, usable)
+        finally:
+            p.kill()
+            p.wait()
+            p.stdout.close()
+
+    def proves(port, secret, usable):
+        challenge = "0b" * 31 + "0B"
+        for host, sent, want in ((f"127.0.0.1:{port}", challenge, proof(secret, port, challenge, PC) if usable else None),
+                                 (f"localhost:{port}", challenge, None), (f"127.0.0.1:{port - 1}", challenge, None),
+                                 *((f"127.0.0.1:{port}", c, None) for c in ("0b", challenge + "0b", "zz" * 32))):
+            req = Request(f"http://127.0.0.1:{port}/health", headers={"Host": host, "X-DKMT-Challenge": sent})
+            try:
+                build_opener(ProxyHandler({})).open(req, timeout=30)
+                raise AssertionError("answered without the secret")
+            except HTTPError as e:
+                assert (e.code, e.headers["X-DKMT-Proof"]) == (401, want), (host, sent, e.code)
+
+    def powershell(port, *_):
+        """`ask` lines of: port, state file. Answers: yes, no, or an error of the stored secret."""
+        text = (HERE / "devtunnel-host.ps1").read_text(encoding="utf-8-sig")
+        parts = [re.search(rf"^function {n} {{.*?^}}", text, re.S | re.M).group(0)
+                 for n in ("Get-StoredSecret", "New-RandomSecret", "Test-PortKnowsSecret", "Test-McpHealth")]
+        home, script = Path(tempfile.mkdtemp(dir=tmp)), """
+            foreach ($line in [System.IO.File]::ReadAllLines("$PSScriptRoot/ask")) {
+                $at, $json = $line.Split([char[]]' ', 2)
+                try {
+                    $s = Get-StoredSecret -State ($json | ConvertFrom-Json)
+                    if ($s -eq '') { 'new' } elseif (Test-McpHealth -CheckPort $at -LocalSecret $s) { 'yes' } else { 'no' }
+                } catch { if ("$_" -like '*localSecret*') { 'error' } else { "$_" } }
+            }"""
+        good = {n: Host(secret=v) for n, (v, usable) in STORED.items() if usable}
+        other = Host(secret="x" * 40)
+        asks = [(port, SECRET, "yes"), (other.port, SECRET, "no"), *((h.port, STORED[n][0], "yes") for n, h in good.items()),
+                *((port, v, "error") for v, usable in STORED.values() if not usable), (port, "", "new"), (port, " \t", "new")]
+        try:
+            (home / "ask").write_text("".join(f"{at} {json.dumps({'localSecret': v})}\n" for at, v, _ in asks) + f"{port} {{}}\n")
+            (home / "ask.ps1").write_text("\n".join([*parts, script]), encoding="utf-8-sig")
+            p = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(home / "ask.ps1")],
+                               capture_output=True, text=True, timeout=240)
+            assert p.stdout.splitlines() == [want for *_, want in asks] + ["new"], p.stdout + p.stderr
+            assert other.seen and not other.asked, "the secret went to a port that proves nothing"
+        finally:
+            for h in (other, *good.values()):
+                h.close()
+
+    def powershell_commands():
+        """start, refresh-token, status and stop: on no host, on one that knows the secret, and on one that does not."""
+        text = (HERE / "devtunnel-host.ps1").read_text(encoding="utf-8-sig")
+        parts = [re.search(rf"^function {n} {{.*?^}}", text, re.S | re.M).group(0)
+                 for n in ("Get-StoredSecret", "New-RandomSecret", "Read-HostState", "Invoke-StatusOutput", "Invoke-HostAction")]
+        base = {"port": 18111, "tunnelId": "t", "mcpPid": 321, "tunnelPid": 456, "url": "https://x.example",
+                "connectToken": "x", "updatedAt": ""}
+        kinds = {**{n: (v, "good" if usable else "bad") for n, (v, usable) in STORED.items()}, "hex": ("0a" * 32, "good"),
+                 "empty": ("", "none"), "blank": (" \t", "none"), "absent": (..., "none")}
+        plan = [(a, w, n) for n in kinds for a in ("start", "refresh-token", "status", "stop") for w in ("cold", "live", "other")]
+        home = Path(tempfile.mkdtemp(dir=tmp))
+        (home / "ask").write_text("".join(json.dumps({
+            "action": a, "alive": [] if w == "cold" else [321, 456], "knows": str(kinds[n][0]) if w == "live" else "x" * 40,
+            "state": json.dumps({**base, **({} if kinds[n][0] is ... else {"localSecret": kinds[n][0]})})}) + "\n" for a, w, n in plan))
+        (home / "run.ps1").write_text(PS_WORLD.replace("\n$answers =", "\n" + "\n".join(parts) + "\n$answers =", 1), encoding="utf-8-sig")
+        p = subprocess.run([shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(home / "run.ps1")],
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=240)
+        answers = [json.loads(line) for line in (home / "answers").read_text(encoding="utf-8").splitlines()] if p.returncode == 0 else p.stderr
+        assert len(answers) == len(plan), answers
+        for (action, world, name), r in zip(plan, answers):
+            (value, kind), saved = kinds[name], r["saved"]
+            if action == "status":
+                good = json.loads(r["said"])["McpReady"] is (kind == "good" and world == "live") and not saved
+            elif action == "stop":
+                good = "error" not in r["said"] and r["stopped"] == 2 and len(saved) == 1
+            elif kind == "bad" or world == "other" or world == "live" and kind == "none":
+                good = r["said"].startswith("error: The localSecret" if kind == "bad" else "error: The bridge") and not saved
+            else:
+                # A refresh of a host that is fine stores the token once and does not go through start.
+                good = (len(saved) == 1 if (action, world) == ("refresh-token", "live") else saved) and set(saved) == {r["knows"]} and (saved[0] == value if kind == "good" else re.fullmatch("[0-9a-f]{64}", saved[0]))
+            assert good and (action == "stop" or not r["stopped"]), (action, world, name, r)
+
+    node = ["node", str(HERE / "mcp-devtunnel-server.mjs")]
+    cases = {f"proof:{name}:{n}": partial(check, command, proves, *STORED[n])
+             for name, command in (("hostd", [hostd, "bridge"]), ("node", node)) for n, (s, _) in STORED.items()
+             if isinstance(s, str) and s.isprintable()}  # neither host starts with a control character
+    cases.update({f"proof:{name}:any_port": partial(check, command, proves, port=0) for name, command in (("hostd", [hostd, "bridge"]), ("node", node))})
+    shell = "powershell" if WINDOWS else shutil.which("pwsh")
+    if shell:
+        cases["proof:powershell"] = partial(check, node, powershell)
+        cases["proof:powershell_commands"] = powershell_commands
+    return cases
+
+
+def hostd_cases(hostd: str, router: str, tmp: Path):
     """Stopping or replacing the host never cuts off a command unless --force says so."""
     source = (SKILL / "rust/dkmt-hostd/src/bridge.rs").read_text(encoding="utf-8")
     fake_dc = re.search(r'const SCRIPT: &str = r#"(.*?)"#;', source, re.S).group(1)
@@ -969,12 +1167,58 @@ def hostd_cases(hostd: str, tmp: Path):
             port = RawPort(reply)
             try:
                 r.state.write_text(json.dumps({**r.old, "port": port.port}), encoding="utf-8")
-                r.run("stop", rc=1)
-                assert SECRET not in str(port.got) and r.works()
-                r.start(rc=1)
-                assert r.works()
+                before = r.state.read_bytes()
+                for command in (partial(r.run, "stop"), r.start, partial(r.run, "refresh-token", "--dc-entry", str(r.dc))):
+                    port.got = b""
+                    out = command(rc=1)
+                    assert b"X-DKMT-Challenge" in port.got and r.old["localSecret"].encode() not in port.got
+                    assert "older version" in out and "--force" in out, out
+                    assert r.state.read_bytes() == before and r.works()
+                assert json.loads(r.run("status"))["McpReady"] is False and r.state.read_bytes() == before
+                r.dc = r.home / "missing.js"
+                for command in (r.start, partial(r.run, "refresh-token", "--dc-entry", str(r.dc))):
+                    out = command(rc=1)
+                    assert "--force" not in out and r.state.read_bytes() == before and r.works(), out
             finally:
                 port.close()
+
+    def unusable_secret(secret):
+        """Told before anything is stopped or stored, and without the advice to use --force."""
+        with Rig() as r:
+            r.state.write_text(json.dumps({**r.old, "localSecret": secret}), encoding="utf-8")
+            before = r.state.read_bytes()
+            for command in (r.start, partial(r.run, "refresh-token", "--dc-entry", str(r.dc))):
+                out = command(rc=1)
+                assert "localSecret" in out and "--force" not in out, out
+                assert r.state.read_bytes() == before and r.works()
+            out = r.run("stop", rc=1)
+            assert "localSecret" in out and "older version" not in out and r.state.read_bytes() == before and r.works(), out
+
+    def ask_doctor(r, state, up):
+        env = {**clean_env(r.home), "DKMT_STATE_DIR": str(r.home), "DKMT_DEVICES_JSON": "[]", "DKMT_TUNNELS_JSON": "{}"}
+        (r.home / "dkmt-host-state.json").write_text(json.dumps(state), encoding="utf-8")
+        p = run_within(100, [router, "--no-daemon", "doctor", "--json"], env=env, stderr=subprocess.DEVNULL)
+        doctor_says(p.returncode, p.stdout, up)
+
+    def doctor_sees_the_host():
+        with Rig() as r:
+            for secret, up in (r.old["localSecret"], True), (r.old["localSecret"] + " ", False), ("x" * 40, False):
+                ask_doctor(r, {**r.old, "localSecret": secret}, up)
+
+    def one_life(command, value):
+        """From a cold start to the stop: every command, the host and doctor use the secret as stored, or a new one if there is none."""
+        with Rig() as r:
+            r.run("stop")
+            state = json.loads(r.state.read_text(encoding="utf-8"))
+            r.state.write_text(json.dumps({**state, "localSecret": value}), encoding="utf-8")
+            r.start() if command == "start" else r.run("refresh-token", "--dc-entry", str(r.dc))
+            now = json.loads(r.state.read_text(encoding="utf-8"))
+            (r.home / "second").write_text(json.dumps(now), encoding="utf-8")
+            kept = now["localSecret"] == value if value.strip() else re.fullmatch("[0-9a-f]{64}", now["localSecret"])
+            assert kept and json.loads(r.run("status"))["McpReady"] is True
+            ask_doctor(r, now, True)
+            r.run("stop")
+            assert r.children_gone(), "the host did not take the secret of the stop"
 
     def tunnel_survives_a_refused_switch():
         with Rig("PID: 7, Blocked: false, Runtime: 1s") as r:
@@ -1087,7 +1331,7 @@ def hostd_cases(hostd: str, tmp: Path):
             p.wait()
 
     cases = {f.__name__: f for f in (
-        tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
+        doctor_sees_the_host, tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
         answers_outlive_the_host, late_command_reopens_the_gate, shutdown_needs_the_secret)}
     for name, replace in (("stop", False), ("start", True)):
         cases[f"waits_for_the_command:{name}"] = partial(waits_for_the_command, replace)
@@ -1101,6 +1345,9 @@ def hostd_cases(hostd: str, tmp: Path):
     cases["unsure_means_no:old_host"] = partial(
         unsure_means_no, b"HTTP/1.1 404 Not Found\r\n" + named + b"Content-Length: 2\r\n\r\n{}")
     cases["unsure_means_no:no_answer"] = partial(unsure_means_no, b"")
+    cases.update({f"unusable_secret:{n}": partial(unusable_secret, s) for n, (s, usable) in STORED.items() if not usable})
+    lives = {**{n: s for n, (s, usable) in STORED.items() if usable}, "empty": "", "blank": " \t"}
+    cases.update({f"one_life:{c}:{n}": partial(one_life, c, s) for c in ("start", "refresh-token") for n, s in lives.items()})
     return {f"hostd:{n}": f for n, f in cases.items()}
 
 
@@ -1345,7 +1592,7 @@ def main() -> int:
         cases["docs:one_entry_point"] = docs_name_one_entry_point
         cases["docs:watchdog"] = watchdog_runs_every_30_minutes
         cases["bin:matches_its_sums"] = bin_matches_its_sums
-        cases.update({**lock_cases(tmp), **hostd_cases(a.hostd, tmp), **launcher_cases(tmp)})
+        cases.update({**lock_cases(tmp), **hostd_cases(a.hostd, a.router, tmp), **proof_cases(a.hostd, tmp), **launcher_cases(tmp)})
         todo = {n: f for n, f in cases.items() if not a.only or a.only in n}
 
         def attempt(item) -> bool:

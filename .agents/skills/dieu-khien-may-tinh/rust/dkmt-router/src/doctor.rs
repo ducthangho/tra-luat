@@ -357,7 +357,7 @@ pub fn local_host(env: &EnvCtx) -> (Value, &'static str, String) {
 fn probe_loopback(port: u16, secret: &str) -> Value {
     let timeout = Duration::from_secs(2);
     if assert_header_safe_ascii(secret, "secret").is_err()
-        || !port_owner(port, timeout).is_some_and(|pc| computer_names_match(&pc, &local_hostname()))
+        || !port_owner(port, secret, timeout).is_some_and(|pc| computer_names_match(&pc, &local_hostname()))
     {
         return Value::Null;
     }

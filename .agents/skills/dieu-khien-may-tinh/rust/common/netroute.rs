@@ -3,6 +3,7 @@
 
 use crate::appconfig::{ProxyMode, ProxySettings};
 use crate::basics::{is_loopback_host, parse_basic_url, EnvCtx, IdentityError};
+use crate::sha256::{generate_random_secret_hex, hmac_sha256, timing_safe_equal_secret};
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
 use std::collections::HashMap;
@@ -464,15 +465,22 @@ pub fn connect_tcp(
 ///
 /// Same rules as `_port_owner` in dc-router.py: a well-formed HTTP answer that carries one name,
 /// complete within `limit` however slowly it trickles in.
-pub fn port_owner(port: u16, limit: Duration) -> Option<String> {
+///
+/// The name alone proves nothing, so the port must also prove that it knows `secret`, by `port_proof`
+/// over a fresh challenge. The secret itself is not sent here. Without a usable secret nobody can prove anything.
+pub fn port_owner(port: u16, secret: &str, limit: Duration) -> Option<String> {
     const CONNECT: Duration = Duration::from_millis(250);
     const MAX_HEAD: usize = 16 * 1024;
+    if !usable_secret(secret) {
+        return None;
+    }
     let deadline = Instant::now() + limit;
     let mut stream = TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), CONNECT).ok()?;
     stream.set_write_timeout(Some(CONNECT)).ok()?;
+    let challenge = generate_random_secret_hex();
     let ask = format!(
-        "GET /health HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nConnection: close\r\n\r\n",
-        port
+        "GET /health HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n{}: {}\r\nConnection: close\r\n\r\n",
+        port, CHALLENGE_HEADER, challenge
     );
     stream.write_all(ask.as_bytes()).ok()?;
 
@@ -490,10 +498,28 @@ pub fn port_owner(port: u16, limit: Duration) -> Option<String> {
         }
         head.extend_from_slice(&chunk[..n]);
     };
-    owner_in_head(&String::from_utf8_lossy(&head[..end]))
+    let (owner, proof) = owner_in_head(&String::from_utf8_lossy(&head[..end]))?;
+    timing_safe_equal_secret(&proof, &port_proof(secret, port, &challenge, &owner)).then_some(owner)
 }
 
-fn owner_in_head(head: &str) -> Option<String> {
+pub const CHALLENGE_HEADER: &str = "X-DKMT-Challenge";
+pub const PROOF_HEADER: &str = "X-DKMT-Proof";
+
+/// At least 32 characters, all visible ASCII: long enough not to be found by trying, and the same text in
+/// every header and file, however a reader trims it. Same in the Python, Node and PowerShell parts.
+pub fn usable_secret(secret: &str) -> bool {
+    secret.len() >= 32 && secret.bytes().all(|b| b.is_ascii_graphic())
+}
+
+/// What only a bridge that knows `secret` can answer. The port is part of it, so that a program on
+/// another port cannot pass on the answer of the real bridge. Same in the Python, Node and PowerShell parts.
+pub fn port_proof(secret: &str, port: u16, challenge: &str, pc: &str) -> String {
+    let text = format!("dkmt-port-proof-v1\n{}\n{}\n{}", port, challenge, pc.trim().to_lowercase());
+    hmac_sha256(secret.as_bytes(), text.as_bytes()).iter().map(|b| format!("{:02x}", b)).collect()
+}
+
+/// The one name in the head, in lower case, and the proof, which may be empty.
+fn owner_in_head(head: &str) -> Option<(String, String)> {
     let mut lines = head.split("\r\n");
     let status = lines.next()?.strip_prefix("HTTP/1.")?.as_bytes();
     let is_http = matches!(status, [b'0' | b'1', b' ', b'2'..=b'5', b'0'..=b'9', b'0'..=b'9', rest @ ..]
@@ -501,11 +527,14 @@ fn owner_in_head(head: &str) -> Option<String> {
     if !is_http {
         return None;
     }
-    let mut owner: Option<String> = None;
+    let (mut owner, mut proof): (Option<String>, String) = (None, String::new());
     for line in lines {
         let (key, value) = line.split_once(':')?;
         if key.is_empty() || key != key.trim() {
             return None;
+        }
+        if key.eq_ignore_ascii_case(PROOF_HEADER) {
+            proof = value.trim().to_string();
         }
         if key.eq_ignore_ascii_case("x-dkmt-actual-computer") {
             for name in value.split(',').map(|v| v.trim().to_lowercase()) {
@@ -515,7 +544,7 @@ fn owner_in_head(head: &str) -> Option<String> {
             }
         }
     }
-    owner.filter(|name| !name.is_empty())
+    owner.filter(|name| !name.is_empty()).map(|name| (name, proof))
 }
 
 #[cfg(test)]

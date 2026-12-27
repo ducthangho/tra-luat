@@ -892,6 +892,17 @@ class DesktopCommanderBridge {
 /** Set once at startup from the command line and config.json. */
 const gzipOptions = { enabled: true, minBytes: DEFAULT_GZIP_MIN_BYTES };
 
+// Set once the port is open. See `prove` in rust/dkmt-hostd/src/http_server.rs.
+const proofOptions = { secret: '', port: 0 };
+
+function portProof(req) {
+  const { secret, port } = proofOptions;
+  const challenge = String(req.headers['x-dkmt-challenge'] || '');
+  if (!/^[0-9a-f]{64}$/i.test(challenge) || !/^[!-~]{32,}$/.test(secret) || req.headers.host !== `127.0.0.1:${port}`) return '';
+  const text = `dkmt-port-proof-v1\n${port}\n${challenge}\n${os.hostname().trim().toLowerCase()}`;
+  return crypto.createHmac('sha256', secret).update(text, 'utf8').digest('hex');
+}
+
 function sendJson(res, statusCode, body, extraHeaders = {}) {
   let payload = Buffer.from(JSON.stringify(body), 'utf8');
   const headers = {
@@ -900,6 +911,8 @@ function sendJson(res, statusCode, body, extraHeaders = {}) {
     'X-DKMT-Actual-Computer': os.hostname(),
     ...extraHeaders,
   };
+  const proof = portProof(res.req);
+  if (proof) headers['X-DKMT-Proof'] = proof;
   if (gzipOptions.enabled) {
     // RFC 7694: tells the client that compressed request bodies are welcome.
     headers['Accept-Encoding'] = 'gzip';
@@ -1355,6 +1368,7 @@ async function main() {
   server.listen(opts.port, '127.0.0.1', () => {
     const addr = server.address();
     const actualPort = typeof addr === 'object' && addr ? addr.port : opts.port;
+    Object.assign(proofOptions, { secret: opts.secret, port: actualPort });
     console.log(
       JSON.stringify({
         ok: true,

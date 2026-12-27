@@ -101,6 +101,7 @@ ba loại khoảng trắng có bị tắt rộng hơn ba loại đó không).
 """
 from __future__ import annotations
 
+import errno
 import os
 import re
 import shutil
@@ -836,8 +837,11 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
     bo_qua = shutil.ignore_patterns(*BO_QUA_NHU_T82)
     loi = []
 
-    def khong_doc_duoc(e):
-        loi.append(f"KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: {type(e).__name__}: {getattr(e, 'filename', '')!r}")
+    def khong_doc_duoc(e, noi="os.walk"):
+        # in errno và nơi gọi: `OSError` trần gom ELOOP, EMFILE, ENOMEM..., thiếu mã thì một lần đỏ chập chờn không truy được (#2015)
+        ma = f"{errno.errorcode.get(e.errno, 'khong_ro')}/{e.errno}"
+        loi.append("KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: "
+                   f"{type(e).__name__}[{ma}] tai {noi}: {getattr(e, 'filename', '')!r}")
 
     def tuong_doi(p):
         return os.path.relpath(p, kho).replace(os.sep, "/")
@@ -847,7 +851,7 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
         try:
             st = os.stat(p)
         except OSError as e:
-            khong_doc_duoc(e)
+            khong_doc_duoc(e, "os.stat")
             return None
         return st.st_dev, st.st_ino
 

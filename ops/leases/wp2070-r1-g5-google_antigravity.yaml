@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-2009
+mission_revision: 5
+plan_hash: 4f4bc1fc2e1c4769203efeee377278dcc8587ec1da736f93d166b790b9bec757
+start_event: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8113488768
+packet_issue: 2070
+packet_id: wp2070
+revision: 1
+generation: 5
+lease_id: wp2070-r1-g5-google_antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_service
+reviewer_transport: machine
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2070-r1-g5-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: mission/gh-2009-r5
+base_sha: d6a95d22371f8c30d830375f5250b39e0ebaa043
+start_from_sha: d6a95d22371f8c30d830375f5250b39e0ebaa043
+reviewed_sha_required: d6a95d22371f8c30d830375f5250b39e0ebaa043
+spec_ref: refs/heads/ops/wp2070-spec-r1@b3cd9d9f5c01170817c74d500b48d290eb736053
+spec_path: ops/specs/wp2070.md
+spec_hash: 03f6022fcb620473a83041ae67a28bd37a1f6ee3940bee639bbb9d17bc7438f3
+spec_sha256_required: 03f6022fcb620473a83041ae67a28bd37a1f6ee3940bee639bbb9d17bc7438f3
+spec_blob: 825cc83ef04e2fc4996668c98ebf0fe4520f73c8
+prompt_path: ops/specs/wp2070.md
+prompt_sha256_required: 03f6022fcb620473a83041ae67a28bd37a1f6ee3940bee639bbb9d17bc7438f3
+granted_by: ducthangho
+recorded_by: Codex Dispatcher gh-2009
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2070#issuecomment-8126830760
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2070#issuecomment-8126830760
+leased_at_utc: '2026-12-27T17:59:04Z'
+heartbeat_at: '2026-12-27T17:59:04Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T23:59:04Z'
+lease_expires_at_utc: '2026-12-27T23:59:04Z'
+max_run_minutes: 90
+packet_attempt: 1
+depends_on: []
+write_set: &id001
+- ops/mission_start/schema.py
+- ops/mission_start/reconciler.py
+- ops/mission_start/cli.py
+- ops/mission_start/test_reconciler.py
+write_set_hash: 077c7e3968963a00ad4aec41245a9d6547015918e7e0c20a21e5d9f12917f0e1
+effective_write_set: *id001
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho:
+- wp2062-r1-g4-google_antigravity
+uy_quyen_merge: false
+land_obligations:
+- Không tự merge. Review độc lập đúng SHA. Windows và CI hậu merge ghi nhận, đỏ phải xử lý. Miễn full mutant audit và K3 khi đã có review độc lập.
+- 'Chỉ bản vá #2070 đã duyệt E5, kích hoạt R6 cần quyết định E4/E5 riêng trên #2009. Không land.'
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+infrastructure_approval: https://github.com/ducthangho/tra-luat/issues/2070#issuecomment-8126830760

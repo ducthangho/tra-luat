@@ -1,0 +1,74 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2000
+packet_id: wp1685-y2b
+mission_issue: null
+mien_buoc:
+  - "#2000 mission — không có Mission đang chạy cho gói này"
+spec_duyet: https://github.com/ducthangho/tra-luat/issues/2000#issuecomment-8109817509
+revision: 3
+generation: 1
+lease_id: wp2000-r3-g1-claude
+role: executor
+executor: claude
+provider: anthropic_claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+assurance_target: cross_approved
+access: read-write
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+branch: agent/wp2000-g1-claude
+branch_ownership: exclusive
+branch_ghi_chu: chỉ tồn tại trong clone cách ly; executor không push
+base_sha: 9729a96761b22a37d2924297e14e37188d3b82ca
+start_from_sha: 9729a96761b22a37d2924297e14e37188d3b82ca
+start_from_tree: e2d677d7b7aa79d57a88057b9384c3a221d8ceae
+reviewed_sha_required: 9729a96761b22a37d2924297e14e37188d3b82ca
+immutable_acceptance_baseline: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+spec_path: ops/specs/wp1685-y2b-r3.md
+spec_hash: 364b5486463edebb9a262aa714018c3f91392bfeb4e39a85a5d296981968b2ac
+spec_sha256_required: 364b5486463edebb9a262aa714018c3f91392bfeb4e39a85a5d296981968b2ac
+prompt_path: ops/prompts/wp2000-r3-g1-claude.md
+prompt_sha256_required: 7f3e2e5d23028494a4543dd75d10b338d525c2a5a1776b9a3e6e24b7343b7c6a
+write_set:
+  - .claude/dev/packet_loop_parser_runner.py
+  - .claude/dev/packet_loop_parser_runner_test.py
+  - .claude/dev/chay-cong-windows.ps1
+  - .claude/dev/chay-cong-windows_test.ps1
+effective_write_set:
+  - .claude/dev/packet_loop_parser_runner.py
+  - .claude/dev/packet_loop_parser_runner_test.py
+  - .claude/dev/chay-cong-windows.ps1
+  - .claude/dev/chay-cong-windows_test.ps1
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: https://github.com/ducthangho/tra-luat/issues/2000#issuecomment-8109817509
+  tran_cu: "6 tệp, +450 dòng (ADR-0053)"
+  tran_moi: "14 tệp, +9950 dòng từ baseline 0587d3c5"
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2000#issuecomment-8109817509
+recorded_by: phiên Claude giữ gói #2000
+leased_at_utc: '2026-12-27T02:28:58Z'
+heartbeat_at: '2026-12-27T02:28:58Z'
+heartbeat_required_minutes: 360
+lease_expires_at_utc: '2026-12-28T02:28:58Z'
+windows: required
+budget:
+  executor_calls_generation: 1
+  codex_review_calls: 5
+  code_push: 0
+attempts_used: 0
+attempts_limit: 3
+review_rounds_limit: 5
+uy_quyen_merge: false
+thay_the_cho: []
+land_obligations:
+  - gói này không push ứng viên, không mở PR, không merge, không land; ứng viên nối sang wp1685-chung-cu

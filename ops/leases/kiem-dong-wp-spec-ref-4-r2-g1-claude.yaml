@@ -43,8 +43,8 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1985#issuecomment-
 leased_at_utc: '2026-12-27T01:48:15Z'
 heartbeat_at: '2026-12-27T01:48:15Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-28T01:48:15Z'
-lease_expires_at_utc: '2026-12-28T01:48:15Z'
+lease_until: '2026-12-27T03:43:13Z'
+lease_expires_at_utc: '2026-12-27T03:43:13Z'
 max_run_minutes: 1200
 packet_attempt: 1
 depends_on: []
@@ -70,3 +70,9 @@ land_obligations:
 - Nghĩa vụ N3 hai phần (reviewer mã tự đo đột biến, full_mutant_audit M9) trước merge, trừ khi chủ kho miễn.
 - Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land.
 - Sau land: M8, dọn rác, nhả lease, kiem-dong-wp.
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-28T01:48:15Z'
+  han_moi_utc: '2026-12-27T03:43:13Z'
+  chi_thi: 'Chủ kho trong phiên Claude Code session_015Gtxrcf3umP9p6Gtbm8ooN, 27-12-2026: "Đồng ý, nhả lease và báo phiên #1991".'
+  ly_do: 'Packet kiem-dong-wp-spec-ref-4 r2 dừng cứng theo ADR-0069 Q4 (review mã lượt 3, issuecomment-8110796174); không land, nhánh mã chưa push, hai tệp write set không đổi.'
+  vi_sao_khong_dung_so: 'Sổ ops/thu-hoi/ chưa kích hoạt (SO_THU_HOI_KICH_HOAT = False); theo tiền lệ ci-dot-bien-chia-manh-r2-g1-claude, hạn mới đặt vài phút sau lúc push để ops-publish-lease còn thấy lease sống (rc=9), không rơi vào rc=8.'

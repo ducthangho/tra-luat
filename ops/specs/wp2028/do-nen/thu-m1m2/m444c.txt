@@ -1,6 +1,6 @@
-uid=0 mode=444 che_do=capsh head=eea6a75da513e2a6dab7c4877b54f464ce96584f dot_bien_copy2=1
+head=eea6a75da513e2a6dab7c4877b54f464ce96584f os=Linux mode=0o444 che_do=capsh vuot_dac=khong dot_bien_copy2=dong 155
 CA HONG ragy_tao_ban_nguon_chi_doc: TinHieuChotCa: ragy_tao_ban_nguon_chi_doc: ban sao helper B1 mat quyen ghi cua chu (S_IWUSR)
-CA HONG ragy_b1_tra_lai_co_bytecode: PermissionError: [Errno 13] Permission denied: '/tmp/agyrt-ax3pqi6f/ban-co/ops/cloud_agent_creds.py'
+CA HONG ragy_b1_tra_lai_co_bytecode: PermissionError: [Errno 13] Permission denied: '/tmp/agyrt-_jyx86nn/ban-co/ops/cloud_agent_creds.py'
 DOT BIEN SONG W2_khong_tra_lai_co: PermissionError
 DOT BIEN SONG W3_tra_lai_ngoai_finally: PermissionError
 agy_route tests: 21/23 ca QUA · 93/95 dot bien GIET

@@ -1,0 +1,7 @@
+head=08d1752de73dc5a79dec79973301fcf99d40b936 os=Linux mode=0o444 che_do=capsh vuot_dac=khong dot_bien_copy2=khong
+theo ID: 117 ID · passed 114 · failed 3 · skipped 0
+FAILED ca:ragy_b1_tra_lai_co_bytecode CA HONG ragy_b1_tra_lai_co_bytecode: PermissionError: [Errno 13] Permission denied: '/tmp/agyrt-dw8oex6s/ban-co/ops/cloud_agent_creds.py'
+FAILED dot_bien:W2_khong_tra_lai_co DOT BIEN SONG W2_khong_tra_lai_co: PermissionError
+FAILED dot_bien:W3_tra_lai_ngoai_finally DOT BIEN SONG W3_tra_lai_ngoai_finally: PermissionError
+rc=1
+exit=1

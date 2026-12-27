@@ -1,0 +1,4 @@
+head=99489e25a64a6752e6c8fedf980d583a570879f1 os=Linux mode=0o644 che_do=thuong vuot_dac=co dot_bien_copy2=dong 155
+agy_route tests: 23/23 ca QUA · 95/95 dot bien GIET
+rc=0
+exit=0

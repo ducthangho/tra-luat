@@ -1,0 +1,60 @@
+## so-sanh --nen bj.json --ung-vien hj.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do ['ca:ragy_b1_tra_lai_co_bytecode', 'dot_bien:W2_khong_tra_lai_co', 'dot_bien:W3_tra_lai_ngoai_finally']
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 118 ID, do []
+M3(a)(b): DAT
+rc=0
+exit=0
+## so-sanh --nen bjt.json --ung-vien hjt.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do []
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 118 ID, do []
+M3(a)(b): DAT
+rc=0
+exit=0
+## so-sanh --nen bj.json --ung-vien hjt.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do ['ca:ragy_b1_tra_lai_co_bytecode', 'dot_bien:W2_khong_tra_lai_co', 'dot_bien:W3_tra_lai_ngoai_finally']
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 118 ID, do []
+LECH mode khac nhau: '0o444' / '0o644'
+LECH che_do khac nhau: 'capsh' / 'thuong'
+LECH vuot_dac khac nhau: 'khong' / 'co'
+rc=1
+exit=1
+## so-sanh --nen bj.json --ung-vien x_thieu_moi.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do ['ca:ragy_b1_tra_lai_co_bytecode', 'dot_bien:W2_khong_tra_lai_co', 'dot_bien:W3_tra_lai_ngoai_finally']
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 117 ID, do []
+LECH tap ID ung vien khac nen + ca:ragy_tao_ban_nguon_chi_doc: thua [] thieu []
+rc=1
+exit=1
+## so-sanh --nen bj.json --ung-vien x_thieu_db.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do ['ca:ragy_b1_tra_lai_co_bytecode', 'dot_bien:W2_khong_tra_lai_co', 'dot_bien:W3_tra_lai_ngoai_finally']
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 117 ID, do []
+LECH tap ID ung vien khac nen + ca:ragy_tao_ban_nguon_chi_doc: thua [] thieu ['dot_bien:W3_tra_lai_ngoai_finally']
+rc=1
+exit=1
+## so-sanh --nen bj.json --ung-vien x_do_moi.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do ['ca:ragy_b1_tra_lai_co_bytecode', 'dot_bien:W2_khong_tra_lai_co', 'dot_bien:W3_tra_lai_ngoai_finally']
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 118 ID, do ['ca:ragy_env_khoa']
+LECH M3(b): ID do tren ung vien khong do tren nen: ['ca:ragy_env_khoa']
+rc=1
+exit=1
+## so-sanh --nen bj.json --ung-vien x_skip.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do ['ca:ragy_b1_tra_lai_co_bytecode', 'dot_bien:W2_khong_tra_lai_co', 'dot_bien:W3_tra_lai_ngoai_finally']
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 118 ID, do []
+LECH ung vien: tap skipped ['dot_bien:N1_bien_thang_tep'] khac []
+rc=1
+exit=1
+## so-sanh --nen bj.json --ung-vien x_trung.json
+KHONG_DO_DUOC: x_trung.json: tap ID rong, trung ID, hoac ket_qua la
+rc=3
+exit=3
+## so-sanh --nen wb.json --ung-vien wh.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do ['ca:ragy_b1_tra_lai_co_bytecode', 'dot_bien:W2_khong_tra_lai_co', 'dot_bien:W3_tra_lai_ngoai_finally']
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 118 ID, do []
+M3(a)(b): DAT
+rc=0
+exit=0
+## so-sanh --nen wb.json --ung-vien wh_r8pass.json
+nen 08d1752de73dc5a79dec79973301fcf99d40b936: 117 ID, do ['ca:ragy_b1_tra_lai_co_bytecode', 'dot_bien:W2_khong_tra_lai_co', 'dot_bien:W3_tra_lai_ngoai_finally']
+ung vien eea6a75da513e2a6dab7c4877b54f464ce96584f: 118 ID, do []
+LECH ung vien: tap skipped ['dot_bien:R2_loc_phan_biet_hoa_thuong'] khac ['dot_bien:R2_loc_phan_biet_hoa_thuong', 'dot_bien:R8_bo_kill_truc_tiep']
+rc=1
+exit=1

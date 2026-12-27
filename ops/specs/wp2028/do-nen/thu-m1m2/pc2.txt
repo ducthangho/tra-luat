@@ -1,0 +1,5 @@
+head=d50a541b8b701c4f06846a8ca536aa428ff8720b os=Linux mode=0o644 che_do=thuong vuot_dac=co dot_bien_copy2=dong 155
+CA HONG ragy_tao_ban_nguon_chi_doc: TinHieuChotCa: ragy_tao_ban_khac: ban sao helper B1 mat quyen ghi cua chu (S_IWUSR)
+agy_route tests: 22/23 ca QUA · 95/95 dot bien GIET
+rc=1
+exit=1

@@ -13,7 +13,7 @@ index e0dbc75..9b21c17 100644
 @@ -139,7 +140,7 @@ class Ban:
          p.write_text(usage_json(**kw), encoding="utf-8")
          return str(p)
- 
+
 -    def tao_ban(self, ten="o2", p0='"P0-TEST"', o2="O2_GIOI_HAN_DA_KHAI", tc="None", co_b1=True):
 +    def tao_ban(self, ten="o2", p0='"P0-TEST"', o2="O2_GIOI_HAN_DA_KHAI", tc="None", co_b1=True, nguon_b1=None):
          goc = self.d / f"ban-{ten}"
@@ -28,12 +28,12 @@ index e0dbc75..9b21c17 100644
 +                nguon_b1 = GOC.parents[1] / "ops" / "cloud_agent_creds.py"
 +            shutil.copyfile(nguon_b1, goc / "ops" / "cloud_agent_creds.py")
          return tep
- 
+
      def chay_o2(self, args, env, dau_vao=None, cwd=None):
 @@ -696,7 +699,27 @@ for co in (False, True):
      bang(t, p.returncode == 0 and p.stdout.splitlines() == mong, f"co bytecode: rc={p.returncode} {p.stdout!r} {p.stderr}")
- 
- 
+
+
 -CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_dung_rc3,
 +MSG_CHI_DOC = "ban sao helper B1 mat quyen ghi cua chu (S_IWUSR)"
 +

@@ -1,0 +1,41 @@
+## chay --clone khonggit --mode 0444 --che-do thuong
+KHONG_DO_DUOC: lenh git -C khonggit rev-parse --show-toplevel rc=128: fatal: not a git repository (or any of the parent directories): .git
+rc=3
+exit=3
+## chay --clone g1 --mode 0444 --che-do thuong
+KHONG_DO_DUOC: clone khong sach truoc khi dung
+rc=3
+exit=3
+## chay --clone g2 --mode 0444 --che-do thuong --expected-head 08d1752de73dc5a79dec79973301fcf99d40b936
+KHONG_DO_DUOC: HEAD eea6a75da513e2a6dab7c4877b54f464ce96584f khac --expected-head 08d1752de73dc5a79dec79973301fcf99d40b936
+rc=3
+exit=3
+## chay --clone g6 --mode 0644 --che-do thuong --dot-bien-copy2
+KHONG_DO_DUOC: Ban.tao_ban co 0 loi goi shutil.copyfile va 1 shutil.copy2 (can 1 va 0)
+rc=3
+exit=3
+## chay --clone g3 --mode 0644 --che-do thuong --dot-bien-copy2
+KHONG_DO_DUOC: chuoi M1 xuat hien 2 lan trong tep (can dung 1)
+rc=3
+exit=3
+## chay --clone g4 --mode 0644 --che-do thuong --dot-bien-copy2
+KHONG_DO_DUOC: loi goi copyfile trong tao_ban khong dung nguyen van M1: 'shutil.copyfile(nguon_b1,  goc / "ops" / "cloud_agent_creds.py")'
+rc=3
+exit=3
+## chay --clone g5 --mode 0644 --che-do thuong --dot-bien-copy2
+KHONG_DO_DUOC: loi goi copyfile trong tao_ban khong dung nguyen van M1: 'shutil.copyfile(nguon_b1, goc /"ops" / "cloud_agent_creds.py")'
+rc=3
+exit=3
+## chay --clone g2 --mode 0444 --che-do capsh (PATH khong co capsh)
+KHONG_DO_DUOC: khong dung duoc vo capsh: FileNotFoundError: [Errno 2] No such file or directory: 'capsh'
+rc=3
+exit=3
+## chay --clone g2 --mode 0444 --che-do capsh (capsh gia tra rc 1 CAP_SETPCAP)
+KHONG_DO_DUOC: khong dung duoc vo capsh: rc=1 'unable to raise CAP_SETPCAP for BSET changes: Operation not permitted'
+rc=3
+exit=3
+## chay --clone g8 --mode 0644 --che-do thuong (tep test thoat 1 truoc dong tong)
+head=ed18fd1366131ee8c173c9f8707bbccd4ccb3519 os=Linux mode=0o644 che_do=thuong vuot_dac=co dot_bien_copy2=khong
+KHONG_DO_DUOC: tep test rc=1 ma dong cuoi khong phai dong tong
+rc=3
+exit=3

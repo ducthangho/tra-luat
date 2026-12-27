@@ -1,0 +1,603 @@
+{
+ "sha": "08d1752de73dc5a79dec79973301fcf99d40b936",
+ "os": "Linux",
+ "may": "vm",
+ "python": "3.13.18",
+ "mode": "0o444",
+ "che_do": "capsh",
+ "vuot_dac": "khong",
+ "dot_bien_copy2": false,
+ "tests": [
+  {
+   "id": "ca:ragy_thu_tu_uu_tien",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_tep_hong_rc2",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_order_tach_tep_llm",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_chua_dang_nhap_dung_rc3",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_het_han_muc_truoc",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_chon_nhom",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_usage_hong_van_sub",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_loi_sau_khi_chay_dung",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_env_khoa",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_khong_in_khoa",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_tu_choi_api_khong_goi_tl",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_it_lan_do",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_chua_dang_nhap_khong_treo",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_usage_treo_sau_dang_nhap",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_khong_chay_duoc_agy",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_order_bien",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_loi_cau_hinh",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_do_kenh_dong_stdin_va_tl_mac_dinh",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_kiem_nguon_hop_va_kiem_sub",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_b1_san_phien_ban_va_bien_nhan",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_b1_khong_ghi_bytecode",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "ca:ragy_b1_tra_lai_co_bytecode",
+   "ket_qua": "failed",
+   "chi_tiet": [
+    "CA HONG ragy_b1_tra_lai_co_bytecode: PermissionError: [Errno 13] Permission denied: '/tmp/agyrt-dw8oex6s/ban-co/ops/cloud_agent_creds.py'"
+   ]
+  },
+  {
+   "id": "dot_bien:N1_bien_thang_tep",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:A4_dung_o_nguon_dau",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:A4_co_che_tep",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N2_tep_hong_lui_mac_dinh",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N2_trung_duong_lot",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N3_dung_tep_llm",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N4_bo_nhanh_chua_dang_nhap",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N5_so_sanh_nghiem",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N5_bo_bien_san",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N6_bo_qua_model",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N7_usage_hong_sang_api",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N8_chuyen_duong_sau_khi_chay",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B4_nhac_lai_api",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B4_nhan_api_trong_duong_hop_le",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B4_mac_dinh_api",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B4_bo_kiem_bien_thu_tu_rong",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N9_bo_mot_ten_go",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:A2_khoa_goc_vao_agy",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:A2_bien_tro_goi_vao_agy",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:A2_vertex_vao_agy",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:P0_cong_model_vao_agy",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:P0_adc_vao_agy",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:P0_endpoint_vao_agy",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:P0_bo_tang_cuong",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:P0_tang_cuong_ep_khoa",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:P0_tang_cuong_dung_sau",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_khong_hoi_lai",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_bo_rc2_lan_dau",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_nhan_rc0_lan_hai",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_nhan_qua_han_lan_hai",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_hoi_lai_khi_qua_han",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_nhan_khi_khong_gui_co",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_hoi_lai_khong_gop_stderr",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_chay_bo_qua_gop_loi",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_hoi_lai_han_dai",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_hoi_lai_env_chua_loc",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_hoi_lai_sai_cwd",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_hoi_lai_bo_co",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_khop_dong_thut_dau",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_khop_co_ten_khac",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_bo_khoang_trang",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_chi_xet_dong_dau",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_dau_ra_dau_rong_thi_thoi",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_nhan_dau_ra_rong",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_nhan_het_chuoi",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_goi_la_chan_nguon",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_exec_ra_rc3",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:F14_in_dau_ra_hoi_lai",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R2_loc_phan_biet_hoa_thuong",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_dotenv_bo_hai_cham",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_bo_gemini_env_cua_cwd",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:A1_co_nuot_co_cam",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R2_tep_khong_phai_object",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B4_bo_chan_dung_env_api",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N10_in_env",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N10_in_env_cha",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N10_bo_dong_trang_thai",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N14_goi_models_hai_lan",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N18_usage_truoc_models",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:P3_bo_rc127",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:P3_oserror_rc0",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R3_bo_bo_dau_cach",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R3_reset_nhan_gia_tri",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R3_xoa_khong_kiem_ton_tai",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_thu_tu_khong_chuoi",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_san_ngoai_mien",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_usage_timeout_vo_han",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_tl_cmd_sai",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_rc3",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_thieu_gach",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_order_luon_json",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_model_sau",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_model_bang",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_model_la",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_nhom_dau_tien",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_usage_rc_bo_qua",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R4_bucket_bool",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R5_do_khong_dong_stdin",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R5_tl_mac_dinh",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:R8_bo_kill_truc_tiep",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:N19_bo_tran_usage",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_bo_kiem_nguon_dau_kiem_sub",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_ghi_gia_tri_vao_bien_nhan",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_chan_nguon_roi_rc3",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_chi_quet_ung_vien_dau",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_cho_chay_khi_nha_rong",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_leo_dotenv_ngoai_kho",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_bo_kiem_lai_bam",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B6_tu_bat_o2_chua_duyet",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B1_bo_san_version",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:B1_dao_thu_tu_version_sau_models",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:A1_bo_kiem_co_settings",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:W1_bo_tat_bytecode",
+   "ket_qua": "passed",
+   "chi_tiet": []
+  },
+  {
+   "id": "dot_bien:W2_khong_tra_lai_co",
+   "ket_qua": "failed",
+   "chi_tiet": [
+    "DOT BIEN SONG W2_khong_tra_lai_co: PermissionError"
+   ]
+  },
+  {
+   "id": "dot_bien:W3_tra_lai_ngoai_finally",
+   "ket_qua": "failed",
+   "chi_tiet": [
+    "DOT BIEN SONG W3_tra_lai_ngoai_finally: PermissionError"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+head=08d1752de73dc5a79dec79973301fcf99d40b936 os=Linux mode=0o644 che_do=capsh vuot_dac=khong dot_bien_copy2=khong
+agy_route tests: 22/22 ca QUA · 95/95 dot bien GIET
+rc=0
+exit=0

@@ -1,0 +1,57 @@
+head=0a60c7462a6c5d2e87bbb0681e44ea9eaa136638 os=Linux mode=0o644 che_do=thuong vuot_dac=co dot_bien_copy2=dong 155
+CA HONG ragy_tao_ban_nguon_chi_doc: TinHieuChotCa: ragy_tao_ban_nguon_chi_doc: mat neo hang P0/O2: 0
+CA HONG ragy_thu_tu_uu_tien: TinHieuChotCa: ragy_thu_tu_uu_tien: mat neo hang P0/O2: 0
+CA HONG ragy_order_tach_tep_llm: TinHieuChotCa: ragy_order_tach_tep_llm: exec khi models loi: 1 []
+CA HONG ragy_chua_dang_nhap_dung_rc3: TinHieuChotCa: ragy_chua_dang_nhap_dung_rc3: rc=1 nk=[] err=Traceback (most recent call last):
+  File "/tmp/claude-0/s/434947052215/scratchpad/do3/pc3/.claude/dev/agy_route.py", line 587, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/tmp/claude-0/s/434947052215/scratchpad/do3/pc3/.claude/dev/agy_route.py", line 583, in main
+    return lenh_exec(a.thu_tu, doi_so[1:], env)
+  File "/tmp/claude-0/s/434947052215/scratchpad/do3/pc3/.claude/dev/agy_route.py", line 503, in lenh_exec
+    agy_abs, env, bn = _chuan_bi_san_b1_b6(agy, env_cha, cwd=cwd_thuc)
+                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/434947052215/scratchpad/do3/pc3/.claude/dev/agy_route.py", line 398, in _chuan_bi_san_b1_b6
+    rc_v, ra_v = _chay_tai([agy_abs, "--version"], env, HAN_VERSION if han is None else min(HAN_VERSION, han), cwd_thuc)
+                 ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/434947052215/scratchpad/do3/pc3/.claude/dev/agy_route.py", line 200, in _chay_tai
+    cu, _CWD_CHAY = _CWD_CHAY, cwd
+                    ^^^^^^^^^
+NameError: name '_CWD_CHAY' is not defined
+
+CA HONG ragy_het_han_muc_truoc: TinHieuChotCa: ragy_het_han_muc_truoc: mat neo hang P0/O2: 0
+CA HONG ragy_chon_nhom: TinHieuChotCa: ragy_chon_nhom: mat neo hang P0/O2: 0
+CA HONG ragy_usage_hong_van_sub: TinHieuChotCa: ragy_usage_hong_van_sub: mat neo hang P0/O2: 0
+CA HONG ragy_loi_sau_khi_chay_dung: TinHieuChotCa: ragy_loi_sau_khi_chay_dung: mat neo hang P0/O2: 0
+CA HONG ragy_env_khoa: TinHieuChotCa: ragy_env_khoa: mat neo hang P0/O2: 0
+CA HONG ragy_khong_in_khoa: TinHieuChotCa: ragy_khong_in_khoa: mat neo hang P0/O2: 0
+CA HONG ragy_it_lan_do: TinHieuChotCa: ragy_it_lan_do: mat neo hang P0/O2: 0
+CA HONG ragy_chua_dang_nhap_khong_treo: TinHieuChotCa: ragy_chua_dang_nhap_khong_treo: rc=1 dt=0.2 []
+CA HONG ragy_usage_treo_sau_dang_nhap: TinHieuChotCa: ragy_usage_treo_sau_dang_nhap: mat neo hang P0/O2: 0
+CA HONG ragy_khong_chay_duoc_agy: TinHieuChotCa: ragy_khong_chay_duoc_agy: OSError: rc=-1  stderr=Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    rc = m.lenh_exec(None, ['-p', 'x'], {'TL_AGY_BIN': sys.argv[2], 'HOME': sys.argv[3], 'TL_AGY_ORDER_FILE': sys.argv[4]})
+  File "/tmp/claude-0/s/434947052215/scratchpad/do3/pc3/.claude/dev/agy_route.py", line 503, in lenh_exec
+    agy_abs, env, bn = _chuan_bi_san_b1_b6(agy, env_cha, cwd=cwd_thuc)
+                       ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/434947052215/scratchpad/do3/pc3/.claude/dev/agy_route.py", line 398, in _chuan_bi_san_b1_b6
+    rc_v, ra_v = _chay_tai([agy_abs, "--version"], env, HAN_VERSION if han is None else min(HAN_VERSION, han), cwd_thuc)
+                 ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/434947052215/scratchpad/do3/pc3/.claude/dev/agy_route.py", line 200, in _chay_tai
+    cu, _CWD_CHAY = _CWD_CHAY, cwd
+                    ^^^^^^^^^
+NameError: name '_CWD_CHAY' is not defined
+
+CA HONG ragy_loi_cau_hinh: TinHieuChotCa: ragy_loi_cau_hinh: khong duong nao: rc=1
+CA HONG ragy_do_kenh_dong_stdin_va_tl_mac_dinh: TinHieuChotCa: ragy_do_kenh_dong_stdin_va_tl_mac_dinh: mat neo hang P0/O2: 0
+CA HONG ragy_kiem_nguon_hop_va_kiem_sub: TinHieuChotCa: ragy_kiem_nguon_hop_va_kiem_sub: mat neo hang P0/O2: 0
+CA HONG ragy_b1_san_phien_ban_va_bien_nhan: TinHieuChotCa: ragy_b1_san_phien_ban_va_bien_nhan: mat neo hang P0/O2: 0
+CA HONG ragy_b1_khong_ghi_bytecode: TinHieuChotCa: ragy_b1_khong_ghi_bytecode: mat neo hang P0/O2: 0
+CA HONG ragy_b1_tra_lai_co_bytecode: TinHieuChotCa: ragy_b1_tra_lai_co_bytecode: mat neo hang P0/O2: 0
+DOT BIEN SONG B6_dotenv_bo_hai_cham: JSONDecodeError
+DOT BIEN SONG B6_bo_kiem_nguon_dau_kiem_sub: JSONDecodeError
+DOT BIEN SONG B6_chi_quet_ung_vien_dau: JSONDecodeError
+DOT BIEN SONG B6_cho_chay_khi_nha_rong: JSONDecodeError
+agy_route tests: 3/23 ca QUA · 91/95 dot bien GIET
+rc=1
+exit=1

@@ -1,0 +1,190 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2028",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "9276b6fff3854d94135a9a4804fd5d73d90cecc07e0a4845eb62d29c0a516c59",
+  "luc": "2026-12-27T08:15:37Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "f7d2208d42dc4376a719e115972a2351",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F2",
+      "class_slug": "tin-hieu-khong-dung-chot-ca",
+      "muc": "P3"
+    },
+    {
+      "id": "D1-F3",
+      "class_slug": "do-nen-khong-truyen-loi",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F4",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "muc": "P2"
+    },
+    {
+      "id": "D2-F5",
+      "class_slug": "goi-script-sau-khi-trich-blob",
+      "muc": "P3"
+    },
+    {
+      "id": "D1-F6",
+      "class_slug": "thieu-ket-qua-tung-job",
+      "muc": "P2"
+    },
+    {
+      "id": "D2-F7",
+      "class_slug": "hien-vat-diff-khong-qua-diff-check",
+      "muc": "P2"
+    },
+    {
+      "id": "D2-F8",
+      "class_slug": "suy-quyen-ghi-tu-uid",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tin-hieu-khong-dung-chot-ca",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "do-nen-khong-truyen-loi",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "finding_ids": [
+        "D1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bang-chung-ngoai-write-set",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-ket-qua-tung-job",
+      "finding_ids": [
+        "D1-F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "duong-di-cua-ca-dich",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dem-lop-ke-thua",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "goi-script-sau-khi-trich-blob",
+      "finding_ids": [
+        "D2-F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "hien-vat-diff-khong-qua-diff-check",
+      "finding_ids": [
+        "D2-F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "suy-quyen-ghi-tu-uid",
+      "finding_ids": [
+        "D2-F8"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F1",
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "§6 N1/N3/N8. DB có 95 ID riêng, trừ đúng R2 và R8 trên nt. Mô phỏng main() cho 22/22 và 23/23 cùng 93/93. N8 chỉ giữ tổng và chẩn đoán. Thay ca M2 bằng ca cũ trùng ID vẫn in y hệt với 22 ID phân biệt. kiem_windows_json của K6 trả 12 khi chỉ có tổng và chẩn đoán, 0 khi đủ 116 ID. Thiếu bảng kết quả từng ID theo M3(a). Chưa chạy Windows thật."
+    },
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "tin-hieu-khong-dung-chot-ca",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "N4(a) chạy đủ trên clone thử, rc 1, 22/23 và 95/95, đúng một DONG_CHOT. Bỏ kiểm bit hoặc đổi tên trong ngoại lệ đều mất DONG_CHOT. Tuy nhiên §5 dòng 123–124 khẳng định chỉ có một tín hiệu. Ghi nhận hai lần bang cùng tên ca. Khi làm mất neo P0/O2, Ban.tao_ban phát TinHieuChotCa đúng tên với thông điệp mat neo hang P0/O2: 0. So nguyên dòng đã bác đúng tín hiệu này."
+    },
+    {
+      "finding_id_truoc": "D1-F3",
+      "class_slug": "do-nen-khong-truyen-loi",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Script dòng 18, 40–49. Test con 0/1 và timeout thật rút ngắn 124 đã truyền đủ. 20 phép thử từ chối rc 3. Fixture ngoài Git có đủ hai tệp vẫn chạy test, head rỗng và rc 0. Giả lập status rc 128 trên cây bẩn cũng rc 0. Ba lượt capsh bị từ chối CAP_SETPCAP trước khi chạy Python đều trả 1, không có tổng. N2 và N4(b) bằng capsh KHÔNG ĐO ĐƯỢC."
+    },
+    {
+      "finding_id_truoc": "D1-F4",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Script dòng 19–35. Clone mới của bản thử đổi đúng dòng 155, +1/-1. Neo vắng, trùng, comment và clone dùng lại đều bị chặn rc 3. Đặt câu literal duy nhất trong chuỗi ba nháy hoặc phương thức khác vẫn qua kiểm tra và gọi test. Bản thử đổi khoảng trắng lời gọi thật và thêm chuỗi cuối tệp chỉ bị thay dòng 939."
+    },
+    {
+      "finding_id_truoc": "D1-F5",
+      "class_slug": "bang-chung-ngoai-write-set",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§4 và N5 tách vai. git cat-file trên base không có do_nen.sh (128). Trích blob 9b500073ba0574e94c010de64fcdc65da84f9d9d ra scratch khớp băm. git diff --name-only base...bản thử đúng .claude/dev/agy_route_test.py (+26/-3). Executor giữ log và handoff, reviewer xuất verdict, điều phối chép Q5."
+    },
+    {
+      "finding_id_truoc": "D1-F6",
+      "class_slug": "thieu-ket-qua-tung-job",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "§6 N7. Chạy k7_run nguyên văn trên fixture, đủ run và jobs xanh thì qua, thiếu trang, sai attempt, job skipped, failure hay cancelled đều rc 12. R2 thêm điều kiện cho jobs nhưng bỏ điều kiện success của chính run tại r1 dòng 130. Giữ jobs xanh và đổi riêng run sang failure hoặc in_progress đều rc 12. Không chạy CI thật."
+    },
+    {
+      "finding_id_truoc": "D1-F7",
+      "class_slug": "duong-di-cua-ca-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§3. AST base có hai copy2 dòng 152 và 896. 8/22 ca không gọi tao_ban hay chay_o2, tương ứng 19 đột biến. W2/W3 trỏ ca dòng 667 mở bản ban-co dòng 671. Giữ copy2 vòng đột biến và chạy 0444 thuong, CapEff=0, base 93/95, bản thử 95/95, đảo đúng dòng M1 về 93/95."
+    },
+    {
+      "finding_id_truoc": "D1-F8",
+      "class_slug": "dem-lop-ke-thua",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§10. Đọc lại Issue #2028 và #2022 issuecomment-8113240391, xác nhận R1-F1 P3, slug ca-test-phu-thuoc-mode-tep-cua-checkout trên e8e2215f3b4cb2610c5c35145de0e8fc44491465, approve. Q4 tính 0 lần, Q3 kế thừa 0. Không có slug này trong 8 finding dac_ta-1."
+    }
+  ]
+}

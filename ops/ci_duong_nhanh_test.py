@@ -1800,6 +1800,111 @@ def t144_loi_duyet_cay_in_errno_va_noi_goi():
         bang(sorted(duoc) == sorted(mong), f"nhieu thu muc loi: moi loi dung mot dong, mong {mong}, duoc {duoc}")
 
 
+@ca
+def t145_la_khong_stat_duoc_la_khong_do_duoc():
+    """`os.path.islink/exists/isfile` doi moi `OSError` thanh False: loi doc mot la doi ten TREO hay LA va mat errno (#2030). La chi TREO khi
+    dich khong toi duoc VA no la symlink; co `winerror` thi chi xet `winerror`; moi loi khac la KHONG DO DUOC, co errno va noi goi. Moi phep so
+    la so NGUYEN danh sach, ca noi dung lan thu tu."""
+    m = nap_module()
+    that = {"stat": os.stat, "lstat": os.lstat}
+
+    def loi_gia(so, duong, win=None):
+        e = OSError(so, "loi gia", duong)
+        if win is not None:
+            e.winerror = win
+        return e
+
+    def do(kho, **loi):   # ten ham cua `os` -> {duong dan: ngoai le nem ra khi ham ay cham dung duong ay}
+        def gia(ham):
+            def goi(p, *a, **k):
+                if isinstance(p, str) and p in loi[ham]:
+                    raise loi[ham][p]
+                return that[ham](p, *a, **k)
+            return goi
+        with mock.patch.multiple(os, **{h: gia(h) for h in loi}):
+            return m.kiem_symlink_treo_ca_cay(kho)
+
+    def dong(e, ten, noi):
+        return ("KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: "
+                f"{type(e).__name__}[{ten}/{e.errno}] tai {noi} (la): {e.filename!r}")
+    def treo(duong):
+        return [f"symlink TREO trong cay (t82 cua lease-publish selftest chep CA cay se DO): {duong!r}"]
+    with _cay_tam(NEN_DIA) as kho:
+        land = kho / "ops" / "land"
+        _symlink(land / "sx", "x.yaml")
+        tep, sx = str(land / "x.yaml"), str(land / "sx")
+        bang(m.kiem_symlink_treo_ca_cay(kho) == [], "doi chung: khong tiem loi thi khong dong nao")
+        for la in (tep, sx):
+            for ten in ("EIO", "EMFILE", "ENOMEM", "EACCES", "EINVAL"):
+                e = loi_gia(getattr(errno, ten), la)
+                duoc = do(kho, stat={la: e})
+                bang(duoc == [dong(e, ten, "os.stat")], f"stat {ten} tai {la!r}: phai dung mot dong KHONG DO DUOC: {duoc}")
+        # ten cua ELOOP tra tu bang: so ay co the mang ten khac tren Windows
+        for nhan, ten, so, win in (("ENOENT", "ENOENT", errno.ENOENT, None), ("ENOTDIR", "ENOTDIR", errno.ENOTDIR, None),
+                                   ("ELOOP", errno.errorcode[errno.ELOOP], errno.ELOOP, None),
+                                   ("winerror 2", "ENOENT", errno.ENOENT, 2), ("winerror 3", "ENOENT", errno.ENOENT, 3),
+                                   ("winerror 1921", "EINVAL", errno.EINVAL, 1921)):
+            duoc = do(kho, stat={sx: loi_gia(so, sx, win)})
+            bang(duoc == treo("ops/land/sx"), f"{nhan} tai symlink la dich khong toi duoc, phai TREO: {duoc}")
+            e = loi_gia(so, tep, win)
+            duoc = do(kho, stat={tep: e})
+            bang(duoc == [dong(e, ten, "os.stat")], f"{nhan} tai tep KHONG phai symlink phai la KHONG DO DUOC: {duoc}")
+            e = loi_gia(errno.EIO, sx)
+            duoc = do(kho, stat={sx: loi_gia(so, sx, win)}, lstat={sx: e})
+            bang(duoc == [dong(e, "EIO", "os.lstat")], f"{nhan} roi lstat loi: phai la KHONG DO DUOC tai os.lstat: {duoc}")
+        for ten, win in (("EINVAL", 5), ("ENOENT", 53), ("ENOENT", 67), ("ENOTDIR", 5), ("ELOOP", 5)):   # errno khong duoc che `winerror`
+            e = loi_gia(getattr(errno, ten), sx, win)
+            duoc = do(kho, stat={sx: e})
+            bang(duoc == [dong(e, errno.errorcode[e.errno] if ten == "ELOOP" else ten, "os.stat")],
+                 f"{ten} kem winerror {win} phai la KHONG DO DUOC: {duoc}")
+        # symlink hong THAT cung cac la loi doc trong MOT lan duyet: moi la dung mot dong
+        for ten, dich in (("mat", "khong-co"), ("quatep", "x.yaml/y"), ("tu", "tu")):
+            _symlink(land / ten, dich)
+        e1, e2 = loi_gia(errno.EIO, tep), loi_gia(errno.EIO, sx)
+        duoc = do(kho, stat={tep: e1, sx: e2})
+        mong = (treo("ops/land/mat") + treo("ops/land/quatep") + [dong(e2, "EIO", "os.stat")] + treo("ops/land/tu")
+                + [dong(e1, "EIO", "os.stat")])
+        bang(duoc == mong, f"ba symlink hong that phai TREO, hai la loi doc phai KHONG DO DUOC: {duoc}")
+    with _cay_tam(NEN_DIA) as kho:   # `os.walk` nuot loi cua `DirEntry.is_dir`: thu muc roi xuong phan la, khong duoc doi ten LA
+        ops, specs, scandir = str(kho / "ops"), str(kho / "ops" / "specs"), os.scandir
+
+        class Muc:
+            def __init__(self, that):
+                self.name, self.path, self.that = that.name, that.path, that
+
+            def is_dir(self, **k):
+                if self.path == specs:
+                    raise OSError(errno.EIO, "loi gia", specs)
+                return self.that.is_dir(**k)
+
+        class Luot:   # nhu ket qua cua `os.scandir`: vua la iterator vua la context manager
+            def __init__(self, that):
+                self.it = iter([Muc(x) for x in that])
+
+            def __iter__(self):
+                return self
+
+            def __next__(self):
+                return next(self.it)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return None
+
+        def scandir_gia(p="."):
+            if p != ops:
+                return scandir(p)
+            with scandir(p) as it:
+                return Luot(it)
+        with mock.patch.object(os, "scandir", scandir_gia):
+            duoc = m.kiem_symlink_treo_ca_cay(kho)
+        e = OSError("loi gia")
+        e.filename = specs
+        bang(duoc == [dong(e, "khong_ro", "DirEntry.is_dir")], f"thu muc ma os.walk nuot loi is_dir phai la KHONG DO DUOC: {duoc}")
+
+
 def _tao_socket(thu_muc, ten):
     """Socket UNIX tai `thu_muc/ten`; bind bang ten TUONG DOI vi duong dan socket co tran do dai."""
     cu = os.getcwd()
@@ -5675,10 +5780,10 @@ DOT_BIEN = [
     ('mode_git_merge_tree_bo_kiem_dang', _ma('            or not re.fullmatch(rb"[0-9a-f]{40}(?:[0-9a-f]{24})?\\n", bytes(ra_cay)):', '            or False:'), ('t20zb_kiem_mode_git_khong_do_duoc_thi_do',)),
     # ---- cross-review luot 8b (P2 `buoc-bi-bo-doc-ca-cay-khong-chi-ba-ca`): symlink TREO ngoai diff — moi duong vao mot dot bien
     ("kiem_re_bo_symlink_treo_ca_cay", _ma("           + kiem_symlink_treo_ca_cay(kho)\n", ""), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
-    ("symlink_treo_vi_tu_luon_sai", _ma("            if os.path.islink(p) and not os.path.exists(p):\n", "            if False:\n"), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
+    ("symlink_treo_vi_tu_luon_sai", _ma("            if loai == \"treo\":\n", "            if False:\n"), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
     ("symlink_treo_chi_cap_goc", _ma("    for goc, thu_muc, tep in os.walk(kho, onerror=khong_doc_duoc, followlinks=True):\n", "    for goc, thu_muc, tep in [next(os.walk(kho, onerror=khong_doc_duoc, followlinks=True), (str(kho), [], []))]:\n"), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
     ("symlink_treo_bo_qua_allowlist", _ma("        thu_muc[:] = sorted(d for d in thu_muc if d not in bo)\n", "        thu_muc[:] = sorted(d for d in thu_muc if d not in bo and not (os.path.relpath(os.path.join(goc, d), kho).replace(os.sep, '/') + '/').startswith(ALLOWLIST_TIEN_TO))\n"), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
-    ("symlink_treo_doc_tu_vung", _ma("            if os.path.islink(p) and not os.path.exists(p):\n", "            if os.path.islink(p) and not os.path.exists(os.path.normpath(os.path.join(goc, os.readlink(p)))):\n"), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
+    ("symlink_treo_doc_tu_vung", _ma("            if loai == \"treo\":\n", "            if os.path.islink(p) and not os.path.exists(os.path.normpath(os.path.join(goc, os.readlink(p)))):\n"), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
     ("symlink_treo_bo_qua_thu_muc_cham", _ma("        bo = bo_qua(goc, thu_muc + tep)\n", "        bo = bo_qua(goc, thu_muc + tep) | {x for x in thu_muc if x.startswith('.')}\n"), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
     ("symlink_treo_khong_bo_git", _ma('BO_QUA_NHU_T82 = (".git", "__pycache__", "*.pyc")', 'BO_QUA_NHU_T82 = ("__pycache__", "*.pyc")'), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
     ("symlink_treo_khong_bo_pycache", _ma('BO_QUA_NHU_T82 = (".git", "__pycache__", "*.pyc")', 'BO_QUA_NHU_T82 = (".git", "*.pyc")'), ("t20zi_kiem_re_symlink_treo_ngoai_diff_do",)),
@@ -5715,10 +5820,34 @@ DOT_BIEN = [
     # (4) khu trung thu muc DA VAO (toan cuc, im lang): lot chuoi khong vong khi thu tu ten dua duong ngan toi truoc
     ("chuoi_khu_trung_da_vao_toan_cuc", (MA, lambda vb: thay_mot(thay_mot(vb, _NEO_TREN, _NEO_TREN + "        to_tien.setdefault('', set()).update(tren)\n"), "            if dd in tren:\n", "            if dd in to_tien[''] and dd not in tren:\n                continue\n            if dd in tren:\n")), ("t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do",)),
     # (5) la: bo chot tep thuong; noi danh sach cho phep them FIFO / socket; doc la KHONG theo symlink
-    ("la_bo_chot_tep_thuong", _ma("            elif not os.path.isfile(p):\n", "            elif False:\n"), ("t20zo_la_khong_phai_tep_thuong_do",)),
-    ("la_cho_phep_fifo", _ma("            elif not os.path.isfile(p):\n", "            elif not (os.path.isfile(p) or __import__('stat').S_ISFIFO(os.stat(p).st_mode)):\n"), ("t20zo_la_khong_phai_tep_thuong_do",)),
-    ("la_cho_phep_socket", _ma("            elif not os.path.isfile(p):\n", "            elif not (os.path.isfile(p) or __import__('stat').S_ISSOCK(os.stat(p).st_mode)):\n"), ("t20zo_la_khong_phai_tep_thuong_do",)),
-    ("la_khong_theo_symlink", _ma("            elif not os.path.isfile(p):\n", "            elif not os.path.islink(p) and not os.path.isfile(p):\n"), ("t20zo_la_khong_phai_tep_thuong_do",)),
+    ("la_bo_chot_tep_thuong", _ma("            elif loai == \"la\":\n", "            elif False:\n"), ("t20zo_la_khong_phai_tep_thuong_do",)),
+    ("la_cho_phep_fifo", _ma("            elif loai == \"la\":\n", "            elif not (os.path.isfile(p) or __import__('stat').S_ISFIFO(os.stat(p).st_mode)):\n"), ("t20zo_la_khong_phai_tep_thuong_do",)),
+    ("la_cho_phep_socket", _ma("            elif loai == \"la\":\n", "            elif not (os.path.isfile(p) or __import__('stat').S_ISSOCK(os.stat(p).st_mode)):\n"), ("t20zo_la_khong_phai_tep_thuong_do",)),
+    ("la_khong_theo_symlink", _ma("            elif loai == \"la\":\n", "            elif not os.path.islink(p) and not os.path.isfile(p):\n"), ("t20zo_la_khong_phai_tep_thuong_do",)),
+    # #2030: la khong stat duoc phai la KHONG DO DUOC, khong doi ten TREO / LA, khong im lang
+    ("la_loi_vi_tu_cu", _ma("            loai = loai_la(p)\n", "            loai = \"treo\" if os.path.islink(p) and not os.path.exists(p) else \"thuong\" if os.path.isfile(p) else \"la\"\n"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_stat_im_lang", _ma("        khong_doc_duoc(loi_stat, \"os.stat (la)\")\n        return None\n", "        return None\n"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_stat_thanh_la", _ma("        khong_doc_duoc(loi_stat, \"os.stat (la)\")\n        return None\n", "        return \"la\"\n"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_moi_errno_la_treo", _ma("        if loi_stat.errno in ERRNO_DICH_TREO if win is None else win in WINERROR_DICH_TREO:", "        if True:"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_treo_khong_can_symlink", _ma("                if stat.S_ISLNK(os.lstat(p).st_mode):\n", "                if os.lstat(p):\n"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_lstat_im_lang", _ma("                khong_doc_duoc(e, \"os.lstat (la)\")\n                return None\n", "                return None\n"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_lstat_thanh_treo", _ma("                khong_doc_duoc(e, \"os.lstat (la)\")\n                return None\n", "                return \"treo\"\n"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_stat_sai_noi_goi", _ma("loi_stat, \"os.stat (la)\"", "loi_stat, \"os.stat\""), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_lstat_sai_noi_goi", _ma("\"os.lstat (la)\"", "\"os.stat (la)\""), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_thu_muc_thanh_la", _ma("            if stat.S_ISDIR(mode):\n", "            if False:\n"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_thu_muc_im_lang", _ma("                khong_doc_duoc(e, \"DirEntry.is_dir (la)\")\n", ""), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_bo_enoent", _ma("(errno.ENOENT, errno.ENOTDIR, errno.ELOOP)", "(errno.ENOTDIR, errno.ELOOP)"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_bo_enotdir", _ma("(errno.ENOENT, errno.ENOTDIR, errno.ELOOP)", "(errno.ENOENT, errno.ELOOP)"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_bo_eloop", _ma("(errno.ENOENT, errno.ENOTDIR, errno.ELOOP)", "(errno.ENOENT, errno.ENOTDIR)"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_them_eacces", _ma("(errno.ENOENT, errno.ENOTDIR, errno.ELOOP)", "(errno.ENOENT, errno.ENOTDIR, errno.ELOOP, errno.EACCES)"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_bo_winerror", _ma(" if win is None else win in WINERROR_DICH_TREO:", ":"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_moi_winerror", _ma("win is None else win in WINERROR_DICH_TREO:", "win is None else True:"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_errno_che_winerror", _ma("DICH_TREO if win is None else win in WINERROR_DICH_TREO:", "DICH_TREO or win in WINERROR_DICH_TREO:"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_bo_winerror_khong_co_tep", _ma("(2, 3, 1921)", "(3, 1921)"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_bo_winerror_khong_co_duong", _ma("(2, 3, 1921)", "(2, 1921)"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_bo_winerror_khong_theo_duoc", _ma("(2, 3, 1921)", "(2, 3)"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_dong_treo_sai_noi_dung", _ma("symlink TREO trong cay (t82", "symlink TREO trong cay SAI (t82"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
+    ("la_loi_don_khong_do_duoc_xuong_cuoi", _ma("f\"se DO): {tuong_doi(p)!r}\")\n    return loi\n", "f\"se DO): {tuong_doi(p)!r}\")\n    return sorted(loi, key=lambda x: x.startswith(\"KHONG DO\"))\n"), ("t145_la_khong_stat_duoc_la_khong_do_duoc",)),
     # (6) cach goi copytree cua t82 (danh sach cho phep, tren CHINH tep test): noi tu khoa; bo chot doi so vi tri thu ba; bo chot sao
     ("dong_bo_t82_cho_tu_khoa_la", _test('    if set(kw) != {"ignore"}:\n', '    if "symlinks" in kw:\n'), ("t20zj_symlink_treo_khong_duyet_duoc_va_dong_bo_t82",)),
     ("dong_bo_t82_cho_vi_tri_thu_ba", _test("    if len(goi.args) != 2 or any(isinstance(a, ast.Starred) for a in goi.args):\n", "    if any(isinstance(a, ast.Starred) for a in goi.args):\n"), ("t20zj_symlink_treo_khong_duyet_duoc_va_dong_bo_t82",)),

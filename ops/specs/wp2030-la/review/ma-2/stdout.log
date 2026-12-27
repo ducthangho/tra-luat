@@ -1,0 +1,127 @@
+# Review mã wp2030-la — lượt 2
+
+**Approve.** Không phát hiện finding P0, P1, P2 hoặc P3 trên ứng viên T.
+
+## 1. Preflight
+
+| Hạng mục | Kết quả |
+|---|---|
+| Base B | `00bc351473072cbc6087374c7e3cd7db77aed15a` |
+| reviewed_sha T | `a05604200caf59b39ffbd4ae020c2054d2cbc069` |
+| Tree T | `c6f6253c77db1a23acb375ccd26fc0a027dbd38c` |
+| Revision / generation | 4 / 1, khớp lease |
+| Review Class | `sensitive`, khớp classifier |
+| Write set | Đúng hai tệp, +177/-12 |
+| Provider | `openai_codex` |
+| Model family | `openai` |
+| Execution surface / transport | `codex_cli` / `machine/local` |
+| Môi trường | Linux x86_64, Python 3.13.18 |
+
+SHA-256 đặc tả đo bằng `git show … | sha256sum` khớp lease.
+
+```text
+92c441c6c60b75f8ef10c57647b05d2da99907112d61777f6defa66af3fb61ff
+```
+
+Băm write set và cả hai blob mốc đều khớp. Checkout sạch trước và sau review.
+
+Việc chủ kho duyệt trực tiếp băm r4 và cho phép miễn review đặc tả tại #2030, comment 8133635575, là **dữ kiện được cấp**. Không gọi mạng để xác minh lại.
+
+## 2. Tính toàn vẹn của merge
+
+`git merge-tree --write-tree T^1 B` chạy với thư mục object tạm, rc 0, trả đúng tree T.
+
+Hai cha đúng thứ tự được giao. Hai diff nghiệm thu của lượt 1 và lượt 2 sau khi bỏ dòng `index` và tọa độ hunk có cùng SHA-256.
+
+```text
+08ee58ad28f8190a7e3ffa3c25c140826ef0daf1a1ac1ee47487d1a8ce4627fb
+```
+
+**T là merge thuần.** Không có chỉnh sửa thủ công phát sinh.
+
+## 3. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Đã đọc `ma-1/stdout.log` và `verdict_lop/ma-1.json` từ nhánh đặc tả.
+
+Lượt mã 1 trên `fd712c558e55f52d3e918bf9100a0b52be661801` kết luận `approve`, **0 finding**.
+
+Không có finding cũ cần phân loại theo bốn nhãn. Phần mã đã review được bảo toàn qua merge.
+
+## 4. Nghiệm thu và phản chứng
+
+Các phép chạy thực hiện trên bản sao tạm của T.
+
+| Phép kiểm | Kết quả | Bằng chứng |
+|---|---|---|
+| A1 — `t145` trên T | passed | rc 0 |
+| A1 — test T cạnh mã B | passed | rc 3, `DO:t145…`, EIO bị báo thành LA |
+| A2 — 23 đột biến `la_loi_*` | passed | 23/23 GIET, đúng `t145`, rc 3 |
+| Sáu đột biến đổi neo | passed | 6/6 GIET, mỗi neo khớp đúng một lần |
+| `t146` và đột biến wp2054 | passed | rc 0, 12/12 GIET |
+| A3 — kiểm kê và bảo toàn | passed | 147 ca, 680 đột biến |
+| A3 — chạy trọn bộ | not_run | Theo chỉ thị, dành cho phiên thi công |
+| A4 — blob mã ghim | passed | `c3e7944c742825350f338f79325ef394dbf07bc5` |
+| `git diff --check B T` | passed | rc 0 |
+| Ruff `--select F` | passed | rc 0, `All checks passed!` |
+| `doctrine-scan --root .` | passed | rc 0, sạch, 21 tệp |
+| `scripts/tl.py --selftest` | not_run | Ngoài lượt chạy nhắm đích |
+| A5 — Windows, CI, full audit | not_run | Chưa đo trên T trong phiên này |
+
+### Tương tác với wp2054
+
+Đã chạy `python3 -B ops/ci_duong_nhanh_test.py --mot-ca <tên>` cho `t20zi` đến `t20zo`, `t144`, `t145`, `t146`, `t96`, `t98`, `t99`. Tất cả đạt sau khi xử lý lỗi thiết lập socket.
+
+`t20zo` ban đầu rc 4 vì sandbox chặn socket Unix. Chạy lại với quyền phù hợp trên bản sao tạm đạt rc 0. Bốn đột biến phụ thuộc ca này đều GIET.
+
+Phép kiểm kê `python3 -B inventory.py` trả rc 0 và xác nhận:
+
+- B có 146 ca, 657 đột biến. T có 147 ca, 680 đột biến. Không trùng tên.
+- Sau khi loại `t145`, 23 đột biến mới và hoàn nguyên sáu mẫu neo, AST toàn bộ tệp test khớp B.
+- Không đổi tên, kỳ vọng, đích, phần thay của đột biến cũ hay thêm nhánh bỏ qua.
+- `han_ca` trả 120 giây cho `t145` và 1.000 giây cho `t56` với tập đầu dò hiện tại.
+- Không phát hiện docstring hoặc số đếm sai phát sinh qua merge.
+
+Tổng cộng **41/41 đột biến nhắm đích bị giết** sau khi chạy lại nhóm gặp lỗi thiết lập.
+
+## 5. Bảng lớp
+
+| class_slug | Nguồn | Phép kiểm đóng lớp | Trạng thái |
+|---|---|---|---|
+| `loi-la-khong-luon-lam-do` | Đặc tả lượt 1, F01 | Tiêm lỗi `is_dir`, kiểm L10–L11 và giới hạn đặc tả | Không tái mở |
+| `winerror-bi-errno-che` | Đặc tả lượt 1–2, F02 | Ma trận errno/winerror, L16–L21 | Không tái mở |
+| `t145-khong-so-nguyen-danh-sach` | Đặc tả lượt 1, F03 | So nguyên danh sách, kiểm L22–L23 | Không tái mở |
+
+Không có biểu hiện mới hoặc lớp cần vá. Mức cao nhất còn mở là `null`.
+
+**P0 = 0 · P1 = 0 · P2 = 0 · P3 = 0.**
+
+## 6. Windows và full_mutant_audit
+
+**Windows — `required`.** Áp dụng ADR-0060 M3 theo thứ tự:
+
+1. Không thuộc làn lưu trữ M8.
+2. Đặc tả khai `windows: required`. Khớp bước 2, dừng phân loại.
+
+Nhánh `winerror` cần bằng chứng Windows thật trên T.
+
+**full_mutant_audit — `required`.** Theo M9, diff chạm hai tệp Python dưới `ops/`.
+
+**CHƯA ĐỦ ĐIỀU KIỆN MERGE** trong phạm vi bằng chứng của phiên này. Còn thiếu kết quả trọn bộ, Windows, CI, full audit và các điều kiện duyệt tương ứng trên đúng T.
+
+## 7. Verdict máy đọc
+
+Đã xuất `verdict_lop.v1` tại:
+
+`/tmp/wp2030.OeBseEMb/ma-2.json`
+
+Lệnh `python3 -B .claude/dev/packet_loop.py kiem-verdict ma-2.json --truoc ma-1.json` trả rc 0.
+
+```text
+kiem-verdict HỢP LỆ: wp2030-la ma-2 ket_luan=approve
+```
+
+Bằng chứng chạy nhắm đích và script kiểm kê nằm tại `/tmp/wp2030.OeBseEMb/`.
+
+Verdict chỉ duyệt mã trên đúng SHA `a05604200caf59b39ffbd4ae020c2054d2cbc069`.
+
+KET_LUAN: approve

@@ -1,0 +1,72 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1985
+packet_id: kiem-dong-wp-spec-ref-4
+revision: 2
+generation: 1
+lease_id: kiem-dong-wp-spec-ref-4-r2-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: Executor họ claude (Claude Code, phiên cloud); reviewer mã Codex qua launcher.py run, khác họ model.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/kiem-dong-wp-spec-ref-4-r2-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 208b803df8d413d38f8573ee4e435879140b2f1f
+start_from_sha: 208b803df8d413d38f8573ee4e435879140b2f1f
+reviewed_sha_required: 208b803df8d413d38f8573ee4e435879140b2f1f
+spec_ref: refs/heads/ops/kiem-dong-wp-spec-ref-4-spec-r1@9d3414bf40fee978ebe259d5bef9970fba774b38
+spec_path: ops/specs/kiem-dong-wp-spec-ref-4-r2.md
+spec_hash: e4bce0e9bb05656e78e51106aac1eea62c2ce33338296e3c98d203967a82aa51
+spec_sha256_required: e4bce0e9bb05656e78e51106aac1eea62c2ce33338296e3c98d203967a82aa51
+spec_blob: e81bd0024181f4f32bd6bbd78521c9b7f5809099
+prompt_path: ops/specs/kiem-dong-wp-spec-ref-4-r2.md
+prompt_sha256_required: e4bce0e9bb05656e78e51106aac1eea62c2ce33338296e3c98d203967a82aa51
+granted_by: ducthangho
+recorded_by: phien session_015Gtxrcf3umP9p6Gtbm8ooN
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1985#issuecomment-8108804506
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1985#issuecomment-8108804506
+leased_at_utc: '2026-12-27T01:48:15Z'
+heartbeat_at: '2026-12-27T01:48:15Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T01:48:15Z'
+lease_expires_at_utc: '2026-12-28T01:48:15Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: a7ec25392f536bb7467de62e4bb9b0da8689fe4c020031ed88fec36390ea96b3
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho:
+- wp1954-r1-g1-codex
+thay_the_cho_ghi_chu: Lease wp1954 thuộc packet #1954 đã land (PR #1993) mà còn hạn, giữ đúng hai tệp; chủ kho duyệt thu hồi sớm 27-12-2026. Bia mộ ở nhánh ops/wp1954-r1-g1-lease commit f907f6f. Packet kiem-dong-wp-spec-ref-4 là kế nhiệm của kiem-dong-wp-spec-ref, -2, -3 (chưa packet nào có lease).
+pham_vi_e: Không E1–E5.
+windows: required
+uy_quyen_merge: false
+land_obligations:
+- human audit K4 và merge do chủ kho duyệt neo SHA H (ADR-0060 M7).
+- Nghĩa vụ N3 hai phần (reviewer mã tự đo đột biến, full_mutant_audit M9) trước merge, trừ khi chủ kho miễn.
+- Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land.
+- Sau land: M8, dọn rác, nhả lease, kiem-dong-wp.

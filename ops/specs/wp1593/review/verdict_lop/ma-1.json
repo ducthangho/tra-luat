@@ -1,0 +1,149 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1593",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "e6636e731924da75d01085fc0b2253e5e88ff1ac",
+  "luc": "2026-12-27T14:41:04Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "V-01",
+      "class_slug": "asar-no-clobber",
+      "muc": "P1"
+    },
+    {
+      "id": "V-02",
+      "class_slug": "patch-byte-identity",
+      "muc": "P2"
+    },
+    {
+      "id": "V-03",
+      "class_slug": "asar-reader-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "V-04",
+      "class_slug": "mutant-target-evidence",
+      "muc": "P2"
+    },
+    {
+      "id": "V-05",
+      "class_slug": "c6-listener-measurement",
+      "muc": "P1"
+    },
+    {
+      "id": "V-06",
+      "class_slug": "service-control-parity",
+      "muc": "P2"
+    },
+    {
+      "id": "V-07",
+      "class_slug": "c8-log-lifetime",
+      "muc": "P1"
+    },
+    {
+      "id": "V-08",
+      "class_slug": "c8-process-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "V-09",
+      "class_slug": "service-cleanup-accounting",
+      "muc": "P2"
+    },
+    {
+      "id": "V-10",
+      "class_slug": "c5-result-reporting",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "asar-no-clobber",
+      "finding_ids": [
+        "V-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "patch-byte-identity",
+      "finding_ids": [
+        "V-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "asar-reader-coverage",
+      "finding_ids": [
+        "V-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mutant-target-evidence",
+      "finding_ids": [
+        "V-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "c6-listener-measurement",
+      "finding_ids": [
+        "V-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "service-control-parity",
+      "finding_ids": [
+        "V-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "c8-log-lifetime",
+      "finding_ids": [
+        "V-07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "c8-process-coverage",
+      "finding_ids": [
+        "V-08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "service-cleanup-accounting",
+      "finding_ids": [
+        "V-09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "c5-result-reporting",
+      "finding_ids": [
+        "V-10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

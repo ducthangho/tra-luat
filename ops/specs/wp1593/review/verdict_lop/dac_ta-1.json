@@ -1,0 +1,123 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1593",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "dacce9641429f68a809ea73fdffebeb31afba226af187bfa08a2b6d081806ed5",
+  "luc": "2026-12-27T13:36:03Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt dac_ta/1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "V-01",
+      "class_slug": "windows-m3",
+      "muc": "P1"
+    },
+    {
+      "id": "V-02",
+      "class_slug": "nguong-kiem-tra",
+      "muc": "P1"
+    },
+    {
+      "id": "V-03",
+      "class_slug": "packet-thieu-truong",
+      "muc": "P2"
+    },
+    {
+      "id": "V-04",
+      "class_slug": "bang-chung-nang-tran",
+      "muc": "P2"
+    },
+    {
+      "id": "V-05",
+      "class_slug": "doi-chieu-asar",
+      "muc": "P2"
+    },
+    {
+      "id": "V-06",
+      "class_slug": "dinh-danh-ban-chay",
+      "muc": "P2"
+    },
+    {
+      "id": "V-07",
+      "class_slug": "bang-chung-khoi-dong",
+      "muc": "P1"
+    },
+    {
+      "id": "V-08",
+      "class_slug": "doi-chung-http",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-m3",
+      "finding_ids": [
+        "V-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nguong-kiem-tra",
+      "finding_ids": [
+        "V-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "packet-thieu-truong",
+      "finding_ids": [
+        "V-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bang-chung-nang-tran",
+      "finding_ids": [
+        "V-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chieu-asar",
+      "finding_ids": [
+        "V-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dinh-danh-ban-chay",
+      "finding_ids": [
+        "V-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bang-chung-khoi-dong",
+      "finding_ids": [
+        "V-07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "doi-chung-http",
+      "finding_ids": [
+        "V-08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

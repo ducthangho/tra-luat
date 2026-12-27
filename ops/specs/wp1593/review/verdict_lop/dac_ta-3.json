@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1593",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "13851e7cf39ee9fe5dee3a1b72e0cae250073787e951aa2a7db7657b52b984d5",
+  "luc": "2026-12-27T13:42:28Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt dac_ta/3",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "packet-thieu-truong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bao-toan-tep-dich",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "V-03",
+      "class_slug": "packet-thieu-truong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 13, 43, 50–51. Đã kiểm trên origin/master cc8e7827: wp1978.md:34 và THU-HOI-LEASE-A1a-r6.md:22 dùng null, wp1888-r4.md:11 dùng khong_co. Không thấy tham chiếu mission_issue trong packet_loop.py. Đủ căn cứ ngoại lệ cho packet độc lập ở bước đặc tả, chủ kho quyết khi đóng băng."
+    },
+    {
+      "finding_id_truoc": "V-09",
+      "class_slug": "bao-toan-tep-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 76–79, 132–134. Đối chiếu cả đích có sẵn, đích trùng nguồn và đích chưa có. B2 chỉ cho dọn tệp tạm của lượt chạy, N1 so băm trước và sau từng nhánh lỗi và kiểm tệp tạm. Đã hết mâu thuẫn ở đặc tả, chưa có mã để chạy N1."
+    }
+  ]
+}

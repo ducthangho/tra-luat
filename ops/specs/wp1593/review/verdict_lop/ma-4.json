@@ -1,0 +1,67 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1593",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "2bdb92253922235a36a1333cc837d18931f550b7",
+  "luc": "2026-12-27T16:42:18Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/4",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "c6-listener-measurement",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "c8-process-coverage",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "publication-test-isolation",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sampling-resolution",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "V-05",
+      "class_slug": "c6-listener-measurement",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "thu_dich_vu.ps1:87–104,202–214. Trên giả lập có trạng thái, PID 9999 nghe sẵn 127.0.0.1:19222 đạt 11/11 rc 0. Listener mới cùng địa chỉ hoặc listener trong cây ở cổng 8888 ngay mẫu đầu đều 8/11 rc 1, ghi đúng PID, địa chỉ và cổng."
+    },
+    {
+      "finding_id_truoc": "V-08",
+      "class_slug": "c8-process-coverage",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "thu_dich_vu.ps1:105–115,192,224–229. Trên giả lập, PID 129 sinh trong C5 mang khóa tới khi dừng khiến C8 hỏng, 10/11 rc 1. Lỗi duyệt cây trước dừng cũng 10/11 rc 1, vẫn phục hồi và gỡ dịch vụ trong finally."
+    },
+    {
+      "finding_id_truoc": "V-12",
+      "class_slug": "publication-test-isolation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "test_va_asar.py:153–179. Hàm giả chuyển tiếp đối số kể cả dir_fd và kiểm đúng một lần tiêm lỗi tệp tạm. Chạy nguyên bản trên Linux Python 3.12.3 và 3.13.18 đều 39/39 rc 0, gồm ca_loi_cong_bo."
+    },
+    {
+      "finding_id_truoc": "V-13",
+      "class_slug": "sampling-resolution",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "thu_dich_vu.ps1:208–209 đã ghi rõ giới hạn theo yêu cầu V-13. Giả lập xung nằm trọn giữa hai mẫu vẫn 11/11 rc 0. Đây là giới hạn đã khai của phép lấy mẫu, hợp đồng không yêu cầu giám sát liên tục."
+    }
+  ]
+}

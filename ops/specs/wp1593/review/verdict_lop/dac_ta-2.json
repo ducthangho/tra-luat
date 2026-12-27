@@ -1,0 +1,136 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1593",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "67c69a63f7b3b62217665d7aaff4aefa219c860076bcd29a8df25e4409d2db9d",
+  "luc": "2026-12-27T13:39:36Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt dac_ta/2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "V-03",
+      "class_slug": "packet-thieu-truong",
+      "muc": "P2"
+    },
+    {
+      "id": "V-09",
+      "class_slug": "bao-toan-tep-dich",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "windows-m3",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nguong-kiem-tra",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "packet-thieu-truong",
+      "finding_ids": [
+        "V-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bang-chung-nang-tran",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chieu-asar",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dinh-danh-ban-chay",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-chung-khoi-dong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chung-http",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bao-toan-tep-dich",
+      "finding_ids": [
+        "V-09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "V-01",
+      "class_slug": "windows-m3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "D. 143–146 tách phép đo nền và ứng viên trên máy chủ kho khỏi C1–C8 trên CI, yêu cầu miễn windows_M3 đúng SHA cho phần thiếu. Chưa có miễn thực tế."
+    },
+    {
+      "finding_id_truoc": "V-02",
+      "class_slug": "nguong-kiem-tra",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "D. 68–70,132. Đếm 164 dòng, git diff --cached --check trong kho nháp và ruff check --select F trên stdin sạch đều rc 0. Hai đường áp vá cho ba blob trùng nhau."
+    },
+    {
+      "finding_id_truoc": "V-03",
+      "class_slug": "packet-thieu-truong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "D. 13,26,43 có local và nơi ghi spec_hash lúc đóng băng, nhưng null không phải số như docs/PROTOCOL_DA_PHIEN.md §3.2. Cần số Mission thật hoặc căn cứ ngoại lệ cho packet độc lập."
+    },
+    {
+      "finding_id_truoc": "V-04",
+      "class_slug": "bang-chung-nang-tran",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "D. 31–37 đủ bốn trường, phân biệt ước tính với numstat thật trước review mã, ghi lease và dừng trên 650. Đo được 164 dòng patch, chưa có mã để đo tổng."
+    },
+    {
+      "finding_id_truoc": "V-05",
+      "class_slug": "doi-chieu-asar",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "D. 74–79,126–129 yêu cầu fixture có padding, link, unpacked, nhiều khối và bộ đọc độc lập đối chiếu từng mục, chỉ bỏ qua giá trị offset. Chưa có ASAR thật."
+    },
+    {
+      "finding_id_truoc": "V-06",
+      "class_slug": "dinh-danh-ban-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "D. 84,130 buộc cả hai job PR checkout head.sha rồi so HEAD và dừng khi lệch. Chưa chạy CI."
+    },
+    {
+      "finding_id_truoc": "V-07",
+      "class_slug": "bang-chung-khoi-dong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "D. 110–112 ràng buộc C2, tiến trình mới, log riêng, 30 giây và phục hồi C4. Node trả đúng lỗi cho thiếu tệp, 63 ký tự và mode sai. Chưa đo stderr trên Windows."
+    },
+    {
+      "finding_id_truoc": "V-08",
+      "class_slug": "doi-chung-http",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "D. 94–108 buộc băm gốc và PID thuộc cây dịch vụ. Đã đối chiếu sáu dòng C5 với policy và handler. Chưa chạy Electron."
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "version": "1.6.2",
+  "run_id": "d0caf5bea0d748e8901095a41ea93ced",
+  "short_id": "d0caf5be",
+  "ten": "claude-exec-wp2017-r3-g1",
+  "lenh": {
+    "chuong_trinh": "claude.cmd",
+    "so_doi_so": 9,
+    "van_tay": "00b97a0cfc6a9590"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-27T06:12:00.358251+00:00",
+  "ket_thuc_utc": "2026-12-27T08:06:40.022554+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 19472,
+  "khoa_danh_tinh": "win:134428255203634135",
+  "workspace": "C:\\Users\\ThangHD\\tl-work\\wp1624-claude-review",
+  "head": "783301a63ec75118dccb5dd2b19c37eb9e4cf173",
+  "ref": "agent/wp2017-r3-g1-claude",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "668f28ab76eca4c2c1cc33b3fa033b5b8e8dd99ad013c795ba362842b36e884a",
+  "deadline_utc": "2026-12-27T11:00:00+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=22B"
+    },
+    "claude_trust": {
+      "trang_thai": "DAT",
+      "chi_tiet": "exact_entry"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "claude_trust",
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "anthropic_claude",
+  "execution_surface": "claude_code",
+  "transport": "machine/local",
+  "transport_sha256": "7999fba95dbffe167d9e0a043f29057979a0518ebe89b60c4fcfc6401ea8c424",
+  "thuc_thi_duong_dan": "C:\\Users\\ThangHD\\AppData\\Roaming\\npm\\claude.cmd",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "claude",
+  "probe_bo_qua": [],
+  "chup_workspace": false,
+  "checkpoint_sha256": "676c031d7fb719ce7a4f0d27f91ca47f1e15cba45640008b7bbe1a503ff655d2",
+  "prompt_ban_chup": "C:\\Users\\ThangHD\\tl-work\\wp2017-exec-runs\\d0caf5be\\prompt.snapshot",
+  "prompt_kin_hoan_toan": true,
+  "job_windows": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.031,
+  "thoi_luong_giay": 6879.664,
+  "log_bam_luc_utc": "2026-12-27T08:06:40.084537+00:00",
+  "stdout_byte": 2302,
+  "stdout_sha256": "98a109eccf365e31cc95727d0af70e6211143083de30095f824504c8897124fc",
+  "stderr_byte": 82,
+  "stderr_sha256": "263e7452297549104f10b7de5cf67bbea6af11034635093b561184ed8715519b"
+}

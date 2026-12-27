@@ -1,0 +1,86 @@
+{
+  "os": "Windows",
+  "machine": "DESKTOP-T9R33P2",
+  "python": "Python 3.12.10",
+  "pwsh": "7.6.11",
+  "is_admin": false,
+  "measured_utc": "2026-12-27T08:29:29Z",
+  "base_sha": "783301a63ec75118dccb5dd2b19c37eb9e4cf173",
+  "sha": "cc72d7de75ff8012328c220827b64adc5213c318",
+  "base": {
+    "sha": "783301a63ec75118dccb5dd2b19c37eb9e4cf173",
+    "ast_errors": 0,
+    "ast_details": {
+      ".claude\\dev\\chay-cong-windows_test.ps1": 0,
+      "ops\\environment\\update-windows.ps1": 0,
+      ".claude\\dev\\chay-cong-windows.ps1": 0
+    },
+    "t32_mismatched_keys": [
+      "gate",
+      "gate-ops"
+    ],
+    "t32_thieu_count": 4,
+    "t32_thieu": [
+      "bien dich Python 3.11 (.claude/dev, ops) :: ops/bien_dich_py311.py ",
+      "don-ref selftest (ch?t xoá ref) :: ops/don_ref_chot_test.sh ",
+      "job gate :: <DAU-VAN> da DOI (2ac14592d704 -> a3713eb39800) - ra guong r?i ghim: 'gate' = 'a3713eb39800'",
+      "job gate-ops :: <DAU-VAN> da DOI (3382603e4cb1 -> 23ab765cb2b8) - ra guong r?i ghim: 'gate-ops' = '23ab765cb2b8'"
+    ],
+    "t32_4_clean_jobs_match": true,
+    "tool_manager_rc": 0,
+    "tool_manager_tail": "ok | ---------------------------------------------------------------------- | Ran 53 tests in 99.983s | OK",
+    "cap_nhat_rc": 0,
+    "cap_nhat_tail": "cap-nhat-cong-cu tests: 81/81 ca QUA"
+  },
+  "candidate": {
+    "sha": "cc72d7de75ff8012328c220827b64adc5213c318",
+    "ast_errors": 0,
+    "ast_details": {
+      ".claude\\dev\\chay-cong-windows_test.ps1": 0,
+      "ops\\environment\\update-windows.ps1": 0,
+      ".claude\\dev\\chay-cong-windows.ps1": 0
+    },
+    "t32_mismatched_keys": [
+      "gate",
+      "gate-ops"
+    ],
+    "t32_thieu_count": 4,
+    "t32_thieu": [
+      "bien dich Python 3.11 (.claude/dev, ops) :: ops/bien_dich_py311.py ",
+      "don-ref selftest (chß╗æt xo├í ref) :: ops/don_ref_chot_test.sh ",
+      "job gate :: <DAU-VAN> da DOI (2ac14592d704 -> 94eb767f58db) ΓÇö ra g╞░╞íng rß╗ôi ghim: 'gate' = '94eb767f58db'",
+      "job gate-ops :: <DAU-VAN> da DOI (3382603e4cb1 -> 9c12fe3b3308) ΓÇö ra g╞░╞íng rß╗ôi ghim: 'gate-ops' = '9c12fe3b3308'"
+    ],
+    "t32_4_clean_jobs_match": true,
+    "tool_manager_rc": 0,
+    "tool_manager_tail": "ok | ---------------------------------------------------------------------- | Ran 53 tests in 99.332s | OK",
+    "cap_nhat_rc": 0,
+    "cap_nhat_tail": "cap-nhat-cong-cu tests: 81/81 ca QUA"
+  },
+  "tests": [
+    {
+      "id": "wp2017.ps_ast_3files",
+      "ket_qua": "passed",
+      "base_ket_qua": "passed",
+      "ghi_chu": "cand ast_errors=0 | base ast_errors=0"
+    },
+    {
+      "id": "chay_cong_windows.t32_dau_van_ci",
+      "ket_qua": "failed",
+      "base_ket_qua": "failed",
+      "ghi_chu": "4 clean jobs match=True; cand mismatches=[gate,gate-ops] vs base mismatches=[gate,gate-ops] (pre-existing gate/gate-ops debt, 0 new regressions)"
+    },
+    {
+      "id": "ops.tool_manager.unittest_discover",
+      "ket_qua": "passed",
+      "base_ket_qua": "passed",
+      "ghi_chu": "cand: ok | ---------------------------------------------------------------------- | Ran 53 tests in 99.332s | OK | base: ok | ---------------------------------------------------------------------- | Ran 53 tests in 99.983s | OK"
+    },
+    {
+      "id": "ops.vm.cap_nhat_cong_cu_test.ps1",
+      "ket_qua": "passed",
+      "base_ket_qua": "passed",
+      "ghi_chu": "cand: cap-nhat-cong-cu tests: 81/81 ca QUA | base: cap-nhat-cong-cu tests: 81/81 ca QUA"
+    }
+  ]
+}

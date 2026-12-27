@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2019",
+  "loai": "dac_ta",
+  "luot": 5,
+  "doi_tuong": "523874a986a437afabf2463149536b249763b504bcf7fa7fa7f89b7e41ff5169",
+  "luc": "2026-12-27T05:38:24Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "/tmp/claude-0/s/584155328997/scratchpad/rv19/runs/b4f4fbb2/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bao-dam-sha-vuot-qua-cas-xoa",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-04",
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 97–107. Đo 36/36 ca và 52/52 đột biến đúng ca đích, gồm n06, n12 và n15. Sinh 108 bản khác nhau trên blob b168b3f. Ép đúng/sai bộ lọc 250 bị n16/n05 giết, bộ lọc 393 bị n08/n06 giết. Mẫu ép đúng 486 sập với ghi0. Bỏ riêng phép gán 466 hoặc 467 vẫn PATCH đóng #12 rồi NameError rc 1, mất biên nhận. N5 loại rõ hai phép bỏ gán và không nhận sập sau ghi. Bỏ loại PR land bị n15 giết. Khi #11 vừa merge, nháp còn ghi gợi ý nếu không nêu tên hoặc khong_do_duoc nếu nêu SHA mới. N4 đã quy định không ghi mục cho #11, cần áp ngoại lệ này trước cả hai nhánh khi thi công."
+    },
+    {
+      "finding_id_truoc": "S-05",
+      "class_slug": "bao-dam-sha-vuot-qua-cas-xoa",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 64–66, 93–95. Chạy n14 đổi ops/wp7-lease ngay trước push tag. Cả hai lần tag ở 3c41186b và nhánh còn ở ba20202a. Không PR mở thì CAS báo loi rc 4, có #30 mở thì giu D5.3 rc 0. Đột biến thay CAS bằng force bị n14 giết. B4 và N2 phân biệt đúng hai kết quả."
+    }
+  ]
+}

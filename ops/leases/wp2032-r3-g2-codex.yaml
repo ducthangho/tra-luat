@@ -75,3 +75,5 @@ required_checks:
 chi_dinh_executor: codex@ADR-0045
 adr_0045: 'Chủ kho chỉ định riêng #2032, Claude Code Opus review độc lập. human_audited và human readback trên exact SHA trước land.'
 decision_url: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8114333615
+
+da_bi_thay_the: wp2032-r3-g3-codex

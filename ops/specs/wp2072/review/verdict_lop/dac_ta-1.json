@@ -1,0 +1,149 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2072",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "cd8524ef57d8fb0b30f9f9528ba9f714fd7d4cc5e296d1a95fe93f4e735310ff",
+  "luc": "2026-12-27T17:35:11Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2072/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "a1-nguon-doi-chieu",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "t2-dieu-kien-day",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "ranh-gioi-bo-nang",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "luat-cu-truoc-review",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "ci-sai-thoi-diem",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "doi-chung-ma-nen",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "chuyen-tiep-trang-thai",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "nghiem-thu-thieu-dau-duong",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "nguon-hieu-luc-va-tham-quyen",
+      "muc": "P2"
+    },
+    {
+      "id": "F10",
+      "class_slug": "can-cu-so-do",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "a1-nguon-doi-chieu",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "t2-dieu-kien-day",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "ranh-gioi-bo-nang",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "luat-cu-truoc-review",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ci-sai-thoi-diem",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chung-ma-nen",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chuyen-tiep-trang-thai",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-dau-duong",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nguon-hieu-luc-va-tham-quyen",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "can-cu-so-do",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

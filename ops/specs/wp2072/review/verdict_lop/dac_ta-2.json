@@ -1,0 +1,203 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2072",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "3fee89a1f7f8d2147fe6529c4cac94c3767c97def1805f7d356287ceea7cbd89",
+  "luc": "2026-12-27T17:49:31Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2072/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "a1-nguon-doi-chieu",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "t2-dieu-kien-day",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "ranh-gioi-bo-nang",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "luat-cu-truoc-review",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "ci-sai-thoi-diem",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "doi-chung-ma-nen",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "chuyen-tiep-trang-thai",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "nghiem-thu-thieu-dau-duong",
+      "muc": "P1"
+    },
+    {
+      "id": "F10",
+      "class_slug": "can-cu-so-do",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "a1-nguon-doi-chieu",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "t2-dieu-kien-day",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "ranh-gioi-bo-nang",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "luat-cu-truoc-review",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ci-sai-thoi-diem",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chung-ma-nen",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chuyen-tiep-trang-thai",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-dau-duong",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nguon-hieu-luc-va-tham-quyen",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "can-cu-so-do",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "a1-nguon-doi-chieu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`kiem.py` đã lấy dữ liệu từ ngoài T. Ba T sai và các biến thể băm sai đều bị từ chối. Dòng 48 vẫn xóa mọi CR trước khi kiểm dòng duyệt."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "t2-dieu-kien-day",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đọc ADR-0072:27–38, đối chiếu `gate.md:56–77` và `packet_loop_test.py:12762–12776`. Bảng quyết định mới chưa phân biệt hợp đồng kết quả của từng bộ."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "ranh-gioi-bo-nang",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Import `packet_loop_test.CASES` cho 40 `adr_song_*`, 17 `doctrine_scan_*`, 98 `doctrine_inv_*`. Trong nhóm cuối có 96 ca dùng trực tiếp protocol thật mà `ca.py` bỏ qua."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "luat-cu-truoc-review",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "`rg -n 'selftest|sau approve|trước review'` cho thấy đã giới hạn bootstrap và phép chạy thử trước đóng băng. Ngoại lệ Q2(ii) mới xung đột với chỉ dẫn chạy đúng một lần sau approve."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "ci-sai-thoi-diem",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đọc `ci.yml:354–398`, `gate-targeted.md:12–27` và PROTOCOL:1075–1082. Đã tách ba thời điểm nhưng còn thiếu nhánh CI đường nhanh và điều kiện fallback chưa thống nhất."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "doi-chung-ma-nen",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đọc ADR-0072:52–73 và `scripts/tl.py:1236–1245,1333–1334`. Đã ghim B và điều kiện tương đương, còn thiếu cách thực hiện phép đo ba lượt khi bộ không gọi riêng được ca."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "chuyen-tiep-trang-thai",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`rg -n 'accepted|approved_pending' .claude/dev/packet_loop.py` xác nhận đường thông thường vào `accepted` không có cạnh quay về. Chỉ dẫn ở một số điểm gọi vẫn yêu cầu thứ tự mới vô điều kiện."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "nghiem-thu-thieu-dau-duong",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Chạy `kiem.py` cho đúng năm dòng kiểm tra trước dòng kết luận. A1 yêu cầu sáu dòng `ĐẠT`."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "nguon-hieu-luc-va-tham-quyen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu ADR-0062 N3–N4, ADR-0067:41–55,219–229, `.githooks/pre-push:365–372`, `duyet_truoc_push.py:37–48` và đặc tả:120–122. Đã sửa nguồn hiệu lực, phạm vi Q4, mô tả hook và nghĩa vụ E5."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "can-cu-so-do",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`awk` tái lập được `106 10 1 8`. Dữ liệu vẫn có nhiều nhánh cùng packet, trong khi mẫu xét lại đếm mỗi packet một lần. Phép đo tám vị trí cũng còn một lời khai sai."
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+pr	nhanh	ngay_mo	run_gate_dau_co_ket_luan	ket_luan	do_vi
+1589	agent/wp1473-a-g2-codex	2026-12-01	46588831808	success	-
+1590	agent/wp1473-b-g1-codex	2026-12-01	46618128432	success	-
+1591	agent/wp1473-c-g1-codex	2026-12-01	46680901210	success	-
+1596	agent/proxima-asus-proxy-docs-draft	2026-12-02	46883310377	success	-
+1597	claude/stoic-gauss-zguhru	2026-12-03	47044065917	success	-
+1605	agent/wp1555-g1-claude	2026-12-03	47106305772	success	-
+1607	agent/wp1521-r5-g2-codex	2026-12-03	47114720250	success	-
+1609	agent/wp1561-r5-g3-codex	2026-12-03	47222084856	success	-
+1611	claude/wp1547-r2	2026-12-03	47140774376	success	-
+1617	claude/wp1599-ci-duong-nhanh-han-cho	2026-12-03	47223358135	success	-
+1618	claude/ci-don-ref-test	2026-12-03	47226431533	success	-
+1623	agent/wp1613-packet-loop-8dot3	2026-12-03	47234073032	success	-
+1635	agent/wp1633-r2-g1-codex	2026-12-04	47317846711	failure	bo test moi chua dang ky
+1636	agent/wp1633-r3-g2-codex	2026-12-04	47330552031	success	-
+1638	claude/wp1553-r3-g1	2026-12-04	47381696481	success	-
+1653	agent/wp1640-r2-g2-codex	2026-12-05	47569696170	success	-
+1665	claude/dot-b-rang-r2-g3	2026-12-10	48575489261	success	-
+1670	claude/wp1622-r12-g1	2026-12-11	48692657373	success	-
+1673	codex/dot-a-rang-r2-g2	2026-12-12	48907909287	success	-
+1676	agent/the-vong-va-review-g1-claude	2026-12-12	48945869906	success	-
+1678	agent/kn-1a0-g1-claude	2026-12-12	48980231923	success	-
+1679	claude/wp1627-r4-g1	2026-12-12	48980278807	success	-
+1686	agent/the-vong-va-review-r4-g1-claude	2026-12-12	48996840081	success	-
+1688	agent/wp1521-r5-g5-codex	2026-12-13	49051090797	success	-
+1691	claude/wp1689-r1-g1	2026-12-13	49063062500	success	-
+1692	claude/wp1683-r2-g1	2026-12-13	49073245602	success	-
+1702	agent/wp1619-g4-claude	2026-12-13	49123576909	success	-
+1710	claude/wp1674-r1-g1	2026-12-13	49141907698	success	-
+1714	agent/wp1687-g1-claude	2026-12-14	49302530436	failure	bo test: packet_loop_test
+1730	agent/wp1729-g1-claude	2026-12-16	49789090355	success	-
+1741	agent/wp1735-g2-codex	2026-12-17	49953379633	success	-
+1742	mission/1733/integration	2026-12-17	49962412271	success	-
+1760	agent/wp1756-r4-g4	2026-12-18	50205216680	success	-
+1764	agent/wp1758-g1-claude	2026-12-18	50222896522	failure	bo test: lease_publish_test
+1767	mission/1755/integration	2026-12-18	50233095331	success	-
+1772	agent/wp1719-g2-claude	2026-12-18	50325380929	success	-
+1778	claude/wp1507-don-rac-a	2026-12-18	50351993178	success	-
+1783	claude/wp1509-don-rac-b	2026-12-18	50371641631	failure	bo test: don_rac_test
+1784	agent/wp1769-r2-g1-fable	2026-12-18	50377036010	success	-
+1786	agent/wp1779-g1-claude	2026-12-19	50437272718	success	-
+1791	claude/qf-don-rac-tag-tree	2026-12-19	50452486582	failure	bo test: don_rac_test
+1792	agent/mien-cong-k-g1-claude	2026-12-19	50457539464	success	-
+1794	agent/claude-base-url-danh-tinh-r1-g1-claude	2026-12-19	50473989846	success	-
+1795	claude/wp1793-don-rac-c	2026-12-19	50482175118	success	-
+1797	claude/wp1796-don-rac-c2	2026-12-19	50497443186	success	-
+1798	agent/wp1780-g1-claude	2026-12-19	50497123350	success	-
+1804	agent/wp1800-g1-claude	2026-12-20	50567271888	success	-
+1805	agent/k4-verdict-co-bam-r4-g1-claude	2026-12-20	50572880172	success	-
+1811	agent/k4-ket-qua-tai-lieu-va-m07-r3-g1-codex	2026-12-20	50649185073	success	-
+1812	agent/wp1807-r4-g1-codex	2026-12-20	50658924251	success	-
+1829	agent/wp1737-r3-g1-agy	2026-12-22	51034482017	failure	bo test: lease_publish_test
+1834	agent/wp1830-g1-claude	2026-12-22	51090194751	success	-
+1835	e5a/wp1821-r3-protocol-bootstrap	2026-12-22	51098913423	success	-
+1836	agent/wp1833-r1-g1-agy	2026-12-22	51108893781	success	-
+1839	agent/wp1837-g1-claude	2026-12-23	51208204546	success	-
+1842	agent/wp1840-g1-claude	2026-12-23	51266773204	success	-
+1843	e5b/wp1819-r3-mission-shadow-start	2026-12-23	51266334606	success	-
+1845	mission/1745/integration	2026-12-23	51279855949	success	-
+1849	agent/wp1808-3c	2026-12-23	51320414820	failure	bo test: launcher_agy_run_test; selftest 7 ca
+1855	human/wp1847-r3-e5c-packet-l	2026-12-23	51388394082	success	-
+1857	wp1854-r1-g1-claude	2026-12-23	51392412790	success	-
+1859	agent/wp1852-r3-g1-claude	2026-12-23	51400995101	success	-
+1861	agent/wp1860-mo-duong-gui	2026-12-23	51401261269	success	-
+1866	agent/wp1815-r3-g1-claude	2026-12-23	51432625267	success	-
+1876	agent/wp1858-r7-g1-claude	2026-12-24	51517126104	success	-
+1877	agent/wp1872-r2-g1-claude	2026-12-24	51527335368	success	-
+1880	agent/wp1813-r2-g2-claude	2026-12-24	51539092678	success	-
+1892	agent/wp1890-r2-g1-claude	2026-12-24	51621258841	success	-
+1893	agent/wp1884-r3-g1-claude	2026-12-24	51626758840	success	-
+1896	agent/kiem-dong-wp-gate-a1-r2-g1-claude	2026-12-24	51647719551	success	-
+1898	agent/wp1888-r4-g1-claude	2026-12-24	51650757802	success	-
+1903	agent/wp1885-r3-g2-claude	2026-12-24	51671474693	success	-
+1908	agent/kiem-dong-wp-gate-a2-r2-g1-claude	2026-12-25	51700601911	success	-
+1909	agent/wp1905-r1-g1-claude	2026-12-25	51721191701	success	-
+1917	agent/wp1899-r3-g1-claude	2026-12-25	51738537775	success	-
+1918	agent/wp1891-r2-g1-claude	2026-12-25	51739343283	success	-
+1921	agent/wp1897-r3-g1-claude	2026-12-25	51743364213	success	-
+1925	agent/wp1906-r1-g1-claude	2026-12-25	51777110607	success	-
+1930	agent/wp1920-r2-g1-claude	2026-12-26	51881228327	success	-
+1931	agent/wp1919-r2-g1-claude	2026-12-26	51883420584	success	-
+1937	agent/wp1906-pha2-r3-g2-claude	2026-12-26	51912845778	success	-
+1938	agent/kiem-dong-wp-gate-b-r3-g1-claude	2026-12-26	51919411518	failure	bo test: kiem_dong_wp_mo_lai_test
+1943	agent/wp1932-r3-g1-claude	2026-12-26	51931139992	success	-
+1952	agent/wp1927-r3-g1-claude	2026-12-26	51960059593	success	-
+1955	agent/wp1948-r1-g1-claude	2026-12-26	51964046540	success	-
+1960	agent/wp1488-va-py311	2026-12-26	51975990324	success	-
+1976	agent/wp1933-r2-g1-claude	2026-12-26	51986682816	success	-
+1987	agent/wp1975-bien-dich-py311	2026-12-26	51991363903	success	-
+1993	agent/wp1954-r1-g1-codex	2026-12-26	52001175232	success	-
+1998	agent/wp1978-g1-claude	2026-12-26	52001265312	success	-
+2001	agent/wp1981-r2-g1-claude	2026-12-26	52001880484	failure	bo test: cloud_agent_creds_test
+2010	agent/wp1923-r3-g2-claude	2026-12-27	52038384828	success	-
+2011	agent/wp1951-r4-g1-claude	2026-12-27	52042129979	success	-
+2013	agent/wp1980-r2-g1-claude	2026-12-27	52046080900	success	-
+2014	agent/wp2003-r2-g1-claude	2026-12-27	52046390287	success	-
+2016	agent/dkmt-ban-luu-hoi-quyen-k3-r1-g1-claude	2026-12-27	52047481053	success	-
+2021	agent/wp1991-r1-g1-claude	2026-12-27	52058739321	success	-
+2024	agent/wp2020-don-rac-may	2026-12-27	52059856001	success	-
+2025	agent/wp2015-r3-g1-claude	2026-12-27	52062511803	success	-
+2029	agent/wp2022-r1-g1-codex	2026-12-27	52065325953	success	-
+2036	agent/wp2019-neu-dich-danh	2026-12-27	52071900226	success	-
+2037	agent/dkmt-chung-minh-loopback-k2-r1-g1-claude	2026-12-27	52073335994	success	-
+2041	agent/wp2017-r3-g1-claude	2026-12-27	52079296169	success	-
+2042	agent/wp1535-r3-g1-claude	2026-12-27	52085867105	success	-

@@ -1,0 +1,293 @@
+diff --git a/.claude/commands/gate-targeted.md b/.claude/commands/gate-targeted.md
+index c7c06a090..7a97e6c83 100644
+--- a/.claude/commands/gate-targeted.md
++++ b/.claude/commands/gate-targeted.md
+@@ -1,29 +1,32 @@
+ ---
+-description: Gate T0–T2 targeted-first — test component/probe trước, không lặp full exact-SHA đã có trên CI
++description: Gate T0–T2 targeted-first — test tập trung trước, full ở T2, không lặp full trên cùng exact identity
+ ---
+
+-Áp gate phân tầng theo `docs/PROTOCOL_DA_PHIEN.md` §10.1 và ADR-0035. Lệnh này **không phải affected-test
++Áp gate phân tầng theo `docs/PROTOCOL_DA_PHIEN.md` §10.1 và ADR-0072. Lệnh này **không phải affected-test
+ selector**: phiên phải lấy suite/probe bắt buộc từ Packet Spec, changed paths và risk; path/runner/security/
+-release/EOL chưa phân loại phải fallback `/gate`.
++release/EOL chưa phân loại phải chạy đủ các cổng ở T2 (theo quy tắc bước 3 khi đã có một phần evidence hoặc ở nhánh worker).
+
+ Trình tự:
+
+-1. Readback exact `HEAD`, tree, tracked status và CI run gắn với chính SHA đó.
+-2. Chạy compile/test mới/sửa, paired controls và suite component trước. Gate đỏ thì dừng vòng edit; chưa chạy full.
+-3. T1 push/handoff: chờ CI tạo full evidence exact-head. Không chạy một bản full local trùng lặp chỉ để lấy cùng
+-   tín hiệu.
+-4. T2 review: tải artifact `gate-evidence-<OS>-<attempt>` của run `gate`; validate exact identity bằng runner dưới.
++1. Readback exact `HEAD`, tree, tracked status.
++2. T1: chạy compile/test mới/sửa, paired controls và suite component. Đỏ thì vá tiếp. Ngoại lệ được chạy full ở đây: ADR-0072 Q2.
++3. T2: chạy đủ các cổng bắt buộc một lượt theo ADR-0072 Q1.
++   - Chưa có evidence hợp lệ nào: chạy `/gate` (dùng biến thể nhánh worker bên dưới nếu không ở `master`); selftest nằm trong `/gate` là lượt T2, không chạy thêm.
++   - Đã có một phần evidence còn đủ exact identity theo §10.1 (ví dụ `selftest` chạy trước approve theo ngoại lệ ADR-0072 Q2): không lặp cổng đã đạt; chỉ chạy riêng từng cổng còn thiếu qua `gate_lifecycle.py run` với đúng tên, `--kind heavy`, lệnh và `--positive-regex` ghi trong `.claude/commands/gate.md`, giữ nguyên kiểm rc và dấu dương của từng cổng (chỉ chạy lại cả bộ khi tiêu chí đặc tả đòi mọi cổng trong cùng một lượt gọi).
++   - Biến thể nhánh worker (khác lane land trên `master`): nhánh worker không sửa `RELEASE_MANIFEST.json` (§9). Ở cổng thứ tám (`relverify`), thay cho `release-verify RELEASE_MANIFEST.json --strict --json`, dùng manifest tạm ngoài kho như lane WORKER của `.github/workflows/ci.yml`: sinh manifest tạm bằng `scripts/tl.py release-manifest --root . --out <tam> --json`, kiểm `scripts/tl.py release-verify <tam> --root . --strict --json`, và xác nhận mọi đường dẫn trong manifest tạm đều có trong `git ls-files -z` (phát hiện thiếu tệp bắt buộc và tệp untracked mà không sửa manifest committed). Kiểm `RELEASE_MANIFEST.json` committed giữ cho lane land.
++4. Dùng lại evidence CI: bước sinh artifact không chạy ở lượt PR và ở đường nhanh, nên không có artifact ở đó là đúng thiết kế,
++   không phải lỗi. Ở lượt có sinh thì tải artifact `gate-evidence-<OS>-<attempt>` của run `gate`; validate exact identity bằng runner dưới.
+    Reviewer vẫn chạy adversarial probes và coverage-gap tests độc lập.
+    **PHẠM VI CỦA ARTEFACT ẤY — đọc trước khi trích nó làm chứng:** nó chứa bằng chứng của
+    **`selftest`**, không phải của cả tám cổng `/gate`. Các cổng còn lại (`workflow-audit`,
+    `golden`, `doc-claims`, `determinism`, `release-check`, `release-verify`, `gen_instructions`)
+    vẫn chạy trong CI nhưng KHÔNG đi qua `gate_lifecycle.py` nên không có evidence exact-identity
+-   để tái dùng. Cần chứng cho những cổng đó thì phải chạy `/gate`.
++   để tái dùng. Cần chứng cho những cổng đó thì chạy riêng từng cổng còn thiếu theo bước 3 (không lặp `selftest` đã hợp lệ).
+    Ghi phạm vi ra đây vì chính mục này từng mô tả một đường KHÔNG TỒN TẠI: trước đợt này không
+    có bước CI nào sinh hay tải lên artefact đó (P2 cross-review PR "#141"), nên người làm theo
+    rơi xuống nhánh dự phòng mà không hiểu vì sao. Nay bước sinh đã có — và phạm vi phải khai
+    đúng bằng phạm vi đo được, kẻo lại thay một lời khai sai bằng một lời khai quá tay.
+-5. CI thiếu/red/stale, identity không khớp, hoặc packet thuộc fallback class ⇒ chạy `/gate`.
++5. Evidence mà T2 cần dùng lại bị thiếu/red/stale hay sai exact identity ⇒ coi như chưa có evidence cho cổng ấy và chạy lại theo bước 3 (đủ `/gate` hoặc từng cổng thiếu; dùng biến thể nhánh worker nếu không ở `master`).
+
+ Chạy một targeted suite có evidence (thay lệnh sau `--` bằng suite của packet):
+
+diff --git a/.claude/skills/soan-spec/SKILL.md b/.claude/skills/soan-spec/SKILL.md
+index 6a5881f59..153b22850 100644
+--- a/.claude/skills/soan-spec/SKILL.md
++++ b/.claude/skills/soan-spec/SKILL.md
+@@ -117,7 +117,10 @@ thẳng vì sao trong tiêu chí.
+   Cưỡng chế ban đầu chỉ dẫn hai tệp, phải đo lại trên đủ sáu vị trí (commit `1182060`, P2 connector
+   4302037482 trên PR #785).
+
+-Trước khi đóng băng, chạy thử trên nền mọi tiêu chí ĐO ĐƯỢC lúc ấy. Tiêu chí đo hành vi MỚI phải ra
++Mỗi tiêu chí ghi nó chạy trước review hay sau approve, và có cần chạy mã nền không, theo `ADR-0072` Q1 tới Q3. Tiêu chí thuộc loại
++chạy sau approve thì không chạy thử trên nền lúc soạn; màu nền của nó đọc từ CI master.
++
++Trước khi đóng băng, chạy thử trên nền mọi tiêu chí còn lại ĐO ĐƯỢC lúc ấy. Tiêu chí đo hành vi MỚI phải ra
+ đúng màu "chưa làm"; tiêu chí canh bất biến (`doctrine-scan`, selftest, `release-verify`…) xanh sẵn trên
+ nền là đúng, và răng của nó đến từ đột biến. Tiêu chí chỉ đo được sau land (canary trên PR đầu tiên sau
+ land, gate master, receipt LIVE) thì khai điều kiện đo, thời điểm, ai đo và bằng chứng phải đọc lại; nó ở
+@@ -202,6 +205,8 @@ một buổi.
+ | `hinh_dang_ke_thua` | chép từ biên nhận tiền nhiệm; không phải packet khắc phục thì ghi `khong_ap_dung` (L4) |
+ | `chua_do_duoc` | thứ không kiểm được từ phiên này — ghi thẳng, đừng giấu sau chữ "có thể" |
+
++Review và đẩy đặc tả lúc nào: `ADR-0072` Q4.
++
+ Xong thì in băm để đưa vào lease:
+
+ ```
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 0104eb327..58f0dcc7a 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -30,10 +30,13 @@ Phiên dev trên máy này ≠ phiên Cowork LIVE (bootstrap từ zip Package
+    `import datetime` riêng mà vẫn NameError khi tl.py thiếu). Số hàm re-home tra từng tên: unicodedata 19 ·
+    base64 9 · hashlib 3 · datetime 2 · zipfile 0. **ĐỪNG "dọn import thừa" ở dòng đó** — gate đã ĐỎ 2 lượt vì việc này.
+    Ruff KHÔNG nằm trong gate ⇒ ngưỡng này do người giữ; thấy số lạ thì đo lại master TRƯỚC khi nghi bản vá của mình.
+-4. `python scripts/tl.py --selftest` (phải N/N, thêm test rXX_ cho mỗi fix)
++4. Thêm test rXX_ cho mỗi fix. `python scripts/tl.py --selftest` phải N/N trên đúng SHA sẽ đẩy; chạy nó trước hay sau review,
++   khi nào chạy mã nền, và làm gì khi stop hook nhắc đẩy: theo `ADR-0072`.
+ 5. Output DÀI (selftest N case, audit/golden JSON, gate logs) → giao agent `tl-auditor` (read-only) tiêu hoá,
+    phiên chính chỉ nhận kết luận — giữ context sạch (G5 §11 kế hoạch guard-va-boc-tl-core).
+-6. `git diff` → CHANGELOG.md (mục ★ vX.Y.Z) → commit
++6. `git diff` → commit trước khi đưa ra review, để SHA được review là SHA sẽ đẩy. Phần cập nhật `CHANGELOG.md`
++   (mục ★ vX.Y.Z) và `RELEASE_MANIFEST.json` thuộc phiên phát hành/land; nhánh worker tuân thủ §9 của
++   `docs/PROTOCOL_DA_PHIEN.md` và effective write set, không sửa hai tệp này.
+ 7. Deploy — xem "## Quy ước deploy" bên dưới. KHÔNG tự chạy khi user chưa duyệt.
+    Windows: `.\scripts\deploy-package.ps1 -Pull -Push` · Linux/Cowork: `./scripts/deploy-package.sh --push`.
+    (Cả hai TRONG repo, cùng quy trình, cùng chốt. `upload-skill-to-Package.ps1/.cmd` đã bỏ từ v1.35.83.)
+@@ -1146,7 +1149,7 @@ sau build từ master mới nhất và đã bao gồm việc của phiên trư
+    và xác nhận diff đúng là kiểm kê hợp lệ — kiểm bằng `git diff -- references/golden/` TRƯỚC khi commit.
+ 6. **`core.abbrev` phải = 7 khi chạy gate** (CI ghim `--global`; `deploy-package.sh` ghim repo-local).
+    Không ghim ⇒ golden/determinism/doc-claims-check đỏ giả theo kích thước repo — xem ★ v1.35.78 (r241).
+-7. **Đo nền trước khi nghi bản vá của mình:** gate đỏ ⇒ chạy lại trên `origin/master` sạch, so DELTA. Đỏ sẵn
++7. **Đo nền trước khi nghi bản vá của mình** (lúc deploy; ở nhánh packet theo `ADR-0072` Q3): gate đỏ ⇒ chạy lại trên `origin/master` sạch, so DELTA. Đỏ sẵn
+    thì nói rõ "đỏ sẵn, delta = 0" chứ đừng vá lung tung (cùng doctrine với ngưỡng ruff ở §Quy trình sửa code).
+
+ <important if="phát triển Claude Code artifacts">
+diff --git a/docs/PROTOCOL_DA_PHIEN.md b/docs/PROTOCOL_DA_PHIEN.md
+index 4329a45d1..cb48c1ab8 100644
+--- a/docs/PROTOCOL_DA_PHIEN.md
++++ b/docs/PROTOCOL_DA_PHIEN.md
+@@ -282,6 +282,8 @@ Hồ sơ spec/continuation/handoff phải phân biệt:
+ - **Reviewed candidate**: exact head và tree thật sự đưa ra review, cùng phạm vi diff từ
+   immutable baseline; không mặc nhiên bằng continuation base.
+
++Nhánh đặc tả được review và đẩy lúc nào: `ADR-0072` Q4.
++
+ Gia hạn/thay lease không dời baseline nghiệm thu. Đổi baseline cần quyết định bền và revision
+ Packet/Mission tương ứng; không dùng head mới để làm biến mất diff hoặc lịch sử finding.
+ Các tên trên mô tả nghĩa vụ evidence, không tự thêm field vào schema. Khi schema hiện hành
+@@ -1052,12 +1054,15 @@ Không chạy toàn bộ legacy selftest sau mọi thao tác nhỏ. Gate classif
+ | Tier | Checkpoint | Yêu cầu tối thiểu |
+ |---|---|---|
+ | T0 | inner loop của Executor | test/fragment trực tiếp cho thay đổi; không phải promotion evidence |
+-| T1 | packet worker gate | affected fragments/groups cùng always-on write-set, EOL, security, manifest/package và selector guards |
+-| T2 | trước `ready_for_rereview` | chạy lại T1 trên exact head; full nếu packet sensitive hoặc classifier yêu cầu |
++| T1 | packet worker gate tại máy, trước review | test tập trung cùng always-on write-set, EOL, security, manifest/package và selector guards, trên commit đưa ra review |
++| T2 | tại máy, sau approve, trước push | full một lượt trên đúng SHA được approve |
+ | T3 | integration freeze/`land prepare` | full selftest và release gates trên Windows + Linux cho frozen integration SHA |
+ | T4 | canonical/`merge_group` | full trên candidate canonical, hoặc reuse duy nhất evidence T3 khi toàn bộ exact identity khớp |
+ | T5 | exact release artifact | full smoke/verify trên bundle/artifact có hash sẽ phát hành |
+
++Test tập trung là gì, ngoại lệ được chạy full trước approve, và packet nào vẫn phải chạy full trước review: `ADR-0072` Q1, Q2 và
++*Phạm vi hiệu lực* của nó. Các câu về full tại máy ở mục này đều theo đó.
++
+ Unknown/unmapped path, selector/catalog/runner/shared fixture hoặc global state thay đổi, security/workflow,
+ release/manifest/package, EOL hay gate policy thay đổi phải fallback full; classifier lỗi/không đọc được cũng
+ fallback full. Top-level path filter hoặc job `skipped` không phải evidence: classifier + aggregator bắt buộc tạo
+@@ -1066,13 +1071,13 @@ runner, OS/runtime matrix và artifact hash (nếu có) khớp chính xác; head
+
+ Selector chỉ được activate sau khi legacy harness đã tách thành callable/group cô lập, duration được đo, full có
+ thể chạy song song an toàn, và shadow 2–4 tuần chứng minh affected selection không bỏ sót failure so với full.
+-Trước activation, T1/T2 vẫn chạy full theo policy hiện hành. Lọc output sau khi eager harness đã chạy hoặc shard
++Trước activation, T2 chạy full, không chọn lọc. Lọc output sau khi eager harness đã chạy hoặc shard
+ theo modulo không được coi là tối ưu hay isolation hợp lệ.
+
+-Trong giai đoạn pre-selector, “T1/T2 vẫn chạy full” nghĩa là **một full oracle trên mỗi exact identity**, không
++Trong giai đoạn pre-selector, chỉ cần **một full oracle trên mỗi exact identity**, không
+ phải Executor, Reviewer và CI đều lặp cùng lệnh trên cùng SHA. Executor chạy targeted/component/probe trước; CI
+-ghi checkout identity theo §10.2.2 và phát artifact gồm JSON + output của full selftest; Reviewer validate positive marker,
+-output hash, SHA/tree/base/runner/command/OS/runtime rồi tái dùng lane phù hợp, đồng thời tự chạy probe đối nghịch. Evidence thiếu, đỏ, stale hoặc lệch bất kỳ
++ghi checkout identity theo §10.2.2 và phát artifact gồm JSON + output của full selftest ở những lượt được thiết kế để phát; bên dùng lại validate positive marker,
++output hash, SHA/tree/base/runner/command/OS/runtime rồi tái dùng lane phù hợp; Reviewer tự chạy probe đối nghịch. Evidence thiếu, đỏ, stale hoặc lệch bất kỳ
+ identity nào phải fallback full. Mỗi physical host giữ tối đa một heavy gate; timeout/busy là trạng thái thiếu gate,
+ không được đổi thành pass. Cơ chế dev-side là `.claude/dev/gate_lifecycle.py` và `/gate-targeted`; nó chỉ chống chạy
+ trùng và ghi/validate evidence, **không** tự chọn affected tests và không được quảng bá là A2-05/A2-06 đã activate.
+@@ -1192,8 +1197,10 @@ Mỗi lượt ghi một dòng biên nhận: đường, mục được đo, link
+ chưa đo vẫn chặn. Giữ phân vai, các cổng CI/M9, thẩm quyền merge theo ADR-0060 M7 hoặc `tu_merge` khi đã hiệu
+ lực và Packet không chạm E4, E5 (§13), và quy tắc check bắt buộc còn đỏ bên dưới.
+
+-**Làn quickfix.** Lỗi đỏ ở CI, selftest hay gate do chính Packet đang làm gây ra thì vá trên nhánh ấy theo
+-§12(b). Lỗi do nền, như công cụ, script, workflow hay test dùng chung, thì chủ kho có thể mở một Packet
++**Làn quickfix.** Lỗi đỏ ở CI sau khi đẩy do chính Packet đang làm gây ra thì vá trên nhánh ấy theo
++§12(b). Lỗi selftest hay gate tại máy trước khi đẩy lần đầu đi theo thứ tự và ngoại lệ của `ADR-0072`
++(Q1 và *Phạm vi hiệu lực*): không tiêu thụ lượt push thêm của §12(b), nhưng SHA mới vẫn phải review lại và
++chạy lại các phép kiểm tương ứng. Lỗi do nền, như công cụ, script, workflow hay test dùng chung, thì chủ kho có thể mở một Packet
+ quickfix bằng một comment dẫn run đỏ. Đặc tả quickfix theo schema §3.2 và mang mọi dòng khai hiện hành; phần
+ thân gồm năm mục: lỗi và chữ ký lỗi, nguyên nhân, tệp được sửa, bài đo chứng minh đã vá, ngoài phạm vi. Đóng
+ băng theo §3.2 và ADR-0067 QĐ2. Quickfix chỉ giữ làn nhanh khi diff không quá ba tệp, không chạm E4, E5
+@@ -1228,6 +1235,7 @@ Mutant chết vì setup/import/permission không chứng minh tính chất; thi
+
+ #### 10.2.4 Worker gate và hoàn tất
+
++Mục này tả worker gate chạy đủ trong CI; phần chạy tại máy là T1, T2 của §10.1.
+ Worker gate kiểm generation/spec/write-set, EOL, security paths, offline tests và manifest tạm ngoài repo. Gate
+ dùng primitive hiện có theo nghĩa tương đương:
+
+@@ -1420,7 +1428,7 @@ thứ ba bắt buộc xem lại có nên tiếp tục cách làm đó, không ch
+
+ ### `work-packet` — model-invoked
+
+-Trigger khi agent nhận Issue có lease hợp lệ. Trình tự bắt buộc: đọc protocol → preflight spec/lease/worktree → heartbeat → chỉ sửa effective write set → worker gate → handoff → review offline → đẩy → PR theo ADR-0060. Hoàn tất khi SHA được approve đã đẩy và PR mở ở trạng thái `draft`; run kết thúc trước đó thì run kế nhiệm làm nốt.
++Trigger khi agent nhận Issue có lease hợp lệ. Trình tự bắt buộc: đọc protocol → preflight spec/lease/worktree → heartbeat → chỉ sửa effective write set → worker gate T1 → handoff → review offline tới approve → T2 → đẩy → PR theo ADR-0060; T1, T2 và ngoại lệ ở §10.1. Hoàn tất khi SHA được approve đã đẩy và PR mở ở trạng thái `draft`; run kết thúc trước đó thì run kế nhiệm làm nốt.
+ Quyết định phiên tự đưa thay cho một câu hỏi trước đây (nợ P3, huỷ lượt vì hạ tầng, xét lại cách làm…) ghi vào sổ quyết định uỷ quyền theo `ADR-0067`.
+ Skill từ chối làm việc nếu lease/generation/spec hash sai, cần LIVE, closure thiếu hoặc security path chưa duyệt.
+ Adapter chỉ trỏ các mục protocol và mô tả cú pháp/công cụ riêng của nền; không sao chép schema, stop condition hay
+@@ -1789,6 +1797,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md`
+ | `ADR-0069` | Dừng sớm vòng vá cho đặc tả có dòng khai `tran_dung_som: ADR-0069`: trần trục vòng review mã, trục lời gọi Codex và trục revision đặc tả ở Q2 của ADR (dòng này không chép con số); chạm trần hay dừng cứng thì tách, không `nang_tran`, không hỏi (Q3); lớp lặp cần mục sổ `xet_lai_cach_lam` mới mỗi lượt từ ngưỡng và quá ngưỡng thì tách, ngưỡng ở Q4; bản ghi `verdict_lop.v1` (Q5) | Accepted — không hồi tố; thay đường `nang_tran` và câu E2 khi chạm trần cho đặc tả có dòng khai; máy kiểm, máy đếm có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | **0 cổng** lúc land; nợ `ADR-0069-TRAN-0-CONG`, `ADR-0069-THU-HEP-0-CONG`, `ADR-0069-KE-THUA-0-CONG`, `ADR-0069-VERDICT-CHEP-TAY`, `ADR-0069-LUOT-BO-SOT`, `ADR-0069-DOI-SLUG`, `ADR-0069-CAU-CU-TRONG-PROTOCOL` |
+ | `ADR-0070` | Dọn rác hai đợt quanh nhả lease sau land (đợt 1 trước, đợt 2 sau nhả lease; tag `luu-tru/*` trước khi xoá nhánh `ops/**`), luật xoá nhánh D5, lịch dọn dự phòng, biên nhận `don_rac.v1`; không chặn `landed` | Accepted — không hồi tố; thay phần 30 ngày của `ADR-0028`, thu hẹp `ADR-0058`/`ADR-0059`, sửa `ADR-0060` M7/M8 và `ADR-0067` | **0 cổng** lúc land; `kiem-dong-wp` đọc D10 khi `DON-RAC-B` land |
+ | `ADR-0071` | DeepSeek làm Executor chỉ soạn bản vá: bộ bốn, một vai, điều kiện lease, không tính vào tỷ lệ của `ADR-0041` | Accepted — cấp lease được từ khi packet biên nhận (#1991) land | `ops/lease_publish.py` `_kiem_deepseek`; `.claude/dev/packet_loop.py` `_ds_hop_le`, `cmd_init`, `cmd_record_lease`; `ops/bien_nhan_v2.py` `_thieu`; phần **0 cổng** liệt kê ở điều k |
++| `ADR-0072` | Lúc chạy phép kiểm tại máy: review tới approve rồi mới selftest và bộ nặng; mã nền chỉ chạy cho ca đỏ; đặc tả review tại máy rồi đẩy một lần; lời nhắc đẩy tự động không phải lệnh | Accepted — hiệu lực và packet được loại trừ ở mục *Phạm vi hiệu lực*; thay T1, T2 của `ADR-0035` | **0 cổng** — kỷ luật đọc |
+
+ ### B. ADR ngoài phạm vi protocol — thuộc `scripts/tl.py` và đường phát hành
+
+diff --git a/docs/THE_VONG_VA_REVIEW.md b/docs/THE_VONG_VA_REVIEW.md
+index 57157664d..9b71ecf68 100644
+--- a/docs/THE_VONG_VA_REVIEW.md
++++ b/docs/THE_VONG_VA_REVIEW.md
+@@ -9,6 +9,7 @@ Thẻ không chép con số trần nào: số chỉ ở nguồn. Đọc lại th
+ - `ADR-0068`: review theo lớp cho MỌI lượt review, kể cả review đặc tả và kế hoạch.
+ - `ADR-0067`: chỉ hỏi chủ kho ở E1 tới E5; việc khác tự quyết và ghi sổ `uy_quyen_quyet_dinh.v1`.
+ - `ADR-0055` (cùng `ADR-0052`): trần lời gọi Codex do dòng khai của đặc tả chọn; đếm TRƯỚC mỗi lời gọi.
++- `ADR-0072`: chạy gì trước review, chạy gì sau approve, khi nào chạy mã nền, lúc nào đẩy đặc tả.
+ - `ADR-0044`, `ADR-0053`: trần kích thước; cặp số nào áp do Review Class và dòng khai của đặc tả quyết định.
+ ADR khác tra theo vai ở PROTOCOL §20. Thi công và review: 0017, 0028, 0032, 0034, 0035, 0038, 0040, 0042, 0048,
+ 0050, 0056, 0063. Điều phối và lease: 0023, 0025, 0027, 0029, 0030, 0033. Chỉ khi chạm việc: Windows 0057 tới 0059;
+@@ -31,14 +32,14 @@ hết quota 0024; hết lượt Codex hay chạm trần vòng 0037; đảo vai 0
+ 8. Từ lượt hai: mục `ĐỐI CHIẾU LƯỢT TRƯỚC` xếp TỪNG finding cũ vào đúng bốn nhãn của PROTOCOL §8, có bằng chứng
+    reviewer tự đo, rồi mới kết luận.
+ 9. Vá theo lớp; vá riêng từng biểu hiện chỉ khi verdict ghi lý do cơ chế. Trong vòng vá chạy gate nhắm đích; evidence
+-   đầy đủ chỉ tái dùng khi mọi identity khớp. Nguồn: `ADR-0068` Q1 mục 5, PROTOCOL §8.3, §10.1.
++   đầy đủ chỉ tái dùng khi mọi identity khớp. Nguồn: `ADR-0068` Q1 mục 5, `ADR-0072` Q1, Q2, PROTOCOL §8.3, §10.1.
+ 10. Tiếp tục hay dừng: xét ĐỦ các điều kiện dừng và các trần độc lập của PROTOCOL §12, trần nào chạm trước thì
+     thắng. Lượt Codex sau lượt đầu phải có lý do (`ADR-0052`). Đổi revision hay cắt phạm vi không xoá lịch sử lớp.
+ 11. Một lớp xuất hiện ở ba lượt review khác nhau: DỪNG vá, xét lại cách làm, ghi sổ `loai: xet_lai_cach_lam`.
+     Không hỏi chủ kho, trừ E1 hoặc E3. Nguồn: `ADR-0068` Q1 mục 7, PROTOCOL §12.
+
+ ## D. Push, PR và merge
+-12. Chỉ push khi review offline approve và bất biến (a) của PROTOCOL §12 đạt trên đúng SHA sẽ đẩy, có ghi rc và SHA.
++12. Sau approve chạy gì rồi mới push: `ADR-0072` Q1. Chỉ push khi review offline approve và bất biến (a) của PROTOCOL §12 đạt trên đúng SHA sẽ đẩy, có ghi rc và SHA.
+     Push thêm theo bất biến (b) và `ADR-0060` M5.
+     Hook `pre-push` đòi ghi chú tại máy cho SHA của nhánh khác `master`: dùng `ghi` với `--run-dir` hoặc `--ly-do`, cú pháp xem ở `python .githooks/duyet_truoc_push.py ghi --help`. Ghi chú chỉ chống quên: không thay K4, không miễn luật nào.
+ 13. PR mở ở draft; commit mới thì về draft. Bỏ draft chỉ khi đủ các điều kiện của `ADR-0060` M6. Chưa đủ thì
+diff --git a/docs/adr/0072-review-truoc-selftest-va-do-ma-nen-cho-ca-do.md b/docs/adr/0072-review-truoc-selftest-va-do-ma-nen-cho-ca-do.md
+new file mode 100644
+index 000000000..d955d32f4
+--- /dev/null
++++ b/docs/adr/0072-review-truoc-selftest-va-do-ma-nen-cho-ca-do.md
+@@ -0,0 +1,70 @@
++# ADR-0072: Review tới approve rồi mới chạy selftest; chỉ chạy mã nền cho ca đỏ
++
++- **Trạng thái:** Accepted (@NGAY@, chủ kho `ducthangho` duyệt `spec_hash` `@SPEC_HASH@` của đặc tả wp2072 trên Issue #2072: @URL@)
++
++## Bối cảnh
++
++§10.1 của protocol bản trước đòi chạy trọn bộ trước review. Mỗi lượt vá theo review đổi SHA, nên phải chạy lại hết. Đo ngày
++27-12-2026 trên 104 nhánh packet mở PR từ 01-12-2026 sau khi loại hai nhánh chỉ sửa sổ sách theo diff thực tế (`#1787`, `#1799`):
++9 nhánh đỏ ở lượt `gate` đầu tiên có kết luận; selftest đỏ ở 1 nhánh, bộ test của tệp vừa sửa hay bên dùng nó đỏ ở 8 nhánh,
++và kiểm đăng ký test mới đỏ ở 1 nhánh. Ở #2052, cặp đo mã nền và mã mới đầu tiên mất 97 phút rồi bị bỏ vì review đòi vá.
++Nhiều nhánh đã chạy selftest trước khi đẩy, nên số đo này không nói selftest vô ích; nó nói chạy trước review là chạy lại
++nhiều lần. Chủ kho cho Claude, Codex và Agy phản biện, rồi duyệt đưa kết quả vào kế hoạch CI bản sửa 2 ngày 28-12-2026.
++
++## Quyết định
++
++ADR này đổi **lúc chạy** các phép kiểm tại máy. Nó không đổi cách đọc kết quả, danh sách phép kiểm bắt buộc, điều kiện dùng lại
++evidence hay thẩm quyền miễn. Chỗ khác trong kho chỉ trỏ về đây, không chép lại điều kiện.
++
++**Q1. Thứ tự cho nhánh mã.**
++
++1. Vá, commit tại máy, chạy test tập trung (Q2) và các kiểm rẻ trên đúng commit ấy.
++2. Review trên đúng SHA ấy. Finding P0 tới P2 thì về bước 1. Lặp tới approve trong các trần đang có.
++3. Trên đúng SHA được approve, chạy một lượt mọi phép kiểm mà bất biến (a) ở §12 đòi, trong đó có selftest trọn bộ, cộng bộ test
++   nặng mà đặc tả đòi.
++4. Mọi phép kiểm ở bước 3 đạt thì đẩy một lần và mở PR nháp theo ADR-0060. Đạt hay chưa đọc theo hợp đồng kết quả của chính phép
++   kiểm ấy và §10.2.3; thiếu bằng chứng là chưa đạt.
++5. Chưa đạt thì không đẩy. Phải sửa mã thì về bước 1: SHA mới phải review lại, các bộ đếm trần giữ nguyên.
++
++**Q2. Test tập trung** là bộ test của tệp vừa sửa, bộ test của bên dùng trực tiếp, ca hồi quy của lỗi vừa vá, và phép kiểm đăng ký
++test khi thêm hay đổi tên bộ. Bộ chạy quá hai phút thì chỉ chạy các ca liên quan.
++
++Trước approve không chạy selftest hay bộ nặng, trừ khi reviewer hay Executor cần thấy kết quả của một ca mà ca ấy không gọi riêng
++được, ví dụ ca `rNNN_` của `tl.py --selftest`. Khi ấy chạy cả bộ chứa ca đó. Lượt này dùng lại được ở bước 3 nếu SHA được approve
++chính là SHA ấy và evidence đủ điều kiện dùng lại ở §10.1; không đủ thì bước 3 chạy lại. Phép kiểm chưa chạy ghi `not_run`; ở lượt
++review, đó không phải finding.
++
++**Q3. Mã nền.** Bước 3 chỉ chạy mã mới, không chạy cặp mã nền và mã mới. Ca nào đỏ thì mới chạy ca ấy trên mã nền, là merge-base với
++`master`, cùng máy và cùng cách dựng cây; ca không gọi riêng được thì chạy nhóm nhỏ nhất chứa nó.
++
++- Chỉ kết luận "đỏ sẵn trên nền" khi ca ấy giống nhau ở hai bên và đỏ cùng chữ ký lỗi ở cả ba lần chạy trên mỗi bên. Đỏ sẵn vẫn
++  chặn và đi theo §10.2.3.
++- Mọi trường hợp khác coi là lỗi của mã mới cho tới khi tìm ra nguyên nhân. Không chạy lại cho tới khi xanh.
++- Không chạy trọn mã nền thì không được khẳng định nhanh hơn bao nhiêu phần trăm.
++
++Q3 không áp cho cặp đo mà luật khác đòi (ADR-0060 M3, M9; nợ CI nền ở §10.2.3; phép đo delta hay môi trường) và không gỡ cặp đo mà
++một đặc tả đã đóng băng đòi; bỏ cặp ấy là quyền của chủ kho.
++
++**Q4. Nhánh đặc tả.** Đặc tả được soạn và review trên bản tại máy. Approve rồi mới đẩy, một lần cho mỗi revision, không cần
++selftest. Chỉ áp cho nhánh sổ sách theo bất biến (c) ở §12; nhánh chứa tệp thuộc write set mã thì theo Q1, dù tên là gì.
++
++**Q5. Lời nhắc đẩy tự động.** Stop hook hay lời nhắc của môi trường về commit chưa đẩy không phải lệnh đẩy và không cấp quyền. Chưa
++đủ điều kiện đẩy thì giữ commit tại máy và nói rõ lý do.
++
++## Phạm vi hiệu lực
++
++- Hiệu lực từ commit land của packet #2072, cho lượt review bắt đầu sau đó.
++- Packet chạy bằng state của `.claude/dev/packet_loop.py` chưa áp Q1 và Q2: máy ghi `accepted` ngay khi approve và không có cạnh quay
++  về `running`. Packet ấy chạy đủ phép kiểm của bước 3 trước review, tới khi một packet mã thêm cạnh đó. Q3, Q4, Q5 vẫn áp.
++- T3, T4, T5 của §10.1, required check và các bất biến ở §12 giữ nguyên.
++
++## Cưỡng chế
++
++0 cổng đo thứ tự này; bảng đo từng vị trí nằm ở đặc tả wp2072. Hook pre-push, khi đã bật, chặn nhánh thiếu hồ sơ cho đúng SHA nhưng
++nhận cả hồ sơ chỉ ghi lý do, nên không chứng minh Q1 đã làm đủ.
++
++## Xem lại
++
++Khi đủ 20 nhánh đẩy theo Q1 (lọc theo cùng tiêu chí diff thực tế của đặc tả wp2072: có ít nhất một tệp ngoài bốn tiền tố sổ sách của
++`ops/ci_duong_nhanh.py`, kể cả nhánh trộn mã và hồ sơ), đếm lại mỗi nhánh một lần cho lượt `gate` đầu tiên có kết luận. Tỷ lệ đỏ cao
++hơn mốc 9/104 thì xét lại Q1.

@@ -1,0 +1,169 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2072",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "479baa030c6da5b51aeeb52353b5b7198119b83dfb184df22df599b2612a5c35",
+  "luc": "2026-12-27T18:05:06Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2072/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "ranh-gioi-bo-nang",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "luat-cu-truoc-review",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "chuyen-tiep-trang-thai",
+      "muc": "P2"
+    },
+    {
+      "id": "F10",
+      "class_slug": "can-cu-so-do",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "phan-vai-worker-va-phat-hanh",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "a1-nguon-doi-chieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "t2-dieu-kien-day",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ranh-gioi-bo-nang",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "luat-cu-truoc-review",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ci-sai-thoi-diem",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chung-ma-nen",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chuyen-tiep-trang-thai",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-dau-duong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "can-cu-so-do",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-vai-worker-va-phat-hanh",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "a1-nguon-doi-chieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`sed -n '37,70p' ops/specs/wp2072/kiem.py` xác nhận kiểm nguyên dòng bằng `re.split(r\"\\r?\\n\", ...)`, đếm đúng một lần. Khớp quy ước tại `packet_loop.py:3485`."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "t2-dieu-kien-day",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ADR-0072:15–16,22–26 đã bỏ bảng quyết định chung. Đối chiếu `gate.md:56–77` và PROTOCOL:1146–1164 cho thấy giữ hợp đồng kết quả riêng, yêu cầu bằng chứng dương và disposition cho mục thiếu."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "ranh-gioi-bo-nang",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Import `packet_loop_test.CASES` trên B và cây sau áp cho cùng 155 ID. `ca.py` đạt 155/155. Tuy nhiên phép chia 16 mảnh của PR chỉ nhận 2.047/2.049 ca đăng ký, trái lời khai trọn bộ."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "luat-cu-truoc-review",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`rg -n 'selftest|T2|fallback|CHANGELOG'` trên các điểm gọi cho thấy ngoại lệ Q2 đã được dẫn. Đường fallback `/gate` vẫn bắt chạy lại selftest đã có evidence hợp lệ."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "ci-sai-thoi-diem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`sed -n '354,398p' .github/workflows/ci.yml` khớp PROTOCOL:1077–1083 và `gate-targeted.md:15–16,27`. Đã xử lý PR, đường nhanh và điều kiện identity."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "doi-chung-ma-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ADR-0072:36–45 đã cho chạy nhóm nhỏ nhất chứa ca không gọi riêng được. Đối chiếu `scripts/tl.py:1236–1245,1333–1334` xác nhận harness nguyên khối được xử lý."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "chuyen-tiep-trang-thai",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`packet_loop.py:232,1305` xác nhận `accepted` không có cạnh quay về. Ngoại lệ state và mốc hiệu lực đã thống nhất, nhưng PROTOCOL:1200–1201 vẫn dẫn lỗi selftest local sang §12(b)."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "nghiem-thu-thieu-dau-duong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiểm AST của `kiem.py` cho ba phép kiểm khởi tạo và hai lần `append`. A1 đòi đúng năm dòng. A2 giới hạn đúng bảy đơn vị khóa. A3 đã đặt comment ghi ba mốc sau push."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "can-cu-so-do",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`awk` tái lập `106 10 1 8`. Tám vị trí cổng khớp bảng mới. Đối chiếu lịch sử Git phát hiện ít nhất hai nhánh chỉ sửa hồ sơ vẫn nằm trong mẫu nền."
+    }
+  ]
+}

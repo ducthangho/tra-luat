@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2030-la",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "fd712c558e55f52d3e918bf9100a0b52be661801",
+  "luc": "2026-12-27T11:17:46Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2030-la/review/ma-1/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

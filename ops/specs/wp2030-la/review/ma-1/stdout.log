@@ -1,0 +1,143 @@
+# Review mã wp2030-la — lượt 1
+
+**Approve.** Không phát hiện finding P0, P1, P2 hoặc P3 trên ứng viên được giao.
+
+## 1. Preflight
+
+| Hạng mục | Kết quả |
+|---|---|
+| Base B | `00e522e5defaf43051eb945a68da48f20251bb0f` |
+| reviewed_sha T | `fd712c558e55f52d3e918bf9100a0b52be661801` |
+| Tree T | `b5ed2785bae884714540fd735328e14bf50091fd` |
+| Revision / generation | 3 / 1, khớp lease |
+| Review Class | `sensitive`, khớp classifier |
+| Write set | Đúng hai tệp, +177/-12 |
+| Provider | `openai_codex` |
+| Execution surface / transport | `codex_cli` / `machine/local` |
+| Môi trường | Linux x86_64, Python 3.13.18, Ruff 0.17.8 |
+
+SHA-256 đặc tả đo bằng `git show … | sha256sum` khớp lease:
+
+`0bc67ec1c055ba3d7af5e304f6a80136dd4cc4966fa11516d1d45413df4548c0`
+
+Hai blob nền và băm write set đều khớp. Checkout detached HEAD sạch ở cả hai mốc kiểm tra, kể cả ignored và untracked. Không sửa checkout, không gọi mạng, không ghi GitHub.
+
+## 2. A4 — Mã ghim và phân loại lá
+
+`git rev-parse HEAD:ops/ci_duong_nhanh.py` trả đúng `c3e7944c742825350f338f79325ef394dbf07bc5`, rc 0.
+
+Đã đọc toàn bộ `kiem_symlink_treo_ca_cay` tại `ops/ci_duong_nhanh.py:809–922`, gồm `loai_la` và nơi sử dụng kết quả.
+
+| `os.stat` | `os.lstat` | Kết quả đối chiếu |
+|---|---|---|
+| Tệp thường | Không gọi | Đạt, không dòng |
+| Thư mục | Không gọi | KHONG DO DUOC, `DirEntry.is_dir (la)` |
+| Loại khác | Không gọi | LA |
+| Lỗi đích treo | Symlink | TREO |
+| Lỗi đích treo | Không phải symlink | KHONG DO DUOC, `os.stat (la)` |
+| Lỗi đích treo | Lỗi | KHONG DO DUOC, `os.lstat (la)` |
+| Lỗi khác | Không gọi | KHONG DO DUOC, `os.stat (la)` |
+
+Phép đo độc lập `python3 -B matrix.py` trên bản sao tạm trả rc 0, **195/195 tổ hợp đạt**, bao gồm kiểm tra số lần gọi `lstat` và ưu tiên `winerror` khi xung đột errno.
+
+`python3 -B isdir.py` rc 0 xác nhận giới hạn đã khai trong đặc tả. Khi `is_dir` lỗi, thư mục rơi xuống phần lá được báo KHONG DO DUOC. Tệp thường và symlink tới tệp thường vẫn mất dấu lỗi nếu `stat` sau đó thành công.
+
+## 3. A1 — Ca t145
+
+`ops/ci_duong_nhanh_test.py:1804–1905` so bằng nhau nguyên danh sách, gồm nội dung và thứ tự.
+
+| Nhóm | Số phép so đạt |
+|---|---:|
+| Đối chứng | 1 |
+| Năm errno × hai loại lá | 10 |
+| Sáu lỗi đích treo × ba tình huống | 18 |
+| Cặp errno và winerror xung đột | 5 |
+| Ba symlink hỏng thật xen hai lỗi EIO | 1 |
+| Thư mục lỗi `DirEntry.is_dir` | 1 |
+| **Tổng** | **36/36** |
+
+Bằng chứng tự đo:
+
+- `python3 -B ops/ci_duong_nhanh_test.py --mot-ca t145_la_khong_stat_duoc_la_khong_do_duoc` trên T trả rc 0.
+- Cùng lệnh với test T và mã B trả **rc 3**, đúng vế đỏ. EIO tại `ops/land/x.yaml` bị mã B báo thành LA.
+- `python3 -B trace145.py` trả rc 0, ghi nhận đủ 36 phép so thực thi.
+
+## 4. A2 và A3 — Đột biến và bảo toàn hành vi cũ
+
+`python3 -Bu audit.py` trên bản sao tạm trả rc 0, **63/63 đột biến nhắm đích bị giết**, gồm 23 mới và 40 cũ.
+
+| Đột biến | Bằng chứng đỏ đúng nguyên nhân |
+|---|---|
+| L1–L3 | EIO bị đổi thành LA hoặc mất dòng |
+| L4–L5 | TREO sai khi errno không phù hợp hoặc lá không phải symlink |
+| L6–L9 | Mất lỗi `lstat`, đổi thành TREO hoặc sai nơi gọi |
+| L10–L11 | Thư mục bị báo LA hoặc mất dòng |
+| L12–L15 | Sai tập ENOENT, ENOTDIR, ELOOP, EACCES |
+| L16–L18 | Sai phân loại winerror 1921, 5, 53 |
+| L19–L21 | Bỏ từng mã 2, 3, 1921 |
+| L22 | Nội dung dòng TREO bị chèn chữ |
+| L23 | Thứ tự năm dòng bị thay đổi |
+
+Đã đối chiếu từng tên và phép thay L1–L23 với bảng đặc tả. Cả 23 đều có `t145` xanh trên mã gốc và đỏ rc 3 trên mã đột biến.
+
+So AST của hai tệp test sau khi loại phần bổ sung và chuẩn hóa đúng sáu mẫu neo được phép cho kết quả bằng nhau.
+
+- B có 145 ca và 645 đột biến.
+- T có 146 ca và 668 đột biến.
+- Sáu đột biến cũ chỉ đổi mẫu neo. Phần thay và ca đích giữ nguyên.
+- Không phát hiện ca cũ bị xóa, đổi tên, đổi kỳ vọng hay thêm nhánh bỏ qua.
+
+Chín ca `t144`, `t145`, `t20zi` đến `t20zo` đều đạt rc 0. Lần đầu `t20zo` gặp rc 4 do sandbox chặn socket Unix. Lần chạy lại ngoài sandbox trên bản sao tạm đạt, gồm cả năm đột biến bị ảnh hưởng bởi lỗi thiết lập.
+
+## 5. Bảng lớp theo ADR-0068
+
+Đối chiếu lịch sử bốn verdict đặc tả với SHA T.
+
+| class_slug | Nguồn | Phép kiểm đóng lớp | Trạng thái |
+|---|---|---|---|
+| `loi-la-khong-luon-lam-do` | Đặc tả lượt 1, F01 | Tiêm lỗi `is_dir`, đối chiếu giới hạn đã ghi | Không tái mở |
+| `winerror-bi-errno-che` | Đặc tả lượt 1–2, F02 | Ma trận độc lập và L16–L21 | Không tái mở |
+| `t145-khong-so-nguyen-danh-sach` | Đặc tả lượt 1, F03 | 36 phép so, L22 và L23 | Không tái mở |
+
+Lượt mã 1 có **0 finding, 0 lớp mở, 0 biểu hiện mới**. P0 = 0, P1 = 0, P2 = 0, P3 = 0.
+
+## 6. Gate và giới hạn bằng chứng
+
+| Phép kiểm | Trạng thái | Bằng chứng |
+|---|---|---|
+| `git diff --check HEAD^ HEAD` | `passed` | rc 0 |
+| Ruff `--no-cache --select F` trên hai tệp | `passed` | B và T đều rc 0 |
+| `loi_ruff_ci()` | `passed` | 3 kiểm tra, 0 lỗi |
+| `packet_loop.py doctrine-scan --root .` | `passed` | rc 0, sạch, 20 tệp |
+| Chín ca nhắm đích | `passed` | 9/9 |
+| Đột biến nhắm đích | `passed` | 63/63 |
+| Bare Ruff trên `scripts/tl.py` | `failed` | B và T cùng rc 1, cùng 12 F821, `cmp` rc 0 |
+| Trọn bộ 146 ca và 668 đột biến | `not_run` | Theo chỉ thị review |
+| `scripts/tl.py --selftest` | `not_run` | Chưa đo trong lượt này |
+| Windows, CI PR, full mutant audit | `not_run` | Chưa có bằng chứng trên T |
+
+Không có ca nhắm đích bị `skipped`. Lỗi Ruff ngoài write set là nợ nền đã xác minh, không phát sinh từ diff này.
+
+**Windows = `required`.** Theo ADR-0060 M3, bước 1 không khớp vì đây là packet mã. Bước 2 khớp vì đặc tả khai `windows: required`. Dừng phân loại tại bước 2.
+
+**full_mutant_audit = `required`.** Theo M9, diff chạm hai tệp Python trong `ops/`.
+
+**CHƯA ĐỦ ĐIỀU KIỆN MERGE** do còn thiếu bằng chứng nghiệm thu đầy đủ, Windows, CI, full mutant audit và thẩm quyền merge neo SHA.
+
+## 7. Biên nhận
+
+Đã xuất `verdict_lop.v1` tại:
+
+`/tmp/tmp.vaqoZg5wN2/ma-1.json`
+
+Lệnh `python3 -B .claude/dev/packet_loop.py kiem-verdict /tmp/tmp.vaqoZg5wN2/ma-1.json` trả rc 0.
+
+```text
+kiem-verdict HỢP LỆ: wp2030-la ma-1 ket_luan=approve
+```
+
+Bằng chứng chạy nhắm đích lưu tại `/tmp/tmp.vaqoZg5wN2/audit2.log`.
+
+Verdict chỉ duyệt mã trên đúng SHA `fd712c558e55f52d3e918bf9100a0b52be661801`.
+
+KET_LUAN: approve

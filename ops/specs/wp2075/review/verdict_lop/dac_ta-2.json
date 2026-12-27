@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2075",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "fa1daf0c49ec5482d9bba476cf2d3ed787c06a8b961910562d7a532f6877c906",
+  "luc": "2026-12-27T18:21:27Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "runs2/77274d5d/ket-qua.json sha256=72634893c56871da21a345cfe2c59e454304cec0e5dfdda48a69b7d787e1022e",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "chuan-hoa-dinh-danh-lech-b-c1",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mien-trang-thai-khong-khop-danh-muc-b",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "chuan-hoa-dinh-danh-lech-b-c1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đo độc lập trên B0 bằng Python -B, rc=0. Với x=U+0390 và y=U+0399 U+0308 U+0301, công thức r1 cho hai chuỗi khác nhau, còn doi_chieu._chuan và kiem_ke._chuan đều cho U+0390 ở cả hai đầu vào. kiem_ke từ chối cặp key trên cả Linux và Windows với ValueError trung key cong_cu. A1 r2 dòng 45–46 dùng đúng NFC(NFC(s).casefold()) cho key, actionlint và đích Windows, giữ đích Linux nguyên văn. A2 giữ chuỗi gốc. A4 dòng 64 và A5 dòng 71 khóa phản chứng cùng mutant bỏ NFC cuối. Không còn biểu hiện cùng cơ chế trong đặc tả."
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "mien-trang-thai-khong-khop-danh-muc-b",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đo độc lập bằng danh_muc_khoa._danh_gia trên B0, rc=0. Với approved_version='1', verified=True, bốn bộ (latest_released,watch_stale,status) lần lượt là (None,True,stale), (None,False,stale), ('1',False,ok), ('2',False,update_available). Đo thêm ('3',False,update_available) và ('2',True,stale). A1 r2 dòng 44–46 loại None, bắt buộc hai cờ đúng và kiểm quan hệ status với phiên bản ở cả hai hàm. A4 dòng 65 quy định rõ ca âm, ca dương, tráo status và trôi latest. A5 dòng 71 kiểm mutant bỏ tương quan. Không còn mâu thuẫn với miền đủ điều kiện của B."
+    }
+  ]
+}

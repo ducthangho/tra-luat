@@ -11,6 +11,14 @@ NHE = ["ops/nhanh_don_duoc_test.py", ".claude/hooks/pretooluse_guard_test.py", "
 CHE_DO_T = dict(zip(NHE, ["nhe", "nhe", "nhe", "day_du"]))   # chế độ khi PR chỉ đổi ci_dang_ky_test.py; mọi bộ khác là day_du
 WP1460 = "wp1460-hop-dong-lenh-kiem-dot-bien"
 MOI = "p2052-"
+CA_MOI = """
+vai-mot-minh vai-khong-co vai-di-kem nhan-tot nhan-rc-1 nhan-loi-ha-tang nhan-rong nhan-mat-dong-tong nhan-tong-lech nhan-tong-0 nhan-tong-khong-cuoi
+nhan-hai-tong nhan-thieu-ca nhan-trung-ten nhan-co-lot N1-tuan-tu-tai-cho N1-phan-chung-do-van-chay-bo N1-bo-do N2-dat N2-bo-do N2-con-do-van-in-tron
+N2-con-nem-la-do tien-kiem-do-bo-phan-chung-van-chay-bo N2-chay-chong-nhau long-nhau-het-gio-don-ca-chau dot-bien-nen dot-bien-dau-khong-noi
+dot-bien-vai-nhan-di-kem dot-bien-vai-chi-xet-dau dot-bien-bo-rc dot-bien-bo-loi-ha-tang dot-bien-bo-so-tong dot-bien-nhan-tong-0
+dot-bien-bo-tong-cuoi dot-bien-nhan-hai-tong dot-bien-bo-dem-ca dot-bien-bo-trung-ten dot-bien-bo-lot dot-bien-N2-tuan-tu dot-bien-N2-bo-qua-bo
+dot-bien-N1-cat-som dot-bien-tien-kiem-do-khong-chay-bo cli-chay cli-help cli-viet-tat cli-gia-tri
+""".split()   # DANH SÁCH ĐÓNG 46 ca mới, không kèm tiền tố: 25 ca, 4 ca CLI, 1 ca nền, 16 đột biến
 CHE = [   # (bộ | None = mọi nơi, mẫu, thay): DANH SÁCH ĐỦ những gì được phép khác giữa hai lượt cùng mã trên cùng máy
     (None, r"/tmp/[\w./-]+|/home/runner/[\w./-]+", "<đường dẫn>"),
     (None, r"\bin \d+\.\d+s\b|\b\d+[.,]\d+ ?(?:s|giây|giay)\b", "<thời gian>"),
@@ -55,14 +63,14 @@ def doc(chu):
 
 
 def dung_ca(pc_b, pc_t, goc):
-    """Tiền kiểm và phản chứng của B phải thành của T sau ĐÚNG các thay đổi này: B bỏ qua ca WP1460 với gốc là B, T chạy nó một lần; thêm ca có tiền tố MOI; số tổng tăng tương ứng."""
+    """Tiền kiểm và phản chứng của B phải thành của T sau ĐÚNG các thay đổi này: B bỏ qua ca WP1460 với gốc là B, T chạy nó một lần; thêm đúng 46 ca ở CA_MOI; số tổng tăng tương ứng."""
     mau = r"ĐỘT BIẾN (.*): ĐỎ đúng"
     ten_b, ten_t = ([m[1] for m in (re.fullmatch(mau, x) for x in p) if m] for p in (pc_b, pc_t))
     moi = [x for x in ten_t if x.startswith(MOI)]
     bo_qua = [x for x in pc_b if x.startswith("BỎ QUA " + WP1460 + ": ")]
     b = [re.sub(r"^(ĐỘT BIẾN wp1460: .*) · bỏ qua 1$", r"\1", x) for x in pc_b if x not in bo_qua]
     t = [x for x in pc_t if not re.fullmatch(rf"ĐỘT BIẾN (?:{WP1460}|{MOI}.*): ĐỎ đúng", x)]
-    dat = (moi and len(set(ten_t)) == len(ten_t) and len(bo_qua) == 1 and bo_qua[0].endswith(" GỐC " + goc[:7]) and WP1460 not in ten_b and ten_t.count(WP1460) == 1
+    dat = (sorted(moi) == sorted(MOI + x for x in CA_MOI) and len(set(ten_t)) == len(ten_t) and len(bo_qua) == 1 and bo_qua[0].endswith(" GỐC " + goc[:7]) and WP1460 not in ten_b and ten_t.count(WP1460) == 1
            and b[:-1] == t[:-1] and [b[-1], t[-1]] == [f"PHẢN CHỨNG: {n}/{n} đỏ đúng" for n in (len(ten_b), len(ten_t))] and len(ten_t) == len(ten_b) + len(moi) + 1)
     return bool(dat) and not any(re.search(r": LỌT\b", x) for x in pc_b + pc_t), len(ten_b), moi
 
@@ -82,12 +90,12 @@ def cham(v, kho, sha_b, sha_t):
     mot_lan = all([k for k, _ in x["bo"]] == [k for k, _ in x["cd"]] and len(dict(x["bo"])) == len(x["bo"]) and x["mot"] and not x["du"] for x in (B, T))
     return [
         ("cay", "đúng SHA và tree của B, T; không tệp lạ; mã thoát 0", (db["cay"], dt["cay"]) == cay and db["rc"] == dt["rc"] == ["0"]),
-        ("cong_cu", "hai lượt cùng công cụ, cùng 4 nhân, và đúng bản ci.yml của B ghim: " + " · ".join(x.strip() for x in gh), db["may"] == dt["may"] and all(g in db["may"] for g in gh) and "\nnhan 4" in db["may"]),
+        ("cong_cu", "hai lượt cùng công cụ, cùng 4 nhân, và đúng bản ci.yml của B ghim: " + " · ".join(x.strip() for x in gh), db["may"] == dt["may"] and all(g in db["may"] for g in gh) and "nhan 4" in db["may"].split("\n")),
         ("dat", "hai lượt đều TỔNG: ĐẠT, mọi bộ mã 0", all(x["tong"] == "TỔNG: ĐẠT" and set(x["rc"]) == {0} for x in (B, T))),
         ("ke_hoach", "N = 2, cùng kế hoạch, cùng thứ tự; mỗi bộ chạy đúng một lần; chế độ đúng nhóm PR này",
          B["N"] == T["N"] == 2 and mot_lan and len(B["kh"]) == 4 and B["kh"] == T["kh"] and B["cd"] == T["cd"] and dict(T["cd"]) == {**{k: "day_du" for k, _ in T["cd"]}, **CHE_DO_T}),
         ("bo", f"{len(B['bo'])} bộ, {sum(len(x) for _, x in B['bo'])} dòng: B và T trùng nguyên văn", len(B["bo"]) > 1 and all(len(x) > 1 for _, x in B["bo"]) and dict(B["bo"]) == dict(T["bo"])),
-        ("phan_chung", f"tiền kiểm và phản chứng: {nb} ca của B còn nguyên văn ở T; thêm ca WP1460 và {len(moi)} ca {MOI}*", ca),
+        ("phan_chung", f"tiền kiểm và phản chứng: {nb} ca của B còn nguyên văn ở T; thêm ca WP1460 và đúng {len(CA_MOI)} ca {MOI}*", ca),
         ("thoi_gian", f"T bằng {dt['giay'] / db['giay']:.3f} thời gian của B (tối đa 0,90)", dt["giay"] <= 0.90 * db["giay"]),
     ], moi, f"CPU theo `time` của Bash, chỉ để tham khảo: B {db['cpu']:.0f} s, T {dt['cpu']:.0f} s"
 
@@ -107,6 +115,11 @@ def _lap_bo(x):   # chép lại khối log của bộ đầu tiên ngay sau nó
     return x[:j] + x[i:j] + x[j:]
 
 
+def _bot_ca_moi(x):
+    x = re.sub(rf"^ĐỘT BIẾN {MOI}.*: ĐỎ đúng\n", "", x, count=1, flags=re.M)
+    return re.sub(r"^PHẢN CHỨNG: (\d+)/\d+", lambda m: f"PHẢN CHỨNG: {int(m[1]) - 1}/{int(m[1]) - 1}", x, flags=re.M)
+
+
 def _b_chay_1460(x):   # B chạy ca WP1460 thật: có dòng ca, tổng tăng 1, không còn khai bỏ qua
     x = re.sub(rf"^BỎ QUA {WP1460}: .*$", f"ĐỘT BIẾN {WP1460}: ĐỎ đúng", x, count=1, flags=re.M).replace(" · bỏ qua 1\n", "\n", 1)
     return re.sub(r"^PHẢN CHỨNG: (\d+)/\d+", lambda m: f"PHẢN CHỨNG: {int(m[1]) + 1}/{int(m[1]) + 1}", x, flags=re.M)
@@ -120,6 +133,8 @@ HONG = [  # (tên, khoá bị làm hỏng, cách làm hỏng, ĐÚNG tập dòng
     ("một bộ ở T có mã khác 0", ("t",), lambda x: re.sub(r'"rc": ?0\b', '"rc": 1', x, count=1), {"dat"}),
     ("bốn luồng ở cả hai", ("b", "t"), lambda x: re.sub(r'"N": ?2\b', '"N": 4', x), {"ke_hoach"}),
     ("T mất một ca phản chứng cũ", ("t",), _bo_dong(r"^ĐỘT BIẾN (?!p20\d\d-).*: ĐỎ đúng\n"), {"phan_chung"}),
+    ("T thiếu một ca mới, tổng tự khớp", ("t",), _bot_ca_moi, {"phan_chung"}),
+    ("T đổi tên một ca mới, cùng tiền tố", ("t",), lambda x: x.replace("ĐỘT BIẾN " + MOI, "ĐỘT BIẾN " + MOI + "la-", 1), {"phan_chung"}),
     ("T thêm một ca lạ", ("t",), lambda x: x.replace("ĐỘT BIẾN " + MOI, "ĐỘT BIẾN la-", 1), {"phan_chung"}),
     ("T có ca LỌT", ("t",), lambda x: x.replace(": ĐỎ đúng\n", ": LỌT\n", 1), {"phan_chung"}),
     ("B cũng chạy ca WP1460", ("b",), _b_chay_1460, {"phan_chung"}),
@@ -131,6 +146,7 @@ HONG = [  # (tên, khoá bị làm hỏng, cách làm hỏng, ĐÚNG tập dòng
     ("cây có tệp lạ", ("dau_t",), lambda x: x.replace(" tep_la 0", " tep_la 1", 1), {"cay"}),
     ("ruff sai bản ở cả hai lượt", ("dau_b", "dau_t"), lambda x: re.sub(r"^ruff \d[\w.]*$", "ruff 0.0.1", x, flags=re.M), {"cong_cu"}),
     ("máy 2 nhân ở cả hai lượt", ("dau_b", "dau_t"), lambda x: x.replace("\nnhan 4", "\nnhan 2"), {"cong_cu"}),
+    ("máy 40 nhân ở cả hai lượt", ("dau_b", "dau_t"), lambda x: x.replace("\nnhan 4", "\nnhan 40"), {"cong_cu"}),
     ("node khác bản ở T", ("dau_t",), lambda x: re.sub(r"^v\d+", "v1", x, flags=re.M), {"cong_cu"}),
     ("một bộ khác chế độ ở B", ("b",), lambda x: re.sub(r'("duong_dan": "ops/ci_provenance_test\.py", [^{}]*"che_do": )"day_du"', r'\1"nhe"', x), {"ke_hoach"}),
     ("T không nhanh hơn", ("dau_t",), lambda x: re.sub(r"real [\d.]+", "real 99999", x), {"thoi_gian"}),

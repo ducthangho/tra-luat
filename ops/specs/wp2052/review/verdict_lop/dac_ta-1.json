@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2052",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "f466aff4e693a8a7ffe25ff19ac58f8d32be70b4586bf9f1cd9f93e67727d509",
+  "luc": "2026-12-27T12:31:52Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2052/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "child-case-inventory",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "registry-early-exit",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "sample-group-classification",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "sample-group-classification",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "child-case-inventory",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "registry-early-exit",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [
+        "F02",
+        "F04",
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

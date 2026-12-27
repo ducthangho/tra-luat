@@ -4,8 +4,10 @@
 # Mọi phép dò gán vào biến trước rồi mới in: `echo "$(lệnh)"` nuốt mã thoát của lệnh.
 set -eu
 K=$1 X=$2 B=$3 T=$4 V=$5 R=$6
-case $R in /tmp/*) ;; *) echo "thư mục ra phải ở dưới /tmp: bộ chấm chỉ che đường dẫn ấy" >&2; exit 2 ;; esac
+[[ $R =~ ^/tmp/[A-Za-z0-9_./-]+$ && $R != *..* ]] || { echo "thư mục ra phải ở dưới /tmp, chỉ gồm chữ không dấu, số và _ . / -, không có ..: bộ chấm chỉ che được đường dẫn như vậy" >&2; exit 2; }
 [ "$X" = "$B" ] || [ "$X" = "$T" ] || { echo "SHA chạy phải là B hay T" >&2; exit 2; }
+dau=$(git -C "$K" rev-parse HEAD)
+[ "$dau" = "$T" ] || { echo "HEAD của kho không phải T" >&2; exit 2; }
 mkdir "$R" "$R/home"
 git -c advice.detachedHead=false clone -q --no-local "$K" "$R/cay"
 cd "$R/cay"
@@ -22,7 +24,7 @@ la=$(git status --porcelain --ignored)
   # shellcheck disable=SC2016
   env -i "${MT[@]}" bash --norc -euo pipefail -c '
     python -VV; python -c "import yaml, importlib.metadata as m; print(\"PyYAML\", yaml.__version__, \"jsonschema\", m.version(\"jsonschema\"))"
-    for x in python git ruff actionlint shellcheck node; do p=$(command -v "$x"); echo "$x $p"; done
+    for x in python git ruff actionlint shellcheck node diff sh sleep; do p=$(command -v "$x"); echo "$x $p"; done
     test -x /usr/bin/ssh-keygen; echo "ssh-keygen /usr/bin/ssh-keygen"
     git --version; ruff --version; actionlint --version; shellcheck --version; node --version; n=$(nproc); echo "nhan $n"'
   date -u +'bat_dau %FT%TZ'; } > "$R/dau.txt" 2>&1

@@ -45,7 +45,8 @@ px connect -ConfigPath '<ConfigPath>' -RepositoryRoot '<RepoRoot>' -TargetId '<T
 ```
 - Model id lấy đúng nguyên văn từ `px models`. Id thuộc provider `P` khi nó bằng `P`, hoặc bắt đầu bằng `P:` (dạng Proxima quảng bá,
   ví dụ `chatgpt`, `chatgpt:thinking`), hoặc bắt đầu bằng `P/` (dạng cũ). So Ordinal; provider không được chứa `/` hay `:`.
-- Chỉ `connect` nhận `-Credential` (PSCredential); hành động khác không hỏi và không đọc thông tin đăng nhập.
+- Chỉ `connect` nhận `-Credential` (PSCredential, đăng nhập WinRM); hành động khác không hỏi và không đọc thông tin đăng nhập ấy.
+  Khóa API của gateway là chuyện riêng: xem [hướng dẫn proxy và profile](PROXY-OPERATIONS.md).
 - Không suy diễn: `ask` khi chưa `use` (và không có `-Model`) báo `NoModelSelected`; model không được quảng bá báo
   `ModelNotAdvertised`. Không fallback sang model hay đích khác, không tự thử lại.
 - Kết quả `ask` (từ 2.2.0): `answer` đã bỏ mọi khối `<ElicitationsGroup …>…</ElicitationsGroup>` hoàn chỉnh (tên thẻ so Ordinal);

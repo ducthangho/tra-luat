@@ -27,8 +27,9 @@ khi cấu hình dịch vụ khớp hợp đồng module.
 
 Trước khi nghiệm thu, cần đóng gói và kiểm thử runtime Windows có xác thực theo
 [Packet #1593](https://github.com/ducthangho/tra-luat/issues/1593), rồi kiểm kết nối có xác thực
-giữa caller và gateway. Bản `px` hiện tại gửi Bearer cho models và ask khi tiến trình gọi có
-`PROXIMA_API_KEY`, còn status chưa gửi Bearer. Cách cấp khóa chỉ trong tiến trình và tích hợp
+giữa caller và gateway. Bản `px` hiện tại gửi Bearer cho models và ask khi tiến trình trực tiếp gửi HTTP
+tới gateway có `PROXIMA_API_KEY`, còn status chưa gửi Bearer. Đích Local thì đó là tiến trình chạy `px`.
+Đích Remote thì đó là tiến trình trên máy đích; `px` không chuyển khóa từ máy gọi sang. Cách cấp khóa chỉ trong tiến trình và tích hợp
 status với runtime có xác thực cần kiểm thử trước khi rollout. Lệnh `px setup` và quản lý proxy
 bằng CLI là phần triển khai riêng.
 

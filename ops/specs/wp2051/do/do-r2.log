@@ -1,0 +1,23 @@
+# do-r2.log — log goc cua luot do r2 (giu nguyen, chi bo loi khuyen 'detached HEAD' cua git).
+# Dong 1: gio commit M. Luot chay bo test tren clone m2 (bat dau ... rc=1, xong) chay nen; hai lan ai-dang-giu chen vao giua.
+# Lan ai-dang-giu thu nhat CHAN [12] (nhanh master cuc bo tut sau origin/master; tail -1 chi in dong PHAM_VI);
+# chua bang 'git branch -f master refs/remotes/origin/master' va bo upstream cua nhanh ho so, roi do lai: NGUOI_GIU 0.
+2026-12-27T12:31:27Z
+M=f659696717f9699df0d912091ffc7867491b38b1
+f659696717f9699df0d912091ffc7867491b38b1 a7b7a5f05889395fad0920ff0309f42d3b91b1d5
+diff --git a/.claude/dev/agy_route_test.py b/.claude/dev/agy_route_test.py
+index 9b21c17..2d8e6a1 100644
+--- a/.claude/dev/agy_route_test.py
++++ b/.claude/dev/agy_route_test.py
+@@ -155 +155 @@ class Ban:
+-            shutil.copyfile(nguon_b1, goc / "ops" / "cloud_agent_creds.py")
++            shutil.copy2(nguon_b1, goc / "ops" / "cloud_agent_creds.py")
+1	1	.claude/dev/agy_route_test.py
+clone m2 HEAD=f659696717f9699df0d912091ffc7867491b38b1 mode=644 status=0
+bat dau 2026-12-27T12:31:38Z
+ai-dang-giu luc 2026-12-27T12:32:14Z, origin/master=cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+PHẠM_VI: quét refs/heads/*; nhánh cục bộ tụt sau origin/<cùng tên> sẽ bị CHẶN
+ai-dang-giu luc 2026-12-27T12:32:20Z, origin/master=cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+NGƯỜI_GIỮ 0: không có
+rc=1
+xong 2026-12-27T12:34:46Z

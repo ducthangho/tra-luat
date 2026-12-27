@@ -87,3 +87,8 @@ land_obligations:
 - merge do chủ kho duyệt neo SHA (ADR-0060 M7); rút hạn lease ngay sau land.
 - Tệp lease và đặc tả không vào nhánh mã.
 pham_vi_e: Không chạm E4, E5. Mọi lời miễn và merge hỏi chủ kho riêng.
+da_bi_thay_the: wp2051-r2-g2-antigravity
+da_bi_thay_the_ly_do: >-
+  Chu kho doi executor wp2051 sang Antigravity va giao phien session_015GtxrZLX6kapqVuph5gZeM thi cong (#2051
+  issuecomment-8121321679). Phien giu lease nay (session_015Gtxrc81NPbVKkL5rgy99i) xac nhan da dung luc 13:21Z;
+  nhanh agent/wp2051-r2-g1-claude chua push, commit cuc bo 229408b khong dung tiep.

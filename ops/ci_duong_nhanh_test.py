@@ -34,6 +34,7 @@ from __future__ import annotations
 import ast
 import concurrent.futures
 import contextlib
+import errno
 import importlib.util
 import io
 import json
@@ -1743,6 +1744,56 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
             pd = phan_dong(m.kiem_symlink_treo_ca_cay(kho))
             bang(len(pd) == 1 and pd[0][0] == "TREO" and re.fullmatch(rf"ops/specs/c/{ten[0]}(?:/l)+", pd[0][1]),
                  f"{nhan}: chuoi khong vong qua gioi han phan giai phai DO, dung mot dong TREO tu dau chuoi: {pd}")
+
+
+@ca
+def t144_loi_duyet_cay_in_errno_va_noi_goi():
+    """`OSError` tran gom nhieu ma loi: dong KHONG DO DUOC phai in ten va so errno cung NOI GOI (`os.walk` hay `os.stat`), kem dung
+    duong dan (#2015). errno va duong dan DOC LAP: thieu cai nay khong lam mat cai kia. Cac loi trung nhau trong mot lan duyet van ra du dong."""
+    m = nap_module()
+    that = {"scandir": os.scandir, "stat": os.stat}
+
+    def loi_gia(so, duong):
+        e = OSError("loi gia") if so is None else OSError(so, "loi gia")
+        e.filename = duong
+        return e
+
+    def do(**loi):   # ten ham cua `os` -> {duong dan: ngoai le nem ra khi ham ay cham dung duong ay}
+        def gia(ham):
+            def goi(p=".", *a, **k):
+                if isinstance(p, str) and p in loi[ham]:
+                    raise loi[ham][p]
+                return that[ham](p, *a, **k)
+            return goi
+        with mock.patch.multiple(os, **{h: gia(h) for h in loi}):
+            return m.kiem_symlink_treo_ca_cay(kho)
+
+    def dong(e, ten, so, noi):
+        return ("KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: "
+                f"{type(e).__name__}[{ten}/{so}] tai {noi}: {e.filename!r}")
+    with _cay_tam(NEN_DIA) as kho:
+        b = str(kho / "ops" / "specs")
+        bang(m.kiem_symlink_treo_ca_cay(kho) == [], "doi chung: khong tiem loi thi khong dong nao")
+        ma = [(x, getattr(errno, x), b) for x in ("EIO", "EMFILE", "ENOMEM", "ENOENT")]
+        ma += [("khong_ro", 10 ** 6, b), ("khong_ro", None, None), ("EMFILE", errno.EMFILE, None), ("khong_ro", None, b)]
+        for ham, noi in (("scandir", "os.walk"), ("stat", "os.stat")):
+            for ten, so, duong in ma:
+                e = loi_gia(so, duong)
+                mong = [dong(e, ten, so, noi)]
+                duoc = do(**{ham: {b: e}})
+                bang(duoc == mong, f"{noi} {ten}/{so} {duong!r}: mong {mong}, duoc {duoc}")
+        # nhieu thu muc loi trong MOT lan duyet, du kieu trung nhau: cung errno, cung noi, cung duong dan None, ca dong y het
+        loi, mong = {"scandir": {}, "stat": {}}, []
+        for i, (ham, noi) in enumerate((("scandir", "os.walk"), ("stat", "os.stat")) * 6):
+            d = kho / "ops" / f"n{i}"
+            if i in (4, 5, 10, 11):   # khac cha, cung ten cuoi, moi noi goi mot cap
+                d = d / "cung"
+            d.mkdir(parents=True)
+            ten, co_duong = ("EIO" if i < 2 else "EMFILE"), i not in (6, 7, 8, 9)
+            e = loi[ham][str(d)] = loi_gia(getattr(errno, ten), str(d) if co_duong else None)
+            mong.append(dong(e, ten, e.errno, noi))
+        duoc = do(**loi)
+        bang(sorted(duoc) == sorted(mong), f"nhieu thu muc loi: moi loi dung mot dong, mong {mong}, duoc {duoc}")
 
 
 def _tao_socket(thu_muc, ten):
@@ -5614,7 +5665,20 @@ DOT_BIEN = [
     ("vong_khong_phat_hien", _ma("            if dd in tren:\n", "            if False:\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
     ("vong_chi_so_thu_muc_cha", _ma("            if dd in tren:\n", "            if dd == danh_tinh(goc):\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
     ("vong_bao_ca_tham_lai_khong_vong", _ma("            if dd in tren:\n", "            da = to_tien.setdefault('', set())\n            moi = dd not in da\n            da.add(dd)\n            if dd in tren or not moi:\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
-    ("vong_danh_tinh_nuot_loi", _ma("            khong_doc_duoc(e)\n            return None\n", "            return None\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
+    ("vong_danh_tinh_nuot_loi", _ma("            khong_doc_duoc(e, \"os.stat\")\n            return None\n", "            return None\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
+    # #2015: dong KHONG DO DUOC thieu ten errno, thieu so, thieu hay sai noi goi
+    ("loi_duyet_bo_errno", _ma("{type(e).__name__}[{ma}] tai", "{type(e).__name__} tai"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_bo_ten_errno", _ma("{errno.errorcode.get(e.errno, 'khong_ro')}/{e.errno}", "{e.errno}"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_bo_so_errno", _ma("'khong_ro')}/{e.errno}\"", "'khong_ro')}\""), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_bo_noi_goi", _ma("[{ma}] tai {noi}: ", "[{ma}]: "), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_stat_ghi_nham_walk", _ma('khong_doc_duoc(e, "os.stat")', "khong_doc_duoc(e)"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_walk_ghi_nham_stat", _ma('noi="os.walk"', 'noi="os.stat"'), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_bo_qua_khi_errno_la", _ma("        ma = f\"{errno.errorcode", "        if e.errno not in errno.errorcode:\n            return\n        ma = f\"{errno.errorcode"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_chi_ghi_loi_dau", _ma("        ma = f\"{errno.errorcode", "        if loi:\n            return\n        ma = f\"{errno.errorcode"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_gop_theo_errno", _ma("        loi.append(\"KHONG DO DUOC: khong duyet", "        if any(f\"[{ma}]\" in x for x in loi):\n            return\n        loi.append(\"KHONG DO DUOC: khong duyet"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_gop_dong_y_het", _ma("        loi.append(\"KHONG DO DUOC: khong duyet", "        if any(x.endswith(f\"[{ma}] tai {noi}: {e.filename!r}\") for x in loi):\n            return\n        loi.append(\"KHONG DO DUOC: khong duyet"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_gop_theo_ten_cuoi", _ma("        loi.append(\"KHONG DO DUOC: khong duyet", "        if e.filename and any(f\"[{ma}] tai {noi}: \" in x and x.endswith(os.path.basename(e.filename) + \"'\") for x in loi):\n            return\n        loi.append(\"KHONG DO DUOC: khong duyet"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_mat_errno_khi_thieu_duong", _ma("        ma = f\"{errno.errorcode", "        if e.filename is None:\n            e.errno = None\n        ma = f\"{errno.errorcode"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
     # (4) khu trung thu muc DA VAO (toan cuc, im lang): lot chuoi khong vong khi thu tu ten dua duong ngan toi truoc
     ("chuoi_khu_trung_da_vao_toan_cuc", (MA, lambda vb: thay_mot(thay_mot(vb, _NEO_TREN, _NEO_TREN + "        to_tien.setdefault('', set()).update(tren)\n"), "            if dd in tren:\n", "            if dd in to_tien[''] and dd not in tren:\n                continue\n            if dd in tren:\n")), ("t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do",)),
     # (5) la: bo chot tep thuong; noi danh sach cho phep them FIFO / socket; doc la KHONG theo symlink

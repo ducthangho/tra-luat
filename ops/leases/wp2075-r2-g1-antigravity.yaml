@@ -1,0 +1,95 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2075
+packet_id: wp2075
+revision: 2
+generation: 1
+lease_id: wp2075-r2-g1-antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model: gemini-4-neon-xhigh
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: C2a sensitive, Antigravity sub, Codex CLI independent via Common
+  Launch
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2075-r2-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 125fca1122cca342f62256484c9a2b18934fd5e0
+start_from_sha: 125fca1122cca342f62256484c9a2b18934fd5e0
+immutable_acceptance_baseline: 125fca1122cca342f62256484c9a2b18934fd5e0
+reviewed_sha_required: 125fca1122cca342f62256484c9a2b18934fd5e0
+spec_ref: refs/heads/ops/wp2075-r2-spec@c67c5a49870257c430767c2cc48485803febd23e
+spec_path: ops/specs/wp2075-r2.md
+spec_hash: fa1daf0c49ec5482d9bba476cf2d3ed787c06a8b961910562d7a532f6877c906
+spec_sha256_required: fa1daf0c49ec5482d9bba476cf2d3ed787c06a8b961910562d7a532f6877c906
+spec_blob: 338e291eb02e91b195088e5501f11556345443d1
+prompt_path: ops/specs/wp2075-r2.md
+prompt_sha256_required: fa1daf0c49ec5482d9bba476cf2d3ed787c06a8b961910562d7a532f6877c906
+granted_by: ducthangho
+recorded_by: Codex Cloud coordinator
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2075#issuecomment-8127728871
+mission_issue: 1814
+mission_running_event: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006958134
+mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006986982
+leased_at_utc: '2026-12-27T18:44:13Z'
+heartbeat_at: '2026-12-27T18:44:13Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T06:44:13Z'
+lease_expires_at_utc: '2026-12-28T06:44:13Z'
+max_run_minutes: 90
+packet_attempt: 1
+depends_on:
+- wp1815
+- wp1872
+- wp1890
+- wp1897
+- wp1923
+- wp2017
+- wp2049
+write_set:
+- ops/tool_manager/ke_hoach.py
+- ops/tool_manager/test_dot_bien_ke_hoach.py
+- ops/tool_manager/test_ke_hoach.py
+write_set_hash: 3a8dceb31e1814dc32d75edaf8086bb485997c7f12eaf3b57f4762e851f0aa3a
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach
+  duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- ops/tool_manager/ke_hoach.py
+- ops/tool_manager/test_dot_bien_ke_hoach.py
+- ops/tool_manager/test_ke_hoach.py
+effective_write_set_nguon: khai_bao_vi_policy_vang
+change_policy_sha: null
+e5_exception_url: https://github.com/ducthangho/tra-luat/issues/2075#issuecomment-8127728871
+e5_exception_sha256: 574c4889a45ae617888bc5278276cc8d5ddb39acbc7473967614f58c0188357e
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: E5 change-impact absent B0, 3 paths only, expires with lease, no policy
+  edits
+windows: required
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex cross_approved exact H, 0 P0-P3
+- id: M-2
+  dieu_kien: A1-A5, Windows paired M3, CI and ADR-0060 gates
+- id: M-3
+  dieu_kien: 3 files <=450 additions, owner approval M7
+uy_quyen_merge: false
+land_obligations:
+- Owner approval M7 exact H
+- ADR-0070 cleanup and lease withdrawal after land
+mission_revision: 1
+plan_hash: de906e5fdcf60344a8dbfcb271b66b0fc990d8cdbd525a8e2df494dde2085993
+requires_live: false

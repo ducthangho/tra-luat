@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2054",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "da92745d0d8154ccdb931c8bd54f1af06182669c",
+  "luc": "2026-12-27T13:28:48Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2054/review/dac_ta-1/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "chi-phi-treo-thieu-pha-chay",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "han-ca-thieu-doi-chung",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "bang-chung-ci-sai-thoi-diem",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "chi-phi-treo-thieu-pha-chay",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "han-ca-thieu-doi-chung",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bang-chung-ci-sai-thoi-diem",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

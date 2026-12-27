@@ -1,0 +1,260 @@
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+lượt đầu, không có
+
+## 1. Kết quả review
+
+**wp2054 r1 có 3 finding P2 thuộc 3 lớp. Đề nghị sửa đặc tả trước khi duyệt băm.**
+
+Phương án 125 giây mỗi cảnh hợp lý với số liệu hiện có. Các điểm cần sửa nằm ở cách tính chi phí khi treo, độ phủ nghiệm thu và thời điểm thu bằng chứng CI.
+
+| Mục | Kết quả xác minh |
+|---|---|
+| `reviewed_sha` | `da92745d0d8154ccdb931c8bd54f1af06182669c` |
+| Tree | `5ef88c835faa70db7c80f505fd68211c626abe28` |
+| Base | `cc8e7827c958a4e3ab8d06010f4fad39caaca9ff` |
+| SHA-256 đặc tả | `0b5d31aad21a139bc5c0656f205a32dc074b741e4f9f265420c603d62543a451` |
+| Revision / generation | 1 / 1 |
+| Review Class | `sensitive`, khớp classifier |
+| Write set | `ops/ci_duong_nhanh_test.py` |
+| Reviewer | `openai_codex / codex_cli / machine` |
+| Run | `97cd2f183d694a8a83cde94045c54799` |
+| Môi trường | Linux x86_64, Python 3.13.18, Codex CLI 0.180.0 |
+| Model / effort thực phục vụ | `KHONG_DO_DUOC` |
+
+Checkout được giao giữ nguyên HEAD/tree, không có thay đổi tracked hoặc untracked. Mọi phản chứng chạy trong bản sao tạm ngoài checkout. Không gọi mạng.
+
+## 2. Findings
+
+### F1 · P2 · `chi-phi-treo-thieu-pha-chay`
+
+**Vị trí:** `ops/specs/wp2054-r1.md:74,152`.
+
+Khẳng định treo thêm nhiều nhất hai đợt 1000 giây chưa bao phủ trường hợp bản gốc chạy thành công rồi bản đột biến mới treo.
+
+`ops/ci_duong_nhanh_test.py:6039–6068` gọi `chay` hai lần cho mỗi đột biến nếu bản gốc xanh. Dòng 6087 còn giới hạn số luồng theo `os.cpu_count()`.
+
+**Bằng chứng tự đo**
+
+```bash
+PYTHONPATH=. python3 -B ../cost.py
+```
+
+rc 0. Mô phỏng bằng `chay_mot_dot_bien` thật cho sáu đích `t56`, với thời gian giả lập.
+
+| Kịch bản | Tổng giây các tác vụ | Hai đợt lý tưởng, 4 luồng |
+|---|---:|---:|
+| Bản gốc treo | 6.000 | 2.000 |
+| Bản gốc mất 900 giây, bản đột biến treo | 11.400 | 3.800 |
+
+Ngay cả khi đủ bốn luồng, thời gian dành cho cả hai pha có thể tiến sát 4.000 giây trong mô hình hai đợt. Sáu mục còn nằm xen kẽ ở chỉ số 397, 398, 404, 405, 413, 414 của danh sách đột biến.
+
+**Đề nghị sửa:** Tách chi phí tăng thêm so với hạn cũ và tổng thời gian chạy. Tính riêng hai pha, số luồng thực tế và chi phí ngoài `chay_con`. Giữ trần job 150 phút dưới dạng ngân sách cần kiểm chứng. Với tám cảnh, hai đợt lý tưởng gần 4.000 giây cộng 50 phút vẫn dưới 150 phút, nhưng chưa chứng minh được cận tuyệt đối.
+
+### F2 · P2 · `han-ca-thieu-doi-chung`
+
+**Vị trí:** `ops/specs/wp2054-r1.md:80–82,98–117`.
+
+A1 và A2 có thể cùng xanh khi triển khai vi phạm hợp đồng `mac_dinh` và vẫn giữ mục hạn cũ của `t56`.
+
+**Bằng chứng tự đo**
+
+Trong bản sao tạm, thêm `thoi_han = 120` ngay trước lời gọi `han_ca` trong `chay_con`, đồng thời đưa `CA_T56: 400` trở lại `THOI_HAN_CA`.
+
+```bash
+PYTHONPATH=. python3 -B ../check.py
+```
+
+rc 0, kết quả:
+
+```text
+37 => 120 stale 400
+A1 0
+A2 (7, [])
+```
+
+Cả bảy đột biến vẫn bị giết. Tuy nhiên, `chay_con` nhận hạn 37 lại trao 120 và bảng vẫn chứa hạn cũ.
+
+Đã quét thêm cùng lớp bằng `PYTHONPATH=. python3 -B ../extra.py`, rc 0.
+
+| Đột biến bổ sung | rc `t146` trên Linux | Sai lệch đo được |
+|---|---:|---|
+| Cố định fallback 120 | 0 | 37 thành 120 |
+| Chặn trần ở 1125 | 0 | 9 đầu dò nhận 1125 thay vì 1250 |
+| Giữ mục 400 trong bảng | 0 | Mục cũ còn tồn tại |
+| Nhân hệ số nền ngay tại `chay_con` | 0 | Windows nhận 3000 trước lớp bọc |
+| Chỉ áp hạn mới khi `cay == ROOT_THAT` | 0 | Cây tạm đột biến vẫn nhận 400 |
+
+Trường hợp cuối đặc biệt đáng chú ý vì lỗi ban đầu xuất hiện khi chạy trên cây tạm.
+
+**Đề nghị sửa:** Bổ sung vào A1 các đối chứng sau trong chính `t146`.
+
+- Gọi `chay_con` với cây tạm khác `ROOT_THAT`.
+- Truyền `thoi_han=37` cho ca thông thường và kiểm tra nhận đúng 37.
+- Kiểm tra `t56` vắng trong `THOI_HAN_CA`.
+- Thử thêm độ dài lớn hơn tám và kiểm tra hệ số nền chỉ được nhân một lần.
+
+Có thể giữ nguyên số ca và số đột biến của A3 nếu chỉ bổ sung khẳng định trong `t146`.
+
+### F3 · P2 · `bang-chung-ci-sai-thoi-diem`
+
+**Vị trí:** `ops/specs/wp2054-r1.md:119–121,127,140`.
+
+A5 yêu cầu verdict ghi mốc tốc độ và thời gian `t56` của CI trên PR. Tuy nhiên, ADR-0060 M5 yêu cầu review offline approve trước lần push chính. Tại thời điểm verdict offline, CI của PR trên T chưa tồn tại.
+
+**Bằng chứng tự đo**
+
+```bash
+sed -n '110,137p' docs/adr/0060-*.md
+sed -n '117,127p' ops/specs/wp2054-r1.md
+```
+
+rc 0. M5 đặt review offline trước push, M6 đòi bằng chứng CI trước bỏ draft. A5 chưa phân biệt hai mốc này.
+
+Ngoài ra, dòng 121 chưa định nghĩa tiêu chí định lượng để nhận diện lượt đầu tiên thuộc nhóm runner chậm sau land.
+
+**Đề nghị sửa:** Chia nghĩa vụ thành ba thời điểm.
+
+1. Verdict offline ghi `chưa đo được` cho CI tương lai.
+2. Sau push, bổ sung bằng chứng CI neo đúng T trước bỏ draft và trong bản ghi hoàn tất.
+3. Sau land, theo dõi lượt runner chậm theo ngưỡng mốc tốc độ và quy tắc đo được đặc tả định nghĩa trước.
+
+Không yêu cầu tái tạo hay sửa verdict offline đã đóng băng để điền dữ liệu tương lai.
+
+## 3. Nguyên nhân và số đo
+
+### Xác minh nguyên nhân
+
+`git show f53acdf -- ops/ci_duong_nhanh_test.py` xác nhận wp1535 thêm `DO7`. Bản cha có sáu đầu dò, bản hiện hành có bảy. Cả hai giữ hạn 400 giây cho `t56`.
+
+- `DAU_DO` tại dòng 2354.
+- Vòng dựng `NEN` cộng từng đầu dò tại dòng 2635.
+- Hạn bên trong 110 giây tại dòng 2658 và 2667.
+- `THOI_HAN_CA` tại dòng 4903.
+- `chay_con` tại dòng 4978–4999.
+
+Hai log đỏ đều có `CA: 146/146`, `DOT BIEN: 662/668`, sáu `HONG` do bản gốc `t56` hết hạn ngoài 400 giây và `TONG: DO`. Không thấy dấu hết hạn bên trong ở hai log này.
+
+### Đo lại 11 log thô
+
+Lệnh `python3 -B /tmp/wp2054.wdpskg/log.py` và `python3 /tmp/wp2054.wdpskg/sec.py`, rc 0.
+
+Cách tái lập đúng số nguyên của đặc tả là bỏ phần lẻ của từng timestamp trước khi lấy hiệu.
+
+| Job | Mốc tốc độ (s) | Khoảng `t56` (s) | Đột biến |
+|---|---:|---:|---:|
+| 160979047750 | 28 | 101 | 639/639 |
+| 161007873082 | 51 | 195 | 639/639 |
+| 161038205511 | 51 | 200 | 639/639 |
+| 161053168793 | 30 | 145 | 645/645 |
+| 161074419789 | 51 | 196 | 639/639 |
+| 161076126365 | 38 | 158 | 639/639 |
+| 161084976448 | 39 | 188 | 645/645 |
+| 161089953613 | 37 | 200 | 645/645 |
+| 161104199168 | 52 | 252 | 662/668 |
+| 161115399420 | 40 | 188 | 645/645 |
+| 161130336550 | 50 | 250 | 662/668 |
+
+**Các số trong bảng đặc tả đều tái lập được.** Lượt dài nhất đo từ đầu đến cuối log khoảng 49,33 phút, phù hợp với nhận định khoảng 50 phút.
+
+### Đánh giá hệ số k
+
+Khoảng `1,6 < k < 2,0` là ước lượng có điều kiện. Dùng timestamp có phần lẻ, hai mốc tương ứng cho phép tính:
+
+- `400 / 250,371 ≈ 1,598`.
+- `400 / 200,709 ≈ 1,993`.
+
+Khoảng trống log chỉ là đại lượng thay thế thời gian thực của `t56`. Các job còn khác phiên bản mã, tải đồng thời và tổ hợp đột biến. Vì vậy chưa có bằng chứng cho một cận toán học chung của k.
+
+Tệp `do_tai_may.txt` xác nhận bốn lần chạy ghim hai lõi mất 246, 247, 249, 249 giây, cùng một phép đo riêng một lõi 125 giây. Các giá trị 121–124, 123–124 và 93 giây là dữ kiện được cấp từ phép đo khác.
+
+**125 giây mỗi cảnh là lựa chọn có cơ sở**, cho khoảng dự phòng gấp đôi ước lượng trung tâm phía trên. Hiệu quả trên runner chậm vẫn cần đo sau khi triển khai.
+
+### Các đường áp hạn khác
+
+Quét các nơi gọi `chay_con`, `THOI_HAN_CA` và tên đầy đủ của `t56` trong mã Python. Không phát hiện đường áp hạn cố định 400 khác cho `t56` ngoài bảng đang sửa.
+
+Bản thử qua lớp bọc `_boc_han` với nền mô phỏng cho kết quả:
+
+| Nền | Hạn ngoài (s) |
+|---|---:|
+| Linux | 1000 |
+| Windows | 3000 |
+| Darwin | 3000 |
+
+Đây là kiểm tra lớp bọc bằng mock trên Linux. Windows thật chưa chạy.
+
+## 4. Nghiệm thu và bản thử
+
+Bản thử được đặt trong clone riêng tại `/tmp/wp2054.wdpskg/repo`, nền đúng `cc8e7827…`.
+
+| Phép kiểm | Kết quả |
+|---|---|
+| `--mot-ca t146_han_t56_theo_so_canh` | `passed`, rc 0 |
+| `--mot-ca t56c_chinh_sach_han_tien_trinh_con` | `passed`, rc 0 |
+| `--mot-ca t56d_phan_hang_het_han_khong_thanh_giet` | `passed`, rc 0 |
+| `PYTHONPATH=. python3 -B ../mut.py` | `passed`, rc 0, 7/7 |
+| Kiểm kê B | 145 ca, 645 đột biến |
+| Kiểm kê bản thử | 146 ca, 652 đột biến |
+| Đối chiếu ID và đích cũ | Không mất ca, không mất đích |
+| Thử phép biến đổi nguồn | 645/645 và 652/652 áp được |
+| `git diff --numstat` | Một tệp, +45/-2 |
+| `git diff --check` | `passed`, rc 0 |
+| Ruff 0.17.8, `--no-cache --select F` trên tệp đích | `passed`, rc 0 cả B và bản thử |
+| `doctrine-scan --root .` | `passed`, rc 0, sạch 21 tệp |
+| Ruff contract `loi_ruff_ci()` | `passed`, 3 phép, không lỗi |
+| Bare lint `scripts/tl.py` | `failed`, rc 1, 12 lỗi nền |
+| Trọn suite A3, `tl.py --selftest` | `not_run` theo giới hạn lượt review |
+| Windows thật, CI, connector, human audit | `not_run` |
+| `skipped` | Không có trong các ca nhắm đích |
+
+Bảy đột biến mới đều có bản gốc rc 0, bản đột biến rc 3 với `DO:t146...`, không có dấu hết hạn và được phân loại `GIET`.
+
+A3, A4 khả thi trong write set. Chưa có bằng chứng để tuyên bố chúng đã đạt trên T.
+
+## 5. Provider, YAML và luật kho
+
+- **Executor:** `google_antigravity` được protocol §3.2 cho phép. ADR-0045 quy định cụ thể ngoại lệ Codex Executor sensitive. Không nên suy rộng điều kiện riêng của Codex thành schema ngoại lệ bắt buộc cho mọi AG Executor.
+- **Identity:** `_kiem_provider_identity` từ chối AG thiếu `model_family`, `execution_surface`, `transport`. Khi bổ sung `gemini`, `antigravity`, `machine/local`, kiểm tra chấp nhận cặp AG–Codex. Khối YAML hiện là đặc tả, chưa phải lease. Phải khai đủ khi cấp lease và đo lại lúc chạy.
+- **Review Class:** `_tinh_lop_tu_write_set(["ops/ci_duong_nhanh_test.py"])` trả `sensitive`.
+- **Mission:** `mission_issue: khong_co` có tiền lệ trong đặc tả packet độc lập. Không suy ra quyền tự đóng băng hay tự cấp lease.
+- **Windows M3:** Bước 1 không thuộc làn lưu trữ. Bước 2 khớp cả khai báo `windows: required` và dòng mã mới chứa `subprocess`. Dừng ở bước 2, kết luận **`required`**.
+- **M9:** **`full_mutant_audit: required`** vì write set chạm Python trong `ops/`.
+- **Kích thước:** +45/-2, một tệp, dưới cả trần sensitive cũ và mới.
+- **OID:** Hai OID ADR-0053, ADR-0055 đúng phép kiểm tồn tại tại commit, vắng tại cha thứ nhất và nằm trên first-parent của baseline. Blob `9a1ee74e5542a2c0a41451ae2c528ab49eff03f5` khớp.
+
+Hai log đỏ xác nhận head `fd712c558e55f52d3e918bf9100a0b52be661801` được ghép vào `00e522e5…` cho PR #2050. Object `fd712c55` không có trong checkout được giao nên chưa thể tự tái lập phép ghép ba chiều hoặc xác minh tên `t145` ở nhánh ấy. Run ID `52101737044` không xuất hiện trong nội dung 11 log.
+
+Yêu cầu chủ kho, mốc quét lease 13:22Z, thời điểm 13:21:13Z, kết quả `agy models` lúc 13:15Z trên Windows và số đo tại máy khác được giữ là **dữ kiện được cấp**. Không phát hiện OID sai trong phần tự xác minh được.
+
+## 6. Bảng lớp theo ADR-0068
+
+Nguồn chung của ba lớp là lượt đặc tả 1, `da92745d0d8154ccdb931c8bd54f1af06182669c`.
+
+| `class_slug` | ID | Cao nhất | Trạng thái | Cách sửa và phép kiểm đóng lớp |
+|---|---|---|---|---|
+| `chi-phi-treo-thieu-pha-chay` | F1 | P2 | Mở | Tính đủ pha gốc và pha đột biến, kiểm mô hình treo ở từng pha và số luồng |
+| `han-ca-thieu-doi-chung` | F2 | P2 | Mở | Bổ sung đối chứng tại cây tạm, fallback tùy chọn, bảng hạn và hệ số nền. Chạy lại các phản chứng đã nêu |
+| `bang-chung-ci-sai-thoi-diem` | F3 | P2 | Mở | Tách nghĩa vụ trước push, sau CI và sau land. Kiểm thứ tự M5/M6 cùng tiêu chí nhận diện runner chậm |
+
+**Tổng:** 3 finding, 3 lớp mở. P0 = 0, P1 = 0, P2 = 3, P3 = 0.
+
+## 7. Biên nhận
+
+Đã xuất `verdict_lop.v1` tại:
+
+`/tmp/wp2054.wdpskg/dac_ta-1.json`
+
+Kiểm tra bằng:
+
+```bash
+python3 -B .claude/dev/packet_loop.py kiem-verdict /tmp/wp2054.wdpskg/dac_ta-1.json
+```
+
+rc 0.
+
+```text
+kiem-verdict HỢP LỆ: wp2054 dac_ta-1 ket_luan=changes_requested
+```
+
+KET_LUAN: changes_requested

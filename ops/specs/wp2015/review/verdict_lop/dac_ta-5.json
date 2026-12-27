@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2015",
+  "loai": "dac_ta",
+  "luot": 5,
+  "doi_tuong": "a6def441889f98dc67d28a8288c44de4ecbf9dd5470a0945adf8d2bdef6300d6",
+  "luc": "2026-12-27T05:05:36Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2015/review/dac_ta-5/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "mat-loi-khi-nhieu-thu-muc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "mat-loi-khi-nhieu-thu-muc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "stdout.log mục 2: năm biến thể đều lệch blob ghim nên đỏ ở A4; mã ghim giữ 101/101 dòng ở hai nơi gọi"
+    }
+  ]
+}

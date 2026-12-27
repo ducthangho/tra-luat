@@ -1,0 +1,226 @@
+# Review đặc tả wp2015 r3 — lượt 5
+
+**Approve đặc tả.** F02 đã được vá thật. Mã dựng lại từ đặc tả khớp blob ghim, cả ba phản chứng lượt 4 đều bị A4 loại và 37/37 đột biến nhắm đích bị giết. Không còn finding P0, P1 hoặc P2 mở.
+
+## 1. Neo review
+
+| Thuộc tính | Giá trị |
+|---|---|
+| `reviewed_sha` | `978f5c07f243f1f2e8beea4dd32f062f51d8101f` |
+| Tree | `9f7a3f928b83978ee02770eb93b40b801b64df21` |
+| Đặc tả | `ops/specs/wp2015-r3.md` |
+| SHA-256 | `a6def441889f98dc67d28a8288c44de4ecbf9dd5470a0945adf8d2bdef6300d6` |
+| Revision / generation | 3 / 1 |
+| Review Class | `sensitive`, xác nhận bằng `_tinh_lop_tu_write_set` |
+| Provider / surface / transport | `openai_codex` / `codex_cli` / `machine`, theo `run.json` |
+| Model / effort phục vụ | `KHONG_DO_DUOC` từ `run.json` |
+| Môi trường | Linux, Python 3.13.18, Ruff 0.17.8, sandbox `workspace-write` |
+
+`git ls-tree HEAD` xác nhận cả hai blob nền khớp dòng 35. Băm đặc tả trên đĩa khớp nội dung Git tại HEAD.
+
+Effective write set gồm đúng `ops/ci_duong_nhanh.py` và `ops/ci_duong_nhanh_test.py`.
+
+Tất cả phản chứng và phép chạy bản thử thực hiện trong `/tmp/tmp.RmuGVoOpgT/`. Không sửa checkout được giao, không commit, không ghi GitHub, không gọi mạng.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Nguồn là `ops/specs/wp2015/review/dac_ta-4/stdout.log`, SHA `ad085188d3d7dbe7baea3c99a3da3eba4161b6e3`.
+
+`git diff ad085188d3d7dbe7baea3c99a3da3eba4161b6e3 HEAD -- ops/specs/wp2015-r3.md` trả rc 0, +40/−31 dòng. Băm bản trước khớp `fb8b19c45903882151aff2acca14cc6406ce4594dd1ef92872346f45010a2e8e`.
+
+| ID | Mức cũ | `class_slug` | Phân loại |
+|---|---|---|---|
+| F02 | P2 | `mat-loi-khi-nhieu-thu-muc` | **ĐÃ VÁ THẬT** |
+
+### F02 — Đo lại đủ ba biểu hiện lượt 4
+
+Vị trí sửa chung ở `ops/specs/wp2015-r3.md:51–79,83,91,129`.
+
+Tôi dựng lại mã ghim, áp từng phản chứng vào bản sao, tính blob bằng `git hash-object --stdin` và tiêm EMFILE vào hai đường gọi.
+
+Lệnh `PYTHONPATH=. python3 -B ../probe.py` trả rc 0.
+
+| Biến thể | Lỗi stat → dòng | Lỗi walk → dòng | Blob OID | A4 |
+|---|---:|---:|---|---|
+| Mã ghim | 101 → 101 | 101 → 101 | `833da9b2e5b0091020b38710338381266b24398e` | Xanh |
+| `loi.append(...) if next(so) < 100 else None` | 101 → 100 | 101 → 100 | `6632a7fdd7f7ffec3063d9bee0f9aa4949d2a4e4` | Đỏ |
+| `return []` sớm khi có hơn 100 thư mục lỗi | 101 → 0 | 101 → 101 | `b5f5aa204e67508947d8f052fb523169abfc9e14` | Đỏ |
+| Thêm `except Exception: raise` | 101 → 101 | 101 → 101 | `3d86896e864f5ceb2c5348f50b0d7e7fed2b2bcf` | Đỏ |
+
+Hai biểu hiện xanh giả trước đây đều bị A4 loại.
+
+Biểu hiện thứ ba vẫn bảo toàn hành vi. Tuy nhiên, dòng 79 hiện quy định rõ mọi bản khác blob ghim đều bị loại, kể cả bản đúng hành vi. Vì vậy kết quả đỏ này khớp hợp đồng nghiệm thu mới. Không còn mâu thuẫn giữa điều kiện được phép và điều kiện thực thi như ở `t145`.
+
+Tôi cũng đo lại hai biểu hiện lượt 3 để quét cả lớp.
+
+| Biến thể | Stat | Walk | A4 |
+|---|---:|---:|---|
+| Gộp theo nơi gọi, errno và tên cuối | 2 → 1 | 2 → 1 | Đỏ |
+| Giới hạn 10 dòng | 101 → 10 | 101 → 10 | Đỏ |
+
+**Kết luận đóng lớp:** cả năm biến thể đều bị loại bởi cùng một điều kiện kiểm toàn bộ blob. Yêu cầu hành vi mỗi lần gọi sinh đúng một dòng vẫn được giữ ở dòng 60 và được kiểm độc lập trên mã ghim.
+
+## 3. Mã ghim và mục tiêu 1
+
+### Dựng lại nguyên văn
+
+Tôi lấy blob nền, thêm `import errno`, lấy dòng 70–74 của đặc tả sau khi bỏ ba dấu cách thụt lề của danh sách, rồi đổi lời gọi trong `danh_tinh`.
+
+| Phép kiểm | Kết quả |
+|---|---|
+| `git hash-object --stdin` trên mã dựng lại | `833da9b2e5b0091020b38710338381266b24398e` |
+| So byte mã dựng lại với bản thử | Bằng nhau |
+| `git rev-parse 39336d1a03b95104769c1f423edb42d41fd6492c:ops/ci_duong_nhanh.py` | `833da9b2e5b0091020b38710338381266b24398e` |
+
+Các phép kiểm đều rc 0. Tree `39336d1a03b95104769c1f423edb42d41fd6492c` được dựng trong bản sao tạm, không commit.
+
+### Đọc nghĩa mã
+
+Tại `ops/specs/wp2015-r3.md:70–77`, đối chiếu hàm `kiem_symlink_treo_ca_cay` của bản thử:
+
+- `os.walk(onerror=khong_doc_duoc)` dùng mặc định `os.walk`.
+- Nhánh `except OSError` của `danh_tinh` truyền `os.stat`.
+- Tên errno lấy từ `errno.errorcode`, giá trị thiếu hoặc lạ dùng `khong_ro`.
+- Số errno được in trực tiếp, độc lập với `filename`.
+- Callback chỉ có một phép gán và một `loi.append`, không có nhánh bỏ dòng, giới hạn số lượng hay khử trùng.
+- Hàm ngoài trả nguyên danh sách `loi`. `lenh_kiem_re` in từng phần tử và trả 1 khi danh sách có lỗi.
+
+Phép đo 101 lỗi ở mỗi nơi gọi kiểm cả số lượng và nội dung từng dòng. Không phát hiện sai lệch với mục tiêu 1 trong phạm vi lỗi hệ điều hành mà đặc tả xét.
+
+## 4. A1 và A2
+
+### A1 — Độ rộng lời khai
+
+Lệnh `PYTHONPATH=. python3 -B ../check.py` trả rc 0. Tôi bọc hàm trả kết quả để quan sát trực tiếp từng lần duyệt của `t144`.
+
+| Phép đo | Kết quả |
+|---|---|
+| Đối chứng không tiêm lỗi | `[]` |
+| Tám đầu vào tại `os.walk` | 8/8 đúng một dòng |
+| Tám đầu vào tại `os.stat` | 8/8 đúng một dòng |
+| Mã lạ `1000000` | Không thuộc `errno.errorcode`, in `khong_ro/1000000` |
+| Thiếu errno | `khong_ro/None` |
+| EMFILE thiếu đường dẫn | `EMFILE/24`, cuối dòng `None` |
+| Một lượt nhiều lỗi | 12 dòng, 6 stat và 6 walk |
+| Hai cặp dòng giống hệt | Giữ đủ hai bản mỗi cặp |
+
+Đọc đồ gá tại `ops/ci_duong_nhanh_test.py:1749–1798` của bản thử xác nhận cả hai nơi gọi đều có cặp khác cha cùng tên cuối, cùng errno. Kỳ vọng tên mã được ghi bằng chữ.
+
+Dòng 83 và 91 đã giới hạn đúng phạm vi bảo đảm của ca kiểm. Không còn lời khai rằng các mẫu hữu hạn này bắt được mọi cách bỏ, gộp hoặc cắt dòng.
+
+### A2 — Mười hai đột biến
+
+Dùng `chay_mot_dot_bien` của harness thật trên bản sao tạm.
+
+| Nhóm | Kết quả | Lý do quan sát |
+|---|---:|---|
+| N1–N3 | 3/3 GIẾT | Thiếu cụm errno, tên hoặc số |
+| N4–N6 | 3/3 GIẾT | Thiếu hoặc sai nơi gọi |
+| N7 | GIẾT | Mã lạ làm mất dòng |
+| N8 | GIẾT | Chỉ giữ lỗi đầu |
+| N9 | GIẾT | EMFILE biến thành `khong_ro/None` khi thiếu đường dẫn |
+| N10–N12 | 3/3 GIẾT | Gộp theo errno, dòng giống hệt hoặc tên cuối |
+
+Cả 12 đột biến đều bị `t144` giết. Đọc diff xác nhận nội dung và tên từng đột biến khớp bảng A2. Thứ tự đăng ký N9 sau N12 không ảnh hưởng tiêu chí.
+
+Đột biến cũ `vong_danh_tinh_nuot_loi` cũng nhận `GIET`, vẫn nhắm `t20zm`.
+
+## 5. Kích thước và bằng chứng địa phương
+
+### Kích thước
+
+| Phép đo | Mã nền | Bản thử |
+|---|---:|---:|
+| Ca đăng ký | 143 | 144 |
+| Đột biến đăng ký | 627 | 639 |
+| Đột biến trên tệp mã | 317 | 329 |
+| Diff mã | — | +7/−3 |
+| Diff test | — | +65/−1 |
+| Tổng | — | +72/−4 |
+| Đột biến liên quan | — | 37/37 GIẾT |
+
+`git diff --numstat`, `git diff --check` và `dong_kiem_ke()` khớp các con số tại dòng 136–140. Hai tệp và 72 dòng thêm nằm dưới trần sáu tệp, 450 dòng thêm của ADR-0053.
+
+`PYTHONPATH=. python3 -B ../mut.py` lần đầu trả rc 1, gồm 32 `GIET` và 5 `HONG`. Năm trường hợp `HONG` đều liên quan `t20zo`, gặp `PermissionError` khi tạo UNIX socket cục bộ.
+
+Chạy lại riêng `PYTHONPATH=. PYTHONDONTWRITEBYTECODE=1 python3 -B ../mut.py 334 356 357 358 359` với quyền cần thiết trả rc 0, cả năm `GIET`.
+
+Tổng đã xác minh gồm 12 đột biến mới và 25 đột biến cũ.
+
+### Gate nhắm đích
+
+| Lệnh hoặc phép kiểm | Kết quả |
+|---|---|
+| Kiểm tên `t144` trong `CA`, `len(CA)` | `True`, `144` |
+| `--mot-ca t144_loi_duyet_cay_in_errno_va_noi_goi` | rc 0, stdout rỗng |
+| Tệp test mới đặt cạnh mã nền, chạy `t144` | rc 3, đúng tiền tố `DO:t144…`, phần `duoc` thiếu errno và nơi gọi |
+| `--mot-ca t93_main_ket_luan_va_ma_thoat_theo_duong_goi_that` | rc 0 |
+| `--mot-ca t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do` | rc 0 |
+| `python3 -B -m ruff check --no-cache --select F` trên hai tệp ở cả hai phiên bản | rc 0, `All checks passed!` |
+| `python3 -B .claude/dev/packet_loop.py doctrine-scan --root .` | rc 0, sạch, 20 tệp, 0 chỗ chép doctrine |
+| `git diff --cached --check` trên bản sao | rc 0 |
+
+Tôi xác minh được số lượng đăng ký và các ca nhắm đích. Chưa xác minh độc lập thời điểm hoặc lời khai đã chạy đủ 144 ca của người soạn.
+
+## 6. Windows và full mutant audit
+
+Áp ADR-0060 M3 theo đúng thứ tự:
+
+1. Diff hai tệp Python không thuộc làn lưu trữ M8.
+2. Đặc tả dòng 25 khai `windows: required`. Dừng tại bước này.
+
+Đo trên tree bản thử bằng `_phan_loai_windows` và `_cham_m9` của `.claude/dev/packet_loop.py`, với `PYTHONPATH=.claude/dev`, rc 0.
+
+| Đầu vào | Kết quả |
+|---|---|
+| Diff và đặc tả hiện hành | `required` |
+| Cùng diff, truyền `b''` thay đặc tả | `unknown` |
+| `_cham_m9` | `True` |
+
+**Chốt Windows `required`, `full_mutant_audit` bắt buộc.** Việc bỏ `t145` làm mất dấu hiệu `encoding=` từng có trong diff lượt 4. Dòng khai của đặc tả hiện đủ để quyết định M3. Chưa đo Windows thực tế.
+
+## 7. Bảng lớp theo ADR-0068
+
+Nguồn lịch sử:
+
+- Lượt 1 — `e45b991386cedb5bef41df16f7adfabce1b715eb`.
+- Lượt 2 — `b3b234db34bdf5fab0e4a79b5cd97daacfca3704`.
+- Lượt 3 — `bdc7bc1f31c20795b7ec160ec149a4988d29aa61`.
+- Lượt 4 — `ad085188d3d7dbe7baea3c99a3da3eba4161b6e3`.
+- Lượt 5 — SHA tại mục 1.
+
+Tôi đọc bốn tệp `ops/specs/wp2015/review/verdict_lop/dac_ta-*.json` bằng Python, đếm tập `class_slug` phân biệt trong `findings` của từng verdict `changes_requested`. Kết quả khớp cả năm dòng ở `ops/specs/wp2015-r3.md:154–160`.
+
+| `class_slug` | ID | Số lần trước → nay | Mức mở | Cách vá chung và phép kiểm đóng lớp |
+|---|---|---:|---|---|
+| `mat-loi-khi-nhieu-thu-muc` | F02 | 4 → 4 | Đóng | Ghim toàn bộ blob. Năm biến thể bị A4 loại, mã ghim giữ đủ 101 dòng ở hai nơi gọi. |
+| `bang-chung-duong-gate-dia-phuong` | F05 | 2 → 2 | Đóng | Kiểm đăng ký, vế xanh, vế đỏ `t144`, `t93`, Ruff và doctrine. |
+| `t20zn-do-khong-luon-co-errno` | F04 | 2 → 2 | Đóng | A5 giữ trường hợp `DO`, `HONG` và không quan sát được errno. Đọc lại `t20zn` và chạy ca đích rc 0. |
+| `loi-la-khong-luon-lam-do` | F01 | 1 → 1 | Đóng | Dòng 85 giữ giới hạn bảo đảm. Diff và blob ghim giữ nguyên xử lý lá. |
+| `errno-doc-lap-voi-filename` | F03 | 1 → 1 | Đóng | 16 tổ hợp đơn lỗi và N9 xác nhận hai trường độc lập. |
+
+Tổng cộng 5 lớp lịch sử, 5 lớp đóng, 0 lớp mới hoặc tái mở. F02 có ba biểu hiện của lượt liền trước và hai biểu hiện cũ được kiểm lại. Không còn biểu hiện mở.
+
+| Severity | Số finding mở |
+|---|---:|
+| P0 | 0 |
+| P1 | 0 |
+| P2 | 0 |
+| P3 | 0 |
+
+Tỷ lệ đóng finding lượt 4 → 5 là 1/1. Lượt approve này không tăng số lần xuất hiện của F02 theo ADR-0069 Q4.
+
+## 8. Trạng thái bằng chứng và giới hạn kết luận
+
+- **Passed** — SHA, tree, băm đặc tả, blob nền, classifier, dựng lại mã ghim, năm phản chứng A4, kiểm kê, kích thước, A1 nhắm đích, 37 đột biến, `t93`, `t20zn`, bare Ruff lint, doctrine và phân loại Windows.
+- **Failed** — Không còn phép kiểm nhắm đích thất bại sau khi xử lý lỗi môi trường tạo socket.
+- **Skipped** — Không có phép kiểm bỏ qua được tính đạt.
+- **Not run** — Toàn bộ 144 ca, toàn bộ 639 đột biến, Ruff pin/probe contract, `tl.py --selftest`, Windows thực tế, CI, connector, LIVE và human audit.
+
+Hai attempt CI `52035161783`, phép quét người giữ lease lúc 04:22Z và hai mục sổ `xet_lai_cach_lam` tại comment `8112264562`, `8112424743` là **dữ kiện được cấp**, chưa được xác minh độc lập.
+
+`git diff --exit-code`, `git diff --cached --exit-code` và `git --no-optional-locks status --porcelain --ignored` cuối lượt đều rc 0, không có delta quan sát được. HEAD và tree giữ nguyên.
+
+**Đủ điều kiện approve đặc tả r3 tại SHA đã review.** Verdict này không cấp lease, không thay duyệt băm của chủ kho và không xác nhận các gate triển khai hoặc merge trên T.
+
+KET_LUAN: approve

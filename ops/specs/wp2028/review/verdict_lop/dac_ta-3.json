@@ -1,0 +1,189 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2028",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "1356f9d66c40298f35189ddfaf881a7846f19b5ea78b2cdbc240229f7a324f7e",
+  "luc": "2026-12-27T08:53:39Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "be113690f8ce423fa59f8609508cbc3a",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F3",
+      "class_slug": "do-nen-khong-truyen-loi",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F4",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "muc": "P2"
+    },
+    {
+      "id": "D3-F9",
+      "class_slug": "ket-qua-tung-id-bo-qua-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D3-F10",
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "muc": "P2"
+    },
+    {
+      "id": "D3-F11",
+      "class_slug": "xuat-k6-khi-doi-chieu-do",
+      "muc": "P2"
+    },
+    {
+      "id": "D3-F12",
+      "class_slug": "thieu-doi-chung-copy2-chi-doc-tren-windows",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tin-hieu-khong-dung-chot-ca",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "do-nen-khong-truyen-loi",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "finding_ids": [
+        "D1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "goi-script-sau-khi-trich-blob",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-ket-qua-tung-job",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hien-vat-diff-khong-qua-diff-check",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "suy-quyen-ghi-tu-uid",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ket-qua-tung-id-bo-qua-mau-thuan",
+      "finding_ids": [
+        "D3-F9"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "finding_ids": [
+        "D3-F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "xuat-k6-khi-doi-chieu-do",
+      "finding_ids": [
+        "D3-F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-doi-chung-copy2-chi-doc-tren-windows",
+      "finding_ids": [
+        "D3-F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F1",
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Mẫu số và 117/118 ID thực đo trên Linux khớp. Mô phỏng Windows từ cặp 0644, chỉ bỏ W3 ở H làm so-sanh đỏ, nhưng bỏ cùng W3 cả hai phía cho so-sanh rc 0 và kiem_windows_json rc 0 với 115/116 ID bắt buộc. Đổi tên W3 cả hai bên cũng qua. Chỉ giữ hai ID POSIX và thêm M2 vào H vẫn qua với K6 một ID. Chưa chạy Windows native."
+    },
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "tin-hieu-khong-dung-chot-ca",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Theo dõi chay_ca trên bản thử, M2 gọi hai bang cùng tên ca với mat neo hang P0/O2: 1 và MSG_CHI_DOC. Dòng DONG_CHOT khớp nguyên văn đúng một lần trong cả m644 và m444. Cả ba commit phản chứng đều mất dòng này khi bỏ kiểm bit, đổi tên trong ngoại lệ hoặc xoá neo. Ca mất neo cho mat neo hang P0/O2: 0, tổng 3/23 và 91/95."
+    },
+    {
+      "finding_id_truoc": "D1-F3",
+      "class_slug": "do-nen-khong-truyen-loi",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Năm lệnh Git bị ép lỗi 128 riêng rẽ, ngoài Git, clone bẩn và capsh bị từ chối đều cho rc 3. Timeout thật với hạn rút ngắn cho 124. Mô phỏng chạm đủ 33/33 vị trí raise KhongDo. Tuy nhiên lỗi cú pháp tại dòng 938 của bản thử đi qua ast.parse không được bắt, rc 1 kèm traceback. UTF-8 hỏng, JSON con [{}], ghi --json và --k6 vào thư mục cha không tồn tại cũng cho 1 thay vì 3."
+    },
+    {
+      "finding_id_truoc": "D1-F4",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đổi đúng dòng 155, +1/-1, giữ dòng 919 trên bản thử. Bốn phản chứng N4 cũ đều rc 3. Trên commit 646826eb083ea7812d25304a054e83a2e57ff461, ast.walk chọn M1 ở dòng 157 trong Other.unused lồng trong tao_ban. Lời gọi thật không bị đổi, cả bộ vẫn chạy rc 0, 23/23 và 95/95. Fixture có thêm shutil.copystat hay async def tao_ban trùng tên cũng qua bước dựng."
+    },
+    {
+      "finding_id_truoc": "D2-F5",
+      "class_slug": "goi-script-sau-khi-trich-blob",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "git show từ đúng HEAD ra /tmp/wp2028-d3/do_nen.py cho mode 0644, SHA-256 c852f3be8399615a00d788af455c4f6a207c679054f1d9a4f6a69eb009ab32ce khớp bản trong checkout. Gọi qua python3 bằng đường dẫn tuyệt đối trên clone mới cho rc 0, 1 và 3 đúng các đối chứng."
+    },
+    {
+      "finding_id_truoc": "D1-F6",
+      "class_slug": "thieu-ket-qua-tung-job",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "N7 khớp hai tầng run và jobs. Thực thi k7_run trích nguyên AST từ packet_loop.py với fixture đầy đủ trả 0. Cả 15 biến thể sai trả 12, gồm run failure hoặc in_progress dù jobs xanh, job skipped/failure/cancelled dù run xanh, sai workflow/SHA/id/attempt, thiếu trang hoặc không job. Chưa chạy CI."
+    },
+    {
+      "finding_id_truoc": "D2-F7",
+      "class_slug": "hien-vat-diff-khong-qua-diff-check",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "git diff --check từ r2 tới r3, từ base tới r3 và từ base tới bản thử đều rc 0. git apply --check, áp xuôi và kiểm áp ngược đều rc 0. Tái sinh diff với diff.suppressBlankEmpty=true khớp từng byte, một tệp +26/-3, tree thử efa102f20ea6d2e1ee3146ea5fd07b555a9411f2."
+    },
+    {
+      "finding_id_truoc": "D2-F8",
+      "class_slug": "suy-quyen-ghi-tu-uid",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Linux UID 0, CapEff và CapBnd bằng 0. --che-do thuong in vuot_dac=khong. 0444 tái hiện PermissionError ở base và hết lỗi trên bản thử. Gỡ chốt bit rồi đảo copy2 ở 0644 cho PermissionError, rc 1, 22/23 và 95/95, thiếu DONG_CHOT như §6. Đối chiếu hiện vật pc1.txt của nhánh co cho rc 0, cũng thiếu DONG_CHOT. Không tự chạy được nhánh co."
+    }
+  ]
+}

@@ -1,0 +1,290 @@
+# Review đặc tả wp2015 r3 — lượt 4
+
+**Đề nghị sửa đặc tả.** Còn một finding P2. Hai phản chứng lượt 3 đã bị bắt, nhưng tôi đo được hai biến thể làm mất dòng vẫn vượt cả A1 và A2. Bốn điều kiện của `t145` chưa đủ để chứng minh tính chất mà đặc tả tuyên bố.
+
+## 1. Neo review
+
+| Thuộc tính | Giá trị |
+|---|---|
+| `reviewed_sha` | `ad085188d3d7dbe7baea3c99a3da3eba4161b6e3` |
+| Tree | `3497a162714aa99d3ecdd278d36633627d125e06` |
+| Đặc tả | `ops/specs/wp2015-r3.md` |
+| SHA-256 | `fb8b19c45903882151aff2acca14cc6406ce4594dd1ef92872346f45010a2e8e` |
+| Revision / generation | 3 / 1 |
+| Review Class | `sensitive`, xác nhận bằng `_tinh_lop_tu_write_set` |
+| Provider / surface / transport | `openai_codex` / `codex_cli` / `machine`, theo `run.json` |
+| Run ID | `86846b8585c5462393c4bae2daa9e643` |
+| Model / effort phục vụ | `KHONG_DO_DUOC` |
+| Môi trường | Linux x86_64, Python 3.13.18, Ruff 0.17.8, sandbox `workspace-write` |
+
+Băm đặc tả trên đĩa khớp blob tại HEAD. Băm r2 khớp dòng 33. Hai blob mã nền khớp dòng 35. Effective write set gồm đúng hai tệp `ops/ci_duong_nhanh.py` và `ops/ci_duong_nhanh_test.py`.
+
+`git diff --no-index ops/specs/wp2015-r2.md ops/specs/wp2015-r3.md` trả rc 1, có khác biệt đúng quy ước.
+
+Các phép thử thực hiện trên bản sao checkout trong `/tmp/tmp.0JcmGemLY6/`, đặt hai tệp `banthu4` vào bản sao. Không sửa checkout được giao, không commit, không ghi GitHub, không gọi mạng.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Nguồn là `ops/specs/wp2015/review/dac_ta-3/stdout.log`, SHA `bdc7bc1f31c20795b7ec160ec149a4988d29aa61`.
+
+| ID | Mức cũ | Phân loại | Bằng chứng tự đo |
+|---|---|---|---|
+| F02 | P2 | **VÁ HỜ** | `python3 -B ../probe.py` rc 0. Cả hai phản chứng cũ đều làm `t144` và `t145` rc 3. Tuy nhiên hai phản chứng mới vẫn qua A1 và đủ 16 đột biến A2 dù mất dòng. |
+
+### F02 — Đo lại đủ hai biểu hiện lượt 3
+
+Tôi áp lại hai biến thể trong `khong_doc_duoc` của bản thử mới.
+
+- Gộp theo khóa `(noi, e.errno, os.path.basename(e.filename))`, có `seen` riêng cho mỗi lần duyệt.
+- Trả về ngay khi `len(loi) >= 10`.
+
+Tiêm EMFILE vào thư mục thật, lần lượt tại `os.stat` và `os.scandir`.
+
+| Phép đo | Bản thử đúng | Gộp theo tên cuối | Giới hạn 10 |
+|---|---:|---:|---:|
+| Hai thư mục khác cha cùng tên, stat | 2 | **1** | 2 |
+| Hai thư mục khác cha cùng tên, walk | 2 | **1** | 2 |
+| 11 thư mục lỗi, stat | 11 | 11 | **10** |
+| 11 thư mục lỗi, walk | 11 | 11 | **10** |
+| `t144` | rc 0 | rc 3 | rc 3 |
+| `t145` | rc 0 | rc 3 | rc 3 |
+
+`python3 -B ../verify.py` rc 0 xác nhận bản thử đúng có đối chứng `[]`, 16 lượt đơn lỗi đều đúng một dòng và lượt nhiều lỗi có đúng 12 dòng, chia 6/6 giữa hai nơi gọi.
+
+N8 còn một dòng, N10 còn hai dòng, N11 còn mười dòng, N12 còn mười dòng. Cả bốn đều bị `t144` bắt.
+
+Hai biểu hiện cụ thể lượt trước đã được xử lý. Lớp nguyên nhân vẫn mở theo PROTOCOL §8.3 vì còn phản chứng cùng cơ chế.
+
+## 3. Finding còn mở
+
+### F02 — P2 — `mat-loi-khi-nhieu-thu-muc`
+
+**Vị trí** `ops/specs/wp2015-r3.md:60,71,88–93,98,113–117`.
+
+Đối chiếu bản thử `banthu4/ops/ci_duong_nhanh_test.py:1800–1820`.
+
+Dòng 71 tuyên bố `t145` chứng minh không có đường nào bỏ, gộp hay cắt bớt dòng. Bốn điều kiện ở dòng 90–93 chưa loại được các đường đó.
+
+#### Biểu hiện 1 — Biểu thức có điều kiện vẫn qua kiểm tra hai câu
+
+Tôi đặt một bộ đếm riêng cho mỗi lần duyệt.
+
+```python
+from itertools import count
+so = count()
+```
+
+Giữ nguyên phép gán `ma`, đổi câu ghi lỗi thành dạng sau, giữ nguyên nội dung f-string của bản thử.
+
+```python
+loi.append(f"...") if next(so) < 100 else None
+```
+
+Thân callback vẫn có hai câu kiểu `ast.Assign` và `ast.Expr`. Biểu thức sau khi `ast.unparse` vẫn bắt đầu bằng `loi.append(f`. Tên `loi` vẫn chỉ được sử dụng theo ba dạng mà ca cấu trúc kiểm.
+
+Kiểm tra tại dòng 1808 của bản thử dùng `startswith("loi.append(f")`, nên không phân biệt được `ast.Call` trực tiếp với `ast.IfExp` chứa lời gọi ấy.
+
+**Hậu quả thực đo:** 101 lỗi chỉ sinh 100 dòng tại cả hai nơi gọi.
+
+#### Biểu hiện 2 — Đường trả về khác không sử dụng tên `loi`
+
+Tôi chèn ngay trước `thu_muc[:] = di_tiep` trong hàm ngoài.
+
+```python
+if len(thu_muc) > 100 and not di_tiep:
+    return []
+```
+
+Giữ nguyên callback, hai nơi gọi, nhánh `except`, cách khởi tạo danh sách và câu `return loi` cuối hàm.
+
+Biến thể này thỏa cả bốn điều kiện được viết ở dòng 90–93. Câu `return []` không chứa tên `loi`, nên phép quét các chỗ dùng tên này không thấy nó.
+
+**Hậu quả thực đo:** 101 thư mục cùng lỗi tại stat, cả 101 lỗi được tiêm thành công nhưng kết quả trả về là `[]`. Cổng có thể xanh dù đã gặp lỗi.
+
+Biến thể này vi phạm yêu cầu hành vi dòng 60. Chính A1 được giao nhiệm vụ phát hiện vi phạm ấy.
+
+#### Kết quả A/B
+
+Lệnh `python3 -B ../probe.py` và `python3 -B ../mut.py` đều rc 0. Lệnh thứ hai dùng `chay_mot_dot_bien` của harness thật, chạy đủ N1–N16 trên từng biến thể.
+
+| Phép đo | Bản thử đúng | Điều kiện trong biểu thức | Trả `[]` sớm |
+|---|---:|---:|---:|
+| 101 lỗi tại stat | 101 | **100** | **0** |
+| 101 lỗi tại walk | 101 | **100** | 101 |
+| A1 `t144` | rc 0 | **rc 0** | **rc 0** |
+| A1 `t145` | rc 0 | **rc 0** | **rc 0** |
+| A2 N1–N16 | 16/16 GIẾT | **16/16 GIẾT** | **16/16 GIẾT** |
+
+Đây là xanh giả của A1 và A2. Tôi chưa chạy toàn bộ A3 trên hai biến thể và không kết luận chúng vượt A3.
+
+#### Biểu hiện 3 — Kiểm tra cấu trúc có thể đỏ giả
+
+Lệnh `python3 -B ../more.py` rc 0.
+
+Tôi giữ nguyên nhánh `except OSError as e` đúng hai câu rồi thêm một nhánh phát lại ngoại lệ khác.
+
+```python
+except Exception:
+    raise
+```
+
+| Phép đo | Kết quả |
+|---|---:|
+| `t144` | rc 0 |
+| 101 lỗi stat | 101 dòng |
+| 101 lỗi walk | 101 dòng |
+| `t145` | **rc 3** |
+
+Dòng 93 chỉ quy định hình dạng nhánh `except OSError as e`. Bản thử dòng 1819–1820 lại đòi danh sách **toàn bộ** handler bằng đúng một handler.
+
+Đây là chênh lệch giữa hình dạng được đặc tả cho phép và điều kiện mà bản thử thực thi. Tôi ghi chung trong F02 vì cùng liên quan đến khả năng dùng cấu trúc cú pháp để quyết định tính chất ghi đủ dòng.
+
+#### Đề nghị sửa chung
+
+1. Thu hẹp lời khẳng định ở dòng 71 cho đúng năng lực phép đo. Nếu muốn chứng minh tính chất cấu trúc, quy định đầy đủ các hình dạng được phép.
+2. Kiểm trực tiếp node AST của câu ghi lỗi. Đòi `Expr.value` là `Call` trực tiếp đến `loi.append`, đúng một đối số `JoinedStr`, không chấp nhận biểu thức điều kiện hoặc phép toán bao ngoài.
+3. Kiểm mọi đường trả về thuộc phạm vi hàm ngoài, tách phạm vi các hàm lồng nhau. Đòi một đường trả về cuối hàm là `return loi`, loại đường trả sớm làm mất kết quả.
+4. Kiểm đúng handler mà đặc tả quy định, hoặc ghi rõ giới hạn toàn bộ handler nếu đó là chủ ý.
+5. Bổ sung phản chứng cho hai đường xanh giả ở trên. Khi đóng lớp, kiểm cả đối chứng hợp lệ, đồng thời rà diff để xác nhận bộ duyệt và các đường điều khiển ngoài callback không đổi.
+
+Các phép kiểm này thực hiện được trong hai tệp của write set. Nếu thêm đột biến đăng ký, cần cập nhật đồng bộ A2, A3 và phần kích thước.
+
+## 4. Bốn điều kiện của `t145` và N12–N16
+
+### Đánh giá từng điều kiện
+
+| Điều kiện | Kết quả |
+|---|---|
+| Hai câu trong callback, không decorator | Chưa đủ. Biểu thức điều kiện vẫn qua kiểm tra tiền tố. |
+| Chỉ khởi tạo, append và trả `loi` | Chưa đủ. Đường `return []` không chứa tên `loi`. |
+| Hai nơi gọi trực tiếp | Bắt được lambda bọc `onerror`, kể cả khi loại `len(loi)` khỏi đột biến. |
+| Handler stat có hai câu | Bắt được ghi có điều kiện. Bản thử còn từ chối handler bổ sung phát lại ngoại lệ. |
+
+Tôi cũng thử thêm một lần `append` qua toán tử `or` sau lời gọi gốc. Với 101 lỗi EMFILE, hàm trả 202 dòng. `t145` vẫn rc 0, còn `t144` rc 3. Phép đo này xác nhận riêng điều kiện thứ nhất chưa chứng minh được tính chất đúng một dòng.
+
+### Lý do giết đột biến
+
+`python3 -B ../mut.py`, `python3 -B ../more.py` và `python3 -B ../verify.py` đều rc 0.
+
+| Đột biến | `t144` | `t145` | Sai khác thực đo |
+|---|---:|---:|---|
+| N12 | 3 | 3 | 12 dòng còn 10, mỗi nơi gọi mất một dòng trùng tên cuối |
+| N13 | 0 | 3 | Callback thêm nhánh giới hạn, 101 lỗi còn 100 dòng |
+| N14 | 0 | 3 | Phát hiện `loi[:100]`, 101 lỗi còn 100 dòng |
+| N15 | 0 | 3 | Walk còn 100/101 dòng, stat giữ 101 |
+| N16 | 0 | 3 | Stat còn 100/101 dòng, walk giữ 101 |
+
+**Lưu ý về N15 và N16:** cả hai đột biến trong bản thử bị chặn trước tại điều kiện thứ hai vì xuất hiện `len(loi)`. Thông báo đầu tiên chưa chứng minh điều kiện thứ ba và thứ tư thực sự hoạt động.
+
+Tôi thay riêng `len(loi) < 100` bằng `next(so) < 100`, dùng bộ đếm độc lập để loại nguyên nhân chặn trước.
+
+| Đối chứng cô lập | Kết quả |
+|---|---|
+| N15 không dùng `len(loi)` | `t144` rc 0, `t145` rc 3, `hai noi goi phai noi thang` |
+| N16 không dùng `len(loi)` | `t144` rc 0, `t145` rc 3, `danh_tinh phai ghi loi truoc khi tra None` |
+
+Cả hai kiểm tra đích thực sự hoạt động. Nên giữ dạng cô lập khi cần chứng minh từng điều kiện riêng.
+
+## 5. Kích thước, Windows và bằng chứng địa phương
+
+### Kích thước
+
+| Phép đo | Mã nền | Bản thử r3 |
+|---|---:|---:|
+| Ca đăng ký | 143 | 145 |
+| Đột biến đăng ký | 627 | 643 |
+| Đột biến trên tệp mã | 317 | 333 |
+| Diff mã | — | +7/−3 |
+| Diff test | — | +93/−1 |
+| Tổng | — | +100/−4 |
+| Đột biến liên quan | — | 41/41 GIẾT |
+
+`git diff --numstat`, `git diff --check` và `dong_kiem_ke()` khớp phần kích thước. Hai tệp, 100 dòng thêm, dưới trần ADR-0053.
+
+Lượt đầu chạy 41 đột biến có 36 `GIET` và 5 `HONG` vì sandbox chặn `s.bind()` tạo UNIX socket cục bộ của `t20zo`.
+
+Chạy lại riêng `python3 -B ../mut.py 334 360 361 362 363` với quyền cần thiết trả rc 0, cả năm `GIET`. Tổng cuối gồm 25 đột biến cũ và 16 mới, có `vong_danh_tinh_nuot_loi`.
+
+### Bằng chứng A1 và A4
+
+| Lệnh hoặc phép kiểm | Kết quả |
+|---|---|
+| Kiểm tên hai ca trong `CA`, `len(CA)` | `True`, `True`, `145` |
+| `--mot-ca t144_loi_duyet_cay_in_errno_va_noi_goi` | rc 0, stdout rỗng |
+| `--mot-ca t145_loi_duyet_ghi_vo_dieu_kien` | rc 0, stdout rỗng |
+| Tệp test bản thử cạnh mã nền | Cả hai rc 3, đúng tiền tố và lý do dòng 97 |
+| `--mot-ca t93_main_ket_luan_va_ma_thoat_theo_duong_goi_that` | rc 0 |
+| `python3 -B -m ruff check --no-cache --select F` trên hai tệp ở cả hai phiên bản | rc 0, `All checks passed!` |
+| `python3 -B .claude/dev/packet_loop.py doctrine-scan --root .` | rc 0, sạch, 20 tệp, 0 chỗ chép doctrine |
+
+Tôi xác nhận được số lượng đăng ký và các ca nhắm đích. Chưa xác minh độc lập mốc thời gian hoặc lời khai đã chạy đủ 145 ca của người soạn.
+
+### Windows
+
+Tree bản thử dựng trong bản sao tạm, không commit, là `a71e65facf7ed65062ec5879f1ba98e4a1eba496`.
+
+Áp M3 đúng thứ tự:
+
+1. Diff hai tệp Python không thuộc làn lưu trữ.
+2. Dòng thêm của `t145` chứa `read_text(encoding="utf-8")`. Đặc tả cũng khai `windows: required`.
+
+Dừng ở bước 2.
+
+`_phan_loai_windows` trả `required` cả khi truyền đặc tả r3 và khi truyền `b''` để cô lập tác động của diff.
+
+**Chốt Windows `required`.** `_cham_m9` trả `True`, nên `full_mutant_audit` bắt buộc. Chưa chạy Windows thực tế.
+
+## 6. Bảng lớp theo ADR-0068
+
+Nguồn lịch sử:
+
+- Lượt 1 — `e45b991386cedb5bef41df16f7adfabce1b715eb`.
+- Lượt 2 — `b3b234db34bdf5fab0e4a79b5cd97daacfca3704`.
+- Lượt 3 — `bdc7bc1f31c20795b7ec160ec149a4988d29aa61`.
+- Lượt 4 — `ad085188d3d7dbe7baea3c99a3da3eba4161b6e3`.
+
+Tôi đọc ba tệp `ops/specs/wp2015/review/verdict_lop/dac_ta-*.json`, đếm tập `class_slug` phân biệt trong `findings` của từng verdict `changes_requested`.
+
+Kết quả trước lượt này là 3, 2, 2, 1, 1. Bảng `hinh_dang_ke_thua` dòng 143–151 khớp cả năm lớp.
+
+| `class_slug` | ID | Số lần trước → nay | Mức mở | Phạm vi và phép kiểm đóng lớp |
+|---|---|---:|---|---|
+| `mat-loi-khi-nhieu-thu-muc` | F02 | 3 → 4 | **P2** | Hai phản chứng cũ đã chết. Hai đường xanh giả mới và một trường hợp đỏ giả. Kiểm cấu trúc đầy đủ, đường trả về và đối chứng hợp lệ. |
+| `bang-chung-duong-gate-dia-phuong` | F05 | 2 → 2 | Đóng | Đăng ký, nhánh xanh, vế đỏ của hai ca, `t93`, Ruff và doctrine khớp. |
+| `t20zn-do-khong-luon-co-errno` | F04 | 2 → 2 | Đóng | A5 vẫn giữ cả `DO`, `HONG` và trường hợp không quan sát được errno. Không đổi cơ chế đã đối chiếu lượt 3. |
+| `loi-la-khong-luon-lam-do` | F01 | 1 → 1 | Đóng | Dòng 65 giữ giới hạn bảo đảm. Diff bản thử không sửa phần lá. |
+| `errno-doc-lap-voi-filename` | F03 | 1 → 1 | Đóng | 16 tổ hợp đơn lỗi và N9 đạt yêu cầu. |
+
+**Tổng:** 5 lớp lịch sử, 4 lớp đóng, 1 lớp mở. Không có lớp mới hoặc lớp tái mở.
+
+| Severity | Số finding mở |
+|---|---:|
+| P0 | 0 |
+| P1 | 0 |
+| P2 | 1 |
+| P3 | 0 |
+
+### Hội tụ và điều kiện dừng
+
+- Lượt 2 → 3 đạt 2/3, tương đương 66,7%.
+- Lượt 3 → 4 đạt 0/1, tương đương 0%.
+- Chưa có hai chuyển tiếp liên tiếp dưới 50%.
+
+`mat-loi-khi-nhieu-thu-muc` xuất hiện lần thứ tư. Theo ADR-0069 Q4, phiên giữ việc phải ghi **mục `xet_lai_cach_lam` mới neo lượt 4**. Mục lượt 3 không thay thế được.
+
+R3 cũng là revision đặc tả thứ ba đã qua review. Nếu cần revision thứ tư, phải áp dụng đường thu hẹp hoặc tách theo ADR-0069 Q2–Q3. Không được tiếp tục bằng r4 giữ nguyên toàn bộ mục tiêu.
+
+## 7. Trạng thái bằng chứng
+
+- **Passed** — SHA, tree, băm đặc tả, blob nền, classifier, kiểm kê, kích thước, `diff --check`, bare Ruff lint, doctrine, hai phản chứng cũ, 16 tổ hợp, đồ gá 12 lỗi, hai vế đỏ, `t93`, 41 đột biến nhắm đích và phân loại Windows.
+- **Failed** — F02 còn hai phản chứng mất dòng vượt A1 và A2. Bản thử `t145` còn một trường hợp đỏ giả.
+- **Skipped** — Không có trường hợp bỏ qua được tính đạt.
+- **Not run** — Toàn bộ 145 ca, toàn bộ 643 đột biến, Ruff pin/probe contract, `tl.py --selftest`, Windows thực tế, CI, connector, LIVE và human audit.
+
+Hai attempt CI `52035161783`, phép quét người giữ lease lúc 04:22Z và mục sổ `xet_lai_cach_lam` lượt 3 tại comment `8112264562` là **dữ kiện được cấp**, chưa được xác minh độc lập.
+
+`git diff --exit-code`, `git diff --cached --exit-code` và `git status --porcelain --ignored` cuối lượt đều rc 0, không có delta quan sát được. HEAD và tree giữ nguyên.
+
+**Chưa đủ điều kiện approve đặc tả theo ADR-0060 M1 vì F02 còn mở mức P2.**
+
+KET_LUAN: changes_requested

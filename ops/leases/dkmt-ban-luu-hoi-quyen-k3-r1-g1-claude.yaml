@@ -1,0 +1,94 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1999
+packet_id: dkmt-ban-luu-hoi-quyen-k3
+revision: 1
+generation: 1
+lease_id: dkmt-ban-luu-hoi-quyen-k3-r1-g1-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/dkmt-ban-luu-hoi-quyen-k3-r1-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 6600e84061e351798abc13d27ed24e8bc0bbcbec
+start_from_sha: 6600e84061e351798abc13d27ed24e8bc0bbcbec
+reviewed_sha_required: 6600e84061e351798abc13d27ed24e8bc0bbcbec
+spec_hash: 375a7bac9162d21caf9ee51a35c551c303dbe807de40202fb2e910afbc773239
+spec_sha256_required: 375a7bac9162d21caf9ee51a35c551c303dbe807de40202fb2e910afbc773239
+granted_by: ducthangho
+recorded_by: Claude Code, phiên session_015GtxrYbk7NhMvDZ8LgC6Az
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1999#issuecomment-8108391502
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1999#issuecomment-8108391502
+leased_at_utc: '2026-12-27T01:16:26Z'
+heartbeat_at: '2026-12-27T01:16:26Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T13:16:26Z'
+lease_expires_at_utc: '2026-12-28T13:16:26Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/bridge.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/fileguard.rs
+write_set_hash: 0095041b32f12a4820edb6fd54d7a6a1e4628253924cec0e7bc7837faa20a2ba
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/bridge.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/fileguard.rs
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: Không E4 với kho; đo Windows đã được chủ kho cho phép. Merge hỏi chủ kho riêng.
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/dkmt-bin.yml
+  - bin
+- - .github/workflows/dkmt-bin.yml
+  - test (ubuntu-latest)
+- - .github/workflows/dkmt-bin.yml
+  - test (windows-latest)
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head, tại máy, trước khi đẩy.
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; Windows ADR-0060 M3 xanh trên máy chủ kho, đúng SHA.
+- id: M-3
+  dieu_kien: Chủ kho duyệt merge neo đúng SHA (ADR-0060 M7).
+uy_quyen_merge: false
+land_obligations:
+- 'Đăng đặc tả lên #1999 sau khi bản vá vào master.'
+- Rút hạn lease ngay sau land.
+spec_ghi_chu: Tệp đặc tả đăng sau khi bản vá vào master; tới lúc ấy chỉ công bố mã băm.

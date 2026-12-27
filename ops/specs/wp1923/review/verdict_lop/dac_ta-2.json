@@ -1,0 +1,101 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1923",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "35355476798b5f29f125ba475faee75f036351a01090b9db4ad85af2cb09b04e",
+  "luc": "2026-12-25T10:41:03Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1923-bundle-d2\\dac_ta_2_report.md | spec_sha256=35355476798b5f29f125ba475faee75f036351a01090b9db4ad85af2cb09b04e | base_sha=804d56e31001339f8f05387c4b0ce3245a1978d9",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "thieu-dong-khai-tran-va-sai-can-cu-adr",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "parser-bootstrap-pyyaml-thieu-rang-buoc-va-ca-bien",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "chot-dong-bo-ghim-m3-mo-ho-don-vi-dem-va-khe-ho-kiem-tra",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-dong-khai-tran-va-sai-can-cu-adr",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-ci-va-merge-gate-sai-hop-dong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nhanh-tich-hop-m1-m2-khong-chay-duoc-va-xung-dot-harness",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "parser-bootstrap-pyyaml-thieu-rang-buoc-va-ca-bien",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "chot-dong-bo-ghim-m3-mo-ho-don-vi-dem-va-khe-ho-kiem-tra",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "thieu-dong-khai-tran-va-sai-can-cu-adr",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "r2 đã bổ sung đủ 3 dòng khai trần L3-L5 (ADR-0055@d2e3052d, ADR-0053@8ab10079, ADR-0069; cat-file -e đạt 2/2 phép trên clone shallow), sửa immutable_acceptance_baseline == base_sha (804d56e31001), xóa hết ADR-0069 Q3.2 (0 dòng, thay bằng ops/bash_nen.py:1659-1666 và ops/cong_cu_test.py:4263-4266), sửa pham_vi_e (ADR-0060 L195-210) và hinh_dang_ke_thua (khong_ap_dung). Tuy nhiên mục luat_dung (L166-L170) viết lại sai định nghĩa E1/E3 của ADR-0067 và trái ADR-0069 Q3 + ADR-0068 Q1 mục 7 + soan-spec L7: gán dừng sớm ADR-0069 Q2-Q4 & ADR-0068 Q1 mục 7 làm E3 dưới mục 'báo điều phối/chủ kho' (ADR-0069 Q3 cấm hỏi chủ kho khi chạm trần/dừng cứng; E3 là đảo ngược chỉ đạo), gán mở rộng write_set / vượt 450 dòng / chạm tệp E5 làm E1 (E1 là hướng đi bế tắc; chạm ci.yml là E5, xin nang_tran là E2), gọi ci-dot-bien-du.yml là 'chạy LIVE' trái CONTEXT.md và E4, thiếu payload bắt buộc cột cuối bảng ADR-0067, mục 4 thiếu mã E, và L25 ước lượng tổng <= 390 lệch tổng M1(+55)+M2(+95)+M3(<=255)=405."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "nghiem-thu-ci-va-merge-gate-sai-hop-dong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đo trực tiếp trên master@804d56e31001: ops/ci_duong_nhanh.py trả che_do=day_du và packet_loop=bo_qua cho 3 tệp write_set; đếm trên .github/workflows/ci.yml khớp chính xác 23 job thực thi (1+1+8+1+1+8+1+1+1) + gate-packet-loop-manh (16 mảnh) skipped (L1138); lease-pr.yml có đúng 1 job pull_request; packet_loop.py:3428-3430 (_cham_m9) trả True nên A3 (L159) đã bổ sung đầy đủ K7/M9 (ci-dot-bien-du.yml success hoặc dòng miễn neo exact H); ngoai_pham_vi (L132) và chua_do_duoc (L177) đã nêu rõ ci.yml không tự chạy ops/tool_manager/test_*.py (.claude/dev/ci_dang_ky_test.py:144); A2 Windows (L150-L154) đã đủ M3(a)/K6 (dựng base+candidate cùng 1 lệnh qua bundle M4, non-admin theo cap-nhat-cong-cu_test.ps1:272, xuất --windows-json theo packet_loop.py:3978-3982)."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "nhanh-tich-hop-m1-m2-khong-chay-duoc-va-xung-dot-harness",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 đã tách helper Invoke-BootstrapPyYaml (M1 L76-L80) kèm 3 ca hành vi đa nền .cmd/sh (M2 L91-L94 theo mẫu L183-194), đo trực tiếp nền Linux pwsh 7.7.1 (118/118, khớp số đếm 71 chung + 47 nonwin = 118 và 27 ca nd_* đo trên master@804d56e31001) và đưa chạy thật trọn bộ cap-nhat-cong-cu_test.ps1 trên Linux pwsh (>= 128/128 gồm 30 ca nd_* và 7 ca đa nền) vào nghiệm thu bắt buộc A2 (L149); đổi kiểm tồn tại sang [IO.File]::Exists (L70, đã kiểm thực tế trong pwsh trả False cho thư mục và tránh hàm giả Test-Path L360); thu hẹp lọc $shim về '/Tools/Python312/' in sys.argv[0] and ten == 'python.exe' kèm khởi tạo/dọn CNCC_PY_LOG (L97); siết đủ khẳng định cho cả 3 ca nd_bootstrap_* (L99-L101)."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "parser-bootstrap-pyyaml-thieu-rang-buoc-va-ca-bien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2 đã đóng cả 4 yêu cầu cốt lõi của dac_ta-1 (thụt lề con trực tiếp $conIndent, cấm tab đầu dòng, cấm khóa trùng cong_cu:/PyYAML:, state machine 1 dòng cắt # đúng luật nháy lồng cho ops/cong_cu.yaml:47, biên token trái/phải + đối chiếu chéo $ghim.PyYAML, regex tĩnh (?!==), đủ 11 ca biên (a)-(k)), hạ mức còn P3. Tuy còn 3 khe hở nhỏ phát sinh từ bản vá: (1) L72 viết sai cú pháp regex literal ^ {'$conIndent'}PyYAML\\s*:(.*)$ (thừa dấu nháy đơn trong lượng từ, trong .NET regex thành khớp chuỗi {'2'} nguyên văn thay vì lượng từ {2}); (2) L70 chỉ định [IO.File]::ReadAllText(..., [Text.UTF8Encoding]::new($false, $true)) làm 'UTF-8 nghiêm ngặt' nhưng đo thực tế trong pwsh cho thấy StreamReader của ReadAllText tự bỏ encoder strict khi thấy BOM (EF BB BF FF 41 trả U+FFFD 65533 không ném, FF FE 41 giải mã thành UTF-16 không ném; BOM trần EF BB BF vẫn trả rỗng nên ca (f) qua); (3) chốt đối chiếu chéo $ghim.PyYAML -cne $pyYamlBootstrap ở L83 chưa có ca âm trong M2 để bảo đảm xóa chốt làm ca đỏ (soan-spec L3)."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "chot-dong-bo-ghim-m3-mo-ho-don-vi-dem-va-khe-ho-kiem-tra",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "r2 đã tách rõ ngưỡng tệp (11/6/2) và dòng run: (18/13/3) của 15 workflow (đo khớp 100% trên master@804d56e31001), kiểm chặt jobs/steps/run, sửa update-linux.sh (L117), thêm setUpModule()/VET_CHAY or VET_SAU (L107, L123), thêm đối chứng nền sạch loi == [] và mở rộng lên 25 đột biến (L125). Tuy nhiên bản vá sinh mâu thuẫn P1 trực tiếp giữa M1 và M3 cùng 2 lỗ hổng hợp đồng A4: (1) M1 (L77-L78) đặt lệnh pip install trong Invoke-BootstrapPyYaml là \"PyYAML==$pin\", còn M3 mục 3.8 (L120) chỉ cho phép danh sách đóng (PyYAML==$pyYamlBootstrap, PyYAML==$($ghim.PyYAML), jsonschema==$($ghim.jsonschema)) và đòi >= 2 dòng PyYAML== — cài đúng cả M1 và M3 sẽ làm A1 và đối chứng nền sạch A4 ĐỎ tất định trên kho thật; (2) A4 (L125) đòi MỖI đột biến 'chỉ rõ đúng tệp bị đột biến (và không phát lỗi từ tệp khác)', bất khả thi với đột biến 5 (xóa mất 1 workflow nên kiem_dong_bo chỉ báo được thư mục/bộ đếm .github/workflows/ wf_files_*/wf_lines_*, không thể biết tên tệp đã xóa), đồng thời M3 chưa nêu tường minh kiem_dong_bo phải tự đẩy lỗi vượt ngưỡng đếm vào loi (cho đột biến 5) và dừng sớm khi khoa_cong_cu.json hỏng (cho đột biến 25 tránh tràn lỗi sang 11 workflow); (3) L18 và L125 ghi '>= 22' đột biến trong khi L125 liệt kê đủ 25 đột biến và A4 (L162) đòi '>= 25'."
+    }
+  ]
+}

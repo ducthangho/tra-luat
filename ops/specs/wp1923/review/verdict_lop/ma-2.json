@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1923",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "245394140faf81b0d72ca880a32b3db7c9c54afc",
+  "luc": "2026-12-27T02:13:34Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1923-bundle-m2\\ma_2_report.md | head=245394140faf81b0d72ca880a32b3db7c9c54afc | tree=ec871b72b26e6e57951b7668969e1baf488fa425 | base=804d56e31001339f8f05387c4b0ce3245a1978d9",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "bo-dem-duong-gia-khi-doc-tep-loi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "bo-dem-duong-gia-khi-doc-tep-loi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đo trực tiếp trên exact HEAD 245394140faf81b0d72ca880a32b3db7c9c54afc (ops/tool_manager/test_dong_bo_ghim.py:145-148): nhánh except HONG as e đẩy loi.append(f'{tep}: {e}'), ghi dem.update({f'{tep}:{ten}': 0 for ten in san}) rồi continue. Probe độc lập trên TemporaryDirectory (probe_m3.py, rc=0) xác nhận: xóa từng tệp trong cả 8 tệp SAN_TEP, ghi byte UTF-8 hỏng cho cả 8 tệp, làm lỗi kiểu mục thứ hai trong ops/cong_cu.yaml, và đột biến (17)/(18) (0/2 dòng mốc update-linux.sh) đều trả đúng 1 lỗi neo đúng tệp và dem[f'{tep}:{ten}'] == 0 (0 giá trị dương giả). A4 bổ sung khẳng định dem==0 cho đột biến (17)/(18) và cả 8 tệp SAN_TEP; python -B -m unittest discover -s ops/tool_manager -v đạt 53/53 OK (0 failed, 0 skipped)."
+    }
+  ]
+}

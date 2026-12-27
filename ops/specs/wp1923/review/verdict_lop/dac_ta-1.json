@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1923",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "a5d7f579455b062c68244007681e6463e63331bb3ba99228a157c375c27832e8",
+  "luc": "2026-12-25T09:43:44Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1923-bundle-d1\\dac_ta_1_report.md | spec_sha256=a5d7f579455b062c68244007681e6463e63331bb3ba99228a157c375c27832e8 | base_sha=6aa6ba8b7a865b2f4b957596a3b0ecbe814fc7f3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "thieu-dong-khai-tran-va-sai-can-cu-adr",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "nghiem-thu-ci-va-merge-gate-sai-hop-dong",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "nhanh-tich-hop-m1-m2-khong-chay-duoc-va-xung-dot-harness",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "parser-bootstrap-pyyaml-thieu-rang-buoc-va-ca-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "chot-dong-bo-ghim-m3-mo-ho-don-vi-dem-va-khe-ho-kiem-tra",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-dong-khai-tran-va-sai-can-cu-adr",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nghiem-thu-ci-va-merge-gate-sai-hop-dong",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nhanh-tich-hop-m1-m2-khong-chay-duoc-va-xung-dot-harness",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "parser-bootstrap-pyyaml-thieu-rang-buoc-va-ca-bien",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chot-dong-bo-ghim-m3-mo-ho-don-vi-dem-va-khe-ho-kiem-tra",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

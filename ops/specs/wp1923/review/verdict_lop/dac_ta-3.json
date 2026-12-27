@@ -1,0 +1,55 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1923",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "84d2014cf19dd7305f3fc2e3b3201d3c67a9510bfdd41d688e30638f366c1ecd",
+  "luc": "2026-12-25T11:46:30Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp1923-bundle-d3\\dac_ta_3_report.md | spec_sha256=84d2014cf19dd7305f3fc2e3b3201d3c67a9510bfdd41d688e30638f366c1ecd | base_sha=804d56e31001339f8f05387c4b0ce3245a1978d9",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-dong-khai-tran-va-sai-can-cu-adr",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "parser-bootstrap-pyyaml-thieu-rang-buoc-va-ca-bien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chot-dong-bo-ghim-m3-mo-ho-don-vi-dem-va-khe-ho-kiem-tra",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "chot-dong-bo-ghim-m3-mo-ho-don-vi-dem-va-khe-ho-kiem-tra",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu trực tiếp wp1923-r3.md và chạy thử prototype M3 trên bản sao tạm từ master@804d56e31001: (1) M1 (L82) và M3 mục 3.8 (L132) đã đồng nhất tuyệt đối danh sách đóng 3 biểu thức động (\"PyYAML==$pin\", \"PyYAML==$($ghim.PyYAML)\", \"jsonschema==$($ghim.jsonschema)\") khớp với M1 và cap-nhat-cong-cu.ps1:437, đòi >= 2 dòng pip install có PyYAML==; (2) M3 (L120) đã quy định fail-closed trả về sớm ngay (return loi, dem) khi ops/tool_manager/khoa_cong_cu.json hỏng (kể cả sửa pin hay sửa approved_version ở đột biến 25), và L121-L124 quy định kiem_dong_bo tự đẩy lỗi neo .github/workflows/ hoặc tên tệp tương ứng vào loi khi bộ đếm dương dưới sàn; (3) A4 (L136-L138) đã tách rõ khẳng định cô lập giữa 24 đột biến sửa nội dung tệp (1-4, 6-25: mọi lỗi neo đúng tệp bị đột biến, 0 lỗi từ tệp khác) và 1 đột biến xóa workflow (5: báo vi phạm ngưỡng .github/workflows/ wf_files_PyYAML/wf_lines_PyYAML, 0 lỗi từ 8 tệp ngoài workflow hay khoa_cong_cu.json); (4) số đột biến thống nhất >= 25 trên toàn đặc tả (L21, L136, L169; 0 chỗ còn >= 22). Prototype M3 trên bản sao tạm từ master@804d56e31001 cho đối chứng nền sạch loi == [] (11/6/2 tệp, 18/13/3 dòng) và giết 25/25 đột biến (cả 2 nhánh pin và approved_version của đột biến 25) với cô lập tuyệt đối."
+    },
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "thieu-dong-khai-tran-va-sai-can-cu-adr",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu trực tiếp wp1923-r3.md với ADR-0053, ADR-0055, ADR-0060, ADR-0067 (bảng L26-30), ADR-0068 (Q1 mục 7), ADR-0069 (Q2-Q4) và .claude/skills/soan-spec/SKILL.md (L5, L7): (1) pham_vi_e (L30) khớp chính xác tổng ước lượng dòng thêm <= 410 dòng (M1 +55 + M2 +100 + M3 <= 255 = 410 < 450), revision (L7) và tên lease (L29, L182) cập nhật thống nhất về r3 / wp1923-r3-g1-claude; (2) mục luat_dung (L171-L185) tách chuẩn đúng 2 nhóm theo soan-spec L7 — nhóm 1 (L173-L178) gồm mọi điểm dừng tự quyết không hỏi chủ kho (PROTOCOL, ADR-0053, ADR-0060 M1-M12, ADR-0068 Q1 mục 7 xet_lai_cach_lam, ADR-0069 Q2-Q4 đủ cả 4 trục 3 revision/5 vòng mã/5 lời gọi Codex mã/2 lời gọi Codex đặc tả, thu hẹp/tách ghi sổ loai: khac, không nang_tran cho vòng/lời gọi), nhóm 2 (L180-L184) dùng đúng định nghĩa đóng E1 (hướng đi bế tắc), E2 (thiếu tài nguyên/quyền), E3 (phát hiện đảo ngược chỉ đạo) kèm đủ payload bắt buộc cột cuối bảng ADR-0067 và ghi chú ngăn ngừa E5 kèm payload; (3) bỏ hoàn toàn từ 'LIVE' khỏi mô tả workflow_dispatch ci-dot-bien-du.yml (L165, L182); giữ nguyên hợp lệ 3 dòng khai trần L3-L5 (cat-file -e đạt 2/2 OID land trên master@804d56e31001) và immutable_acceptance_baseline == base_sha."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "parser-bootstrap-pyyaml-thieu-rang-buoc-va-ca-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu trực tiếp wp1923-r3.md và chạy thực chứng thuật toán M1 trong pwsh 7.6.11 trên scratch ngoài kho với ops/cong_cu.yaml thật của master@804d56e31001 và toàn bộ ca biên: (1) L77 sửa typo regex thành \"^ {$conIndent}PyYAML\\s*:(.*)$\" (bỏ dấu nháy đơn thừa, khớp đúng cả ops/cong_cu.yaml thật => 6.0.3 lẫn fixture thụt 4 dấu cách); (2) L74 đổi bước đọc sang [IO.File]::ReadAllBytes($TepYaml) + [Text.UTF8Encoding]::new($false, $true).GetString($bytes) (ném nếu 0 byte, giải mã UTF-8 strict trước khi gỡ tối đa 1 ký tự \\uFEFF đầu chuỗi, ném nếu rỗng/khoảng trắng) và M2 L95 bổ sung đủ byte thử vào ca (f) — đo thực tế trong pwsh xác nhận ném DecoderFallbackException cho cả EF BB BF FF 41 và FF FE 41, ném cho 0 byte và EF BB BF trần, đồng thời đọc đúng UTF-8 có BOM hợp lệ; (3) M2 L105 & L112 bổ sung chế độ 'bootstrap-lech-read-banghim' và ca âm nd_bootstrap_lech_read_banghim_fail_closed (khẳng định kq.Count -eq 2, cong_cu.yaml loi, chi_tiet -match 'lệch Read-BanGhim', 1 lệnh pip chứa PyYAML==6.0.5) khóa chốt đối chiếu chéo $ghim.PyYAML -cne $pyYamlBootstrap ở L87 (soan-spec L3), nâng mốc Linux pwsh ở A2 (L158) chính xác lên >= 129/129 (118 nền + 7 đa nền + 4 nd_bootstrap_* = 129, gồm 31 ca nd_*)."
+    }
+  ]
+}

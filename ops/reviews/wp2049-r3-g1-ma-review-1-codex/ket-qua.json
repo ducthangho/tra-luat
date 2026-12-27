@@ -1,0 +1,288 @@
+{
+  "verdict_lop": {
+    "schema": "verdict_lop.v1",
+    "packet_id": "wp2049",
+    "loai": "ma",
+    "luot": 1,
+    "doi_tuong": "3e7a7f602ca25f5e9a08afada4eb0b32152bd7e5",
+    "luc": "2026-12-27T13:49:45Z",
+    "reviewer": {
+      "provider": "codex",
+      "model_family": "openai"
+    },
+    "nguon": "ma1/ket-qua.json",
+    "ket_luan": "changes_requested",
+    "findings": [
+      {
+        "id": "ma-01",
+        "class_slug": "kiem-tra-tac-dung-phu-khong-bao-phu-moi-loi-goi",
+        "muc": "P2"
+      },
+      {
+        "id": "ma-02",
+        "class_slug": "ast-bo-sot-import-dong-qua-bi-danh",
+        "muc": "P2"
+      }
+    ],
+    "bang_lop": [
+      {
+        "class_slug": "kiem-tra-tac-dung-phu-khong-bao-phu-moi-loi-goi",
+        "finding_ids": ["ma-01"],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      },
+      {
+        "class_slug": "ast-bo-sot-import-dong-qua-bi-danh",
+        "finding_ids": ["ma-02"],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      }
+    ],
+    "doi_chieu": []
+  },
+  "tong_ket": {
+    "ket_luan": "Yêu cầu sửa hai lớp thiếu sót trong bộ kiểm A3/F06. Chưa phát hiện sai lệch hành vi của hàm kiem_ke trên các hợp đồng đã rà soát. Phản chứng độc lập cho thấy bộ kiểm hiện tại vẫn xanh khi mã được thay đổi trong bộ nhớ để vi phạm hợp đồng.",
+    "P0": 0,
+    "P1": 0,
+    "P2": 2,
+    "P3": 0,
+    "so_lop_mo": 2,
+    "so_bieu_hien_da_tai_lap": 4,
+    "assurance": "Chưa cấp cross_approved",
+    "merge": "CHƯA ĐỦ ĐIỀU KIỆN MERGE: còn hai lớp P2 mở, chưa có đầy đủ bằng chứng gate ứng viên."
+  },
+  "findings_chi_tiet": [
+    {
+      "id": "ma-01",
+      "class_slug": "kiem-tra-tac-dung-phu-khong-bao-phu-moi-loi-goi",
+      "muc": "P2",
+      "vi_tri": [
+        "ops/tool_manager/test_kiem_ke.py:62-73",
+        "ops/tool_manager/test_kiem_ke.py:230-248"
+      ],
+      "tieu_chi": ["A3", "F05", "F06"],
+      "mo_ta": "Goc.goi và Goc.loi bật bộ chặn nhưng không kiểm bộ đếm sau từng lời gọi. Các test tác dụng phụ chỉ đọc bộ đếm của hai lời gọi Linux riêng tại _dem_goi. Kiểm sys.path và identity module cũng chỉ thực hiện trên fixture riêng. Kiểm bất biến đầu vào dùng ba fixture cố định, trong đó fixture Windows chỉ có một thư mục. Vì vậy vi phạm phụ thuộc nền hoặc hình dạng đầu vào có thể lọt qua toàn bộ A1–A3.",
+      "bang_chung": [
+        "Phản chứng trong bộ nhớ thêm os.getenv('PATH') có bắt RuntimeError chỉ trên nhánh Windows trước return ket_qua. Cả 29 test đều xanh, 0 failure, 0 error, 0 skip.",
+        "Phản chứng trong bộ nhớ thêm sys.path.append('win-probe') chỉ trên nhánh Windows. Cả 29 test đều xanh dù sys.path tăng 8 phần tử. Reviewer đã hoàn nguyên sys.path trong finally của tiến trình thử.",
+        "Phản chứng trong bộ nhớ đảo thu_muc tại cuối lời gọi Windows có danh sách không rỗng. Cả 29 test đều xanh. Fixture Windows nhiều thư mục đã được gọi nhưng không có phép so bản sao sâu tại lời gọi đó.",
+        "Đối chứng thêm cùng phép đọc os.getenv trên đường gọi chung làm đỏ đúng A3.test_khong_moi_truong. Bộ chặn hoạt động, phạm vi kiểm kết quả của bộ chặn còn thiếu."
+      ],
+      "quet_ca_lop": "Đã rà _CHAN_GOI, _ChanEnv, bo_chan, _nap_co_lap, Goc.setUp/goi/g1/loi, kiem_anh_he, các ca A1–A3 và các đột biến tác dụng phụ A4. Cùng cơ chế bỏ sót áp dụng cho nhóm tiến trình, môi trường, I/O, thay đổi trạng thái hệ thống Python và sửa đầu vào trên nhánh không được fixture chuyên biệt kiểm lại.",
+      "goi_y_sua": "Tập trung kiểm tra trước và sau lời gọi vào helper dùng chung cho cả đường thành công và ValueError. Chụp bản sao sâu đầu vào cùng ảnh sys.path và sys.modules trước khi gọi, kiểm bộ đếm và trạng thái sau khi thoát context kể cả khi có lỗi. Kiểm bộ đếm nạp trong setUp. Điều chỉnh các tập FAIL dự kiến của harness đột biến theo cơ chế mới.",
+      "phep_kiem_dong_lop": "Chạy lại ba phản chứng trên cùng phản chứng tác dụng phụ riêng đường ValueError. Mỗi phản chứng phải làm đỏ đúng ca bằng ChotDo, không ERROR hoặc skip. Nền A1–A3 và toàn bộ A4 phải xanh."
+    },
+    {
+      "id": "ma-02",
+      "class_slug": "ast-bo-sot-import-dong-qua-bi-danh",
+      "muc": "P2",
+      "vi_tri": [
+        "ops/tool_manager/test_kiem_ke.py:199-207",
+        "ops/tool_manager/test_dot_bien_kiem_ke.py:39"
+      ],
+      "tieu_chi": ["A3", "F06"],
+      "mo_ta": "Nhánh ast.ImportFrom kiểm tên module gốc nhưng bỏ qua tên được nhập trong nut.names. Phép kiểm __import__ chỉ duyệt Name, Attribute và Constant nên không nhận ra ast.alias chứa __import__ khi được đặt bí danh.",
+      "bang_chung": [
+        "Đã bổ sung trong bộ nhớ hai dòng from builtins import __import__ as _imp và _m = _imp('os'). Toàn bộ 29 test A1–A3 xanh, 0 failure, 0 error, 0 skip.",
+        "Cả hai tên thêm đều bắt đầu bằng dấu gạch dưới nên phép kiểm API công khai tại dòng 207 không phát hiện. Module os đã được nạp trước, phép so ánh xạ module ngoài stdlib cũng không phát hiện.",
+        "Đột biến hiện có tại test_dot_bien_kiem_ke.py:39 chỉ kiểm cách viết __import__ trực tiếp."
+      ],
+      "quet_ca_lop": "Đã rà các nhánh Import, ImportFrom, Name, Attribute, Constant, cách dùng bí danh, kiểm API công khai và đột biến import động. Lỗ hổng nằm ở tên nguồn của ast.alias trong ImportFrom.",
+      "goi_y_sua": "Kiểm cả tên nguồn trong từng ast.alias của ImportFrom và từ chối __import__ bất kể asname. Bổ sung phản chứng import động qua bí danh vào kiểm AST và harness đột biến.",
+      "phep_kiem_dong_lop": "Cả cách gọi trực tiếp và cách nhập __import__ qua bí danh phải làm đỏ test_ast_va_xuat bằng ChotDo. Các import tĩnh stdlib hợp lệ của ứng viên vẫn phải qua."
+    }
+  ],
+  "pham_vi_review": {
+    "repository": "https://github.com/ducthangho/tra-luat.git",
+    "packet": "wp2049",
+    "revision": 3,
+    "generation": 1,
+    "lease": "wp2049-r3-g1-antigravity",
+    "review_class": "sensitive",
+    "reviewed_sha": "3e7a7f602ca25f5e9a08afada4eb0b32152bd7e5",
+    "tree": "20074438fbd188ddbecd1ef2786211640d0d4391",
+    "base_sha": "00e522e5defaf43051eb945a68da48f20251bb0f",
+    "base_tree": "3a8487b5f53315327f671b93a3fbe18f1066a0e6",
+    "spec_sha256": "f4916d9cc531922586e46bf0b51ad8f6240f99e7fc4df29cdec989708574ef05",
+    "spec_blob": "2fa1c886089dd1b7f9111138558fd84499b044ee",
+    "kiem_tra_neo": "HEAD detached, cha trực tiếp đúng B0. Băm SHA-256 và Git blob của prompt.snapshot khớp lease cục bộ. HEAD và tree không đổi sau review.",
+    "effective_write_set": [
+      {
+        "file": "ops/tool_manager/kiem_ke.py",
+        "them": 115,
+        "xoa": 0
+      },
+      {
+        "file": "ops/tool_manager/test_dot_bien_kiem_ke.py",
+        "them": 76,
+        "xoa": 0
+      },
+      {
+        "file": "ops/tool_manager/test_kiem_ke.py",
+        "them": 248,
+        "xoa": 0
+      }
+    ],
+    "tong_dong_them": 439,
+    "tran_dong_them": 450,
+    "ngoai_write_set": [],
+    "executor": {
+      "provider": "google_antigravity",
+      "model_family": "gemini",
+      "execution_surface": "antigravity",
+      "transport": "machine/local",
+      "nguon": "Lease cục bộ và đặc tả đóng băng, chưa tự đo model phục vụ của Executor."
+    },
+    "reviewer": {
+      "provider": "codex",
+      "model_family": "openai",
+      "execution_surface": "codex_cli",
+      "transport": "machine/local",
+      "sandbox": "read-only",
+      "model_phuc_vu": "Không tự đo từ receipt Common Launch trong lượt này."
+    }
+  },
+  "doi_chieu_nghiem_thu": [
+    {
+      "id": "A1",
+      "ket_qua": "Không phát hiện lỗi mã",
+      "bang_chung": "kiem_ke.py:26-43,76-106 kiểm cú pháp theo nền, loại trùng, giữ thứ tự thư mục, lập chỉ mục executable, tách managed và chọn ứng viên theo PATH. test_kiem_ke.py:80-119,156-185 có ca đảo quan sát, đảo PATH, che khuất, tên và đường dẫn hai nền."
+    },
+    {
+      "id": "A2",
+      "ket_qua": "Không phát hiện lỗi mã",
+      "bang_chung": "kiem_ke.py:45-74,100-115 kiểm hàng B trước khi trả rỗng, tra key chính xác, so approved_version đủ điều kiện, phân mức trạng thái đúng thứ tự, tạo hai dict độc lập và giữ đường dẫn gốc."
+    },
+    {
+      "id": "A3",
+      "ket_qua": "Chưa đạt nghĩa vụ kiểm thử",
+      "bang_chung": "Mã sản phẩm chỉ nhập unicodedata và pathlib, không thấy gọi I/O ứng dụng hoặc sửa đầu vào. Hai lớp ma-01 và ma-02 cho thấy test chưa bảo vệ đầy đủ bất biến này."
+    },
+    {
+      "id": "A4",
+      "ket_qua": "Đã rà tĩnh, chưa chạy toàn bộ",
+      "bang_chung": "test_dot_bien_kiem_ke.py:12-40,52-76 khai 27 đột biến, kiểm mỏ neo duy nhất, nền xanh, rc, số test, tập FAIL, số ChotDo, ERROR và skip. Các phản chứng bổ sung tại ma-01 và ma-02 nằm ngoài khả năng phát hiện hiện tại."
+    },
+    {
+      "id": "F01",
+      "ket_qua": "Không phát hiện lỗi mã",
+      "bang_chung": "kiem_ke.py:52-56,60-66 và test_kiem_ke.py:135-149,152-155,195-196 xử lý verified null, ba pin actionlint thiếu khóa, PyYAML đồng thời hoặc yêu cầu riêng, key sai hoa thường và status không hợp lệ. Đã đối chiếu hình dạng hàng B tại danh_muc_khoa.py:99-108."
+    },
+    {
+      "id": "F02",
+      "ket_qua": "Không phát hiện lỗi mã",
+      "bang_chung": "kiem_ke.py:7-12,45-66 kiểm sáu trường bắt buộc, năm trường tùy chọn, miền status, verified và chốt actionlint. test_kiem_ke.py:120-149 kiểm latest khác approved, nguồn cũ, pin sai và trường bổ sung."
+    },
+    {
+      "id": "F03",
+      "ket_qua": "Không phát hiện lỗi mã",
+      "bang_chung": "kiem_ke.py:17-43 dùng PurePosixPath và PureWindowsPath, kiểm chuỗi UTF-8, ký tự điều khiển, ổ đĩa, thành phần cấm và tên nguyên văn. test_kiem_ke.py:106-119 kiểm git/GIT và git/git.exe hai chiều trên Windows cùng phân biệt hoa thường Linux."
+    },
+    {
+      "id": "F04",
+      "ket_qua": "Không phát hiện lỗi mã",
+      "bang_chung": "kiem_ke.py:87-113 kiểm trùng managed trên mọi quan sát, chỉ đưa executable vào ứng viên, xét managed ngoài PATH và tạo selected/managed riêng. test_kiem_ke.py:87-105,180-185 có phản chứng tương ứng."
+    },
+    {
+      "id": "F05",
+      "ket_qua": "Đã rà danh sách đột biến, chưa xác nhận thực thi A4",
+      "bang_chung": "test_dot_bien_kiem_ke.py:12-39 có các nhóm đột biến bắt buộc. Dòng 56-76 kiểm kết quả từng tiến trình riêng. Cần cập nhật tập FAIL khi khắc phục ma-01 và bổ sung phản chứng ma-02."
+    },
+    {
+      "id": "F06",
+      "ket_qua": "Không đạt",
+      "bang_chung": "test_kiem_ke.py:11-49,74-77,208-229 có bộ chặn, compile trước khi chặn, namespace riêng, so identity và đối chứng tráo module. Phản chứng độc lập xác nhận các khoảng trống ma-01 và ma-02."
+    },
+    {
+      "id": "F07",
+      "ket_qua": "Chưa đo đầy đủ, thuộc bằng chứng điều phối",
+      "bang_chung": "Đã tự chạy 29 ca A1–A3 trong bộ nhớ trên Python Windows 3.12.10. Chưa chạy cặp B0/T, toàn suite B+C1, Ruff được ghim hoặc full_mutant_audit. Không dùng kết quả 29 ca thay M3 hay CI."
+    },
+    {
+      "id": "F08",
+      "ket_qua": "Chưa đủ điều kiện duyệt",
+      "bang_chung": "Lease khai sensitive, Executor họ Gemini và Reviewer họ OpenAI. Còn hai P2, không cấp cross_approved, không áp miễn P3, không chuyển sang M7."
+    },
+    {
+      "id": "F09",
+      "ket_qua": "Không phát hiện lỗi mã",
+      "bang_chung": "kiem_ke.py:5,76-115 chỉ xuất kiem_ke. Không có doctor, CLI, mã thoát, dò máy, cài đặt hoặc kích hoạt shell trong mã sản phẩm."
+    }
+  ],
+  "windows_m3": {
+    "phan_loai": "required",
+    "thu_tu": [
+      {
+        "buoc": 1,
+        "ket_qua": "Không khớp M8 vì diff thêm mã Python và test chức năng."
+      },
+      {
+        "buoc": 2,
+        "ket_qua": "Khớp. Đặc tả khai windows: required. Diff còn thêm pathlib tại kiem_ke.py:3 và subprocess tại test_dot_bien_kiem_ke.py:2,56."
+      }
+    ],
+    "dung_tai_buoc": 2,
+    "buoc_3_4": "Không xét",
+    "ket_qua_do": "not_run",
+    "trach_nhiem": "Điều phối viên đo riêng trên máy Windows theo ADR-0057/0058/0059 và F07.",
+    "ghi_chu": "Không suy M3 xanh từ fixture hai nền hoặc từ các phép thử nhẹ của reviewer."
+  },
+  "review_test": {
+    "moi_truong": "Windows, C:\\Program Files\\Python312\\python.exe, Python 3.12.10 AMD64",
+    "passed": [
+      {
+        "command": "git diff --check HEAD^ HEAD",
+        "rc": 0,
+        "bang_chung": "Không có lỗi whitespace."
+      },
+      {
+        "command": "git diff --numstat HEAD^ HEAD",
+        "rc": 0,
+        "bang_chung": "115 + 76 + 248 dòng thêm, 0 dòng xóa, đúng ba tệp."
+      },
+      {
+        "command": "python -I -B - với runpy.run_path, unittest.TestSuite(A1,A2,A3) và mã nền nạp trong bộ nhớ",
+        "rc": 0,
+        "bang_chung": "29 test, 0 failure, 0 error, 0 skip."
+      },
+      {
+        "command": "python -I -B - với phản chứng đối chứng đọc môi trường trên đường gọi chung",
+        "rc": 0,
+        "bang_chung": "Tiến trình đo hoàn tất, ghi nhận đúng một failure tại A3.test_khong_moi_truong và 0 error."
+      },
+      {
+        "command": "git --no-optional-locks status --porcelain=v1 --untracked-files=all --ignored=matching",
+        "rc": 0,
+        "bang_chung": "Đầu ra rỗng sau các phép thử."
+      }
+    ],
+    "failed": [
+      {
+        "command": "python -I -B - với các biến thể mã chỉ trong bộ nhớ, chạy lại A1–A3",
+        "rc": 0,
+        "bang_chung": "Tiến trình đo hoàn tất bình thường nhưng cả bốn biến thể vi phạm gồm đọc môi trường Windows, sửa sys.path Windows, đảo đầu vào Windows và import động qua bí danh đều sống với 29/29 test xanh. Đây là thất bại của khả năng phát hiện vi phạm."
+      }
+    ],
+    "skipped": [],
+    "not_run": [
+      "A4 trong các bản sao tạm và tiến trình con.",
+      "python -B -m unittest discover -s ops/tool_manager -v ghép cặp B0/T.",
+      "Đo M3 trên máy Windows của chủ kho và xuất --windows-json.",
+      "Bộ kiểm Linux.",
+      "K3, K6, K7, full_mutant_audit và CI PR."
+    ],
+    "not_measured": [
+      {
+        "command": "ruff --version và ruff check --no-cache --select F,W ops/tool_manager/kiem_ke.py ops/tool_manager/test_kiem_ke.py ops/tool_manager/test_dot_bien_kiem_ke.py",
+        "rc": null,
+        "ly_do": "Không tìm thấy Ruff trên PATH. Đường dẫn ../ruff2049/bin/ruff.exe không khởi chạy được và thư mục bin bị từ chối truy cập. Không có mã thoát thực của Ruff."
+      }
+    ]
+  },
+  "phan_dinh_bang_chung": {
+    "reviewer_tu_do": "Git OID, tree, parent, diff, trạng thái checkout, băm snapshot, đối chiếu lease cục bộ, đọc mã và bộ test, 29 ca nền cùng các phản chứng nhẹ trong bộ nhớ.",
+    "dieu_phoi_cung_cap": "Đặc tả ghi B0 53/53, classifier sensitive, quét mirror và kiểm lịch sử ADR trước cấp lease. Lease ghi E5, provider và phạm vi. Các thông tin này chưa được reviewer tái xác minh qua mạng.",
+    "chua_co_bang_chung_doc_lap": "Kết quả ghép cặp Windows/Linux trên đúng H, Ruff 0.17.8, A4 đầy đủ, CI, miễn gate, receipt model phục vụ và thẩm quyền merge.",
+    "gioi_han": "Review offline, không mạng, không ủy nhiệm, không ghi tệp, không chạy test nặng. Các biến thể phản chứng chỉ tồn tại trong bộ nhớ của tiến trình Python riêng. Đã đọc thẻ vòng vá, snapshot, lease, adapter và các phần liên quan của tài liệu bắt buộc. Chưa đọc toàn văn mọi tài liệu dài trong danh sách AGENTS.md. Không coi các gate chưa đo là finding trong mã."
+  }
+}

@@ -66,13 +66,15 @@ function Gui-WsTho([int]$cong, [string]$auth) {
     } finally { $tcp.Dispose() }
 }
 function An-Khoa([string]$s) {
-    if ($khoa.Length -lt 64) { return $s }
-    return $s.Replace($khoa, '<KHOA>', [StringComparison]::OrdinalIgnoreCase).Replace($khoa.Substring(0, 63), '<KHOA>', [StringComparison]::OrdinalIgnoreCase)
+    return [regex]::Replace($s, '(?i)[0-9a-f]{62,}', '<KHOA>')
+}
+function Ghi-NhatKy([string]$dong) {
+    [Console]::Out.WriteLine((An-Khoa "NHAT_KY $dong"))
 }
 function In-NhatKyLoi([string[]]$dirs) {
     foreach ($dir in $dirs) {
         try { if (-not (Test-Path -LiteralPath $dir)) { continue }; $tepLogs = @(LietKe-TepLog $dir | Sort-Object Name) }
-        catch { [Console]::Out.WriteLine("NHAT_KY ${dir}: khong doc duoc ($(An-Khoa $_.Exception.Message))"); continue }
+        catch { Ghi-NhatKy "${dir}: khong doc duoc ($($_.Exception.Message))"; continue }
         foreach ($f in $tepLogs) {
             try {
                 $q = [Collections.Generic.Queue[string]]::new()
@@ -84,8 +86,8 @@ function In-NhatKyLoi([string[]]$dirs) {
                         $q.Enqueue($dong)
                     }
                 } finally { $sr.Dispose() }
-                foreach ($dong in $q) { [Console]::Out.WriteLine("NHAT_KY $($f.Name): $(An-Khoa $dong)") }
-            } catch { [Console]::Out.WriteLine("NHAT_KY $($f.Name): khong doc duoc ($(An-Khoa $_.Exception.Message))") }
+                foreach ($dong in $q) { Ghi-NhatKy "$($f.Name): $dong" }
+            } catch { Ghi-NhatKy "$($f.Name): khong doc duoc ($($_.Exception.Message))" }
         }
     }
 }
@@ -146,13 +148,13 @@ function Dung-Dv {
 }
 $runtimeDir = Join-Path $gocDv 'runtime'; $profileDir = Join-Path $gocDv 'profile'; $logsDir = Join-Path $gocDv 'logs'; $khoaDir = Join-Path $gocDv 'khoa'
 $exeWrapper = Join-Path $gocDv "$tenDv.exe"; $xmlPath = Join-Path $gocDv "$tenDv.xml"; $asarDich = Join-Path $runtimeDir 'resources\app.asar'; $metaPath = Join-Path $profileDir 'rest-port.json'
-$dat = 0; $tong = 0; $donHong = $false; $c2Dat = $false; $khoa = ''; $congDaDung = [Collections.Generic.HashSet[int]]::new()
+$dat = 0; $tong = 0; $donHong = $false; $c2Dat = $false; $congDaDung = [Collections.Generic.HashSet[int]]::new()
 $dlState = @{ lenh = [Collections.Generic.List[string]]::new(); thieu = [Collections.Generic.List[string]]::new(); thay = [Collections.Generic.HashSet[string]]::new() }
 $handler = [Net.Http.HttpClientHandler]::new(); $handler.UseProxy = $false; $handler.AllowAutoRedirect = $false
 $http = [Net.Http.HttpClient]::new($handler); $http.Timeout = [TimeSpan]::FromSeconds(10)
-function Chay-Ca([string]$ten, [scriptblock]$khoi) { $script:tong++; try { & $khoi; $script:dat++; [Console]::Out.WriteLine("CA ${ten}: DAT") } catch { [Console]::Out.WriteLine("CA ${ten}: HONG $($_.Exception.Message)") } }
+function Chay-Ca([string]$ten, [scriptblock]$khoi) { $script:tong++; try { & $khoi; $script:dat++; [Console]::Out.WriteLine("CA ${ten}: DAT") } catch { [Console]::Out.WriteLine((An-Khoa "CA ${ten}: HONG $($_.Exception.Message)")) } }
 function Chay-SauC2([string]$tenCa, [scriptblock]$viec) { Chay-Ca $tenCa { if (-not $script:c2Dat) { throw 'C2 chua dat' }; & $viec } }
-function Thu-Don([string]$nhan, [scriptblock]$buoc) { try { & $buoc } catch { $script:donHong = $true; [Console]::Error.WriteLine("${nhan}: $($_.Exception.Message)") } }
+function Thu-Don([string]$nhan, [scriptblock]$buoc) { try { & $buoc } catch { $script:donHong = $true; [Console]::Error.WriteLine((An-Khoa "${nhan}: $($_.Exception.Message)")) } }
 function Kiem-C4([int]$cong, [string]$dung, [string]$sai) { foreach ($t in @(@('/api/status','',401),@('/v1/models','',401),@('/api/status',$sai,401),@('/v1/models',$sai,401),@('/api/status',$dung,200),@('/v1/models',$dung,200))) { $ma = Goi-Http $http 'GET' "http://127.0.0.1:$cong$($t[0])" $t[1] $null $null; if ($ma -ne [int]$t[2]) { throw "$($t[0]) mong $($t[2]) nhan $ma" } } }
 
 try {
@@ -208,8 +210,8 @@ try {
         foreach ($sp in $c5) {
             try {
                 $ma = if ($sp[1] -eq 'WS') { Gui-WsTho $info2.cong $khoa } else { Goi-Http $http $sp[1] $sp[2] $khoa $sp[3] $sp[4] }
-                [Console]::Out.WriteLine("C5_MA: $($sp[0]) -> $ma (mong $($sp[5]))"); if ([int]$ma -ne [int]$sp[5]) { $c5Loi.Add("$($sp[0])=$ma") }
-            } catch { [Console]::Out.WriteLine("C5_MA: $($sp[0]) -> LOI ($($_.Exception.Message)) (mong $($sp[5]))"); $c5Loi.Add("$($sp[0])=$($_.Exception.Message)") }
+                [Console]::Out.WriteLine((An-Khoa "C5_MA: $($sp[0]) -> $ma (mong $($sp[5]))")); if ([int]$ma -ne [int]$sp[5]) { $c5Loi.Add("$($sp[0])=$ma") }
+            } catch { [Console]::Out.WriteLine((An-Khoa "C5_MA: $($sp[0]) -> LOI ($($_.Exception.Message)) (mong $($sp[5]))")); $c5Loi.Add("$($sp[0])=$($_.Exception.Message)") }
         }
         if ($c5Loi.Count -gt 0) { throw ($c5Loi -join '; ') }
     }
@@ -248,11 +250,12 @@ try {
     Chay-Ca 'C8' {
         Dung-Dv; if ($dlState.thieu.Count -gt 0) { throw "Thieu dong lenh cay dich vu: $($dlState.thieu -join ',')" }
         if (@($dlState.lenh | Where-Object { $_ -match 'Proxima' }).Count -eq 0) { throw 'Khong do duoc dong lenh Proxima' }
-        foreach ($dl in $dlState.lenh) { if ($dl -match [regex]::Escape($khoa)) { throw 'Lo khoa trong dong lenh' } }
+        $mauKhoa = [regex]::Escape($khoa.Substring(1, 62))
+        foreach ($dl in $dlState.lenh) { if ($dl -match $mauKhoa) { throw 'Lo khoa trong dong lenh' } }
         $nd = (Doc-LogMoi $logsDir) + "`n" + (Doc-LogMoi $profileDir)
-        if ([string]::IsNullOrWhiteSpace($nd)) { throw 'Log rong' }; if ($nd -match [regex]::Escape($khoa)) { throw 'Lo khoa trong log' }
+        if ([string]::IsNullOrWhiteSpace($nd)) { throw 'Log rong' }; if ($nd -match $mauKhoa) { throw 'Lo khoa trong log' }
     }
-} catch { $script:tong++; [Console]::Out.WriteLine("LOI_THIET_LAP: $($_.Exception.Message)") }
+} catch { $script:tong++; [Console]::Out.WriteLine((An-Khoa "LOI_THIET_LAP: $($_.Exception.Message)")) }
 finally {
     try { $http.Dispose() } catch { }
     if ($dat -lt $tong) { In-NhatKyLoi @($logsDir, $profileDir) }

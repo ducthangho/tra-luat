@@ -2,130 +2,184 @@
 """Kiểm thử và tự đột biến cho va_asar.py (N1, N2)."""
 from __future__ import annotations
 
-import hashlib, json, os, re, struct, subprocess, sys, tempfile, types
+import contextlib, hashlib, json, os, re, struct, subprocess, sys, tempfile, types
 from pathlib import Path
 from unittest import mock
 
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 import va_asar as va_goc  # noqa: E402
-
 KHOI = 4194304
 
+class LoiKhangDinh(AssertionError):
+    """Ngoại lệ khẳng định kèm mã để phân biệt đích đột biến."""
+    def __init__(self, ma: str, msg: str = "") -> None: self.ma = ma; super().__init__(f"[{ma}] {msg}" if msg else ma)
 
+def _chot(ok: bool, ma: str, msg: str = "") -> None:
+    if not ok: raise LoiKhangDinh(ma, msg)
 def _sha256(b: bytes) -> str: return hashlib.sha256(b).hexdigest()
 def _blob(b: bytes) -> str: return hashlib.sha1(f"blob {len(b)}\0".encode("ascii") + b).hexdigest()
+def _meta(m: dict) -> tuple: return ({k: v for k, v in m.items() if k != "offset"}, list(m))
 def _integrity(b: bytes) -> dict:
-    h = _sha256(b); return {"algorithm": "SHA256", "hash": h, "blockSize": KHOI, "blocks": [_sha256(b[i:i + KHOI]) for i in range(0, len(b), KHOI)] or [h]}
-
+    h = _sha256(b)
+    return {"algorithm": "SHA256", "hash": h, "blockSize": KHOI, "blocks": [_sha256(b[i:i + KHOI]) for i in range(0, len(b), KHOI)] or [h]}
 def doc_asar_doc_lap(path: Path):
     """Bộ đọc ASAR độc lập kiểm tra đầy đủ cấu trúc B3 và integrity."""
     raw = path.read_bytes(); u0, hdr_sz, pay_sz, json_len = struct.unpack_from("<4I", raw, 0); ds = 8 + hdr_sz
-    assert len(raw) >= 16 and u0 == 4 and pay_sz == hdr_sz - 4 and pay_sz % 4 == 0 and 16 + json_len <= ds <= len(raw) and raw[16 + json_len:ds] == b"\x00" * (ds - 16 - json_len)
-    raw_j = raw[16:16 + json_len]; hdr = json.loads(raw_j.decode("utf-8")); assert raw_j == json.dumps(hdr, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    entries, dir_keys, packed = {}, {}, []
+    _chot(len(raw) >= 16 and u0 == 4 and pay_sz == hdr_sz - 4 and pay_sz % 4 == 0 and 16 + json_len <= ds <= len(raw), "B3_HEADER", "Header sai")
+    _chot(ds - 16 - json_len == (-json_len) % 4, "B3_DEM_TOI_THIEU", "Đệm thừa")
+    _chot(raw[16 + json_len:ds] == b"\x00" * (ds - 16 - json_len), "B3_DEM_KHONG_0", "Đệm khác 0")
+    raw_j = raw[16:16 + json_len]; hdr = json.loads(raw_j.decode("utf-8"))
+    _chot(raw_j == json.dumps(hdr, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), "B3_JSON_THUA", "JSON thừa")
+    entries, dir_keys, dir_meta, packed = {}, {}, {}, []
     def walk(node: dict, prefix: str = "") -> None:
-        files = node["files"]; dir_keys[prefix] = list(files.keys())
+        files = node["files"]; dir_keys[prefix] = list(files.keys()); dir_meta[prefix] = ({k: v for k, v in node.items() if k != "files"}, list(node))
         for name, item in files.items():
             rel = f"{prefix}/{name}" if prefix else name
-            if "files" in item: assert "offset" not in item; walk(item, rel)
-            elif item.get("unpacked") or "link" in item: assert "offset" not in item; entries[rel] = (item, None)
+            if "files" in item: _chot("offset" not in item, "B3_META_THU_MUC", rel); walk(item, rel)
+            elif item.get("unpacked") or "link" in item: _chot("offset" not in item, "B3_DAC_BIET", rel); entries[rel] = (item, None)
             else:
-                assert re.fullmatch(r"\d+", str(item["offset"])); off, sz = int(item["offset"]), int(item["size"]); data = raw[ds + off:ds + off + sz]
-                assert len(data) == sz and item["integrity"] == _integrity(data) and (sz >= KHOI or len(item["integrity"]["blocks"]) == 1)
+                _chot(isinstance(item["offset"], str) and bool(re.fullmatch(r"\d+", item["offset"])), "B3_OFFSET_STR", rel)
+                _chot(isinstance(item["size"], int) and not isinstance(item["size"], bool), "B3_SIZE_INT", rel)
+                off, sz = int(item["offset"]), item["size"]; data = raw[ds + off:ds + off + sz]
+                _chot(len(data) == sz and item["integrity"] == _integrity(data) and (sz >= KHOI or len(item["integrity"]["blocks"]) == 1), "B3_INTEGRITY", rel)
                 entries[rel] = (item, data); packed.append((off, rel, sz))
-    walk(hdr); packed.sort(); cur = 0
-    for off, _, sz in packed: assert off == cur; cur += sz
-    assert ds + cur == len(raw); return entries, dir_keys, packed, ds - 16 - json_len
-
-def kiem_tra_b3(vao: Path, ra: Path, changed: set[str], added: set[str], parent_tail: tuple[str, str] | None = None) -> int:
-    e0, k0, p0, _ = doc_asar_doc_lap(vao); e1, k1, p1, pad1 = doc_asar_doc_lap(ra); assert set(e1) - set(e0) == added and not (set(e0) - set(e1))
+    walk(hdr); packed.sort(key=lambda x: (x[0], x[2] != 0, x[1])); cur = 0
+    for off, rel, sz in packed:
+        if sz: _chot(off == cur, "B3_VUNG_DU_LIEU", rel); cur += sz
+        else: _chot(0 <= off <= len(raw) - ds, "B3_OFFSET_RONG", rel)
+    _chot(ds + cur == len(raw), "B3_VUNG_DU_LIEU", "Sai tổng"); return entries, dir_keys, dir_meta, packed, ds - 16 - json_len
+def kiem_tra_b3(vao: Path, ra: Path, changed: set[str], added: set[str], expected_blobs: dict[str, str], parent_tail: tuple[str, str] | None = None) -> int:
+    e0, k0, dm0, p0, _ = doc_asar_doc_lap(vao); e1, k1, dm1, p1, pad1 = doc_asar_doc_lap(ra)
+    _chot(set(e1) - set(e0) == added and not (set(e0) - set(e1)), "B3_TAP_MUC", "Tập mục lệch")
+    _chot(set(dm1) == set(dm0) and all(dm1[d] == dm0[d] for d in dm0), "B3_META_THU_MUC", "Metadata thư mục đổi")
+    for d in k0: _chot(k1[d] == (k0[d] + [parent_tail[1]] if parent_tail and d == parent_tail[0] else k0[d]), "B3_THU_TU_THU_MUC", d)
     for rel, (m0, d0) in e0.items():
         m1, d1 = e1[rel]
-        if rel in changed: assert d1 != d0
-        else: assert d1 == d0 and {k: v for k, v in m0.items() if k != "offset"} == {k: v for k, v in m1.items() if k != "offset"} and list(m0) == list(m1)
-    assert [rel for _, rel, _ in p1] == [rel for _, rel, _ in p0] + sorted(added)
-    if parent_tail: assert k1[parent_tail[0]] == k0[parent_tail[0]] + [parent_tail[1]]
-    return pad1
-
+        if rel in changed: _chot(_blob(d1) == expected_blobs[rel], "B3_BLOB_DOI", rel)
+        else: _chot(d1 == d0 and _meta(m0) == _meta(m1), "B3_KHONG_DOI", rel)
+    for rel in added: _chot(_blob(e1[rel][1]) == expected_blobs[rel], "B3_BLOB_DOI", rel)
+    _chot([rel for _, rel, _ in p1] == [rel for _, rel, _ in p0] + sorted(added), "B3_THU_TU_PAYLOAD", "Payload sai"); return pad1
 def _tao_mau(p: Path):
-    big = b"//" + (b"0123456789ABCDEF" * (KHOI // 16)) + b"DU_KHOI_HAI_17_B!\n"; main_duoi = b"//1\n//2\n//3\n" + big; main0, main1 = b"const x = 'goc';\n" + main_duoi, b"const x = 'moi';\n" + main_duoi
-    items = [("assets/lớn.bin", big, {}), ("bin/chạy.sh", b"#!/bin/sh\necho ok\n", {"executable": True}), ("electron/api/a-trước.cjs", b"// truoc\n", {}),
-             ("electron/api/rest-api.cjs", b"const a = 1;\n", {}), ("electron/api/z-sau1.cjs", b"// sau\n", {}), ("electron/main-v2.cjs", main0, {}), ("tệp-không-ASCII-Việt.txt", "nội dung tiếng Việt\n".encode("utf-8"), {})]
+    big = b"//" + (b"0123456789ABCDEF" * (KHOI // 16)) + b"DU_KHOI_HAI_17_B!\n"; main_duoi = b"//1\n//2\n//3\n" + big
+    main0, main1 = b"const x = 'goc';\n" + main_duoi, b"const x = 'moi';\n" + main_duoi
+    items = [("z-rỗng000.txt", b"", {}), ("assets/lớn.bin", big, {}), ("bin/chạy.sh", b"#!/bin/sh\necho ok\n", {"executable": True}),
+             ("electron/api/a-trước.cjs", b"// truoc\n", {}), ("electron/api/rest-api.cjs", b"const a = 1;\n", {}),
+             ("electron/api/z-sau1.cjs", b"// sau\n", {}), ("electron/main-v2.cjs", main0, {}), ("tệp-Việt.txt", "nội dung Việt\n".encode("utf-8"), {})]
     hdr, chunks, cur = {"files": {}}, [], 0
     for rel, data, extra in items:
         node = hdr
         for part in rel.split("/")[:-1]: node = node["files"].setdefault(part, {"files": {}})
         node["files"][rel.rsplit("/", 1)[-1]] = {"size": len(data), "integrity": _integrity(data), "offset": str(cur), **extra}; chunks.append(data); cur += len(data)
-    hdr["files"].setdefault("native", {"files": {}})["files"]["thật.node"] = {"size": 4, "integrity": _integrity(b"NODE"), "unpacked": True}; hdr["files"]["liên-kết.lnk"] = {"link": "bin/chạy.sh"}
+    hdr["files"].setdefault("native", {"files": {}})["files"]["thật.node"] = {"size": 4, "integrity": _integrity(b"NODE"), "unpacked": True}
+    hdr["files"]["liên-kết.lnk"] = {"link": "bin/chạy.sh"}
     jb = json.dumps(hdr, ensure_ascii=False, separators=(",", ":")).encode("utf-8"); assert len(jb) % 4 != 0; pad = (-len(jb)) % 4; vao = p / "vao.asar"
     vao.write_bytes(struct.pack("<4I", 4, 8 + len(jb) + pad, 4 + len(jb) + pad, len(jb)) + jb + (b"\x00" * pad) + b"".join(chunks))
-    patch = p / "va.patch"; patch.write_bytes(("diff --git a/electron/api/rest-api.cjs b/electron/api/rest-api.cjs\n--- a/electron/api/rest-api.cjs\n+++ b/electron/api/rest-api.cjs\n@@ -1 +1 @@\n-const a = 1;\n+const a = 2;\n"
-        "diff --git a/electron/api/service-policy.cjs b/electron/api/service-policy.cjs\nnew file mode 100644\n--- /dev/null\n+++ b/electron/api/service-policy.cjs\n@@ -0,0 +1 @@\n+module.exports = { ok: true };\n"
-        "diff --git a/electron/main-v2.cjs b/electron/main-v2.cjs\n--- a/electron/main-v2.cjs\n+++ b/electron/main-v2.cjs\n@@ -1,4 +1,4 @@\n-const x = 'goc';\n+const x = 'moi';\n //1\n //2\n //3\n").encode("utf-8"))
-    return vao, {"ban_va": patch, "nen_sha256": _sha256(vao.read_bytes()), "ban_va_sha256": _sha256(patch.read_bytes()),
-                 "blob_sau_va": {"electron/api/rest-api.cjs": _blob(b"const a = 2;\n"), "electron/main-v2.cjs": _blob(main1), "electron/api/service-policy.cjs": _blob(b"module.exports = { ok: true };\n")}}
-
-def _chay_dung(mod, vao: Path, ra: Path, kw: dict, msg: str, pre_ra: str | None = None) -> None:
+    d1 = "diff --git a/electron/api/rest-api.cjs b/electron/api/rest-api.cjs\n--- a/electron/api/rest-api.cjs\n+++ b/electron/api/rest-api.cjs\n@@ -1 +1 @@\n-const a = 1;\n+const a = 2;\n"
+    d2 = "diff --git a/electron/api/service-policy.cjs b/electron/api/service-policy.cjs\nnew file mode 100644\n"
+    d2 += "--- /dev/null\n+++ b/electron/api/service-policy.cjs\n@@ -0,0 +1 @@\n+module.exports = { ok: true };\n"
+    d3 = "diff --git a/electron/main-v2.cjs b/electron/main-v2.cjs\n--- a/electron/main-v2.cjs\n+++ b/electron/main-v2.cjs\n@@ -1,4 +1,4 @@\n-const x = 'goc';\n+const x = 'moi';\n //1\n //2\n //3\n"
+    patch = p / "va.patch"; patch.write_bytes((d1 + d2 + d3).encode("utf-8"))
+    blobs = {"electron/api/rest-api.cjs": _blob(b"const a = 2;\n"), "electron/main-v2.cjs": _blob(main1), "electron/api/service-policy.cjs": _blob(b"module.exports = { ok: true };\n")}
+    return vao, {"ban_va": patch, "nen_sha256": _sha256(vao.read_bytes()), "ban_va_sha256": _sha256(patch.read_bytes()), "blob_sau_va": blobs}
+def _chay_dung(mod, vao: Path, ra: Path, kw: dict, msg: str, ma: str, pre_ra: str | None = None) -> None:
     vao_sha = _sha256(vao.read_bytes())
     try: mod.va_asar(vao, ra, **kw)
     except mod.LoiVaAsar as exc:
-        assert msg in str(exc).lower() and _sha256(vao.read_bytes()) == vao_sha and not list(ra.parent.glob(".va_asar_*"))
-        assert (_sha256(ra.read_bytes()) == pre_ra) if pre_ra is not None else (not os.path.lexists(ra)); return
-    raise AssertionError("Mong đợi LoiVaAsar")
-
+        _chot(_sha256(vao.read_bytes()) == vao_sha, "BAO_TOAN_VAO", "Đầu vào đổi"); _chot(not list(ra.parent.glob(".va_asar_*")), "DON_TAM", "Còn tạm")
+        _chot((_sha256(ra.read_bytes()) == pre_ra) if pre_ra is not None else (not os.path.lexists(ra)), "BAO_TOAN_RA", "Đích đổi")
+        _chot(msg in str(exc).lower(), ma, f"Sai thông báo: {exc}"); return
+    raise LoiKhangDinh(ma, "Mong đợi LoiVaAsar")
+def _chay_ok(mod, ma: str, fn) -> None:
+    try: fn()
+    except mod.LoiVaAsar as exc: raise LoiKhangDinh(ma, str(exc)) from exc
 def ca_b3_va_lap_lai(mod) -> None:
     with tempfile.TemporaryDirectory() as td:
         p = Path(td); vao, kw = _tao_mau(p); ra1, ra2 = p / "ra1" / "app.asar", p / "ra2" / "app.asar"
-        assert mod.va_asar(vao, ra1, **kw) == mod.va_asar(vao, ra2, **kw) == _sha256(ra1.read_bytes()) == _sha256(ra2.read_bytes())
-        assert kiem_tra_b3(vao, ra1, {"electron/api/rest-api.cjs", "electron/main-v2.cjs"}, {"electron/api/service-policy.cjs"}, ("electron/api", "service-policy.cjs")) > 0 and not list(ra1.parent.glob(".va_asar_*"))
-
+        h1, h2 = mod.va_asar(vao, ra1, **kw), mod.va_asar(vao, ra2, **kw)
+        _chot(h1 == h2 == _sha256(ra1.read_bytes()) == _sha256(ra2.read_bytes()), "TAT_DINH", "Không tất định")
+        pad1 = kiem_tra_b3(vao, ra1, {"electron/api/rest-api.cjs", "electron/main-v2.cjs"}, {"electron/api/service-policy.cjs"}, kw["blob_sau_va"], ("electron/api", "service-policy.cjs"))
+        _chot(pad1 > 0 and not list(ra1.parent.glob(".va_asar_*")), "DON_TAM", "Đệm/tạm sai")
 def _ca_loi(mod, che_do: str) -> None:
     with tempfile.TemporaryDirectory() as td:
         p = Path(td); vao, kw = _tao_mau(p); ra = p / "ra.asar"
-        if che_do == "nen": _chay_dung(mod, vao, ra, {**kw, "nen_sha256": "0" * 64}, "băm nền")
-        elif che_do == "va": _chay_dung(mod, vao, ra, {**kw, "ban_va_sha256": "0" * 64}, "bản vá khác b1")
-        elif che_do == "ton_tai": ra.write_bytes(b"GIU"); _chay_dung(mod, vao, ra, kw, "tồn tại", _sha256(b"GIU"))
-        elif che_do == "trung": _chay_dung(mod, vao, vao, kw, "trùng", kw["nen_sha256"])
-        elif che_do == "apply": bad = p / "bad.patch"; bad.write_bytes(b"diff --git a/electron/main-v2.cjs b/electron/main-v2.cjs\n--- a/electron/main-v2.cjs\n+++ b/electron/main-v2.cjs\n@@ -1 +1 @@\n-SAI\n+x\n"); _chay_dung(mod, vao, ra, {**kw, "ban_va": bad, "ban_va_sha256": _sha256(bad.read_bytes())}, "git apply")
-        elif che_do == "blob": _chay_dung(mod, vao, ra, {**kw, "blob_sau_va": {**kw["blob_sau_va"], "electron/main-v2.cjs": "f" * 40}}, "blob sau vá sai")
+        if che_do == "nen": _chay_dung(mod, vao, ra, {**kw, "nen_sha256": "0" * 64}, "băm nền", "NEN_SHA")
+        elif che_do == "va": _chay_dung(mod, vao, ra, {**kw, "ban_va_sha256": "0" * 64}, "bản vá khác b1", "VA_SHA")
+        elif che_do == "trung": _chay_dung(mod, vao, vao, kw, "trùng", "TRUNG_VAO", kw["nen_sha256"])
+        elif che_do == "blob": _chay_dung(mod, vao, ra, {**kw, "blob_sau_va": {**kw["blob_sau_va"], "electron/main-v2.cjs": "f" * 40}}, "blob sau vá sai", "BLOB_SAI")
+        elif che_do == "crlf":
+            crlf = p / "c.patch"; crlf.write_bytes(kw["ban_va"].read_bytes().replace(b"\n", b"\r\n")); _chay_dung(mod, vao, ra, {**kw, "ban_va": crlf}, "bản vá khác b1", "VA_CRLF")
+        elif che_do == "ton_tai":
+            ra.write_bytes(b"GIU")
+            with mock.patch.object(mod, "_ap_va", side_effect=LoiKhangDinh("RA_TON_TAI", "Chậm")): _chay_dung(mod, vao, ra, kw, "tồn tại", "RA_TON_TAI", _sha256(b"GIU"))
+        elif che_do == "apply":
+            bad = p / "b.patch"; bad.write_bytes(b"diff --git a/electron/main-v2.cjs b/electron/main-v2.cjs\n--- a/electron/main-v2.cjs\n+++ b/electron/main-v2.cjs\n@@ -1 +1 @@\n-SAI\n+x\n")
+            _chay_dung(mod, vao, ra, {**kw, "ban_va": bad, "ban_va_sha256": _sha256(bad.read_bytes())}, "git apply", "GIT_APPLY")
         elif che_do == "tam":
             orig = os.fsync
-            with mock.patch.object(mod.os, "fsync", side_effect=lambda fd: (orig(fd), ra.write_bytes(b"CHEN"))): _chay_dung(mod, vao, ra, kw, "tồn tại", _sha256(b"CHEN"))
-
+            with mock.patch.object(mod.os, "fsync", side_effect=lambda fd: (orig(fd), ra.write_bytes(b"CHEN"))): _chay_dung(mod, vao, ra, kw, "tồn tại", "DON_TAM", _sha256(b"CHEN"))
+        elif che_do == "cong_bo":
+            orig = os.link
+            with mock.patch.object(mod.os, "link", side_effect=lambda s, d: (ra.write_bytes(b"GIU"), orig(s, d))): _chay_dung(mod, vao, ra, kw, "tồn tại", "CONG_BO_KHONG_DE", _sha256(b"GIU"))
 def ca_giu_lf_mac_ke_config(mod) -> None:
     with tempfile.TemporaryDirectory() as td:
         p = Path(td); vao, kw = _tao_mau(p); cfg = p / "bad.cfg"; cfg.write_text("[core]\n\tautocrlf = true\n", encoding="utf-8", newline="\n")
         with mock.patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(cfg), "GIT_CONFIG_PARAMETERS": "'core.autocrlf=true'"}):
-            ra = p / "ra.asar"; mod.va_asar(vao, ra, **kw); assert b"\r\n" not in doc_asar_doc_lap(ra)[0]["electron/api/service-policy.cjs"][1]
-
+            ra = p / "ra.asar"; _chay_ok(mod, "GIU_LF", lambda: mod.va_asar(vao, ra, **kw))
+            _chot(b"\r\n" not in doc_asar_doc_lap(ra)[0]["electron/api/service-policy.cjs"][1], "GIU_LF", "Có CRLF")
+def ca_co_lap_git(mod) -> None:
+    with tempfile.TemporaryDirectory() as td:
+        p = Path(td); vao, kw = _tao_mau(p); bad = p / "bad.cfg"; bad.write_text("[broken\n", encoding="utf-8"); (p / ".gitconfig").write_text("[broken\n", encoding="utf-8")
+        envs = (("HOME", str(p)), ("USERPROFILE", str(p)), ("GIT_CONFIG_GLOBAL", str(bad)), ("GIT_CONFIG_SYSTEM", str(bad)), ("GIT_CONFIG_PARAMETERS", "'bad'"), ("GIT_CONFIG_COUNT", "x"))
+        for i, (k, v) in enumerate(envs):
+            with mock.patch.dict(os.environ, {k: v}): _chay_ok(mod, "CO_LAP_GIT", lambda: mod.va_asar(vao, p / f"g{i}.asar", **kw))
+        repo = p / "repo"; repo.mkdir(); subprocess.run(["git", "init"], cwd=repo, check=True, capture_output=True); sub = repo / "sub"; sub.mkdir()
+        ptd = mock.patch.object(mod.tempfile, "TemporaryDirectory", return_value=contextlib.nullcontext(str(sub)))
+        with ptd: _chay_ok(mod, "CO_LAP_CEILING", lambda: mod.va_asar(vao, p / "ceil.asar", **kw))
 def ca_cli(_mod) -> None:
     with tempfile.TemporaryDirectory() as td:
-        p = Path(td); vao, _ = _tao_mau(p)
-        assert subprocess.run([sys.executable, "-B", str(HERE / "va_asar.py"), "--vao", str(vao), "--ra", str(p / "r.asar"), "--nen-sha256", "0" * 64], capture_output=True).returncode != 0
-        assert not (p / "r.asar").exists() and subprocess.run([sys.executable, "-B", str(HERE / "va_asar.py"), "--vao", str(vao), "--ra", str(vao)], capture_output=True).returncode != 0
-
+        p = Path(td); vao, _ = _tao_mau(p); py = [sys.executable, "-B", str(HERE / "va_asar.py")]
+        _chot(subprocess.run(py + ["--vao", str(vao), "--ra", str(p / "r.asar"), "--nen-sha256", "0" * 64], capture_output=True).returncode != 0, "CLI", "Cờ lạ")
+        _chot(not (p / "r.asar").exists() and subprocess.run(py + ["--vao", str(vao), "--ra", str(vao)], capture_output=True).returncode != 0, "CLI", "CLI sai")
 CA = [("ca_b3_va_lap_lai", ca_b3_va_lap_lai), ("ca_vao_sai_bam", lambda m: _ca_loi(m, "nen")), ("ca_va_sai_bam", lambda m: _ca_loi(m, "va")),
-      ("ca_ra_ton_tai", lambda m: _ca_loi(m, "ton_tai")), ("ca_trung_vao", lambda m: _ca_loi(m, "trung")), ("ca_git_apply_loi", lambda m: _ca_loi(m, "apply")),
-      ("ca_blob_sai", lambda m: _ca_loi(m, "blob")), ("ca_giu_lf_mac_ke_config", ca_giu_lf_mac_ke_config), ("ca_don_rac_tam", lambda m: _ca_loi(m, "tam")), ("ca_cli", ca_cli)]
-DOT_BIEN = [("bo-kiem-nen", "if _sha256(raw) != nen_sha256: raise", "if False: raise", "ca_vao_sai_bam"),
-    ("bo-kiem-va", "if _sha256(patch_lf) != ban_va_sha256: raise", "if False: raise", "ca_va_sai_bam"),
-    ("bo-kiem-ra-ton-tai", "if os.path.lexists(ra): raise", "if False: raise", "ca_ra_ton_tai"),
-    ("bo-kiem-trung-vao", "if os.path.normcase(os.path.abspath(ra)) == os.path.normcase(os.path.abspath(vao)) or ra.resolve(strict=False) == vao.resolve(strict=False): raise", "if False: raise", "ca_trung_vao"),
-    ("bo-kiem-git-apply", "if proc.returncode != 0: raise", "if False: raise", "ca_git_apply_loi"),
-    ("bo-kiem-blob", 'if hashlib.sha1(f"blob {len(kq[rel])}\\0".encode("ascii") + kq[rel]).hexdigest() != mong: raise', "if False: raise", "ca_blob_sai"),
-    ("bo-autocrlf-false", '"core.autocrlf=false"', '"core.autocrlf=true"', "ca_giu_lf_mac_ke_config"), ("bo-dem-header", "pad = (-len(jb)) % 4", "pad = 0", "ca_b3_va_lap_lai"),
-    ("bo-chia-khoi-4mb", "[_sha256(b[i:i + KHOI]) for i in range(0, len(b), KHOI)] or [h]", "[h]", "ca_b3_va_lap_lai"),
-    ("dao-thu-tu-khoa", 'separators=(",", ":")', 'separators=(",", ":"), sort_keys=True', "ca_b3_va_lap_lai"),
-    ("moi-len-dau-payload", "for rel in sorted(set(moi) - da_co):", "for rel in []:", "ca_b3_va_lap_lai"), ("de-lai-tam", "if tmp and os.path.lexists(tmp): os.unlink(tmp)", "pass", "ca_don_rac_tam")]
+      ("ca_ban_va_crlf_bi_tu_choi", lambda m: _ca_loi(m, "crlf")), ("ca_ra_ton_tai", lambda m: _ca_loi(m, "ton_tai")),
+      ("ca_trung_vao", lambda m: _ca_loi(m, "trung")), ("ca_git_apply_loi", lambda m: _ca_loi(m, "apply")),
+      ("ca_blob_sai", lambda m: _ca_loi(m, "blob")), ("ca_giu_lf_mac_ke_config", ca_giu_lf_mac_ke_config), ("ca_co_lap_git", ca_co_lap_git),
+      ("ca_don_rac_tam", lambda m: _ca_loi(m, "tam")), ("ca_chen_luc_cong_bo", lambda m: _ca_loi(m, "cong_bo")), ("ca_cli", ca_cli)]
+DOT_BIEN = [("bo-kiem-nen", "if _sha256(raw) != nen_sha256: raise", "if False: raise", "ca_vao_sai_bam", "NEN_SHA"),
+    ("bo-kiem-va", "if _sha256(patch_raw) != ban_va_sha256: raise", "if False: raise", "ca_va_sai_bam", "VA_SHA"),
+    ("chuan-hoa-crlf", "patch_raw = ban_va.read_bytes()", "patch_raw = ban_va.read_bytes().replace(b'\\r\\n', b'\\n')", "ca_ban_va_crlf_bi_tu_choi", "VA_CRLF"),
+    ("bo-kiem-ra-ton-tai", "if os.path.lexists(ra): raise", "if False: raise", "ca_ra_ton_tai", "RA_TON_TAI"),
+    ("dung-os-replace", "os.link(tmp, ra)", "os.replace(tmp, ra)", "ca_chen_luc_cong_bo", "CONG_BO_KHONG_DE"),
+    ("bo-kiem-trung-vao", "if trung: raise", "if False: raise", "ca_trung_vao", "TRUNG_VAO"),
+    ("bo-kiem-git-apply", "if proc.returncode != 0: raise", "if False: raise", "ca_git_apply_loi", "GIT_APPLY"),
+    ("bo-kiem-blob", "if hashlib.sha1(", "if False and hashlib.sha1(", "ca_blob_sai", "BLOB_SAI"),
+    ("bo-autocrlf-false", '"core.autocrlf=false"', '"core.autocrlf=true"', "ca_giu_lf_mac_ke_config", "GIU_LF"),
+    ("bo-co-lap-git-config", '"GIT_CONFIG_GLOBAL": str(cfg), "GIT_CONFIG_SYSTEM": str(cfg),', '"GIT_CONFIG_COUNT": "0",', "ca_co_lap_git", "CO_LAP_GIT"),
+    ("bo-git-ceiling", '"GIT_CEILING_DIRECTORIES": str(td_p)', '"GIT_CEILING_DIRECTORIES": ""', "ca_co_lap_git", "CO_LAP_CEILING"),
+    ("bo-dem-header", "pad = (-len(jb)) % 4", "pad = 0", "ca_b3_va_lap_lai", "B3_HEADER"),
+    ("dem-du-4-byte", "pad = (-len(jb)) % 4", "pad = (-len(jb)) % 4 + 4", "ca_b3_va_lap_lai", "B3_DEM_TOI_THIEU"),
+    ("bo-chia-khoi-4mb", "[_sha256(b[i:i + KHOI]) for i in range(0, len(b), KHOI)] or [h]", "[h]", "ca_b3_va_lap_lai", "B3_INTEGRITY"),
+    ("offset-so-nguyen", 'muc["offset"] = str(cursor)', 'muc["offset"] = cursor', "ca_b3_va_lap_lai", "B3_OFFSET_STR"),
+    ("dao-thu-tu-khoa", 'separators=(",", ":")', 'separators=(",", ":"), sort_keys=True', "ca_b3_va_lap_lai", "B3_THU_TU_THU_MUC"),
+    ("dao-khoa-thu-muc-goc", "jb = json.dumps(", 'new_hdr["files"] = dict(reversed(list(new_hdr["files"].items()))); jb = json.dumps(', "ca_b3_va_lap_lai", "B3_THU_TU_THU_MUC"),
+    ("doi-metadata-thu-muc", "jb = json.dumps(", 'new_hdr["tam"] = 1; jb = json.dumps(', "ca_b3_va_lap_lai", "B3_META_THU_MUC"),
+    ("doi-noi-dung-tep-moi", "if doi:", "if tao: data = b'X' * len(data)\n        if doi:", "ca_b3_va_lap_lai", "B3_BLOB_DOI"),
+    ("moi-len-dau-payload", "for rel, data, doi, tao in thu_tu:", "for rel, data, doi, tao in sorted(thu_tu, key=lambda x: not x[3]):", "ca_b3_va_lap_lai", "B3_THU_TU_PAYLOAD"),
+    ("khong-tat-dinh", "pad = (-len(jb)) % 4", "pad = (-len(jb)) % 4 + 4 * len(list(ra.parent.parent.iterdir()))", "ca_b3_va_lap_lai", "TAT_DINH"),
+    ("ghi-vao-tep-vao", 'raise LoiVaAsar("Băm tệp vào khác băm nền")', 'vao.write_bytes(b"X"); raise LoiVaAsar("Băm tệp vào khác băm nền")', "ca_vao_sai_bam", "BAO_TOAN_VAO"),
+    ("de-lai-tam", "if tmp and os.path.lexists(tmp): os.unlink(tmp)", "pass", "ca_don_rac_tam", "DON_TAM")]
 def main() -> int:
     ca_map = dict(CA)
     for ten, fn in CA: fn(va_goc); print(f"QUA {ten}")
     src = (HERE / "va_asar.py").read_text(encoding="utf-8")
-    for ten, cu, moi, ten_ca in DOT_BIEN:
-        assert cu in src, f"Thiếu neo {ten}"; mut_src = src.replace(cu, moi, 1) if ten != "bo-kiem-ra-ton-tai" else src.replace(cu, moi)
+    for ten, cu, moi, ten_ca, ma_mong in DOT_BIEN:
+        assert src.count(cu) == 1, f"Neo sai {ten}"; mut_src = src.replace(cu, moi, 1)
         m = types.ModuleType("va_asar_mut"); m.__file__ = str(HERE / "va_asar.py"); exec(compile(mut_src, m.__file__, "exec"), m.__dict__)
         try: ca_map[ten_ca](m)
-        except (AssertionError, m.LoiVaAsar): print(f"GIET {ten} ({ten_ca})")
+        except LoiKhangDinh as exc:
+            if exc.ma != ma_mong: raise AssertionError(f"Đột biến {ten} sai mã: {exc.ma} != {ma_mong}")
+            print(f"GIET {ten} ({ten_ca}:{ma_mong})")
+        except Exception as exc: raise AssertionError(f"Đột biến {ten} sai ngoại lệ: {type(exc).__name__}: {exc}")
         else: raise AssertionError(f"Đột biến sống sót: {ten}")
     tong = len(CA) + len(DOT_BIEN); print(f"{tong}/{tong}"); return 0
 if __name__ == "__main__": raise SystemExit(main())

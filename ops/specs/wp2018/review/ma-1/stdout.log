@@ -1,0 +1,132 @@
+Reviewed commit: 756aa8bb6d602c579e4f67b99da1b671f465fb3c
+
+# Review mã độc lập — wp2018 r2/g1 — ma/1
+
+**Kết luận: approve.** Không phát hiện lỗi P0–P3 trong thay đổi. Các phép nghiệm thu chưa đo đủ vẫn phải hoàn thành trước merge.
+
+## 1. Phạm vi và bằng chứng
+
+| Thuộc tính | Kết quả |
+|---|---|
+| Kho | `ducthangho/tra-luat` |
+| Branch | `agent/wp2018-r2-g1-claude` |
+| B, cũng là cha duy nhất của T | `cc8e7827c958a4e3ab8d06010f4fad39caaca9ff` |
+| Tree T | `7a97e65d3dbc60c857ea5922fff3831fb93d0c4d` |
+| Spec SHA-256 | `478c34322d426e30096cf76162154e1abdf7aa3feb22dd65727f9e3528c3662c` |
+| Lease | `wp2018-r2-g1-claude`, khớp revision, generation, base và write set |
+| Review Class | `sensitive`, phù hợp classifier |
+| Reviewer | `openai_codex`, họ `openai`, `codex_cli`, `machine/local` |
+| Môi trường | Linux, sandbox chỉ đọc, Python 3.11.18 và 3.13.18, Ruff 0.17.8 |
+
+Đã đọc toàn bộ snapshot, đặc tả, diff, lease, nguồn Issue, bốn script đo, số đo executor, lịch sử finding đặc tả, ADR-0060, ADR-0068, các phần protocol liên quan, toàn bộ hàm được giao và những nơi đọc chính tệp test.
+
+Các lệnh chính đã chạy gồm `git rev-parse`, `git log`, `git status`, `git ls-tree`, `git hash-object`, `git cat-file`, `git merge-base`, `git diff`, `git show`, `sha256sum`, `cmp`, `rg`, `sed`, Python `-I -B -c` và các cổng ghi ở bảng dưới.
+
+Snapshot đầu/cuối cùng HEAD và tree. Kiểm tra cuối `status --porcelain --untracked-files=all --ignored`, `diff --exit-code`, `diff --cached --exit-code` đều rc 0, không có delta.
+
+## 2. Bảng mục tiêu
+
+| Mục tiêu | Kết quả tự kiểm |
+|---|---|
+| Đúng bản vá ghim | **Đạt.** `git diff HEAD^ HEAD` trùng từng byte với `thay-doi.patch` và `B-den-T.diff`, `cmp` rc 0. SHA-256 `aa8778473e4e8895a02c381218ab6f3e835e7c3aca693c841d63ba3805be904c`. |
+| Đúng vị trí và đích | **Đạt.** `launcher_test.py:19680–19683`, ngay sau `khong_chup_prompt`, đúng một đích `t56`, không giới hạn nền. |
+| Neo duy nhất, biên dịch được | **Đạt.** Neo tại `launcher.py:3512` đúng một lần. Cả hai phiên bản Python biên dịch được launcher sau thay. |
+| Phân biệt hai chốt | **Đạt trong mô phỏng.** Mục cũ chết ở chốt một, mục mới chết ở chốt hai. Làm yếu chốt hai khiến riêng mục mới `SAI`. |
+| Không tương đương | **Đạt qua đối chiếu mã.** Quét 766 mục sản phẩm, chỉ mục mới tạo phép gán trao `a.prompt_file` ở vị trí này. |
+| Không đổi hành vi ngoài phạm vi | **Đạt qua đối chiếu.** Bỏ mục mới khỏi danh sách T thu lại nguyên danh sách B. Hai bảng HOOK và HARNESS cùng registry 500 ca giữ nguyên. |
+
+`lenh_run` vẫn đọc và băm lại prompt trước khi tạo snapshot. Mục mới chỉ đổi đường dẫn trao cho con trong bản đột biến. `t56:1217–1222` sửa tệp gốc rồi mới phát dấu cho con đọc. Vì vậy con có đầu ra nhưng nội dung là `KE TAN CONG DA DOI`.
+
+`r16` cũng phân biệt được hai đường dẫn ở phép tráo snapshot. Không thêm `r16` vào đích là đúng mục tiêu canh riêng chốt hai của `t56`.
+
+## 3. Bảng nghiệm thu
+
+| Tiêu chí | Kết quả |
+|---|---|
+| A1 | **Đo một phần.** Kiểm đủ SHA-256 năm hiện vật ghim và ba nội dung nguồn. Mô phỏng trong bộ nhớ bằng thân `t56`, đoạn thay argv thật, mã con và bộ chấm thật, rc 0. Cả `PurePosixPath` và `PureWindowsPath` cho `nguyen → OK, OK`, `yeu → OK, SAI`. Cả bốn biến thể B/T nguyên/yếu đều có 87/87 neo harness đúng một lần. Chưa chạy A1 thực. |
+| A2 | **Đo một phần.** `t117` qua trên B và T với cả hai phiên bản Python. `t116`, hai ca quét AST `r1122` và ca kiểm tín dụng chốt khác `r1079` qua trên T. Chưa chạy trọn suite hoặc Windows thật. |
+| A3 | **Đo một phần.** Ancestry, raw diff và `diff --check` rc 0. Một tệp `+4/−0`, mode `100644`. Ruff và doctrine đạt tiêu chí. `doc-claims-check` gặp thiếu Git object. Selftest và CI chưa đo độc lập. |
+
+Ba blob đúng bảng đặc tả.
+
+- `launcher.py` B/T — `1cb791185a42bdb9900620b62b07ce0d250c514f`
+- `launcher_test.py` B — `cb091c616bf7f075e44f091c88c87baa44bd40ab`
+- `launcher_test.py` T — `dee33d980c3e158841a9216667da2fd95e9c3614`
+
+`python3 -m ruff check --no-cache --select F --output-format concise` trả rc 1 ở cả hai, B qua stdin từ Git, T trên tệp thật. Cùng năm F841 tại dòng 2798, 3726, 3968, 4452, 6585, nguyên thông điệp. Hợp đồng pin/probe `loi_ruff_ci()` rc 0, `3 []`. `packet_loop.py doctrine-scan --root .` rc 0, 21 tệp sạch.
+
+## 4. Windows
+
+**`required` — bước 2 của ADR-0060 M3 khớp đầu tiên.**
+
+1. Bước 1 không khớp vì đây là thay đổi mã test.
+2. Bước 2 khớp cả `.claude/dev/**` và khai báo `windows: required`.
+
+Dừng phân loại tại bước 2. Chỉ thị miễn CI Windows không miễn phép đo Windows tại máy chủ kho. M9 cũng yêu cầu `full_mutant_audit`.
+
+## 5. Finding
+
+**Không có finding.** Tổng cộng 0 lớp lỗi, 0 biểu hiện, 0 P0/P1/P2/P3 mở.
+
+Không tìm thấy bằng chứng bác bỏ `ngoai_pham_vi`. Máy dùng bản sao riêng theo mục, dùng chung kết quả neutral theo tên ca và chỉ chấm các đích đã khai. T không thay cơ chế này.
+
+## 6. BẢNG LỚP
+
+Nguồn quét là ma/1 trên T nêu đầu báo cáo.
+
+| class_slug | Finding ID | Mức mở cao nhất | Các chỗ đã quét và lý do sạch |
+|---|---|---|---|
+| `spec-nghiem-thu-xanh-gia` | — | — | A1–A3, chấm neutral/mutant, tín hiệu chốt, tên đích. Đối chứng yếu cho `SAI`. |
+| `spec-nghiem-thu-do-oan` | — | — | Neo, biên dịch, số đếm, UTF-8, đường dẫn. Không thấy lỗi mới. |
+| `spec-tu-mau-thuan` | — | — | Mục tiêu, đích, bản vá và phạm vi nhất quán. |
+| `spec-dieu-kien-nen-chua-khep` | — | — | Blob B/T, SHA-256 nguồn và script khớp. |
+| `spec-tu-dat-diem-dung` | — | — | Bốn dòng thêm không tạo điều kiện dừng. |
+| `dot-bien-trung-tac-dung` | — | — | Quét toàn bảng sản phẩm và nhánh thay prompt. Không trùng tác dụng. |
+| `hoi-quy-tu-doc-ma-nguon` | — | — | Harness, registry, AST, workflow, chỉ số bản sao. Không thấy hồi quy. |
+
+Không có lớp cần vá.
+
+## 7. Bảng săn bổ sung
+
+| Giả thuyết | Chỗ kiểm | Kết luận |
+|---|---|---|
+| Mục mới làm sai neutral dùng chung | `21465–21478` | KHÔNG PHẢI LỖI |
+| Chốt từ ca khác được tính nhầm | `218–273`, `r1079` | KHÔNG PHẢI LỖI |
+| Mục cũ nhắm `t117` mất tác dụng | `19841–19848`, thử nguồn đột biến B/T trong bộ nhớ | KHÔNG PHẢI LỖI |
+| Tên bản sao va chạm khi dịch 302 chỉ số | `21451`, kiểm 766 tên | KHÔNG PHẢI LỖI |
+| Tăng mẫu số làm hỏng sàn 70% | `2377–2381`, `21848–21858` | KHÔNG PHẢI LỖI |
+| Chuỗi mới làm sai quét assertion hoặc encoding | `11842`, `11992` | KHÔNG PHẢI LỖI |
+| CI đọc tổng đột biến ghi cứng | `launcher-windows.yml`, `danh_gia_gate.py:62` | KHÔNG PHẢI LỖI |
+| Đường dẫn Unicode làm sai argv | `t56`, mô phỏng hai kiểu đường dẫn | KHÔNG PHẢI LỖI trong mô phỏng |
+| Độ trễ máy Windows gây sai chốt | `t56`, `r16`, `do_win.py` | KHÔNG ĐO ĐƯỢC |
+
+## 8. Phần không kiểm được
+
+- **Failed:** `tl.py doc-claims-check --strict` rc 2 sau khi đặt `TMPDIR=/tmp`. Cờ cứng duy nhất là `SHA_NOT_A_COMMIT` tại ADR-0060 dòng 79. Git thiếu object `f4b1b5aeb5fe2cd987b7d452775aaf9ff67cf3cd`, `cat-file` rc 128. Dòng này đã có ở B, toàn bộ nguồn tài liệu và scanner không đổi. Chưa xác nhận A3 trong clone đủ ref.
+- **Not_run:** A1 thực, suite đầy đủ B/T, Windows native, selftest, CI PR và `full_mutant_audit`. Sandbox không có thư mục tạm ghi được. Mô phỏng không thay nghiệm thu thật.
+- **Skipped:** không có ca bỏ qua trong tập tự chạy. Hai ca Linux bỏ qua và kết quả 498/500 là lời khai executor.
+- Commit chứa spec `79433f73…` không có trong clone. Bản được giao khớp SHA-256 và blob `9ccfb18203e55faaba1561a90206d60badcde7d3` của lease. Không xác minh từ remote. Model/effort phục vụ chưa đo độc lập.
+
+Verdict này chỉ duyệt mã trên T. **CHƯA ĐỦ ĐIỀU KIỆN MERGE.**
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2018",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "756aa8bb6d602c579e4f67b99da1b671f465fb3c",
+  "luc": "2026-12-27T13:07:42Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/1",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: approve

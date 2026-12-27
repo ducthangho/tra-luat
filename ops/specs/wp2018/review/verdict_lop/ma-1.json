@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2018",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "756aa8bb6d602c579e4f67b99da1b671f465fb3c",
+  "luc": "2026-12-27T13:07:42Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2018/review/ma-1/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

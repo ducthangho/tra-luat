@@ -40,6 +40,7 @@ hết quota 0024; hết lượt Codex hay chạm trần vòng 0037; đảo vai 0
 ## D. Push, PR và merge
 12. Chỉ push khi review offline approve và bất biến (a) của PROTOCOL §12 đạt trên đúng SHA sẽ đẩy, có ghi rc và SHA.
     Push thêm theo bất biến (b) và `ADR-0060` M5.
+    Hook `pre-push` đòi ghi chú tại máy cho SHA của nhánh khác `master`: dùng `ghi` với `--run-dir` hoặc `--ly-do`, cú pháp xem ở `python .githooks/duyet_truoc_push.py ghi --help`. Ghi chú chỉ chống quên: không thay K4, không miễn luật nào.
 13. PR mở ở draft; commit mới thì về draft. Bỏ draft chỉ khi đủ các điều kiện của `ADR-0060` M6. Chưa đủ thì
     báo đúng dạng `CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu …`; không nói "sẵn sàng merge".
 14. Severity và P3 còn mở: `ADR-0060` M1, đọc cùng mục *Thay những gì* của `ADR-0067`.

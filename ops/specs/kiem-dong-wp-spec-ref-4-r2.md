@@ -6,7 +6,7 @@ dieu_kien_merge: ADR-0060@36d7c5dcdcbbb27176b75135125b9009f9fe0587
 kieu: dac_ta_packet
 packet: KIEM-DONG-WP-SPEC-REF-4
 packet_id: kiem-dong-wp-spec-ref-4
-revision: 1
+revision: 2
 packet_issue: 1985
 review_class: sensitive
 continuation_base: 208b803df8d413d38f8573ee4e435879140b2f1f
@@ -14,13 +14,17 @@ windows: required
 trang_thai: nhap
 ---
 
-# kiem-dong-wp-spec-ref-4 r1 — `kiem-dong-wp` kiểm `spec_ref` của lease cuối như bộ thu của workflow đóng WP
+# kiem-dong-wp-spec-ref-4 r2 — `kiem-dong-wp` kiểm `spec_ref` của lease cuối như bộ thu của workflow đóng WP
 
 **`nguon_cap_viec`:** https://github.com/ducthangho/tra-luat/issues/1985. Chủ kho mở packet ngày 26-12-2026 trong phiên
 `session_015Gtxrcf3umP9p6Gtbm8ooN` ("Đồng ý, mở packet theo đề xuất").
 
-**Kế nhiệm lần ba.** `kiem-dong-wp-spec-ref-3` dừng cứng ở lượt 1 (hai lớp kế thừa xuất hiện lần thứ ba, `ADR-0069` Q3, Q4
-mục 3; verdict ở nhánh `ops/kiem-dong-wp-spec-ref-3-spec-r1`). Packet này chỉ vá đúng hai finding của lượt ấy (N2, N3).
+**Kế nhiệm lần ba.** Phiên điều phối dừng `kiem-dong-wp-spec-ref-3` sau lượt 1 (verdict ở nhánh
+`ops/kiem-dong-wp-spec-ref-3-spec-r1` commit `0ab79cd`) vì **đếm sai**: lượt ấy là lần tính thứ **ba** của hai lớp kế thừa
+(hai kế thừa cộng một), chỉ cần mục sổ `xet_lai_cach_lam` theo `ADR-0069` Q4 mục 2, chưa phải dừng cứng (lần thứ năm,
+Q4 mục 3). Cross-review lượt 1 của packet này bắt lỗi ấy (F11). Packet `-3` đã dừng thì không mở lại; packet này kế thừa
+nó và chỉ vá đúng hai finding của lượt ấy (N2, N3). Vì `-3` có một lần xuất hiện thật của mỗi lớp, số tính ở đây theo Q3
+vẫn là hai (lớp có từ hai lần trở lên ở packet cũ).
 **Kế nhiệm lần hai.** `kiem-dong-wp-spec-ref` dừng cứng sau ba lượt (hội tụ, `ADR-0069` Q4 mục 4). `kiem-dong-wp-spec-ref-2`
 dừng cứng ở r3: lớp `spec-ref-acceptance-coverage` xuất hiện lần thứ năm (Q4 mục 3). Verdict ở nhánh
 `ops/kiem-dong-wp-spec-ref-2-spec-r1` commit `131f790`. Chủ kho chọn hướng (27-12-2026, "Theo khuyến nghị"): **dời việc đo
@@ -128,16 +132,16 @@ thấy sắp vượt (bảng nghiệm thu dài) thì gom ca vào bảng tham s�
 
 ## 5b. `hinh_dang_ke_thua` (`ADR-0069` Q3)
 
-Mỗi lớp dưới đây tính là đã có **hai** lần xuất hiện ở packet này; lần kế tiếp cần mục sổ `xet_lai_cach_lam` mới, lần thứ ba
-ở đây là dừng cứng.
+Mỗi lớp có từ hai lần xuất hiện ở packet cũ tính là đã có **hai** lần ở packet này. Lần kế tiếp (lần tính thứ ba) cần mục
+sổ `xet_lai_cach_lam` mới neo đúng lượt; lần tính thứ năm là dừng cứng. Số lần thật theo từng packet:
 
-| class_slug | lần ở ba packet trước | trạng thái cuối |
-|---|---|---|
-| `spec-ref-acceptance-coverage` | 6 | mở, P2 (F03, N3) |
-| `acceptance-observation` | 5 | mở, P3 (F10, cặp NUL) |
-| `windows-m3-evidence` | 3 | đóng |
-| `spec-ref-source-semantics` | 2 | đóng |
-| `baseline-population-evidence` | 2 | đóng |
+| class_slug | `-spec-ref` | `-2` (tính / thật) | `-3` (tính / thật) | tính ở packet này | trạng thái cuối |
+|---|---|---|---|---|---|
+| `spec-ref-acceptance-coverage` | 3 | 5 / 3 | 3 / 1 | 2 | đóng ở lượt 1 của `-4` (F03) |
+| `acceptance-observation` | 3 | 4 / 2 | 3 / 1 | 2 | đóng ở lượt 1 của `-4` (F10) |
+| `windows-m3-evidence` | 3 | đóng | — | 2 | đóng |
+| `spec-ref-source-semantics` | 2 | — | — | 2 | đóng |
+| `baseline-population-evidence` | 2 | — | — | 2 | đóng |
 
 ## 6. `luat_dung`
 

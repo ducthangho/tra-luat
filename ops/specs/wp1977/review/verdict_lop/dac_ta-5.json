@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1977",
+  "loai": "dac_ta",
+  "luot": 5,
+  "doi_tuong": "3e69598f3e44ad68acfb84118420aa20216a90a05fef1ebaa7f672f819116c38",
+  "luc": "2026-12-27T03:56:11Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex run 5e1c89ff / wp1977 dac_ta 5 / 46fbf45639340ec2c49b6794ab81c07aab0fdcbb",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-01",
+      "class_slug": "suy-chu-so-huu-tu-tep-thua-huong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Ba lệnh bỏ qua cả năm đường mang lease 7 sang wp8. Gương 438 nhánh, 155 packet, chỉ 16 lượt nhận tự động. Hai nhánh chuyển sang 1685 và 1729 bị giữ cả khi nêu tên. replay4.py trước và sau gộp chỉ gợi ý H4.can_neu_ten, khi nêu tên giữ H4.nhieu_packet. Nhưng nhap/replay5.py tái hiện B1–B3, N1/N3 dòng 54–64, 85–89: sau land #11, dùng tiếp claude/wp7 mà lease 7 khai để thêm đặc tả 8 và lease 8 khai claude/wp8. Không --nhanh. Khi cùng lease 8 vào master qua nhánh khác, đầu 468ce03f không đổi, chỉ khác master ở ops/specs/wp8-r2.md. Trường hợp nêu ops/wp7-lease-cu đầu 53a4458a có lease 8 thay_the_cho 7 và bản 7 cũ, bia mộ 7 trỏ 8 ở master. Cả hai chuyển từ giu H4.nhieu_packet sang se_lam tag và xoá khi chưa mở PR, đóng PR #30 khi mở, dọn clone 8. Cần ràng buộc khai báo với đời nhánh, đối chiếu liên kết hai chiều qua các bản lease, giữ khi chưa chứng minh được chủ và thử cả ba lệnh trước/sau gộp."
+    }
+  ]
+}

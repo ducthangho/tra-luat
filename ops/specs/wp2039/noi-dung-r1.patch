@@ -1,0 +1,130 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index d1afb9d..bd408ea 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -20,6 +20,7 @@ import os
+ import re
+ import secrets
+ import shutil
++import stat
+ import subprocess
+ import sys
+ import tarfile
+@@ -695,6 +696,23 @@ def ref_tin(ten):
+     return {f"refs/heads/{t}" for t in ten if "\ufffd" not in t}
+ 
+ 
++def go_chi_doc(p):
++    """Windows không xoá được tệp chỉ đọc, mà git đặt cờ ấy cho mọi đối tượng. Chỉ bỏ cờ của tệp thường trong `.git` của `p`, không theo
++    symlink hay junction; tệp chỉ đọc ngoài `.git` không đụng (wp2039)."""
++    if os.name != "nt":
++        return
++    cho = [os.path.join(p, ".git")]
++    while cho:
++        x = cho.pop()
++        st = os.lstat(x)
++        if stat.S_ISLNK(st.st_mode) or getattr(st, "st_reparse_tag", 0):
++            continue
++        if stat.S_ISDIR(st.st_mode):
++            cho += [os.path.join(x, t) for t in os.listdir(x)]
++        elif not st.st_mode & stat.S_IWRITE:
++            os.chmod(x, st.st_mode | stat.S_IWRITE)
++
++
+ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+     head = git_ra(p, "rev-parse", "HEAD").strip()
+     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
+@@ -743,6 +761,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+             if rc != 0:
+                 raise OSError(e.decode("utf-8", "replace")[:200])
+         else:
++            go_chi_doc(p)
+             shutil.rmtree(p)
+     except OSError as ex:
+         bn.them("thu_muc", p, "loi", head, ban_va=ban_va, ghi_chu=str(ex)[:300])
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index a46cd46..25f5d84 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -22,6 +22,7 @@ import json
+ import os
+ import re
+ import shutil
++import stat
+ import subprocess
+ import sys
+ import tarfile
+@@ -1451,6 +1452,57 @@ def m14_sao_luu_phuc_hoi_du():
+         bang(rc == 0 and m["trang_thai"] == "da_lam" and not c.exists(), f"sao lưu đủ nhưng không gỡ được, rc={rc}, vướng {ket}: {m}")
+ 
+ 
++@ca
++def m14d_go_co_chi_doc_dung_cho():
++    """wp2039: trên Windows bỏ cờ chỉ đọc của mọi tệp thường trong `.git`; không đụng tệp ngoài `.git`, không theo symlink hay junction.
++    Linux không đổi quyền gì. Trên Linux phần Windows chạy với `os.name` giả và symlink; trên Windows chạy thật với junction."""
++    spec = importlib.util.spec_from_file_location("don_rac_w", MA["don_rac"])
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    with kho() as k:
++        c, ngoai = k.t / "c", k.t / "ngoai"
++        trong = [c / ".git/x", c / ".git/objects/ab/y"]
++        khac = [c / "theo_doi", ngoai / "z"]
++        for p in trong + khac:
++            p.parent.mkdir(parents=True, exist_ok=True)
++            p.write_text("1")
++            p.chmod(0o444)
++        if os.name == "nt":
++            import _winapi
++            _winapi.CreateJunction(str(ngoai), str(c / ".git/lien"))
++        else:
++            (c / ".git/lien").symlink_to(ngoai)
++            (c / ".git/lien_tep").symlink_to(ngoai / "z")
++            m.go_chi_doc(c)
++            bang(not any(p.stat().st_mode & stat.S_IWRITE for p in trong + khac), "Linux: đã đổi quyền")
++        with mock.patch.object(os, "name", "nt"):
++            m.go_chi_doc(c)
++        bang(all(p.stat().st_mode & stat.S_IWRITE for p in trong), "còn tệp chỉ đọc trong .git")
++        bang(not any(p.stat().st_mode & stat.S_IWRITE for p in khac), "đổi quyền tệp ngoài .git của bản sao kho")
++
++
++@ca
++def m14e_go_co_ngay_truoc_khi_xoa():
++    """wp2039: `may --ap-dung` bỏ cờ của đúng clone sắp gỡ, sau khi đã sao lưu; clone được giữ và lượt chạy khô thì không."""
++    with kho() as k:
++        k.nhanh("x")
++        goc, c = dung_may(k, "c1", "x")
++        (c / "moi.txt").write_text("1")
++        lam_cu(c)
++        _, moi = dung_may(k, "c2", "x")
++        (moi / "moi.txt").write_text("1")
++        chen = f"""goc = m.go_chi_doc
++def ghi(p):
++    open({str(k.t / 'vet')!r}, "a", encoding="utf-8").write(f"{{p}}|{{len(list(m.Path({str(k.t / 'sao_luu')!r}).glob('*/c1/manifest.json')))}};")
++    goc(p)
++m.go_chi_doc = ghi"""
++        chay_may(k, goc, chen=chen)
++        bang(not (k.t / "vet").exists(), "chạy khô đã bỏ cờ")
++        chay_may(k, goc, ap=True, chen=chen)
++        vet = (k.t / "vet").read_text(encoding="utf-8") if (k.t / "vet").exists() else ""
++        bang(vet == f"{c}|1;" and not c.exists() and moi.exists(), f"{vet!r}")
++
++
+ @ca
+ def m14b_sao_luu_trong_dich():
+     with kho() as k:
+@@ -2047,6 +2099,15 @@ def z01_guong_lech_thi_do_lai():
+ 
+ 
+ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
++    ("chi_doc_khong_go_co", "don_rac", "            os.chmod(x, st.st_mode | stat.S_IWRITE)\n", "            pass\n", "m14d_go_co_chi_doc_dung_cho"),
++    ("chi_doc_ca_linux", "don_rac", "    if os.name != \"nt\":\n        return\n    cho =", "    cho =", "m14d_go_co_chi_doc_dung_cho"),
++    ("chi_doc_ngoai_git", "don_rac", "    cho = [os.path.join(p, \".git\")]\n", "    cho = [str(p)]\n", "m14d_go_co_chi_doc_dung_cho"),
++    ("chi_doc_theo_lien_ket", "don_rac", "        st = os.lstat(x)\n        if stat.S_ISLNK", "        st = os.stat(x)\n        if stat.S_ISLNK", "m14d_go_co_chi_doc_dung_cho"),
++    ("chi_doc_khong_vao_thu_muc_con", "don_rac", "            cho += [os.path.join(x, t) for t in os.listdir(x)]\n",
++     "            cho += [os.path.join(x, t) for t in os.listdir(x)] if x.endswith(\".git\") else []\n", "m14d_go_co_chi_doc_dung_cho"),
++    ("chi_doc_quen_goi", "don_rac", "            go_chi_doc(p)\n            shutil.rmtree(p)\n", "            shutil.rmtree(p)\n", "m14e_go_co_ngay_truoc_khi_xoa"),
++    ("chi_doc_goi_truoc_sao_luu", "don_rac", "    ban_va = None\n    try:\n        if ban:\n", "    ban_va = None\n    go_chi_doc(p)\n    try:\n        if ban:\n", "m14e_go_co_ngay_truoc_khi_xoa"),
++    ("chi_doc_goi_khi_kho", "don_rac", "    ban = git_ra(p, \"--no-optional-locks\", \"status\"", "    go_chi_doc(p)\n    ban = git_ra(p, \"--no-optional-locks\", \"status\"", "m14e_go_co_ngay_truoc_khi_xoa"),
+     ("z_dung_ban_sao_guong_cu", "don_rac", "        self.g = dung_guong(a)", "        self.g = dung_guong(a)\n        cu = Path(f\"{self.g}-cu\")\n        shutil.rmtree(cu, ignore_errors=True)\n        shutil.copytree(self.g, cu)\n        git_ra(cu, \"update-ref\", \"-d\", \"refs/heads/x\")\n        self.g = cu", "z01_guong_lech_thi_do_lai"),
+     ("z_do_mot_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1)", "z01_guong_lech_thi_do_lai"),
+     ("z_do_hai_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" else 2)", "z01_guong_lech_thi_do_lai"),

@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1535",
+  "loai": "dac_ta",
+  "luot": 5,
+  "doi_tuong": "851a52e92f9380481a733376d7b166061a11d991440770fd79dab3e8af92863e",
+  "luc": "2026-12-27T06:03:40Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1535/review/dac-ta-5/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F08",
+      "class_slug": "mo-ta-pham-vi-sua-ca-lech-a6",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "base-hop-le-thieu-bat-bien-phu-thuoc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-pham-vi-sua-ca-lech-a6",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "base-hop-le-thieu-bat-bien-phu-thuoc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy nguyên đoạn Python điều B4 trên clone sạch của 9446129, rc 0, khớp; hai log CI nền xác nhận registry chạy bộ L-6 và 627/627 đột biến."
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2017
+packet_id: wp2017
+revision: 3
+generation: 1
+lease_id: wp2017-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: desktop_windows
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: sensitive (12 workflow CI + 1 khoa_cong_cu.json + 6 cau hinh/script
+  + 8 test); Pha B2b-2b nang dong bo PyYAML 6.0.3 -> 6.0.5; executor claude-opus-5-6
+  qua Common Launch; reviewer doc lap agy gemini-4-neon-xhigh qua Common Launch.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2017-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 783301a63ec75118dccb5dd2b19c37eb9e4cf173
+start_from_sha: 783301a63ec75118dccb5dd2b19c37eb9e4cf173
+immutable_acceptance_baseline: 783301a63ec75118dccb5dd2b19c37eb9e4cf173
+reviewed_sha_required: 783301a63ec75118dccb5dd2b19c37eb9e4cf173
+spec_ref: refs/heads/ops/wp2017-r3-spec@5ed163e717cc552306b93214a84f432f1943cd1c
+spec_path: ops/specs/wp2017-r3.md
+spec_hash: 15158507c2eb5825b40c8c82daf9f3f955ab996130e0b959fc4afa28e8b107b4
+spec_sha256_required: 15158507c2eb5825b40c8c82daf9f3f955ab996130e0b959fc4afa28e8b107b4
+spec_blob: c8e4eed5808b92fed93f13ee2ee89b0fe83a1cd6
+prompt_path: ops/specs/wp2017-r3.md
+prompt_sha256_required: 15158507c2eb5825b40c8c82daf9f3f955ab996130e0b959fc4afa28e8b107b4
+granted_by: ducthangho
+recorded_by: 'Antigravity Remote coordinator (Mission #1814 running)'
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2017#issuecomment-8112289854
+mission_issue: 1814
+mission_running_event: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006958134
+mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#issuecomment-8006986982
+leased_at_utc: '2026-12-27T06:10:13Z'
+heartbeat_at: '2026-12-27T06:10:13Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T06:10:13Z'
+lease_expires_at_utc: '2026-12-28T06:10:13Z'
+max_run_minutes: 240
+packet_attempt: 1
+depends_on:
+- wp1815
+- wp1872
+- wp1890
+- wp1897
+- wp1923
+write_set:
+- .github/workflows/canh-tuoi-audit.yml
+- .github/workflows/ci-dot-bien-du.yml
+- .github/workflows/ci.yml
+- .github/workflows/launcher-windows.yml
+- .github/workflows/lease-pr.yml
+- .github/workflows/ops-danh-gia-gate.yml
+- .github/workflows/ops-do-workflow-definition.yml
+- .github/workflows/ops-don-rac-lich.yml
+- .github/workflows/ops-kiem-dong-wp.yml
+- .github/workflows/ops-publish-lease.yml
+- .github/workflows/ops-thu-hoi-admission.yml
+- .github/workflows/packet-loop-dot-bien.yml
+- ops/tool_manager/khoa_cong_cu.json
+- ops/cong_cu.yaml
+- ops/cai_cong_cu.sh
+- ops/environment/update-linux.sh
+- ops/environment/update-windows.ps1
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/launcher.py
+- ops/tool_manager/test_khoa_thuc_te.py
+- ops/cong_cu_test.py
+- ops/ci_provenance_test.py
+- ops/canh_tuoi_audit_test.py
+- ops/kiem_dong_wp_mo_lai_test.py
+- .claude/dev/ci_dang_ky_test.py
+- .claude/dev/chay-cong-windows_test.ps1
+- ops/lease_publish_test.py
+write_set_hash: 890940a86cdba9a7f7eef12772f15579efb4cf83f006762569767e91eb5fdf13
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach
+  duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- .github/workflows/canh-tuoi-audit.yml
+- .github/workflows/ci-dot-bien-du.yml
+- .github/workflows/ci.yml
+- .github/workflows/launcher-windows.yml
+- .github/workflows/lease-pr.yml
+- .github/workflows/ops-danh-gia-gate.yml
+- .github/workflows/ops-do-workflow-definition.yml
+- .github/workflows/ops-don-rac-lich.yml
+- .github/workflows/ops-kiem-dong-wp.yml
+- .github/workflows/ops-publish-lease.yml
+- .github/workflows/ops-thu-hoi-admission.yml
+- .github/workflows/packet-loop-dot-bien.yml
+- ops/tool_manager/khoa_cong_cu.json
+- ops/cong_cu.yaml
+- ops/cai_cong_cu.sh
+- ops/environment/update-linux.sh
+- ops/environment/update-windows.ps1
+- .claude/dev/chay-cong-windows.ps1
+- .claude/dev/launcher.py
+- ops/tool_manager/test_khoa_thuc_te.py
+- ops/cong_cu_test.py
+- ops/ci_provenance_test.py
+- ops/canh_tuoi_audit_test.py
+- ops/kiem_dong_wp_mo_lai_test.py
+- .claude/dev/ci_dang_ky_test.py
+- .claude/dev/chay-cong-windows_test.ps1
+- ops/lease_publish_test.py
+effective_write_set_nguon: khai_bao_vi_policy_vang
+change_policy_sha: null
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: 'Co cau dung 27 tep khong trung lap: 12 workflow + 1 khoa_cong_cu.json +
+    6 cau hinh/script + 8 test truc tiep assert 6.0.3/dau van ci.yml; chot test_dong_bo_ghim.py
+    (#1923) va cong_cu_test.py:2870 cuong che dong bo nguyen tu; git diff --numstat
+    do 2026-12-27T04:15Z tren 783301a6: 27 tep, +49/-49 dong (<< 450).'
+  tran_cu: ADR-0053 sensitive <= 6 tệp / <= 450 dòng thêm
+  tran_moi: <= 27 tệp / <= 450 dòng thêm
+e5_exception_url: https://github.com/ducthangho/tra-luat/issues/2017#issuecomment-8112289854
+e5_exception_sha256: 8084f50be9a0d30f52cf2090f6e829a84b57143d24d7237ff9916270c5dce587
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: E5 fail-closed (sua 12 workflow .github/workflows/*.yml, QĐ2 duyet bam
+  & QĐ5 cap lease) + E2 (nang_tran ADR-0053 6->27 tep) duoc @ducthangho duyet tai
+  https://github.com/ducthangho/tra-luat/issues/2017#issuecomment-8112289854; E4 khong
+  (requires_live=false).
+windows: required
+merge_conditions:
+- id: M-1
+  dieu_kien: verdict Antigravity approve trên head cuối, 0 P0-P3 mở (ADR-0060 M1)
+- id: M-2
+  dieu_kien: CI PR xanh đủ trên ubuntu-latest + lease-pr 1/1 + ops-thu-hoi-admission
+    1/1; Windows tập trung ghép cặp M3 (Desktop Py 3.12 non-admin, --windows-json
+    K6); K7 (ci-dot-bien-du.yml hoặc miễn E2 neo exact H)
+- id: M-3
+  dieu_kien: nghiệm thu A1-A4 của wp2017-r3.md, đúng 27 tệp trong write set, +49/-49
+    dòng <= 450 (ADR-0053 nang_tran)
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7).
+- tệp lease KHÔNG vào nhánh mã; rút hạn lease trên nhánh ops/wp2017-r3-g1-lease ngay
+  sau merge/land.

@@ -1,0 +1,69 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2019
+packet_id: wp2019
+spec_packet_id: DON-RAC-NEU-DICH-DANH
+revision: 3
+generation: 1
+lease_id: wp2019-r3-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: linux
+reviewer: codex
+reviewer_fallback: claude, context đọc-chỉ độc lập, khai same-provider
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp2020
+spec_path: ops/specs/wp2019-r3.md
+spec_hash: 523874a986a437afabf2463149536b249763b504bcf7fa7fa7f89b7e41ff5169
+spec_sha256_required: 523874a986a437afabf2463149536b249763b504bcf7fa7fa7f89b7e41ff5169
+write_set:
+- .claude/skills/land-packets/SKILL.md
+- ops/don_rac.py
+- ops/don_rac_test.py
+write_set_hash: 338f7ea169a408739709aa47e53fba441a81196d9d2b752d93fbdf14d6a93725
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-27T06:37:52Z'
+  goc_quet: refs/heads/* sau fetch
+  ket_qua: NGƯỜI_GIỮ 0
+branch: agent/wp2019-neu-dich-danh
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 0e9f65e6a87284ac9de017c5c3ac0bdd79be08a1
+start_from_sha: 0e9f65e6a87284ac9de017c5c3ac0bdd79be08a1
+reviewed_sha_required: 0e9f65e6a87284ac9de017c5c3ac0bdd79be08a1
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2019#issuecomment-8113444572
+granted_on_instruction_readback: 'chủ kho 2026-12-27: "2019 duyệt đặc tả. Hãy bắt đầu thi công đi."'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+recorded_by: Claude Code trên web session_015GtxrcwtvqbW1WEeYUztCP
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-27T06:37:52Z'
+heartbeat_at: '2026-12-27T06:37:52Z'
+lease_until: '2026-12-28T02:37:52Z'
+lease_expires_at_utc: '2026-12-28T02:37:52Z'
+attempts_used: 0
+attempts_limit: 2
+budget:
+  codex_review_calls:
+    used: 0
+    reserved: 2
+    limit: 2
+requires_live: false
+uy_quyen_merge: false
+uy_quyen_merge_ghi_chu: lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA.
+spec_ref: refs/heads/ops/wp2019-spec-r1@659a140ebe5445163a67e38e878cfb596bb25ed6
+spec_blob: 8acb3ed157282257bb29780512b7f56e8b78e054
+windows: not_required
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF

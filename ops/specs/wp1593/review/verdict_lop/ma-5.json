@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1593",
+  "loai": "ma",
+  "luot": 5,
+  "doi_tuong": "5cf29d9eb7a087caf81420caf02fb5b5fafa8aa9",
+  "luc": "2026-12-27T17:39:58Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/5",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "V-14",
+      "class_slug": "service-log-redaction",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "service-log-redaction",
+      "finding_ids": [
+        "V-14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

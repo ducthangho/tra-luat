@@ -64,6 +64,20 @@ def _lay_dir(hdr: dict, rel: str, tao: bool = False) -> dict:
     cur = hdr
     for part in rel.split("/")[:-1]: cur = (cur.setdefault("files", {}) if tao else cur["files"]).setdefault(part, {"files": {}}) if tao else cur["files"][part]
     return cur["files"]
+def _cong_bo(tmp: str | Path, ra: Path) -> None:
+    try:
+        if os.name == "nt":
+            os.rename(tmp, ra)
+        else:
+            os.link(tmp, ra)
+            try:
+                os.unlink(tmp)
+            except BaseException:
+                if os.path.lexists(ra):
+                    os.unlink(ra)
+                raise
+    except FileExistsError as exc:
+        raise LoiVaAsar(f"Tệp ra đã tồn tại: {ra}") from exc
 def va_asar(vao: Path, ra: Path, *, ban_va: Path = BAN_VA_MAC_DINH, nen_sha256: str = NEN_SHA256,
             ban_va_sha256: str = BAN_VA_SHA256, blob_sau_va: dict[str, str] = BLOB_SAU_VA) -> str:
     """Vá `vao` bằng `ban_va` và ghi tất định ra `ra`, trả về SHA-256 của tệp ra."""
@@ -91,8 +105,7 @@ def va_asar(vao: Path, ra: Path, *, ban_va: Path = BAN_VA_MAC_DINH, nen_sha256: 
             tmp = tf.name
             for part in (head, *chunks): tf.write(part); h.update(part)
             tf.flush(); os.fsync(tf.fileno())
-        try: os.link(tmp, ra)
-        except FileExistsError as exc: raise LoiVaAsar(f"Tệp ra đã tồn tại: {ra}") from exc
+        _cong_bo(tmp, ra)
         return h.hexdigest()
     finally:
         if tmp and os.path.lexists(tmp): os.unlink(tmp)

@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-spec-ref-7",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "7b10b230c5b1c2bc9fdd60e6d75c620f5af082538824d2cce23a21925a70b673",
+  "luc": "2026-12-27T14:46:23Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-spec-ref-7-spec-review-1-codex/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "executor-identity-evidence",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "review-scope-invariant",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "executor-identity-evidence",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "review-scope-invariant",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

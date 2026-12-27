@@ -6,7 +6,7 @@ dieu_kien_merge: ADR-0060@36d7c5dcdcbbb27176b75135125b9009f9fe0587
 kieu: dac_ta_packet
 packet: KIEM-DONG-WP-SPEC-REF-7
 packet_id: kiem-dong-wp-spec-ref-7
-revision: 1
+revision: 2
 packet_issue: 1985
 review_class: sensitive
 continuation_base: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
@@ -24,7 +24,7 @@ windows: required
 trang_thai: nhap
 ---
 
-# kiem-dong-wp-spec-ref-7 r1 — đóng F01, F02 (Q8) của review mã lượt 1 `-6` trên mã 49300f3
+# kiem-dong-wp-spec-ref-7 r2 — đóng F01, F02 (Q8) của review mã lượt 1 `-6` trên mã 49300f3
 
 **`nguon_cap_viec`:** https://github.com/ducthangho/tra-luat/issues/1985 (packet chủ kho mở ngày 26-12-2026, như r3 của `-6`). Ngày
 27-12-2026 chủ kho giao trong phiên `session_015Gtxrcf3umP9p6Gtbm8ooN`: soạn đặc tả `-7` ngay, không chờ #1992; executor
@@ -45,11 +45,27 @@ Nguồn đọc, định danh bằng băm; tên nhánh chỉ để tìm (tìm ở
   `f9a507e1fbf805140ab0e96ea9d9c2edc2ae3e30`, sha256 `1cf10e3efa14a8945b789b34095db5dfc0d1805946554de5b3af41b465a71176`; bản ghi
   `ops/specs/kiem-dong-wp-spec-ref-6/review/verdict_lop/ma-1.json`, blob `b91ac642dc0c1881f1c2ed00f5910db2ccc961db`; cả hai ở commit
   `125de796449cd1f92818929f44ded31365f40062` (nhánh `ops/kiem-dong-wp-spec-ref-6-r3-review`);
+- đặc tả `-4` r2 mà Q1–Q4 dẫn ("blob ở trên" trong phần nguyên văn): `ops/specs/kiem-dong-wp-spec-ref-4-r2.md`, commit
+  `9d3414bf40fee978ebe259d5bef9970fba774b38`, sha256 `e4bce0e9bb05656e78e51106aac1eea62c2ce33338296e3c98d203967a82aa51` (nhánh
+  `ops/kiem-dong-wp-spec-ref-4-spec-r1`); verdict, bundle H3 của `-4` như phần nguồn của `-6` r3;
 - bundle mã `ops/specs/kiem-dong-wp-spec-ref-6/ma/ung-vien-49300f3.bundle` ở cùng commit, blob
   `195bf99d869b3d4ef07e97473086f4f2b373e725`, sha256 `5e49b04628cce9360d09d4575ab1c320e1f1b4f293ded84ec3b8ffa1204be930`, ref
   `refs/heads/agent/kiem-dong-wp-spec-ref-6-r3-g1-claude` → `49300f3`, tiền đề `00e522e5defaf43051eb945a68da48f20251bb0f`. Bản sao
   cùng byte nằm ở `ops/specs/kiem-dong-wp-spec-ref-7/ma/ung-vien-49300f3.bundle` cùng commit với đặc tả này (chống mất khi nhánh `-6`
   bị xoá); cả hai bản phải cùng sha256 ở trên.
+
+**Thay đổi so với r1** (review đặc tả lượt 1, verdict `ops/reviews/kiem-dong-wp-spec-ref-7-spec-review-1-codex/VERDICT.md`;
+lớp `acceptance-observation` lần tính 3, mục sổ `xet_lai_cach_lam` do phiên điều phối đăng trước lượt 2). Cách làm đổi sau xét lại:
+mọi lời khai mới của Q9–Q11 và mục 0 được nối với một phép đo so **bằng nhau** (không so tập con, không so số đếm), và Q7 liệt kê
+đúng các quyết định đang hiệu lực của `-7`.
+- F01 (P2, `executor-identity-evidence`): mục 0 đòi mỗi lượt agy (P0.1, P0.2, thi công) ghi đủ bốn trường danh tính, họ model thực
+  phục vụ là `gemini` với mức bằng chứng `do_may` hay `khai_co_audit` (PROTOCOL §8); thiếu, lệch, `khong_do_duoc`, hay suy từ tên ứng
+  dụng hoặc nhóm hạn mức mặc định ⇒ dừng. Đối số agy không được mang `--model` trỏ họ khác. P0.2 so đúng dict, không dùng `get`.
+- F02 (P2, `review-scope-invariant`): Q7 mục 3 và câu loại trừ liệt kê Q1–Q5, Q8–Q11 (Q11 thay Q6 cho việc dựng của `-7`).
+- F03 (P2, `acceptance-observation`): N6 của `-7` so **bằng nhau** tập ID đỏ và tập ID `BO_QUA` của các ID cũ (ngoài `sr1985_`) giữa hai
+  vế, tách riêng tập ID mà `main()` loại theo nền; Q10 nối vào phép so ấy. Kèm (tự tìm khi quét lớp) N4 của `-7` so thêm
+  `location.row` của ba F811, vì thông điệp chỉ mang dòng khai trước.
+- Quét lớp thêm: nguồn đặc tả `-4` r2 mà Q1–Q4 dẫn ("blob ở trên") được ghi lại ở phần nguồn.
 
 **Cách đọc tệp này.** Từ mục 1 trở đi là nguyên văn r3 của `-6` (mục 1 tới mục 7, cùng thứ tự), chỉ khác ở các chỗ liệt kê ngay
 dưới; mỗi chỗ khác mang dấu "(`-7`)" trong thân. Trong phần nguyên văn, "packet này" và "`continuation_base`" của mục 1 là của
@@ -78,10 +94,18 @@ trong worktree và chạy `python` qua đúng khuôn này **chưa đo**. Nên b�
 1. Trên `DESKTOP-T9R33P2`, trong một worktree tạm tách khỏi kho chính, một lượt `launcher.py run … -- python .claude/dev/agy_route.py
    exec -- …` (đúng cờ sẽ dùng khi thi công) giao `agy` ba việc: tạo một tệp mới có nội dung định trước, sửa một dòng của một tệp
    đã có, và chạy `python -B -c "print('P0')"` rồi ghi stdout vào một tệp. Đạt khi `run.json` có `ma_thoat` 0, `provider` và
-   `execution_surface` đúng như khai, và phiên điều phối đọc lại được cả ba tệp với đúng byte (băm sha256, không tin lời khai của agy).
-2. Cùng khuôn, `agy` chạy một ca `sr1985_*` có sẵn của mã khởi điểm (`sr1985_n1_dung`) qua `chay_suite` và ghi kết quả; đạt khi kết
-   quả là `None` và thời lượng được ghi.
-3. Fail ở bất kỳ vế nào (agy từ chối ghi, đòi quyền mà khuôn không cho, `agy_route` trả 2/3/4/127, không đọc lại được byte) ⇒ DỪNG
+   `execution_surface` đúng như khai, danh tính đạt vế 4 dưới, và phiên điều phối đọc lại được cả ba tệp với đúng byte (băm sha256,
+   không tin lời khai của agy); stdout của lượt được lưu cùng ba băm.
+2. Cùng khuôn, `agy` chạy đúng một ca `sr1985_*` có sẵn của mã khởi điểm (`sr1985_n1_dung`) qua `chay_suite` trên đầu cherry-pick
+   (Q11) và ghi kết quả; đạt khi dict trả về **bằng đúng** `{"sr1985_n1_dung": None}` (dict rỗng hay thiếu khoá là trượt; không dùng
+   `get`), danh tính đạt vế 4, và thời lượng được ghi.
+4. **Danh tính mỗi lượt** (P0.1, P0.2 và mọi lượt thi công, cùng luật): handoff ghi `provider: google_antigravity`, `model_family`,
+   `execution_surface: antigravity`, `transport: machine/local`, đối chiếu với lease Executor. `model_family` là họ model **thực phục
+   vụ** lượt ấy, phải là `gemini`, kèm mức bằng chứng theo PROTOCOL §8: `do_may` (máy đo từng lượt, nêu trường nguồn) hay `khai_co_audit`
+   (người khai kèm người audit xác nhận, ghi rõ là yếu hơn `do_may`, nêu hiện vật audit). Không suy họ model từ tên ứng dụng, từ
+   `execution_surface`, từ nhóm hạn mức mặc định của `agy_route.py`, hay từ cờ CLI. Đối số agy không mang `--model` trỏ model ngoài họ
+   `gemini`; đối số được ghi nguyên văn trong handoff. Thiếu trường, lệch lease, họ khác `gemini` hay mức `khong_do_duoc` ⇒ dừng như vế 3.
+3. Fail ở bất kỳ vế nào (agy từ chối ghi, danh tính không đạt vế 4, đòi quyền mà khuôn không cho, `agy_route` trả 2/3/4/127, không đọc lại được byte) ⇒ DỪNG
    packet ở trạng thái chưa thi công, báo phiên điều phối kèm `run.json`. Không đổi sang cờ khác ngoài khuôn, không gọi `agy` trần,
    không đổi executor trong revision này (đổi executor là đổi đặc tả: revision mới).
 
@@ -120,7 +144,8 @@ P0 không phải review, không tính vào trần nào của `ADR-0069` Q2.
 - **Bản thử Q9–Q10 (`-7`, scratch, không đẩy).** Trên bản cherry-pick ở trên: Q9 (gộp hai nhánh `except` của `_sr_n2` thành một,
   xét hàng nhận trước), Q10 (thêm vế `or ten.startswith("sr1985_")` vào điều kiện `_TinDungGia` của nhánh `except BoQua`, cùng dòng),
   tám hàng HT mới. Kết quả: numstat so `cc8e782` +44/−2 và +386/−8 (tổng thêm **430**); đa tập ruff F của hai tệp bằng của `49300f3`
-  (ba thông báo F811 giữ nguyên số dòng); 29/29 ca `sr1985_*` đạt (`chay_suite` một tiến trình, 35 giây); bảy đối chứng HT-D5–HT-D11
+  (ba thông báo F811 giữ nguyên số dòng); 29/29 ca `sr1985_*` đạt (`chay_suite` một tiến trình, 35 giây). Bản thử độc lập của
+  reviewer lượt 1 ra +437, cùng 29/29 và cùng bảy đối chứng: dự kiến 430–437, còn dư ít nhất 13 dòng; bảy đối chứng HT-D5–HT-D11
   làm `sr1985_cham_ha_tang` đỏ bằng `ChotSr1985` đúng ở các hàng ghi trong bảng đối chứng của HT và không đỏ ở hàng "không được đỏ".
   Executor không bắt buộc dùng đúng mã của bản thử; bản thử chỉ chứng minh đặc tả đo được và nằm trong trần.
 
@@ -156,12 +181,12 @@ P0 không phải review, không tính vào trần nào của `ADR-0069` Q2.
   2. một hàng của bảng DB không đạt kết quả bắt buộc của N3 cho loại của nó (147 hàng hành vi: `GIET`; ba đối chứng chấm
      Y15–Y17: `TIN_DUNG_GIA`, kèm X08 vẫn `GIET`; năm hàng trung tính C01–C05: không chấm), hay một đối chứng HT-D của bảng HT
      không làm `sr1985_cham_ha_tang` đỏ như ghi;
-  3. vi phạm thực chứng: một đầu vào hay phép đo chạy được trên SHA ứng viên cho thấy mã ứng viên trái một quyết định Q1–Q6 hay Q8
+  3. vi phạm thực chứng: một đầu vào hay phép đo chạy được trên SHA ứng viên cho thấy mã ứng viên trái một quyết định Q1–Q5 hay Q8–Q11 (`-7`: Q11 thay Q6 cho việc dựng; Q6 chỉ còn là lịch sử)
      (gồm hành vi `_spec_merge` mà Q5 đòi giữ), trái một tiêu chí N1–N7, hay trái protocol hoặc ADR đang hiệu lực;
   4. sai lệch bằng chứng: lời khai trong handoff, PR hay biên nhận không khớp phép đo lại;
   5. sai write set hay vượt trần kích thước.
   Thứ duy nhất bị loại là **độ phủ ngoài bảng**: đột biến, ranh giới hay đầu vào không có trong mục 5 mà mã ứng viên vẫn xử lý
-  đúng Q1–Q6 và Q8 (không có phản chứng loại 3). Chúng không phải finding, không có mức, không vào bảng lớp; reviewer ghi chúng ở mục
+  đúng Q1–Q5 và Q8–Q11 (không có phản chứng loại 3). Chúng không phải finding, không có mức, không vào bảng lớp; reviewer ghi chúng ở mục
   riêng "Quan sát ngoài phạm vi chấm" của verdict làm đầu vào cho packet sau, và chúng không chặn approve. Với mọi finding
   thuộc 1–5, luật chung giữ nguyên: quét lớp và bảng lớp (PROTOCOL §8.3, `ADR-0068`), mục đối chiếu lượt trước, và `ADR-0060`
   M1 (mỗi P3 mở phải đóng có bằng chứng hay được chủ kho miễn neo SHA trước merge). Giới hạn này là hướng chủ kho chọn cho
@@ -186,9 +211,11 @@ P0 không phải review, không tính vào trần nào của `ADR-0069` Q2.
   cho mọi ca có tiền tố `sr1985_`, bất kể `__cause__` (không cause, `OSError`, `CliSapDo` hay khác). Như vậy mọi kết cục lỗi của ca
   `sr1985_` (cả `BoQua` lẫn `Exception`) đi qua điều kiện của Q8: `GIET` chỉ khi `type(ex) is ChotSr1985`, đúng tên ca, không
   `CliSapDo` trong chuỗi nguyên nhân. Ca có tiền tố khác giữ nguyên hành vi của mã khởi điểm ở cả hai nhánh (đo bằng N6: tập ID đỏ và
-  tập `BO_QUA` của mọi ca không `sr1985_` bằng của nền). Ràng buộc vị trí: số dòng của `packet_loop_test.py` đứng trước dòng của mỗi
+  tập `BO_QUA` của mọi ca không `sr1985_` bằng của nền, theo phép so bằng nhau của N6 `-7`). Ràng buộc vị trí: số dòng của `packet_loop_test.py` đứng trước dòng của mỗi
   thông báo F811 (ba thông báo `lock_fd` của mục 1, nêu số dòng trong thông điệp) không đổi so với mã khởi điểm, tức bản vá trong
-  `chay_suite` sửa tại chỗ, thêm 0 dòng ròng; N4 là phép kiểm.
+  `chay_suite` sửa tại chỗ, thêm 0 dòng ròng; N4 là phép kiểm, kèm `location.row` của ba F811 (thông điệp chỉ mang dòng khai trước,
+  nên dịch riêng dòng báo lỗi không đổi thông điệp): ba cặp (dòng khai, dòng báo) của ứng viên bằng của mã khởi điểm, đo trên
+  `49300f3`: (13169, 13179), (13645, 13655), (13793, 13802).
 - **Q11 (`-7`). Dựng tiếp từ bundle `49300f3`.** Thay Q6 cho việc thi công `-7` (Q6 giữ làm lịch sử của `-6`). Executor nhập bundle
   ở phần nguồn (sau `git bundle verify` rc 0 và kiểm sha256 tệp bundle), cherry-pick bốn commit `00e522e..49300f3` lên
   `continuation_base`, rồi sửa tiếp theo Q9, Q10 và bảng HT. Nghĩa vụ đối chiếu, ghi trong handoff:
@@ -645,7 +672,10 @@ ID của ứng viên bằng số ID của nền cộng số ca mới. Handoff gh
 ca `r1187_*`. Đỏ khi một ca có sẵn đổi từ đạt sang đỏ. Số ID tính trên tập ca mà `main()` áp dụng cho nền đang chạy (trên
 Linux `main()` loại `wp1174_windows_claim_rejected`, nên số ID là `len(CASES) − 1`); handoff ghi cả tập bị loại. Ca phụ thuộc
 rig (ví dụ `r1187_actual_milestone` đỏ trong clone thiếu ref, mục Q5) chỉ được coi là đỏ sẵn khi đỏ ở cả hai vế cùng rig. Ba lượt review của `-4` chỉ chạy nhóm `sr1985_*` nên không thấy
-hồi quy ở N7. (`-7`) Số ca mới so với nền của `-7` là 29 (`-7` không thêm ID, tám hàng HT mới nằm trong
+hồi quy ở N7. (`-7`, thay câu "Đạt khi …" ở trên cho packet này) Mỗi vế ghi riêng bốn tập: ID mà `main()` loại theo nền (không chạy),
+ID đỏ, ID `BO_QUA` (đã chạy và trả `BoQua`), ID đạt. Đạt khi, trên các ID có ở nền: tập loại bằng nhau, tập đỏ **bằng nhau** và tập
+`BO_QUA` **bằng nhau** giữa hai vế; mọi ID mới của ứng viên đạt. Một ID cũ đổi từ đạt sang `BO_QUA`, hay từ đỏ sang đạt, đều là lệch.
+Lệch thì chạy lại riêng ID ấy ở cả hai vế cùng rig; lệch còn lại là finding loại 3 của Q7. (`-7`) Số ca mới so với nền của `-7` là 29 (`-7` không thêm ID, tám hàng HT mới nằm trong
 `sr1985_cham_ha_tang`). Executor chạy N6 trên máy của mình (Windows) thì ghi tập ID mà `main()` loại trên Windows và so hai vế cùng
 máy; reviewer Codex tự chạy lại nhóm bắt buộc trên Linux.
 
@@ -770,7 +800,15 @@ Lớp còn mở khi `-6` dừng là `acceptance-observation` (F01, F02), cả ha
 mã lượt 1: phân biệt sự cố hạ tầng với sai hành vi **trước khi** cấp điểm, ở mọi đường ra của ca `sr1985_` (bộ so N2 và bộ chạy);
 mỗi đường có một hàng HT riêng và một đối chứng gỡ riêng đường ấy. Hội tụ `|F|/|U|` tính lại từ chuỗi lượt của packet này.
 
-**Đếm ở packet này** (cập nhật mỗi lượt; nguồn `ops/specs/kiem-dong-wp-spec-ref-7/review/verdict_lop/`): chưa có lượt nào lúc soạn.
+**Đếm ở packet này** (cập nhật mỗi lượt; nguồn `ops/specs/kiem-dong-wp-spec-ref-7/review/verdict_lop/`):
+
+| class_slug | kế thừa | `dac_ta` 1 (r1) | lần tính sau lượt 1 | mục sổ |
+|---|---:|---:|---:|---|
+| `acceptance-observation` | 2 | 1 (F03) | 3 | `xet_lai_cach_lam` neo `dac_ta` 1, phiên điều phối đăng trước lượt 2 |
+| `executor-identity-evidence` | — | 1 (F01) | 1 | không cần (< 3) |
+| `review-scope-invariant` | — (1 lần ở `-5`, không kế thừa) | 1 (F02) | 1 | không cần (< 3) |
+
+Lần xuất hiện kế tiếp của `acceptance-observation` là lần tính 4 (cần mục sổ mới); lần sau nữa là lần thứ năm, tức dừng cứng.
 
 Lịch sử `-6` (nguyên văn r3, giữ để truy): bảng kế thừa của `-6` từ `-5` và từ `-4` nằm ở mục 5b của đặc tả `-6` r3 (blob ở phần
 nguồn); `-6` đếm `acceptance-observation` 3 sau `dac_ta` 1 (mục sổ issuecomment-8114636006), 4 sau `dac_ta` 2 (issuecomment-8114772699),

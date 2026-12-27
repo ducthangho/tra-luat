@@ -1,0 +1,1486 @@
+{
+"sha": "5663d06fb309a1d04641136acd5f2e3303f41730",
+"os": "Windows",
+"tests": [
+{
+"id": "r812_mau_tu_lam_moi",
+"ket_qua": "passed"
+},
+{
+"id": "r812_duong_cu_luon_false",
+"ket_qua": "passed"
+},
+{
+"id": "r812_true_khong_quay_ve_duong_cu",
+"ket_qua": "passed"
+},
+{
+"id": "r812_cua_khep_luot_van_chay",
+"ket_qua": "passed"
+},
+{
+"id": "r812_executor_antigravity_hop_le",
+"ket_qua": "passed"
+},
+{
+"id": "r812_don_thu_muc_tam",
+"ket_qua": "passed"
+},
+{
+"id": "r812_ngu_canh_long_sai_hinh",
+"ket_qua": "passed"
+},
+{
+"id": "r812_executor_ag_qua_cli",
+"ket_qua": "passed"
+},
+{
+"id": "r812_canon_vang_phu_thuoc",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_yaml_deep",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_symlink_scope",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_context_executor_surface",
+"ket_qua": "passed"
+},
+{
+"id": "r812_duong_moi_du_dieu_kien",
+"ket_qua": "passed"
+},
+{
+"id": "r812_dac_ta_chi_tai_lease_oid",
+"ket_qua": "passed"
+},
+{
+"id": "r812_khong_kich_hoat_la_false",
+"ket_qua": "passed"
+},
+{
+"id": "r812_nong_la_false",
+"ket_qua": "passed"
+},
+{
+"id": "r812_hai_dong_khai_la_false",
+"ket_qua": "passed"
+},
+{
+"id": "r812_lease_chi_o_ref_cuc_bo",
+"ket_qua": "passed"
+},
+{
+"id": "r812_dac_ta_lech_bam",
+"ket_qua": "passed"
+},
+{
+"id": "r812_lease_chua_comment_workflow",
+"ket_qua": "passed"
+},
+{
+"id": "r812_lease_h_hong",
+"ket_qua": "passed"
+},
+{
+"id": "r812_nguoi_giu_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r812_required_checks_falsy",
+"ket_qua": "passed"
+},
+{
+"id": "r812_canon_thieu_nguon",
+"ket_qua": "passed"
+},
+{
+"id": "r812_approve_kem_lop_p1",
+"ket_qua": "passed"
+},
+{
+"id": "r812_hang_px",
+"ket_qua": "passed"
+},
+{
+"id": "r812_slug_xuong_dong",
+"ket_qua": "passed"
+},
+{
+"id": "r812_verdict_blob_khong_co",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_lech_surface",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_lech_transport",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_lech_generation",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_lech_packet",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_lech_spec_hash",
+"ket_qua": "passed"
+},
+{
+"id": "r812_verdict_changes_requested",
+"ket_qua": "passed"
+},
+{
+"id": "r812_verdict_blocked",
+"ket_qua": "passed"
+},
+{
+"id": "r812_slug_ngoai_bang_lop",
+"ket_qua": "passed"
+},
+{
+"id": "r812_oid_khong_chua_adr",
+"ket_qua": "passed"
+},
+{
+"id": "r812_oid_khong_dua_adr_vao",
+"ket_qua": "passed"
+},
+{
+"id": "r812_oid_ngoai_first_parent",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bia_mo_hai_chieu_tai_lease_oid",
+"ket_qua": "passed"
+},
+{
+"id": "r812_nguoi_giu_prefix_giao_nhau",
+"ket_qua": "passed"
+},
+{
+"id": "r812_nguoi_giu_effective_giao_nhau",
+"ket_qua": "passed"
+},
+{
+"id": "r812_nguoi_giu_planned_hop_le",
+"ket_qua": "passed"
+},
+{
+"id": "r812_model_family_falsy",
+"ket_qua": "passed"
+},
+{
+"id": "r812_lease_role_sai",
+"ket_qua": "passed"
+},
+{
+"id": "r812_lease_generation_khong_duong",
+"ket_qua": "passed"
+},
+{
+"id": "r812_lease_assurance_ngoai_mien",
+"ket_qua": "passed"
+},
+{
+"id": "r812_prompt_path_thu_muc",
+"ket_qua": "passed"
+},
+{
+"id": "r812_provider_bi_danh_canon",
+"ket_qua": "passed"
+},
+{
+"id": "r812_executor_provider_lech_lease",
+"ket_qua": "passed"
+},
+{
+"id": "r812_executor_surface_lech_lease",
+"ket_qua": "passed"
+},
+{
+"id": "r812_schema_h_bat_buoc",
+"ket_qua": "passed"
+},
+{
+"id": "r812_verdict_path_khong_ton_tai",
+"ket_qua": "passed"
+},
+{
+"id": "r812_tran_vong_cua_khep_ghi_ket_qua",
+"ket_qua": "passed"
+},
+{
+"id": "r812_tran_vong_dau_vao_hong_khong_ghi",
+"ket_qua": "passed"
+},
+{
+"id": "r812_nguoi_giu_hoa_thuong",
+"ket_qua": "passed"
+},
+{
+"id": "r812_nguoi_giu_dau_cheo_nguoc",
+"ket_qua": "skipped"
+},
+{
+"id": "r812_nguoi_giu_unicode_nfd",
+"ket_qua": "passed"
+},
+{
+"id": "r812_nguoi_giu_cham_gach",
+"ket_qua": "passed"
+},
+{
+"id": "r812_effective_mo_rong_hop_le",
+"ket_qua": "passed"
+},
+{
+"id": "r812_lease_branch_rong",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_provider_sai_kieu",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_family_sai_kieu",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_lech_sha",
+"ket_qua": "passed"
+},
+{
+"id": "r812_bien_nhan_lech_lease_id",
+"ket_qua": "passed"
+},
+{
+"id": "r812_executor_transport_lech_lease",
+"ket_qua": "passed"
+},
+{
+"id": "r812_verdict_am_dung_bang_lop",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_own_union_conflict",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_own_dot",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_own_parent",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_own_glob",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_empty_declared",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_top_family",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_executor_identity",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r4_duplicate_slug",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_lease_canon_hong",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_source_api_missing",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_source_syntax",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_instruction_long",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_spec_path_zero",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_nested_executor_model_evidence_ref",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_nested_executor_telemetry_path",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_nested_executor_nguoi_audit",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_nested_executor_audit_actor",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_reviewer_che_do",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_reviewer_KHONG_do_duoc",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_reviewer_phien_doc_lap",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_session_list",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_padded_provider",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_padded_surface",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_padded_transport",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_alias_surface",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_prefixed_reference_valid",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_review_role",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r5_review_assurance",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api_ASSURANCE_CAN_DOC_LAP",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api_HO_MODEL_CHO_PHEP",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api__thieu",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api__neo_git",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api__nguon_tra_model",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api__giai_ho_model_reviewer",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api__giai_ho_model_executor",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api__chuoi",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_api__chuan_hoa_provider",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_workflow_author",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_workflow_issue",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_workflow_lease_id",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_activation_pending",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_activation_missing",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_activation_duplicate",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_family_executor",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_family_reviewer",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_write_set_nul",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_write_set_long",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_receipt_nul",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r6_receipt_native",
+"ket_qua": "skipped"
+},
+{
+"id": "r812_r7_lease_init_ag_executor",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_lease_init_ag_reviewer",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_new_plus_empty_lease_id",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_new_plus_empty_granted_by",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_new_plus_empty_evidence",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_new_plus_empty_expires_utc",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_old_plus_empty_lease_ref",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_old_plus_empty_lease_path",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_old_plus_empty_lease_comments",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_paths_exclusive",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_comment_wrong_host",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_comment_not_url",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_comment_extra_prefix",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_comment_web",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_padded_lease_executor",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_padded_lease_reviewer",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_padded_lease_executor_alias",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_padded_lease_reviewer_alias",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_lease_packet",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_instruction_packet",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_lease_init_reviewer",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r7_activation_adr_name",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_symlink_chi_trong_ref",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_symlink_chi_trong_snapshot",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_symlink_doi_chung",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_symlink_hoa_thuong",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_symlink_unicode",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_symlink_hoa_thuong_doi_chung",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_symlink_mo_ho",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_am_bo_lop_tai_dien",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_am_du_lop",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_approve_no_p3",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_runtime_trai_lease",
+"ket_qua": "passed"
+},
+{
+"id": "r812_r8_runtime_khop_lease",
+"ket_qua": "passed"
+},
+{
+"id": "r834_sach_accepted",
+"ket_qua": "passed"
+},
+{
+"id": "r834_p3_du_quyet_dinh",
+"ket_qua": "passed"
+},
+{
+"id": "r834_dau_nhanh_lech",
+"ket_qua": "passed"
+},
+{
+"id": "r834_check_vang",
+"ket_qua": "passed"
+},
+{
+"id": "r834_check_app_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_check_workflow_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_rerun_dang_chay",
+"ket_qua": "passed"
+},
+{
+"id": "r834_check_kho_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_pr_khac_cung_head",
+"ket_qua": "passed"
+},
+{
+"id": "r834_review_pending",
+"ket_qua": "passed"
+},
+{
+"id": "r834_review_changes_p1",
+"ket_qua": "passed"
+},
+{
+"id": "r834_issue_comment_p1",
+"ket_qua": "passed"
+},
+{
+"id": "r834_cung_id_hai_noi_dung",
+"ket_qua": "passed"
+},
+{
+"id": "r834_run_cung_id_khac_path",
+"ket_qua": "passed"
+},
+{
+"id": "r834_p3_offline_thieu_qd",
+"ket_qua": "passed"
+},
+{
+"id": "r834_p3_connector_thieu_qd",
+"ket_qua": "passed"
+},
+{
+"id": "r834_p3_connector_khong_slug",
+"ket_qua": "passed"
+},
+{
+"id": "r834_bang_chung_duong_rong",
+"ket_qua": "passed"
+},
+{
+"id": "r834_dau_vao_hong_state_nguyen",
+"ket_qua": "passed"
+},
+{
+"id": "r834_check_noi_do",
+"ket_qua": "passed"
+},
+{
+"id": "r834_check_noi_do_bi_che",
+"ket_qua": "passed"
+},
+{
+"id": "r834_check_cung_id_khac_app",
+"ket_qua": "passed"
+},
+{
+"id": "r834_attempt_moi_job_cu",
+"ket_qua": "passed"
+},
+{
+"id": "r834_run_moi_nhat_do",
+"ket_qua": "passed"
+},
+{
+"id": "r834_job_url_kho_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_job_tro_check_khong_co",
+"ket_qua": "passed"
+},
+{
+"id": "r834_hai_tep_jobs",
+"ket_qua": "passed"
+},
+{
+"id": "r834_badge_ngoai_mien_review",
+"ket_qua": "passed"
+},
+{
+"id": "r834_review_changes_khong_hang",
+"ket_qua": "passed"
+},
+{
+"id": "r834_review_comment_thieu_commit",
+"ket_qua": "passed"
+},
+{
+"id": "r834_reviewed_commit_sai_dang",
+"ket_qua": "passed"
+},
+{
+"id": "r834_reviewed_commit_mau_thuan",
+"ket_qua": "passed"
+},
+{
+"id": "r834_issue_comment_head_cu_khong_chan",
+"ket_qua": "passed"
+},
+{
+"id": "r834_envelope_head_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_trang_thieu",
+"ket_qua": "passed"
+},
+{
+"id": "r834_refs_thua",
+"ket_qua": "passed"
+},
+{
+"id": "r834_state_required_checks_rong",
+"ket_qua": "passed"
+},
+{
+"id": "r834_state_p3_sai_kieu",
+"ket_qua": "passed"
+},
+{
+"id": "r834_reviewed_commit_span_thua",
+"ket_qua": "passed"
+},
+{
+"id": "r834_tien_to_mo_ho",
+"ket_qua": "passed"
+},
+{
+"id": "r834_xet_dung_duoc_goi",
+"ket_qua": "passed"
+},
+{
+"id": "r834_xet_dung_sau_dau_vao",
+"ket_qua": "passed"
+},
+{
+"id": "r834_run_kho_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_run_head_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_job_head_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_qd_trung",
+"ket_qua": "passed"
+},
+{
+"id": "r834_bnc_lech_generation",
+"ket_qua": "passed"
+},
+{
+"id": "r834_job_attempt_bool",
+"ket_qua": "passed"
+},
+{
+"id": "r834_job_run_id_float",
+"ket_qua": "passed"
+},
+{
+"id": "r834_job_url_qua_dai",
+"ket_qua": "passed"
+},
+{
+"id": "r834_xet_dung_sau_h",
+"ket_qua": "passed"
+},
+{
+"id": "r834_job_chua_xanh",
+"ket_qua": "passed"
+},
+{
+"id": "r834_review_comment_p1",
+"ket_qua": "passed"
+},
+{
+"id": "r834_qd_khong_ma_hoa",
+"ket_qua": "passed"
+},
+{
+"id": "r834_check_lease_them",
+"ket_qua": "passed"
+},
+{
+"id": "r834_id_trung_khac_endpoint",
+"ket_qua": "passed"
+},
+{
+"id": "r834_review_hoan_tat_don_doc",
+"ket_qua": "passed"
+},
+{
+"id": "r834_job_run_id_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r834_refs_phan_tu_hong",
+"ket_qua": "passed"
+},
+{
+"id": "r834_qd_gia_tri_khong_chuoi",
+"ket_qua": "passed"
+},
+{
+"id": "r834_jobs_attempt_moi_hon",
+"ket_qua": "passed"
+},
+{
+"id": "r834_refs_lap",
+"ket_qua": "passed"
+},
+{
+"id": "r834_qd_thieu_truong",
+"ket_qua": "passed"
+},
+{
+"id": "r813_ci_do_running",
+"ket_qua": "passed"
+},
+{
+"id": "r813_connector_cho_chu_kho",
+"ket_qua": "passed"
+},
+{
+"id": "r813_khong_finding",
+"ket_qua": "passed"
+},
+{
+"id": "r813_slug_ngoai_bien_nhan",
+"ket_qua": "passed"
+},
+{
+"id": "r813_connector_tap_con",
+"ket_qua": "passed"
+},
+{
+"id": "r813_ci_va_p1_cung_head",
+"ket_qua": "passed"
+},
+{
+"id": "r813_ci_khong_do",
+"ket_qua": "passed"
+},
+{
+"id": "r813_connector_sau_ci",
+"ket_qua": "passed"
+},
+{
+"id": "r813_quyen_ci_sau_luot_moi",
+"ket_qua": "passed"
+},
+{
+"id": "r813_connector_sau_ci_roi_duyet",
+"ket_qua": "passed"
+},
+{
+"id": "r813_cham_tran_mo_lai",
+"ket_qua": "passed"
+},
+{
+"id": "r813_xet_dung_sau_dau_vao",
+"ket_qua": "passed"
+},
+{
+"id": "r813_begin_attempt_cham",
+"ket_qua": "passed"
+},
+{
+"id": "r813_cua_khep_khong_chan",
+"ket_qua": "passed"
+},
+{
+"id": "r813_cung_slug_hai_id",
+"ket_qua": "passed"
+},
+{
+"id": "r813_hai_slug_doc_lap",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_va",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_nhanh_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_packet_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r813_va_lam_quyen_day",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_day",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_day_dung_lai",
+"ket_qua": "passed"
+},
+{
+"id": "r813_chu_kho_cham_tran",
+"ket_qua": "passed"
+},
+{
+"id": "r813_ci_do_app_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r813_ci_do_run_moi_xanh",
+"ket_qua": "passed"
+},
+{
+"id": "r813_ci_do_workflow_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r813_ci_do_check_xanh_job_do",
+"ket_qua": "passed"
+},
+{
+"id": "r813_ci_do_check_head_khac",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_day_thay",
+"ket_qua": "passed"
+},
+{
+"id": "r813_m5_run_full_name_sai_kieu",
+"ket_qua": "passed"
+},
+{
+"id": "r813_quyen_ci_khac_generation",
+"ket_qua": "passed"
+},
+{
+"id": "r813_refs_lap",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_spec_lech",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_pham_vi_la",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_pham_vi_long",
+"ket_qua": "passed"
+},
+{
+"id": "r813_m5_run_path_sai_kieu",
+"ket_qua": "passed"
+},
+{
+"id": "r813_connector_lop_p3",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_head_lech",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_generation",
+"ket_qua": "passed"
+},
+{
+"id": "r813_checkpoint_nguoi_quyet",
+"ket_qua": "passed"
+},
+{
+"id": "r813_state_cho_chu_kho_mat_quyen",
+"ket_qua": "passed"
+},
+{
+"id": "r813_m5_run_moi_thieu_repository",
+"ket_qua": "passed"
+},
+{
+"id": "r813_m5_run_head_sai_kieu",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_init",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_state",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_begin",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_lease_sai",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_review_0054",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_review_mac_dinh",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_accept",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_accept_connector",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_mo_lai",
+"ket_qua": "passed"
+},
+{
+"id": "ds1899_nc_ho",
+"ket_qua": "passed"
+},
+{
+"id": "c1_kho_that_hien_tai_phai_SACH",
+"ket_qua": "passed"
+},
+{
+"id": "c2_bien_nhan_moi_tu_khai_v1",
+"ket_qua": "passed"
+},
+{
+"id": "c4_v2_du_truong_phai_XANH",
+"ket_qua": "passed"
+},
+{
+"id": "c4b_submitter_NULL_van_HOP_LE",
+"ket_qua": "passed"
+},
+{
+"id": "c4c_vang_khoa_submitter_thi_DO",
+"ket_qua": "passed"
+},
+{
+"id": "c4d_assurance_vuot_bang_chung_doc_lap_thi_DO",
+"ket_qua": "passed"
+},
+{
+"id": "c4e_assurance_CHI_co_dieu_kien_che_do",
+"ket_qua": "passed"
+},
+{
+"id": "c4f_assurance_CHI_thieu_bang_chung",
+"ket_qua": "passed"
+},
+{
+"id": "c4g_bang_chung_doc_lap_phai_dung_KIEU",
+"ket_qua": "passed"
+},
+{
+"id": "c23_trang_thai_thu_ba_UU_TIEN_hon_vi_pham",
+"ket_qua": "passed"
+},
+{
+"id": "c5_sua_tep_trong_allowlist_thi_MAT_mien_tru",
+"ket_qua": "passed"
+},
+{
+"id": "c6_sua_tep_trong_no_thi_DO",
+"ket_qua": "passed"
+},
+{
+"id": "c7_no_da_len_v2_ma_con_trong_danh_sach_no",
+"ket_qua": "passed"
+},
+{
+"id": "c8_anchor_loai_ngoai_danh_sach_CHO_PHEP",
+"ket_qua": "passed"
+},
+{
+"id": "c16_MA_TRAN_phu_DUNG_tap_yeu_cau_cua_cong",
+"ket_qua": "passed"
+},
+{
+"id": "c17_MA_TRAN_moi_yeu_cau_co_MOT_ca_am",
+"ket_qua": "passed"
+},
+{
+"id": "c9_thieu_thu_muc_trong_kho_git_la_KHONG_DO_DUOC",
+"ket_qua": "passed"
+},
+{
+"id": "c10_thu_muc_RONG_la_KHONG_DO_DUOC",
+"ket_qua": "passed"
+},
+{
+"id": "c11_yaml_hong_la_KHONG_DO_DUOC",
+"ket_qua": "passed"
+},
+{
+"id": "c12_allowlist_khop_TUYET_DOI_ban_dong_bang",
+"ket_qua": "passed"
+},
+{
+"id": "c13_no_chi_duoc_CO_LAI_va_KHONG_DUOC_DOI_BAM",
+"ket_qua": "passed"
+},
+{
+"id": "c18_neo_git_DUNG_thi_qua",
+"ket_qua": "passed"
+},
+{
+"id": "c19_neo_git_SAI_DUONG_DAN_thi_DO",
+"ket_qua": "passed"
+},
+{
+"id": "c20_neo_git_BAM_LECH_thi_DO",
+"ket_qua": "passed"
+},
+{
+"id": "c22_canonical_ancestry_ma_URL_khong_ghim_thi_DO",
+"ket_qua": "passed"
+},
+{
+"id": "c21_object_khong_tra_duoc_la_KHONG_DO_DUOC_chu_khong_phai_DO",
+"ket_qua": "passed"
+},
+{
+"id": "c24_anchor_KHONG_CO_DUONG_DO_vao_trang_thai_THU_BA",
+"ket_qua": "passed"
+},
+{
+"id": "c25_commit_CO_THAT_ma_KHONG_phai_to_tien_thi_DO",
+"ket_qua": "passed"
+},
+{
+"id": "c26_merge_base_rc_NGOAI_0_1_la_KHONG_DO_DUOC",
+"ket_qua": "passed"
+},
+{
+"id": "c27_loai_CO_KHOANG_TRANG_khong_duoc_tron_khoi_phep_do",
+"ket_qua": "passed"
+},
+{
+"id": "c28_nguon_provider_khong_doc_duoc_la_TRANG_THAI_THU_BA",
+"ket_qua": "passed"
+},
+{
+"id": "c31_hop_dong_provider_doc_DU_BA_NGUON_khong_chep_tay",
+"ket_qua": "passed"
+},
+{
+"id": "c29_CLI_CHI_co_vi_pham_phai_tra_rc_1",
+"ket_qua": "passed"
+},
+{
+"id": "c32_MOI_thao_tac_git_HONG_deu_phai_vao_KHONG_DO_DUOC",
+"ket_qua": "passed"
+},
+{
+"id": "c34_MOI_truong_attestation_phai_la_CHUOI_khong_chi_truthy",
+"ket_qua": "passed"
+},
+{
+"id": "c34b_PHAN_CHUNG_NGUYEN_VAN_cua_connector",
+"ket_qua": "passed"
+},
+{
+"id": "c35_KHONG_duoc_NOI_danh_sach_provider_bang_van_ban_tu_do",
+"ket_qua": "passed"
+},
+{
+"id": "c36_provider_KHONG_mang_theo_quyen_cua_provider_khac",
+"ket_qua": "passed"
+},
+{
+"id": "c37_URL_phai_neo_DUNG_duong_dan_bien_nhan_khai",
+"ket_qua": "passed"
+},
+{
+"id": "c38_BI_DANH_phai_duoc_CHUAN_HOA_truoc_moi_phep_kiem",
+"ket_qua": "passed"
+},
+{
+"id": "c39_bam_fixture_phai_LAY_TU_GIT_khong_tu_chuoi_Python",
+"ket_qua": "passed"
+},
+{
+"id": "c40_R7_01_nguon_hong_tren_bien_nhan_THAT_khong_ket_toi_bien_nhan_nao",
+"ket_qua": "passed"
+},
+{
+"id": "c41_human_audit_theo_PROTOCOL_8_QUA_va_muc_MO_HINH_cho_nguoi_bi_chan",
+"ket_qua": "passed"
+},
+{
+"id": "c42_hai_builder_cay_guong_cung_nguon_phai_cho_CUNG_hanh_vi_tren_bien_nhan_THAT",
+"ket_qua": "passed"
+},
+{
+"id": "c14_cli_ba_trang_thai",
+"ket_qua": "passed"
+},
+{
+"id": "c43_bang_neo_luat_cua_san_pham_phai_khop_ORACLE_chep_tay",
+"ket_qua": "passed"
+},
+{
+"id": "c44_bo_ba_provider_phai_KHOP_nguon_ke_hoach_va_hang_LECH_phai_doi_hanh_vi",
+"ket_qua": "passed"
+},
+{
+"id": "c45_neo_canonical_ancestry_KHONG_song_sot_qua_land_bang_SQUASH",
+"ket_qua": "passed"
+},
+{
+"id": "c49_cross_approved_cung_ho_model_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c50_cross_approved_khai_co_audit_thieu_nguoi_audit_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c51_cross_approved_khac_ho_model_co_audit_phai_QUA",
+"ket_qua": "passed"
+},
+{
+"id": "c52_cross_approved_thieu_executor_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c53_cross_approved_antigravity_khong_khai_model_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c54_cross_approved_model_la_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c55_cross_approved_muc_bang_chung_la_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c56_cross_approved_khong_do_duoc_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c57_cross_approved_do_may_thieu_ref_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c58_cross_approved_do_may_co_ref_phai_QUA",
+"ket_qua": "passed"
+},
+{
+"id": "c59_cross_approved_executor_khai_de_thieu_evidence_phai_bi_tu_choi",
+"ket_qua": "passed"
+},
+{
+"id": "c60_cross_approved_executor_do_may_co_ref_phai_QUA",
+"ket_qua": "passed"
+},
+{
+"id": "c61_ho_model_cho_phep_phai_quyet_dinh_nhan_dien",
+"ket_qua": "passed"
+},
+{
+"id": "c62_khoi_model_executor_identity_phai_doi_xung_voi_khoi_reviewer",
+"ket_qua": "passed"
+},
+{
+"id": "c63_muc_bang_chung_RONG_KHONG_khai_de_phai_QUA",
+"ket_qua": "passed"
+},
+{
+"id": "c64_desktop_advisory_va_cli_giu_hop_dong",
+"ket_qua": "passed"
+},
+{
+"id": "c65_desktop_khong_muon_quyen_hoac_bien_thanh_cli",
+"ket_qua": "passed"
+},
+{
+"id": "c66_desktop_xoa_hang_doi_hanh_vi_cli_van_qua",
+"ket_qua": "passed"
+},
+{
+"id": "c67_service_khai_that_duoc_nhan_khai_sai_bi_tu_choi_dung_cot",
+"ket_qua": "passed"
+},
+{
+"id": "c68_service_xoa_hang_doi_hanh_vi_cli_desktop_van_qua",
+"ket_qua": "passed"
+},
+{
+"id": "c69_A1_cau_chua_review_ma_luot_sau_DA_review_dung_SHA",
+"ket_qua": "passed"
+},
+{
+"id": "c70_A1_luot_KHONG_so_duoc_la_KHONG_DO_DUOC",
+"ket_qua": "passed"
+},
+{
+"id": "c71_A2_cau_ancestry_do_bang_merge_base",
+"ket_qua": "passed"
+},
+{
+"id": "c72_A3_bien_the_co_dau_khong_dau_xuong_dong_deu_bi_nhan",
+"ket_qua": "passed"
+},
+{
+"id": "c73_A4_surface_verdict_doi_chieu_run_json",
+"ket_qua": "passed"
+},
+{
+"id": "c74_A5_no_cau_lich_su_chi_co_va_no_chet_la_vi_pham",
+"ket_qua": "passed"
+},
+{
+"id": "c75_no_cau_lich_su_CHI_CO_LAI_va_tro_tep_co_that",
+"ket_qua": "passed"
+},
+{
+"id": "c76_A6_kho_that_voi_no_RONG_phai_DO_dung_bang_so_no",
+"ket_qua": "passed"
+},
+{
+"id": "c77_run_json_CO_ma_HONG_la_KHONG_DO_DUOC_khong_phai_no_chet",
+"ket_qua": "passed"
+},
+{
+"id": "c78_OID_viet_tat_TOAN_CHU_SO_van_duoc_tra",
+"ket_qua": "passed"
+},
+{
+"id": "c79_dong_TRICH_DAN_hien_vat_khac_khong_phai_tu_khai_surface",
+"ket_qua": "passed"
+},
+{
+"id": "c82_alias_VONG_la_KHONG_DO_DUOC_alias_dung_lai_van_duyet",
+"ket_qua": "passed"
+},
+{
+"id": "c83_MOI_khai_bao_surface_tren_cung_dong_deu_duoc_xet",
+"ket_qua": "passed"
+},
+{
+"id": "c84_merge_base_HONG_la_KHONG_DO_DUOC_khong_phai_vi_pham",
+"ket_qua": "passed"
+},
+{
+"id": "c86_B1_moc_dung_tai_KHONG_con_mien",
+"ket_qua": "passed"
+},
+{
+"id": "c87_B3_OID_khong_tra_duoc_theo_NGU_CANH",
+"ket_qua": "passed"
+},
+{
+"id": "c88_B4_LOI_TU_KHAI_surface_can_provider_va_khong_trich_dan",
+"ket_qua": "passed"
+},
+{
+"id": "c89_B2_receipt_KHONG_DOC_DUOC_la_rc2_khong_traceback",
+"ket_qua": "passed"
+},
+{
+"id": "c90_B2_MOT_BIEN_loi_do_khong_traceback_khong_no_chet",
+"ket_qua": "passed"
+},
+{
+"id": "c91_B2_MA_TRAN_nguon_hong_qua_CLI_co_va_khong_no",
+"ket_qua": "passed"
+},
+{
+"id": "c92_B2_co_SINH_NO_cung_bien_voi_cong",
+"ket_qua": "passed"
+},
+{
+"id": "c93_ung_vien_CHI_TINH_COMMIT_blob_chung_tien_to_khong_mo_ho",
+"ket_qua": "passed"
+},
+{
+"id": "c94_giao_thuc_git_DANG_LA_la_KHONG_DO_DUOC",
+"ket_qua": "passed"
+},
+{
+"id": "c95_moi_truong_git_KHONG_doi_ket_qua_do",
+"ket_qua": "passed"
+},
+{
+"id": "c96_git_rc_LA_ma_stderr_RONG_van_la_KHONG_DO_DUOC",
+"ket_qua": "passed"
+},
+{
+"id": "c97_NHANH_TIEM_co_rang_tren_module_da_thay_va_tu_go",
+"ket_qua": "passed"
+},
+{
+"id": "c101_chon_bien_nhan_KHONG_phan_biet_hoa_thuong_tren_moi_nen",
+"ket_qua": "passed"
+},
+{
+"id": "c99_bo_chon_bien_nhan_co_rang_o_SINH_NO_THU_TU_THU_MUC_VANG_va_LOI_LIET_KE",
+"ket_qua": "passed"
+},
+{
+"id": "c100_LOI_TRANG_THAI_thu_muc_la_rc2_va_LOI_LAP_TRINH_di_thang",
+"ket_qua": "passed"
+},
+{
+"id": "c98_TIN_DUNG_GIA_phai_in_DU_ngoai_le_va_vi_tri_nem",
+"ket_qua": "passed"
+},
+{
+"id": "c102_A1_ho_deepseek_duoc_nhan_dien_va_khong_doi_ten_dang_nhan",
+"ket_qua": "passed"
+},
+{
+"id": "c103_A2_reviewer_KHONG_duoc_la_provider_deepseek",
+"ket_qua": "passed"
+},
+{
+"id": "c104_A2_reviewer_KHONG_duoc_la_ho_deepseek",
+"ket_qua": "passed"
+},
+{
+"id": "c105_A2_executor_provider_deepseek_doi_ho_deepseek",
+"ket_qua": "passed"
+},
+{
+"id": "c106_A2_executor_ho_deepseek_doi_provider_deepseek",
+"ket_qua": "passed"
+},
+{
+"id": "c107_A2_executor_provider_phai_viet_DUNG_deepseek",
+"ket_qua": "passed"
+}
+]
+}

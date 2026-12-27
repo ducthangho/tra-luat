@@ -1,0 +1,229 @@
+# Review đặc tả wp2030-la r1 — lượt 2
+
+**Đề nghị sửa đặc tả trước khi duyệt băm.** Hai trong ba lớp của lượt trước đã đóng. Còn một P2 về lời khai phạm vi kiểm tra TREO. Mã ghim và cả 23 đột biến mới đều đạt các phép kiểm nhắm đích.
+
+## 1. Neo review
+
+| Thuộc tính | Kết quả |
+|---|---|
+| `reviewed_sha` | `cc368a1710b2a0f73a854da7cd263be8bddb2fab` |
+| Tree | `ef3f98251a96682cf1837f3c2fbb7f90fff2e007` |
+| Đặc tả | `ops/specs/wp2030-la-r1.md` |
+| SHA-256 | `50f8bc15bd94a72977538853e5d3a9d184e444b7356faa54e57f42b7bb83ad47` |
+| Revision / generation | 1 / 1 |
+| Review Class | `sensitive`, xác nhận bằng classifier |
+| Provider / surface / transport | `openai_codex` / `codex_cli` / `machine` |
+| Môi trường | Linux, Python 3.13.18 |
+| Windows M3 | `required` |
+
+`git rev-parse HEAD HEAD^{tree}`, `sha256sum`, `git ls-tree` xác nhận đúng SHA, tree, băm đặc tả và hai blob nền. Checkout detached, không có thay đổi tracked. Không sửa checkout, không commit, không gọi mạng.
+
+Bản sao và các script phản chứng nằm tại `/tmp/tmp.9trSmjqgkr/`.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Nguồn lượt 1 là SHA `3fd03c1c5cda2f5bc8568f90d1e33ae0a2949983`, băm đặc tả `55ae40034c92ddb69315d821777dcb85c3908e3cf64a750afb767626fa9e2fc7`.
+
+Đã chạy `git diff` giữa hai SHA, đọc verdict và biên nhận lớp lượt 1, rồi đo lại từng phản chứng trên bản thử mới.
+
+### F01 — ĐÃ VÁ THẬT
+
+`class_slug: loi-la-khong-luon-lam-do`
+
+**Vị trí** — `ops/specs/wp2030-la-r1.md:51,72,145–146,215–216`.
+
+`python3 -B extra.py` rc 0. Tiêm EIO vào `DirEntry.is_dir`, giữ nguyên `stat` và `lstat`.
+
+| Mục | Nền | Bản thử mới | `copytree` |
+|---|---|---|---|
+| Tệp thường | `[]` | `[]` | EIO |
+| Symlink tới tệp thường | `[]` | `[]` | EIO |
+| Thư mục | LA | KHONG DO DUOC | EIO |
+| Symlink tới thư mục | LA | KHONG DO DUOC | EIO |
+
+Giới hạn mất lỗi trên tệp thường vẫn tồn tại và đã được mô tả đúng ở cả phần ngoài phạm vi và docstring. Cam kết toàn bộ lỗi đọc đều đỏ đã được bỏ. Mục tiêu sửa ba vị từ ở phần lá được giữ nguyên.
+
+Đóng finding về lời khai quá rộng. Không kết luận bộ duyệt đã bắt được mọi lỗi `is_dir`.
+
+### F02 — VÁ HỜ
+
+`class_slug: winerror-bi-errno-che`
+
+**Vị trí** — `ops/specs/wp2030-la-r1.md:69,176–177,228–229,266,302`.
+
+Phần ưu tiên mã lỗi đã sửa đúng. `python3 -B extra.py` rc 0, kiểm tra **48/48** tổ hợp errno và `winerror` đạt.
+
+| errno | winerror | Bản thử mới |
+|---|---:|---|
+| ENOENT | 53 | KHONG DO DUOC |
+| ENOENT | 67 | KHONG DO DUOC |
+| ENOENT | 3 | TREO |
+| EINVAL | 5 | KHONG DO DUOC |
+| EINVAL | 1921 | TREO |
+
+Thay ELOOP thật bằng ENOENT kèm `winerror=3`, cả `t145` và `t20zn` vẫn rc 0. Đặc tả mới đã bỏ lời khai rằng mọi mã khác đều chắc chắn bị phát hiện.
+
+Tuy nhiên, dòng 302 vẫn khai quá rộng về những ca đòi TREO. Phản chứng và cách sửa ở mục 3.
+
+### F03 — ĐÃ VÁ THẬT
+
+`class_slug: t145-khong-so-nguyen-danh-sach`
+
+**Vị trí** — `ops/specs/wp2030-la-r1.md:225–235,261–262`, bản thử `ops/ci_duong_nhanh_test.py:1800–1901`.
+
+Chạy `python3 -B extra.py` và `python3 -B check.py`, đều rc 0. Mỗi đột biến được chạy riêng bằng `--mot-ca`.
+
+| Phản chứng | Lượt 1 | Lượt 2 |
+|---|---:|---:|
+| Chèn `SAI` vào nội dung TREO | 0 | 3 |
+| Dồn KHONG DO DUOC xuống cuối | 0 | 3 |
+| Thêm EIO vào tập errno đích treo | 3 | 3 |
+| Bỏ `winerror=1921` | 3 | 3 |
+| Bản thử nguyên vẹn | 0 | 0 |
+
+`t145` dựng độc lập nội dung mong đợi, so trực tiếp danh sách, giữ cả thứ tự liên nhóm. Hai biểu hiện cũ đều đã được khóa bằng L22 và L23.
+
+## 3. Finding còn mở
+
+### F02 — P2 — `winerror-bi-errno-che`
+
+**Vị trí** — `ops/specs/wp2030-la-r1.md:302`.
+
+Dòng 302 khai rằng `t20zi` tới `t20zn` đòi TREO. Trong sáu ca ấy, chỉ ba ca thực sự kiểm điều kiện này.
+
+**Bằng chứng tự đo**
+
+`python3 -B win53.py` rc 0. Trên bản sao, tôi đổi lỗi `stat` thật ở phần lá thành ENOENT kèm `winerror=53`, giữ nguyên lỗi giả của `t145`, rồi chạy từng ca.
+
+| Ca | Nguyên bản | Tiêm 53 | Điều kiện được kiểm |
+|---|---:|---:|---|
+| `t20zi` | 0 | 3 | TREO ngoài diff |
+| `t20zj` | 0 | 0 | Lỗi duyệt và đồng bộ `copytree` |
+| `t20zk` | 0 | 3 | TREO qua bí danh |
+| `t20zl` | 0 | 0 | Mẫu bỏ qua, danh sách rỗng |
+| `t20zm` | 0 | 0 | VÒNG và lỗi danh tính thư mục |
+| `t20zn` | 0 | 3 | TREO do chuỗi quá giới hạn |
+| `t145` | 0 | 3 | Ba symlink hỏng thật |
+
+Phản chứng độc lập trong `check.py` loại hẳn nhánh TREO cũng cho cùng phân hoạch đỏ/xanh.
+
+Đối chiếu mã nền tại `ops/ci_duong_nhanh_test.py:1511,1577–1599,1639,1648–1665,1674–1722,1745` xác nhận nguyên nhân.
+
+Đây là lời khai sai về năng lực phát hiện của ca kiểm. Việc dùng kết quả xanh của `t20zm` trong A5 để suy ra kiểm chứng phân loại TREO sẽ không có bằng chứng dương tương ứng.
+
+**Đề nghị sửa**
+
+Thay câu cuối dòng 302 bằng nội dung sau.
+
+> Nếu nơi khác trả `winerror` ngoài 2, 3, 1921 cho symlink treo thì kết quả là KHONG DO DUOC, vẫn ĐỎ. `t20zi`, `t20zk`, `t20zn` và phần symlink hỏng thật của `t145` đòi TREO ở các hình dạng tương ứng. Các ca này không phân biệt được hai mã khác nhau cùng thuộc tập đích treo.
+
+Giữ nguyên A5 và các ca hiện có. Biểu hiện này có thể sửa bằng đặc tả, không cần đổi blob ghim.
+
+## 4. Dựng lại mã ghim
+
+`python3 -B check.py` rc 0. Dùng byte nền từ `git show HEAD:ops/ci_duong_nhanh.py`, trích 14 khối Python, thay theo bảy cặp và tính `git hash-object --stdin`.
+
+| Phép kiểm | Kết quả |
+|---|---|
+| Số lần xuất hiện từng đoạn thay | `1,1,1,1,1,1,1` |
+| Blob dựng lại | `aeb3c0533aaf42426d3d3f46512edc6c0aa3adcf` |
+| So byte với bản thử | Bằng nhau |
+| Blob test bản thử | `eee9bf3307111838d992c27cd5b050690be662d9` |
+
+AST của điều kiện dòng 177 là `IfExp`, có nghĩa tương đương:
+
+```python
+if win is None:
+    dich_treo = loi_stat.errno in ERRNO_DICH_TREO
+else:
+    dich_treo = win in WINERROR_DICH_TREO
+```
+
+Thứ tự ưu tiên toán tử đúng. `winerror=0` cũng đi vào nhánh xét `winerror`, đúng quy tắc khác `None`.
+
+## 5. A1 và A2
+
+A1 có đủ các nhóm đã khai. `t145` nguyên bản rc 0. Đặt tệp test mới cạnh mã nền thì rc 3, đúng dòng LA cũ khi tiêm EIO vào `x.yaml`.
+
+A2 có đủ 23 tên, đúng thứ tự và cùng ca đích `t145`.
+
+| Đột biến | Nguyên nhân đỏ quan sát được |
+|---|---|
+| L1–L3 | EIO trên tệp thường ra LA, mất dòng hoặc ra LA |
+| L4 | EIO trên symlink thành TREO |
+| L5 | ENOENT trên tệp thường thành TREO |
+| L6–L7 | Mất dòng hoặc TREO khi `lstat` lỗi |
+| L8–L9 | Sai nơi gọi `stat` hoặc `lstat` |
+| L10–L11 | Thư mục ra LA hoặc mất dòng |
+| L12–L14 | Mất TREO tương ứng ENOENT, ENOTDIR, ELOOP |
+| L15 | EACCES trên symlink thành TREO |
+| L16 | Mất TREO ở 1921 |
+| L17 | EINVAL/5 thành TREO |
+| L18 | ENOENT/53 thành TREO |
+| L19–L21 | Mất TREO tương ứng 2, 3, 1921 |
+| L22 | Nội dung TREO sai |
+| L23 | Thứ tự năm dòng sai |
+
+**23/23 rc 3, đúng ca, đúng lý do.** Không phát hiện đột biến mới chết vì lỗi đồ gá.
+
+Đo thêm 40 đột biến cũ bằng `chay_mot_dot_bien`. Kết quả cuối cùng **40/40 `GIET`**, gồm 35 đột biến chạy trong sandbox và 5 đột biến có `t20zo` chạy với quyền tạo socket Unix được cấp.
+
+Lần chạy đầu của nhóm cũ có hai kết quả `HONG` do trùng thời điểm tiêm phản chứng. Tôi loại toàn bộ lượt đó và chạy lại nhóm 35 trên bản thử nguyên vẹn. `t20zo` ban đầu rc 4 do sandbox chặn `bind`, chạy lại riêng rc 0.
+
+## 6. Kích thước, Windows và phạm vi
+
+| Hạng mục | Kết quả |
+|---|---|
+| Kiểm kê nền | 144 ca, 639 đột biến |
+| Kiểm kê bản thử | 145 ca, 662 đột biến |
+| `git diff --numstat` | `+42/-6`, `+135/-6`, đúng dòng 272 |
+| Tổng | 177 dòng thêm, 12 dòng xóa, hai tệp |
+| `git diff --check` | rc 0 |
+| Ruff `--select F` | rc 0 |
+| `doctrine-scan --root .` | rc 0, sạch, 20 tệp |
+| Write set | Đủ hai tệp đã khai |
+| Đột biến liên quan | 63/63 bị giết |
+
+Đầu ra được cấp tại `win_do.txt` khớp hai blob bản thử, chín ca rc 0, `ELOOP=10062` mang tên `WSAELOOP`, cùng năm cặp errno/`winerror` ở dòng 279–283. Script `do_win.py` dựng đúng các hình dạng tương ứng.
+
+Các phép đo Windows, lời yêu cầu của chủ kho, phép quét lease 07:43Z và thời điểm chạy bản thử là **dữ kiện được cấp**. Tôi không xác minh độc lập trên Windows hay qua mạng.
+
+Ngoài F02, chưa phát hiện lời khai mới ở phần kích thước, giới hạn `is_dir` hoặc bảng mã Windows đủ căn cứ mở thêm P2.
+
+### Windows theo ADR-0060 M3
+
+1. Không thuộc làn lưu trữ M8.
+2. Đặc tả khai `windows: required`. Khớp bước 2, dừng.
+
+**Kết luận Windows là `required`.** A5 vẫn phải thực hiện đầy đủ M3(a)–(c) trên nền và ứng viên, cùng các nghĩa vụ Windows local. `full_mutant_audit` bắt buộc theo M9.
+
+## 7. Trạng thái bằng chứng
+
+| Trạng thái | Nội dung |
+|---|---|
+| `passed` | Neo SHA, băm, blob nền, dựng mã ghim, AST, 48 tổ hợp, chín ca nhắm đích, vế đỏ A1, 63 đột biến, kích thước, Ruff, doctrine-scan |
+| `failed` | Lời khai phạm vi kiểm TREO tại dòng 302 |
+| `skipped` | Không ghi nhận ca bị bỏ qua trong các lượt nhắm đích cuối |
+| `not_run` | Trọn 145 ca, trọn 662 đột biến, `scripts/tl.py --selftest`, Windows thật, CI, connector, audit và mọi gate trên T |
+
+## 8. Bảng lớp
+
+Nguồn chung là review đặc tả lượt 1 trên SHA `3fd03c1c5cda2f5bc8568f90d1e33ae0a2949983`, đối chiếu lượt 2 trên SHA đã neo tại mục 1.
+
+| `class_slug` | Finding và biểu hiện | Mức mở | Trạng thái | Phép kiểm đóng lớp |
+|---|---|---|---|---|
+| `loi-la-khong-luon-lam-do` | F01, mất lỗi `is_dir` khi `stat` trả tệp thường | — | `dong` | Ma trận bốn loại mục, đối chiếu `copytree` và giới hạn docstring |
+| `winerror-bi-errno-che` | F02, ưu tiên mã đã đúng, lời khai phạm vi phát hiện TREO còn sai | P2 | `mo` | Sửa danh sách ca tại dòng 302, đo lại phân hoạch với `winerror=53` |
+| `t145-khong-so-nguyen-danh-sach` | F03, nội dung TREO và thứ tự liên nhóm | — | `dong` | Hai đột biến độc lập và L22–L23 đều rc 3 |
+
+- Lớp đóng so với lượt trước **2/3 = 66,67%**.
+- Còn **1 lớp mở, 1 finding, 1 biểu hiện**.
+- P0 = 0, P1 = 0, P2 = 1, P3 = 0.
+
+Biên nhận `verdict_lop.v1` đã xuất tại `/tmp/tmp.9trSmjqgkr/dac_ta-2.json`.
+
+`python3 -B .claude/dev/packet_loop.py kiem-verdict dac_ta-2.json --truoc ops/specs/wp2030-la/review/verdict_lop/dac_ta-1.json` trả rc 0, `HỢP LỆ`.
+
+Đây là lượt đặc tả thứ hai và cuối của revision 1. Không gọi lượt thứ ba trên cùng revision. Áp dụng giới hạn ADR-0069 cho bước tiếp theo của điều phối.
+
+KET_LUAN: changes_requested

@@ -1,0 +1,85 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2052
+packet_id: wp2052
+revision: 2
+generation: 2
+lease_id: wp2052-r2-g2-agy
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2052
+spec_ref: refs/heads/ops/wp2052-r1-spec@f5f880aeae37c73586e30ec6360542e60c2c6383
+spec_path: ops/specs/wp2052-r2.md
+spec_hash: 017e32828d8d544c93eb1e4d5320af77958d40af21595e1a0d2b3d58a36a2622
+spec_sha256_required: 017e32828d8d544c93eb1e4d5320af77958d40af21595e1a0d2b3d58a36a2622
+write_set:
+- .claude/dev/ci_dang_ky_test.py
+write_set_hash: 101b7cb32ad7093336597cb5a1a6810723e63982543b077f067fb103167f8a9d
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-27T13:17:29Z'
+  goc_quet: refs/heads/* sau fetch đủ các nhánh trong clone sạch
+  ket_qua: chỉ wp2052-r2-g1-claude, bị thay bằng chính lease này
+branch: agent/wp2052-r2-g2-agy
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+start_from_sha: 182b61e1fb2c4436a8c9627efcf31ba412eca722
+reviewed_sha_required: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2052#issuecomment-8121234118
+granted_on_instruction_readback: 'chủ kho 27-12-2026 (giờ Việt Nam): "Do Claude quota còn ít, chuyển Executor sang Agy nhé"'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2052#issuecomment-8120869061
+recorded_by: Claude Code, phiên session_015GtxrcbqS2EUJPhVJgiJmV
+recorder_is_executor: false
+thay_the_cho:
+- wp2052-r2-g1-claude
+leased_at_utc: '2026-12-27T13:17:29Z'
+heartbeat_at: '2026-12-27T13:17:29Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T13:17:29Z'
+lease_expires_at_utc: '2026-12-28T13:17:29Z'
+packet_attempt: 2
+windows: required (chưa có lời miễn)
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; A1 đến A6 của đặc tả r2.
+- id: M-2
+  dieu_kien: CI Ubuntu của PR xanh trên head cuối; Windows và full_mutant_audit chỉ được bỏ bằng lời miễn neo đúng head; merge do chủ kho duyệt neo SHA (M7).
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+pham_vi_e: Coi là chạm E5 theo mục pham_vi_e của đặc tả r2; chủ kho đã duyệt băm.
+dieu_kien_B: 'đạt: B trùng mốc của đặc tả; run 52105203911 xanh, gồm gate-registry (ubuntu-latest)'
+start_from_note: commit tại máy của g1, chưa đẩy; cha là base_sha

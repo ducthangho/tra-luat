@@ -27,14 +27,15 @@ f. **Điều kiện lease.** Lease Executor khai `du_kien_dong_them` (số nguy�
 g. **Người đọc lại.** Lượt duyệt merge của chủ kho neo SHA (`ADR-0060` M7) là lượt đọc lại mà `ADR-0045` đòi. Câu hỏi
    duyệt mang mã E2, vì quyền ấy chỉ chủ kho có; packet chạm E4 hay E5 thì mang mã đó. Packet DeepSeek không đi đường tự merge
    của `ADR-0067`.
-h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi hai packet kế tiếp land: công cụ (#1927), rồi biên nhận. Vế này là kỷ luật: cổng
-   lease vẫn nhận một lease `deepseek` đúng mẫu. Cổng máy chỉ chặn ở `record-review`, `mo-lai`, `accept`: mã 11 chừng nào `HO_CANON`
-   chưa có họ `deepseek`; packet biên nhận thêm họ ấy thì các chốt tự hết.
+h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi hai packet kế tiếp land: công cụ (#1927), rồi biên nhận (#1991). Điều kiện ấy đủ
+   từ khi #1991 land. Từ đó packet DeepSeek đi `record-review`, `mo-lai`, `accept` như mọi packet; ở lane `ADR-0054`, biên nhận khai executor
+   sai provider hay sai họ bị từ chối mã 11.
 i. **Xem lại.** Sau ba packet DeepSeek đã land hoặc đã dừng, chủ kho xem lại: giữ hay thu quyền của executor này (mã E5).
    Trước đó không cấp lease thứ tư.
 k. **Cổng nào đọc.** Bộ bốn, vai và điều f (trừ vế chủ kho chỉ định và vế ngân sách): `_kiem_deepseek` của `ops/lease_publish.py`;
-   `_ds_hop_le`, `init`, `record-lease` và `begin-attempt` của `.claude/dev/packet_loop.py`. Điều h, riêng vế ghi kết quả review:
-   `record-review` và `_doi_ho_canon`. Từ #1927, `ops/deepseek_ban_va.py` đọc: điều b, vế áp nguyên văn (`kiem`); điều c; điều d, vế
+   `_ds_hop_le`, `init`, `record-lease` và `begin-attempt` của `.claude/dev/packet_loop.py`. Điều a, vế một vai và vế provider
+   viết đúng `deepseek`, đi cùng họ trong biên nhận: `_thieu` của `ops/bien_nhan_v2.py`, mọi mức assurance (#1991).
+   Từ #1927, `ops/deepseek_ban_va.py` đọc: điều b, vế áp nguyên văn (`kiem`); điều c; điều d, vế
    gửi kèm ADR, vế nội dung lấy từ commit trên origin và vế quét log; điều e, vế đếm dòng thêm thật (`kiem` in ra, phiên chép vào
    evidence); điều h, `goi` dừng khi `HO_CANON` trên master chưa có họ `deepseek`. Các vế ấy chỉ giữ được khi phiên gọi API qua công cụ,
    không bỏ hay xoá biên nhận, và chạy `kiem` trên đúng commit cuối trước khi hỏi duyệt merge, vì không cổng merge nào gọi nó. Còn lại

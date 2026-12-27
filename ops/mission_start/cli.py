@@ -153,7 +153,8 @@ def verify_e4(transport, url, mission_id, now_utc, identity):
 G1_REFS = {"wp2004-r1-g1-codex": "refs/heads/ops/wp2004-r1-g1-lease", "wp2008-r1-g1-claude": "refs/heads/ops/wp2008-r1-g1-lease"}  # ref thật, đo 27-12-2026
 G2_REFS = {"wp2031-r2-g2-claude": "refs/heads/ops/wp2031-r2-g2-lease", "wp2032-r3-g2-codex": "refs/heads/ops/wp2032-r3-g2-lease"}  # ref G2 cho R3 -> R4 (#2053)
 G3_REFS = {"wp2031-r3-g3-google_antigravity": "refs/heads/ops/wp2031-r3-g3-lease"}  # ref G3 cho R4 -> R5 (MCR-2009-003)
-LEASE_REFS = {**G1_REFS, **G2_REFS, **G3_REFS}
+G4_REFS = {"wp2031-r3-g4-google_antigravity": "refs/heads/ops/wp2031-r3-g4-lease"}  # ref G4 cho R5 -> R6 (MCR-2009-004)
+LEASE_REFS = {**G1_REFS, **G2_REFS, **G3_REFS, **G4_REFS}
 def git_world(payload, record, found, run=subprocess.run):
     """wp2038 AC2/F5: master, bảy spec ref và hai nhánh G1 đối chiếu trên MỘT lần ls-remote origin (không tin ref cục bộ cũ); blob spec phải có sẵn
     và đúng băm. Không đo được là lệch."""

@@ -487,8 +487,10 @@ class MissionStartReconciler:
                 if start["event_type"] != "start": raise S.SchemaError("thiếu event start R2")
                 self._verify_decision(snap, start["decision_url"], *chain[step]["r2_decision"], "R2", check_hash=True)
             except (S.SchemaError, S.Reject, KeyError, TypeError, ValueError) as exc: raise S.Hold(f"lịch sử R2 bị giữ: {exc}") from exc
-        if "r4_projection" in chain[step] and [pid for pid, _ in snap.projections] != [chain[step]["r4_projection"][0]]:
-            raise S.Hold("projection lệch ID R4 đã ghim")
+        from_rev = chain[step]["from_revision"]
+        proj_key = f"r{from_rev}_projection"
+        if from_rev >= 4 and proj_key in chain[step] and [pid for pid, _ in snap.projections] != [chain[step][proj_key][0]]:
+            raise S.Hold(f"projection lệch ID R{from_rev} đã ghim")
         for index in range(1, step + 1):
             self._verify_prior(snap, snap.events[index], chain[index - 1], chain[index], drift_ok=drift_ok, prev_event=snap.events[index - 1])
     def _authorize(self, snap):

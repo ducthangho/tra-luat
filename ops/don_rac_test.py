@@ -1060,6 +1060,40 @@ def m12j_ten_nhanh_mat_byte_thi_khong_nhan():
 
 
 @ca
+def m12k_nhanh_mac_dinh_mat_byte():
+    """B4: tên nhánh mặc định có U+FFFD thì ngoại lệ của nó không che nhánh có byte FF ở clone."""
+    with kho() as k:
+        dung_packet(k)
+        g(k.mc, "branch", "-m", "master", "main\ufffd")
+        g(k.mc, "symbolic-ref", "HEAD", "refs/heads/main\ufffd")
+        k.st["default_branch"] = "main\ufffd"
+        k.luu()
+        goc, c = dung_may(k, "c", "claude/wp7")
+        g(c, "branch", "main\udcff")
+        lam_cu(c)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", c) == ("giu", "D8.nhieu_packet"), f"{d['muc']}")
+
+
+@ca
+def m12l_head_ngoai_refs_heads():
+    """B1: HEAD trỏ `refs/tags/abc` không phải đang ở nhánh `refs/tags/abc` của N (ref đầy đủ `refs/heads/refs/tags/abc`)."""
+    with kho() as k:
+        dung_packet(k)
+        g(k.mc, "update-ref", "refs/heads/refs/tags/abc", "refs/heads/ops/wp7-lease")
+        goc, c = dung_may(k, "c", "claude/wp7")
+        _, dung = dung_may(k, "dung", "refs/tags/abc")
+        g(c, "tag", "abc", "origin/ops/wp7-lease")
+        g(c, "checkout", "-q", "--detach", "abc")
+        g(c, "branch", "-D", "claude/wp7")
+        g(c, "symbolic-ref", "HEAD", "refs/tags/abc")
+        for x in (c, dung):
+            lam_cu(x)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", c) is None and tt(d, "thu_muc", dung) == ("se_lam", None), f"{d['muc']}")
+
+
+@ca
 def m12b_symlink_ra_ngoai():
     with kho() as k:
         k.nhanh("x")
@@ -1969,34 +2003,38 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
     ("cong_bo_bia_mo", "packet_loop", "    if isinstance(sau, dict) and isinstance(sau.get(\"da_bi_thay_the\"), str) and sau[\"da_bi_thay_the\"].strip():", "    if False:", "c21e_bia_mo_dat"),
     ("cong_khong_goi_d5", "packet_loop", "        _d5_don_rac(root, a, bb, ls, thieu)\n", "", "c22_cong_goi_d5"),
     ("noi_mau_ci", "ci", "    \"ops/don_rac_test.py\": r\"(?ms)\\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\\b).*^CA: ([1-9]\\d*)/(\\1) dat", "    \"ops/don_rac_test.py\": r\"(?ms)\\A.*^CA: (\\d+)/(\\d+) dat", "ci1_mau_dang_ky_duong_va_am"),
-    ("may_theo_ref_dung_chung", "don_rac", "        cua = bool(dang) and dang <= nhanh_n", "        cua = bool(set(nhanh_cb) & nhanh_n)", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
-    ("may_theo_sha", "don_rac", "        cua = bool(dang) and dang <= nhanh_n", "        cua = head in {td.nhanh[t] for t in nhanh_n}", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
-    ("may_head_roi_mo_ho", "don_rac", "bool(dang) and dang <= nhanh_n", "bool(dang & nhanh_n)", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
-    ("may_ten_strip", "don_rac", ".removesuffix(\"\\n\").removeprefix(\"refs/heads/\")", ".strip().removeprefix(\"refs/heads/\")",
+    ("may_theo_ref_dung_chung", "don_rac", "        cua = bool(dang) and dang <= cua_n", "        cua = bool(set(nhanh_cb) & nhanh_n)", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_theo_sha", "don_rac", "        cua = bool(dang) and dang <= cua_n", "        cua = head in {td.nhanh[t] for t in nhanh_n}", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_head_roi_mo_ho", "don_rac", "bool(dang) and dang <= cua_n", "bool(dang & cua_n)", "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_ten_strip", "don_rac", ".decode(\"utf-8\", \"replace\").removesuffix(\"\\n\")}", ".decode(\"utf-8\", \"replace\").strip()}",
      "m12i_ten_nhanh_giu_nguyen_byte"),
+    ("may_ten_mat_byte", "don_rac", " for t in ten if \"\\ufffd\" not in t}", " for t in ten}",
+     "m12j_ten_nhanh_mat_byte_thi_khong_nhan"),
+    ("may_mac_dinh_mat_byte", "don_rac", "ref_tin({td.mac_dinh})", "{f\"refs/heads/{td.mac_dinh}\"}",
+     "m12k_nhanh_mac_dinh_mat_byte"),
+    ("may_ten_bo_tien_to", "don_rac", ".removesuffix(\"\\n\")} if rc == 0", ".removesuffix(\"\\n\").replace(\"refs/tags/\", \"refs/heads/refs/tags/\")} if rc == 0",
+     "m12l_head_ngoai_refs_heads"),
+    ("may_lan_nhanh_ke_mac_dinh", "don_rac", " - ref_tin({td.mac_dinh}):", ":",
+     "m12h_nhanh_mac_dinh_khong_phai_lan_nhanh"),
+    ("may_lan_nhanh_ca_worktree", "don_rac", "and loai == \"clone\" and {", "and {",
+     "m12h_nhanh_mac_dinh_khong_phai_lan_nhanh"),
+    ("may_lan_nhanh_ca_lich", "don_rac", "if nhanh_n is not None and loai == \"clone\" and {f\"refs/heads/{t}\" for t in nhanh_cb} - cua_n - ref_tin({td.mac_dinh}):", "if loai == \"clone\" and {f\"refs/heads/{t}\" for t in nhanh_cb} - ref_tin(nhanh_n or ()) - ref_tin({td.mac_dinh}):",
+     "m12g_thu_tu_ma_giu"),
     ("may_ten_rut_gon", "don_rac", "git(p, \"symbolic-ref\", \"-q\", \"HEAD\")", "git(p, \"symbolic-ref\", \"-q\", \"--short\", \"HEAD\")",
      "m12i_ten_nhanh_giu_nguyen_byte"),
     ("may_liet_ke_split", "don_rac", "\"refs/heads\").split(\"\\n\")[:-1]     #", "\"refs/heads\").split()     #",
      "m12i_ten_nhanh_giu_nguyen_byte"),
-    ("may_lan_nhanh_ke_mac_dinh", "don_rac", "    if nhanh_n is not None and loai == \"clone\" and set(nhanh_cb) - nhanh_n - {td.mac_dinh}:", "    if nhanh_n is not None and loai == \"clone\" and set(nhanh_cb) - nhanh_n:",
-     "m12h_nhanh_mac_dinh_khong_phai_lan_nhanh"),
-    ("may_lan_nhanh_ca_worktree", "don_rac", "    if nhanh_n is not None and loai == \"clone\" and set(nhanh_cb) - nhanh_n - {td.mac_dinh}:", "    if nhanh_n is not None and set(nhanh_cb) - nhanh_n - {td.mac_dinh}:",
-     "m12h_nhanh_mac_dinh_khong_phai_lan_nhanh"),
-    ("may_lan_nhanh_ca_lich", "don_rac", "    if nhanh_n is not None and loai == \"clone\" and set(nhanh_cb) - nhanh_n - {td.mac_dinh}:", "    if loai == \"clone\" and set(nhanh_cb) - (nhanh_n or set()) - {td.mac_dinh}:",
-     "m12g_thu_tu_ma_giu"),
     ("may_lien_ket_ca_worktree", "don_rac", "    if loai == \"clone\" and sum(", "    if sum(",
      "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
-    ("may_ten_mat_byte", "don_rac", "nhanh_n = {t for t in nhanh_n if \"\\ufffd\" not in t}", "pass",
-     "m12j_ten_nhanh_mat_byte_thi_khong_nhan"),
-    ("may_bo_chot_clone_lan", "don_rac", "    if nhanh_n is not None and loai == \"clone\" and set(nhanh_cb)", "    if False and set(nhanh_cb)",
+    ("may_bo_chot_clone_lan", "don_rac", "    if nhanh_n is not None and loai == \"clone\" and {", "    if False and {",
      "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
     ("may_bo_chot_worktree", "don_rac", ".split(\"\\n\")) > 1:", ".split(\"\\n\")) > 2:",
      "m12d_clone_con_worktree_lien_ket"),
     ("may_dem_theo_chuoi_con", "don_rac", "sum(x.startswith(\"worktree \") for x in git_ra(p, \"worktree\", \"list\", \"--porcelain\").split(\"\\n\"))", "git_ra(p, \"worktree\", \"list\", \"--porcelain\").count(\"worktree \")",
      "m12d_clone_con_worktree_lien_ket"),
-    ("may_head_roi_khong_nhanh", "don_rac", "bool(dang) and dang <= nhanh_n", "dang <= nhanh_n",
+    ("may_head_roi_khong_nhanh", "don_rac", "bool(dang) and dang <= cua_n", "dang <= cua_n",
      "m12e_head_roi_khong_hay_mot_dau_nhanh"),
-    ("may_bo_head_roi", "don_rac", "else {t for t, s in td.nhanh.items() if s == head}", "else set()",
+    ("may_bo_head_roi", "don_rac", "else {f\"refs/heads/{t}\" for t, s in td.nhanh.items() if s == head}", "else set()",
      "m12e_head_roi_khong_hay_mot_dau_nhanh"),
     ("may_nuot_loi_symbolic_ref", "don_rac", "        if rc not in (0, 1):                                         # rc 1: HEAD rời; mã khác: git lỗi", "        if False:",
      "m12f_git_loi_khong_phai_head_roi"),

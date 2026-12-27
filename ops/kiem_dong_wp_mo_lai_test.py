@@ -246,7 +246,7 @@ KHUNG_ = {  # mục B1 của đặc tả
                 "outputs": {"can_ghi": "${{ steps.thu.outputs.can_ghi }}", "viec": "${{ steps.thu.outputs.viec }}"},
                 "steps": [{"name": "chỉ chạy bản của nhánh mặc định", "if": "github.ref != format('refs/heads/{0}', github.event.repository.default_branch)", "run": "exit 1"},
                           {"uses": CK_, "with": {"ref": "${{ github.sha }}", "fetch-depth": 0, "persist-credentials": False}}, PY_,
-                          {"run": "python3 -m pip install --quiet PyYAML==6.0.3"},
+                          {"run": "python3 -m pip install --quiet PyYAML==6.0.5"},
                           {"id": "thu", "run": f"python3 {P} thu", "env": {"GH_TOKEN": E_TOKEN, "SO_ISSUE": E_SO, "AP_DUNG": E_AP}}]},
         "ghi": {"needs": "thu", "if": "needs.thu.outputs.can_ghi == 'true'", "runs-on": "ubuntu-latest", "timeout-minutes": 5,
                 "permissions": {"contents": "read", "issues": "write"},
@@ -720,7 +720,7 @@ CA = {f.__name__: f for f in (rbmo_hinh_yaml, rbmo_day_yaml, rbmo_doi_so, rbmo_d
 DUNG = "      - uses: actions/"
 CK, SP = DUNG + "checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n", DUNG + "setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0\n"
 REF, SAU_, BAN = "        with:\n          ref: ${{ github.sha }}\n", "          fetch-depth: 0\n", "        with:\n          python-version: \"3.12\"\n"
-PER, PIP = "          persist-credentials: false\n", "      - run: python3 -m pip install --quiet PyYAML==6.0.3\n"
+PER, PIP = "          persist-credentials: false\n", "      - run: python3 -m pip install --quiet PyYAML==6.0.5\n"
 GHI, NHOM = "      - run: python3 ops/kiem_dong_wp_mo_lai.py ghi\n", "ops-kiem-dong-wp-${{ github.event.issue.number || inputs.issue }}\n"
 CHOT = ("      - name: chỉ chạy bản của nhánh mặc định\n        if: github.ref != format('refs/heads/{0}', github.event.repository.default_branch)\n"
         "        run: exit 1\n")
@@ -743,7 +743,7 @@ Y = [
     ("Y_ap_dung_mac_dinh_that", "        default: false\n", "        default: true\n"),
     ("Y_bo_bien_kho", " && vars.KIEM_DONG_WP_AP_DUNG == '1'", ""),
     ("Y_ghi_bo_dieu_kien", DK, ""),
-    ("Y_pyyaml_troi", "PyYAML==6.0.3", "PyYAML"),
+    ("Y_pyyaml_troi", "PyYAML==6.0.5", "PyYAML"),
     ("Y_action_la", SP + BAN + PIP, SP.replace("actions/", "la/") + BAN + PIP),
     ("Y_pip_o_job_ghi", GHI, PIP + GHI),
     ("Y_checkout_tag_troi", CK + REF + PER, DUNG + "checkout@v4\n" + REF + PER),

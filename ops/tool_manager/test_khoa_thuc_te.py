@@ -17,7 +17,7 @@ TRUONG = {"key", "owner_source", "pin", "approved_version", "verified", "evidenc
 UP, UE, OK = "update_available", "unpinned_explained", "ok"
 KY_VONG = {  # khóa → (trạng thái tại mốc chụp, bản đã duyệt)
     "actionlint": (UP, "1.7.7"), "bash": (UE, None), "cffi": (UE, None), "git": (UE, None), "jsonschema": (OK, "4.26.0"),
-    "pypdf": (UE, None), "python": (UE, None), "PyYAML": (UP, "6.0.3"), "rg": (UE, None), "ruff": (OK, "0.17.8"),
+    "pypdf": (UE, None), "python": (UE, None), "PyYAML": (OK, "6.0.5"), "rg": (UE, None), "ruff": (OK, "0.17.8"),
     "shellcheck": (UE, None)}
 TEN = r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?"
 MAU_GOI = re.compile(rf"({TEN})(?:\[{TEN}(?:,{TEN})*\])?(.*)")
@@ -284,7 +284,7 @@ def bang_dot_bien():
         ("8 pin", [sua(K, "actionlint", pin="1.7.12", approved_version="1.7.12")], f"{a1} ban_ke al_ver"),
         ("8 rationale", [sua(K, "actionlint", rationale=None)], a1),
         ("9 jsonschema", [sua(K, "jsonschema", pin="4.25.0", approved_version="4.25.0")], f"{a1} ban_ke"),
-        ("9 PyYAML", [sua(K, "PyYAML", approved_version="6.0.5")], f"{a1} tap_khoa"),
+        ("9 PyYAML", [sua(K, "PyYAML", approved_version="6.0.4")], f"{a1} tap_khoa"),
         ("10a", [(B, moi_truong, moi_truong.replace("1.7.7", "1.7.12"))], "ban_ke"), ("10b", [(B, moi_truong, "")], "ban_ke"),
         *((f"10b {x}", [(B, moi_truong, f", moi_truong: {{{y}}}")], "ban_ke") for x, y in (
             ("hai khoa", 'AL_VER: "1.7.7", al_ver: "1.7.12"'), ("chu thuong", 'al_ver: "1.7.7"'), ("khoa so", 'AL_VER: "1.7.7", 1: "bad"'))),

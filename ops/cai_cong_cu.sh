@@ -111,7 +111,7 @@ if [ "$TEN" = "--bat-buoc" ]; then
         *) echo "cai_cong_cu: thieu pip; 'python -m ensurepip --upgrade' khong thanh cong" >&2; exit 6 ;;
       esac
     fi
-    "${PY[@]}" -m pip install --quiet PyYAML==6.0.3
+    "${PY[@]}" -m pip install --quiet PyYAML==6.0.5
   fi
   BAT_BUOC=()
   # Windows: stdout cua python (text mode) la CRLF, `read -r` GIU `\r` => ten cong cu

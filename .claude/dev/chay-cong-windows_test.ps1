@@ -1,4 +1,4 @@
-﻿#Requires -Version 7.1
+#Requires -Version 7.1
 # Phản chứng cho `.claude/dev/chay-cong-windows.ps1` — dựng một kho GIẢ (đích cổng là stub) rồi chạy
 # script THẬT, byte-identical, trong tiến trình riêng. Mỗi ca khoá một lớp của cross-review PR #602:
 #   t1 trang-thai-lac-quan-song-sot-cau-lenh-nem  release-bundle rc=0 mà không ghi zip / zip CŨ ⇒ ĐỎ
@@ -1798,7 +1798,7 @@ sys.exit(int(os.environ['STUB_PL_RC']))
     $nguyenNhan = if ($trangThai -eq 'cha-khong-ton-tai') { '1' } else { '[12]' } # Cha tồn tại: (2) khi chỉ quản trị ghi được, (1) khi không. Phép đọc ở đây không tự tính quyền hiệu lực; dòng runner nêu nguyên nhân nó thấy và được in ra.
     foreach ($muc in '', 'nhanh', 'day-du') { # The fabricated checkout, at every level: refused by the runner's qualification before any effect. No receipt, no verdict on any profile, no child, nothing in the stub's directory, the ambient binding untouched; the other gates are still measured.
         $a = Chay $k (@('-PacketLoopArtifactDir', $script:ParserArtifacts) + @(if ($muc) { '-Muc', $muc })) $moiTruong
-        if ($a.rc -ne 4 -or $a.ra -notmatch "(?m)^  parser admission: backend_unqualified — \w+: \($nguyenNhan\) " -or $a.ra -match 'biên nhận parser:|parser receipt|parser profile:|parser admission: run |du_tru_giay|thiếu D' -or
+        if ($a.rc -ne 4 -or $a.ra -notmatch "(?m)^  parser admission: backend_unqualified — \w+: \($nguyenNhan\) " -or $a.ra -match 'biên nhận parser:|parser ban-giao:|parser profile:|parser admission: run |du_tru_giay|thiếu D' -or
             $a.ra -notmatch '(?m)^  parser caller: KHÔNG ĐO ĐƯỢC — backend_unqualified' -or
             $a.ra -notmatch 'registry test +rc=0' -or (Get-ChildItem -LiteralPath $raStub -Force) -or (Get-Content -LiteralPath $ambient) -cne 'cu') {
             throw "checkout giả không bị từ chối trước mọi hiệu ứng ở mức '$muc', hoặc sai nguyên nhân cho trạng thái $trangThai (rc=$($a.rc))`n$($a.ra)"
@@ -2171,7 +2171,7 @@ Ca 't39 bộ chọn: fixture thân ca giả, danh mục và logic chọn thật'
 # giả (6 lệnh) và một tiến trình RT (`--p5-queue`). Chỉ thay nguồn tick nguyên Doc-TickNguyen, lệnh runner Goi-LenhParser và việc nền Goi-NenParser;
 # không còn Doc-Gio giả. Mọi ca đi qua CongBo-KetQuaCaller đúng một lần. Mọi ca giả lập; không ca nào native hay đọc sổ thật.
 function Nap-ChuoiW { param([string[]]$Them = @())
-    $can = @('Doc-TickNguyen', 'Doc-Gio', 'Moc6', 'Us6', 'Tinh-CutoffDon', 'Doc-DongParser', 'Chay-ChuoiParser', 'CongBo-KetQuaCaller') + $Them
+    $can = @('Doc-TickNguyen', 'Doc-Gio', 'Moc6', 'Us6', 'Tinh-CutoffDon', 'Doc-DongParser', 'Bang-NguyenVan', 'Tim-DongParser', 'Kiem-SettlingParser', 'Kiem-BanGiaoParser', 'Chay-ChuoiParser', 'CongBo-KetQuaCaller') + $Them
     $ast = [System.Management.Automation.Language.Parser]::ParseFile($Script, [ref]$null, [ref]$null)
     $defs = @($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $_.Name -in $can })
     $thieu = @($can | Where-Object { $_ -notin $defs.Name })
@@ -2236,19 +2236,19 @@ $script:ChuoiGia = {
     function Doc-TickNguyen { [long][bigint]::Divide([bigint](Us6 (Moc6 $sim.now)) * [bigint][Diagnostics.Stopwatch]::Frequency, [bigint]1000000) }
     function Noi { param($s) $sim.noi.Add([string]$s) }
     function Write-Host { param([Parameter(ValueFromPipeline)]$Object, $ForegroundColor) $sim.verdicts.Add([string]$Object) }
-    function Goi-NenParser { param($Ten, $DoiSo) $sim.nen.Add("$Ten $($DoiSo -join ' ')"); $rep = Gui-HangDoiP5 $sim.p5 'tam-dung' @{ tam = $(if ($sim.ca['tam']) { $sim.ca.tam } else { 'ok' }) } -QuaScript -Loi $sim.p5_loi; $sim.tam_out = [string]$rep['tam']; "khoi-nen ($($rep['tam']))" }
+    function Goi-NenParser { param($Ten, $DoiSo) $sim.nen.Add("$Ten $($DoiSo -join ' ')"); $rep = Gui-HangDoiP5 $sim.p5 'tam-dung' @{ args = @($DoiSo); tam = $(if ($sim.ca['tam']) { $sim.ca.tam } else { 'ok' }) } -QuaScript -Loi $sim.p5_loi; $sim.tam_out = [string]$rep['tam']; "khoi-nen ($($rep['tam']))" }
     function Goi-LenhParser { param([string]$Ten, [string[]]$DoiSo, [double]$HanTuyetDoi)
         $sim.calls.Add($Ten); $sim.args[$Ten] = $DoiSo
-        $plan = Ke-HoachGia $Ten $DoiSo $sim.now $sim.ca
+        $plan = if ($sim.ca['that']) { $t = Gui-HangDoiP5 $sim.p5 'that' @{ args = $DoiSo; t = $sim.now; ca = $sim.ca.that }; @{ lines = @(if ($sim.ca['doi']) { foreach ($l in $t.lines) { $moi = & $sim.ca.doi $l.text; if ($null -ne $moi) { @{ t = $l.t; text = $moi } } } } else { $t.lines }); rc = $t.rc; exit = $t.t + 0.2; drain = $t.t + 0.3 } } else { Ke-HoachGia $Ten $DoiSo $sim.now $sim.ca }
         $waitTu = if ($plan.ContainsKey('wait_from')) { [double]$plan.wait_from } else { $sim.now }
         $sim.waits.Add([pscustomobject]@{ ten = $Ten; tu = $waitTu; han = $HanTuyetDoi })
         $o = [ordered]@{ ten = $Ten; doi_so = $DoiSo; tick_khoi = $sim.now; lines = [Collections.Generic.List[object]]::new(); rc = $null; exited = $false; xa = $false
             tick_thoat = $null; tick_xa = $null; loi = $null; loi_doc = $null; giet = $false; proc = $null }
-        foreach ($l in $plan.lines) { if ($l.t -lt $HanTuyetDoi) { $o.lines.Add([pscustomobject]@{ luong = 'out'; text = $l.text; tick = $l.t }) } } # Only what arrives before the caller's own deadline is ever seen.
+        foreach ($l in $plan.lines) { if ($l.t -lt $HanTuyetDoi) { $o.lines.Add([pscustomobject]@{ luong = $(if ($l['luong']) { $l.luong } else { 'out' }); text = $l.text; tick = $l.t }) } } # Only what arrives before the caller's own deadline is ever seen.
         if ($plan.exit -lt $HanTuyetDoi) { $o.exited = $true; $o.tick_thoat = $plan.exit; $o.rc = $plan.rc }
         if ($o.exited -and $plan.drain -lt $HanTuyetDoi) { $o.xa = $true; $o.tick_xa = $plan.drain }
         $runVal = $null; $ir = [array]::IndexOf($DoiSo, '--run'); if ($ir -ge 0) { $runVal = $DoiSo[$ir + 1] }
-        $null = Gui-HangDoiP5 $sim.p5 $Ten @{ run = $runVal; effect = @($plan.effect) } -QuaScript -Loi $sim.p5_loi
+        if (-not $sim.ca['that']) { $null = Gui-HangDoiP5 $sim.p5 $Ten @{ run = $runVal; effect = @($plan.effect) } -QuaScript -Loi $sim.p5_loi }
         if ($o.xa) { $sim.now = if ($plan.ContainsKey('now_after')) { $plan.now_after } else { $plan.drain } }
         else { $o.giet = $true; $o.proc = $plan['proc']; $sim.now = [math]::Max($sim.now, $HanTuyetDoi) }
         if ($Ten -ceq 'run') { $sim.sau_lenh_tick = [Diagnostics.Stopwatch]::GetTimestamp() }
@@ -2263,7 +2263,7 @@ function Ke-HoachGia { param([string]$Ten, [string[]]$DoiSo, [double]$Now, [hash
     $p = @{ exit = $Now + 0.6; drain = $Now + 0.7; rc = 0; lines = @() }
     switch ($Ten) {
         'run' { $p.lines = @(@{ t = $Now + 1; text = "  parser admission: run $run; C $C; D 5.000000; profile $key; approval $appr" },
-                @{ t = $Now + 20; text = "  parser profile: settling — idle; C $C; D 5.000000; run $run; H $H; quyet_luc $(Moc6 ($Now + 19))" })
+                @{ t = $Now + 20; text = "  parser profile: settling — idle; C $C; D 5.000000; run $run; ban_giao khong; H $H; quyet_luc $(Moc6 ($Now + 19))" })
             $p.exit = $Now + 21; $p.drain = $Now + 21.5; $p.effect = @('inflight', 'settling') }
         'confirm' { $p.lines = @(@{ t = $Now + 0.5; text = "  parser confirm: available; run $run; C $C; H $H; seq $n; sha256 $('c' * 64); profile $key; approval $appr" }); $p.effect = @('available') }
         'chot' { $moc = & $v '--moc'; $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.UTF8Encoding]::new($false).GetBytes($moc))).ToLowerInvariant()
@@ -2280,6 +2280,9 @@ function Ke-HoachGia { param([string]$Ten, [string[]]$DoiSo, [double]$Now, [hash
         if ($o.ContainsKey('at')) { $p.lines[-1].t = $o.at }
         if ($o['text']) { $p.lines[-1].text = & $o.text $p.lines[-1].text }
         if ($o.ContainsKey('none')) { $p.lines = @() }
+        if ($o['xen']) { $xen = @{ t = $Now + @{ 'đầu' = 0.5; 'giữa' = 10; 'cuối' = 20.5 }[$o.xen.cho]; text = $o.xen.text } } else { $xen = $null } # Một dòng thừa trước admission, giữa hai dòng, hay sau settling.
+        if ($o['giao']) { $them = @(& $o.giao $run | ForEach-Object { @{ t = $Now + 19.5; text = $_; luong = $o['giao_luong'] } }); $p.lines = @($p.lines[0]) + $(if ($o['giao_sau']) { @($p.lines[-1]) + @(foreach ($l in $them) { $l.t = $Now + 20; $l }) } else { $them + @($p.lines[-1]) }) }
+        if ($xen) { $p.lines = @(@($p.lines) + $xen | Sort-Object -Stable { [double]$_.t }) }
     }
     $p
 }
@@ -2294,10 +2297,10 @@ function Kiem-ChuoiGia { param([hashtable]$Ca)
             waits = [Collections.Generic.List[object]]::new(); verdicts = [Collections.Generic.List[string]]::new(); noi = [Collections.Generic.List[string]]::new()
             tam_out = ''; p5 = $p5; ca = $Ca; p5_loi = [Collections.Generic.List[string]]::new(); sau_lenh_tick = $null }
         $py = @{ Interpreter = 'fixture' }; $NhatKy = $logDir; $Goc = $TamCa; $ChiTiet = $false; $KetQua = [Collections.ArrayList]::new()
-        $kq = Chay-ChuoiParser $(if ($Ca.ContainsKey('han')) { [double]$Ca.han } else { 100.0 }) @('-HanGiay', '100')
+        $kq = Chay-ChuoiParser $(if ($Ca.ContainsKey('han')) { [double]$Ca.han } else { 100.0 }) $(if ($Ca['them']) { $Ca.them } else { @('-HanGiay', '100') })
         $null = CongBo-KetQuaCaller 'packet-loop selftest' $kq
         $st = Gui-HangDoiP5 $p5 'status'
-        [pscustomobject]@{ kq = $kq; sim = $sim; last = [string]$st.last; admission = [string]$st.admission; C = $start + $(if ($Ca.ContainsKey('han')) { [double]$Ca.han } else { 100.0 }); step = $KetQua }
+        [pscustomobject]@{ kq = $kq; sim = $sim; last = [string]$st.last; admission = [string]$st.admission; that = $st; C = $start + $(if ($Ca.ContainsKey('han')) { [double]$Ca.han } else { 100.0 }); step = $KetQua }
     } finally {
         Dong-HangDoiP5 $p5
     }
@@ -2406,8 +2409,7 @@ Ca 't47 duong so la named pipe: W khong mo, 0 ket noi' {
     $calAr = $calPs.BeginInvoke()
     try {
         $cli = [IO.Pipes.NamedPipeClientStream]::new('.', $calName, 'InOut')
-        try { $cli.Connect(2000) } finally { $cli.Dispose() }
-        Start-Sleep -Milliseconds 100
+        try { $cli.Connect(2000); $den = [DateTime]::UtcNow.AddSeconds(5); while ($calState.accepted -lt 1 -and -not $calState.err -and [DateTime]::UtcNow -lt $den) { Start-Sleep -Milliseconds 10 } } finally { $cli.Dispose() } # Đóng trước khi listener kịp nhận thì listener báo ống đang đóng, dù kết nối là thật.
         if ($calState.accepted -lt 1) { throw "t47 hiệu chuẩn listener thất bại: accepted=$($calState.accepted) err=$($calState.err)" }
     } finally { $calCts.Cancel(); $null = $calAr.AsyncWaitHandle.WaitOne(2000); $calPs.Dispose(); $calCts.Dispose() }
     $pipeName = "wp1850-$([guid]::NewGuid().ToString('N'))"
@@ -2452,7 +2454,7 @@ Ca 't56 con 300 ms toi C, run khong thoat => DO luc C, khong san 1 giay' {
             tam_out = ''; p5 = $p5; ca = $ca56; p5_loi = [Collections.Generic.List[string]]::new(); sau_lenh_tick = $null; verdict_tre_ms = -1.0 }
         function Write-Host { param([Parameter(ValueFromPipeline)]$Object, $ForegroundColor)
             $nowTick = [Diagnostics.Stopwatch]::GetTimestamp()
-            if ($null -ne $sim.sau_lenh_tick) { $sim.verdict_tre_ms = ($nowTick - $sim.sau_lenh_tick) * 1000.0 / [Diagnostics.Stopwatch]::Frequency }
+            if ($null -ne $sim.sau_lenh_tick -and $sim.verdict_tre_ms -lt 0) { $sim.verdict_tre_ms = ($nowTick - $sim.sau_lenh_tick) * 1000.0 / [Diagnostics.Stopwatch]::Frequency }
             $kc = @(if (Test-Path -LiteralPath $killLog) { Get-Content -LiteralPath $killLog }).Count
             $events.Add("verdict|now=$($sim.now)|kc=$kc|td=$($sim.nen.Count)|childExited=$($childOwn.HasExited)")
             $sim.verdicts.Add([string]$Object)
@@ -2461,7 +2463,7 @@ Ca 't56 con 300 ms toi C, run khong thoat => DO luc C, khong san 1 giay' {
             $kcLines = @(if (Test-Path -LiteralPath $killLog) { Get-Content -LiteralPath $killLog })
             $events.Add("tam-dung|kc=$($kcLines.Count)|childExited=$($childOwn.HasExited)|l1=$(if ($kcLines.Count) { $kcLines[0] } else { '' })")
             $sim.nen.Add("$Ten $($DoiSo -join ' ')")
-            $rep = Gui-HangDoiP5 $sim.p5 'tam-dung' @{ tam = 'ok' } -QuaScript -Loi $sim.p5_loi
+            $rep = Gui-HangDoiP5 $sim.p5 'tam-dung' @{ args = @($DoiSo); tam = 'ok' } -QuaScript -Loi $sim.p5_loi
             "khoi-nen ($($rep['tam']))"
         }
         $ParserGrant = ''; $HanGiay = 100; $PacketLoopArtifactDir = $null; $ChiTiet = $false; $NhatKy = $logDir; $Goc = $TamCa; $KetQua = [Collections.ArrayList]::new()
@@ -2481,7 +2483,13 @@ Ca 't56 con 300 ms toi C, run khong thoat => DO luc C, khong san 1 giay' {
         $until = [DateTime]::UtcNow.AddSeconds(15)
         while ([DateTime]::UtcNow -lt $until -and @(Get-Content -LiteralPath $killLog).Count -lt 2) { Start-Sleep -Milliseconds 50 }
         $kcFinal = @(Get-Content -LiteralPath $killLog)
-        if ($kcFinal.Count -lt 2 -or $kcFinal[1] -notmatch '— (đã dừng|còn sống|lỗi kiểm)$') { throw "t56 dòng xác nhận nền thiếu/sai: $($kcFinal -join ' || ')" }
+        if ($kcFinal.Count -lt 2 -or $kcFinal[1] -notmatch '— còn sống$') { throw "t56 dòng xác nhận nền thiếu/sai: $($kcFinal -join ' || ')" }
+        # Vế kia của dòng xác nhận: tiến trình đã thoát thì phải ghi đã dừng.
+        $ngan = [Diagnostics.Process]::Start([Diagnostics.ProcessStartInfo]::new($pyT.Ten, '--version')); $null = $ngan.WaitForExit(10000); $truoc = $kcFinal.Count
+        $null = CongBo-KetQuaCaller 'packet-loop selftest' @{ run = 'a' * 32; C = '1.000000'; H = ''; trang_thai = 'ĐỎ'; ly_do = 'thu'; ket = $true; nen = @(); nhat_ky = [Collections.Generic.List[string]]::new(); dong = @(); chua_xa = @([pscustomobject]@{ proc = $ngan; pid = $ngan.Id; tick = '1.000000' }) }
+        $until = [DateTime]::UtcNow.AddSeconds(15)
+        while ([DateTime]::UtcNow -lt $until -and @(Get-Content -LiteralPath $killLog).Count -lt $truoc + 2) { Start-Sleep -Milliseconds 50 }
+        if (@(Get-Content -LiteralPath $killLog)[-1] -notmatch '— đã dừng$') { throw "t56 tiến trình đã thoát mà không ghi đã dừng: $(@(Get-Content -LiteralPath $killLog)[-1])" }
         Microsoft.PowerShell.Utility\Write-Host ("  t56 verdict_tre_ms={0:F2}" -f $sim.verdict_tre_ms)
     } finally {
         Dong-HangDoiP5 $p5
@@ -2498,6 +2506,7 @@ Ca 't56 con 300 ms toi C, run khong thoat => DO luc C, khong san 1 giay' {
 import subprocess, sys, time
 m = sys.argv[1]
 if m == "ngu": time.sleep(30)
+elif m == "ngu5": time.sleep(5)
 elif m in ("tran-out", "tran-err"):
     s, b, t = (sys.stdout if m == "tran-out" else sys.stderr), ("x" * 64 + "\n") * 256, time.monotonic() + 8
     while time.monotonic() < t:
@@ -2505,6 +2514,8 @@ elif m in ("tran-out", "tran-err"):
         except OSError: break
 elif m == "loi": print("dong1", flush=True); time.sleep(0.15)
 elif m == "chau": open(sys.argv[2], "w").write(str(subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", "import time; time.sleep(30)"], close_fds=False).pid))
+elif m == "cay": open(sys.argv[2], "w").write(str(subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", "import time; time.sleep(30)"], close_fds=False).pid)); time.sleep(30)
+elif m == "err-truoc": subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", "import time; time.sleep(0.4); print('cuoi', flush=True)"], stderr=subprocess.DEVNULL)
 elif m == "ok": print("o1\no2\no3", flush=True); print("e1", file=sys.stderr, flush=True)
 '@
         [IO.File]::WriteAllText((Join-Path $glDir '.claude/dev/packet_loop_parser_runner.py'), $runnerGia, [Text.UTF8Encoding]::new($false))
@@ -2524,6 +2535,16 @@ elif m == "ok": print("o1\no2\no3", flush=True); print("e1", file=sys.stderr, fl
             $dt
         }
         try {
+            # Chạy trước mọi phép chờ thật: hạn đã qua 1,5 ms ở lượt đọc tick thứ hai: phần còn lại âm không được thành lần chờ vô hạn.
+            $stH = @{ ticks = 0 }
+            & {
+                $hH = [double]([math]::Floor([Diagnostics.Stopwatch]::GetTimestamp() / [double]$F) + 10.0); $hTick = [bigint]::Divide([bigint](Us6 $hH) * $F, [bigint]1000000)
+                function Doc-TickNguyen { $stH.ticks++; if ($stH.ticks -le 1) { [long]($hTick - $F) } else { [long]($hTick + [bigint]::Divide($F * [bigint]3, [bigint]2000)) } }
+                $t0 = [Diagnostics.Stopwatch]::GetTimestamp(); $o = Goi-LenhParser 'h' @('ngu5') $hH
+                if ($null -ne $o.proc) { $procs.Add($o.proc) }
+                $dt = ([Diagnostics.Stopwatch]::GetTimestamp() - $t0) / [double]$F
+                if ($dt -ge 3.0 -or $o.xa -or -not $o.giet) { throw "t56[h] hạn âm: dt=$([math]::Round($dt, 3))s xa=$($o.xa) giet=$($o.giet)" }
+            }
             $dtA = & $doHan 'a' @('ngu'); $dtBo = & $doHan 'b-stdout' @('tran-out') 'out'; $dtBe = & $doHan 'b-stderr' @('tran-err') 'err'
             $stC = @{ ticks = 0; daDong = $false }
             $dtC = & {
@@ -2556,6 +2577,17 @@ elif m == "ok": print("o1\no2\no3", flush=True); print("e1", file=sys.stderr, fl
                 if (-not ($o.proc.WaitForExit(3000) -and $o.proc.HasExited)) { throw 't56[e] con chưa chết thật' }
                 $dt
             }
+            # Cả cây phải chết khi con còn sống lúc giết: cháu là bằng chứng, không phải con.
+            $cayFile = Join-Path $glDir 'cay.pid'
+            $null = & $doHan 'g' @('cay', $cayFile)
+            $chauId = [int](Get-Content -LiteralPath $cayFile -Raw).Trim()
+            $hetHan = [DateTime]::UtcNow.AddSeconds(3); $chauSong = { try { $q = [Diagnostics.Process]::GetProcessById($chauId); try { -not $q.HasExited } finally { $q.Dispose() } } catch { $false } }
+            while ([DateTime]::UtcNow -lt $hetHan -and (& $chauSong)) { Start-Sleep -Milliseconds 20 }
+            if (& $chauSong) { try { Stop-Process -Id $chauId -Force } catch { }; throw "t56[g] cháu $chauId còn sống sau khi giết cây" }
+            # Con đã thoát và stderr đã đóng, cháu còn giữ stdout và in dòng cuối sau 0,4 s: chưa xả xong khi mới một luồng đóng.
+            $oI = Goi-LenhParser 'i' @('err-truoc') (([Diagnostics.Stopwatch]::GetTimestamp() / [double]$F) + 5.0)
+            if ($null -ne $oI.proc) { $procs.Add($oI.proc) }
+            if (-not $oI.xa -or $oI.giet -or (@($oI.lines | Where-Object luong -eq 'out' | ForEach-Object text) -join ',') -cne 'cuoi') { throw "t56[i] mất dòng stdout cuối: xa=$($oI.xa) giet=$($oI.giet) dòng=$($oI.lines.Count)" }
             $t0 = [Diagnostics.Stopwatch]::GetTimestamp(); $hF = ($t0 / [double]$F) + 5.0
             $oF = Goi-LenhParser 'f' @('ok') $hF; $dtF = ([Diagnostics.Stopwatch]::GetTimestamp() - $t0) / [double]$F
             if ($null -ne $oF.proc) { $procs.Add($oF.proc) }
@@ -2583,6 +2615,160 @@ Ca 't58 confirm ghi available, thoat sau H; tam-dung loi (G9)' {
     Doi-ChuoiGia $a 't58(a)' 'ĐỎ' 'run,confirm' $true 'available' 'chan'
     $b = Kiem-ChuoiGia @{ confirm = @{ exit = 61.0 }; tam = 'loi-sau' }
     Doi-ChuoiGia $b 't58(b)' 'ĐỎ' 'run,confirm' $true 'suspended(rach)' 'chan'
+}
+# Một bàn giao đúng (Y2) cho `run`: dòng `ban-giao` và trường `ban_giao` của settling nói về cùng một đối tượng. `$Trong`: run nằm trong byte; mỗi ca đổi đúng một thứ.
+function Tao-BanGiao { param([string]$Run, [string]$Trong, [int]$Rong = 24) # `$Trong`: phần run trong byte, `{0}` là run đúng; mở đầu bằng `=` thì là trọn văn bản, mỗi ký tự U+00FF thành byte FF.
+    $phan = if ($Trong) { $Trong.Replace('{0}', $Run) } else { '"run_id": "' + $Run + '"' }
+    $chu = if ($phan.StartsWith('=')) { $phan.Substring(1) } else { '{"cleanup": true, ' + $phan + "}`n" }
+    $byte = [byte[]]@(foreach ($manh in ($chu -split "(\u00FF)")) { if ($manh -ceq [string][char]0xFF) { 0xFF } else { [Text.Encoding]::UTF8.GetBytes($manh) } })
+    $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($byte)).ToLowerInvariant(); $id = '0A' * $Rong; $cha = '0C' * $Rong # 24 byte trên Windows, 16 trên POSIX.
+    @{ khai = "${id}:${cha}:$($byte.Length):$sha"; dong = "  parser ban-giao: published; run $Run; id $id; parent $cha; bytes $($byte.Length); sha256 $sha; hex $([Convert]::ToHexString($byte).ToLowerInvariant())" }
+}
+function Ca-BanGiao { param([scriptblock]$Dong = { param($t) $t }, [scriptblock]$Khai = { param($t) $t }, [scriptblock]$Settling = { param($t) $t }, [string]$Outcome = 'published', [string]$Trong, [int]$Rong = 24, [switch]$Khong)
+    $tao = ${function:Tao-BanGiao}
+    $ra = @{ text = { param($t) $null = $t -cmatch '; run (\w+);'; $k = & $Khai (& $tao $Matches[1] $Trong $Rong).khai; & $Settling ($t -replace 'settling — idle', "settling — $Outcome" -replace 'ban_giao khong', "ban_giao $k") }.GetNewClosure() }
+    if (-not $Khong) { $ra.giao = { param($run) & $Dong (& $tao $run $Trong $Rong).dong }.GetNewClosure() }
+    @{ run = $ra }
+}
+function Doi-BanGiaoDo { param([string]$Ten, [hashtable]$Ca, [string]$LyDo) Doi-ChuoiGia (Kiem-ChuoiGia $Ca) $Ten 'ĐỎ' 'run' $true 'suspended' 'chan' $LyDo }
+Ca 't61 ban giao thieu hay sai byte => DO truoc confirm' {
+    Doi-ChuoiGia (Kiem-ChuoiGia (Ca-BanGiao)) 't61 đối chứng' 'ĐẠT' 'run,confirm,chot,xac,ket' $false 'ket' 'khoe' 'ket'
+    Doi-BanGiaoDo 't61(cụt)' (Ca-BanGiao -Dong { param($t) $t -replace '0a$', '' }) 'ban_giao_bytes'
+    Doi-BanGiaoDo 't61(cùng độ dài)' (Ca-BanGiao -Dong { param($t) $t -replace '0a$', '20' }) 'ban_giao_sha256'
+    Doi-BanGiaoDo 't61(số byte)' (Ca-BanGiao -Khai { param($k) $k -replace ':\d+:', ':19:' }) 'ban_giao_bytes'
+    Doi-BanGiaoDo 't61(số byte dòng giao)' (Ca-BanGiao -Dong { param($t) $t -replace 'bytes \d+', 'bytes 19' }) 'ban_giao_bytes'
+    $so = { param($t) $t -replace 'bytes \d+', 'bytes 19' }; $soK = { param($k) $k -replace ':\d+:', ':19:' }; $sha = { param($t) $t -replace 'sha256 \w+', "sha256 $('e' * 64)" }; $shaK = { param($k) $k -replace '\w{64}$', ('e' * 64) }
+    Doi-BanGiaoDo 't61(số byte sai như nhau ở hai dòng)' (Ca-BanGiao -Dong $so -Khai $soK) 'ban_giao_bytes'
+    Doi-BanGiaoDo 't61(sha sai như nhau ở hai dòng)' (Ca-BanGiao -Dong $sha -Khai $shaK) 'ban_giao_sha256'
+    $loi = Ca-BanGiao; $loi.run.giao_luong = 'err'
+    Doi-BanGiaoDo 't61(giao trên stderr)' $loi 'ban_giao_thieu'
+    Doi-BanGiaoDo 't61(sha settling)' (Ca-BanGiao -Khai { param($k) $k -replace '\w{64}$', ('e' * 64) }) 'ban_giao_sha256'
+    Doi-BanGiaoDo 't61(sha dòng giao)' (Ca-BanGiao -Dong { param($t) $t -replace 'sha256 \w+', "sha256 $('e' * 64)" }) 'ban_giao_sha256'
+    Doi-BanGiaoDo 't61(không giao)' (Ca-BanGiao -Khong) 'ban_giao_thieu'
+    Doi-BanGiaoDo 't61(giao hai lần)' (Ca-BanGiao -Dong { param($t) $t; $t }) 'ban_giao_thieu'
+}
+Ca 't62 ban giao sai dinh danh doi tuong hay cha => DO truoc confirm' {
+    foreach ($rong in 16, 24) { Doi-ChuoiGia (Kiem-ChuoiGia (Ca-BanGiao -Rong $rong)) "t62 đối chứng định danh $rong byte" 'ĐẠT' 'run,confirm,chot,xac,ket' $false 'ket' 'khoe' 'ket' }
+    Doi-BanGiaoDo 't62(id)' (Ca-BanGiao -Dong { param($t) $t -replace '; id \w+', "; id $('0B' * 24)" }) 'ban_giao_id'
+    Doi-BanGiaoDo 't62(cha)' (Ca-BanGiao -Dong { param($t) $t -replace '; parent \w+', "; parent $('0B' * 24)" }) 'ban_giao_parent'
+}
+Ca 't63 ban giao cua run khac => DO truoc confirm' {
+    Doi-BanGiaoDo 't63(dòng)' (Ca-BanGiao -Dong { param($t) $t -replace '; run \w+', "; run $('f' * 32)" }) 'ban_giao_run'
+    $sai = 'f' * 32
+    $ca = [ordered]@{ 'khác' = "`"run_id`": `"$sai`""; 'lặp' = "`"run_id`": `"$sai`", " + '"run_id": "{0}"'; 'lặp qua ký tự thoát' = "`"run\u005fid`": `"$sai`", " + '"run_id": "{0}"'; 'lặp ngược' = '"run_id": "{0}", ' + "`"run\u005fid`": `"$sai`""
+        'vắng' = '"run": "{0}"'; 'lồng' = '"a": {"run_id": "{0}"}'; 'NaN' = '"a": NaN, "run_id": "{0}"'; 'không phải chuỗi' = '"run_id": 1'; 'khác hoa thường' = '"RUN_ID": "{0}"'; 'Infinity' = '"a": Infinity, "run_id": "{0}"'; 'UTF-8 hỏng' = '"a": "' + [char]0xFF + '", "run_id": "{0}"'
+        'có BOM' = '=' + [char]0xFEFF + '{"run_id": "{0}"}'; 'gốc là mảng' = '=["{0}"]'; 'ký tự ẩn' = '"run_id": "{0}' + [char]0x200B + '"' }
+    foreach ($ten in $ca.Keys) { Doi-BanGiaoDo "t63(run $ten trong byte)" (Ca-BanGiao -Trong $ca[$ten]) 'ban_giao_run_trong' }
+    Doi-ChuoiGia (Kiem-ChuoiGia (Ca-BanGiao -Trong '"run\u005fid": "{0}"')) 't63 viết bằng ký tự thoát' 'ĐẠT' 'run,confirm,chot,xac,ket' $false 'ket' 'khoe' 'ket'
+}
+Ca 't68 recovered va idle: khong doi ban giao, co ban giao thi DO' {
+    foreach ($loai in 'recovered', 'idle') {
+        Doi-ChuoiGia (Kiem-ChuoiGia (Ca-BanGiao -Outcome $loai -Khai { 'khong' } -Khong)) "t68 $loai" 'ĐẠT' 'run,confirm,chot,xac,ket' $false 'ket' 'khoe' 'ket'
+        Doi-BanGiaoDo "t68 $loai thừa dòng" (Ca-BanGiao -Outcome $loai -Khai { 'khong' }) 'ban_giao_thua'
+        Doi-BanGiaoDo "t68 $loai thừa dòng thụt lạ" (Ca-BanGiao -Outcome $loai -Khai { 'khong' } -Dong { param($t) "`t$($t.Trim())" }) 'ban_giao_thua'
+        Doi-BanGiaoDo "t68 $loai thừa dòng có ký tự ẩn đứng trước" (Ca-BanGiao -Outcome $loai -Khai { 'khong' } -Dong { param($t) "$([char]0x200B)$($t.Trim())" }) 'ban_giao_thua'
+        Doi-BanGiaoDo "t68 $loai thừa trường" (Ca-BanGiao -Outcome $loai -Khong) 'ban_giao_thua'
+    }
+    Doi-BanGiaoDo 't68 outcome lạ' (Ca-BanGiao -Outcome 'partial' -Khai { 'khong' } -Khong) 'settling_lech'
+}
+Ca 't69 published ma dong settling hay dong giao sai dang => DO truoc confirm' {
+    Doi-BanGiaoDo 't69(sha rỗng)' (Ca-BanGiao -Khai { param($k) $k -replace '\w{64}$', '' }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(id cụt)' (Ca-BanGiao -Khai { param($k) $k -replace '^0A', '' } -Dong { param($t) $t -replace '; id 0A', '; id ' }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(định danh chữ thường ở cả hai dòng)' (Ca-BanGiao -Khai { param($k) $k -creplace '0A', '0a' } -Dong { param($t) $t -creplace '; id \w+', "; id $('0a' * 24)" }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(trường thừa đuôi)' (Ca-BanGiao -Khai { param($k) "${k}:0" }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(trường thừa đầu)' (Ca-BanGiao -Khai { param($k) "0:$k" }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(hex hoa)' (Ca-BanGiao -Dong { param($t) $i = $t.IndexOf('; hex ') + 6; $t.Substring(0, $i) + $t.Substring($i).ToUpperInvariant() }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(khong)' (Ca-BanGiao -Khai { 'khong' }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(mất trường)' (Ca-BanGiao -Settling { param($t) $t -replace '; ban_giao \S+', '' }) 'settling_lech'
+    Doi-BanGiaoDo 't69(dòng giao thiếu id)' (Ca-BanGiao -Dong { param($t) $t -replace '; id \w+', '' }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(token thừa)' (Ca-BanGiao -Dong { param($t) $t -replace 'published;', 'published — idle;' }) 'ban_giao_dang'
+    $an = [string][char]0x200B
+    foreach ($truong in 'run', 'id', 'parent', 'bytes', 'sha256', 'hex') { $thay = { param($t) $t -creplace "; $truong (\w)", "; $truong `$1$an" }.GetNewClosure(); Doi-BanGiaoDo "t69(ký tự ẩn trong $truong)" (Ca-BanGiao -Dong $thay) 'ban_giao_dang' }
+    Doi-BanGiaoDo 't69(ký tự ẩn trong trường settling)' (Ca-BanGiao -Khai { param($k) $k -creplace '^0A', "0A$([char]0x200B)" }) 'ban_giao_dang'
+    Doi-BanGiaoDo 't69(ký tự ẩn trong khong)' (Ca-BanGiao -Outcome 'idle' -Khai { "khong$([char]0x200B)" } -Khong) 'ban_giao_thua'
+    $sau = Ca-BanGiao; $sau.run.giao_sau = $true
+    Doi-BanGiaoDo 't69(giao sau settling)' $sau 'ban_giao_dang'
+}
+Ca 't86 hai dong duoc so nguyen van: ky tu la o truong nao, dau hay cuoi dong nao cung DO truoc confirm' {
+    $an = [string][char]0x200B
+    foreach ($truong in 'settling — published', 'C [0-9.]+', 'D [0-9.]+', 'run \w+', 'H [0-9.]+', 'quyet_luc [0-9.]+') {
+        $thay = { param($t) $t -creplace "(?<=[:;] )($truong)", "`$1$an" }.GetNewClosure()
+        Doi-BanGiaoDo "t86(settling, ký tự ẩn sau $truong)" (Ca-BanGiao -Settling $thay) 'settling_lech'
+    }
+    foreach ($gia in 'C 99.000000', 'D 4.000000', "run $('f' * 32)") { # Đúng dạng, sai giá trị: C và run là của W, D là của dòng admission.
+        $thay = { param($t) $t -creplace "(?<=; )$($gia.Split(' ')[0]) [0-9a-f.]+", $gia }.GetNewClosure()
+        Doi-BanGiaoDo "t86(settling, $($gia.Split(' ')[0]) khác)" (Ca-BanGiao -Settling $thay) 'settling_lech'
+    }
+    foreach ($la in ([ordered]@{ 'ký tự ẩn đứng trước' = [string][char]0x200B; 'ký tự điều khiển đứng trước' = [string][char]1; 'BOM đứng trước' = [string][char]0xFEFF; 'ký tự vô hình nhóm khác đứng trước' = [string][char]0x2800 + [char]0xFE0F }).GetEnumerator()) { # Dòng thứ hai cạnh dòng đúng.
+        $giao = { param($t) $t; "$($la.Value)$($t.Trim())" }.GetNewClosure(); $ho = { param($t) $t; "$($la.Value)parser profile: khong-khoe — x; run y" }.GetNewClosure()
+        Doi-BanGiaoDo "t86(thêm dòng giao, $($la.Key))" (Ca-BanGiao -Dong $giao) 'ban_giao_thieu'
+        Doi-BanGiaoDo "t86(thêm dòng profile, $($la.Key))" (Ca-BanGiao -Dong $ho) 'settling_lech'
+    }
+    Doi-BanGiaoDo 't86(thêm dòng giao, ký tự ẩn trong từ khóa)' (Ca-BanGiao -Dong { param($t) $t; $t.Replace('ban-giao', "ban$([char]0x200B)-giao") }) 'ban_giao_thieu'
+    foreach ($loai in 'published', 'recovered', 'idle') { foreach ($cho in 'đầu', 'giữa', 'cuối') { # Quét đủ mọi dòng stdout, từ dòng đầu tiên tới dòng cuối cùng.
+        foreach ($dong in ([ordered]@{ 'giao' = '  parser ban-giao: published'; 'profile' = "$([char]0x200B)parser profile: khong-khoe — x; run y" }).GetEnumerator()) {
+            $ca = if ($loai -ceq 'published') { Ca-BanGiao } else { Ca-BanGiao -Outcome $loai -Khai { 'khong' } -Khong }
+            $ca.run.xen = @{ cho = $cho; text = $dong.Value }
+            Doi-BanGiaoDo "t86($loai, dòng $($dong.Key) thừa ở $cho)" $ca $(if ($dong.Key -ceq 'profile') { 'settling_lech' } elseif ($loai -ceq 'published') { 'ban_giao_thieu' } else { 'ban_giao_thua' })
+        }
+    } }
+    $le = [ordered]@{ 'dấu cách cuối' = { param($t) "$t " }; 'tab cuối' = { param($t) "$t`t" }; 'ký tự ẩn cuối' = { param($t) "$t$([char]0x200B)" }; 'dấu cách không ngắt cuối' = { param($t) "$t$([char]0xA0)" }; 'thừa một dấu cách đầu' = { param($t) " $t" }; 'thiếu một dấu cách đầu' = { param($t) $t.Substring(1) } }
+    foreach ($ten in $le.Keys) {
+        Doi-BanGiaoDo "t86(settling, $ten)" (Ca-BanGiao -Settling $le[$ten]) 'settling_lech'
+        Doi-BanGiaoDo "t86(dòng giao, $ten)" (Ca-BanGiao -Dong $le[$ten]) 'ban_giao_dang'
+    }
+}
+Ca 't84 noi that: runner.run, supervise, settle, stdout, W va so tren HDH gia => ket, DAT' {
+    $them = @('-HanGiay', '100', '-PacketLoopArtifactDir', 'D:\a b', '-ChiTiet')
+    $r = Kiem-ChuoiGia @{ that = 'published'; them = $them }
+    Doi-ChuoiGia $r 't84 published' 'ĐẠT' 'run,confirm,chot,xac,ket' $false 'ket' 'khoe' 'ket'
+    $giao = @($r.kq.dong | Where-Object { $_ -cmatch '^  parser ban-giao: published; ' })
+    $bang = ($r.kq.dong | Where-Object { $_ -cmatch 'ban_giao (\S+);' } | Select-Object -First 1) -creplace '^.*ban_giao (\S+);.*$', '$1'
+    if ($giao.Count -ne 1 -or $r.that.moc -cnotmatch [regex]::Escape("ban_giao $bang;")) { throw "t84 mục ben không giữ bàn giao W đã kiểm: $($giao.Count) dòng, $($r.that.moc)" }
+    $argv = @($r.that.argv); $dau = [array]::IndexOf($argv, '-HanRun') + 2
+    $toi = ConvertTo-Json -Compress -InputObject @($argv | Select-Object -Skip $dau); $goc = ConvertTo-Json -Compress -InputObject $them # Từng phần tử, đúng số lượng và thứ tự.
+    if ($dau -lt 2 -or -not [string]::Equals($toi, $goc, [StringComparison]::Ordinal)) { throw "t84 đối số chuyển tiếp tới wrapper: $toi, W nhận $goc" }
+    Doi-ChuoiGia (Kiem-ChuoiGia @{ that = 'idle' }) 't84 idle' 'ĐẠT' 'run,confirm,chot,xac,ket' $false 'ket' 'khoe' 'ket'
+    foreach ($ca in @('run-khac')) { Doi-ChuoiGia (Kiem-ChuoiGia @{ that = $ca }) "t84 $ca" 'ĐỎ' 'run' $false 'suspended' 'chan' 'khong_khoe' }
+    # Ranh giới của phép kiểm trước `confirm`: đổi đồng bộ cả hai dòng thì W không thấy, nhưng `chot` dựng lại dòng settling từ sổ nên từ chối; không bao giờ ĐẠT, sổ không mở.
+    $byteKhac = { param([string]$Cu, [string]$Moi) # Byte khác, vẫn JSON và vẫn đúng run; số byte và SHA-256 tính lại, sửa ở cả hai dòng.
+        $nho = @{}
+        { param($t)
+            if ($t -cmatch 'bytes (\d+); sha256 (\w+); hex (\w+)$') {
+                $cuDai, $cuSha, $hex = $Matches[1], $Matches[2], $Matches[3]; $hexMoi = $hex.Replace([Convert]::ToHexString([Text.Encoding]::ASCII.GetBytes($Cu)).ToLowerInvariant(), [Convert]::ToHexString([Text.Encoding]::ASCII.GetBytes($Moi)).ToLowerInvariant())
+                if ($hexMoi -ceq $hex) { throw 'KHONG DO DUOC: byte không đổi' }
+                $b = [Convert]::FromHexString($hexMoi); $nho.cu = ":${cuDai}:$cuSha"; $dai = "$($b.Length)"; $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($b)).ToLowerInvariant(); $nho.moi = ":${dai}:$sha"
+                $t.Substring(0, $t.IndexOf('bytes ')) + "bytes $dai; sha256 $sha; hex $hexMoi"
+            } elseif ($nho.cu) { $t.Replace($nho.cu, $nho.moi) } else { $t }
+        }.GetNewClosure()
+    }
+    foreach ($doi in @('id', { param($t) $t -creplace '(0A){16}', ('0B' * 16) }), @('D', { param($t) $t -creplace '; D 5\.000000;', '; D 4.000000;' }), @('parent', { param($t) $t -creplace '(0C){16}', ('0B' * 16) }), @('byte cùng độ dài', (& $byteKhac 'cleanup' 'cleanuq')), @('byte khác độ dài', (& $byteKhac 'cleanup' 'cleanups')), @('idle', { param($t) if ($t -cnotmatch 'ban-giao:') { $t -creplace 'settling — published', 'settling — idle' -creplace 'ban_giao \S+;', 'ban_giao khong;' } })) {
+        Doi-ChuoiGia (Kiem-ChuoiGia @{ that = 'published'; doi = $doi[1] }) "t84 đổi đồng bộ $($doi[0])" 'ĐỎ' 'run,confirm,chot' $true 'suspended' 'chan' 'chot'
+    }
+    # Trường chỉ sổ xác minh được (H, quyet_luc, idle hay recovered): giá trị khác mà vẫn đúng dạng thì `confirm` hoặc `chot` từ chối.
+    $luiMot = { param($t, $truong) [regex]::Replace($t, "(?<=; $truong )[0-9.]+", { param($x) Moc6 ([double]::Parse($x.Value, [cultureinfo]::InvariantCulture) - 0.001) }) }
+    Doi-ChuoiGia (Kiem-ChuoiGia @{ that = 'published'; doi = { param($t) if ($t -cmatch 'settling —') { & $luiMot $t 'quyet_luc' } else { $t } }.GetNewClosure() }) 't84 đổi quyet_luc' 'ĐỎ' 'run,confirm,chot' $true 'suspended' 'chan' 'chot'
+    Doi-ChuoiGia (Kiem-ChuoiGia @{ that = 'published'; doi = { param($t) if ($t -cmatch 'settling —') { & $luiMot $t 'H' } else { $t } }.GetNewClosure() }) 't84 đổi H' 'ĐỎ' 'run,confirm' $true 'suspended' 'chan' 'confirm_lech'
+    Doi-ChuoiGia (Kiem-ChuoiGia @{ that = 'published'; doi = { param($t) & $luiMot $t 'H' }.GetNewClosure() }) 't84 đổi H ở mọi dòng' 'ĐỎ' 'run,confirm,chot' $true 'suspended' 'chan' 'chot'
+    Doi-ChuoiGia (Kiem-ChuoiGia @{ that = 'idle'; doi = { param($t) $t -creplace 'settling — idle', 'settling — recovered' } }) 't84 idle thành recovered' 'ĐỎ' 'run,confirm,chot' $true 'suspended' 'chan' 'chot'
+}
+Ca 't85 wrapper that dung bien nhan: run_id cua grant nam trong byte gui di' {
+    . (Nap-ChuoiW @('Chay-PacketLoop'))
+    $gui = [Collections.Generic.List[object]]::new(); $runGrant = 'ab' * 16
+    function Nhan-BackendParser { @{ run_id = $runGrant; region = 'A'; stage = $null } }
+    function Chay-WorkerParser { param($Path, $Leaf, $CleanupMs, $Trace, $Region) $Trace.reason = 'completed'; @{ owner = @{ id = 'A'; handle = [IO.MemoryStream]::new() }; directory = $TamCa; identity = 'A'; root = $TamCa } }
+    function Mo-ThuMucParser { param($Path, $Identity, [switch]$Pin) @{ id = $Identity; path = $Path; handle = [IO.MemoryStream]::new() } }
+    function Chay-PhaParser { [pscustomobject]@{ Ten = 'x'; Rc = 1; TrangThai = 'ĐỎ'; NhatKy = ''; Reason = 'exit_code' } }
+    function Vang-TenParser { $true }
+    function Trong-Checkout { $false }
+    function Goi-RunnerParser { param($Request, [int]$Ms) $gui.Add($Request); @{} }
+    function Noi { param($s) }
+    $ParserGrant = 'g'; $HanGiay = 100; $PacketLoopArtifactDir = $null; $ChiTiet = $false; $NhatKy = Join-Path $TamCa ('t85-' + [guid]::NewGuid().ToString('N')); $Goc = $TamCa; $KetQua = [Collections.ArrayList]::new(); $py = @{ Interpreter = 'fixture' }
+    Chay-PacketLoop 'packet-loop selftest' @('fixture-selftest') -HanRun (Moc6 ((Doc-Gio) + 95))
+    $cong = @($gui | Where-Object { $_.op -eq 'publish' })
+    if ($cong.Count -ne 1) { throw "t85 wrapper gửi publish $($cong.Count) lần: $(($gui | ForEach-Object { $_.op }) -join ',')" }
+    $chu = [Text.Encoding]::UTF8.GetString([Convert]::FromHexString($cong[0].data)); $bn = $chu | ConvertFrom-Json -AsHashtable
+    if (-not [string]::Equals($bn['run_id'], $runGrant, [StringComparison]::Ordinal) -or [regex]::Matches($chu, '"run_id"').Count -ne 1) { throw "t85 biên nhận nêu run_id '$($bn['run_id'])', $([regex]::Matches($chu, '"run_id"').Count) lần; cần run của grant, một lần" }
 }
 Ca 't65 settling in H 30, confirm o 31 s => DO luc 30 s; W lay H tu dong' {
     $r = Kiem-ChuoiGia @{ H = '30.000000'; confirm = @{ at = 31.0; exit = 31.1; drain = 31.2 } }

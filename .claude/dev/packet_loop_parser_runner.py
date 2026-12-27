@@ -287,8 +287,39 @@ def us(value):
 def role_of(data):
     """`kind`, or for a certification `xac:<nguoi>`: the roles the grammar and the schema distinguish."""
     return f"xac:{data.get('nguoi')}" if data.get("kind") == "xac" else data.get("kind")
+def told(E, event, role):
+    """The one reply of this record in the evidence; {} when it is missing or not alone. An object is sealed once and by the keeper: a `seal` of any other role counts too, so it cannot stand beside the keeper's."""
+    found = [note for note in E.get("trace") or () if note.get("event") == event and (event == "seal" or note.get("role") == role)]
+    return found[0].get("reply") or {} if len(found) == 1 and found[0].get("role") == role else {}
+def ban_giao(E):
+    """What the caller must find in its hands (Y2), from the observer's side: the ID and the bytes the observer read, and the ID of the publication directory as the launcher's own creating reference showed it; `khong` for an outcome that published nothing. Computed from the evidence every time, so the line the caller checked and the line `chot` rebuilds under the lock are one statement."""
+    if E.get("outcome") != "published":
+        return "khong"
+    seen = told(E, "read", "observer")
+    data = bytes.fromhex(seen.get("hex") or "")
+    return f"{seen.get('id')}:{E.get('dir_id')}:{len(data)}:{digest(data)}"
+def ban_giao_line(run_id, E):
+    """The handoff itself, by value: the caller never opens a name. ID, directory and digest are what the keeper answered when it sealed the object, the bytes are what the observer read: the caller holds this line against the settling line, which carries the other side of each."""
+    kept, data = told(E, "seal", "keeper"), bytes.fromhex(E["hex"])
+    return f"parser ban-giao: published; run {run_id}; id {kept.get('id')}; parent {kept.get('dir')}; bytes {len(data)}; sha256 {kept.get('sha256')}; hex {data.hex()}"
+def strict_json(data):
+    """One JSON text with one meaning: UTF-8, no member named twice once its escapes are read, no NaN or infinity. Raises ValueError otherwise."""
+    def pairs(items):
+        if len({name for name, _ in items}) != len(items):
+            raise ValueError("a member is named twice")
+        return dict(items)
+    def refuse(constant):
+        raise ValueError(f"not a JSON number: {constant}")
+    return json.loads(bytes(data).decode("utf-8"), object_pairs_hook=pairs, parse_constant=refuse)
+def payload_run(data):
+    """The run a receipt names at the root of its own sealed bytes, or None."""
+    try:
+        return strict_json(data).get("run_id")
+    except (AttributeError, RecursionError, ValueError):
+        return None
 def settling_line(st):
-    return f"parser profile: settling — {(st.get('E') or {}).get('outcome')}; C {st['C']}; D {st['D']}; run {st['run_id']}; H {st['H']}; quyet_luc {st['quyet_luc']}"
+    E = st.get("E") or {}
+    return f"parser profile: settling — {E.get('outcome')}; C {st['C']}; D {st['D']}; run {st['run_id']}; ban_giao {ban_giao(E)}; H {st['H']}; quyet_luc {st['quyet_luc']}"
 def chot_line(ben, H):
     return f"parser chot: ben; run {ben.data['run_id']}; C {ben.data['C']}; H {H}; seq {ben.seq}; sha256 {digest(ben.raw)}; id {ben.id}; moc {digest(ben.data['moc_truoc_chot'].encode())}"
 def xac_line(xac, xong):
@@ -389,6 +420,8 @@ def bound_evidence(inf, st, key, platform_name):
         return "E.trace: mốc quan sát giảm"
     if E.get("outcome") not in HEALTHY or judge(E) != E["outcome"]:
         return "E.outcome"
+    if E["outcome"] == "published" and payload_run(bytes.fromhex(E["hex"])) != inf["run_id"]:
+        return "E.hex: run_id"
     if digest(E) != st.get("digest_E"):
         return "digest_E"
     return None
@@ -1097,7 +1130,7 @@ def perform(state, request):
             made = identity(msvcrt.get_osfhandle(stream.fileno()) if WINDOWS else stream.fileno())
         state["kept"] = proven(opened(base / TMP, 0x80010000, 1) if WINDOWS else os.open(base / TMP, os.O_RDONLY | os.O_NOFOLLOW), made, "the sealed object changed before the keeper held it")
         marks.append(now())  # Identified, closed for writing, opened again for read and delete, and proven to be the same object.
-        return dict(id=made, sha256=digest(content(state["kept"])), ms=[round((after - before) * 1000) for before, after in zip(marks, [*marks[1:], now()])])  # `ms`: what this role itself spent on each step, in milliseconds: directory proof and name lookup, exclusive creation, write, flush, the change from writer to holder, and the hash. A raw observation for whoever reads a seal that missed C-3 s (it arrives with the late reply): it says where the time went, and it decides nothing.
+        return dict(id=made, sha256=digest(content(state["kept"])), dir=identity(state["dir"]), ms=[round((after - before) * 1000) for before, after in zip(marks, [*marks[1:], now()])])  # `ms`: what this role itself spent on each step, in milliseconds: directory proof and name lookup, exclusive creation, write, flush, the change from writer to holder, and the hash. A raw observation for whoever reads a seal that missed C-3 s (it arrives with the late reply): it says where the time went, and it decides nothing.
     if op == "give":  # A copy for another role while the original stays here. POSIX roles find the object again by identity under the held directory.
         copy = ctypes.c_void_p()
         if WINDOWS:
@@ -1284,6 +1317,11 @@ def judge(evidence, final=True):
         return "unconfirmed"
     holders = {*ROLES, *(evidence.get("holders") or ()), *(note.get("role") for note in trace if note.get("event") == "stopped")}  # The roles that always exist, the holders the controller declared, and whoever else left a stop record.
     ready = [note for note in trace if note.get("event") == "ready" and "role" not in note]  # The controller's one conclusion on readiness. It is not taken on its word: each asked role's own answer must show the same.
+    def delivered(shown):  # The bytes the caller is handed are the ones the observer read, they hash to the sealed digest, and the keeper sealed them in the very directory the launcher made (Astra-4).
+        try:
+            return evidence.get("hex") == shown["reply"].get("hex") and digest(bytes.fromhex(evidence["hex"])) == sealed["sha256"] and bool(evidence.get("dir_id")) and told(evidence, "seal", "keeper").get("dir") == evidence["dir_id"]
+        except (KeyError, TypeError, ValueError):
+            return False
     def able(role):  # The positive proof of one role, in its own single answer before C: it is the role it was started as; a worker probe has itself written in its region; and where the OS separates the principals, every write right a lowered role asked for was denied.
         reply = (got("ready", role, cutoff) or {}).get("reply") or {}
         return reply.get("role") == role and (role != "worker" or reply.get("wrote") is True) and (role not in LOWERED or ready[0].get("readers") != "os-verified" or bool(reply.get("denied")) and all(mark is True for mark in reply["denied"]))
@@ -1298,7 +1336,7 @@ def judge(evidence, final=True):
     if not any(note.get("event") == "seal" for note in trace):  # Nothing was claimed: both names must be observed absent.
         return "idle" if closed and all(got("absent", "observer", cutoff, path=name, absent=True) for name in names) else "unconfirmed"
     handed = all(got("adopt", role, cutoff - START, id=sealed.get("id"), pid=receivers.get(role, "unproven")) for role in ("recovery", "publisher"))  # Both handoffs acknowledged with the sealed identity before the permit window closed, each by the very process that was proven to be that role: an acknowledgment from any other process, or for a role whose receiver was never proven, is no handoff.
-    if closed and handed and len(sealed) == 2 and sealed.get("sha256") == evidence.get("expected") and got("permit", None, cutoff - START) and got("install", "publisher", cutoff - CONFIRM, installed=True) and got("read", "verifier", cutoff - CONFIRM, **sealed) and got("held", "keeper", cutoff - CONFIRM, id=sealed.get("id")) and (not final or got("read", "observer", cutoff, **sealed)):
+    if closed and handed and len(sealed) == 2 and sealed.get("sha256") == evidence.get("expected") and got("permit", None, cutoff - START) and got("install", "publisher", cutoff - CONFIRM, installed=True) and got("read", "verifier", cutoff - CONFIRM, **sealed) and got("held", "keeper", cutoff - CONFIRM, id=sealed.get("id")) and (not final or delivered(got("read", "observer", cutoff, **sealed))):
         return "published"
     limit = cutoff - TAIL
     quiet = [got("stopped", role, limit, gone=True) for role in ROLES[:4]]
@@ -1324,7 +1362,7 @@ class Lifecycle:
     def note(self, event, **data):
         self.trace.append(dict(event=event, n=len(self.trace) + 1, at=round(now(), 4), **data))  # `n`: this observation's own number, in the order the controller made it.
     def evidence(self, **observed):
-        return dict(trace=self.trace, cutoff=self.cutoff, sealed=self.sealed, expected=self.expected, names=self.names, holders=sorted(self.actors), receivers=self.peers, roots={role: actor.process.pid for role, actor in self.actors.items()}, **observed)  # `holders`: declared by the controller from the actors it started, so a stop record that is missing cannot go unnoticed. `receivers`: the proven process of each role; `roots`, the processes the controller itself started, only show a reader of the log whether a launcher stood in between.
+        return dict(trace=self.trace, cutoff=self.cutoff, sealed=self.sealed, expected=self.expected, names=self.names, dir_id=self.common["dir_id"], holders=sorted(self.actors), receivers=self.peers, roots={role: actor.process.pid for role, actor in self.actors.items()}, **observed)  # `holders`: declared by the controller from the actors it started, so a stop record that is missing cannot go unnoticed. `receivers`: the proven process of each role; `roots`, the processes the controller itself started, only show a reader of the log whether a launcher stood in between.
     def ask(self, role, limit, **message):
         reply = self.actors[role].ask(limit, **self.common, **message) if role in self.actors else None  # A role that was never started answers nothing.
         if reply and role in ROLES[2:4] and self.fixture.get("tamper") == dict(install="lost", read="late").get(message["op"], 0):  # Mocked observations: a dropped acknowledgment, or a confirmation that only arrives after C-1 s. Kept as late evidence, never used.
@@ -1431,10 +1469,10 @@ class Lifecycle:
         mine, closed = [handle for handle in self.owned + [actor.job for actor in self.actors.values()] if handle] if WINDOWS else list(self.owned), []
         bounded(limit, lambda: [closed.append(shut(handle)) for handle in mine])  # Off the decision thread, like every other close: closing a directory reference is a file operation, and it can wait behind a holder's unfinished one on the same directory. Awaited no longer than C; nothing is waited for after it.
         self.note("released", closed=(done := list(closed)) + [None] * (len(mine) - len(done)))  # Every reference the launcher opened for this run (publication directory, run region) and every Job handle, closed last, in this order; each result is recorded and judged. None: not shown closed by C, which is judged like a close that failed.
-        result, late = self.evidence(**observed), {role: actor.late for role, actor in self.actors.items() if actor.late}
+        result, late = self.evidence(**observed, hex=seen.get("hex")), {role: actor.late for role, actor in self.actors.items() if actor.late}
         self.outcome = judge(result) if self.outcome in HEALTHY else self.outcome
         held = sorted({hold.split("#")[0] for note in self.trace if note["event"] == "stopped" for hold in note["reply"]["released"]})  # Hold points with an occurrence the witness saw held when its actor's forced stop began and free once that actor was gone: only the stop ended it.
-        return dict(result, outcome=self.outcome, held=held, late=late, hex=seen.get("hex"), signs={sign: at for actor in self.actors.values() for sign, at in actor.signs.items()})
+        return dict(result, outcome=self.outcome, held=held, late=late, signs={sign: at for actor in self.actors.values() for sign, at in actor.signs.items()})
 class Channel:
     """The one typed channel to the controller wrapper, under the name the launcher chose for this run. Its peer is identified through the OS. On WSL2 the launcher listens on a socket it hands to the run UID. On Windows the lowered wrapper cannot write to an object the launcher makes, so the wrapper serves the pipe (an object of its own integrity level) and the launcher connects to it, then asks the OS which process serves the end it reached: another process that took the name first is a peer mismatch, and the claim is refused."""
     def __init__(self, path, run_id, uid):
@@ -1531,10 +1569,12 @@ def supervise(config, run_id, key, forward, deadline, guard=(), fixed=None):
             reply = cycle.ask(custodian, min(now() + 10, (cutoff or deadline) - START), op={"seal": "seal-stage"}.get(op, op), **fields) or dict(error="provisioner did not answer in time")
         elif op == "publish" and cutoff and not cycle.publish_started:  # One publication: a release first leaves it open, a second publish is refused.
             payload = bytes.fromhex(request["data"])
-            if json.loads(payload).get("cleanup") is not True:  # The receipt itself says that its stage was retained or not shown removed. It is still published, as evidence, but this run leaves the profile blocked.
+            if foreign := payload_run(payload) != run_id:  # The receipt names its run inside the bytes that are sealed; one that names another run, or none, is never published for this one (Y2).
+                cycle.note("foreign")
+            elif json.loads(payload).get("cleanup") is not True:  # The receipt itself says that its stage was retained or not shown removed. It is still published, as evidence, but this run leaves the profile blocked.
                 cycle.note("retained")
-            shown = cycle.publish(payload, cutoff)
-            reply = shown or dict(error=f"publication {cycle.outcome}")
+            shown = None if foreign else cycle.publish(payload, cutoff)
+            reply = shown or dict(error="receipt of another run" if foreign else f"publication {cycle.outcome}")
         else:
             abandoned, reply = op == "abandon", {} if op == "abandon" else dict(error="unknown or repeated request")
         line = json.dumps(dict(reply, seq=request.get("seq"))).encode() + b"\n"
@@ -1547,8 +1587,7 @@ def supervise(config, run_id, key, forward, deadline, guard=(), fixed=None):
     outcome = "uncontained" if not (wrapper.job and (WINDOWS or "pid" in entered)) else "exit_late" if late or exited > (cutoff or deadline) else "silent_exit" if silent else result["outcome"]  # A wrapper whose containment was not confirmed never ran: an explicit failure, not an idle run.
     if outcome == "published":  # Announced here and nowhere earlier: after the final observation, by the launcher that made it. The caller consumes the delivered bytes, which the reader role read through its one open while the keeper still held the object.
         print(f"  biên nhận parser: {shown['path']}", flush=True)
-        print(f"  parser receipt verified: {shown['id']} {shown['sha256']}", flush=True)
-        print(f"  parser receipt delivered: {result['hex']}", flush=True)
+        print(f"  {ban_giao_line(run_id, result)}", flush=True)  # From the evidence alone: every reference of this run is closed by now.
     return outcome, 1 if code is None else code, dict(result, exit_code=code, outcome=outcome)
 RUN_ID = re.compile(r"[0-9a-f]{32}")
 def seconds(value, what="C"):

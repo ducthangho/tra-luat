@@ -125,7 +125,11 @@ def admit(launch, site):
         return f"{type(exc).__name__}: {exc}"
 def bound(admitted, base):
     """Mocked binding of real fixture records to an admitted run: its run ID, ledger key and run deadline C − D, an exit inside the cutoff, and the wrapper role of this platform as a declared holder seen stopped under the next observation number. Only a supervised lab run produces these for real."""
-    evidence = json.loads(json.dumps(base))
+    text = json.dumps(base)
+    if base.get("outcome") == "published":  # The receipt names its run inside the sealed bytes: the fixture's own payload is replaced by one that names this run, with its digest, everywhere at once.
+        data = json.dumps(dict(run_id=admitted.run_id)).encode()
+        text = text.replace(base["hex"], data.hex()).replace(base["sealed"]["sha256"], runner.digest(data))
+    evidence = json.loads(text)
     role = "wrapper" if runner.WINDOWS else "namespace"
     evidence["trace"].append(dict(event="stopped", role=role, n=len(evidence["trace"]) + 1, at=round(evidence["cutoff"] - 0.4, 4), reply=dict(gone=True, running=0, holding=[], released=[])))
     evidence["holders"].append(role)
@@ -141,7 +145,7 @@ def settled(admitted, evidence, late=0.0, confirm=None):
         return f"{type(exc).__name__}: {exc}"
 def returned(admitted, site, evidence, late=0.0, run=None, hook=None):
     """The caller's step: `confirm` of that run (or `run`) on the same clock, 0.15 s before the cutoff or `late` seconds later. True only when `available` was written; `hook` mocks a write whose flush returns after H."""
-    site.clock.t = evidence["cutoff"] - 0.15 + late
+    site.clock.t = evidence["cutoff"] - 0.15 + late if late != 0.15 else float(mark(evidence["cutoff"]))  # `late=0.15` means H itself, as the ledger writes it: the sum above, or the raw cutoff, can fall just below that mark.
     if hook:
         site.fs.hooks[("flush", named(max(int(name[:12]) for name in site.fs.objs if runner.ENTRY.fullmatch(name)) + 1))] = hook
     try:
@@ -375,11 +379,14 @@ def refusal(step, *given, **named_args):
     except (runner.Refused, runner.Late, OSError) as exc:
         return f"{type(exc).__name__}: {exc}"
     return None
-def said(step, *given, **named_args):
+def heard(step, *given, **named_args):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         rc = step(*given, **named_args)
-    return rc, out.getvalue().strip()
+    return rc, out.getvalue()
+def said(step, *given, **named_args):
+    rc, out = heard(step, *given, **named_args)
+    return rc, out.strip()
 @contextlib.contextmanager
 def patched(owner, attribute, value):
     old = getattr(owner, attribute)
@@ -1724,7 +1731,7 @@ def _():
 def stub_cycle():
     cycle = object.__new__(runner.Lifecycle)
     cycle.fixture, cycle.trace, cycle.outcome, cycle.cutoff, cycle.sealed, cycle.expected, cycle.handed, cycle.peers, cycle.owned = {}, [], "idle", None, {}, None, [], {}, []
-    cycle.names, cycle.publish_started = ["/sim/receipt.json", "/sim/receipt.tmp"], False
+    cycle.names, cycle.publish_started, cycle.common = ["/sim/receipt.json", "/sim/receipt.tmp"], False, dict(dir_id="D1")
     class Role:
         process, late, signs, job = type("P", (), dict(pid=1))(), [], {}, None
     cycle.actors = {"observer": Role()}
@@ -1870,6 +1877,210 @@ def _():
 def _():
     qualify_control(qroot() / "build")
     qualify_reason(6, qlab(qroot() / "sai-build", record_profile=dict(build={name: "0" * 64 for name in runner.BUILD})))
+# ---- Bàn giao (Y2): dòng, trường, byte và run.
+REF, CHA = "0A" * 24, "0C" * 24
+def payload(run):
+    return json.dumps(dict(cleanup=True, run_id=run)).encode()
+def published(lab, run, change=None):
+    """The synthetic idle evidence turned into one complete publication; `change` edits it before it is numbered."""
+    E, data = lab.evidence(run), payload(run)
+    sealed, kinds = dict(id=REF, sha256=runner.digest(data)), lambda event: [entry for entry in E["trace"] if entry["event"] == event]
+    E.update(trace=[*kinds("ready"), dict(event="seal", role="keeper", reply=dict(sealed, dir=CHA)), *(dict(event="adopt", role=who, reply=dict(id=REF, pid=pid)) for who, pid in (("recovery", 1), ("publisher", 2))), dict(event="permit"), dict(event="install", role="publisher", reply=dict(installed=True)), dict(event="read", role="verifier", reply=dict(sealed)), dict(event="held", role="keeper", reply=dict(id=REF)),
+        dict(event="read", role="observer", reply=dict(sealed, hex=data.hex())), dict(event="close", role="keeper", reply=dict(closed=[True, True])), *kinds("stopped"), *kinds("released")], sealed=sealed, expected=sealed["sha256"], receivers=dict(recovery=1, publisher=2), hex=data.hex(), dir_id=CHA, outcome="published")
+    if change:
+        change(E)
+    E["trace"] = [dict(entry, n=index, at=round(10.5 + 0.05 * index, 4)) for index, entry in enumerate(E["trace"], 1)]
+    E["exit_at"] = float(round(E["trace"][-1]["at"] + 0.1, 4))
+    return E
+def of(E, event, role):
+    return next(entry for entry in E["trace"] if (entry["event"], entry.get("role")) == (event, role))
+def only(what, change, judged=True):
+    """One change in an otherwise complete publication: unbroken it settles; broken, the predicate (unless `judged` says the ledger alone decides), the settlement and the next admission all refuse."""
+    lab = Lab().to(R1, "inflight")
+    whole = published(lab, R1)
+    need(runner.judge(whole) == "published" and lab.settle(R1, E=whole)[0] == "settling", f"đối chứng dương không còn khỏe: {runner.judge(whole)}")
+    lab = Lab().to(R1, "inflight")
+    broken = published(lab, R1, change)
+    need(runner.judge(broken) == ("unconfirmed" if judged else "published"), f"{what}: judge nói {runner.judge(broken)}")
+    state = lab.settle(R1, E=broken)[0]
+    need(state != "settling", f"{what}: bảng E của sổ vẫn nhận")
+    need(refusal(lab.admit, R2), f"{what}: admission kế vẫn nhận")
+@case("tc-bg-dong")
+def _():
+    lab = Lab().to(R1, "inflight")
+    E, data = published(lab, R1), payload(R1)
+    line, sha = runner.settling_line(lab.settle(R1, E=E)[1]), runner.digest(data)
+    need(f"; ban_giao {REF}:{CHA}:{len(data)}:{sha}; H " in line, line)
+    need(runner.ban_giao_line(R1, E) == f"parser ban-giao: published; run {R1}; id {REF}; parent {CHA}; bytes {len(data)}; sha256 {sha}; hex {data.hex()}", "dòng bàn giao sai grammar")
+    other = data.hex() + "20"
+    def shown(E):  # Every value the two lines carry, by its own name.
+        parts, (ref, parent, count, sha) = dict(part.split(" ", 1) for part in runner.ban_giao_line(R1, E).split("; ")[1:]), runner.ban_giao(E).split(":")
+        return {**{f"giao.{name}": value for name, value in parts.items()}, "settling.id": ref, "settling.parent": parent, "settling.bytes": count, "settling.sha256": sha}
+    for name, change, moved in (  # One source changed at a time: exactly the values the specification takes from it move.
+            ("seal.id", lambda E: of(E, "seal", "keeper")["reply"].update(id="0B" * 24), {"giao.id"}), ("seal.dir", lambda E: of(E, "seal", "keeper")["reply"].update(dir="0B" * 24), {"giao.parent"}),
+            ("seal.sha256", lambda E: of(E, "seal", "keeper")["reply"].update(sha256="e" * 64), {"giao.sha256"}), ("E.hex", lambda E: E.update(hex=other), {"giao.bytes", "giao.hex"}),
+            ("observer.id", lambda E: of(E, "read", "observer")["reply"].update(id="0B" * 24), {"settling.id"}), ("observer.hex", lambda E: of(E, "read", "observer")["reply"].update(hex=other), {"settling.bytes", "settling.sha256"}),
+            ("dir_id", lambda E: E.update(dir_id="0B" * 24), {"settling.parent"}), ("observer.sha256", lambda E: of(E, "read", "observer")["reply"].update(sha256="e" * 64), set()),
+            ("verifier", lambda E: of(E, "read", "verifier")["reply"].update(id="0B" * 24, sha256="e" * 64), set()), ("sealed", lambda E: E["sealed"].update(id="0B" * 24, sha256="e" * 64), set()), ("expected", lambda E: E.update(expected="e" * 64), set())):
+        changed = json.loads(json.dumps(E))
+        change(changed)
+        before, after = shown(E), shown(changed)
+        need({key for key in before if before[key] != after[key]} == moved, f"đổi {name} làm đổi {sorted(key for key in before if before[key] != after[key])}, cần {sorted(moved)}")
+    need({runner.ban_giao(dict(E, outcome=outcome)) for outcome in ("recovered", "idle")} == {"khong"}, "recovered hay idle vẫn khai bàn giao")
+@case("tc-bg-cung-do-dai-sai-byte")
+def _():
+    other = payload(R2).hex()
+    only("byte khác cùng độ dài", lambda E: (E.update(hex=other), of(E, "read", "observer")["reply"].update(hex=other)))
+@case("tc-bg-hex-khac-luot-doc")
+def _():
+    only("lượt đọc của observer có byte khác", lambda E: of(E, "read", "observer")["reply"].update(hex=(payload(R1) + b" ").hex()))
+    only("không có byte nào", lambda E: (E.update(hex=None), of(E, "read", "observer")["reply"].pop("hex")))
+@case("tc-bg-sai-id")
+def _():
+    only("observer đọc định danh khác", lambda E: of(E, "read", "observer")["reply"].update(id="0B" * 24))
+    only("observer báo SHA-256 khác", lambda E: of(E, "read", "observer")["reply"].update(sha256="e" * 64))
+@case("tc-bg-sai-cha")
+def _():
+    only("keeper niêm ở thư mục khác", lambda E: E.update(dir_id="0D" * 24))
+    only("không ai nêu thư mục", lambda E: (E.update(dir_id=None), of(E, "seal", "keeper")["reply"].update(dir=None)))
+    only("vai khác trả lời seal", lambda E: of(E, "seal", "keeper").update(role="publisher"))  # The answer of another role is not the keeper's.
+    only("keeper trả lời seal hai lần", lambda E: E["trace"].insert(E["trace"].index(of(E, "seal", "keeper")) + 1, json.loads(json.dumps(of(E, "seal", "keeper")).replace(CHA, "0D" * 24))))  # Two answers to one seal: which directory it was is unknown.
+    only("vai khác cũng trả lời seal", lambda E: E["trace"].insert(E["trace"].index(of(E, "seal", "keeper")) + 1, dict(of(E, "seal", "keeper"), role="publisher")))
+@case("tc-bg-run-trong-byte")
+def _():
+    def foreign(E):  # Consistent everywhere: only the run named inside the bytes is another one.
+        old, new = payload(R1), payload(R2)
+        E.update(json.loads(json.dumps(E).replace(old.hex(), new.hex()).replace(runner.digest(old), runner.digest(new))))
+    only("run khác trong byte", foreign, judged=False)
+    idle = Lab().to(R1, "inflight")
+    try:
+        state = idle.settle(R1, E=idle.evidence(R1))[0]
+    except Exception as exc:  # An idle run hands over no bytes: nothing there to read.
+        state = f"{type(exc).__name__}: {exc}"
+    need(state == "settling", f"bảng E từ chối lượt idle: {state}")
+    for what, data, want in (("đúng", payload(R1), R1), ("viết bằng ký tự thoát", payload(R1).replace(b"run_id", b"run\\u005fid"), R1), ("lặp", b'{"run_id": "x", "run_id": "%s"}' % R1.encode(), None), ("lặp qua ký tự thoát", b'{"run\\u005fid": "x", "run_id": "%s"}' % R1.encode(), None),
+                             ("lặp ngược", b'{"run_id": "%s", "run\\u005fid": "x"}' % R1.encode(), None), ("lồng", b'{"a": {"run_id": "%s"}}' % R1.encode(), None), ("NaN", b'{"a": NaN, "run_id": "%s"}' % R1.encode(), None), ("Infinity", b'{"a": -Infinity, "run_id": "%s"}' % R1.encode(), None), ("khóa khác lặp", b'{"a": 1, "a": 1, "run_id": "%s"}' % R1.encode(), None), ("khóa lồng lặp", b'{"a": {"b": 1, "\\u0062": 1}, "run_id": "%s"}' % R1.encode(), None),
+                             ("UTF-16", payload(R1).decode().encode("utf-16"), None), ("có BOM", b"\xef\xbb\xbf" + payload(R1), None), ("lồng quá sâu", b"[" * 200000, None), ("không phải object", b"[]", None), ("không phải UTF-8", b"\xff", None), ("vắng", b"{}", None)):
+        try:
+            seen = runner.payload_run(data)
+        except Exception as exc:  # Never an exception to its caller either.
+            seen = type(exc).__name__
+        need(seen == want, f"run trong byte, ca {what}: {seen}")
+# ---- Nối thật: `runner.run` với Lifecycle, `judge`, sổ và dòng lệnh thật; chỉ hệ điều hành, tiến trình và kênh là giả.
+class FakeOs:
+    """`os` as the POSIX branch of the runner sees it, on either host: the calls that would need another identity, a process or a descriptor answer from here, everything else is the real module."""
+    def __init__(self, uids):
+        self.uids = uids
+    def __getattr__(self, name):
+        return getattr(os_real, name)
+    def urandom(self, count):
+        return b"\0" * count
+    def stat(self, path, **more):
+        return type("St", (), dict(st_uid=self.uids[int(str(path).split("/")[2])])) if str(path).startswith("/proc/") else os_real.stat(path, **more)
+    chown = killpg = kill = lambda self, *_: None
+    dup = lambda self, fd: 9
+os_real = runner.os
+REF16, CHA16 = "0A" * 16, "0C" * 16  # The width of an ID on the POSIX branch simulated here.
+class World:
+    """The simulated host of one run: one publication directory object, one receipt object, one channel script."""
+    def __init__(self, tmp, run, how):
+        self.tmp, self.run, self.how, self.made, self.starts, self.data, self.shown, self.ids, self.argv, self.replies, self.trace, self.asked = tmp, run, how, [], [], None, False, {}, None, [], [], None
+    def created(self, path, *_):
+        os_real.makedirs(path)
+        handle = 100 + len(self.made)
+        self.made.append(Path(path).name)
+        self.ids[handle] = CHA16 if len(self.made) == 1 else "0E" * 16
+        return handle
+    def actor(self, role, argv=None, **options):
+        world, pid = self, 50 + len(self.starts)
+        self.starts.append(role)
+        class Fake:
+            job, late, signs, kin = 1, [], dict(exit=0), []
+            process = type("P", (), dict(pid=pid, returncode=0, poll=lambda self: None, kill=lambda self: None))()
+            left, family, member = (lambda self: 0), (lambda self: ([], True)), (lambda self, asked: asked)
+            def ask(self, limit, op, **more):
+                return world.answer(role, pid, op, more)
+        runner.os.uids[pid] = (options.get("user") or 0)
+        return Fake()
+    def answer(self, role, pid, op, more):
+        sha = self.data and runner.digest(self.data)
+        self.argv = more.get("argv") or self.argv
+        if op == "seal":
+            self.data = bytes.fromhex(more["data"])
+            return dict(id=REF16, sha256=runner.digest(self.data), dir=more["dir_id"])
+        if op == "ready":
+            return dict(role=role, pid=pid, wrote=role == "worker" or None, denied=[True] * len(runner.WRITES) * len(runner.cells(role, more)) if role in runner.LOWERED else None)
+        if op == "install":
+            self.shown = True
+        return {"loaded": dict(pid=pid), "enter": dict(pid=77, principal="p"), "give": dict(handle=7, to=more.get("pid")), "adopt": dict(id=REF16, pid=pid), "held": dict(id=REF16, pid=pid), "install": dict(installed=True), "read": dict(id=REF16, sha256=sha, **(dict(hex=self.data.hex()) if more.get("whole") else {})) if self.data else None,
+                "close": dict(closed=[True, True] if self.data else []), "absent": dict(path=more.get("path"), absent=True)}.get(op)
+    def channel(self, *_):
+        lines, hello = runner.queue.Queue(), dict(op="hello", nonce="00" * 16)
+        publish = dict(op="publish", data=payload(R3 if self.how == "run-khac" else self.run).hex(), cutoff=60.0)
+        for line in (hello, dict(op="abandon", cutoff=60.0) if self.how == "idle" else publish):
+            lines.put(line)
+        return type("Kenh", (), dict(lines=lines, name="kenh", peer=(77, 1000), write=lambda _, data: self.replies.append(json.loads(data))))()
+@contextlib.contextmanager
+def host(lab, run, how="published"):
+    """`runner.run` on this lab's ledger and clock, with everything below the OS boundary replaced. Every reading of the counter moves it by 0.1 ms."""
+    def now():
+        lab.clock.t += 0.0001
+        return lab.clock.t
+    with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as stack:
+        world, lab.fs.path = World(tmp, run, how), "/sim/so"
+        def judge(evidence, final=True, real=runner.judge):  # The real predicate; only the trace it was last asked about is kept, for the message of a red case.
+            seen = real(evidence, final)
+            if not final and world.asked is None:  # At the first question only: would the one missing observation, the observer's own read, have settled it?
+                read = dict(event="read", role="observer", n=len(evidence["trace"]) + 1, at=evidence["trace"][-1]["at"], reply=dict(evidence["sealed"], hex=world.data.hex()))
+                world.trace, world.asked = list(evidence["trace"]), real(dict(evidence, trace=[*evidence["trace"], read], hex=world.data.hex()), final)
+            return seen
+        config = dict(du_tru_giay=lab.D, run_seconds=1000, store=tmp, uids=[1000, 1001], pwsh="pwsh")
+        dead = set()
+        def shut(handle):
+            dead.add(handle)
+            return True
+        def identity(handle):
+            if handle in dead:
+                raise OSError(errno.EBADF, "handle đã đóng")
+            return world.ids[handle]
+        for name, value in dict(WINDOWS=False, judge=judge, os=FakeOs({}), now=now, created=world.created, Actor=world.actor, NativeFs=lambda *_: lab.fs, Channel=world.channel, shut=shut, identity=identity, qualified=lambda launch=None: (config, PROFILE, lab.pinned(), Path(tmp), None, lab.fs.pin[0])).items():
+            stack.enter_context(patched(runner, name, value))
+        yield world
+def that(lab, args, t, how):
+    """One runner command as the caller starts it, at the caller's time: real code and real arguments, the lines with the times at which they would be read."""
+    lab.clock.t = t + 0.1
+    with host(lab, args[args.index("--run") + 1], how) if args[0] == "run" else lab.cli() as world:
+        rc, out = heard(runner.main, *args)
+    lab.argv = [str(part) for part in getattr(world, "argv", None) or ()] or getattr(lab, "argv", [])
+    lines = [line for line in out.splitlines() if line.strip()]
+    return rc, [dict(t=round(lab.clock.t + 0.01 * index, 6), text=line) for index, line in enumerate(lines, 1)], round(lab.clock.t + 0.01 * len(lines), 6)
+def through(how, C="100.000000"):
+    lab = Lab(C=100.0, D=5.0, H=60.0)
+    with host(lab, R1, how) as world:
+        rc, out = heard(runner.main, "run", "--C", C, "--run", R1, "-HanGiay", "100")  # As W starts it.
+    need(len(world.replies) == 2 and "region" in world.replies[0], f"chưa tới điểm đo: launcher trả lời {world.replies}; rc {rc}: {out}")
+    return lab, world, rc, out
+@case("tc-noi-published")
+def _():
+    lab, world, rc, out = through("published")
+    lines, E = out.splitlines(), lab.last().data.get("E") or {}
+    need(world.argv[-2:] == ["-HanGiay", "100"], f"đối số của W không tới wrapper: {world.argv[-2:]}")
+    steps = [f"{note['event']}:{note.get('role')}" for note in world.trace if note["event"] in ("seal", "adopt", "permit", "install", "read", "held")]
+    need("error" not in world.replies[1], f"publish bị từ chối: {world.replies[1].get('error')}; các bước đã có {steps}; thêm lượt đọc của observer thì {world.asked}")
+    need(lab.roles()[-1] == "settling", f"sổ không settling: {lab.roles()}; {out}")
+    need(rc == 0, f"rc của lượt publish: {rc}")
+    heads = [line.split(":")[0] for line in lines]
+    need(heads == ["  parser admission", "  biên nhận parser", "  parser ban-giao", "  parser profile"], f"thứ tự dòng ra: {heads}")
+    need(lines[2] == "  " + runner.ban_giao_line(R1, E), f"dòng bàn giao khác chứng cứ: {lines[2]}")
+    need(lines[3] == "  " + runner.settling_line(lab.last().data), f"dòng settling khác sổ: {lines[3]}")
+@case("tc-noi-run-khac")
+def _():
+    lab, world, rc, out = through("run-khac")
+    need(world.data is None, "đã niêm byte nêu run khác")
+    need(world.replies[1].get("error") == "receipt of another run", f"trả lời publish: {world.replies[1]}")
+    need("ban-giao" not in out, f"vẫn in dòng bàn giao: {out}")
+    need("khong-khoe — " in out, f"không báo khong-khoe: {out}")
+    need(rc == 5, f"rc của lượt bị từ chối: {rc}")
 @case("tc-loader-thu-muc-khac")
 def _():
     need(Path(runner.__file__).resolve().parent == HERE, f"runner nạp từ {runner.__file__}")
@@ -1902,8 +2113,10 @@ tc-C-da-qua tc-C-qua-xa tc-D-thieu tc-run-sai-dang tc-D-tu-launch tc-qualified-t
 tc-H-theo-cutoff tc-cutoff-runner-min tc-cutoff-khong-request tc-khong-khoe-suspended tc-han-run-wrapper
 tc-chot-sai-muc-cuoi tc-chot-qua-cua tc-chot-qua-cua-sau-fsync tc-xac-qua-cua-sau-fsync tc-xac-C-cong-4
 tc-boot-id-khac tc-dong-ho-dung tc-dong-ho-nhay tc-cha-khong-dat tc-thieu-launch tc-thieu-record tc-sai-head
-tc-sai-tree tc-sai-build tc-loader-thu-muc-khac""".split()
-MANIFEST_SHA256 = "a69d5e9f9cdf86211573286894378d6a4bd47e510124b714f3cb6186967bc799"
+tc-sai-tree tc-sai-build
+tc-bg-dong tc-bg-cung-do-dai-sai-byte tc-bg-hex-khac-luot-doc tc-bg-sai-id tc-bg-sai-cha tc-bg-run-trong-byte
+tc-noi-published tc-noi-run-khac tc-loader-thu-muc-khac""".split()
+MANIFEST_SHA256 = "af4ca53c9ee9912ec04a5149127400e7b3f8dd557a40f07d9915b89b171fe80b"
 def names_digest(names):
     """SHA-256 of the names in the order given, each followed by one LF, UTF-8."""
     return hashlib.sha256("".join(f"{name}\n" for name in names).encode()).hexdigest()
@@ -1966,7 +2179,7 @@ def main():
               "a recovery no contender affirmed": (undone, lambda e: note(e, "revoke", "recovery")["reply"].update(revoked=False)), "a recovery both contenders affirm": (undone, lambda e: e["trace"].append(dict(note(e, "revoke", "recovery"), role="keeper"))), "an absence observed at C-0.25 s": (undone, lambda e: note(e, "absent", "observer").update(at=e["cutoff"] - runner.TAIL)), "a stop that left a process": (undone, lambda e: note(e, "stopped", "keeper")["reply"].update(gone=False))}
     broken.update({  # r23: evidence the terminal predicate or the arbiter used to accept.
         "a launcher reference whose close failed": (good, lambda e: note(e, "released", None).update(closed=[False])),
-        "a lost wrapper stop record": (good, lambda e: e["trace"].remove(note(e, "stopped", "wrapper"))),
+        "a lost wrapper stop record": (good, lambda e: e["trace"].remove(note(e, "stopped", e["wrapper"]))),
         "a wrapper that is not among the declared holders": (good, lambda e: e.update(wrapper="another")),
         "no cutoff": (good, lambda e: e.update(cutoff=None)),
         "only one name of the publication directory": (undone, lambda e: e.update(names=e["names"][:1])),
@@ -2088,17 +2301,28 @@ def p5_queue(path, idle_timeout=60.0):
             lab.C, lab.D, lab.H = float(req.get("C", 100.0)), float(req.get("D", 5.0)), h
             return {"ok": True}
         if op == "status":
-            return {"last": last_role_p5(), "admission": "khoe" if lab.verdict() == "khoe" else "chan"}
+            ben = [lab.entry(seq).data for seq in range(1, lab.max_seq() + 1) if lab.entry(seq).data and lab.entry(seq).data.get("kind") == "ben"]
+            return {"argv": getattr(lab, "argv", []), "moc": ben[-1]["moc_truoc_chot"] if ben else "", "last": last_role_p5(), "admission": "khoe" if lab.verdict() == "khoe" else "chan"}
+        if op == "that":
+            if req["args"][0] == "run":
+                run_ref[0] = req["args"][req["args"].index("--run") + 1]
+            rc, lines, end = that(lab, req["args"], float(req["t"]), req["ca"])
+            return {"rc": rc, "lines": lines, "t": end}
         if op == "tam-dung":
+            given = req.get("args") or []
+            values, extra = runner.options(given[1:], runner.COMMANDS["tam-dung"])
+            if given[:1] != ["tam-dung"] or values is None or extra or set(values) != {"--run"}:
+                return {"tam": "doi-so-la"}  # As `main` would: nothing is written.
+            asked = values["--run"]
             last = lab.last() if lab.max_seq() > lab.pin()["incident"] else None
             if not last or last.torn or runner.role_of(last.data) in ("suspended", "muon"):
                 return {"tam": "da-chan" if (last and (last.torn or runner.role_of(last.data) in ("suspended", "muon"))) else "khong-them"}
             if tam == "loi-truoc":
                 return {"tam": "loi-truoc"}
             if tam == "loi-sau":
-                lab.forge("suspended", run_ref[0], marked=False, ly_do="tam-dung")
+                lab.forge("suspended", asked, marked=False, ly_do="tam-dung")
                 return {"tam": "loi-sau"}
-            state, _ = lab.ledger().tam_dung(run_ref[0])
+            state, _ = lab.ledger().tam_dung(asked)
             return {"tam": state}
         run = req.get("run") or run_ref[0] or R1
         run_ref[0] = run

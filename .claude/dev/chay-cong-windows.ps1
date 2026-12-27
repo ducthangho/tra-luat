@@ -1,4 +1,4 @@
-﻿#Requires -Version 7.1
+#Requires -Version 7.1
 # ĐÒI pwsh 7.1+, KHÔNG phải Windows PowerShell 5.1 — và đây là phép đo, không phải sở thích:
 #   · Tệp này UTF-8 KHÔNG BOM, LF — theo nhóm `scripts/*.ps1` + `tl-setup.ps1` (7 tệp không BOM trên master 8b59185).
 #     Kho KHÔNG có một quy ước duy nhất: 5/12 tệp `.ps1` có sẵn (`docs/runbooks/**`) CÓ BOM (đo `git ls-tree` + 3 byte
@@ -1230,6 +1230,46 @@ function Goi-NenParser { param([string]$Ten, [string[]]$DoiSo)
         "khoi-nen $log"
     } catch { "khong-khoi: $($_.Exception.Message)" }
 }
+function Bang-NguyenVan { param([string]$A, [string]$B) [string]::Equals($A, $B, [StringComparison]::Ordinal) }
+function Tim-DongParser { param([string[]]$Ra, [string]$Loai) # Vị trí mọi dòng tự xưng `parser <loại>:`, sau khi bỏ mọi ký tự ngoài ASCII in được, nên ký tự ẩn hay khoảng trắng chen trước hoặc trong từ khóa không giấu được nó: dòng ấy là dòng thừa, không phải dòng lạ (Y2).
+    for ($i = 0; $i -lt $Ra.Count; $i++) { if ([regex]::Replace($Ra[$i], '[^\x21-\x7E]', '').StartsWith("parser${Loai}:", [StringComparison]::Ordinal)) { $i } }
+}
+function Kiem-SettlingParser { param([string]$Dong, [string]$C, [string]$D, [string]$Run) # Dòng settling nguyên văn, đúng như runner in: hai dấu cách, bảy trường theo thứ tự, không ký tự nào khác; C, D và run là của lượt này (Y2).
+    $moc = '[0-9]{1,12}\.[0-9]{6}'
+    $m = [regex]::Match($Dong, "\A  parser profile: settling — (?:published|recovered|idle); C ($moc); D ($moc); run ([0-9a-f]{32}); ban_giao \S+; H $moc; quyet_luc $moc\z")
+    $m.Success -and (Bang-NguyenVan $m.Groups[1].Value $C) -and (Bang-NguyenVan $m.Groups[2].Value $D) -and (Bang-NguyenVan $m.Groups[3].Value $Run)
+}
+function Kiem-BanGiaoParser { param($O, $St, [string]$Run)
+    # Bước giữa `run` và `confirm` (Y2): W kiểm chính các byte được giao, theo giá trị; W không mở tên nào. Trả lý do lệch đầu tiên, hoặc $null.
+    # Dòng `ban-giao` mang thứ vai keeper trả lời lúc niêm; trường `ban_giao` của dòng settling mang thứ vai observer đọc và thư mục launcher tạo, và được `chot` dựng lại dưới khóa. Run còn nằm trong chính các byte.
+    # So nguyên văn, từng ký tự, kể cả hai dấu cách đầu dòng và cuối dòng: -ceq/-cne của PowerShell so theo văn hóa và bỏ qua ký tự ẩn như U+200B. Mỗi trường còn phải đúng dạng chữ số trước khi so.
+    $bang = ${function:Bang-NguyenVan}; $khai = [string]$St.truong['ban_giao']; $loai = [string]$St.outcome
+    $ra = @($O.lines | Where-Object { $_.luong -eq 'out' } | ForEach-Object { $_.text })
+    $viTri = @(Tim-DongParser $ra 'ban-giao')
+    if ((& $bang $loai 'recovered') -or (& $bang $loai 'idle')) { if (-not (& $bang $khai 'khong') -or $viTri.Count) { return 'ban_giao_thua' }; return $null }
+    if (-not (& $bang $loai 'published')) { return 'ban_giao_dang' }
+    if ($viTri.Count -ne 1) { return 'ban_giao_thieu' }
+    $id = '(?:[0-9A-F]{32}|[0-9A-F]{48})'
+    $m = [regex]::Match($ra[$viTri[0]], "\A  parser ban-giao: published; run ([0-9a-f]{32}); id ($id); parent ($id); bytes ([0-9]{1,9}); sha256 ([0-9a-f]{64}); hex ((?:[0-9a-f]{2})+)\z")
+    $k = [regex]::Match($khai, "\A($id):($id):([0-9]{1,9}):([0-9a-f]{64})\z")
+    $sau = @(for ($i = 0; $i -lt $ra.Count; $i++) { if (& $bang $ra[$i] $St.nguyen) { $i } })
+    if (-not $m.Success -or -not $k.Success -or $sau.Count -ne 1 -or $viTri[0] -gt $sau[0]) { return 'ban_giao_dang' }
+    if (-not (& $bang $m.Groups[1].Value $Run)) { return 'ban_giao_run' }
+    if (-not (& $bang $m.Groups[2].Value $k.Groups[1].Value)) { return 'ban_giao_id' }
+    if (-not (& $bang $m.Groups[3].Value $k.Groups[2].Value)) { return 'ban_giao_parent' }
+    $byte = [Convert]::FromHexString($m.Groups[6].Value); $dai = "$($byte.Length)"
+    if (-not (& $bang $dai $m.Groups[4].Value) -or -not (& $bang $dai $k.Groups[3].Value)) { return 'ban_giao_bytes' }
+    $sha = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($byte)).ToLowerInvariant()
+    if (-not (& $bang $sha $m.Groups[5].Value) -or -not (& $bang $sha $k.Groups[4].Value)) { return 'ban_giao_sha256' }
+    # UTF-8 giải nghiêm trước (JsonDocument đọc thẳng byte thì bỏ qua BOM và nhận byte hỏng trong chuỗi); bộ đọc JSON từ chối NaN và Infinity; tên đã giải ký tự thoát trước khi đếm, nên `run_id` viết kiểu nào cũng tính.
+    try {
+        $doc = [Text.Json.JsonDocument]::Parse([Text.UTF8Encoding]::new($false, $true).GetString($byte))
+        try { $ten = @($doc.RootElement.EnumerateObject() | Where-Object { [string]::Equals($_.Name, 'run_id', [StringComparison]::Ordinal) }); $trong = if ($ten.Count -eq 1 -and $ten[0].Value.ValueKind -eq 'String') { $ten[0].Value.GetString() } }
+        finally { $doc.Dispose() }
+    } catch { $trong = $null }
+    if ($null -eq $trong -or -not (& $bang $trong $Run)) { return 'ban_giao_run_trong' }
+    $null
+}
 function Chay-ChuoiParser { param([double]$HanGiayRun, [string[]]$Them = @())
     <#
       R3 mục 3. W định C tuyệt đối và run trước khi khởi runner, truyền nguyên giá trị, không truyền D. Quan sát mọi dòng trước H, dựng
@@ -1263,7 +1303,7 @@ function Chay-ChuoiParser { param([double]$HanGiayRun, [string[]]$Them = @())
     }
     $mot = { param($o, [string]$lenh) # Đúng một dòng `parser <lenh>:` trên stdout của lệnh, kèm tick đọc. Thiếu hay nhiều hơn một: $null.
         $hit = @($o.lines | Where-Object { $_.luong -eq 'out' -and $_.text -cmatch "^\s*parser $lenh`: " })
-        if ($hit.Count -eq 1) { $rec = Doc-DongParser $hit[0].text; if ($rec) { $rec.tick = $hit[0].tick; $rec } }
+        if ($hit.Count -eq 1) { $rec = Doc-DongParser $hit[0].text; if ($rec) { $rec.tick = $hit[0].tick; $rec.nguyen = $hit[0].text; $rec } }
     }
     $xong = { param($o, [long]$Han) $o.exited -and $null -ne $o.rc -and $o.rc -eq 0 -and $o.xa -and (Us6 (Moc6 $o.tick_xa)) -lt $Han } # rc 0, thoát và xả xong, trước hạn.
     $kipDong = { param($rec, [long]$Han) $rec -and $rec.hop_le -and (Us6 (Moc6 $rec.tick)) -lt $Han }
@@ -1294,15 +1334,19 @@ function Chay-ChuoiParser { param([double]$HanGiayRun, [string[]]$Them = @())
     if ($st.loai -cne 'settling') { return (& $do $(if ($st.loai -ceq 'khong-khoe' -and $st.hop_le -and @($st.truong.Keys).Count -eq 1) { 'khong_khoe' } else { 'line_kind' }) $tam) }
     $a = $tu.truong; $s = $st.truong
     $Du = Us6 $s['D']; $Hu = Us6 $s['H']; $Qu = Us6 $s['quyet_luc']; $doc = Us6 (Moc6 $st.tick)
-    $fine = $tu.hop_le -and $st.hop_le -and ((@($a.Keys) -join ',') -ceq 'run,C,D,profile,approval') -and ((@($s.Keys) -join ',') -ceq 'C,D,run,H,quyet_luc') -and
-        $a['run'] -ceq $run -and $a['C'] -ceq $Cs -and $s['run'] -ceq $run -and $s['C'] -ceq $Cs -and $s['D'] -ceq $a['D'] -and
-        $st.outcome -cmatch '^[a-z]+$' -and $st.outcome -cne 'unconfirmed' -and $null -ne $Du -and $null -ne $Hu -and $null -ne $Qu -and $Du -gt 0 -and
+    $fine = $tu.hop_le -and $st.hop_le -and ((@($a.Keys) -join ',') -ceq 'run,C,D,profile,approval') -and $a['run'] -ceq $run -and $a['C'] -ceq $Cs -and
+        @(Tim-DongParser @($o.lines | Where-Object { $_.luong -eq 'out' } | ForEach-Object { $_.text }) 'profile').Count -eq 1 -and (Kiem-SettlingParser $st.nguyen $Cs $a['D'] $run) -and $null -ne $Du -and $null -ne $Hu -and $null -ne $Qu -and $Du -gt 0 -and
         $Hu -le ($Cu - $Du) -and ($Cu - $Du) -lt $Cu -and $Qu -le $doc -and $doc -lt $Hu # W-settle, phần của W: quyet_luc ≤ tick đọc dòng settling < H.
     if (-not $fine) { return (& $do 'settling_lech' $tam) }
     if ((Us6 (Moc6 (Doc-Gio))) -ge $Hu) { $kq.nhat_ky.Add('kiểm hai dòng xong ở H hay muộn hơn: giữ hạn C, không bảo đảm khoảng dự trữ D'); return (& $do 'H_qua_truoc_chap_nhan' $tam) }
     $Hd = [double]::Parse($s['H'], [cultureinfo]::InvariantCulture); $kq.han = $Hd; $kq.H = $s['H'] # H/D chấp nhận trước H: mọi lần chờ kế tiếp dừng ở H.
     $kq.nhat_ky.Add("tick $(Moc6 (Doc-Gio)) chấp nhận H $($s['H']), D $($s['D'])")
     if (-not (& $xong $o $Hu)) { return (& $do 'run_rc_hay_xa' $tam) }
+
+    # 1b. Bàn giao, trước `confirm`.
+    $lech = Kiem-BanGiaoParser $o $st $run
+    if ($lech) { return (& $do $lech $tam) }
+    $kq.nhat_ky.Add("tick $(Moc6 (Doc-Gio)) bàn giao đạt: $($s['ban_giao'])")
 
     # 2. confirm.
     $o2 = & $goi 'confirm' @('confirm', '--C', $Cs, '--run', $run) $Hd
@@ -1417,7 +1461,7 @@ function Chay-PacketLoop {
     $startTick = [Diagnostics.Stopwatch]::GetTimestamp()
     $hanMs = $HanGiay * 1000
     $conMs = { $hanMs - (& $DocMs) }
-    $r = [ordered]@{ deadline_ms = $hanMs; owner_cleanup_limit_ms = 10000; artifacts = $PacketLoopArtifactDir
+    $r = [ordered]@{ run_id = $null; deadline_ms = $hanMs; owner_cleanup_limit_ms = 10000; artifacts = $PacketLoopArtifactDir
         stage = $null; lock_sha256 = $null; inventory_sha256 = $null; error = $null }
     $phases = 'setup', 'stager', 'child'
     foreach ($phase in $phases) {
@@ -1442,7 +1486,7 @@ function Chay-PacketLoop {
         [int][math]::Max(0, [math]::Floor(($cleanup.cutoff - [Diagnostics.Stopwatch]::GetTimestamp()) / $cleanup.tick) - $Reserve) }
     try {
         $grant = Nhan-BackendParser # The single claim comes first: an unqualified runner is refused before any directory, worker, phase, stage or publication of this run exists.
-        if ($grant -is [string]) { $trace.admission = $grant } else { $location = Chay-WorkerParser $Goc $leaf $cleanupMs $trace $grant.region }
+        if ($grant -is [string]) { $trace.admission = $grant } else { $r.run_id = $grant['run_id']; $location = Chay-WorkerParser $Goc $leaf $cleanupMs $trace $grant.region }
         if ($location) { $runOwner = $location.owner }
         if ($trace.reason -eq 'completed') {
             $trace.verified_directory = $location.directory; $trace.directory_identity = $location.identity

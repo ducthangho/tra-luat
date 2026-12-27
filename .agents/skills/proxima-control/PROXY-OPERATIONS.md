@@ -5,6 +5,11 @@
 | Desktop | Proxy khai báo riêng cho Proxima | Kiểm tra kết nối nhà cung cấp từ cả cửa sổ đăng nhập và gateway, theo đúng tài khoản chạy mỗi tiến trình. |
 | ASUS | Kết nối trực tiếp | Kiểm tra WinINet/PAC, WinHTTP và các biến `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` trong tài khoản và tiến trình thực tế. |
 
+Phạm vi máy và chế độ ở bảng trên do chủ kho xác nhận ngày 27-12-2026; đây là cấu hình mong muốn,
+chưa phải kết quả đo trên máy. VM `tra-luat-win` tạm ngưng dùng cho Proxima. Ở điểm này, tài liệu này
+thay hai dòng giao VM giữ gateway (§3 và §4) trong [kế hoạch 05-11-2026](../../../ops/plans/PROXIMA-PLAYWRIGHT-v1.md).
+Kế hoạch được giữ nguyên văn làm hồ sơ.
+
 Giữ listener REST của gateway ở 127.0.0.1. Client `px` gửi HTTP trực tiếp tới loopback.
 Khi kiểm tra bằng công cụ khác, cấu hình bypass localhost, 127.0.0.1 và ::1.
 Ở Desktop, thử cả proxy hoạt động lẫn proxy mất kết nối trong môi trường kiểm thử.
@@ -15,7 +20,7 @@ vào đối số tiến trình, tệp cấu hình thường, log, báo cáo hay 
 ## Điều kiện nghiệm thu service trên ASUS
 
 CLI hiện có các hợp đồng ở mục Mục tiêu, Giới hạn và Kích hoạt của SKILL.md.
-Làm theo chốt thử trên Desktop trước ASUS trong kế hoạch triển khai Proxima của repo.
+Làm theo chốt thử trên Desktop trước ASUS trong [kế hoạch triển khai](../../../ops/plans/PROXIMA-PLAYWRIGHT-v1.md).
 Kiểm tài khoản dịch vụ, quyền đọc danh tính tiến trình Windows, runtime Session 0,
 REST metadata trong profile và PID sở hữu listener loopback. Chỉ dùng lệnh điều khiển dịch vụ
 khi cấu hình dịch vụ khớp hợp đồng module.

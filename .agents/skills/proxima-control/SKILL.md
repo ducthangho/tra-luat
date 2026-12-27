@@ -14,8 +14,8 @@ version: 2.2.0
 
 ## Vận hành trên Windows (Windows operations)
 
-Hướng dẫn dưới đây áp dụng cho Desktop và ASUS. Hiện tạm ngưng dùng VM
-`tra-luat-win` cho Proxima. Chọn rõ máy đích cho mỗi lượt `px`.
+Hướng dẫn dưới đây áp dụng cho Desktop và ASUS. Tạm ngưng dùng VM `tra-luat-win`
+cho Proxima (chủ kho xác nhận 27-12-2026). Chọn rõ máy đích cho mỗi lượt `px`.
 Xem [hướng dẫn proxy và profile](PROXY-OPERATIONS.md) để kiểm tra từng máy.
 
 ## Điểm vào (Entry points)

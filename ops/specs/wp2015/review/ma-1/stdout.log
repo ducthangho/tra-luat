@@ -1,0 +1,156 @@
+# Review mã wp2015 r3/g1 — lượt 1
+
+**Verdict: approve.** Không phát hiện finding P0, P1, P2 hoặc P3 còn mở trên ứng viên được giao.
+
+## 1. Preflight
+
+| Thuộc tính | Kết quả |
+|---|---|
+| Repository | `ducthangho/tra-luat` |
+| Base B | `9446129966eefc534a5d2bf8ffb9f84b328a0524` |
+| `reviewed_sha` T | `a35439086564492c8d1afb37d86c2bf1fc9bf71f` |
+| Tree T | `0a476780216109bc10fe3662249271a8c3dec866` |
+| Spec commit | `e3821fe44e92c1ef3d0577a2b7393693dc668bec` |
+| SHA-256 đặc tả | `a6def441889f98dc67d28a8288c44de4ecbf9dd5470a0945adf8d2bdef6300d6` |
+| Lease | `wp2015-r3-g1-claude`, còn hạn tại thời điểm đo |
+| Revision / generation | 3 / 1 |
+| Review Class | `sensitive`, classifier xác nhận |
+| Provider / surface / transport | `openai_codex` / `codex_cli` / `machine/local` |
+| Môi trường | Linux x86_64, Python 3.13.18, Ruff 0.17.8 |
+
+`git log -1 --format='%H %P %T'` xác nhận T có đúng một parent là B. Băm đặc tả và băm write set đều khớp lease.
+
+`git diff --numstat B T` trả rc 0.
+
+| Tệp | Thêm | Xóa |
+|---|---:|---:|
+| `ops/ci_duong_nhanh.py` | 7 | 3 |
+| `ops/ci_duong_nhanh_test.py` | 65 | 1 |
+
+Hai blob nền khớp đặc tả. Không có thay đổi ngoài write set.
+
+Đã đối chiếu năm verdict đặc tả. Bốn lượt đầu `changes_requested`, lượt 5 `approve`.
+
+## 2. A4 — Mã ghim và điều kiện đỏ/xanh
+
+**Đạt trong phạm vi đã đo.**
+
+`git rev-parse HEAD:ops/ci_duong_nhanh.py` trả rc 0 và đúng OID ghim `833da9b2e5b0091020b38710338381266b24398e`.
+
+Đọc toàn bộ `kiem_symlink_treo_ca_cay` từ `ops/ci_duong_nhanh.py:802` và đường tiêu thụ kết quả tại dòng 1114–1122 xác nhận:
+
+- Dòng 840–844 ghi đúng một lỗi mỗi lần gọi callback, kèm tên, số errno, nơi gọi và đường dẫn.
+- Dòng 854 truyền `os.stat`. Callback của `os.walk` giữ mặc định `os.walk`.
+- Bộ duyệt, tập bỏ qua, phát hiện vòng, phân loại lá và nhánh trả mã thoát giữ nguyên.
+- Danh sách lỗi khác rỗng vẫn làm cổng đỏ.
+
+`git diff --check B T` rc 0.
+
+## 3. A1 — Kiểm chứng `t144`
+
+**Đạt.**
+
+Đo trên bản sao tạm bằng lệnh:
+
+```bash
+python3 -B ops/ci_duong_nhanh_test.py \
+  --mot-ca t144_loi_duyet_cay_in_errno_va_noi_goi
+```
+
+| Phép đo | Kết quả |
+|---|---|
+| Đăng ký `t144` trong `CA` | `True`, tổng 144 ca |
+| T với mã T | rc 0 |
+| Test T với mã B qua `CI_DUONG_NHANH_CAY` | rc 3, đúng `DO:t144_loi_duyet_cay_in_errno_va_noi_goi:` |
+| Đối chứng không tiêm lỗi | 0 dòng |
+| 16 tổ hợp đơn lỗi | Mỗi tổ hợp đúng 1 dòng |
+| Một lượt đa lỗi | Đúng 12 dòng, mỗi nơi gọi 6 dòng |
+
+Vế đỏ trên B trả phần `duoc` theo định dạng cũ `OSError: '…/ops/specs'`, thiếu errno và nơi gọi như dự kiến.
+
+Tôi dùng `sys.setprofile` trên bản sao tạm để quan sát trực tiếp danh sách trả về của 18 lần duyệt. Kết quả rc 0, độ dài lần lượt là `[0, 1 × 16, 12]`.
+
+Tại `ops/ci_duong_nhanh_test.py:1749–1798`, cả tám đầu vào đều được chạy qua hai nơi gọi. Tên mã kỳ vọng ghi bằng chữ, không tra ngược `errno.errorcode`, không dùng ELOOP.
+
+Lượt đa lỗi giữ đủ các cặp bắt buộc:
+
+- Cùng errno, khác nơi gọi.
+- Cùng errno và nơi gọi, khác đường dẫn.
+- Cùng tên cuối `cung`, khác thư mục cha ở cả hai nơi gọi.
+- Hai dòng `EMFILE/24` có đường dẫn `None` giống hệt nhau tại mỗi nơi gọi.
+
+## 4. A2 — Đột biến
+
+**12/12 đột biến mới và 1/1 đột biến cũ được kiểm đều bị giết đúng lý do.**
+
+Chạy `chay_mot_dot_bien` với `chay_con` của chính bộ test trên cây tạm, lưu đầu ra từng lượt. Mỗi hàng đều có baseline rc 0, mutant rc 3 và phân hạng `GIET`.
+
+| ID | Đột biến | Bằng chứng đỏ |
+|---|---|---|
+| N1 | `loi_duyet_bo_errno` | Mất cả cụm errno |
+| N2 | `loi_duyet_bo_ten_errno` | Chỉ còn `[5]` |
+| N3 | `loi_duyet_bo_so_errno` | Chỉ còn `[EIO]` |
+| N4 | `loi_duyet_bo_noi_goi` | Mất nơi gọi |
+| N5 | `loi_duyet_stat_ghi_nham_walk` | `stat` bị ghi thành `walk` |
+| N6 | `loi_duyet_walk_ghi_nham_stat` | `walk` bị ghi thành `stat` |
+| N7 | `loi_duyet_bo_qua_khi_errno_la` | Mã 1000000 trả 0 dòng |
+| N8 | `loi_duyet_chi_ghi_loi_dau` | Còn 1/12 dòng |
+| N9 | `loi_duyet_mat_errno_khi_thieu_duong` | `EMFILE/24` thành `khong_ro/None` |
+| N10 | `loi_duyet_gop_theo_errno` | Còn 2/12 dòng |
+| N11 | `loi_duyet_gop_dong_y_het` | Còn 10/12 dòng, mất hai dòng lặp |
+| N12 | `loi_duyet_gop_theo_ten_cuoi` | Còn 10/12 dòng, mất hai dòng cùng tên cuối |
+
+`vong_danh_tinh_nuot_loi` vẫn bị `t20zm_vong_symlink_thu_muc_do_va_khong_bung_no` giết. Đầu ra xác nhận mất dòng `KHONG DO DUOC` khi không lấy được danh tính thư mục.
+
+## 5. A3 — Bảo toàn hành vi cũ
+
+| Phép kiểm | B | T |
+|---|---:|---:|
+| Số ca đăng ký | 143 | 144 |
+| Số đột biến đăng ký | 627 | 639 |
+
+So sánh AST hai tệp test sau khi loại đúng phần thêm mới và chuẩn hóa mẫu neo `vong_danh_tinh_nuot_loi` trả rc 0, `AST remainder identical`.
+
+Đối chiếu độc lập danh sách đăng ký runtime gồm tên ca, tên đột biến, tệp đích và ca đích cũng trả rc 0 sau khi loại 13 đăng ký mới.
+
+Không phát hiện ca cũ bị xóa, đổi tên, đổi kỳ vọng hoặc thêm nhánh bỏ qua.
+
+Các lệnh `--mot-ca` cho `t20zm`, `t20zn` và `t93` đều rc 0. Lượt `t20zn` xanh này không xác định được nguyên nhân lần đỏ lịch sử.
+
+## 6. Windows và full mutant audit
+
+| Cổng | Phân loại | Căn cứ |
+|---|---|---|
+| Windows | **`required`** | M3 bước 1 không khớp vì đây là packet mã. Bước 2 khớp khai báo `windows: required` của đặc tả r3. Dừng tại bước 2. |
+| `full_mutant_audit` | **`required`** | M9, diff chạm hai tệp Python trong `ops/`. |
+
+Chưa đo Windows thực tế. Ánh xạ errno và hành vi symlink trên Windows vẫn cần bằng chứng theo M3.
+
+## 7. Bảng lớp theo ADR-0068
+
+Nguồn lịch sử là năm verdict đặc tả trong `origin/ops/wp2015-r3-spec`, đối chiếu với lượt mã 1 trên T.
+
+| `class_slug` | ID lịch sử | Mức mở | Phạm vi và phép kiểm đóng lớp |
+|---|---|---|---|
+| `loi-la-khong-luon-lam-do` | F01 | Không | Đọc toàn hàm, xác nhận giới hạn phần lá và phạm vi callback giữ nguyên. |
+| `mat-loi-khi-nhieu-thu-muc` | F02 | Không | Blob ghim khớp, đo đủ 12 dòng, N8 và N10–N12 đều bị giết. |
+| `errno-doc-lap-voi-filename` | F03 | Không | Đủ 16 tổ hợp, N9 bị giết đúng lý do. |
+| `t20zn-do-khong-luon-co-errno` | F04 | Không | Ca cũ không đổi, chạy nhắm đích rc 0, giữ giới hạn kết luận về lỗi lịch sử. |
+| `bang-chung-duong-gate-dia-phuong` | F05 | Không | Kiểm kê, đo callback, baseline và mutant riêng. Các cổng chưa chạy được ghi riêng. |
+
+Năm lớp lịch sử đã rà soát, không có biểu hiện tái diễn trong phạm vi mã được giao. Lượt mã 1 có **0 lớp finding mới, 0 biểu hiện mới**.
+
+## 8. Trạng thái bằng chứng
+
+- **`passed`** — Preflight, blob ghim, phạm vi diff, `git diff --check`, A1 nhắm đích, 13 đột biến, bảo toàn đăng ký và AST cũ, `t93`, `t20zm`, `t20zn`. `python3 -m ruff check --no-cache --select F` trên hai tệp ở cả B và T đều rc 0, `All checks passed!`. Ruff pin/probe qua `loi_ruff_ci()` rc 0, `([], 3)`.
+- **`failed`** — Không còn phép kiểm nhắm đích thất bại ngoài các vế đỏ mong đợi. Bản sao tạm ban đầu thiếu dependency và script đối chiếu AST ban đầu có lỗi, đã khắc phục ngoài checkout rồi đo lại thành công.
+- **`skipped`** — Không có phép kiểm bỏ qua được tính đạt.
+- **`not_run`** — Trọn bộ 144 ca và 639 đột biến theo phân công, doctrine-scan, `tl.py --selftest`, Windows thực tế, CI, `full_mutant_audit`, connector, LIVE và human audit.
+
+Sandbox thực tế là `workspace-write`. Reviewer chỉ đọc checkout, dùng scratch `/tmp/tmp.J2DozofIyz` cho phản chứng. Không có receipt độc lập để xác nhận model phục vụ và effort.
+
+Kiểm tra cuối lượt bằng `git diff --exit-code`, `git diff --cached --exit-code`, `git status --porcelain --ignored=matching -uall` và đối chiếu snapshot đều rc 0. HEAD/tree không đổi, `.codex/` là thư mục ignored có sẵn. Không quan sát thấy delta tại hai mốc.
+
+**Approve review mã trên đúng T.** Chưa đủ điều kiện merge vì còn thiếu bằng chứng các cổng đầy đủ và thẩm quyền tương ứng.
+
+KET_LUAN: approve

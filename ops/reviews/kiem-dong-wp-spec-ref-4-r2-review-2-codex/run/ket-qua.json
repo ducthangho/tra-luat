@@ -1,0 +1,94 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-spec-ref-4",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "6b586aa169e96dfdcc5c8af93111ebac1f991da3",
+  "luc": "2026-12-27T02:50:03Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-ref-acceptance-coverage",
+      "finding_ids": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ruff-baseline-drift",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "H2 bắt 28/28 biến thể F01 của H1, kể cả A06, H05–06, P02–12, các cận ref, Q05, Q07 và O01–04. X01–04, X13 vẫn qua 17/17 ID. Hash 65 hex đi 4 lệnh thay vì 0, required viết hoa được X04 nhận thay vì spec_hash_lech."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "H2 bắt đủ 11 biến thể F02 cũ, mỗi hàng tiêm trúng đúng 1 lệnh. X05, X09–11 vẫn qua 17/17 ID. Khi blob rc −1, 1, 128, H2 băm 0 lần còn X05 băm 1 lần dù cùng trả KĐĐ. X09 băm stdout rỗng khi rc 128."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "D02, D06, D07, D11, D13, D15 đều đỏ đúng ca trên H2. X06–08 vẫn qua 17/17 ID. Cùng kho, X06 với required sai và X07 thiếu spec_hash của lease trả rc 0 thay vì 12. D1 hỏng, X08 gọi hàm 1 lần thay vì 0."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "acceptance-observation",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "H2 bắt Q06, D16, D17. A01 bị N2 bắt KeyError, CLI rc 1 được loại. Tiêm riêng OSError và CalledProcessError(128) ở T._g trước CLI, mỗi lượt 15/15 ca N1 vẫn bị xếp GIET dù chưa tới D4. N2 và ca tiêm trả _TinDungGia đúng."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "ruff-baseline-drift",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đóng theo miễn N4 của chủ kho tại issuecomment-8109977596. Ruff 0.17.8 --select F trên 2 tệp, H2 và 5ffa0ac99a422550e68fe8f741a25913b918bb5d cùng rc 1, đều 16 chẩn đoán, so Counter(code, filename, message) thêm 0 và mất 0. Ba lệch F811 so 208b803 đã có trên nền được miễn."
+    }
+  ]
+}

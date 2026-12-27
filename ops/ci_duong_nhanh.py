@@ -659,9 +659,9 @@ def kiem_bong(loi, dau_phat_hien=None):
 
 
 def bong_phan_loai(su_kien, che_do, env2, chay=subprocess.run, kho=ROOT):
-    """(cu, moi, goc_so | None, ly do, kiem) — `cu` la phan loai theo luat dang chay; `moi` la CUNG bo phan loai (diff, raw, mode)
-    tren ngu canh so sanh moi (goc = cha thu nhat cua merge ref), cong ba phep kiem mode / diff-check / nhi phan khi `moi` ra
-    duong nhanh. Ngu canh khong dung duoc, hay MOT lan doc nao (diff, raw, mode, noi dung) khong do duoc => `moi` = `khong_do_duoc`
+    """(cu, moi, goc_so | None, ly do, kiem) — `cu` la chinh `che_do` nguoi goi dua vao (wp1980: `dong_bong` dua ket qua LUAT CU cho
+    PR); `moi` la CUNG bo phan loai (diff, raw, mode) tren ngu canh so sanh moi (goc = cha thu nhat cua merge ref), cong ba phep
+    kiem mode / diff-check / nhi phan khi `moi` ra duong nhanh. Ngu canh khong dung duoc, hay MOT lan doc nao (diff, raw, mode, noi dung) khong do duoc => `moi` = `khong_do_duoc`
     kem ly do — khong bao gio thanh mot phan loai do duoc (review F3)."""
     if su_kien != "pull_request":
         return che_do, BONG_KDD, None, "su_kien_khong_phai_pull_request", "-"

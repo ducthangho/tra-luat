@@ -4636,7 +4636,7 @@ def t118_bong_phan_loai_loi_doc_ngu_canh_moi_la_khong_do_duoc():
         bang(rc == 0 and out == output_mong("day_du", "bo_qua") and b["BONG_PHAN_LOAI"]["cu_do"] == "khong_do_duoc"
              and (b["BONG_PHAN_LOAI"]["cu"], b["BONG_PHAN_LOAI"]["moi"]) == ("duong_nhanh", "duong_nhanh")
              and (b["BONG_CONG_CU"]["quyet_dinh"], b["BONG_CONG_CU"]["ly_do"]) == ("khong_do_duoc", "che_do_dang_chay_la_fail_close"),
-             f"fail-close cua luat cu: output that day_du nhu cu, bong khong dem no la do duoc; duoc rc={rc} {out!r} {b}")
+             f"phan loai DANG CHAY fail-close (luat cu van do duoc): output that day_du, bong khong dem no la do duoc; duoc rc={rc} {out!r} {b}")
         # wp1980: bon dong cua bang (dang chay do duoc?, luat cu do duoc?) qua bo thu THAT; chi dong mot moi dem duoc `ton_du`
         tt = nap_thu_thap()
 

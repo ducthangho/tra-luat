@@ -1,0 +1,80 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-2009
+mission_revision: 6
+plan_hash: 5389e81485b72c807208ff2808be0e3483dcc35955c3238145ce2ed292b2e560
+start_event: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8113488768
+mcr_event: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8126862311
+packet_issue: 2068
+packet_id: wp2068
+revision: 1
+generation: 5
+lease_id: wp2068-r1-g5-google_antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_service
+reviewer_transport: machine
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2068-r1-g5-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: mission/gh-2009-r6
+base_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+start_from_sha: fa5ba72b98d587cca830ae6be51bf204056cce46
+reviewed_sha_required: fa5ba72b98d587cca830ae6be51bf204056cce46
+spec_ref: refs/heads/ops/wp2068-p5a1-spec-r1-mcr4@08064c8a7d058b3aef03b106ea83499bf9a68721
+spec_path: ops/specs/wp2068.md
+spec_hash: d230652887d00fb3a50c3b0c10547059d1efa18fa3f5f314892f9f378b593762
+spec_sha256_required: d230652887d00fb3a50c3b0c10547059d1efa18fa3f5f314892f9f378b593762
+spec_blob: 82118bc8af677847de26e3588b13d2fd35057c74
+prompt_path: ops/specs/wp2068.md
+prompt_sha256_required: d230652887d00fb3a50c3b0c10547059d1efa18fa3f5f314892f9f378b593762
+granted_by: ducthangho
+recorded_by: Codex Dispatcher gh-2009
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2068#issuecomment-8127401082
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2068#issuecomment-8127401082
+leased_at_utc: '2026-12-27T18:27:35Z'
+heartbeat_at: '2026-12-27T18:27:35Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T00:27:35Z'
+lease_expires_at_utc: '2026-12-28T00:27:35Z'
+max_run_minutes: 90
+packet_attempt: 1
+depends_on: []
+write_set: &id001
+- ops/do_chon_ca_g5.py
+write_set_hash: 1f768dda7ede7d5aef2847d251935c3e296d958b79d51603b692c5bce69af573
+effective_write_set: *id001
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho:
+- wp2031-r3-g4-google_antigravity
+uy_quyen_merge: false
+land_obligations:
+- Không tự merge. Review độc lập đúng SHA. Windows và CI hậu merge ghi nhận, đỏ phải xử lý. Miễn full mutant audit và K3 khi đã có review độc lập.
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: 'Chủ kho duyệt riêng #2068 ngày 27-12-2026. git diff --numstat trên cây tích hợp thử từ fa5ba72 cho +445/-0. Trả 12 dòng fixture thành +457 trước F9. Không tách kiểm thử khỏi
+    bộ đọc trong cùng tệp vì sẽ mất phản chứng trên chính hành vi được giao. Hai phần không nghiệm thu độc lập trong phạm vi này.'
+  tran_cu: 6 tệp và 450 dòng thêm
+  tran_moi: 1 tệp và 500 dòng thêm

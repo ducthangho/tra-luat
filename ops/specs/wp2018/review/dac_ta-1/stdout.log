@@ -1,0 +1,138 @@
+Reviewed spec: ce0faafc246e4ea19736ab89b0bd3fa8c17651004ea4dd2b6867193c291f2499
+
+### 1. Đã đọc gì
+- Đối tượng: `ops/specs/wp2018-r1.md` (142 dòng), `ops/specs/wp2018/review/dac_ta-1/nguon.md`, 6 tệp trong `ops/specs/wp2018/do/` (`thay-doi.patch`, `do_dot_bien.py`, `tung_ca.py`, `do_nen.py`, `so_nhat_ky.py`, `pham_vi.py`).
+- Mã nguồn: toàn bộ `.claude/dev/launcher_test.py` (21.910 dòng: `t56`, `r16`, `t117`, `r1757_neo_va_bo_chan`, `bang`, `TinHieuChotCa`, `chot_tu_ca_khac`, `cham_mot_ca`, `ket_luan_mutant`, `chay_dot_bien` cùng cả ba bảng `DOT_BIEN`/`DOT_BIEN_HOOK`/`DOT_BIEN_HARNESS`, `NhatKyCa`, `_co_lap_toan_cuc`), `.claude/dev/launcher.py` (`lenh_run`), `.claude/dev/packet_loop.py` (K0–K7, K2b, D1–D5, D2b, `kiem-verdict`, `doctrine-scan`, `adr-song`), `ops/lease_publish.py`, `ops/bien_nhan_v2.py`, `ops/don_rac.py`, `.github/workflows/{ci,launcher-windows,ci-dot-bien-du}.yml`.
+- Luật: `docs/PROTOCOL_DA_PHIEN.md` (§1–§20), `docs/THE_VONG_VA_REVIEW.md`, `.claude/skills/{soan-spec,work-packet,cross-review,land-packets}/SKILL.md`, `CLAUDE.md`, `docs/GOI_AGENT_DA_NEN.md`, và `docs/adr/{0053,0055,0060,0062,0063,0067,0069,0070}-*.md`.
+
+### 2. Khoảng trống và mục mới
+- **Khoảng trống là có thật:** Quét đủ 3 bảng đột biến trong `launcher_test.py`, chỉ có 1 mục nhắm `t56` là `khong_chup_prompt` (`L19677-19681`), khiến `{PROMPT_FILE}` không được thay và `t56` chết ở chốt 1 (`con khong chay`, `L1207`); không mục nào canh chốt 2 (`L1209`).
+- **Mục mới (`thay-doi.patch:9-12`) hợp lệ:** Neo `'lenh_con = [x.replace("{PROMPT_FILE}", str(ban_chup)) for x in lenh_con]'` khớp **đúng 1 chỗ** trong `launcher.py:3515` (`lenh_run`), biên dịch sạch (`a.prompt_file` trong phạm vi, khác `None`). Dưới `t56`, `prompt.snapshot` vẫn được tạo (`L3505-3507`), con đợi `da_doi` rồi đọc `a.prompt_file` đã bị đổi, ghi ra `ra` (qua chốt 1) và làm `t56` chết đúng **chốt 2** trên cả Linux lẫn Windows. Không tương đương mục nào khác; đích chỉ `["t56_..."]` hợp lệ với `chay_dot_bien` (`L21456-21475`).
+- **Tác động +4 dòng & kiểm bác A2:** Không làm hỏng neo `DOT_BIEN_HARNESS`, tên bản sao `launcher_db_{idx:02d}.py` (`L21459`), `t116`, `r1122_*`, `ci_dang_ky_test.py` hay workflow (không chỗ nào ghi cứng `len(DOT_BIEN)` hay số dòng). Khẳng định A2 đúng: chỉ `t117` (`L4143`) và `r1757_neo_va_bo_chan` (`L9760`) duyệt `DOT_BIEN` thật. Câu `"bảng ấy chạy từng mục độc lập"` ở L55 nói hơi quá (xem `D-03`), nhưng với bản vá 4 dòng này, bỏ chạy trọn bảng trước merge không để lọt hồi quy khi đã có A1, A2 (`t117`, `r1757`) và `full_mutant_audit` (K7).
+
+### 3. Bảng A1 đến A3
+| Tiêu chí | ĐẠT/ĐỎ phân biệt bằng máy? | Đường xanh giả | Đỏ oan | Đòi điều không đo được? |
+|---|---|---|---|---|
+| **A1** (`do_dot_bien.py`) | Có (`DO_DOT_BIEN 4/4` Linux, `2/2` Windows, so cấu trúc JSON) | Không kiểm `p.returncode == 0` sau khi in `KQ{...}`, không kiểm OID/sạch của checkout và không kiểm vế `partition` thứ hai của harness (`D-07`) | Không thấy ở luồng sạch; `t56` đã bỏ ngủ cố định | Không |
+| **A2** (`tung_ca.py`, `so_nhat_ky.py`) | Có trên nhánh sạch; **tự mâu thuẫn** nếu B có ID đỏ trên Windows (`D-02`) | `so_nhat_ky.py:11` chỉ so loại thô `x[2] != y[2]`, bỏ qua chữ ký lỗi `x[3]` (`D-06`) | `tung_ca.py:13-17` thiếu UTF-8 reconfigure và `_co_lap_toan_cuc`: lỗi `r1757` chứa `W ờ` dễ văng `UnicodeEncodeError` trước khi ghi JSON trên Windows cp1252/cp1258 (`D-08`) | Không |
+| **A3** (`pham_vi.py`, ruff, gate) | `pham_vi.py` có; `ruff` thiếu đường dẫn/mã thoát (`D-07`) | `pham_vi.py:13-14` chỉ so blob bytes, bỏ lọt đổi Git file mode `100644→100755` (`D-05`); `ruff` không nêu đường dẫn và `--no-cache` (`D-07`) | `pham_vi.py:6-8` chạy `git apply` trong `TemporaryDirectory()` không chặn `/tmp/.git` (đã đo ở sandbox Codex `r858`, `launcher_test.py:2497`) ⇒ đỏ oan (`D-08`) | Không |
+
+### 4. Phân loại Windows, chỉ thị CI và luật nguồn
+- **Windows (`ADR-0060` M3; `packet_loop.py:3455`):** Bước 1 (làn lưu trữ M8 `ops/{reviews,land}/**` mode `100644`): không khớp. Bước 2 (`required` khi diff chạm `.claude/dev/**` hoặc đặc tả khai `^windows: required$`): **khớp đầu tiên → `required`**.
+- **`review_class`:** `sensitive` — `.claude/dev/launcher_test.py` ngoài `_BANG_LOP` (`ops/lease_publish.py:60-68`), fail-closed. **`full_mutant_audit`:** `required` (`ADR-0060` M9 / `packet_loop.py:3442`).
+- **Tập 4 ca của A2:** Hợp lệ theo M3(a) (chạy *"trọn tập test bắt buộc"* do đặc tả chốt khi diff khoá ở 1 mục `DOT_BIEN`, Linux phủ đủ 500 ca) và K6 (`packet_loop.py:4006-4012`); nhưng nhánh có ID đỏ ở B mâu thuẫn nội tại (`D-02`).
+- **Chỉ thị CI của chủ kho (L92 vs `nguon.md:37, 44`):** Khớp ý miễn CI Windows (trên PR không trái K2 vì `CHECK_BAT_BUOC` chỉ gồm 5 job `ubuntu-latest`, `packet_loop.py:2591`) và test tập trung hậu merge; nhưng thiếu mã cổng `D2`/`D2b`, thiếu bước chủ kho xác nhận neo SHA merge (`E2`) và nguyên tắc không viết lại kết quả thành `passed` (`D-09`).
+- **YAML, trần, `hinh_dang_ke_thua`:** Ba dòng khai trần khớp `ADR-0055`, `ADR-0053`, `ADR-0069`; vắng `dieu_kien_merge` hợp `ADR-0062` N1; H1 khớp K1 `ADR-0063` (`packet_loop.py:3564`); `hinh_dang_ke_thua` khớp `nguon.md:50-58` và `ADR-0069` Q3–Q4 (`2 + 3 = 5` lần dừng cứng). Lớp `spec-tu-dat-diem-dung` sạch (không tự đặt điểm hỏi ngoài E1–E5).
+
+### 5. Finding
+
+- **D-01 · `spec-tu-mau-thuan` · P2**
+  - *Trích:* `ops/specs/wp2018-r1.md:25` `"acceptance_criteria: [A1, A2, A3, A4, A5]"`.
+  - *Phản chứng:* `## nghiem_thu` (`wp2018-r1.md:59-77`) chỉ định nghĩa `A1..A3`, không có `A4`, `A5`; trong khi hai script ghim băm `so_nhat_ky.py:1` (`"phép so A4"`) và `pham_vi.py:1` (`"A5 ở đặc tả wp2018"`) vẫn dùng mã cũ. Theo `PROTOCOL §10.2.4` (`L1318-1323`), sổ sách M8 phải kiểm từng mã trong `acceptance_criteria`.
+  - *Hướng sửa chung:* Thống nhất một danh mục mã `[A1, A2, A3]` trên YAML, `## nghiem_thu` và docstring các script ghim (và cập nhật bảng băm).
+
+- **D-02 · `spec-tu-mau-thuan` · P2**
+  - *Trích:* `ops/specs/wp2018-r1.md:70` `"tung_ca.py <checkout> <sha> <json> in TUNG_CA 4/4 cho cả hai ... rồi A1 trên T. ID đỏ ở B xử theo ADR-0060 M3."`
+  - *Phản chứng:* `tung_ca.py:18` thoát `rc=1` và không in `4/4` nếu bất kỳ ID nào đỏ trên B; chạy trong `"cùng một lệnh"` với `&&` sẽ dừng trước khi đo T và A1, đốt suất Windows duy nhất (`L89`), còn K6 (`packet_loop.py:4006-4012`) bác JSON ứng viên có ca không `passed` trừ khi có `windows: <H> mien`.
+  - *Hướng sửa chung:* Tách rõ nhánh sạch `4/4` với nhánh có ID đỏ ở B (lệnh tổng không ngắn mạch bỏ T/A1 khi B đỏ, và dẫn rõ đường `windows: <H> mien` theo M3(c)/K6).
+
+- **D-03 · `spec-tu-mau-thuan` · P3**
+  - *Trích:* `ops/specs/wp2018-r1.md:55` `"Bảng ấy chạy từng mục độc lập trên bản sao riêng, và A1 đã đo riêng các mục nhắm t56 cùng tính duy nhất của neo."`
+  - *Phản chứng:* `do_dot_bien.py:24-27` chỉ kiểm tính duy nhất neo `DOT_BIEN_HARNESS`, không kiểm `DOT_BIEN` (`chay_dot_bien` gọi `_r1757_thay` `launcher_test.py:9447-9448` chỉ kiểm `cu in nguon`; tính duy nhất `DOT_BIEN` do `t117` ở **A2** kiểm, `L4143-4186`). Đồng thời `chay_dot_bien` (`L21434-21578`) chạy các mục chung một tiến trình, chung `tam`, cache `neutral` và sàn 70% (`L21853-21858`).
+  - *Hướng sửa chung:* Ghi đúng phân vai (A1 kiểm `DOT_BIEN_HARNESS`, A2 `t117` kiểm `DOT_BIEN`) và đúng mức cô lập của `chay_dot_bien`.
+
+- **D-04 · `spec-dieu-kien-nen-chua-khep` · P2**
+  - *Trích:* `ops/specs/wp2018-r1.md:34` `"do_nen.py <kho> <B> rc 0: mọi hàm mà mục tiêu và phép đo dựa vào (hằng TEN của script), cùng dòng đột biến khong_chup_prompt"`.
+  - *Phản chứng:* `do_nen.py:5-17` trả `rc 0` (và trọn `"B hợp lệ"` L33–36 đạt) dù B đã thêm một mục khác nhắm `t56` ở chỗ khác trong `DOT_BIEN` (trái giả định L43, khiến A1 đỏ về sau), hoặc đổi các thành phần mà A1–A2 gọi trực tiếp nhưng thiếu trong `TEN`: `_r1757_than` (`launcher_test.py:9424`), `t117_moi_mau_dot_bien_phai_khop_DUNG_MOT_cho` (`L4143`), `r1757_neo_va_bo_chan` (`L9760`), `NhatKyCa` (`L21586`), `_co_lap_toan_cuc` (`L2220`), `chay`/`San`/`tao_repo` (`L84, L213, L103`), và các biên cắt `"\nDOT_BIEN_HARNESS = ["` / `"\n]\n\n\ndef chay_dot_bien()"` / `"\n@ca\n"` (`do_dot_bien.py:16, 26`).
+  - *Hướng sửa chung:* Mở rộng `do_nen.py` khoá đủ mọi hàm/lớp/hằng/biên mà mục tiêu và A1–A2 phụ thuộc, cộng kiểm tập mục `DOT_BIEN` nhắm `t56` đúng bằng `[khong_chup_prompt]`.
+
+- **D-05 · `spec-nghiem-thu-xanh-gia` · P2**
+  - *Trích:* `ops/specs/wp2018-r1.md:73` `"pham_vi.py <kho> <B> <T> thay-doi.patch rc 0: T bằng B cộng bản vá từng byte, đúng một tệp đổi"`.
+  - *Phản chứng:* `pham_vi.py:13-14` chỉ so `git diff --name-only B T` và `git show T:TEP`, không kiểm file mode Git và không kiểm `B` là tổ tiên `T`. Nếu T đổi mode `.claude/dev/launcher_test.py` sang `100755`, `pham_vi.py` vẫn trả **rc 0**.
+  - *Hướng sửa chung:* Dùng `git diff --raw --no-renames -z B T` khoá nguyên mode `100644` và kiểm `merge-base --is-ancestor B T`.
+
+- **D-06 · `spec-nghiem-thu-xanh-gia` · P2**
+  - *Trích:* `ops/specs/wp2018-r1.md:71` `"so_nhat_ky.py <nhật ký B> <nhật ký T> rc 0: ... từng ca cùng loại kết quả"`.
+  - *Phản chứng:* `so_nhat_ky.py:11` chỉ so nhãn thô `x[2] != y[2]`, bỏ qua lý do `x[3]`/`y[3]`. Một ca đỏ sẵn trên B (`HONG: ly_do_A`) mà hồi quy sang lỗi mới trên T (`HONG: ly_do_B`) vẫn ra **rc 0**, lỏng hơn `"cùng chữ ký lỗi"` của `PROTOCOL §10.2.3` (`L1250`).
+  - *Hướng sửa chung:* So cả phần chữ ký/lý do cho mọi ca không `qua` (hoặc khoá đối chiếu chính xác `x[3] == y[3]` cho ca đỏ).
+
+- **D-07 · `spec-nghiem-thu-xanh-gia` · P3**
+  - *Trích:* `ops/specs/wp2018-r1.md:61, 74` (`do_dot_bien.py`, `"ruff check --select F"`).
+  - *Phản chứng:* `do_dot_bien.py:26-28, 35-36` không kiểm `p.returncode == 0`, không kiểm OID/cây sạch của checkout đầu vào, và chỉ kiểm `len(sau) > 0` mà không kiểm mốc `partition` thứ hai của `DOT_BIEN_HARNESS` (`launcher_test.py:21520`); A3 L74 ghi `ruff check --select F` thiếu phạm vi đường dẫn, thiếu `--no-cache` (`PROTOCOL §8.2` L934, 938–945) và điều kiện mã thoát.
+  - *Hướng sửa chung:* Đòi `p.returncode == 0`, hai mốc `partition` và xác minh checkout trong `do_dot_bien.py`; ghi rõ đường dẫn, `--no-cache` và mã thoát hợp lệ của `ruff` trong A3.
+
+- **D-08 · `spec-nghiem-thu-do-oan` · P2**
+  - *Trích:* `ops/specs/wp2018-r1.md:35, 70, 73` (`pham_vi.py`, `tung_ca.py`).
+  - *Phản chứng:* (1) `pham_vi.py:6-8` chạy `git apply` trong `TemporaryDirectory()` không đặt `GIT_CEILING_DIRECTORIES` và không gỡ `GIT_DIR`/`GIT_WORK_TREE`: trong sandbox Codex có `/tmp/.git` (đã đo ở `r858`, `launcher_test.py:2497`), `git apply` nhận `/tmp/.git` làm gốc kho và trượt vô can `BAN VA KHONG AP DUOC`; (2) `tung_ca.py:8, 13-17` không ép UTF-8 `errors="replace"` cho stdout/subprocess và không bọc `t._co_lap_toan_cuc()`: trên Windows không `PYTHONUTF8=1`, lỗi ở `r1757` chứa `W ờ` (`launcher_test.py:9467`) có thể ném `UnicodeEncodeError` tại `print` L16 trước khi ghi JSON ở L17.
+  - *Hướng sửa chung:* Cô lập biến Git (`GIT_CEILING_DIRECTORIES`, gỡ `GIT_DIR`/`GIT_WORK_TREE`) trong `pham_vi.py`; ép UTF-8 `errors="replace"` và bọc `_co_lap_toan_cuc()` + `kiem_registry()` trong `tung_ca.py`.
+
+- **D-09 · `spec-dan-chieu-khong-du` · P2**
+  - *Trích:* `ops/specs/wp2018-r1.md:92` (`"Dòng mien_cong neo SHA merge vẫn phải ghi lúc đóng packet"`), L99 (`"miễn K3, K4, K6 hay K7"`), L108 (`"câu hỏi nói rõ K5 thành MIỄN-HỆ-QUẢ"`).
+  - *Phản chứng:* (1) L92 không nêu mã `D2` (`kiem-dong-wp`, `packet_loop.py:4387-4399`) và tương tác `D2b` (`L4145-4146` khi đặt `owner_waived`), không nêu nguyên tắc miễn không đổi kết quả thành `passed` (`ADR-0060:200-201, 217-219`), và L99 thiếu bước **E2** để chủ kho xác nhận rõ bước+SHA merge trong phiên trước khi ghi `mien_cong` (`ADR-0060:202`, `nguon.md:44`); (2) L99 bỏ sót **`K5`** dù `packet_loop.py:3995` vẫn đòi `CHU_KHO` và bảng chuyển tiếp `ADR-0067:205, 214` giữ `K5` là `E2` tới khi packet đổi cổng K5 land; (3) L108 nói quá rộng — khi miễn `K3`, `K5` chỉ `MIỄN-HỆ-QUẢ` phần connector và vẫn chạy trên P3 offline (`ADR-0060:207`, `packet_loop.py:4043, 4097`).
+  - *Hướng sửa chung:* Khớp trọn mã cổng và quyền miễn theo `ADR-0060`, `ADR-0067` và `packet_loop.py`: nêu rõ mã `D2`/nhánh `D2b` ở L92, thêm `K5` và xác nhận `mien_cong` `D2` neo SHA merge vào `E2` ở L99, và sửa L108 đúng vế `ADR-0060:207`.
+
+### 6. BẢNG LỚP
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung |
+|---|---|---|---|---|
+| `spec-tu-mau-thuan` | D-01, D-02, D-03 | P2 | Toàn bộ `wp2018-r1.md`, 6 tệp `ops/specs/wp2018/do/*` | Đồng bộ một danh mục tiêu chí, một hợp đồng cho nhánh B đỏ trên Windows và đúng phân vai A1/A2/máy đột biến |
+| `spec-dieu-kien-nen-chua-khep` | D-04 | P2 | `B hợp lệ` (L33–36), `do_nen.py`, mọi hàm/biên A1–A2 gọi trong `launcher_test.py` | Khoá trọn tập hàm/lớp/hằng, biên tách harness và tập mục `DOT_BIEN` nhắm `t56` trong `do_nen.py` |
+| `spec-nghiem-thu-xanh-gia` | D-05, D-06, D-07 | P2 | A1–A3 và 4 script `do_dot_bien.py`, `tung_ca.py`, `so_nhat_ky.py`, `pham_vi.py` | Kiểm đủ mode/ancestry, chữ ký lỗi, `returncode`, mốc `partition`, checkout sạch và scope/no-cache của `ruff` |
+| `spec-nghiem-thu-do-oan` | D-08 | P2 | Toàn bộ 5 script trong `ops/specs/wp2018/do/` trên cả Linux/Codex sandbox và Windows | Cô lập môi trường Git ở `pham_vi.py`; ép UTF-8 `errors="replace"` và bọc `_co_lap_toan_cuc` ở `tung_ca.py` |
+| `spec-dan-chieu-khong-du` | D-09 | P2 | `Chỉ thị CI`, `luat_dung`, `pham_vi_e`, bảng `Mức bảo đảm`, đối chiếu `ADR-0060`/`0067`/`packet_loop.py` | Gắn đúng mã cổng (`K5`, `D2`/`D2b`), yêu cầu chủ kho xác nhận neo SHA (`E2`) và vế K5 khi miễn K3 |
+
+*Lớp đã soi và sạch:* `spec-tu-dat-diem-dung` (không có ngân sách mềm hay điểm hỏi tự đặt ngoài E1–E5).
+
+### 7. Bảng săn
+| # | Giả thuyết | Chỗ đã đọc | Kết luận |
+|---|---|---|---|
+| 1 | H1/YAML đặc tả vi phạm grammar định danh `ADR-0063` K1 | `wp2018-r1.md:1-26`, `packet_loop.py:3545-3590` | KHÔNG PHẢI LỖI |
+| 2 | Cổng K4 `packet_loop.py` từ chối `run.json`/verdict của Antigravity (`agy`) ở hàng 2 bảng L104 | `packet_loop.py:3960-3991`, `GOI_AGENT_DA_NEN.md:494-507` | KHÔNG PHẢI LỖI |
+| 3 | `pham_vi.py` `git apply` trong `/tmp` bị `/tmp/.git` của sandbox Codex chặn oan | `pham_vi.py:6-8`, `launcher_test.py:2497` | LỖI |
+| 4 | `tung_ca.py` chết `UnicodeEncodeError` trên Windows cp1252/cp1258 trước khi ghi JSON | `tung_ca.py:8, 13-17`, `launcher_test.py:9467, 21821` | LỖI |
+| 5 | Tên `ban_chup_trao_duong_dan_goc` (27 ký tự) làm gãy regex cột của `do_dot_bien.py:25` | `thay-doi.patch:9`, `do_dot_bien.py:25`, `launcher_test.py:21480` | KHÔNG PHẢI LỖI |
+| 6 | Hunk `thay-doi.patch` lệch ngữ cảnh nền hoặc gãy CRLF khi áp trên Windows | `thay-doi.patch:1-15`, `launcher_test.py:19677-19682`, `pham_vi.py:7-8`, `wp2018-r1.md:38` | KHÔNG PHẢI LỖI |
+| 7 | `launcher-windows.yml` tự bắn khi merge vào `master` và tương tác D2/D2b chưa khép ở L92/L99 | `launcher-windows.yml:27-47`, `packet_loop.py:4145-4146, 4387-4399`, `wp2018-r1.md:92, 99` | LỖI |
+| 8 | Băm SHA-256 của 6 tệp `ops/specs/wp2018/do/*` và `5b8c5f94...` (L35, L40–41) khớp byte đĩa | `wp2018-r1.md:35, 40-41`, `ops/specs/wp2018/do/*` | KHÔNG ĐO ĐƯỢC |
+
+### 8. Phần không kiểm được
+- Mọi phép đo thực thi (`do_nen.py`, `do_dot_bien.py`, `tung_ca.py`, `so_nhat_ky.py`, `pham_vi.py`, `ruff`, `doctrine-scan`, `doc-claims-check`, `tl.py --selftest`, Windows local, CI, `full_mutant_audit`) và việc băm SHA-256 các tệp (chỉ đọc, không chạy lệnh, cây chưa áp bản vá).
+- Sự kiện/dữ liệu trên GitHub (comment `#1951`/`#2018`, lịch sử `first-parent` xác nhận OID land `ADR-0053`/`0055`, trạng thái `ai-dang-giu`, máy Windows `Online`).
+- Nguyên văn tệp riêng của `ADR-0050`, `0057`, `0058`, `0059`, `0065`, `0068` dưới `docs/adr/` (không có công cụ liệt kê tên tệp; chỉ đối chiếu gián tiếp qua `PROTOCOL_DA_PHIEN.md` §1.1/§8/§8.3/§10.2.4/§20 và trích dẫn trong `ADR-0060`/`0067`/`0069`/`0070`).
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2018",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "ce0faafc246e4ea19736ab89b0bd3fa8c17651004ea4dd2b6867193c291f2499",
+  "luc": "2026-12-27T11:55:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {"id": "D-01", "class_slug": "spec-tu-mau-thuan", "muc": "P2"},
+    {"id": "D-02", "class_slug": "spec-tu-mau-thuan", "muc": "P2"},
+    {"id": "D-03", "class_slug": "spec-tu-mau-thuan", "muc": "P3"},
+    {"id": "D-04", "class_slug": "spec-dieu-kien-nen-chua-khep", "muc": "P2"},
+    {"id": "D-05", "class_slug": "spec-nghiem-thu-xanh-gia", "muc": "P2"},
+    {"id": "D-06", "class_slug": "spec-nghiem-thu-xanh-gia", "muc": "P2"},
+    {"id": "D-07", "class_slug": "spec-nghiem-thu-xanh-gia", "muc": "P3"},
+    {"id": "D-08", "class_slug": "spec-nghiem-thu-do-oan", "muc": "P2"},
+    {"id": "D-09", "class_slug": "spec-dan-chieu-khong-du", "muc": "P2"}
+  ],
+  "bang_lop": [
+    {"class_slug": "spec-tu-mau-thuan", "finding_ids": ["D-01", "D-02", "D-03"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "spec-dieu-kien-nen-chua-khep", "finding_ids": ["D-04"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "spec-nghiem-thu-xanh-gia", "finding_ids": ["D-05", "D-06", "D-07"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "spec-nghiem-thu-do-oan", "finding_ids": ["D-08"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "spec-dan-chieu-khong-du", "finding_ids": ["D-09"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"}
+  ],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: changes_requested

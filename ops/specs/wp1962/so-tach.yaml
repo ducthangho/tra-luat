@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp1962"
+revision: 4
+sha: "a89975777896380102e7030f8228d9d03a3d2566"
+spec_sha256: "d44ff5ceaa11c43876205b68fda640de0391ff2f59acc266cf7db9d29fd850e3"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+loai: "khac"
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/1962#issuecomment-8122156465"}]
+phep_do: [{"lenh": "đếm revision đặc tả đã qua review của wp1962", "rc": 0, "ket_qua": "bốn (r1 tới r4, r4 là bản thu hẹp); r4 còn P2, không được có r5"}, {"lenh": "mở packet kế nhiệm #2056", "rc": 0, "ket_qua": "ADR-0069 Q3 mục 2: wp1962 dừng; phần còn lại cùng #2039 đi sang #2056, theo lựa chọn của chủ kho ngày 27-12-2026"}]
+hoan_tac: "mở packet riêng cho phần còn lại của wp1962, giữ #2039 như cũ"
+luc: "2026-12-27T14:04:30Z"

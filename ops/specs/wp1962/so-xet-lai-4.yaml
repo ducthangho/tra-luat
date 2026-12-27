@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp1962"
+revision: 4
+sha: "a89975777896380102e7030f8228d9d03a3d2566"
+spec_sha256: "d44ff5ceaa11c43876205b68fda640de0391ff2f59acc266cf7db9d29fd850e3"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+loai: "xet_lai_cach_lam"
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/1962#issuecomment-8122156465"}]
+phep_do: [{"lenh": "do-tay.py của bản nháp kế nhiệm: ba kiểu chạy tiếp sau dấu thiếu (Popen, os.system, mở tệp)", "rc": 0, "ket_qua": "lop=phan-giai-lenh-gia loai=dac_ta luot=4 — 15/15, x20 đỏ ở cả ba; quyết: sau dấu thiếu không cho phép sự kiện audit nào, thay cho danh sách kiểu phóng lệnh"}]
+hoan_tac: "quay về sổ chỉ ghi một số kiểu phóng lệnh như r4"
+luc: "2026-12-27T14:04:29Z"

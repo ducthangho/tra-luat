@@ -510,10 +510,12 @@ def n10_neu_sai_thi_dung():
     with kho() as k:
         sha_m, sha_l = dung_packet(k)
         for sai, rc in (([f"ops/wp7-lease@{sha_m}"], 3), ([f"ops/khong-co@{sha_l}"], 3), (["master"], 3), (["ops/wp7-lease@abc"], 2), ([f"ops/wp7-lease@{sha_l.upper()}"], 2),
+                        ([f"ops/wp7-lease@{sha_l}\n"], 2), ([f"ops/wp7-lease@{sha_l} "], 2), ([f"ops/wp7-lease@{sha_l}0"], 2),
                         ([f"@{sha_l}"], 2), (["ops/wp7-lease", "ops/wp7-lease"], 2), (["claude/wp7", f"ops/wp7-lease@{sha_m}"], 3)):
             _, d, e = k.chay("nhanh", packet=7, dot=2, nha=SHA0, rc_mong=rc, ap=True, nhanh=sai)
             bang(d is None and "--nhanh" in e and k.con("claude/wp7") and k.con("ops/wp7-lease"), f"{sai}: {e[-200:]}")
         k.chay("nhanh", rc_mong=2, nhanh=["ops/wp7-lease"])
+        k.chay("nhanh", packet=7, dot=2, nha=SHA0 + "\n", rc_mong=2, nhanh=["ops/wp7-lease"])
 
 
 @ca
@@ -2200,6 +2202,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
      "n10_neu_sai_thi_dung"),
     ("neu_trung", "don_rac", "len(a.nhanh) != len(neu)", "False",
      "n10_neu_sai_thi_dung"),
+    ("sha40_nhan_lf_cuoi", "don_rac", 'RE_SHA40 = re.compile(r"^[0-9a-f]{40}\\Z")', 'RE_SHA40 = re.compile(r"^[0-9a-f]{40}$")', "n10_neu_sai_thi_dung"),
     ("neu_sai_khuon", "don_rac", "not all(t and RE_SHA40.match(s) for t, s in neu)", "False",
      "n10_neu_sai_thi_dung"),
     ("neu_khong_packet", "don_rac", "(a.packet is None or len(", "(len(",

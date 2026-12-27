@@ -34,7 +34,7 @@ TUOI_GIU = timedelta(hours=24)                   # D8.tuoi — hằng số, khô
 TUOI_NHANH = timedelta(days=7)                   # D6.tuoi — chỉ lượt quét toàn kho; hằng số, không có cờ đổi
 GIU_SAO_LUU = timedelta(days=90)                 # H17
 RE_SAO_LUU = re.compile(r"^(\d{8}T\d{6}Z)-[0-9a-f]{8}$")
-RE_SHA40 = re.compile(r"^[0-9a-f]{40}$")
+RE_SHA40 = re.compile(r"^[0-9a-f]{40}\Z")   # không dùng `$`: `$` nhận cả LF ở cuối
 RE_M8 = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/issues/\d+#issuecomment-\d+$")
 TRANG_THAI = ("se_lam", "da_lam", "giu", "khong_do_duoc", "loi", "chuyen_lich")
 

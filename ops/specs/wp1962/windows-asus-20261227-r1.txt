@@ -1,0 +1,19 @@
+wp1962 r1 — đo trên Windows, máy ASUS, 27-12-2026 (giờ UTC). Ngoài kho chỉ có một script phóng song song sáu ca, mỗi ca một lệnh
+`python -B ops/don_rac_test.py --mot-ca <ca>`; không đặt PYTHONUTF8. Script in các ca không đạt và dòng cộng. Tên tài khoản thay bằng <tk>.
+
+== Bản cuối, đủ 88 ca (blob 34e77fa3 = bản vá r1) ==
+BAT_DAU=2026-12-27T07:34:51.0261382Z
+HEAD=0e9f65e6a87284ac9de017c5c3ac0bdd79be08a1
+Python 3.13.1 git version 2.55.0.windows.5 10.0.26300.0 locale=cp1258 ma=b168b3fa8cfd3f87463dcfb07a8ff46a66783f37 test=34e77fa34d6a83d7e3058c1259c5e497913c901f
+DO m14_sao_luu_phuc_hoi_du 27s ': None, 'ban_va': 'C:\\Users\\<tk>\\AppData\\Local\\Temp\\don_rac_t_iztix2id\\sao_luu\\20261227T074123Z-a53f8d0d', 'ghi_chu': "[WinError 5] Access is denied: 'C:\\\\Users\\\\<tk>\\\\AppData\\\\Local\\\\Temp\\\\don_rac_t_iztix2id\\\\kho_chinh\\\\work\\\\c1\\\\.git\\\\objects\\\\00\\\\c45057e3d3d71c923edf662ff205f613b8d679'"}
+ D:\tl-win\session_015Gtxra992EfsMQe1eYdtWe\wp1962e\c\ops\don_rac_test.py:1259: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+   t.extractall(r)
+CA 87/88 giay=1077
+
+rc=0
+NHA_KHOA
+XONG=2026-12-27T07:52:58.3314510Z
+
+== Các bản trước, để đối chiếu ==
+e34bfce7 (chưa có x20, x21; chưa sửa m16): CA 84/86, đỏ m14 và m16 ("gói thiếu dữ liệu"), 06:41–07:01Z.
+511b1eaa (chưa tự chuyển UTF-8): CA 5/86, mọi ca dựng `Kho` hỏng UnicodeEncodeError 'charmap', 06:39–06:41Z.

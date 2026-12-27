@@ -1214,8 +1214,6 @@ def cmd_record_review(a, state_dir: Path) -> int:
             f"reviewer {a.provider!r} sai nền — packet này đòi {st['reviewer']!r}",
         )
     _check_runtime_identity(a, st, "reviewer")
-    if st["executor"] == "deepseek" and "deepseek" not in HO_CANON:
-        _die(RC_BIEN_NHAN, "chưa ghi được review cho executor deepseek: HO_CANON chưa có họ deepseek (ADR-0071 điều h)")
 
     # LỚP THỨ HAI của `void-reviewing-accepts-attempt-zero`, độc lập với chốt trong
     # `cmd_void_attempt`. Một bản duyệt phải nói về một LƯỢT CÓ THẬT: có lượt đang
@@ -2591,7 +2589,7 @@ HANG_LOP = ("P0", "P1", "P2", "P3")
 CHECK_BAT_BUOC = tuple((".github/workflows/ci.yml", f"{j} (ubuntu-latest)") for j in ("gate", "gate-cong-cu-gop", "gate-ops", "gate-packet-loop", "gate-registry"))
 BOT_LEASE, RC_DANG_GIU_LEASE = "github-actions[bot]", 11  # `ops/lease_publish.py::RC_DANG_GIU` — `ai-dang-giu` có người giữ
 CANON = ("ops/lease_publish.py", "ops/bien_nhan_v2.py", ".claude/dev/launcher.py", "AGENTS.md", "docs/PROTOCOL_DA_PHIEN.md")  # validator + nguồn nó đọc
-HO_CANON = {"claude": "claude", "openai": "gpt", "gemini": "gemini"}  # MODEL_FAMILIES → `bien_nhan_v2.HO_MODEL_CHO_PHEP`
+HO_CANON = {"claude": "claude", "openai": "gpt", "gemini": "gemini", "deepseek": "deepseek"}  # họ LEASE KHAI → `bien_nhan_v2.HO_MODEL_CHO_PHEP`; `ops/deepseek_ban_va.py goi` đọc ĐÚNG dòng này
 REPO_RE = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/issues/([0-9]+)#issuecomment-[0-9]{1,30}\Z")
 KHOA_NGU_CANH = ("lease_id", "lease_ref", "lease_oid", "lease_path", "repo", "branch", "generation", "spec_hash", "assurance_target",
                  "executor", "reviewer", "required_checks")
@@ -2756,7 +2754,7 @@ def _nc_hop_le(nc) -> bool:
             and type(nc["lease_oid"]) is str and bool(SHA_RE.match(nc["lease_oid"])) and type(nc["repo"]) is str
             and bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", nc["repo"]))
             and all(type(nc[v]) is dict and set(nc[v]) == {"provider", "model_family", "execution_surface", "transport"}
-                    and nc[v]["provider"] in PROVIDERS and nc[v]["model_family"] in (*MODEL_FAMILIES, "deepseek")  # vai và ghép cặp của deepseek: `_ds_hop_le`
+                    and nc[v]["provider"] in PROVIDERS and nc[v]["model_family"] in (*HO_CANON,)  # mọi họ lọt đây đều tra được ở `HO_CANON`; vai và ghép cặp của deepseek: `_ds_hop_le`
                     and (nc[v]["execution_surface"] is None or type(nc[v]["execution_surface"]) is str
                          and nc[v]["execution_surface"] in RUNTIME_CAPABILITIES[nc[v]["provider"]])
                     and (nc[v]["transport"] is None or type(nc[v]["transport"]) is str
@@ -2907,12 +2905,6 @@ def _apply_lease_ref(a, state_dir, st, facts):
     return RC_OK
 
 
-def _doi_ho_canon(nc: dict) -> None:
-    """#1899: họ LEASE KHAI phải có trong HO_CANON; thiếu ⇒ 11, không KeyError, không accepted."""
-    if thieu := sorted({nc[vai]["model_family"] for vai in ("executor", "reviewer")} - set(HO_CANON)):
-        _die(RC_BIEN_NHAN, f"HO_CANON chưa có họ {', '.join(thieu)} của ngữ cảnh lease (ADR-0071 điều h)")
-
-
 def _du_dieu_kien_approve(st: dict, a) -> dict:
     """M2 — vị từ DÙNG CHUNG cho MỌI verdict của packet áp ADR-0054: verdict TRONG biên nhận H phải khớp `--verdict`; biên nhận qua
     `_thieu` + `_neo_git` của validator canon (nguồn hỏng ⇒ từ chối); I8: danh tính chuẩn hoá (bí danh canon) khớp lease ở cả hai vai —
@@ -2956,7 +2948,6 @@ def _du_dieu_kien_approve(st: dict, a) -> dict:
                           and len(n.targets) == 1 and getattr(n.targets[0], "id", "") == "_BE_MAT_BI_DANH"))
         p_chuan = lambda x: _ten_provider(bnv._chuan_hoa_provider(bnv._chuoi(x) or ""))  # noqa: E731
         bm_chuan = lambda x: bd_bm.get(bnv._chuoi(x), bnv._chuoi(x))  # noqa: E731
-        _doi_ho_canon(nc)
         ho = lambda vai: HO_CANON[nc[vai]["model_family"]]  # noqa: E731 — họ LEASE KHAI, đổi sang miền canon của bien_nhan_v2
         ho_rev, ho_exec = bnv._giai_ho_model_reviewer(d)[0], bnv._giai_ho_model_executor(d)
         lop_ok = type(lop) is list and all(type(x) is dict and type(x.get("slug")) is str and SLUG_RE.fullmatch(x["slug"])
@@ -3183,7 +3174,6 @@ def cmd_accept(a, state_dir: Path) -> int:
     sha_ci = _kiem_ci(a, nc, h, state_dir)
     p3_cn, moc = _doc_connector(a.connector, nc["repo"], a.pr, h)
     slug_cn = _slug_connector(st, a, h, p3_cn) if p3_cn else []
-    _doi_ho_canon(nc)  # nhánh không có P3 connector không đi qua `_du_dieu_kien_approve`
     con_mo = {("offline", s) for s in p3_off} | {("connector", s) for s in slug_cn}
     qd, truong = (_doc_json(a.quyet_dinh_p3, RC_ARG)[0] if a.quyet_dinh_p3 else []), {"nguon", "khoa", "ten_no", "owner", "huong", "ly_do"}
     if (type(qd) is not list or not all(type(q) is dict and set(q) == truong and all(type(v) is str and v.strip() for v in q.values()) for q in qd)

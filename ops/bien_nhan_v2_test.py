@@ -3977,6 +3977,72 @@ def _dong_ket_qua_dot_bien(nhan, ten, ca_dich, tt, mo_ta, dat, ct) -> list:
     return [f"  {nhan:10s} {ten:38s} → {ca_dich} = {tt}  ({mo_ta})"] + _dong_chi_tiet(dat, tt, ct)
 
 
+def _ca_deepseek(dau, am, duong):
+    """#1964: gốc hợp lệ là executor `deepseek`, reviewer Antigravity. `am` đòi ĐÚNG MỘT lỗi vai, mở đầu bằng `dau`; `duong` đòi không lỗi nào.
+    Mỗi ca chạy ở bốn cách khai mức, vì luật áp cho mọi biên nhận."""
+    for ten, doi in [*am, *duong]:
+        for muc in ({}, {"assurance_dat": "same_provider_approved"}, {"assurance": "review_deferred"}, {"assurance": "cross_approved"}):
+            d = {**v2_du(), "model_executor_identity": dict(_DS_EX), "model_reviewer_identity": dict(_AG_RV), **muc, **doi}
+            loi = [x for x in bnv2._thieu(d) if "ADR-0071" in x]
+            bang(loi == [] if (ten, doi) in duong else len(loi) == 1 and loi[0].startswith(dau), f"{ten}, {muc or 'không khai mức'}: {loi}")
+
+
+_DO_MAY = {"model_evidence": "do_may", "model_evidence_ref": "r"}
+_DS_EX = {"provider": "deepseek", "model_family": "deepseek", **_DO_MAY}
+_AG_RV = {"provider": "google_antigravity", "surface": "antigravity", "session_run_id": "s", "model_family": "gemini", **_DO_MAY}
+
+
+@ca
+def c102_A1_ho_deepseek_duoc_nhan_dien_va_khong_doi_ten_dang_nhan():
+    for ten, ho in (("deepseek", "deepseek"), ("DeepSeek-V3.2", "deepseek"), ("claude-deepseek", "claude"), ("codex-deepseek", "gpt"),
+                    ("gemini-deepseek", "gemini"), ("grok-4", "")):
+        bang(bnv2._ho_model_cua_ten(ten) == ho, f"{ten!r} phải ra họ {ho!r}, được {bnv2._ho_model_cua_ten(ten)!r}")
+    for ex in (_DS_EX, {"provider": "deepseek"}):   # hàng hai: họ suy từ provider, như `claude` và `codex`
+        loi = bnv2._thieu({**v2_du(), "assurance": "cross_approved", "model_executor_identity": ex, "model_reviewer_identity": _AG_RV})
+        bang(loi == [], f"executor {ex} phải đạt cross_approved: {loi}")
+
+
+@ca
+def c103_A2_reviewer_KHONG_duoc_la_provider_deepseek():
+    _ca_deepseek("provider của reviewer", [("khối reviewer", {"model_reviewer_identity": {**_AG_RV, "provider": " DeepSeek "}}),
+                                           ("top-level, khối khai Antigravity", {"provider": "deepseek"})],
+                 [("Antigravity", {}), ("Codex", {"model_reviewer_identity": {"provider": "openai_codex", "surface": "codex_cli", "session_run_id": "s"}})])
+
+
+@ca
+def c104_A2_reviewer_KHONG_duoc_la_ho_deepseek():
+    _ca_deepseek("họ model của reviewer", [("khối reviewer", {"model_reviewer_identity": {**_AG_RV, "model_family": "deepseek"}}),
+                                           ("khoá `model` dưới `model_family: gemini`", {"model_reviewer_identity": {**_AG_RV, "model": "deepseek-chat"}})],
+                 [("Antigravity, khai thêm model gemini", {"model_reviewer_identity": {**_AG_RV, "model": "gemini-3-pro"}})])
+
+
+@ca
+def c105_A2_executor_provider_deepseek_doi_ho_deepseek():
+    _ca_deepseek("provider của executor", [(f"khai thêm {x}", {"model_executor_identity": {**_DS_EX, **x}}) for x in (
+        {"model_family": "gemini"}, {"model_family": "grok-4"}, {"model": "claude-opus"})],
+                 [("cặp ở top-level", {"model_executor_identity": {}, "executor_provider": "deepseek", "executor_model": "deepseek-chat",
+                                       "executor_model_evidence": "do_may", "executor_model_evidence_ref": "r"})])
+
+
+@ca
+def c106_A2_executor_ho_deepseek_doi_provider_deepseek():
+    _ca_deepseek("họ model của executor", [("provider claude", {"model_executor_identity": {**_DS_EX, "provider": "claude"}}),
+                                           ("không khai provider", {"model_executor_identity": {**_DS_EX, "provider": None}}),
+                                           ("top-level nói khác", {"executor_provider": "codex"})],
+                 [("executor claude", {"model_executor_identity": {**_DS_EX, "provider": "claude", "model_family": "claude"}})])
+
+
+@ca
+def c107_A2_executor_provider_phai_viet_DUNG_deepseek():
+    """Codex lượt 1, C02: cách viết khác ra ĐÚNG MỘT lỗi nói về chữ viết, không phải lỗi lệch họ. Khoảng trắng hai đầu thì bỏ qua."""
+    _ca_deepseek("provider của executor viết", [("khối, không khai họ", {"model_executor_identity": {"provider": " DeepSeek "}}),
+                                                ("khối, khai họ", {"model_executor_identity": {**_DS_EX, "provider": "DEEPSEEK"}}),
+                                                ("top-level", {"model_executor_identity": {}, "executor_provider": "DeepSeek"}),
+                                                ("top-level dưới khối đúng", {"executor_provider": "DEEPSEEK"})],
+                 [("khối, có khoảng trắng", {"model_executor_identity": {**_DS_EX, "provider": " deepseek "}}),
+                  ("top-level, có khoảng trắng", {"model_executor_identity": {}, "executor_provider": " deepseek "})])
+
+
 # ------------------------------------------------------------------ đột biến
 def _dot_bien(chi=None):
     """Mỗi đột biến phải làm ĐÚNG ca đích ĐỎ. Không đỏ ⇒ ca ấy rỗng.
@@ -4474,7 +4540,7 @@ def _dot_bien(chi=None):
        "c52_cross_approved_thieu_executor_phai_bi_tu_choi", "gỡ chốt thiếu executor", doi_chung="c18_neo_git_DUNG_thi_qua")
     do("m65_bo_chot_antigravity_khong_khai_model", lambda: _dot_bien_tep('    "anthropic_claude": "claude",', '    "google_antigravity": "gemini", "anthropic_claude": "claude",', bo_qua_parity=("HO_MODEL_MAC_DINH",)),
        "c53_cross_approved_antigravity_khong_khai_model_phai_bi_tu_choi", "antigravity ngầm định gemini", doi_chung="c18_neo_git_DUNG_thi_qua")
-    do("m66_noi_bang_nhan_dien_model_la", lambda: _dot_bien_tep('    if "gemini" in t and "gemini" in HO_MODEL_CHO_PHEP:\n        return "gemini"\n    return ""', '    if "gemini" in t and "gemini" in HO_MODEL_CHO_PHEP:\n        return "gemini"\n    return t'),
+    do("m66_noi_bang_nhan_dien_model_la", lambda: _dot_bien_tep('        return "deepseek"\n    return ""', '        return "deepseek"\n    return t'),
        "c54_cross_approved_model_la_phai_bi_tu_choi", "nới nhận diện model lạ", doi_chung="c18_neo_git_DUNG_thi_qua")
     do("m67_bo_chot_muc_bang_chung_la", lambda: _dot_bien_tep("                elif bc and bc not in MUC_BANG_CHUNG_MODEL:", "                elif False:"),
        "c55_cross_approved_muc_bang_chung_la_phai_bi_tu_choi", "gỡ chốt mức lạ", doi_chung="c18_neo_git_DUNG_thi_qua")
@@ -4484,7 +4550,7 @@ def _dot_bien(chi=None):
        "c57_cross_approved_do_may_thieu_ref_phai_bi_tu_choi", "gỡ chốt do_may thiếu ref", doi_chung="c18_neo_git_DUNG_thi_qua")
     do("m70_bo_chot_executor_khai_de_thieu_evidence", lambda: _dot_bien_tep("                if ov and not bc:", "                if False:"),
        "c59_cross_approved_executor_khai_de_thieu_evidence_phai_bi_tu_choi", "gỡ chốt khai đè thiếu evidence", doi_chung="c18_neo_git_DUNG_thi_qua")
-    do("m71_xoa_gemini_khoi_ho_model_cho_phep", lambda: _dot_bien_tep('HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "gemini"})', 'HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt"})', bo_qua_parity=("HO_MODEL_CHO_PHEP",)),
+    do("m71_xoa_gemini_khoi_ho_model_cho_phep", lambda: _dot_bien_tep('HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "gemini", "deepseek"})', 'HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "deepseek"})', bo_qua_parity=("HO_MODEL_CHO_PHEP",)),
        "c61_ho_model_cho_phep_phai_quyet_dinh_nhan_dien", "xoá gemini khỏi HO_MODEL_CHO_PHEP", doi_chung="c18_neo_git_DUNG_thi_qua")
     # `M17`/`A18` — đột biến TRẢ `pre` VỀ ÁP CHO CẢ `sub`, tức đúng hành vi cũ sinh ra `P2`.
     # Nó phải làm ĐÚNG `c62` đỏ và phải phân hạng `giet_that`; chết vì một lỗi khác là TÍN DỤNG GIẢ.
@@ -4835,6 +4901,26 @@ def _dot_bien(chi=None):
         "    except OSError as ex:\n        raise KhongDoDuoc(f\"không liệt kê được",
         "    except PermissionError as ex:\n        raise KhongDoDuoc(f\"không liệt kê được"),
        C99, "EIO khi liệt kê thoát thành traceback", doi_chung=DC)
+    # #1964 — họ `deepseek` (A1) và năm vế vai của `_vai_deepseek` (A2); mỗi vế một ca đích riêng.
+    C102, C103, C104, C105, C106, C107 = (next(f.__name__ for f in CA if f.__name__.startswith(x)) for x in ("c102_", "c103_", "c104_", "c105_", "c106_", "c107_"))
+    _CHO, _HO_CL = 'frozenset({"claude", "gpt", "gemini", "deepseek"})', '    if "claude" in t and "claude" in HO_MODEL_CHO_PHEP:\n'
+    for ten, tim, thay, dich, mo_ta in (
+            ("m158_A1_bo_ho_cho_phep", _CHO, 'frozenset({"claude", "gpt", "gemini"})', C102, "`deepseek` ngoài danh sách họ"),
+            ("m159_A1_bo_ho_mac_dinh", ', "deepseek": "deepseek",\n', ",\n", C102, "provider `deepseek` không khai họ thì không suy được"),
+            ("m160_A1_xet_deepseek_truoc", _HO_CL, '    if "deepseek" in t:\n        return "deepseek"\n' + _HO_CL, C102, "đổi họ của tên đang nhận diện được"),
+            ("m161_A2_bo_provider_reviewer", 'vai == "reviewer" and co_prov', "False", C103, "reviewer provider `deepseek` lọt"),
+            ("m162_A2_bo_ho_reviewer", 'vai == "reviewer" and co_ho', "False", C104, "reviewer họ `deepseek` lọt"),
+            ("m163_A2_bo_provider_executor", 'vai == "executor" and not le and co_prov and ', "False and ", C105, "provider `deepseek` với họ khác lọt"),
+            ("m164_A2_bo_ho_executor", 'vai == "executor" and not le and co_ho and ', "False and ", C106, "họ `deepseek` với provider khác lọt"),
+            ("m165_A2_chi_cross_approved", "+ _vai_deepseek(d)\n", '+ (_vai_deepseek(d) if d.get("assurance") == "cross_approved" else [])\n', C103, "mức khác thoát luật vai"),
+            ("m166_A2_phan_biet_hoa_thuong", 'prov = {x.casefold() for', 'prov = {x for', C103, "`DeepSeek` lọt"),
+            ("m167_A2_chi_khoa_dau", '{_ho_model_cua_ten(x) for k, x in khai if k != "provider"} - {""} or ', "", C104, "khoá `model` nói khác bị che"),
+            ("m168_A2_ho_la_duoc_qua", 'ho != {"deepseek"}', 'ho - {"", "deepseek"}', C105, "họ không xác định được lọt"),
+            ("m169_A2_vang_provider_duoc_qua", 'prov != {"deepseek"}', 'prov - {"deepseek"}', C106, "vắng provider lọt"),
+            ("m170_A2_bo_cach_viet", '(le, f"provider', '(False, f"provider', C107, "`DeepSeek` ở executor lọt"),
+            ("m171_A2_cach_viet_kem_lech_ho", "not le and co_prov", "co_prov", C107, "sai chữ mà báo lệch họ"),
+            ("m172_A2_khong_bo_khoang_trang", "(x := _chuoi(s.get(p + k)))]", "(x := s.get(p + k))]", C107, "` deepseek ` bị từ chối oan")):
+        do(ten, lambda tim=tim, thay=thay: _dot_bien_tep(tim, thay, bo_qua_parity=("HO_MODEL_CHO_PHEP", "HO_MODEL_MAC_DINH")), dich, mo_ta, doi_chung=DC)
     return ra
 
 

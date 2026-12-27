@@ -6,14 +6,15 @@ VÌ SAO CÓ. Bộ kiểm lease nghiêm (`lease_publish.kiem` / `lease_publish.py
 Lease đi kèm một PR đường thường vì thế vào master mà không ai kiểm. Đo trên `6774181` (Issue #1445): 48/209 lease không qua
 kiểm nghiêm. PR đầu tiên sửa riêng một lease như vậy mới đỏ (PR #1442 phải làm lại thành #1443).
 
-CÁCH LÀM. Tệp này KHÔNG có luật riêng. Nó chỉ import hai hàm của `ci_duong_nhanh.py` để cùng một định nghĩa được dùng ở mọi đường:
+CÁCH LÀM. Tệp này KHÔNG có luật riêng. Nó chỉ import ba hàm của `ci_duong_nhanh.py` để cùng một định nghĩa được dùng ở mọi đường:
+  · `chuan_hoa_cap(env)` (wp1980): gốc so sánh = cha thứ nhất đã kiểm của merge ref, để lease người khác vừa land không tính cho PR.
   · `doc_diff(env)`: tập tệp đổi của PR, cùng định nghĩa với bộ phân loại `chuan-bi`. `None` = KHÔNG ĐO ĐƯỢC.
   · `kiem_lease(doi)`: lease còn hạn chạy `lease_publish.py check`; lease hết hạn chạy `kiem(bo_qua_han=True)`. Tệp đã xoá bỏ qua.
 `ci.yml` và `ci_duong_nhanh.py` cố ý KHÔNG bị sửa: lease `wp1448-r2-g1-claude` giữ chúng tới 2026-11-23T08:00Z.
 
 LUẬT THOÁT:
   · sự kiện khác `pull_request` ⇒ rc 0, không gọi git (cổng là PR; push/dispatch không có gì để chặn);
-  · `doc_diff` = None ⇒ rc 1 (fail-close: không biết PR đổi gì thì không được nói "không có lease hỏng");
+  · `chuan_hoa_cap` hoặc `doc_diff` = None ⇒ rc 1 (fail-close: không biết PR đổi gì thì không được nói "không có lease hỏng");
   · có lỗi lease ⇒ rc 1; còn lại rc 0.
 
 GIỚI HẠN (đặc tả §2): check mới chưa chặn merge cho tới khi chủ kho thêm context `kiem-lease-pr` vào ruleset. Chốt `GITHUB_ACTOR`
@@ -129,7 +130,11 @@ def chay(env=os.environ, chay_lenh=subprocess.run, kho=cdn.ROOT, ra=None, bay_gi
     if su_kien != "pull_request":
         print(f"{TIEN_TO}su_kien={su_kien!r} khong phai pull_request - cong la PR, bo qua (rc 0)", file=ra)
         return 0
-    doi = cdn.doc_diff(env, chay_lenh, kho)
+    env2, ly = cdn.chuan_hoa_cap(env, chay_lenh, kho)
+    if env2 is None:
+        print(f"{TIEN_TO}{ly} - DO", file=ra)
+        return 1
+    doi = cdn.doc_diff(env2, chay_lenh, kho)
     if doi is None:
         print(f"{TIEN_TO}KHONG DO DUOC tap tep doi cua PR (SHA vang/hong, git loi, nhieu merge-base hoac dau ra cut) - DO", file=ra)
         return 1

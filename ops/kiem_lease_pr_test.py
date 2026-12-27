@@ -34,7 +34,7 @@ WF = ROOT / ".github" / "workflows" / "lease-pr.yml"
 # Fixture CÂY THẬT. Tiền đề được kiểm lại trong ca (đổi nội dung ⇒ `fixture vo hieu`, không xanh giả).
 LEASE_HONG = "ops/leases/wp1319-r1-g1-operator.yaml"     # hết hạn, thiếu `reviewed_sha_required`
 LEASE_TOT = "ops/leases/px-ask-r5-g1-operator.yaml"      # hết hạn (thu hồi), đủ trường
-SHA_A, SHA_B, SHA_C = "a" * 40, "b" * 40, "c" * 40
+SHA_A, SHA_B, SHA_C, SHA_D = "a" * 40, "b" * 40, "c" * 40, "d" * 40
 
 
 class TinHieuCa(AssertionError):
@@ -56,12 +56,17 @@ def nap(duong: Path, ten: str):
 @contextlib.contextmanager
 def diff_gia(m, tap):
     """Thay `doc_diff` của module ci_duong_nhanh mà `m` đã import bằng một tập cố định; trả lại bản gốc khi ra."""
-    goc = m.cdn.doc_diff
-    m.cdn.doc_diff = lambda env, chay_lenh=None, kho=None: (set(tap) if tap is not None else None)
+    goc, goi = (m.cdn.doc_diff, m.cdn.ngu_canh_merge), []
+
+    def doc_diff(env, chay_lenh=None, kho=None):
+        goi.append(env.get("CI_DUONG_NHANH_GOC"))
+        return set(tap) if tap is not None else None
+    m.cdn.doc_diff = doc_diff
+    m.cdn.ngu_canh_merge = lambda env, chay_lenh=None, kho=None: (SHA_D, None)   # merge ref hai cha, goc = cha thu nhat
     try:
-        yield
+        yield goi
     finally:
-        m.cdn.doc_diff = goc
+        m.cdn.doc_diff, m.cdn.ngu_canh_merge = goc
 
 
 @contextlib.contextmanager
@@ -106,6 +111,10 @@ def ca_sha_hong_thi_do(m, wf):
     for env in ({"CI_DUONG_NHANH_SU_KIEN": "pull_request"}, {**PR, "CI_DUONG_NHANH_GOC": "xyz"}, {**PR, "CI_DUONG_NHANH_MERGE": ""}):
         rc, out = chay_m(m, env, chay_lenh=lambda *a, **k: (_ for _ in ()).throw(AssertionError("khong duoc goi git")))
         bang(rc == 1 and "KHONG DO DUOC" in out, f"SHA vang/hong phai rc 1 KHONG DO DUOC: rc={rc} {out!r}")
+    with diff_gia(m, None) as goi:   # ngu canh merge dung duoc, `doc_diff` khong do duoc
+        rc, out = chay_m(m, PR)
+    bang(rc == 1 and "KHONG DO DUOC" in out, f"diff khong do duoc phai rc 1: rc={rc} {out!r}")
+    bang(goi == [SHA_D], f"phai toi `doc_diff` dung mot lan, voi goc da chuan hoa: {goi}")
 
 
 def _tien_de(duong, can_hong):
@@ -500,12 +509,64 @@ def ca_doi_chung_lich_su(m, wf):
     bang(not sai, "hang sai: " + "; ".join(sai))
 
 
+def _git(kho, *a):
+    mt = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=kho, env=mt, check=True, capture_output=True).stdout.decode().strip()
+
+
+def ca_goc_cu_khong_tinh_lease_nguoi_khac(m, wf):
+    """wp1980 A5: `master` them lease con han SAU base.sha => khong tinh cho PR. Kho git that, merge ref hai cha that; chi lenh
+    `lease_publish.py check` la do gia (ghi lai, rc 0)."""
+    han = f"lease_id: x\nlease_until: '{_iso(MOC + timedelta(hours=1))}'\nlease_expires_at_utc: '{_iso(MOC + timedelta(hours=1))}'\n"
+    nguoi_khac, cua_pr = "ops/leases/nguoi-khac.yaml", "ops/leases/cua-pr.yaml"
+    with tempfile.TemporaryDirectory() as t:
+        kho = Path(t)
+        _git(kho, "init", "-q", "-b", "master")
+        _git(kho, "commit", "-q", "--allow-empty", "-m", "nen")
+        nen = _git(kho, "rev-parse", "HEAD")
+
+        def them(ten):
+            _git(kho, "checkout", "-q", "--detach", nen)
+            (kho / ten).parent.mkdir(parents=True, exist_ok=True)
+            (kho / ten).write_text(han if ten.endswith(".yaml") else "a\n", encoding="utf-8")
+            _git(kho, "add", ten)
+            _git(kho, "commit", "-q", "-m", ten)
+            return _git(kho, "rev-parse", "HEAD")
+        dich = them(nguoi_khac)
+
+        def do(ten, nhanh_dich="master", mot_cha=False):
+            dau, da_kiem = them(ten), []
+            cay = _git(kho, "merge-tree", "--write-tree", dich, dau)
+            hop = _git(kho, "commit-tree", cay, "-p", dich, *([] if mot_cha else ["-p", dau]), "-m", "merge ref")
+            _git(kho, "checkout", "-q", "--detach", hop)
+            bang((kho / nguoi_khac).is_file() and (kho / ten).is_file(), "fixture vo hieu: merge ref phai co tep cua ca hai ben")
+
+            def chay_lenh(cmd, **k):
+                if cmd[0] == "git":
+                    return subprocess.run(cmd, **k)
+                da_kiem.append(cmd[1:4])
+                return type("R", (), {"returncode": 0, "stdout": b"", "stderr": b""})()
+            env = {"CI_DUONG_NHANH_SU_KIEN": "pull_request", "CI_DUONG_NHANH_GOC": nen, "CI_DUONG_NHANH_DAU": dau, "CI_DUONG_NHANH_MERGE": hop,
+                   "GITHUB_BASE_REF": nhanh_dich}
+            rc, out = chay_m(m, env, kho=kho, chay_lenh=chay_lenh, bay_gio=MOC)
+            return rc, out, da_kiem
+        rc, out, da_kiem = do("docs/a.md")
+        bang(rc == 0 and "(0 lease doi trong 1 tep doi, 0 loi, " in out and not da_kiem, f"lease nguoi khac khong duoc tinh: rc={rc} {out!r} {da_kiem}")
+        for nhanh, rc_mong in (("master", 1), ("ops/khac", 0)):
+            rc, out, da_kiem = do(cua_pr, nhanh)
+            chan = [x for x in out.splitlines() if x.startswith(TT + "CHAN ")]
+            bang(rc == rc_mong and [cua_pr in x for x in chan] == [True] * rc_mong and nguoi_khac not in out and "(1 lease doi trong 1 tep doi, 0 loi, " in out
+                 and da_kiem == [["ops/lease_publish.py", "check", cua_pr]], f"lease cua PR vao {nhanh}: mong rc {rc_mong}, duoc {rc} {out!r} {da_kiem}")
+        rc, out, da_kiem = do("docs/a.md", mot_cha=True)
+        bang(rc == 1 and "KHONG DO DUOC" in out and not da_kiem, f"merge ref mot cha phai rc 1 KHONG DO DUOC: rc={rc} {out!r}")
+
+
 CA = [ca_push_khong_goi_git, ca_sha_hong_thi_do, ca_lease_hong_that_thi_do, ca_lease_tot_that_thi_dat, ca_actor_la,
       ca_muc_khong_phai_tep_thuong, ca_xoa_lease_thi_dat, ca_khong_lease_thi_dat, ca_cli_that, ca_lease_con_han_goi_check,
       ca_cau_truc_workflow, ca_chan_1a_con_han, ca_chan_1b_withdrawn_con_han, ca_chan_1c_chi_expires, ca_khong_chan_2a_het_han,
       ca_khong_chan_2b_withdrawn_trong_10_phut, ca_khong_chan_2c_da_bi_thay_the, ca_khong_chan_2d_nhanh_dich_khac,
       ca_khong_chan_2e_xoa_lease, ca_fail_close_3_thieu_han, ca_fail_close_3_base_ref, ca_lech_truong_3_lay_muon_hon,
-      ca_doi_chung_lich_su]
+      ca_doi_chung_lich_su, ca_goc_cu_khong_tinh_lease_nguoi_khac]
 
 # (ten, tep, chuoi goc, chuoi thay, ca phai do). wp1852 r3: ca phai do co the la TUPLE (moi ca deu phai do); `ten[#a,#b]` =
 # ca `ten` do VA thong diep neu dung cac hang `#a:`, `#b:` (ca doi chung lich su).
@@ -535,6 +596,10 @@ DOT_BIEN = [
     ("bo_kiem_base_ref_vang", "ma", "if not nhanh_dich:", "if False:", "ca_fail_close_3_base_ref"),
     ("sai_tien_to", "ma", 'TIEN_TO_CONG = TIEN_TO + "LEASE_VAO_MAC_DINH: "', "TIEN_TO_CONG = TIEN_TO",
      ("ca_fail_close_3_thieu_han", "ca_fail_close_3_base_ref")),
+    # wp1980: N5, N6.
+    ("goc_chua_chuan_hoa", "ma", "doi = cdn.doc_diff(env2,", "doi = cdn.doc_diff(env,", "ca_goc_cu_khong_tinh_lease_nguoi_khac"),
+    ("khong_chuan_hoa_thi_dat", "ma", 'print(f"{TIEN_TO}{ly} - DO", file=ra)\n        return 1', 'print(f"{TIEN_TO}{ly} - DO", file=ra)\n        return 0',
+     "ca_goc_cu_khong_tinh_lease_nguoi_khac"),
 ]
 
 

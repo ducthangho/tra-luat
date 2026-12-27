@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1962",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "d44ff5ceaa11c43876205b68fda640de0391ff2f59acc266cf7db9d29fd850e3",
+  "luc": "2026-12-27T14:01:41Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1962/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "phan-giai-lenh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "neo-so-xet-lai-cach-lam",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "phu-thuoc-co-chi-ca",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-giai-lenh-gia",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-so-xet-lai-cach-lam",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phu-thuoc-co-chi-ca",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "mo-ta-do-tay-a2",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khoi-dong-khi-thieu-git",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "phan-giai-lenh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đo tay bắt biến thể Popen sau sự kiện thiếu, nhưng probe.py x20 cho rc 0 dù biến thể os.system gọi canary tám lần sau dấu thiếu. z01 đo 3399 Git ghim, không có Git trần trong tiến trình cha."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "mo-ta-do-tay-a2",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do-tay.py đạt 13/13, đúng sáu sửa bộ kiểm, sáu lỗi rmtree và một lần dừng trước biên nhận như A2 r4."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "khoi-dong-khi-thieu-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đường CLI dùng Python tuyệt đối với PATH trống thực thi ci1_mau_dang_ky_duong_va_am và trả 0."
+    }
+  ]
+}

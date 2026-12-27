@@ -1,0 +1,163 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index d1afb9d..995559c 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -20,6 +20,7 @@ import os
+ import re
+ import secrets
+ import shutil
++import stat
+ import subprocess
+ import sys
+ import tarfile
+@@ -695,6 +696,29 @@ def ref_tin(ten):
+     return {f"refs/heads/{t}" for t in ten if "\ufffd" not in t}
+ 
+ 
++def go_clone(p):
++    """Gỡ clone `p`. Windows không xoá được tệp chỉ đọc, mà git đặt cờ ấy cho mọi đối tượng: tệp vừa chặn việc gỡ là đối tượng git chỉ đọc
++    của chính `p` thì bỏ cờ của riêng nó rồi gỡ tiếp. Vẫn vướng tệp ấy thì trả cờ lại. Mọi lỗi khác ném nguyên (wp2039)."""
++    goc, da_bo = str(p) + os.sep, None
++    while True:
++        try:
++            return shutil.rmtree(p)
++        except PermissionError as ex:
++            tep = str(ex.filename)
++            if tep == da_bo:
++                os.chmod(tep, stat.S_IREAD)
++                raise
++            phan = tep.removeprefix(goc).split(os.sep)
++            trong_kho = phan[:2] == [".git", "objects"] or phan[:2] == [".git", "modules"] and "objects" in phan[2:-1]
++            if os.name != "nt" or not tep.startswith(goc) or not trong_kho:
++                raise
++            st = os.lstat(tep)
++            if not stat.S_ISREG(st.st_mode) or st.st_mode & stat.S_IWRITE:
++                raise
++            os.chmod(tep, stat.S_IWRITE)
++            da_bo = tep
++
++
+ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+     head = git_ra(p, "rev-parse", "HEAD").strip()
+     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
+@@ -743,7 +767,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+             if rc != 0:
+                 raise OSError(e.decode("utf-8", "replace")[:200])
+         else:
+-            shutil.rmtree(p)
++            go_clone(p)
+     except OSError as ex:
+         bn.them("thu_muc", p, "loi", head, ban_va=ban_va, ghi_chu=str(ex)[:300])
+         return
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 0c54ba4..6844b6d 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -21,6 +21,7 @@ import json
+ import os
+ import re
+ import shutil
++import stat
+ import subprocess
+ import sys
+ import tarfile
+@@ -1478,6 +1479,74 @@ def m14_sao_luu_phuc_hoi_du():
+         bang(rc == 0 and m["trang_thai"] == "da_lam" and not c.exists(), f"sao lưu đủ nhưng không gỡ được, rc={rc}, {go}: {m}")
+ 
+ 
++@ca
++def m14d_chi_bo_co_cua_doi_tuong_git_dang_chan():
++    """wp2039: `go_clone` bỏ cờ chỉ đọc của đúng đối tượng git đang chặn việc gỡ, kể cả của submodule; tệp chỉ đọc khác, tệp vẫn vướng sau
++    khi bỏ cờ, liên kết, nền Linux: lỗi ném nguyên, cờ như cũ. Linux giả cách `rmtree` của Windows; trên Windows dùng `rmtree` thật."""
++    spec = importlib.util.spec_from_file_location("don_rac_w", MA["don_rac"])
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    that, doc = shutil.rmtree, lambda p: not os.lstat(p).st_mode & stat.S_IWRITE
++
++    def rmtree_windows(p):
++        for d, ds, ts in os.walk(p, topdown=False):
++            for x in (os.path.join(d, t) for t in ts + [y for y in ds if os.path.islink(os.path.join(d, y))]):
++                if doc(x):
++                    raise PermissionError(13, "Access is denied", x)
++                os.unlink(x)
++            os.rmdir(d)
++
++    def go(k, tep, he="nt", khoa=None, doi_tuong=(".git/objects/ab/y", ".git/objects/pack/z", ".git/modules/s/objects/ab/t")):
++        c, goi = k.t / f"c{len(list(k.t.glob('c*')))}", []
++        for x in (*doi_tuong, *tep):
++            (c / x).parent.mkdir(parents=True, exist_ok=True)
++            (c / x).write_text("1")
++            (c / x).chmod(0o444)
++
++        def rmtree(p, *a, **kw):
++            goi.append((a, kw))
++            if khoa:      # tệp chỉ đọc và đang mở: bỏ cờ rồi vẫn không xoá được
++                raise PermissionError(13, "Access is denied", str(c / khoa))
++            (that if os.name == "nt" and os.sep == "\\" else rmtree_windows)(p)
++        with mock.patch.object(shutil, "rmtree", rmtree), mock.patch.object(m.os, "name", he):
++            try:
++                m.go_clone(c)
++                loi = None
++            except PermissionError as e:
++                loi = os.path.relpath(e.filename, c).replace(os.sep, "/")
++        bang(all(x == ((), {}) for x in goi), f"rmtree phải nhận đúng một đối số: {goi}")
++        return c, loi
++    with kho() as k:
++        c, loi = go(k, ())
++        bang(loi is None and not c.exists(), f"không gỡ hết đối tượng chỉ đọc: vướng {loi}")
++        for x in ("theo_doi", ".git/hooks/h", ".git/refs/heads/objects/n", "objects/ab/y", ".git/modules/s/config"):
++            c, loi = go(k, (x,), doi_tuong=())
++            bang(loi == x and doc(c / x), f"{x}: phải ném nguyên lỗi và giữ cờ, được {loi}")
++        c, loi = go(k, (), khoa=".git/objects/ab/y")
++        bang(loi == ".git/objects/ab/y" and doc(c / loi), f"vẫn vướng sau khi bỏ cờ: phải trả cờ, {loi}")
++        c, loi = go(k, (), he="posix", doi_tuong=(".git/objects/ab/y",))
++        bang(loi == ".git/objects/ab/y" and doc(c / loi), "nền khác Windows: không được đổi quyền")
++        ngoai = k.t / "ngoai"
++        ngoai.write_text("1")
++        ngoai.chmod(0o444)
++        c, loi = go(k, (), khoa=".git/objects/ab/y")
++        (c / ".git/objects/ab/y").chmod(0o666)
++        (c / ".git/objects/ab/y").unlink()
++        try:
++            (c / ".git/objects/ab/y").symlink_to(ngoai)
++        except OSError as e:
++            if getattr(e, "winerror", None) != 1314:
++                raise
++            raise KhongDoDuoc("tài khoản này không có quyền tạo symlink") from e
++        with mock.patch.object(shutil, "rmtree", mock.Mock(side_effect=PermissionError(13, "x", str(c / ".git/objects/ab/y")))) as r, \
++                mock.patch.object(m.os, "name", "nt"):
++            try:
++                m.go_clone(c)
++            except PermissionError:
++                pass
++        bang(doc(ngoai) and r.call_count == 1, f"đã đổi quyền đích của liên kết hay thử lại: {r.call_count}")
++
++
+ @ca
+ def m14b_sao_luu_trong_dich():
+     with kho() as k:
+@@ -2093,6 +2162,24 @@ def z01_guong_lech_thi_do_lai():
+ 
+ 
+ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
++    ("chi_doc_khong_bo_co", "don_rac", "            os.chmod(tep, stat.S_IWRITE)\n            da_bo = tep\n", "            da_bo = tep\n",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
++    ("chi_doc_ca_linux", "don_rac", "if os.name != \"nt\" or not tep.startswith(goc)", "if not tep.startswith(goc)",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
++    ("chi_doc_moi_tep", "don_rac", " or not trong_kho:", ":",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
++    ("chi_doc_ten_objects_bat_ky", "don_rac", "phan[:2] == [\".git\", \"modules\"] and \"objects\" in phan[2:-1]", "\"objects\" in phan[1:-1]",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
++    ("chi_doc_objects_ngoai_git", "don_rac", "phan[:2] == [\".git\", \"objects\"]", "\"objects\" in phan[:2]",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
++    ("chi_doc_bo_submodule", "don_rac", " or phan[:2] == [\".git\", \"modules\"] and \"objects\" in phan[2:-1]", "",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
++    ("chi_doc_khong_tra_co", "don_rac", "                os.chmod(tep, stat.S_IREAD)\n", "",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
++    ("chi_doc_theo_lien_ket", "don_rac", "            st = os.lstat(tep)\n", "            st = os.stat(tep)\n",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
++    ("chi_doc_doi_loi_goi", "don_rac", "return shutil.rmtree(p)", "return shutil.rmtree(p, onexc=None)",
++     "m14d_chi_bo_co_cua_doi_tuong_git_dang_chan"),
+     ("z_dung_ban_sao_guong_cu", "don_rac", "        self.g = dung_guong(a)", "        self.g = dung_guong(a)\n        cu = Path(f\"{self.g}-cu\")\n        shutil.rmtree(cu, ignore_errors=True)\n        shutil.copytree(self.g, cu)\n        git_ra(cu, \"update-ref\", \"-d\", \"refs/heads/x\")\n        self.g = cu", "z01_guong_lech_thi_do_lai"),
+     ("z_do_mot_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1)", "z01_guong_lech_thi_do_lai"),
+     ("z_do_hai_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" else 2)", "z01_guong_lech_thi_do_lai"),

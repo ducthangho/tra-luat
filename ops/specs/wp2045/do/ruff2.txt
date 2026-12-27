@@ -1,0 +1,3 @@
+KHONG_DO_DUOC ruff rc=2
+KHONG_DO_DUOC dong=38 rc=9
+rc_bash=9

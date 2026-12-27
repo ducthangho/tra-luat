@@ -1,2 +1,2 @@
-KHONG_DO_DUOC neo=0
-rc_bash=9
+KHONG_DO_DUOC dong=27 rc=1
+rc_bash=1

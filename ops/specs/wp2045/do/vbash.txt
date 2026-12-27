@@ -2,5 +2,4 @@ mode=444
 vo=bash
 VUOT_DAC
 rc_python=3
-rc_khoi_phuc=0
 rc_bash=0

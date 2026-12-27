@@ -1,0 +1,2 @@
+KHONG_DO_DUOC dong=30 rc=128
+rc_bash=128

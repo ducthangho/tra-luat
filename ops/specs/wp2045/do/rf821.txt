@@ -1,0 +1,3 @@
+RUFF F821 | Undefined name `bien_chua_dinh_nghia` | (nha_a / ".gemini" / ".env", "\ufeffexport 'GOOGLE_GENAI_USE_VERTEXAI' = 1\n" + bien_chua_dinh_nghia, "BOM + export"),
+rc_ruff=1
+rc_bash=0

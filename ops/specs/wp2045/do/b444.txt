@@ -1,9 +1,9 @@
 mode=444
 vo=capsh --drop=cap_dac_override,cap_dac_read_search,cap_fowner --
-CA HONG ragy_b1_tra_lai_co_bytecode: PermissionError: [Errno 13] Permission denied: '/tmp/agyrt-l6cysgqm/ban-co/ops/cloud_agent_creds.py'
+DAC_CHAN
+CA HONG ragy_b1_tra_lai_co_bytecode: PermissionError: [Errno 13] Permission denied: '/tmp/agyrt-t10qhk5m/ban-co/ops/cloud_agent_creds.py'
 DOT BIEN SONG W2_khong_tra_lai_co: PermissionError
 DOT BIEN SONG W3_tra_lai_ngoai_finally: PermissionError
 agy_route tests: 21/22 ca QUA · 93/95 dot bien GIET
 rc_python=1
-rc_khoi_phuc=0
 rc_bash=0

@@ -1,5 +1,10 @@
 base=567f97b39007abead3470b6d8f01b8d7d1872129
 H_thu: git apply ban-thu-eea6a75.diff (blob o 8759eb8) len base, commit tam cuc bo, khong day; tree f1ac3f367cece017e2c71292a6ce0778ed0beccd
-khoi.sh: trich bang sed tu ops/specs/wp2045.md r2, sha256 c8d88cd165f56cf83f8591391c7952eea9fdc9a0688c054276eec8f97578f469
-chay: cd <clone> && bash -c '. khoi.sh; <ham>' > <tep>.txt 2>&1; echo rc_bash=$? >> <tep>.txt
-vbash: VO=bash; u077: clone dung duoi umask 0077 (helper 0600 truoc khi do); neo0: dot_bien_copy2 tren base (khong co cau copyfile)
+khoi do: trich tu ops/specs/wp2045.md (ban luc do, sha256 tep a0004a6b31935e0e8bc09a83b2594d69bcbc18838b13971a6a52371fb8cadc7f); sha256 cua khoi trich = 6404886a1574d1a35127445c211b9a1ed23fa47d03c1de0ff823c4a3d6300b37; khoi trich ngay trong tien trinh, khong ghi tep
+chay: cd <clone> && bash -c '. <(sed -n "/^# BAT DAU KHOI DO wp2045$/,/^# HET KHOI DO wp2045$/p" "$1"); shift; for c in "$@"; do $c; done' _ <dac_ta> <ham>... > <tep>.txt 2>&1; echo rc_bash=$? >> <tep>.txt
+u077: clone dung duoi umask 0077 (helper 0600 truoc khi do)
+vbash: VO=bash, uid 0 con du capability
+neo0: base, dot_bien_copy2 chay_thang
+grep2: ham grep gia export (in 1, tra 2); git128: ham git gia export (chay that roi tra 128); chmodg: ham chmod gia tra 0 khong doi mode
+sedhong: <dac_ta> = /khong/co
+rb, rh: ruff_danh_tinh tren base, H thu; rf821: H thu doi F541 nen thanh F821; rdup: H thu nhan doi dong F541; ruff2: H thu them ruff.toml hong

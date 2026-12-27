@@ -256,6 +256,62 @@ print(json.dumps({"PyYAML": tu_lenh("PyYAML"), "jsonschema": tu_lenh("jsonschema
     return $g
 }
 
+function Read-GhimPyYamlBootstrap([string]$TepYaml) {
+    # Read-BanGhim cần PyYAML để đọc bản kê, nên ghim của CHÍNH PyYAML phải đọc được khi chưa có PyYAML: đọc hẹp khối
+    # `cong_cu.PyYAML`, dạng lạ nào cũng ném (wp1923). [IO.File]: hàm giả Test-Path của bộ test không nhận -PathType.
+    if (-not [IO.File]::Exists($TepYaml)) { throw "không có tệp bản kê '$TepYaml'" }
+    $bytes = [IO.File]::ReadAllBytes($TepYaml)
+    if ($bytes.Length -eq 0) { throw "bản kê 0 byte: $TepYaml" }
+    # KHÔNG ReadAllText: nó tự dò BOM nên bỏ qua chế độ UTF-8 nghiêm ngặt.
+    $nd = [Text.UTF8Encoding]::new($false, $true).GetString($bytes)
+    if ($nd[0] -eq [char]0xFEFF) { $nd = $nd.Substring(1) }
+    if ([string]::IsNullOrWhiteSpace($nd)) { throw "bản kê trống: $TepYaml" }
+    $dong = $nd -split '\r?\n'
+    if ($dong -match '^ *\t') { throw "bản kê thụt đầu dòng bằng tab: $TepYaml" }
+    $dong = @($dong -notmatch '^\s*(#|$)')
+    $goc = @(0..($dong.Count - 1) | Where-Object { $dong.Count -and $dong[$_] -cmatch '^cong_cu\s*:' })
+    if ($goc.Count -ne 1) { throw "bản kê có $($goc.Count) khối gốc cong_cu (cần 1)" }
+    $conIndent = 0; $soMuc = 0; $trong = $false; $khoi = @()
+    foreach ($d in @($dong | Select-Object -Skip ($goc[0] + 1))) {
+        $thut = $d.Length - $d.TrimStart(' ').Length
+        if ($thut -eq 0) { break }
+        if (-not $conIndent) { $conIndent = $thut }
+        if ($thut -le $conIndent) {
+            $trong = $d -cmatch "^ {$conIndent}PyYAML\s*:(.*)$"
+            if ($trong) { $soMuc++ }
+        }
+        if ($trong) { $khoi += $d }
+    }
+    if ($soMuc -ne 1) { throw "cong_cu có $soMuc mục PyYAML (cần 1)" }
+    $ban = [Collections.Generic.HashSet[string]]::new()
+    foreach ($d in $khoi) {
+        # Cắt chú thích cuối dòng: `#` ngoài nháy, đứng sau khoảng trắng. Nháy chỉ MỞ ở đầu một giá trị (`don't` không mở).
+        $nhay = ''; $het = $d.Length
+        for ($i = 0; $i -lt $d.Length; $i++) {
+            $c = [string]$d[$i]; $truoc = if ($i) { [string]$d[$i - 1] } else { ' ' }
+            if ($nhay -eq '"' -and $c -eq '\') { $i++ }
+            elseif ($nhay -eq "'" -and $c -eq "'" -and $i + 1 -lt $d.Length -and $d[$i + 1] -eq "'") { $i++ }
+            elseif ($nhay) { if ($c -eq $nhay) { $nhay = '' } }
+            elseif ($c -in '"', "'" -and $truoc -match '[\s\[{,:]') { $nhay = $c }
+            elseif ($c -eq '#' -and $truoc -match '\s') { $het = $i; break }
+        }
+        foreach ($m in [regex]::Matches($d.Substring(0, $het), '(?i)(?<![A-Za-z0-9._-])PyYAML==([^\s''"}\]),;]+)')) {
+            $v = $m.Groups[1].Value
+            if ($v -notmatch '^[0-9]+(?:\.[0-9A-Za-z+-]+)*$') { throw "ghim PyYAML không hợp lệ: '$v'" }
+            [void]$ban.Add($v)
+        }
+    }
+    if ($ban.Count -ne 1) { throw "mục PyYAML có $($ban.Count) phiên bản ghim (cần 1): $($ban -join ', ')" }
+    return @($ban)[0]
+}
+
+function Invoke-BootstrapPyYaml([string]$Python, [string]$TepYaml) {
+    $pin = Read-GhimPyYamlBootstrap $TepYaml
+    $o = & $Python -m pip install --quiet --disable-pip-version-check "PyYAML==$pin" 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "bootstrap PyYAML==$pin hỏng (rc=$LASTEXITCODE): $($o | Select-Object -Last 1)" }
+    return $pin
+}
+
 # ───────────────────────── hàm có hiệu ứng ─────────────────────────
 
 function Write-Loi([string]$Thong) {
@@ -400,8 +456,9 @@ function Invoke-TangNguoiDung([string]$GocKho) {
     if (-not $pyTruoc) { Add-KetQua 'python' '' '' 'loi' "$py --version không chạy được"; return }
     Add-KetQua 'python' $pyTruoc $pyTruoc 'giu' 'bản Python không tự nâng (đổi minor phá venv) — chỉ báo'
     try {
-        if (-not $ChiKiem) { & $py -m pip install --quiet --disable-pip-version-check PyYAML 2>&1 | Out-Null }
+        if (-not $ChiKiem) { $pyYamlBootstrap = Invoke-BootstrapPyYaml $py $banKe }
         $ghim = Read-BanGhim $banKe $py
+        if (-not $ChiKiem -and $ghim.PyYAML -cne $pyYamlBootstrap) { throw "ghim PyYAML bootstrap ('$pyYamlBootstrap') lệch Read-BanGhim ('$($ghim.PyYAML)')" }
     } catch { Add-KetQua 'cong_cu.yaml' '' '' 'loi' $_.Exception.Message; return }
     # Mỗi công cụ một ranh giới try/catch: lỗi KHỞI CHẠY lệnh native (tệp biến mất giữa Test-Path và lúc gọi, quyền…) ném
     # CommandNotFoundException chứ không đặt $LASTEXITCODE — trước đây nó giết cả tầng, mất các công cụ sau và mất nhật

@@ -98,6 +98,72 @@ Ca 'ban_ke_thieu_ghim_thi_nem' {
     try { Nem { Read-BanGhim $t $py } } finally { Remove-Item -LiteralPath $t -Force }
 }
 
+# ── bootstrap PyYAML có ghim (wp1923): đọc bản kê KHÔNG cần PyYAML; mọi ca chạy trên cả hai nền ──
+function Invoke-VoiTepTam($NoiDung, [scriptblock]$Than) {
+    $t = Join-Path ([IO.Path]::GetTempPath()) ("cncc-bs-" + [guid]::NewGuid().ToString('N') + '.yaml')
+    [IO.File]::WriteAllBytes($t, [byte[]]@(if ($NoiDung -is [string]) { [Text.UTF8Encoding]::new($false).GetBytes($NoiDung) } else { $NoiDung }))
+    try { & $Than $t } finally { Remove-Item -LiteralPath $t -Force }
+}
+Ca 'bootstrap_pyyaml_khop_ban_ke_that' {
+    $py = if ($env:TL_TEST_PYTHON) { $env:TL_TEST_PYTHON } else { 'python' }
+    $yaml = Join-Path $Here '..\cong_cu.yaml'; $v = Read-GhimPyYamlBootstrap $yaml
+    $v -is [string] -and $v -ceq (Read-BanGhim $yaml $py).PyYAML -and $v -match '^\d+\.\d+\.\d+$'
+}
+Ca 'bootstrap_pyyaml_ho_tro_nhieu_dong_mot_dong_va_chu_thich_cuoi_dong' {
+    $sai = @(@("cong_cu:`n  PyYAML:`n    bat_buoc: true`n`n    cai:`n      lenh: pip install PyYAML==6.0.5`n  khac:`n    lenh: pip install PyYAML==6.0.9`n",
+        "cong_cu:`r`n    PyYAML: {cai: {lenh: 'pip install PyYAML==6.0.5'}}`r`n",
+        "cong_cu:`n  PyYAML:`n    lenh: 'pip install PyYAML==6.0.5' # PyYAML==6.0.9`n",
+        "cong_cu:`n  PyYAML:`n    a: `"it's \`" # x`" # PyYAML==6.0.9`n    b: 'it''s # `"' # PyYAML==6.0.9`n    c: don't # PyYAML==6.0.9`n    lenh: `"\`" # PyYAML==6.0.5`"`n",
+        "cong_cu:`n  PyYAML:`n    lenh: 'x'' # PyYAML==6.0.5'`n",
+        "$([char]0xFEFF)cong_cu:`n  PyYAML: {lenh: 'pyyaml==6.0.5'}`n") | Where-Object { (Invoke-VoiTepTam $_ { param($t) Read-GhimPyYamlBootstrap $t }) -cne '6.0.5' })
+    $sai.Count -eq 0
+}
+Ca 'bootstrap_pyyaml_fail_closed_du_ca_bien' {
+    # Mỗi ca đòi ĐÚNG lý do ném; `Nem` trần sẽ nhận cả lỗi vô can làm bằng chứng.
+    $do = { param($t) try { "KHONG-NEM:$(Read-GhimPyYamlBootstrap $t)" } catch { $e = $_.Exception.GetBaseException(); "$($e.GetType().Name) $($e.Message)" } }
+    $dau = "cong_cu:`n  PyYAML:`n"
+    $bang = @(
+        @('b', "cong_cu:`n  khac: {lenh: 'PyYAML==6.0.3'}`n", 'có 0 mục PyYAML'), @('c', "$dau    # PyYAML==6.0.3`n    x: 1`n", 'có 0 phiên bản'),
+        @('d', "$dau    lenh: pip install PyYAML`n", 'có 0 phiên bản'), @('e', "$dau    a: PyYAML==6.0.3`n    b: PyYAML==6.0.5`n", 'có 2 phiên bản'),
+        @('f rong', [byte[]]@(), '0 byte'), @('f bom', [byte[]](0xEF, 0xBB, 0xBF), 'trống'),
+        @('f bom hong', [byte[]](0xEF, 0xBB, 0xBF, 0xFF, 0x41), '^DecoderFallbackException'), @('f utf16', [byte[]](0xFF, 0xFE, 0x41), '^DecoderFallbackException'),
+        @('g goc', "khac:`n  PyYAML: {lenh: 'PyYAML==6.0.3'}`n", 'có 0 khối gốc'), @('g tab', "cong_cu:`n`tPyYAML: {lenh: 'PyYAML==6.0.3'}`n", 'tab'),
+        @('g chi chu thich', "# cong_cu:`n", 'có 0 khối gốc'), @('h', "$dau    x: 1`n  khac:`n    lenh: PyYAML==6.0.3`n", 'có 0 phiên bản'),
+        @('i goc', "$dau    lenh: PyYAML==6.0.3`n$dau    lenh: PyYAML==6.0.3`n", 'có 2 khối gốc'),
+        @('i con', "$dau    lenh: PyYAML==6.0.3`n  PyYAML:`n    lenh: PyYAML==6.0.3`n", 'có 2 mục PyYAML'),
+        @('j', "$dau    bat_buoc: true # PyYAML==6.0.3`n", 'có 0 phiên bản'), @('k ten', "$dau    lenh: MyPyYAML==6.0.3`n", 'có 0 phiên bản'),
+        @('k sao', "$dau    lenh: PyYAML==6.0.*`n", 'không hợp lệ'), @('k bad', "$dau    lenh: PyYAML==6.0.3_bad`n", 'không hợp lệ'))
+    $sai = @($bang | Where-Object { $r = Invoke-VoiTepTam $_[1] $do; if ($r -notmatch $_[2]) { Write-Host "  ($($_[0])) $r"; $true } })
+    $sai.Count -eq 0 -and (& $do (Join-Path $Here "khong-co-$([guid]::NewGuid()).yaml")) -match 'không có tệp' -and (& $do $Here) -match 'không có tệp'
+}
+Ca 'tinh_khong_con_pip_install_pyyaml_khong_ghim_exact' {
+    # `$($ghim.PyYAML)` là GIÁ TRỊ ghim, không phải tên gói trần, nên thay nó trước khi khớp.
+    $mau = 'pip\s+install\b[^\n]*\bPyYAML(?!==)'
+    $dong = @(Get-Content -LiteralPath $Script | Where-Object { $_ -notmatch '^\s*#' } | ForEach-Object { $_.Replace('$($ghim.PyYAML)', '<ghim>') })
+    @($dong -match $mau).Count -eq 0 -and @($dong -match 'pip\s+install\b.*\bPyYAML==').Count -eq 2 -and '-m pip install --quiet PyYAML 2>&1' -match $mau
+}
+function Invoke-BootstrapGia([string]$Yaml, [int]$Rc) {
+    # Python giả ghi đối số rồi thoát $Rc: .cmd trên Windows, sh nơi khác (mẫu `phien_ban_lenh_rc_khac_0_la_null`).
+    $g = Join-Path ([IO.Path]::GetTempPath()) ("cncc-bg-" + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory $g | Out-Null
+    try {
+        $log = Join-Path $g 'log.txt'; $f = Join-Path $g $(if ($IsWindows) { 'py.cmd' } else { 'py' })
+        if ($IsWindows) { [IO.File]::WriteAllText($f, "@>>`"$log`" echo %*`r`n@exit /b $Rc`r`n") }
+        else { [IO.File]::WriteAllText($f, "#!/bin/sh`necho `"`$@`" >>'$log'`nexit $Rc`n"); & chmod +x $f }
+        $ra = $null; $loi = $null
+        try { $ra = Invoke-VoiTepTam $Yaml { param($t) Invoke-BootstrapPyYaml $f $t } } catch { $loi = $_.Exception.Message }
+        [pscustomobject]@{ ra = $ra; loi = $loi; log = @(if (Test-Path -LiteralPath $log) { (Get-Content -LiteralPath $log).Trim() }) }
+    } finally { Remove-Item -LiteralPath $g -Recurse -Force -ErrorAction SilentlyContinue }
+}
+$yamlGhim = "cong_cu:`n  PyYAML: {cai: {lenh: 'pip install PyYAML==6.0.3'}}`n"
+Ca 'bootstrap_pyyaml_hanh_vi_goi_pip_dung_ghim' {
+    $k = Invoke-BootstrapGia $yamlGhim 0
+    -not $k.loi -and $k.ra -ceq '6.0.3' -and $k.log.Count -eq 1 -and $k.log[0] -ceq '-m pip install --quiet --disable-pip-version-check PyYAML==6.0.3'
+}
+Ca 'bootstrap_pyyaml_hanh_vi_thieu_ghim_chan_truoc_pip' { $k = Invoke-BootstrapGia 'gia' 0; $k.loi -match 'cong_cu' -and $k.log.Count -eq 0 }
+Ca 'bootstrap_pyyaml_hanh_vi_pip_rc5_nem_kem_rc' {
+    $k = Invoke-BootstrapGia $yamlGhim 5; $k.loi -match 'rc=5' -and $k.loi.Contains('PyYAML==6.0.3') -and $k.log.Count -eq 1
+}
+
 # ── tĩnh: mọi lệnh *-ScheduledTask* làm thay đổi phải có -ErrorAction Stop (hàm CDXML không thừa hưởng preference) ──
 Ca 'scheduledtask_co_erroraction_stop' {
     $dong = @(Get-Content -LiteralPath $Script | Where-Object { $_ -match '^\s*Register-ScheduledTask\b' })
@@ -284,9 +350,11 @@ function Invoke-NguoiDungGia([string]$CheDo, [switch]$Kiem) {
     try {
         $env:ProgramFiles = "$g/PF"; $Script:ThuMucCongCu = "$g/Tools"; $Script:NlmVenv = "$g/nlm"; $Script:VenvKho = "$g/venv"; $Script:HomeCommander = "$g/profile"
         New-Item -ItemType Directory -Path "$g/PF/nodejs", "$g/Tools/Python312", "$g/Tools/npm", "$g/nlm/Scripts", "$g/venv/Scripts", "$g/repo/ops" | Out-Null
-        [IO.File]::WriteAllText("$g/repo/ops/cong_cu.yaml", 'gia'); [IO.File]::WriteAllText("$g/repo/requirements.txt", 'gia')
+        $banGia = if ($CheDo -eq 'bootstrap-lech-read-banghim') { '6.0.5' } else { '6.0.3' }
+        $keGia = if ($CheDo -eq 'bootstrap-thieu-ghim') { 'gia' } else { "cong_cu:`n  PyYAML:`n    cai: {lenh: `"python -m pip install --quiet PyYAML==$banGia`"}`n" }
+        [IO.File]::WriteAllText("$g/repo/ops/cong_cu.yaml", $keGia); [IO.File]::WriteAllText("$g/repo/requirements.txt", 'gia')
         $env:CNCC_CHE_DO = $CheDo
-        $env:CNCC_VENV_LOG = "$g/venv-native.jsonl"
+        $env:CNCC_VENV_LOG = "$g/venv-native.jsonl"; $env:CNCC_PY_LOG = "$g/py-pip.jsonl"
         if ($CheDo -like 'venv-cai-*') { [IO.File]::WriteAllText("$g/repo/requirements.txt", "PyYAML==6.0.3`njsonschema==4.25.1`n") }
 
         $shim = @'
@@ -295,6 +363,10 @@ import os, sys, json
 ten = os.path.basename(sys.argv[0]); a = sys.argv[1:]
 # Round 9: pip success does not substitute for measuring its postcondition.
 mode = os.environ.get('CNCC_CHE_DO', '')
+if '/Tools/Python312/' in sys.argv[0] and ten == 'python.exe' and a[:3] == ['-m', 'pip', 'install']:
+    with open(os.environ['CNCC_PY_LOG'], 'a') as f: f.write(json.dumps({'argv': a}) + '\n')
+    if mode == 'bootstrap-pip-rc5' and '--upgrade' not in a:
+        print('bootstrap-pip-err', file=sys.stderr); sys.exit(5)
 if '/venv/Scripts/' in sys.argv[0] and mode.startswith('venv-cai-'):
     installed = os.path.exists(sys.argv[0] + '.installed')
     rc = 9 if a == ['--version'] and installed and mode == 'venv-cai-python-rc9' else 8 if a[:2] == ['-m', 'pip'] and mode == 'venv-cai-pip-rc8' else 0
@@ -395,10 +467,11 @@ elif a and a[0] == 'auth':
                 schema = Get-PhienBanGoi $vexe 'jsonschema'
             }
         }
-        [pscustomobject]@{ loi = $loi; kq = @($Script:KetQua); venv_calls = $vCalls; venv_after = $vAfter }
+        $pCalls = @(if (Test-Path -LiteralPath $env:CNCC_PY_LOG) { Get-Content -LiteralPath $env:CNCC_PY_LOG | ConvertFrom-Json })
+        [pscustomobject]@{ loi = $loi; kq = @($Script:KetQua); venv_calls = $vCalls; venv_after = $vAfter; py_pip_calls = $pCalls }
     } finally {
         $env:ProgramFiles = $cu.pf; $Script:ThuMucCongCu = $cu.tools; $Script:NlmVenv = $cu.nlm; $Script:VenvKho = $cu.venv; $Script:HomeCommander = $cu.home
-        Remove-Item Env:CNCC_CHE_DO, Env:CNCC_VENV_LOG -ErrorAction SilentlyContinue
+        Remove-Item Env:CNCC_CHE_DO, Env:CNCC_VENV_LOG, Env:CNCC_PY_LOG -ErrorAction SilentlyContinue
         Remove-Item -LiteralPath $g -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
@@ -408,6 +481,19 @@ if (-not $IsWindows) {
         $k = Invoke-NguoiDungGia 'sach'
         -not $k.loi -and $k.kq.Count -eq 11 -and @($k.kq | Where-Object hanh_dong -eq 'loi').Count -eq 0 -and (& $hang $k 'nlm')[0].chi_tiet -eq 'storage=file'
     }
+    Ca 'nd_bootstrap_pyyaml_co_ghim' {
+        $k = Invoke-NguoiDungGia 'sach'; $bs = @($k.py_pip_calls | Where-Object { '--upgrade' -notin $_.argv })
+        -not $k.loi -and $k.kq.Count -eq 11 -and @($k.kq | Where-Object hanh_dong -eq 'loi').Count -eq 0 -and
+            $bs.Count -eq 1 -and $bs[0].argv -ccontains 'PyYAML==6.0.3' -and @($k.py_pip_calls | Where-Object { $_.argv -contains 'PyYAML' }).Count -eq 0
+    }
+    # Ba ca hỏng cùng hình dạng: đúng một dòng `loi` của cong_cu.yaml, dừng ngay, số lời gọi pip đúng như khai.
+    $bsHong = { param($CheDo, $Mau, $SoPip, $Goi)
+        $k = Invoke-NguoiDungGia $CheDo; $h = (& $hang $k 'cong_cu.yaml')[0]
+        -not $k.loi -and $k.kq.Count -eq 2 -and $h.hanh_dong -eq 'loi' -and $h.chi_tiet -match $Mau -and
+            $k.py_pip_calls.Count -eq $SoPip -and ($SoPip -eq 0 -or $k.py_pip_calls[0].argv -ccontains $Goi) }
+    Ca 'nd_bootstrap_thieu_ghim_fail_closed' { & $bsHong 'bootstrap-thieu-ghim' 'cong_cu|PyYAML' 0 }
+    Ca 'nd_bootstrap_pip_rc5_fail_closed' { & $bsHong 'bootstrap-pip-rc5' 'rc=5' 1 'PyYAML==6.0.3' }
+    Ca 'nd_bootstrap_lech_read_banghim_fail_closed' { & $bsHong 'bootstrap-lech-read-banghim' 'lệch Read-BanGhim' 1 'PyYAML==6.0.5' }
     Ca 'nd_npm_bien_mat_ghi_loi_va_chay_tiep' {
         $k = Invoke-NguoiDungGia 'npm-bien-mat'
         -not $k.loi -and (& $hang $k 'claude')[0].hanh_dong -eq 'loi' -and (& $hang $k 'codex')[0].hanh_dong -eq 'loi' -and

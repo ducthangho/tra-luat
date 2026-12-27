@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2049",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "071aa19e977fcd2052c436169704aa79f06cb187",
+  "luc": "2026-12-27T14:25:28Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ma2/ket-qua.json",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-tra-tac-dung-phu-khong-bao-phu-moi-loi-goi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ast-bo-sot-import-dong-qua-bi-danh",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "ma-01",
+      "class_slug": "kiem-tra-tac-dung-phu-khong-bao-phu-moi-loi-goi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu ma-1 tại 3e7a7f602ca25f5e9a08afada4eb0b32152bd7e5 với H. Đã quét test_kiem_ke.py:11-47,55-83,214-245 và test_dot_bien_kiem_ke.py:35-51. Goc._chay_chan dùng chung cho nạp, gọi thành công và gọi dự kiến ValueError, kiểm bộ đếm, sys.path và identity từng module ngoài stdlib, hoàn nguyên trong finally. goi và loi đều so bản sao sâu. Tự chạy python -I -B - trên Windows Python 3.12.10, rc=0, nền A1–A3 đạt 29/29, không ERROR hoặc skip. Bốn phản chứng riêng trong bộ nhớ trên nhánh Windows lần lượt đọc os.environ.get('PATH') rồi bắt RuntimeError, thêm phần tử sys.path, đảo thu_muc, thêm module khi danh mục sai. Kết quả tương ứng 7, 7, 3, 2 FAIL, tất cả bằng ChotDo, mỗi biến thể chạy đủ 29 ca, 0 ERROR, 0 skip, ảnh hệ thống sau mỗi lượt khớp ban đầu. A1/F03–F04 kiểm độc lập thêm 256 tổ hợp hai nền về thứ tự PATH, thư mục lặp, executable, managed ngoài PATH, shadowed và managed_shadowed, tất cả khớp. A2/F01–F02 kiểm thêm 648 tổ hợp phiên bản, trạng thái, verified, watch_stale và chốt actionlint, tất cả khớp kể cả ValueError dự kiến. Đã rà kiem_ke.py:19-115 và test_kiem_ke.py:85-193 về biên đường dẫn, tên có và không có đuôi, khóa chính xác, hàng B thiếu pin, trường thừa, trùng và kiểu bool. Không còn biểu hiện mở của lớp này."
+    },
+    {
+      "finding_id_truoc": "ma-02",
+      "class_slug": "ast-bo-sot-import-dong-qua-bi-danh",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu ma-1 tại 3e7a7f602ca25f5e9a08afada4eb0b32152bd7e5 với H. Quét A3/F06 tại test_kiem_ke.py:17-18,196-213 và test_dot_bien_kiem_ke.py:52-54. Nhánh ImportFrom nay kiểm tên nguồn của từng ast.alias, cấm wildcard và tên bị cấm, kiểm cả module, bí danh, Name, Attribute và Constant. Tự chạy python -I -B - với bốn biến thể riêng trong bộ nhớ gồm from builtins import __import__ as _load, gọi __import__ trực tiếp, from importlib import import_module as _fetch và danh sách nhập nhiều tên có __import__ as _get. Mỗi biến thể chạy đủ 29 ca, đúng một FAIL tại test_ast_va_xuat bằng ChotDo, 0 ERROR, 0 skip, ảnh hệ thống được giữ nguyên. A4/F05 đã tự kiểm 40 đột biến tại test_dot_bien_kiem_ke.py:14-54, mỗi neo xuất hiện đúng một lần, cả 40 bản thay biên dịch được, các đích thuộc 29 tên test duy nhất, rc=0. Đã rà bộ kiểm rc, tập FAIL, số ChotDo, ERROR và skip tại dòng 67-87. F09 kiểm kiem_ke.py:1-5,76-115 chỉ xuất kiem_ke, không có Doctor CLI, cài đặt hay gọi shell. Preflight xác nhận r3 g1, spec SHA256 f4916d9cc531922586e46bf0b51ad8f6240f99e7fc4df29cdec989708574ef05, Executor google_antigravity, Reviewer codex_cli machine/local độc lập, sensitive, B0 00e522e5defaf43051eb945a68da48f20251bb0f, H tree aaa2453094b9a7817ffd16453046860044cb1d9e. git diff --check B0 H rc=0, git diff --numstat B0 H rc=0, đúng ba tệp với 115+87+245=447 dòng thêm, checkout sạch sau đo. F07/M3 bước 1 không khớp làn lưu trữ M8, bước 2 khớp windows: required trong đặc tả và pathlib/subprocess trong diff, chốt required tại bước 2, không xét bước 3–4. A4 toàn bộ tiến trình con, suite B0/T ghép cặp Windows/Linux, M3, Ruff 0.17.8, CI, K3/K6/K7 và full_mutant_audit thuộc phần chưa tự đo của reviewer, không tính là passed hoặc finding mã. F08 kết luận review mã offline có 0 P0–P3 mở, không miễn P3. Việc xác minh receipt, bằng chứng điều phối và quyền M7 vẫn riêng biệt, không cấp quyền merge."
+    }
+  ]
+}

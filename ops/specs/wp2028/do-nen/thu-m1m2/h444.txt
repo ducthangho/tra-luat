@@ -1,0 +1,4 @@
+uid=0 mode=444 che_do=capsh head=eea6a75da513e2a6dab7c4877b54f464ce96584f dot_bien_copy2=0
+agy_route tests: 23/23 ca QUA · 95/95 dot bien GIET
+rc=0
+exit=0

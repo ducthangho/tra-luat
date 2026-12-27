@@ -1,0 +1,5 @@
+uid=0 mode=644 che_do=thuong head=eea6a75da513e2a6dab7c4877b54f464ce96584f dot_bien_copy2=1
+CA HONG ragy_tao_ban_nguon_chi_doc: TinHieuChotCa: ragy_tao_ban_nguon_chi_doc: ban sao helper B1 mat quyen ghi cua chu (S_IWUSR)
+agy_route tests: 22/23 ca QUA · 95/95 dot bien GIET
+rc=1
+exit=1

@@ -1,0 +1,7 @@
+uid=0 mode=444 che_do=capsh head=08d1752de73dc5a79dec79973301fcf99d40b936 dot_bien_copy2=0
+CA HONG ragy_b1_tra_lai_co_bytecode: PermissionError: [Errno 13] Permission denied: '/tmp/agyrt-sicqqy91/ban-co/ops/cloud_agent_creds.py'
+DOT BIEN SONG W2_khong_tra_lai_co: PermissionError
+DOT BIEN SONG W3_tra_lai_ngoai_finally: PermissionError
+agy_route tests: 21/22 ca QUA · 93/95 dot bien GIET
+rc=1
+exit=1

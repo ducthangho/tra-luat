@@ -1,0 +1,123 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2028",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "5a0a151e9cb1afd20a9710e16682ca8f10044d4ce0d2f8ac8e6e7b39b2ad8f65",
+  "luc": "2026-12-27T07:52:39Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "27f94192c51c4264955a2f5583a5e0d2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "muc": "P1"
+    },
+    {
+      "id": "D1-F2",
+      "class_slug": "tin-hieu-khong-dung-chot-ca",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F3",
+      "class_slug": "do-nen-khong-truyen-loi",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F4",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F5",
+      "class_slug": "bang-chung-ngoai-write-set",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F6",
+      "class_slug": "thieu-ket-qua-tung-job",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F7",
+      "class_slug": "duong-di-cua-ca-dich",
+      "muc": "P3"
+    },
+    {
+      "id": "D1-F8",
+      "class_slug": "dem-lop-ke-thua",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tin-hieu-khong-dung-chot-ca",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "do-nen-khong-truyen-loi",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "finding_ids": [
+        "D1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bang-chung-ngoai-write-set",
+      "finding_ids": [
+        "D1-F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-ket-qua-tung-job",
+      "finding_ids": [
+        "D1-F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "duong-di-cua-ca-dich",
+      "finding_ids": [
+        "D1-F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "dem-lop-ke-thua",
+      "finding_ids": [
+        "D1-F8"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1189,28 +1189,35 @@ def t56_prompt_doi_sau_khi_kiem_KHONG_toi_duoc_con():
         p.write_text("NOI DUNG GOC", encoding="utf-8")
         sha = hashlib.sha256(p.read_bytes()).hexdigest()
         ra = s / "con-doc-duoc.txt"
-        # con ngủ 1.5s rồi mới đọc — thừa thời gian cho kẻ đổi tệp
+        # #1951: con đợi dấu `da_doi` do ca này viết SAU khi đổi tệp, nên máy chậm hay nhanh thì con vẫn đọc sau.
+        da_doi = s / "da-doi"
         # Duong dan di qua ARGV, KHONG nhung vao ma nguon: tren Windows duong dan
         # co dang 'C:\\Users\\...' ma '\\U' la escape unicode cua Python =>
         # SyntaxError => con chet truoc khi lam gi, bao "con khong chay". Do that
         # tren runner windows-latest 13-08.
         ma_con = ("import pathlib,sys,time\n"
-                  "time.sleep(1.5)\n"
+                  "han = time.monotonic() + 90\n"
+                  "while not pathlib.Path(sys.argv[3]).exists() and time.monotonic() < han: time.sleep(.02)\n"
+                  "if not pathlib.Path(sys.argv[3]).exists(): sys.exit(3)\n"   # hết hạn thì KHÔNG đọc: đọc lúc này là xanh giả
                   "pathlib.Path(sys.argv[2]).write_text("
                   "pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'), encoding='utf-8')")
         pr = subprocess.Popen(
             [PY, str(LAUNCHER_DANG_DUNG), "run", "--workspace", str(repo),
              "--run-root", str(rr), "--prompt-file", str(p),
              "--expected-prompt-sha256", sha, "--",
-             PY, "-c", ma_con, "{PROMPT_FILE}", str(ra)],
+             PY, "-c", ma_con, "{PROMPT_FILE}", str(ra), str(da_doi)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
-            for _ in range(100):
+            # #1951: đợi `prompt.snapshot`, không đợi `run.json`: launcher ghi sổ TRƯỚC khi băm lại tệp gốc, còn bản chụp thì
+            # chỉ tạo SAU khi đã đọc xong. Chỉ hỏi tệp có hay chưa, không mở `run.json`: trên Windows việc ấy cản `os.replace` của launcher.
+            han = time.monotonic() + 60
+            while not (chup := any(rr.glob("*/prompt.snapshot"))) and pr.poll() is None and time.monotonic() < han:
                 time.sleep(0.05)
-                if rr.is_dir() and any((d / "run.json").is_file() for d in rr.iterdir()):
-                    break
+            if not chup:   # không phải `bang`: thiếu điều kiện đo thì không được tính là giết đột biến
+                raise RuntimeError(f"dieu kien dung: launcher chua chup prompt, rc={pr.poll()}")
             p.write_text("KE TAN CONG DA DOI", encoding="utf-8")
-            pr.wait(timeout=40)
+            da_doi.touch()
+            pr.wait(timeout=60)
             bang(ra.exists(), "con khong chay")
             bang(ra.read_text(encoding="utf-8") == "NOI DUNG GOC",
                  f"con doc phai ban DA DOI: {ra.read_text(encoding='utf-8')!r}")

@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2051
+packet_id: wp2051
+revision: 2
+generation: 2
+lease_id: wp2051-r2-g2-antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model: gemini-4-neon-xhigh
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: machine/desktop-t9r33p2
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2051-r2-g2-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+start_from_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+reviewed_sha_required: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+reviewed_sha_required_nghia: 'Chưa có head ứng viên; verdict review mã neo exact SHA ứng viên cục bộ (ADR-0060 M12), push sau approve (M5).'
+spec_ref: refs/heads/ops/wp2051-spec-r1@2e25aef3144f1707a0d877c0a9a3872649622e65
+spec_path: ops/specs/wp2051.md
+spec_hash: 2e7c01df9d485ce1b9c7bcc5e3392b464302df81635954c72ea261ecd5d3d2ae
+spec_sha256_required: 2e7c01df9d485ce1b9c7bcc5e3392b464302df81635954c72ea261ecd5d3d2ae
+spec_blob: 0b8c605eab0fb8555d8ca7cc588da8f37cbc8c08
+granted_by: ducthangho
+recorded_by: Claude Code, phiên session_015GtxrZLX6kapqVuph5gZeM (phiên điều phối, không phải executor)
+recorder_is_executor: false
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2051#issuecomment-8121321679
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2051#issuecomment-8120887057
+granted_on_instruction_readback: 'chủ kho 27-12 (ghi hộ): "Do Claude quota còn ít, chuyển Executor sang Agy nhé", rồi "Phiên này nhận làm, chạy Agy trên Desktop". Đặc tả r2 và miễn hai P3 giữ nguyên (issuecomment-8120887057).'
+granted_on_instruction_note: 'không cấp: merge/land, deploy, LIVE, ghi Drive/NLM/registry, lời miễn Windows hay full_mutant_audit.'
+leased_at_utc: '2026-12-27T13:22:50Z'
+heartbeat_at: '2026-12-27T13:22:50Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T09:22:50Z'
+lease_expires_at_utc: '2026-12-28T09:22:50Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set:
+- .claude/dev/agy_route_test.py
+write_set_hash: c5d3e14f459d27e90b8f761d42980667e6c34ee440423499c73273a4bb737180
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold,
+  sap xep
+effective_write_set:
+- .claude/dev/agy_route_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  goc_quet: 'fetch đủ refs/heads/* có --prune, origin/master cc8e7827c958a4e3ab8d06010f4fad39caaca9ff; ba tệp ở mục 2 đặc tả không đổi từ 00e522e tới cc8e7827c958a4e3ab8d06010f4fad39caaca9ff'
+  ket_qua: 'ai-dang-giu .claude/dev/agy_route_test.py: NGƯỜI_GIỮ 0'
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: [wp2051-r2-g1-claude]
+thay_the_cho_ghi_chu: 'g1 (executor claude, phiên session_015Gtxrc81NPbVKkL5rgy99i) dừng theo lệnh chủ kho; chưa push mã, commit cục bộ 229408b không dùng. Lease g1 mang da_bi_thay_the trỏ về lease này.'
+windows: required
+budget:
+  codex_review_calls: {used: 0, reserved: 1}
+  codex_review_calls_ghi_chu: 'lời gọi review MÃ; trần theo dòng khai của đặc tả (ADR-0055, ADR-0069 Q2: tối đa năm lượt review mã), trần nào thấp hơn thắng. Review đặc tả đã dùng 2 lời gọi (r1, r2).'
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve review mã trên đúng head trước lần push đầu; 0 P0–P2; mỗi P3 đóng có bằng chứng hoặc chủ kho miễn neo SHA (ADR-0060 M1).
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; N7 (M9) đạt hoặc chủ kho miễn đúng SHA; N8 chỉ qua lời miễn windows của chủ kho neo H theo đặc tả r2.
+- id: M-3
+  dieu_kien: N1, N3, N4, N5, N6 của đặc tả r2 đạt trên H.
+requires_live: false
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7); rút hạn lease ngay sau land.
+- Tệp lease và đặc tả không vào nhánh mã.
+pham_vi_e: Không chạm E4, E5. Mọi lời miễn và merge hỏi chủ kho riêng.

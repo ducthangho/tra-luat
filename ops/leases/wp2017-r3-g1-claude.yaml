@@ -49,7 +49,7 @@ leased_at_utc: '2026-12-27T06:10:13Z'
 heartbeat_at: '2026-12-27T06:10:13Z'
 heartbeat_required_minutes: 360
 lease_until: '2026-12-28T06:10:13Z'
-lease_expires_at_utc: '2026-12-28T06:10:13Z'
+lease_expires_at_utc: '2026-12-27T10:08:00Z'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on:
@@ -151,3 +151,7 @@ land_obligations:
 - merge do chủ kho duyệt neo SHA (ADR-0060 M7).
 - tệp lease KHÔNG vào nhánh mã; rút hạn lease trên nhánh ops/wp2017-r3-g1-lease ngay
   sau merge/land.
+status: withdrawn
+withdrawn_at_utc: '2026-12-27T10:09:30Z'
+withdrawn_reason: 'PR #2041 merged to master at 567f97b39007abead3470b6d8f01b8d7d1872129;
+  withdrawn to NGUOI_GIU 0.'

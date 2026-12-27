@@ -51,15 +51,15 @@ recorder_is_executor: true
 thay_the_cho: []
 leased_at_utc: '2026-12-27T06:37:52Z'
 heartbeat_at: '2026-12-27T06:37:52Z'
-lease_until: '2026-12-28T02:37:52Z'
-lease_expires_at_utc: '2026-12-28T02:37:52Z'
-attempts_used: 0
+lease_until: '2026-12-27T08:26:19Z'
+lease_expires_at_utc: '2026-12-27T08:26:19Z'
+attempts_used: 1
 attempts_limit: 2
 budget:
   codex_review_calls:
-    used: 0
-    reserved: 2
-    limit: 2
+    used: 2
+    reserved: 0
+    limit: 5
 requires_live: false
 uy_quyen_merge: false
 uy_quyen_merge_ghi_chu: lease chỉ cấp quyền thi công; merge/land do chủ kho duyệt đúng SHA.

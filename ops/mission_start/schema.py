@@ -98,7 +98,54 @@ E4_ACTIVATION = _spec("repo:repo mission_id:text revision:int1 plan_hash:hex64 c
                       "e5c_grant_revoked_ref:text l2_receipt_sha256:hex64 expires_at_utc:utc", "e4_live_activation.v1")
 MISSION_CANCELLED = _spec("repo:repo mission_id:text reason:text", "mission_cancelled.v1")
 MCR_APPROVED = _spec("repo:repo mission_id:text supersedes_revision:int1", "mcr_approved.v1", decision=_one_of("approved"),
-                     change_request_id=_matches(r"mcr-[A-Za-z0-9_.-]+-[1-9][0-9]*"))
+                     change_request_id=lambda v: _matches(r"mcr-[A-Za-z0-9_.-]+-[1-9][0-9]*")(v) or v in MCR_LITERAL_IDS)
+# v1.wp2038 (E5 #2038, MCR-2009-001) — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
+MCR_LITERAL_IDS = {"mcr-2009-001": ("ducthangho/tra-luat", "gh-2009", 2)}
+TRANSITION_KEYS = ("change_request_id", "from_revision", "from_plan_hash", "to_revision", "to_plan_hash")
+TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
+    "change_request_id": "mcr-2009-001", "from_revision": 2, "from_plan_hash": "56fe1b2cbabf5dba7dbbe44ef12aba6a21c5e827858291d1444af9e11407b440",
+    "to_revision": 3, "to_plan_hash": "b1e7c0e9b89c96b8cf687f16cf4fb1a45e0b3238921af4a5b4c38a90845b891b", "cancelled": ["wp2004", "wp2008"],
+    "eligible": ["wp2031", "wp2032"], "seed_generation": 2,  # mọi seed R3 lên G2; hai G1 dưới đây bị vô hiệu đúng ID và generation
+    "leases": [{"lease_id": "wp2004-r1-g1-codex", "packet_id": "wp2004", "generation": 1}, {"lease_id": "wp2008-r1-g1-claude", "packet_id": "wp2008", "generation": 1}],
+    "g1_heads": {"wp2004-r1-g1-codex": "935576045de4b07fcf45a30cbd31b731ad2e90ff", "wp2008-r1-g1-claude": "84fed13254ab518dbb591b4c0f04e83546214d7d"},
+    # (comment ID, băm nguyên văn UTF-8) đo 27-12-2026: event và projection R2 trước chuyển, quyết định chủ kho ghi hộ, hồ sơ được duyệt.
+    "r2_event": [8113488768, "0823e5d683053d9b42080123c85c6269e603d6cfe853922edf611677e5056913"],
+    "r2_projection": [8113489289, "a2dc1d97337d3850f2a96238de1a3c2a4a78d64441311a83d220fd49f237aab7"],
+    "sources": {"approval": [8114678044, "52b73ef94d3673dcdfcff0d4f28fd46a65987d4a2990965ebaaf379889df7625"],
+                "dossier": [8114529077, "3cfdffd78786826ebad4e4b4458d61967e7568baa557bb90ad1f8f42515bc3ef"]}}}
+SEED = _spec("packet_id:text revision:int1 generation:int1 spec_ref:text spec_commit:oid spec_path:text spec_sha256:hex64 depends_on:texts")
+INSTALL_PAYLOAD = _spec("plan_line:text cancelled:texts eligible:texts", "mcr_install_payload.v1", seeds=_list_of(_shape(SEED)),
+                        invalidated_leases=_list_of(_shape(_spec("lease_id:text packet_id:text generation:int1"))))
+INSTALL_EVENT = {**STATE_EVENT, "event_type": _one_of("install"), "transition": _shape(INSTALL_PAYLOAD),
+                 "anchors": _list_of(_shape(_spec("role:text object_id:text content_sha256:hex64")))}
+MCR_INSTALL = _spec("repo:repo mission_id:text change_request_id:text from_revision:int1 from_plan_hash:hex64 to_revision:int1 to_plan_hash:hex64 command_id:text "
+                    "payload_sha256:hex64 master_sha:oid code_commit_sha:oid code_tree_sha:oid expires_at_utc:utc", "mcr_install.v1", decision=_one_of("approved"))
+def install_evidence(event): return canonical_sha256({"anchors": event["anchors"], "transition": event["transition"]})
+def check_mcr_context(record):
+    context = MCR_LITERAL_IDS.get(record["change_request_id"])
+    if context is not None and (record["repo"], record["mission_id"], record["supersedes_revision"]) != context: raise SchemaError("change_request_id nguyên văn sai ngữ cảnh")
+    return record
+def find_block(body, name, spec):
+    """Đúng một khối yaml `name` trong comment; MCR còn kiểm ngữ cảnh ID nguyên văn."""
+    blocks = [text for language, text, _ in fenced_blocks(body.replace("\r\n", "\n")) if is_yaml(language) and name in text]
+    if len(blocks) != 1: raise SchemaError(f"phải có đúng một khối {name}")
+    record = check_closed(parse_flat_yaml(blocks[0]), spec, name)
+    return check_mcr_context(record) if name == "mcr_approved.v1" else record
+def check_install_payload(payload, transition):
+    """AC3: bảy seed bằng đúng packet_plan.seeds của plan R3 đã băm (generation ghim), packet huỷ = superseded, đúng hai G1 và hai packet đầu."""
+    check_closed(payload, INSTALL_PAYLOAD, "mcr_install_payload")
+    if raw_utf8_sha256(payload["plan_line"]) != transition["to_plan_hash"]: raise SchemaError("plan_line lệch plan_hash đích")
+    try:
+        plan = loads_strict(payload["plan_line"])["packet_plan"]
+        wanted = [{"packet_id": seed["packet_id"], "revision": seed["revision"], "generation": transition["seed_generation"], "spec_ref": seed["spec_ref"],
+                   "spec_commit": seed["spec_commit"], "spec_path": seed["source"], "spec_sha256": seed["spec_hash"], "depends_on": seed["dependencies"]} for seed in plan["seeds"]]
+        superseded, change_id = sorted(plan["superseded"]), plan["change_request_id"]
+    except (KeyError, TypeError) as exc: raise SchemaError(f"plan R3 thiếu packet_plan: {exc}") from exc
+    if payload["seeds"] != wanted or change_id != transition["change_request_id"]: raise SchemaError("seed lệch packet_plan của plan R3")
+    if not payload["cancelled"] == superseded == transition["cancelled"] or payload["invalidated_leases"] != transition["leases"]: raise SchemaError("packet huỷ hoặc lease G1 sai")
+    if payload["eligible"] != transition["eligible"] or sorted(seed["packet_id"] for seed in wanted if not seed["depends_on"]) != payload["eligible"]:
+        raise SchemaError("packet đủ điều kiện đầu sai")
+    return payload
 DEDUP_PROOF = _spec("channel_id:text original_object_id:text linked_command_id:text decision_url:url actor:text verified_by:text")
 START_REQUIRED = _spec("command_id:text mission_id:text revision:int1 plan_hash:hex64 expected_state:state decision_url:url")
 START_OPTIONAL = _spec("repo:repo expected_state_revision:int0 generation:int1")
@@ -111,11 +158,13 @@ def check_closed(obj, spec, name):
     _check_canonical(obj)
     return obj
 def validate_state_event(event):
-    check_closed(event, STATE_EVENT, "state_event")
+    install = type(event) is dict and event.get("event_type") == "install"
+    check_closed(event, INSTALL_EVENT if install else STATE_EVENT, "state_event")
     point, fact_keys = event["checkpoint"], ("command_id", "object_id", "command_content_sha256", "decision_url")
-    if event["event_type"] == "start":
+    if event["event_type"] in ("start", "install"):
         good = (all(event[key] is not None for key in fact_keys) and _DIGITS(event["object_id"]) and event["pause_reason"] is None
-                and event["evidence_hash"] is None and point["state"] == "running")
+                and event["evidence_hash"] == (install_evidence(event) if install else None) and point["state"] == "running"
+                and (not install or all(_DIGITS(anchor["object_id"]) for anchor in event["anchors"])))
     else:
         good = (all(event[key] is None for key in fact_keys) and event["actor"] == "system" and event["pause_reason"] is not None
                 and event["evidence_hash"] is not None and point["state"] == "paused")
@@ -257,6 +306,7 @@ def scan_revocations(comments, decision_url, repo, mission_id, revision):
                 named = re.search(r"^\s*schema\s*:\s*[\"']?(mission_cancelled\.v1|mcr_approved\.v1)", text, re.MULTILINE)
                 if not is_yaml(language) or named is None: continue
                 record = check_closed(parse_flat_yaml(text), specs[named[1]], named[1])
+                if named[1] == "mcr_approved.v1": check_mcr_context(record)
                 if item["updated_at"] != item["created_at"]: raise SchemaError("comment hủy hoặc MCR đã bị sửa")
                 if record["repo"] == repo and record["mission_id"] == mission_id and record.get("supersedes_revision", revision) >= revision:
                     raise Reject("revoked", named[1])
@@ -332,7 +382,9 @@ def verify_lease_eligibility_readback(state_event, state_projection, fence, expe
         now, closing = parse_utc(now_utc), expected["activation_close_utc"]
         closed = closing is not None and now >= parse_utc(closing)
     except SchemaError as exc: return False, f"schema: {exc}"
-    if state_event["event_type"] != "start": return False, "event_type"
+    if state_event["event_type"] not in ("start", "install"): return False, "event_type"
+    guarded = state_event["event_type"] == "install" or any(state_event["checkpoint"]["mission_id"] == mission for _, mission in TRANSITIONS)
+    if guarded and expected.get("chain_verified") is not True: return False, "Mission có chuyển tiếp MCR: chỉ cổng đọc chuỗi dưới khoá được kết luận"
     for name, source in (("event", state_event), ("projection", state_projection)):
         point = source["checkpoint"]
         seen = {**point, "command_id": source["command_id"], "event_id": source["event_id"]}

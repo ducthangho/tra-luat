@@ -1,7 +1,7 @@
 """Điểm vào CLI duy nhất của bộ xử lý canonical Mission start, cùng hai kênh Transport.
 Mặc định chạy trên kênh thử loopback. `--mode live` chỉ mở khi đọc lại được quyết định E4 còn hiệu lực cho đúng
 cây mã đang chạy, và không nhận bất kỳ cờ hay biến môi trường thử nghiệm nào."""
-import argparse, http.client, json, os, subprocess, sys, time
+import argparse, hashlib, http.client, json, os, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -150,6 +150,28 @@ def verify_e4(transport, url, mission_id, now_utc, identity):
     if expired or (record["repo"], record["mission_id"]) != (transport.repo, mission_id) or any(record[key] != genesis[key] for key in ("mission_id", "revision", "plan_hash")):
         raise ConfigError("E4 hết hạn hoặc không dành cho Mission này")
     return {key: record[key] for key in ("command_id", "revision", "plan_hash")}
+G1_REFS = {"wp2004-r1-g1-codex": "refs/heads/ops/wp2004-r1-g1-lease", "wp2008-r1-g1-claude": "refs/heads/ops/wp2008-r1-g1-lease"}  # ref thật, đo 27-12-2026
+def git_world(payload, record, found, run=subprocess.run):
+    """wp2038 AC2/F5: master, bảy spec ref và hai nhánh G1 đối chiếu trên MỘT lần ls-remote origin (không tin ref cục bộ cũ); blob spec phải có sẵn
+    và đúng băm. Không đo được là lệch."""
+    def git(*arguments):
+        try: done = run(["git", "-C", str(HERE), *arguments], capture_output=True, timeout=TIMEOUT_S, check=False)
+        except (OSError, subprocess.SubprocessError): return None
+        return done.stdout if done.returncode == 0 else None
+    listing = git("ls-remote", "origin")
+    if listing is None: return "không đọc được snapshot origin"
+    heads = {ref: sha for sha, _, ref in (line.partition("\t") for line in listing.decode("ascii", "replace").splitlines())}
+    if heads.get("refs/heads/master") != record["master_sha"]: return "origin/master lệch master_sha đã duyệt"
+    for lease_id, head in found["g1_heads"].items():
+        if heads.get(G1_REFS.get(lease_id)) != head: return f"nhánh G1 {lease_id} lệch đầu đã ghi"
+    for seed in payload["seeds"]:
+        blob = git("cat-file", "blob", f"{seed['spec_commit']}:{seed['spec_path']}")
+        if heads.get(seed["spec_ref"]) != seed["spec_commit"] or blob is None or hashlib.sha256(blob).hexdigest() != seed["spec_sha256"]:
+            return f"spec {seed['packet_id']} lệch ref, commit hoặc băm"
+    return None
+def load_json(path, flag):
+    try: return S.loads_strict(Path(path).read_text(encoding="utf-8"))
+    except OSError as exc: raise ConfigError(f"không đọc được {flag}: {type(exc).__name__}") from exc
 def utc_now(): return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 def make_hook(barrier_dir, pause_at, holder_id):
     """Hook thử: tại biên được chọn ghi READY:<biên> rồi đợi <holder>.go; quá hạn thì thoát 97, không treo."""
@@ -171,7 +193,7 @@ def build_parser():
         parser.add_argument(name, type=kind, required=True)
     for name, default in (("--process-page-size", 10), ("--fetch-page-size", 100), ("--test-hook-backlog-count", None)):
         parser.add_argument(name, type=int, default=default)
-    for name in ("--channel-url", "--confirm-live-mission", "--e4-decision-url", "--barrier-dir",
+    for name in ("--channel-url", "--confirm-live-mission", "--e4-decision-url", "--barrier-dir", "--mcr-install-decision-url", "--mcr-install-payload", "--readback-snapshot",
                  "--test-hook-crash-at", "--test-hook-now-utc", "--test-hook-budget-used", "--test-hook-channels"):
         parser.add_argument(name)
     for name in ("--allow-fixture-resume", "--allow-ci-live"): parser.add_argument(name, action="store_true")
@@ -187,10 +209,15 @@ def main(argv=None, *, environ=None, runner=subprocess.run, identity=code_identi
     try:
         if args.mode == "live": refuse_test_surface(args, environ)
         if not S._REPO(args.expected_repo) or args.issue < 1: raise ConfigError("--expected-repo hoặc --issue không hợp lệ")
+        transition, snapshot = None, load_json(args.readback_snapshot, "--readback-snapshot") if args.readback_snapshot else None
+        if args.mcr_install_decision_url or args.mcr_install_payload:  # wp2038: quyết định mcr_install.v1 tự mang E4/E5 và artifact, reconciler kiểm dưới khoá
+            if not (args.mcr_install_decision_url and args.mcr_install_payload): raise ConfigError("chuyển tiếp MCR đòi cả --mcr-install-decision-url lẫn --mcr-install-payload")
+            transition = {"decision_url": args.mcr_install_decision_url, "payload": load_json(args.mcr_install_payload, "--mcr-install-payload"), "verify_world": git_world}
+            transition["identity"] = identity() if args.mode == "live" else None
         if args.mode == "live":
             if args.confirm_live_mission != args.mission_id: raise ConfigError("--confirm-live-mission phải khớp --mission-id")
             transport = GitHubApiTransport(args.expected_repo, args.issue, environ=environ, runner=runner, allow_ci=args.allow_ci_live)
-            options = {"authorized_command": verify_e4(transport, args.e4_decision_url, args.mission_id, clock(), identity())}
+            options = {} if transition else {"authorized_command": verify_e4(transport, args.e4_decision_url, args.mission_id, clock(), identity())}
         else:
             transport, fixed = LocalChannelTransport(args.channel_url or "", args.expected_repo, args.issue), args.test_hook_now_utc
             clock = (lambda: fixed) if fixed else clock
@@ -199,13 +226,17 @@ def main(argv=None, *, environ=None, runner=subprocess.run, identity=code_identi
                        "approved_channels": channels, "test_hook": make_hook(args.barrier_dir, args.test_hook_crash_at, args.holder_id)}
         transport.gate = ProtectedWriteGate(args.gate_dir, clock)
         worker = MissionStartReconciler(transport.gate, transport, args.expected_repo, args.mission_id, holder_id=args.holder_id, clock=clock, mode=args.mode,
-                                        invocation_mode=args.invocation_mode, fetch_page_size=args.fetch_page_size, process_page_size=args.process_page_size, **options)
+                                        invocation_mode=args.invocation_mode, fetch_page_size=args.fetch_page_size, process_page_size=args.process_page_size,
+                                        transition=transition, **options)
     except (ConfigError, ValueError) as exc:
         print(f"mission_start: {exc}", file=sys.stderr)
         return 2
     try:
         if args.mode != "live": options["test_hook"]("start")
-        outcome, needs_wake = worker.run()
+        if args.readback_snapshot:
+            worker.lease_readback = worker.readback(snapshot)
+            outcome, needs_wake = ("READBACK" if worker.lease_readback[0] else "HOLD"), False
+        else: outcome, needs_wake = worker.run()
     except GateError as exc:
         print(f"mission_start: cổng hỏng: {exc}", file=sys.stderr)
         return 3

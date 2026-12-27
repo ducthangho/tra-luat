@@ -37,14 +37,16 @@ def _seal(event):
 def _projection(snap):
     """Dựng trọn projection từ chuỗi: checkpoint của event cuối, định danh và hạn của event start gốc."""
     start, last = snap.events[0], snap.events[-1]
-    return {"schema": "mission_state_projection.v1", "checkpoint": last["checkpoint"], "command_id": start["command_id"],
+    commanded = next(event for event in reversed(snap.events) if event["command_id"] is not None)  # wp2038: sau install là lệnh install
+    return {"schema": "mission_state_projection.v1", "checkpoint": last["checkpoint"], "command_id": commanded["command_id"],
             "event_id": last["event_id"], "activation_close_utc": start["activation_close_utc"], "state_hash": last["state_hash"]}
 
 class MissionStartReconciler:
     def __init__(self, gate, transport, repo, mission_id, *, holder_id, clock, invocation_mode="manual", mode="shadow-channel", allow_fixture_resume=False, fetch_page_size=100,
-                 process_page_size=10, expected_generation=None, approved_channels=None, budget_used=None, authorized_command=None, test_hook=None, test_backlog_count=None):
+                 process_page_size=10, expected_generation=None, approved_channels=None, budget_used=None, authorized_command=None, test_hook=None, test_backlog_count=None,
+                 transition=None):
         if mode not in ("shadow-channel", "live"): raise ValueError(f"mode lạ: {mode}")
-        if mode == "live" and (allow_fixture_resume or test_hook or test_backlog_count is not None or authorized_command is None):
+        if mode == "live" and (allow_fixture_resume or test_hook or test_backlog_count is not None or authorized_command is None and transition is None):
             raise ValueError("--mode live cấm allow_fixture_resume, mọi hook thử nghiệm, và đòi đúng một lệnh đã được E4 cho phép")
         if not 1 <= fetch_page_size <= 100 or process_page_size < 1: raise ValueError("cỡ trang ngoài miền")
         self.gate, self.transport, self.repo, self.mission_id = gate, transport, repo, mission_id
@@ -54,7 +56,7 @@ class MissionStartReconciler:
         self.approved_channels, self.authorized_command = dict(approved_channels or {}), authorized_command
         self.initial_budget = budget_used or {"agent_invocations": 0, "cloud_minutes": 0}
         self.hook, self.backlog_count = test_hook or (lambda boundary: None), test_backlog_count
-        self.observations, self.lease_readback, self.recovered = [], None, False
+        self.observations, self.lease_readback, self.recovered, self.transition, self.authority = [], None, False, transition, None
     def run(self):
         try:
             with self.gate.session(self.holder_id):
@@ -91,21 +93,31 @@ class MissionStartReconciler:
     def _verify_chain(self, snap, genesis):  # --- Kiểm chuỗi, witness và fact đã tiêu thụ ---
         if snap.broken: raise IntegrityError("; ".join(snap.broken))
         if len(snap.projections) > 1: raise IntegrityError("nhiều hơn một state-projection")
-        previous = S.genesis_hash(genesis, self.repo)
+        previous, base = S.genesis_hash(genesis, self.repo), (genesis["revision"], genesis["plan_hash"])
+        if [event["event_type"] for event in snap.events] not in ([], ["start"], ["start", "paused"], ["start", "install"], ["start", "install", "paused"]):
+            raise IntegrityError("thứ tự event không hợp lệ")
         for index, event in enumerate(snap.events):
             point = event["checkpoint"]
-            if event["event_type"] != ("start", "paused")[min(index, 1)] or index > 1: raise IntegrityError("thứ tự event không hợp lệ")
+            if event["event_type"] == "install": base = self._target(genesis, event["transition"])
             if event["prev_event_hash"] != previous: raise IntegrityError("đứt prev_event_hash")
             body = {key: value for key, value in event.items() if key != "event_hash"}
             if event["state_hash"] != S.canonical_sha256(point) or event["event_hash"] != S.canonical_sha256(body): raise IntegrityError("sai state_hash hoặc event_hash")
             kept = {**snap.events[0]["checkpoint"], "state": point["state"], "state_revision": index + 1, "last_consumed_event_id": event["event_id"],
-                    "mission_id": genesis["mission_id"], "revision": genesis["revision"], "plan_hash": genesis["plan_hash"]}
+                    "mission_id": genesis["mission_id"], "revision": base[0], "plan_hash": base[1]}
             if point != kept or event["activation_close_utc"] != genesis["activation_close_utc"]: raise IntegrityError("checkpoint lệch genesis hoặc event start")
             previous = event["event_hash"]
         keys = [S.audit_key(record) for record in snap.audits]
         if len(set(keys)) != len(keys) or any((record["repo"], record["mission_id"]) != (self.repo, self.mission_id) for record in snap.audits):
             raise IntegrityError("audit trùng khoá hoặc sai Mission")
         if not snap.events and any(p["checkpoint"]["state"] != "proposed" for _, p in snap.projections): raise IntegrityError("có projection khác proposed trước start")
+    def _target(self, genesis, payload=None):
+        """Đích (revision, plan_hash) của install: chỉ có khi Mission có chuyển tiếp đã duyệt và genesis đúng bản nguồn; sai là chuỗi hỏng."""
+        found = S.TRANSITIONS.get((self.repo, self.mission_id))
+        try:
+            if found is None or (genesis["revision"], genesis["plan_hash"]) != (found["from_revision"], found["from_plan_hash"]): raise S.SchemaError("không có chuyển tiếp MCR cho genesis này")
+            if payload is not None: S.check_install_payload(payload, found)
+        except S.SchemaError as exc: raise IntegrityError(str(exc)) from exc
+        return found["to_revision"], found["to_plan_hash"]
     def _recover_in_flight(self, snap):
         """Đối chiếu chỉ-đọc lần ghi dở. Trả outcome để dừng, hoặc None khi được đi tiếp."""
         intent = self.gate.in_flight()
@@ -124,6 +136,7 @@ class MissionStartReconciler:
     def _run_locked(self):  # --- Một lượt dưới khoá ---
         snap = self._read()
         genesis = self._genesis(snap)
+        if self.transition is not None or any(event["event_type"] == "install" for event in snap.events): self._authorize(snap)  # F1: trước mọi ghi, kể cả khôi phục
         try:
             self._verify_chain(snap, genesis)
             halted = self._recover_in_flight(snap)
@@ -131,7 +144,7 @@ class MissionStartReconciler:
             durable = {"events": _durable(snap, "state_event"), "rejected": _durable(snap, "audit")}
             if self.gate.witness() != durable: raise IntegrityError("nguồn bền lệch witness.json")
         except IntegrityError as exc: return self._chain_broken(snap, genesis, str(exc))
-        settled, violation = _settled(snap), _consumed_violation(snap)
+        settled, violation = _settled(snap), _consumed_violation(snap) or self._anchor_violation(snap)
         pending = [fact for fact in snap.facts if str(fact["id"]) not in settled]
         count = len(pending) if self.backlog_count is None else self.backlog_count
         overloaded = count >= genesis["envelope"]["max_inbox_backlog"]
@@ -143,6 +156,7 @@ class MissionStartReconciler:
     def _after_start(self, snap, genesis, pending, violation, overloaded):
         fence, paused = self.gate.read_fence(), snap.events[-1]["event_type"] == "paused"
         if [obj for _, obj in snap.projections] != [_projection(snap)]:
+            if self.transition is not None and not self.recovered and snap.events[-1]["event_type"] == "start": return "HOLD", False  # F7: lệch R2 không phải phục hồi
             if fence["writes_closed"]: return "HOLD", False
             self._project(snap)
             return ("PAUSED", False) if paused else ("RECOVERED", bool(pending or violation))
@@ -157,6 +171,11 @@ class MissionStartReconciler:
         # Đã khoá phát việc mà chưa có audit incident: F06 bị ngắt trước bước 2, xung đột còn trong hàng đợi thì làm nốt.
         conflict = next((fact for fact in pending if self._redelivery(snap, fact) == "conflict"), None) if fence["dispatch_locked"] else None
         if conflict: return self._handle(snap, genesis, conflict)
+        if self.transition is not None and not fence["dispatch_locked"]:  # wp2038 F1: khoá có trước vẫn chặn, không mở lại
+            if self.authority is None: return "HOLD", False
+            if snap.events[-1]["event_type"] == "start": return self._install(snap, genesis)
+            self.lease_readback = self._eligibility()
+            if not self.lease_readback[0]: return "HOLD", False
         if self.recovered: return "RECOVERED", bool(pending)
         return ("BLOCKED", False) if fence["dispatch_locked"] else None
     def _before_start(self, snap, genesis, pending, violation, overloaded, count):
@@ -344,7 +363,7 @@ class MissionStartReconciler:
         event_id = f"paused-{S.canonical_sha256([last['event_hash'], S.audit_key(record)])[:32]}"
         point = {**last["checkpoint"], "state": "paused", "last_consumed_event_id": event_id, "state_revision": last["checkpoint"]["state_revision"] + 1}
         cleared = dict.fromkeys(("command_id", "object_id", "command_content_sha256", "decision_url"))
-        event = {key: value for key, value in last.items() if key != "event_hash"}
+        event = {key: value for key, value in last.items() if key not in ("event_hash", "anchors", "transition")}
         event = _seal({**event, **cleared, "event_type": "paused", "event_id": event_id, "actor": "system", "invocation_mode": self.invocation_mode,
                             "checkpoint": point, "pause_reason": code, "prev_event_hash": last["event_hash"], "evidence_hash": S.canonical_sha256(record)})
         self._write(snap, "paused_event", event, event_id)
@@ -370,3 +389,144 @@ class MissionStartReconciler:
                 if overloaded: raise S.Reject("overload_blocked", "vẫn còn quá tải thật")
             except S.Reject as verdict: self._audit(snap, fact, verdict.code, "mission_resume")
             else: self._audit(snap, fact, "resume_unblocked", "mission_resume", block["block_id"])
+    # --- wp2038: chuyển tiếp MCR đã duyệt (E5 #2038) — nối đúng một event install, cổng đọc lại nhận R3, bác snapshot R2 cũ ---
+    def _fact(self, snap, object_id):
+        """Comment theo ID: trên Mission Issue lấy từ ảnh đọc, ngoài đó hỏi kênh; 404 là đã xoá, lỗi khác là giữ chặn."""
+        if object_id in snap.by_id: return snap.by_id[object_id]
+        status, data = self.transport._send("GET", f"repos/{self.repo}/issues/comments/{object_id}")
+        if status == 404: return None
+        if status != 200: raise S.Hold(f"không đọc được comment {object_id}: HTTP {status}")
+        return self.transport._comment(data)
+    def _anchor_violation(self, snap):
+        """F2: mỗi nguồn MCR đã neo vào event install phải còn đúng ID và băm nội dung gốc."""
+        for event in snap.events:
+            for anchor in event.get("anchors", ()):
+                source = self._fact(snap, int(anchor["object_id"]))
+                if source is None or S.raw_utf8_sha256(source["body"]) != anchor["content_sha256"]:
+                    return f"nguồn {anchor['role']} {anchor['object_id']} đã neo bị sửa hoặc xoá"
+        return None
+    def _issue_comments(self, number):
+        items, page = [], 1
+        while True:
+            batch = self.transport.list_comments(page, 100, number)
+            items, page = items + batch, page + 1
+            if len(batch) < 100: return items
+    def _authorize(self, snap):
+        installed = next((event for event in snap.events if event["event_type"] == "install"), None)
+        if self.transition is None: raise S.Hold("có event install mà thiếu yêu cầu chuyển tiếp để đối chiếu")  # kể cả worker chỉ mang lệnh start cũ
+        self.authority = self._authority(snap, drift_ok=installed is not None)
+        if installed is not None and not self._bound(installed, self.authority): raise S.Hold("event install lệch yêu cầu: URL, lệnh, payload hoặc nguồn")
+        if installed is not None and self._anchor_violation(snap): self.authority = None
+    def _bound(self, event, authority):  # băm anchor quyết định do _anchor_violation đối chiếu
+        (record, decision, anchors), pin = authority, lambda rows: [{**row, "content_sha256": None} for row in rows[:1]] + rows[1:]
+        return ((event["command_id"], event["object_id"], event["decision_url"], event.get("transition"), pin(event.get("anchors") or []))
+                == (record["command_id"], str(decision["id"]), self.transition["decision_url"], self.transition["payload"], pin(anchors)))
+    def _authority(self, snap, drift_ok=False):
+        """F1/F2: quyết định E4/E5 MỚI riêng cho install: chủ kho đủ quyền, chưa sửa, chưa bác và Mission chưa huỷ ở cả Issue quyết định lẫn Mission,
+        chưa hết hạn, đúng artifact và payload, kèm mcr_approved.v1 đúng ID; hai nguồn ghim nguyên băm; master, spec và G1 trên một snapshot origin."""
+        found, url, payload = S.TRANSITIONS.get((self.repo, self.mission_id)), self.transition["decision_url"], self.transition["payload"]
+        target, identity = S.DECISION_URL.fullmatch(url or ""), self.transition.get("identity")
+        try:
+            if found is None or target is None or target[1] != self.repo: raise S.SchemaError("Mission không có chuyển tiếp MCR hoặc URL quyết định sai repo")
+            decision = self._fact(snap, int(target[3]))
+            if decision is None or decision["html_url"] != url: raise S.SchemaError("không đọc được quyết định E4/E5 đúng URL")
+            S.check_actor(decision["user"])
+            S.check_decision_integrity(decision)
+            S.check_permission(*self.transport.get_permission(decision["user"]["login"]))
+            comments = list(snap.by_id.values()) + (self._issue_comments(int(target[2])) if int(target[2]) != self.transport.issue_number else [])
+            if S.has_revocation_line(comments, url): raise S.SchemaError("quyết định E4/E5 đã bị thu hồi")
+            for item in comments:
+                if S.is_trusted(item) and "mission_cancelled.v1" in item["body"]:
+                    cancel = S.find_block(item["body"], "mission_cancelled.v1", S.MISSION_CANCELLED)
+                    if (cancel["repo"], cancel["mission_id"]) == (self.repo, self.mission_id): raise S.SchemaError("Mission đã bị huỷ")
+            record = S.find_block(decision["body"], "mcr_install.v1", S.MCR_INSTALL)
+            approved = {"schema": "mcr_approved.v1", "repo": self.repo, "mission_id": self.mission_id, "change_request_id": found["change_request_id"],
+                        "supersedes_revision": found["from_revision"], "decision": "approved"}
+            if S.find_block(decision["body"], "mcr_approved.v1", S.MCR_APPROVED) != approved: raise S.SchemaError("quyết định thiếu mcr_approved.v1 đúng ID, Mission, revision")
+            S.check_install_payload(payload, found)
+            wanted = {"repo": self.repo, "mission_id": self.mission_id, "payload_sha256": S.canonical_sha256(payload), **{key: found[key] for key in S.TRANSITION_KEYS}}
+            if any(record[key] != value for key, value in wanted.items()) or S.parse_utc(self.clock()) >= S.parse_utc(record["expires_at_utc"]):
+                raise S.SchemaError("quyết định lệch hồ sơ chuyển tiếp hoặc đã hết hạn")
+            if identity is None and self.mode == "live" or identity is not None and (record["code_commit_sha"], record["code_tree_sha"]) != tuple(identity):
+                raise S.SchemaError("artifact đang chạy không phải cây được duyệt")
+            anchors = [{"role": "decision", "object_id": str(decision["id"]), "content_sha256": S.raw_utf8_sha256(decision["body"])}]
+            for role, (object_id, digest) in found["sources"].items():
+                item = self._fact(snap, object_id)
+                if not drift_ok and (item is None or S.raw_utf8_sha256(item["body"]) != digest): raise S.SchemaError(f"nguồn {role} {object_id} lệch băm đã ghim")
+                anchors.append({"role": role, "object_id": str(object_id), "content_sha256": digest})
+            check = self.transition.get("verify_world")
+            problem = check(payload, record, found) if check else "thiếu bộ kiểm master, spec và G1"
+            if problem: raise S.SchemaError(problem)
+        except (S.SchemaError, S.Reject, KeyError, TypeError, ValueError) as exc: raise S.Hold(f"chuyển tiếp MCR bị giữ: {exc}") from exc
+        return record, decision, anchors
+    def _verify_install(self, snap, genesis):
+        """AC2/F6, ở MỖI mốc: quyền, genesis, event và projection R2 ghim nguyên băm và đúng bản dẫn xuất, fact đã tiêu thụ, witness, fence, cửa sổ."""
+        found, (record, decision, anchors), fence = S.TRANSITIONS[(self.repo, self.mission_id)], self._authority(snap), self.gate.read_fence()
+        (event_id, event_sha), (projection_id, projection_sha) = found["r2_event"], found["r2_projection"]
+        echo, shown = snap.by_id.get(event_id), snap.by_id.get(projection_id)
+        try:
+            same = (echo is not None and shown is not None and S.is_trusted(echo) and S.is_trusted(shown) and S.raw_utf8_sha256(echo["body"]) == event_sha
+                    and S.raw_utf8_sha256(shown["body"]) == projection_sha and [S.parse_marker("state_event", echo["body"])] == snap.events
+                    and snap.projections == [(projection_id, _projection(snap))] and S.parse_utc(self.clock()) < S.parse_utc(genesis["activation_close_utc"]))
+        except S.SchemaError: same = False
+        if (not same or (genesis["revision"], genesis["plan_hash"]) != (found["from_revision"], found["from_plan_hash"]) or snap.events[0]["checkpoint"]["state_revision"] != 1
+                or any(fence[key] for key in ("in_flight_intent_id", "ambiguous_block", "dispatch_locked", "writes_closed")) or _consumed_violation(snap)
+                or self.gate.witness() != {"events": _durable(snap, "state_event"), "rejected": _durable(snap, "audit")}
+                or str(decision["id"]) in {item["object_id"] for item in snap.events + snap.audits}):
+            raise S.Hold("hiện trạng R2 lệch genesis, event/projection ghim, fact đã tiêu thụ, witness, fence hoặc cửa sổ")
+        return record, decision, anchors
+    def _install(self, snap, genesis):
+        """AC3/F1: mốc 2 đọc lại toàn bộ ngay trước intent; khoá phiên và intent bền là chốt chặn tạm, không gọi lock_dispatch.
+        Checkpoint giữ t0, ngân sách và mốc đóng của start: không start lần hai, không gia hạn, không đặt lại bộ đếm."""
+        verified = self._verify_install(snap, genesis)
+        self.hook("before_install")
+        fresh = self._read()
+        try:
+            again = self._genesis(fresh)
+            self._verify_chain(fresh, again)
+        except IntegrityError as exc: raise S.Hold(f"chuỗi đổi giữa hai mốc kiểm: {exc}") from exc
+        if fresh.broken or again != genesis or fresh.events != snap.events or fresh.projections != snap.projections or self._verify_install(fresh, again) != verified:
+            raise S.Hold("nguồn đổi giữa hai mốc kiểm")
+        (record, decision, anchors), start, last = verified, snap.events[0], snap.events[-1]
+        event_id = f"install-{S.canonical_sha256([self.repo, self.mission_id, record['command_id'], str(decision['id']), anchors])[:32]}"
+        point = {**last["checkpoint"], "revision": record["to_revision"], "plan_hash": record["to_plan_hash"], "state_revision": 2, "last_consumed_event_id": event_id}
+        event = {"schema": "mission_state_event.v1", "event_type": "install", "event_id": event_id, "checkpoint": point, "command_id": record["command_id"],
+                 "object_id": str(decision["id"]), "command_content_sha256": anchors[0]["content_sha256"], "decision_url": self.transition["decision_url"],
+                 "actor": decision["user"]["login"], "activated_at_utc": start["activated_at_utc"], "invocation_mode": self.invocation_mode,
+                 "activation_close_utc": start["activation_close_utc"], "prev_event_hash": last["event_hash"], "pause_reason": None,
+                 "transition": self.transition["payload"], "anchors": anchors}
+        self._write(snap, "state_event", _seal({**event, "evidence_hash": S.install_evidence(event)}), event_id)
+        self.hook("after_response_before_projection")
+        self._project(snap)
+        self.lease_readback = self._eligibility()
+        return "INSTALLED", False
+    def _eligibility(self, snapshot=None, lease=None):
+        """F1/F2 cổng đọc lại trước cấp việc: luôn đọc mới dưới khoá; intent dở, snapshot cũ, nguồn neo lệch hay lease G1 đã vô hiệu đều không cấp."""
+        fresh = self._read()
+        genesis, fence = self._genesis(fresh), self.gate.read_fence()
+        try:
+            self._verify_chain(fresh, genesis)
+            last = fresh.events[-1] if fresh.events else None
+            target = self._target(genesis) if last is not None and last["event_type"] == "install" else (genesis["revision"], genesis["plan_hash"])
+        except IntegrityError as exc: return False, f"chuỗi: {exc}"
+        if last is None or [obj for _, obj in fresh.projections] != [_projection(fresh)]: return False, "projection không đúng bản dẫn xuất từ chuỗi"
+        if fence is None or self.gate.in_flight() is not None or fence["ambiguous_block"] is not None: return False, "còn intent chưa giải quyết"
+        if self.gate.witness() != {"events": _durable(fresh, "state_event"), "rejected": _durable(fresh, "audit")}: return False, "nguồn bền lệch witness"
+        projection = fresh.projections[0][1]
+        if snapshot is not None and list(snapshot) != [last, projection]: return False, "snapshot cũ hoặc lệch trạng thái mới nhất"
+        if last["event_type"] == "install":  # F8: event đã tiêu thụ phải đúng yêu cầu hiện hành, quyền kiểm lại tại đây (bác/huỷ sau cài)
+            if self.transition is None: return False, "thiếu yêu cầu chuyển tiếp để đối chiếu event install"
+            if not self._bound(last, self._authority(fresh)): return False, "event install lệch yêu cầu: URL, lệnh, payload hoặc nguồn"
+        voided = [[row["lease_id"], row["generation"]] for event in fresh.events for row in event.get("transition", {}).get("invalidated_leases", [])]
+        if lease is not None and list(lease) in voided: return False, "lease G1 đã bị vô hiệu"
+        problem = _consumed_violation(fresh) or self._anchor_violation(fresh)
+        if problem: return False, problem
+        expected = {"mission_id": self.mission_id, "revision": target[0], "plan_hash": target[1], "command_id": last["command_id"], "event_id": last["event_id"],
+                    "activation_close_utc": genesis["activation_close_utc"], "chain_verified": True}
+        return S.verify_lease_eligibility_readback(last, projection, fence, expected, self.clock())
+    def readback(self, snapshot=None, lease=None):
+        """Điểm vào cho Dispatcher: (đạt, lý do); thiếu snapshot hay mọi trạng thái không chắc chắn đều là không cấp."""
+        if snapshot is None: return False, "thiếu snapshot để đối chiếu"
+        try:
+            with self.gate.session(self.holder_id): return self._eligibility(snapshot, lease)
+        except (BusyError, AmbiguousError, S.Hold, S.TransportError, StaleFenceError) as exc: return False, f"giữ chặn: {exc}"

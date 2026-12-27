@@ -1,0 +1,131 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1962",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "d090820414101fda4a6082ce848c94894a24d6127df30735c8c97333fbf5bcd5",
+  "luc": "2026-12-27T11:09:43Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1962/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "phan-giai-lenh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nhan-dang-loi-windows-m14",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "a1-chap-nhan-mode-sai-cua-nen",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-giai-lenh-gia",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "khong-do-duoc-qua-luot-day-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mat-tin-hieu-m14-truoc-bien-nhan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-chung-windows-ghep-cap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nhan-dang-loi-windows-m14",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mo-ta-dau-ra-chi-ca",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-nhom-14-ca",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "a1-chap-nhan-mode-sai-cua-nen",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "phan-giai-lenh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "T dừng với mã 97 khi mất stub gh/git ngay trong lượt. extra.py zpath: z01 rc 0 nhưng Git canh trên PATH nhận 504 lời gọi trần qua lease_publish. extra.py bwrite: nền B gọi 2 PATCH vào canary khi stub không thực thi được."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "khong-do-duoc-qua-luot-day-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe.py score: 1314 cho rc 5 ở --mot-ca, CA 1/1 rc 0 ở --chi-ca, CA 1/2 và TONG: DO rc 1 ở lượt đầy đủ. WinError 5 vẫn là HONG rc 4. Hai đột biến mẫu số bị x21 bắt."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "mat-tin-hieu-m14-truoc-bien-nhan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe.py thu: tiêm Dung(4) không biên nhận và bỏ mục thu_muc trong biên nhận. T trả DO rc 3 ở cả hai, trường hợp đầu giữ lỗi gốc. Ca B và T nguyên bản đều rc 0."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "bang-chung-windows-ghep-cap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A3 hiện đòi B rồi T cùng lệnh/máy và OID/tree/blob, ID, rc, chẩn đoán. probe.py dem đối chiếu 95 và 97 ID cùng toàn bộ chẩn đoán ca khác 0. Đặc tả giữ M3 chưa xanh, nhật ký sớm còn thiếu tree B và OID/tree T."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nhan-dang-loi-windows-m14",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "probe.py nhan bác moi.txt trực tiếp nhưng nhận nhầm .git/objects/../../moi.txt là lỗi đã biết của A3. Đường đối tượng dưới thư mục O'Neil bị báo vướng chỗ khác."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "mo-ta-dau-ra-chi-ca",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe.py score: --chi-ca in dòng lỗi có ngoặc vuông rồi CA, không in TONG; --mot-ca in dòng trần và trả mã ca. G6 đã ghi đúng."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "pham-vi-nhom-14-ca",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe.py gio: 14 ID của Issue và 10 ID m12c–m12l. Mô phỏng không hỗ trợ follow_symlinks cho 24/24 lỗi ở B và 0/24 ở T. Đặc tả đã giới hạn nhóm lịch sử và nêu nhóm bổ sung."
+    }
+  ]
+}

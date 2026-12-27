@@ -1,0 +1,131 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2049",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "8e693c20ec9cec85cdb8f5888ee83419c1650b5447f2199413bb5c6448cbbcbb",
+  "luc": "2026-12-27T11:40:18Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "runs2/03acb34b",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "muc": "P3"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cong-kiem-chung-windows-m3-m9-va-ruff-khong-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-quan-tri-dac-ta-mau-thuan-va-thieu-truong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-ten-goi-c1-va-doctor",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "R2 dòng 40, 73, 80 đã chốt miền status, trường bổ sung, thứ tự key và verified=null khi unexplained. Tuy nhiên danh_muc_khoa.py:81–82,102–108 và test_danh_muc_khoa.py:110–112 chứng minh actionlint sai hoặc thiếu pin và vắng lock sinh policy_violation với verified=null. Phản chứng trực tiếp trên B0 xác nhận cả hai trường hợp. R2 vẫn loại hàng hợp lệ này."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R2 dòng 73,80 chốt actionlint theo NFC rồi casefold, approved_version khác 1.7.7 trả unverified cho tệp chạy được, không ném lỗi chỉ vì sai pin. Có yêu cầu phản chứng sai hoa thường và sai pin. Lỗi miền verified của hàng B được giữ riêng tại F01."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "R2 dòng 75,81 đã khép ổ Windows, dấu hai chấm, thành phần chấm, gốc Linux, tên cuối, UTF-8 và khoảng trắng. Dòng 36 vẫn yêu cầu tên chạy có cả đuôi trên Windows, trong khi dòng 75 yêu cầu test tên có và không có đuôi, dòng 81 ghi không giới hạn đuôi. Chưa định rõ kết quả mong đợi đối với tên Windows không có đuôi."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R2 dòng 42,73,81 yêu cầu kiểm managed trùng trên toàn bộ quan sát kể cả ngoài yêu cầu, kiểm toàn bộ dữ liệu khi cong_cu rỗng, loại tệp không executable khỏi selected và shadowed, chỉ managed có thể not_executable. Đã chốt hai dict độc lập và điều kiện managed_shadowed."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu A4 và dòng 82 với năm nhóm thiếu ở stdout.log:97–104. R2 đã bổ sung các đột biến theo nền, nguồn chuẩn, managed, dữ liệu sai và tác dụng phụ. Mỗi mỏ neo chỉ thay một lần, nền rc=0, mutant rc=1, tập FAIL đúng đích, số ChotDo khớp, không ERROR hoặc skip. Cơ chế chống ghi nhận sai đã được quy định."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Dòng 83 bổ sung nạp cô lập, AST, đối chứng và hoàn nguyên. Tuy nhiên chỉ so khóa sys.modules ngoài stdlib. test_khoa_thuc_te.py:28,209–215 so cả ánh xạ tên sang đối tượng module và dòng 317 có đột biến tráo đối tượng cùng tên. Phản chứng Python 3.12.10 cho hai ModuleType khác nhau cùng tên thu được keys_equal=True, mapping_equal=False. Danh sách bộ chặn cũng chưa buộc kiểm các đường đọc thư mục trực tiếp như os.listdir và os.scandir."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "cong-kiem-chung-windows-m3-m9-va-ruff-khong-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R2 dòng 50,59,84 quy định interpreter theo nền, executable và version thực, B0/T ghép cặp, B0 53/53 và T 53+N, rc=0, không skip, windows-json K6, Ruff 0.17.8 --no-cache --select F,W đúng ba tệp, M9/K7 và K3. Đã phân biệt suite này với CI PR. Đây là kết luận về hợp đồng kiểm chứng, chưa xác nhận gate ứng viên."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "hop-dong-quan-tri-dac-ta-mau-thuan-va-thieu-truong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R2 đã khai objective, depends_on, environment local, executor google_antigravity, reviewer Codex CLI khác họ, sensitive, B0, phạm vi ba tệp, E5 hữu hạn trước lease, E2 tại M7, tập ADR và số đo tiền kiểm. Dòng 85 làm rõ mục tiêu riêng 0 P0–P3 và không dùng miễn P3. Không suy từ những khai báo này rằng E2, E5 hoặc lease đã được cấp."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "pham-vi-ten-goi-c1-va-doctor",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tiêu đề R2, A1 và dòng 86 xác định C1 chỉ xuất hàm thuần kiem_ke trên ảnh chụp ngoại tuyến. Thu thập thực tế và tổng hợp Doctor qua CLI thuộc C3, GUI thuộc D. Không có yêu cầu dò máy, mã thoát hoặc cài đặt tại C1."
+    }
+  ]
+}

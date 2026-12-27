@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2019",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "7b0d13f3402efb059051098f0260d127cb944413d438d2f31cbfee7d876e7f63",
+  "luc": "2026-12-27T04:17:24Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "/tmp/claude-0/s/584155328997/scratchpad/rv19/runs/de7887e3/ket-qua.json",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "khong-neo-sha-cuc-bo",
+      "muc": "P1"
+    },
+    {
+      "id": "S-02",
+      "class_slug": "dong-pr-theo-anh-chup-cu",
+      "muc": "P1"
+    },
+    {
+      "id": "S-03",
+      "class_slug": "xoa-de-quy-vuot-pham-vi-packet",
+      "muc": "P1"
+    },
+    {
+      "id": "S-04",
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khong-neo-sha-cuc-bo",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dong-pr-theo-anh-chup-cu",
+      "finding_ids": [
+        "S-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "xoa-de-quy-vuot-pham-vi-packet",
+      "finding_ids": [
+        "S-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "finding_ids": [
+        "S-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

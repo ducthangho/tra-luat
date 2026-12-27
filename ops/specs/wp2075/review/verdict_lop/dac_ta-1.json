@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2075",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "727f3003fc03dfa3915f56c9b0818cb7d185526e1118f8be6b16f11752a3a1c8",
+  "luc": "2026-12-27T18:11:50Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "runs1/467b4672/ket-qua.json sha256=25b1e50760ad73ca05181a0d843a7a934c8bbac794927399bceda0a335c8f30f",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "chuan-hoa-dinh-danh-lech-b-c1",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "mien-trang-thai-khong-khop-danh-muc-b",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "chuan-hoa-dinh-danh-lech-b-c1",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mien-trang-thai-khong-khop-danh-muc-b",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

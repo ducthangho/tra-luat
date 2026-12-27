@@ -41,8 +41,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1991#issue
 leased_at_utc: '2026-12-27T03:43:35Z'
 heartbeat_at: '2026-12-27T03:43:35Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-28T03:43:35Z'
-lease_expires_at_utc: '2026-12-28T03:43:35Z'
+lease_until: '2026-12-27T15:50:00Z'
+lease_expires_at_utc: '2026-12-27T15:50:00Z'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on: []
@@ -71,3 +71,9 @@ uy_quyen_merge: false
 land_obligations:
 - merge do chủ kho duyệt neo SHA (ADR-0060 M7)
 - tệp lease KHÔNG vào nhánh mã; rút lease ngay sau land
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-28T03:43:35Z'
+  han_moi_utc: '2026-12-27T15:50:00Z'
+  chi_thi: 'Chủ kho gõ trong phiên điều phối #1985 (session_015Gtxrcf3umP9p6Gtbm8ooN) lúc khoảng 2026-12-27T15:45Z, trả lời câu hỏi rút hạn lease wp1991-r1-g1-claude: "Đồng ý, làm đi".'
+  ly_do: 'Packet #1991 đã land (PR #2021, merge 9bf300c) mà lease chưa nhả; nhả write set packet_loop*.py cho #1985.'
+  vi_sao_khong_dung_so: 'Sổ thu hồi ops/thu-hoi/ chưa kích hoạt (SO_THU_HOI_KICH_HOAT = False); lease kế nhiệm không thuộc packet này nên không dùng bia mộ.'

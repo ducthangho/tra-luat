@@ -1,0 +1,82 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-spec-ref-4",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "1c43b0b0223992cee2753667ef19204732d37815",
+  "luc": "2026-12-27T03:24:35Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "out/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-ref-acceptance-coverage",
+      "finding_ids": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "X01–04 và X13 đỏ đúng hàng. Y01–03 vẫn qua 21/21 ID từng bản. H3 bác hash và OID kết thúc U+FF10 trước Git, Y01 đi 4 lệnh và Y02 đi 2. Với refs/Heads/ và OID đúng, H3 và G báo spec_ref_sai, Y03 nhận."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "X05, X09–11 đỏ đúng ca. Y05, Y06, Y08 vẫn qua 21/21 ID từng bản. Khi giữ stdout đúng và tiêm rc 1 cho cat-file -t hoặc ls-tree, H3 dừng sau 2 hoặc 3 lệnh, băm 0. Y05 và Y06 nhận sau 4 lệnh. G và H3 nhận blob 0 byte có hash đúng, Y08 bác."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "spec-ref-acceptance-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "X06–08 đỏ ở req_khac, hash_vang và goi_d4. Y09–12 vẫn qua 21/21 ID từng bản. Thiếu spec_path, H3 trả 12, Y09 trả 0. Ghép ref #1554 với sai lease_id, packet_id hoặc generation, H3 in hai THIẾU D4, Y10–12 chỉ in lỗi lease."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "acceptance-observation",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Hai phép tiêm OSError và CalledProcessError(128) ở _g đều cho 21/21 _TinDungGia. GIT_DEFAULT_HASH=sha256 có 2 None và 19 _TinDungGia. Ca goi_d4 mới lại chấm GIET cho Y15 và Y16 dù rc 2 hoặc 1 với 0 lần gọi. Khi mkdtemp lỗi, N2 và tiêm vẫn bị chấm GIET trước phép so."
+    }
+  ]
+}

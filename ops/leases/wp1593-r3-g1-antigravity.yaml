@@ -91,6 +91,6 @@ ngoai_le_executor: 'ADR-0045: chủ kho chỉ định google_antigravity (đư�
 spec_packet_id: PROXIMA-GOI-CO-KHOA
 nang_tran:
   ai_nang: ducthangho
-  can_cu: Ước tính 550 tới 620 dòng thêm trên 5 tệp; numstat thật ghi trước lượt review mã đầu tiên, vượt 650 thì dừng. Đo trước lượt mã 1 tại head e6636e731924da75d01085fc0b2253e5e88ff1ac được 596 dòng thêm và 5 tệp.
+  can_cu: Ước tính 550 tới 620 dòng thêm trên 5 tệp; numstat thật ghi trước lượt review mã đầu tiên, vượt 650 thì dừng. Đo trước lượt mã 1 tại head e6636e731924da75d01085fc0b2253e5e88ff1ac được 596 dòng thêm và 5 tệp. Nâng lần hai 650 lên 800 theo lời chủ kho 27-12-2026 "Nhớ vá và review theo phân lớp, lặp lại tới khi approve, nâng trần khi cần thiết"; numstat tại 4a4356d239b44e365bcf731d852103f171f56be1 là 719 dòng thêm và 5 tệp, phần tăng là ca kiểm và bước dọn mà review mã lượt 1 đòi.
   tran_cu: ≤ 6 tệp / ≤ 450 dòng thêm (ADR-0053)
-  tran_moi: ≤ 5 tệp / ≤ 650 dòng thêm
+  tran_moi: ≤ 5 tệp / ≤ 800 dòng thêm

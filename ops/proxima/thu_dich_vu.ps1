@@ -65,8 +65,32 @@ function Gui-WsTho([int]$cong, [string]$auth) {
         $st.Write($b, 0, $b.Length); $st.Flush(); $rd = [IO.StreamReader]::new($st, [Text.Encoding]::ASCII, $false, 1024, $true); try { $d = $rd.ReadLine(); if ($d -match '^HTTP/\S+\s+(\d{3})') { return [int]$Matches[1] }; throw "Phan hoi /ws: $d" } finally { $rd.Dispose() }
     } finally { $tcp.Dispose() }
 }
+function An-Khoa([string]$s) {
+    if ($khoa.Length -lt 64) { return $s }
+    return $s.Replace($khoa, '<KHOA>', [StringComparison]::OrdinalIgnoreCase).Replace($khoa.Substring(0, 63), '<KHOA>', [StringComparison]::OrdinalIgnoreCase)
+}
+function In-NhatKyLoi([string[]]$dirs) {
+    foreach ($dir in $dirs) {
+        try { if (-not (Test-Path -LiteralPath $dir)) { continue }; $tepLogs = @(LietKe-TepLog $dir | Sort-Object Name) }
+        catch { [Console]::Out.WriteLine("NHAT_KY ${dir}: khong doc duoc ($(An-Khoa $_.Exception.Message))"); continue }
+        foreach ($f in $tepLogs) {
+            try {
+                $q = [Collections.Generic.Queue[string]]::new()
+                $fs = [IO.File]::Open($f.FullName, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+                $sr = [IO.StreamReader]::new($fs, [Text.Encoding]::UTF8, $true)
+                try {
+                    while ($null -ne ($dong = $sr.ReadLine())) {
+                        if ($q.Count -ge 40) { $null = $q.Dequeue() }
+                        $q.Enqueue($dong)
+                    }
+                } finally { $sr.Dispose() }
+                foreach ($dong in $q) { [Console]::Out.WriteLine("NHAT_KY $($f.Name): $(An-Khoa $dong)") }
+            } catch { [Console]::Out.WriteLine("NHAT_KY $($f.Name): khong doc duoc ($(An-Khoa $_.Exception.Message))") }
+        }
+    }
+}
 function Ghi-Xml([string]$duongXml, [int]$cong, [string]$cheDo, [string]$tepKhoa) {
-    [IO.File]::WriteAllText($duongXml, "<service><id>$tenDv</id><name>$tenDv</name><executable>%BASE%\runtime\Proxima.exe</executable><arguments>--headless</arguments><workingdirectory>%BASE%\runtime</workingdirectory><env name=`"PROXIMA_DATA_DIR`" value=`"%BASE%\profile`"/><env name=`"PROXIMA_SERVICE_MODE`" value=`"$cheDo`"/><env name=`"PROXIMA_SERVICE_KEY_FILE`" value=`"$tepKhoa`"/><env name=`"PROXIMA_REST_PORT`" value=`"$cong`"/><startmode>Manual</startmode><logpath>%BASE%\logs</logpath><log mode=`"append`"/></service>`n", $utf8NoBom)
+    [IO.File]::WriteAllText($duongXml, "<service><id>$tenDv</id><name>$tenDv</name><description>Proxima service test (wp1593)</description><executable>%BASE%\runtime\Proxima.exe</executable><arguments>--headless</arguments><workingdirectory>%BASE%\runtime</workingdirectory><env name=`"PROXIMA_DATA_DIR`" value=`"%BASE%\profile`"/><env name=`"PROXIMA_SERVICE_MODE`" value=`"$cheDo`"/><env name=`"PROXIMA_SERVICE_KEY_FILE`" value=`"$tepKhoa`"/><env name=`"PROXIMA_REST_PORT`" value=`"$cong`"/><startmode>Manual</startmode><logpath>%BASE%\logs</logpath><log mode=`"append`"/></service>`n", $utf8NoBom)
 }
 function Khoi-DongRest([string]$xmlPath, [string]$metaPath, [int]$cong, [string]$tepKhoa) {
     Kiem-CongTrong $cong; Remove-Item -LiteralPath $metaPath -Force -ErrorAction SilentlyContinue; Ghi-Xml $xmlPath $cong '1' $tepKhoa; Start-Service -Name $tenDv
@@ -122,7 +146,7 @@ function Dung-Dv {
 }
 $runtimeDir = Join-Path $gocDv 'runtime'; $profileDir = Join-Path $gocDv 'profile'; $logsDir = Join-Path $gocDv 'logs'; $khoaDir = Join-Path $gocDv 'khoa'
 $exeWrapper = Join-Path $gocDv "$tenDv.exe"; $xmlPath = Join-Path $gocDv "$tenDv.xml"; $asarDich = Join-Path $runtimeDir 'resources\app.asar'; $metaPath = Join-Path $profileDir 'rest-port.json'
-$dat = 0; $tong = 0; $donHong = $false; $c2Dat = $false; $congDaDung = [Collections.Generic.HashSet[int]]::new()
+$dat = 0; $tong = 0; $donHong = $false; $c2Dat = $false; $khoa = ''; $congDaDung = [Collections.Generic.HashSet[int]]::new()
 $dlState = @{ lenh = [Collections.Generic.List[string]]::new(); thieu = [Collections.Generic.List[string]]::new(); thay = [Collections.Generic.HashSet[string]]::new() }
 $handler = [Net.Http.HttpClientHandler]::new(); $handler.UseProxy = $false; $handler.AllowAutoRedirect = $false
 $http = [Net.Http.HttpClient]::new($handler); $http.Timeout = [TimeSpan]::FromSeconds(10)
@@ -231,6 +255,7 @@ try {
 } catch { $script:tong++; [Console]::Out.WriteLine("LOI_THIET_LAP: $($_.Exception.Message)") }
 finally {
     try { $http.Dispose() } catch { }
+    if ($dat -lt $tong) { In-NhatKyLoi @($logsDir, $profileDir) }
     Thu-Don 'LOI_DON_DUNG' { Dung-Dv }
     Thu-Don 'LOI_DON_GO' {
         if ((Get-Service -Name $tenDv -ErrorAction SilentlyContinue) -or (Lay-DvCim)) {

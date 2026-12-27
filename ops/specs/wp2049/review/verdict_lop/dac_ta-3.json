@@ -1,0 +1,55 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2049",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "f4916d9cc531922586e46bf0b51ad8f6240f99e7fc4df29cdec989708574ef05",
+  "luc": "2026-12-27T11:53:41Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "runs3/eb019845",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R3 dòng 40, 73, 80 và 91 cho phép approved_version và latest_released nhận null, giới hạn verified=null ở unexplained và policy_violation. Tôi gọi trực tiếp _danh_gia trên B0 với ba pin actionlint 1.7.8, 1.7.7 và null khi thiếu lock. Kết quả lần lượt là policy_violation, unexplained, policy_violation, cả ba đều có verified=null và approved_version=null. R3 quy định đúng kết quả unverified, giữ kết quả công cụ khác, kiểm toàn bộ khi cong_cu rỗng và bắt buộc ValueError khi đổi status thành ok mà verified vẫn null."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R3 dòng 36, 75, 81 và 92 thống nhất nhận tên nguyên văn có hoặc không có đuôi trên cả hai nền. Phản chứng độc lập xác nhận PureWindowsPath('C:/bin/git') bằng PureWindowsPath('C:/bin/GIT'), PureWindowsPath('git') khác PureWindowsPath('git.exe') và PurePosixPath('git') khác PurePosixPath('GIT'). R3 yêu cầu kiểm cả chiều ngược lại, chỉ dùng cờ executable, không bổ sung hoặc bỏ đuôi và không mô phỏng PATHEXT."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R3 dòng 82–84 và 93 yêu cầu so sys.path và toàn bộ ánh xạ sys.modules ngoài stdlib theo tập tên và identity từng đối tượng sau nạp, sau gọi thành công và sau lỗi. Phản chứng độc lập tạo hai ModuleType cùng tên cho kết quả tên bằng nhau nhưng identity khác nhau. R3 đã bắt buộc đối chứng tráo module, chặn và đếm os.open, os.listdir, os.scandir, os.lstat, os.access cùng các chốt đã nêu, kiểm từng chốt, giới hạn thời gian bật chặn, hoàn nguyên khi lỗi và chạy chung suite B với C1. Lỗi loader hoặc unittest không được tính là bắt được đột biến."
+    }
+  ]
+}

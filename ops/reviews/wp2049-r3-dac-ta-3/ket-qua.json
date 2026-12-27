@@ -1,0 +1,155 @@
+{
+  "verdict_lop": {
+    "schema": "verdict_lop.v1",
+    "packet_id": "wp2049",
+    "loai": "dac_ta",
+    "luot": 3,
+    "doi_tuong": "f4916d9cc531922586e46bf0b51ad8f6240f99e7fc4df29cdec989708574ef05",
+    "luc": "2026-12-27T11:53:41Z",
+    "reviewer": {
+      "provider": "openai_codex",
+      "model_family": "gpt"
+    },
+    "nguon": "runs3/eb019845",
+    "ket_luan": "approve",
+    "findings": [],
+    "bang_lop": [
+      {
+        "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+        "finding_ids": [],
+        "trang_thai": "dong",
+        "muc_cao_nhat_con_mo": null
+      },
+      {
+        "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+        "finding_ids": [],
+        "trang_thai": "dong",
+        "muc_cao_nhat_con_mo": null
+      },
+      {
+        "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+        "finding_ids": [],
+        "trang_thai": "dong",
+        "muc_cao_nhat_con_mo": null
+      }
+    ],
+    "doi_chieu": [
+      {
+        "finding_id_truoc": "F01",
+        "class_slug": "hop-dong-danh-muc-chua-khep-voi-pha-b",
+        "nhan": "ĐÃ VÁ THẬT",
+        "bang_chung": "R3 dòng 40, 73, 80 và 91 cho phép approved_version và latest_released nhận null, giới hạn verified=null ở unexplained và policy_violation. Tôi gọi trực tiếp _danh_gia trên B0 với ba pin actionlint 1.7.8, 1.7.7 và null khi thiếu lock. Kết quả lần lượt là policy_violation, unexplained, policy_violation, cả ba đều có verified=null và approved_version=null. R3 quy định đúng kết quả unverified, giữ kết quả công cụ khác, kiểm toàn bộ khi cong_cu rỗng và bắt buộc ValueError khi đổi status thành ok mà verified vẫn null."
+      },
+      {
+        "finding_id_truoc": "F03",
+        "class_slug": "bien-duong-dan-pathlib-va-quan-sat-chua-khep",
+        "nhan": "ĐÃ VÁ THẬT",
+        "bang_chung": "R3 dòng 36, 75, 81 và 92 thống nhất nhận tên nguyên văn có hoặc không có đuôi trên cả hai nền. Phản chứng độc lập xác nhận PureWindowsPath('C:/bin/git') bằng PureWindowsPath('C:/bin/GIT'), PureWindowsPath('git') khác PureWindowsPath('git.exe') và PurePosixPath('git') khác PurePosixPath('GIT'). R3 yêu cầu kiểm cả chiều ngược lại, chỉ dùng cờ executable, không bổ sung hoặc bỏ đuôi và không mô phỏng PATHEXT."
+      },
+      {
+        "finding_id_truoc": "F06",
+        "class_slug": "nghiem-thu-a3-a4-thieu-rang-va-co-lap-suite",
+        "nhan": "ĐÃ VÁ THẬT",
+        "bang_chung": "R3 dòng 82–84 và 93 yêu cầu so sys.path và toàn bộ ánh xạ sys.modules ngoài stdlib theo tập tên và identity từng đối tượng sau nạp, sau gọi thành công và sau lỗi. Phản chứng độc lập tạo hai ModuleType cùng tên cho kết quả tên bằng nhau nhưng identity khác nhau. R3 đã bắt buộc đối chứng tráo module, chặn và đếm os.open, os.listdir, os.scandir, os.lstat, os.access cùng các chốt đã nêu, kiểm từng chốt, giới hạn thời gian bật chặn, hoàn nguyên khi lỗi và chạy chung suite B với C1. Lỗi loader hoặc unittest không được tính là bắt được đột biến."
+      }
+    ]
+  },
+  "chi_tiet_finding_mo": [],
+  "tong_hop": {
+    "ket_luan": "Đồng ý đặc tả WP2049 revision 3 trên đúng SHA-256 đã đối chiếu. Không phát hiện finding P0–P3 còn mở trong phạm vi review.",
+    "so_finding_cu": 3,
+    "so_finding_da_va_that": 3,
+    "so_finding_con_mo": 0,
+    "phan_bo_con_mo": {
+      "P0": 0,
+      "P1": 0,
+      "P2": 0,
+      "P3": 0
+    },
+    "so_lop_truoc": 3,
+    "so_lop_dong": 3,
+    "so_lop_mo": 0,
+    "ty_le_dong_lop": "3/3 = 100%",
+    "hoi_tu": "Theo ADR-0069 Q4, lượt approve không có finding không tạo lần xuất hiện thứ ba của ba lớp cũ. Lượt này không phát sinh yêu cầu ghi sổ xet_lai_cach_lam theo Q4.",
+    "pham_vi": "C1 chỉ cung cấp hàm thuần kiem_ke trên ảnh chụp PATH do bên gọi cung cấp. Giữ nguyên Executor dự kiến Google Antigravity. Không mở rộng sang dò máy, CLI, GUI, cài đặt hoặc sửa pha B.",
+    "gioi_han_tham_quyen": "Verdict chỉ áp dụng cho đặc tả. Việc đóng băng, ngoại lệ E5, quyết định E2, cấp lease, phê duyệt mã và merge vẫn theo thẩm quyền riêng."
+  },
+  "bang_chung_review": {
+    "repository": "https://github.com/ducthangho/tra-luat.git",
+    "branch": "master",
+    "reviewed_sha": "00e522e5defaf43051eb945a68da48f20251bb0f",
+    "tree": "3a8487b5f53315327f671b93a3fbe18f1066a0e6",
+    "revision": 3,
+    "generation_du_kien": 1,
+    "review_class": "sensitive",
+    "executor_du_kien": "google_antigravity",
+    "provider": "openai_codex",
+    "model_family": "gpt",
+    "execution_surface": "codex_cli",
+    "transport": "machine",
+    "sandbox": "read-only",
+    "moi_truong": "Windows, PowerShell, Python cục bộ với -I -B cho các phép phản chứng.",
+    "nguon_dac_ta": "../runs3/eb019845/prompt.snapshot",
+    "nguon_luot_truoc": {
+      "verdict": "06844b76fbfdb5da0454097de5b80b94ac863397:ops/specs/wp2049/review/verdict_lop/dac_ta-2.json",
+      "chi_tiet": "../runs2/03acb34b/ket-qua.json",
+      "doi_tuong": "8e693c20ec9cec85cdb8f5888ee83419c1650b5447f2199413bb5c6448cbbcbb"
+    },
+    "write_set_du_kien": [
+      "ops/tool_manager/kiem_ke.py",
+      "ops/tool_manager/test_kiem_ke.py",
+      "ops/tool_manager/test_dot_bien_kiem_ke.py"
+    ],
+    "passed": [
+      {
+        "command": "git rev-parse --show-toplevel HEAD 'HEAD^{tree}' '00e522e^{tree}'",
+        "rc": 0,
+        "bang_chung": "Đúng repository, HEAD và tree khớp B0 khai trong đặc tả."
+      },
+      {
+        "command": "Get-FileHash ..\\runs3\\eb019845\\prompt.snapshot",
+        "rc": 0,
+        "bang_chung": "SHA-256 f4916d9cc531922586e46bf0b51ad8f6240f99e7fc4df29cdec989708574ef05 khớp prompt_sha256 trong run.json."
+      },
+      {
+        "command": "git show 06844b76fbfdb5da0454097de5b80b94ac863397:ops/specs/wp2049/review/verdict_lop/dac_ta-2.json",
+        "rc": 0,
+        "bang_chung": "Đọc được đúng ba finding F01, F03, F06 và ba lớp mở của lượt trước."
+      },
+      {
+        "command": "python -B -c \"print(open('../runs2/03acb34b/ket-qua.json',encoding='utf-8-sig').read())\"",
+        "rc": 0,
+        "bang_chung": "Đối chiếu chi tiết phản chứng, tác động và đề xuất vá của reviewer lượt trước."
+      },
+      {
+        "command": "python -I -B -c \"import runpy,datetime; d=runpy.run_path('ops/tool_manager/danh_muc_khoa.py'); t=datetime.datetime(2026,12,27);print([d['_danh_gia']('2026-12-27T00:00:00Z',t,{'actionlint':('actionlint',p)},{},{},t,{},{}) for p in ('1.7.8','1.7.7',None)])\"",
+        "rc": 0,
+        "bang_chung": "Ba hàng thực tế của B khớp fixture bắt buộc tại dòng 91. Mã nghiệp vụ của _danh_gia là 2 trong cả ba trường hợp."
+      },
+      {
+        "command": "python -I -B -c \"from pathlib import PureWindowsPath as W,PurePosixPath as L;from types import ModuleType as M; a,b=M('x'),M('x'); print(W('C:/bin/git')==W('C:/bin/GIT'),W('git')==W('git.exe'),L('git')==L('GIT'),a.__name__==b.__name__,a is b)\"",
+        "rc": 0,
+        "bang_chung": "Kết quả True False False True False xác nhận các phản chứng F03 và F06."
+      },
+      {
+        "command": "git --no-optional-locks status --porcelain=v1 --untracked-files=all",
+        "rc": 0,
+        "bang_chung": "Không có dòng trạng thái sau review."
+      }
+    ],
+    "failed": [],
+    "skipped": [],
+    "not_run": [
+      "Suite B0 53 ca và suite ứng viên C1.",
+      "Ruff và kiểm giới hạn 450 dòng trên ứng viên.",
+      "M3 Windows ghép cặp, K3, K6, K7 và full_mutant_audit.",
+      "CI, xác minh GitHub, quét lease từ xa và kiểm tra mạng."
+    ],
+    "chua_do_duoc": [
+      "Capability và model thực phục vụ phiên Executor Antigravity tương lai.",
+      "Lease, effective_write_set được duyệt và quyết định E2, E5.",
+      "Hành vi triển khai thực tế của kiem_ke và hiệu lực của bộ chặn, bộ kiểm đột biến trên mã ứng viên."
+    ],
+    "thao_tac": "Review đặc tả độc lập chỉ đọc. Không ghi workspace, không dùng mạng, không giao tác nhân khác, không dò PATH thực tế và không thực thi CLI Doctor."
+  }
+}

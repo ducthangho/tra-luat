@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2045",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6125c9002784c874c3b1b402bef7717d02385bddaa30b3a7a7554749b16432d2",
+  "luc": "2026-12-27T11:39:33Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "3dd208d8f25d4c309d663971a078d7e0",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F3",
+      "class_slug": "do-nen-khong-truyen-loi",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F14",
+      "class_slug": "ruff-chi-so-tong-so-finding",
+      "muc": "P3"
+    },
+    {
+      "id": "D2-F15",
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "do-nen-khong-truyen-loi",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ruff-chi-so-tong-so-finding",
+      "finding_ids": [
+        "D1-F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "finding_ids": [
+        "D2-F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chung-duong-bi-xep-khong-do-duoc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F3",
+      "class_slug": "do-nen-khong-truyen-loi",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "grep in 1 rồi trả 2, git trả 128 sau numstat hoặc hunk, stat lỗi và sed -i lỗi đều bị chặn. Nhưng §6 dòng 143 vẫn coi mọi lỗi là bị DAC chặn. Hạ giới hạn descriptor xuống 3 riêng lúc dò làm /dev/null lỗi EMFILE trước khi mở helper. Bộ test thật vẫn in DAC_CHAN, 23/23, 95/95, rc_python=0, rc_bash=0. Trên đối chứng ghi được 0644, phép dò đổi VUOT_DAC thành DAC_CHAN. Tại dòng 197, sed -n xuất đủ 1810 byte rồi trả 2 cho output N2 trùng từng byte với lượt chuẩn. Xem dacerr.txt, check-directions.log, sed-extract.rc, extracterr.txt và matrix.log."
+    },
+    {
+      "finding_id_truoc": "D1-F14",
+      "class_slug": "ruff-chi-so-tong-so-finding",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "N6 chặn đổi F541 thành F821 và nhân đôi F541. Nhưng splitlines() ở dòng 184 coi ngắt trang U+000C là xuống dòng. Trên 8794af6708845854339ca9c8f354684008e8848b, Ruff 0.17.8 báo F541 mới tại raise RuntimeError dòng 714. N6 in câu BOM + export cũ từ chú thích, diff với base rc 0. Ngược lại c39066814bd3094541526e2dd20a9f73acfabcdc giữ nguyên lỗi cũ nhưng N6 báo khác. Đối chiếu theo LF sau khi chuẩn hóa newline cho đúng cả 6 cây. Xem paired.log, rrow.log và rrow.real-ruff.json."
+    },
+    {
+      "finding_id_truoc": "D2-F15",
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Hai lượt Ruff thật xen kẽ trên H thử và c8943a3e không trộn F541 với F541+F821. Dù vậy dòng 197 có thể dùng hàm cũ. Tôi export dat_mode và chay_thang từ cefda3e, rồi chạy đúng lệnh r3 trong Bash mới với tệp thiếu như sedhong. Không có hàm cũ thì rc_bash=127. Có hàm cũ thì trace gọi thẳng Python qua chay_thang của r2, mode=644, 23/23, 95/95, rc_python=0 và rc_bash=0, đủ dấu hiệu N1 dù không nạp r3. Xem stale.py, stale.trace, stale.txt, radd.txt và rinterleave.txt."
+    },
+    {
+      "finding_id_truoc": "D2-F16",
+      "class_slug": "doi-chung-duong-bi-xep-khong-do-duoc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 276–282 tách đúng nhóm. Clone mới dưới umask 0077 có helper 0600, chay_thang đọc lại mode=644, 23/23, 95/95, hai rc 0. cmp với u077.txt của tác giả trả 0. neo0 bị chặn rc_bash=1. Thử riêng phép mở trên 0644 cho VUOT_DAC, rc 3. Không tái hiện root có capability trong sandbox."
+    }
+  ]
+}

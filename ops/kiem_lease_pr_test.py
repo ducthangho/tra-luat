@@ -34,7 +34,7 @@ WF = ROOT / ".github" / "workflows" / "lease-pr.yml"
 # Fixture CÂY THẬT. Tiền đề được kiểm lại trong ca (đổi nội dung ⇒ `fixture vo hieu`, không xanh giả).
 LEASE_HONG = "ops/leases/wp1319-r1-g1-operator.yaml"     # hết hạn, thiếu `reviewed_sha_required`
 LEASE_TOT = "ops/leases/px-ask-r5-g1-operator.yaml"      # hết hạn (thu hồi), đủ trường
-SHA_A, SHA_B, SHA_C = "a" * 40, "b" * 40, "c" * 40
+SHA_A, SHA_B, SHA_C, SHA_D = "a" * 40, "b" * 40, "c" * 40, "d" * 40
 
 
 class TinHieuCa(AssertionError):
@@ -56,11 +56,15 @@ def nap(duong: Path, ten: str):
 @contextlib.contextmanager
 def diff_gia(m, tap):
     """Thay `doc_diff` của module ci_duong_nhanh mà `m` đã import bằng một tập cố định; trả lại bản gốc khi ra."""
-    goc = m.cdn.doc_diff, m.cdn.ngu_canh_merge
-    m.cdn.doc_diff = lambda env, chay_lenh=None, kho=None: (set(tap) if tap is not None else None)
-    m.cdn.ngu_canh_merge = lambda env, chay_lenh=None, kho=None: (SHA_A, None)   # merge ref hai cha, goc = cha thu nhat
+    goc, goi = (m.cdn.doc_diff, m.cdn.ngu_canh_merge), []
+
+    def doc_diff(env, chay_lenh=None, kho=None):
+        goi.append(env.get("CI_DUONG_NHANH_GOC"))
+        return set(tap) if tap is not None else None
+    m.cdn.doc_diff = doc_diff
+    m.cdn.ngu_canh_merge = lambda env, chay_lenh=None, kho=None: (SHA_D, None)   # merge ref hai cha, goc = cha thu nhat
     try:
-        yield
+        yield goi
     finally:
         m.cdn.doc_diff, m.cdn.ngu_canh_merge = goc
 
@@ -107,9 +111,10 @@ def ca_sha_hong_thi_do(m, wf):
     for env in ({"CI_DUONG_NHANH_SU_KIEN": "pull_request"}, {**PR, "CI_DUONG_NHANH_GOC": "xyz"}, {**PR, "CI_DUONG_NHANH_MERGE": ""}):
         rc, out = chay_m(m, env, chay_lenh=lambda *a, **k: (_ for _ in ()).throw(AssertionError("khong duoc goi git")))
         bang(rc == 1 and "KHONG DO DUOC" in out, f"SHA vang/hong phai rc 1 KHONG DO DUOC: rc={rc} {out!r}")
-    with diff_gia(m, None):   # ngu canh merge dung duoc, `doc_diff` khong do duoc
+    with diff_gia(m, None) as goi:   # ngu canh merge dung duoc, `doc_diff` khong do duoc
         rc, out = chay_m(m, PR)
     bang(rc == 1 and "KHONG DO DUOC" in out, f"diff khong do duoc phai rc 1: rc={rc} {out!r}")
+    bang(goi == [SHA_D], f"phai toi `doc_diff` dung mot lan, voi goc da chuan hoa: {goi}")
 
 
 def _tien_de(duong, can_hong):

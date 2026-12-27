@@ -697,34 +697,38 @@ def _luat_cu(env, che_do, cu_do, chay, kho):
 def dong_bong(env, che_do, env2, doi, chay=subprocess.run, kho=ROOT, ly_do=None):
     """Hai dong bong (danh sach chuoi). Moi loi cua TUNG dong thanh `khong_do_duoc` kem ten lop loi; khong nem ra ngoai. `ly_do`: ly
     do cua phan loai DANG CHAY — chi tien to trong `LY_DO_CU_DO_DUOC` moi la phan loai do duoc (`cu_do`); vang => khong do duoc."""
+    run = att = goc_su_kien = su_kien_in = "-"
+    o = dict.fromkeys(("goc", "dau", "hop"), "-")
+
+    def hai_dong(qd, ly, theo_duong, vt, cu, cu_do, moi, goc_so, ly_pl, kiem):
+        return [f"BONG_CONG_CU: {qd} ly_do={ly} run={run}/{att} head={o['dau']} duong_dan={theo_duong} van_tay={vt} su_kien={su_kien_in} che_do={che_do}",
+                f"BONG_PHAN_LOAI: cu={cu} moi={moi} goc_su_kien={goc_su_kien} goc_so={goc_so or '-'} dau={o['dau']} hop={o['hop']} "
+                f"ly_do={ly_pl} cu_do={cu_do} kiem_moi={kiem} run={run}/{att} su_kien={su_kien_in}"]
     try:
         cu_do = BONG_DO_DUOC if che_do in (DAY_DU, DUONG_NHANH) and type(ly_do) is str and ly_do.startswith(LY_DO_CU_DO_DUOC) else BONG_KDD
         su_kien = env.get(BIEN_SU_KIEN) or ""
+        su_kien_in = su_kien if su_kien in SU_KIEN_PHAN_LOAI else "khac"
         run, att = (x if type(x) is str and MAU_SO.fullmatch(x) else "-" for x in (env.get(BIEN_RUN), env.get(BIEN_ATTEMPT)))
         o = {k: _oid((env2 or env).get(b)) or "-" for k, b in (("goc", BIEN_GOC), ("dau", BIEN_DAU), ("hop", BIEN_MERGE))}
         goc_su_kien = _oid(env.get(BIEN_GOC)) or "-"
-        su_kien_in = su_kien if su_kien in SU_KIEN_PHAN_LOAI else "khac"
-        duoi = f"run={run}/{att} head={o['dau']}"
         chay_bong = _chay_co_han(chay)
-    except Exception as e:
-        return [f"BONG_CONG_CU: {BONG_KDD} ly_do=loi_noi_bo:{type(e).__name__} run=-/- head=-",
-                f"BONG_PHAN_LOAI: cu={DAY_DU if env.get(BIEN_SU_KIEN) == 'pull_request' else che_do} moi={BONG_KDD} goc_su_kien=- goc_so=- "
-                f"dau=- hop=- ly_do=loi_noi_bo:{type(e).__name__} cu_do={BONG_KDD} run=-/-"]
+    except Exception as e:   # danh tinh luot da doc duoc van in; `cu` cua PR khong muon phan loai dang chay (wp1980)
+        ly = f"loi_noi_bo:{type(e).__name__}"
+        return hai_dong(BONG_KDD, ly, BONG_KDD, "-", DAY_DU if env.get(BIEN_SU_KIEN) == "pull_request" else che_do, BONG_KDD, BONG_KDD, None, ly, "-")
+    # wp1980: CHOT luat cu truoc. Ba khoi duoi dung CHUNG mot han: khoi sau het han hay nem khong duoc doi `cu`, `cu_do_ra`
+    try:
+        cu, cu_do_ra = _luat_cu(env, che_do, cu_do, chay_bong, kho)
+    except Exception:
+        cu, cu_do_ra = DAY_DU, BONG_KDD
     try:
         qd, ly, theo_duong, vt = bong_cong_cu(su_kien, che_do, doi, env2, chay_bong, kho, cu_do)
     except Exception as e:
         qd, ly, theo_duong, vt = BONG_KDD, f"loi_noi_bo:{type(e).__name__}", BONG_KDD, "-"
     try:
-        cu, cu_do = _luat_cu(env, che_do, cu_do, chay_bong, kho)
-    except Exception:
-        cu, cu_do = DAY_DU, BONG_KDD
-    try:
         _cu, moi, goc_so, ly_pl, kiem = bong_phan_loai(su_kien, cu, env if su_kien == "pull_request" else env2, chay_bong, kho)
-    except Exception as e:   # `cu` da do xong thi giu
+    except Exception as e:
         moi, goc_so, ly_pl, kiem = BONG_KDD, None, f"loi_noi_bo:{type(e).__name__}", "-"
-    return [f"BONG_CONG_CU: {qd} ly_do={ly} {duoi} duong_dan={theo_duong} van_tay={vt} su_kien={su_kien_in} che_do={che_do}",
-            f"BONG_PHAN_LOAI: cu={cu} moi={moi} goc_su_kien={goc_su_kien} goc_so={goc_so or '-'} dau={o['dau']} hop={o['hop']} "
-            f"ly_do={ly_pl} cu_do={cu_do} kiem_moi={kiem} run={run}/{att} su_kien={su_kien_in}"]
+    return hai_dong(qd, ly, theo_duong, vt, cu, cu_do_ra, moi, goc_so, ly_pl, kiem)
 
 
 def in_bong(env, che_do, env2, doi, chay, kho, ra, ly_do=None):

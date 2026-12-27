@@ -651,11 +651,57 @@ def ragy_b1_san_phien_ban_va_bien_nhan(b):
     bang(t, p2.returncode == 2, f"doi binary giua chung phai rc 2: rc={p2.returncode} {p2.stderr}")
 
 
+def ragy_b1_khong_ghi_bytecode(b):
+    t = "ragy_b1_khong_ghi_bytecode"
+    modun = b.tao_ban("bytecode")
+    cache = modun.parents[2] / "ops" / "__pycache__"
+    bang(t, not cache.exists(), "ban thu da co ops/__pycache__")
+    e = b.env(FAKE_USAGE=b.usage())
+    e.pop("PYTHONDONTWRITEBYTECODE", None)
+    e.pop("PYTHONPYCACHEPREFIX", None)
+    rc, _, err, nk, _ = b.chay(["exec", "--thu-tu", "sub", "--", "-p", "x"], e, modun=modun)
+    bang(t, rc == 0 and _dem(nk, "run") == 1, f"exec khong chay den agy gia: rc={rc} {err}")
+    bang(t, not cache.exists(), "nap helper B1 da tao ops/__pycache__")
+
+
+def ragy_b1_tra_lai_co_bytecode(b):
+    t = "ragy_b1_tra_lai_co_bytecode"
+    modun = b.tao_ban("co")
+    # Đo cả lúc nạp trên bản sao tạm, vì bản chưa vá cũng giữ nguyên cờ sau khi nạp.
+    with (modun.parents[2] / "ops" / "cloud_agent_creds.py").open("a", encoding="utf-8") as f:
+        f.write("\nimport sys\nprint('trong', sys.dont_write_bytecode)\n")
+    hong = b.d / "hong"
+    (hong / "ops").mkdir(parents=True)
+    (hong / "ops" / "cloud_agent_creds.py").write_text("def (\n", encoding="utf-8")
+    sc = """
+import importlib.util, sys
+from pathlib import Path
+s = importlib.util.spec_from_file_location("r", sys.argv[1])
+m = importlib.util.module_from_spec(s)
+s.loader.exec_module(m)
+for co in (False, True):
+    sys.dont_write_bytecode = co
+    m._nap_helper_b1()
+    print("sau", sys.dont_write_bytecode)
+m.GOC_KHO = Path(sys.argv[2])
+for co in (False, True):
+    sys.dont_write_bytecode = co
+    try:
+        m._nap_helper_b1()
+    except m.LoiCauHinh as e:
+        print(type(e.__cause__).__name__, sys.dont_write_bytecode)
+"""
+    p = _goi_con(b, sc, None, str(modun), str(hong), env=b.env())
+    mong = ["trong True", "sau False", "trong True", "sau True", "SyntaxError False", "SyntaxError True"]
+    bang(t, p.returncode == 0 and p.stdout.splitlines() == mong, f"co bytecode: rc={p.returncode} {p.stdout!r} {p.stderr}")
+
+
 CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_dung_rc3,
       ragy_het_han_muc_truoc, ragy_chon_nhom, ragy_usage_hong_van_sub, ragy_loi_sau_khi_chay_dung, ragy_env_khoa,
       ragy_khong_in_khoa, ragy_tu_choi_api_khong_goi_tl, ragy_it_lan_do, ragy_chua_dang_nhap_khong_treo,
       ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy, ragy_order_bien, ragy_loi_cau_hinh,
-      ragy_do_kenh_dong_stdin_va_tl_mac_dinh, ragy_kiem_nguon_hop_va_kiem_sub, ragy_b1_san_phien_ban_va_bien_nhan]
+      ragy_do_kenh_dong_stdin_va_tl_mac_dinh, ragy_kiem_nguon_hop_va_kiem_sub, ragy_b1_san_phien_ban_va_bien_nhan,
+      ragy_b1_khong_ghi_bytecode, ragy_b1_tra_lai_co_bytecode]
 
 # (tên, chuỗi cũ — phải xuất hiện ĐÚNG MỘT lần, chuỗi mới, ca đích) — cột "đột biến" của spec mục 6.
 DB = [
@@ -792,6 +838,11 @@ DB = [
     ("B1_dao_thu_tu_version_sau_models", "    if not kq_nguon[\"sach\"]: raise LoiCauHinh(kq_nguon[\"ly_do\"])",
      "    if False: raise LoiCauHinh(kq_nguon[\"ly_do\"])", "ragy_b1_san_phien_ban_va_bien_nhan"),
     ("A1_bo_kiem_co_settings", "        _kiem_doi_so_exec(doi_so)", "        pass", "ragy_b1_san_phien_ban_va_bien_nhan"),
+    ("W1_bo_tat_bytecode", "            sys.dont_write_bytecode = True\n", "", "ragy_b1_khong_ghi_bytecode"),
+    ("W2_khong_tra_lai_co", "            sys.dont_write_bytecode = co_cu\n", "            pass\n",
+     "ragy_b1_tra_lai_co_bytecode"),
+    ("W3_tra_lai_ngoai_finally", "        finally:\n            sys.dont_write_bytecode = co_cu\n",
+     "            sys.dont_write_bytecode = co_cu\n        finally:\n            pass\n", "ragy_b1_tra_lai_co_bytecode"),
 ]
 
 

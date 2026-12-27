@@ -1,0 +1,592 @@
+{
+  "os": "Windows",
+  "machine": "DESKTOP-T9R33P2",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "argv": [
+    "C:\\Program Files\\Python312\\python.exe",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "ops/tool_manager",
+    "-v"
+  ],
+  "sha": "071aa19e977fcd2052c436169704aa79f06cb187",
+  "base_sha": "00e522e5defaf43051eb945a68da48f20251bb0f",
+  "measured_utc": "2026-12-27T15:49:01.797959+00:00",
+  "is_admin": false,
+  "base": {
+    "sha": "00e522e5defaf43051eb945a68da48f20251bb0f",
+    "rc": 0,
+    "count": 53,
+    "duration": 127.7039999999979,
+    "sha256": "430f450bb1c4467eb4a3eb4d220ebe2a84772e01004ea96b2883bc97341b6021",
+    "tests": [
+      {
+        "id": "test_actionlint (test_danh_muc_khoa.A1.test_actionlint)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_bac_cau (test_danh_muc_khoa.A1.test_bac_cau)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_giai_trinh (test_danh_muc_khoa.A1.test_giai_trinh)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_han_bay_ngay (test_danh_muc_khoa.A1.test_han_bay_ngay)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_mot_chu_so_huu (test_danh_muc_khoa.A1.test_mot_chu_so_huu)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_tung_trang_thai (test_danh_muc_khoa.A1.test_tung_trang_thai)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_uu_tien (test_danh_muc_khoa.A1.test_uu_tien)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_canh_bao (test_danh_muc_khoa.A2.test_canh_bao)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_chu_trinh (test_danh_muc_khoa.A2.test_chu_trinh)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_doi_so (test_danh_muc_khoa.A2.test_doi_so)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_loi_on_ao (test_danh_muc_khoa.A2.test_loi_on_ao)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_luoc_do (test_danh_muc_khoa.A2.test_luoc_do)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_noi_day (test_danh_muc_khoa.A2.test_noi_day)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_thoi_diem (test_danh_muc_khoa.A2.test_thoi_diem)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_trung_ten (test_danh_muc_khoa.A2.test_trung_ten)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_ban_ke_that (test_danh_muc_khoa.A3.test_ban_ke_that)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_doi_chung_bo_chan (test_danh_muc_khoa.A3.test_doi_chung_bo_chan)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_dot_bien (test_danh_muc_khoa.A4.test_dot_bien)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_null_la_unknown (test_doi_chieu.A1.test_null_la_unknown)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_so_toan_chuoi (test_doi_chieu.A1.test_so_toan_chuoi)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_tron_thu_tu (test_doi_chieu.A1.test_tron_thu_tu)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_tung_trang_thai (test_doi_chieu.A1.test_tung_trang_thai)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_ban_ke_hong (test_doi_chieu.A2.test_ban_ke_hong)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_bien_hop_le (test_doi_chieu.A2.test_bien_hop_le)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_doc_dung_mot_lan (test_doi_chieu.A2.test_doc_dung_mot_lan)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_doi_so_va_vung_loi (test_doi_chieu.A2.test_doi_so_va_vung_loi)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_loai_tep (test_doi_chieu.A2.test_loai_tep)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_open_rieng (test_doi_chieu.A2.test_open_rieng)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_quan_sat_hong (test_doi_chieu.A2.test_quan_sat_hong)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_tep_doi_giua_chung (test_doi_chieu.A2.test_tep_doi_giua_chung)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_trung_khoa (test_doi_chieu.A2.test_trung_khoa)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_unicode_json (test_doi_chieu.A2.test_unicode_json)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_unicode_long (test_doi_chieu.A2.test_unicode_long)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_unicode_xuat (test_doi_chieu.A2.test_unicode_xuat)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_ban_ke_that (test_doi_chieu.A3.test_ban_ke_that)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_doi_chung_bo_chan (test_doi_chieu.A3.test_doi_chung_bo_chan)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_goi_ngoai (test_doi_chieu.A3.test_goi_ngoai)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_dot_bien (test_doi_chieu.A4.test_dot_bien)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_dong_bo_kho_that (test_dong_bo_ghim.A1.test_dong_bo_kho_that)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_cach_ly (test_dong_bo_ghim.A2.test_cach_ly)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_khong_goi_ngoai (test_dong_bo_ghim.A3.test_khong_goi_ngoai)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_dot_bien_tren_ban_sao (test_dong_bo_ghim.A4.test_dot_bien_tren_ban_sao)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_qua_han (test_khoa_thuc_te.A1.test_qua_han)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_trong_han (test_khoa_thuc_te.A1.test_trong_han)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_al_ver (test_khoa_thuc_te.A2.test_al_ver)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_ban_ke (test_khoa_thuc_te.A2.test_ban_ke)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_cach_ly (test_khoa_thuc_te.A2.test_cach_ly)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_tap_khoa (test_khoa_thuc_te.A2.test_tap_khoa)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_ve_sinh (test_khoa_thuc_te.A2.test_ve_sinh)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_yeu_cau (test_khoa_thuc_te.A2.test_yeu_cau)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_doi_chung_bo_chan (test_khoa_thuc_te.A3.test_doi_chung_bo_chan)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_khong_goi_ngoai (test_khoa_thuc_te.A3.test_khong_goi_ngoai)",
+        "ket_qua": "passed"
+      },
+      {
+        "id": "test_dot_bien (test_khoa_thuc_te.A4.test_dot_bien)",
+        "ket_qua": "passed"
+      }
+    ]
+  },
+  "candidate": {
+    "sha": "071aa19e977fcd2052c436169704aa79f06cb187",
+    "rc": 0,
+    "count": 83,
+    "duration": 118.40599999998813,
+    "sha256": "45a0ddf5d7310709eded79d805799b7dcdf9dcc359e5ac63b6d708959025a254"
+  },
+  "tests": [
+    {
+      "id": "test_actionlint (test_danh_muc_khoa.A1.test_actionlint)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_bac_cau (test_danh_muc_khoa.A1.test_bac_cau)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_giai_trinh (test_danh_muc_khoa.A1.test_giai_trinh)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_han_bay_ngay (test_danh_muc_khoa.A1.test_han_bay_ngay)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_mot_chu_so_huu (test_danh_muc_khoa.A1.test_mot_chu_so_huu)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_tung_trang_thai (test_danh_muc_khoa.A1.test_tung_trang_thai)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_uu_tien (test_danh_muc_khoa.A1.test_uu_tien)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_canh_bao (test_danh_muc_khoa.A2.test_canh_bao)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_chu_trinh (test_danh_muc_khoa.A2.test_chu_trinh)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_doi_so (test_danh_muc_khoa.A2.test_doi_so)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_loi_on_ao (test_danh_muc_khoa.A2.test_loi_on_ao)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_luoc_do (test_danh_muc_khoa.A2.test_luoc_do)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_noi_day (test_danh_muc_khoa.A2.test_noi_day)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_thoi_diem (test_danh_muc_khoa.A2.test_thoi_diem)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_trung_ten (test_danh_muc_khoa.A2.test_trung_ten)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_ban_ke_that (test_danh_muc_khoa.A3.test_ban_ke_that)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_doi_chung_bo_chan (test_danh_muc_khoa.A3.test_doi_chung_bo_chan)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_dot_bien (test_danh_muc_khoa.A4.test_dot_bien)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_null_la_unknown (test_doi_chieu.A1.test_null_la_unknown)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_so_toan_chuoi (test_doi_chieu.A1.test_so_toan_chuoi)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_tron_thu_tu (test_doi_chieu.A1.test_tron_thu_tu)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_tung_trang_thai (test_doi_chieu.A1.test_tung_trang_thai)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_ban_ke_hong (test_doi_chieu.A2.test_ban_ke_hong)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_bien_hop_le (test_doi_chieu.A2.test_bien_hop_le)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_doc_dung_mot_lan (test_doi_chieu.A2.test_doc_dung_mot_lan)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_doi_so_va_vung_loi (test_doi_chieu.A2.test_doi_so_va_vung_loi)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_loai_tep (test_doi_chieu.A2.test_loai_tep)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_open_rieng (test_doi_chieu.A2.test_open_rieng)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_quan_sat_hong (test_doi_chieu.A2.test_quan_sat_hong)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_tep_doi_giua_chung (test_doi_chieu.A2.test_tep_doi_giua_chung)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_trung_khoa (test_doi_chieu.A2.test_trung_khoa)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_unicode_json (test_doi_chieu.A2.test_unicode_json)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_unicode_long (test_doi_chieu.A2.test_unicode_long)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_unicode_xuat (test_doi_chieu.A2.test_unicode_xuat)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_ban_ke_that (test_doi_chieu.A3.test_ban_ke_that)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_doi_chung_bo_chan (test_doi_chieu.A3.test_doi_chung_bo_chan)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_goi_ngoai (test_doi_chieu.A3.test_goi_ngoai)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_dot_bien (test_doi_chieu.A4.test_dot_bien)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_dong_bo_kho_that (test_dong_bo_ghim.A1.test_dong_bo_kho_that)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_cach_ly (test_dong_bo_ghim.A2.test_cach_ly)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_khong_goi_ngoai (test_dong_bo_ghim.A3.test_khong_goi_ngoai)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_dot_bien_tren_ban_sao (test_dong_bo_ghim.A4.test_dot_bien_tren_ban_sao)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_dot_bien (test_dot_bien_kiem_ke.A4.test_dot_bien)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_qua_han (test_khoa_thuc_te.A1.test_qua_han)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_trong_han (test_khoa_thuc_te.A1.test_trong_han)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_al_ver (test_khoa_thuc_te.A2.test_al_ver)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_ban_ke (test_khoa_thuc_te.A2.test_ban_ke)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_cach_ly (test_khoa_thuc_te.A2.test_cach_ly)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_tap_khoa (test_khoa_thuc_te.A2.test_tap_khoa)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_ve_sinh (test_khoa_thuc_te.A2.test_ve_sinh)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_yeu_cau (test_khoa_thuc_te.A2.test_yeu_cau)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_doi_chung_bo_chan (test_khoa_thuc_te.A3.test_doi_chung_bo_chan)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_khong_goi_ngoai (test_khoa_thuc_te.A3.test_khong_goi_ngoai)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_dot_bien (test_khoa_thuc_te.A4.test_dot_bien)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_actionlint_va_hang_b (test_kiem_ke.A1.test_actionlint_va_hang_b)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_che_khuat (test_kiem_ke.A1.test_che_khuat)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_dieu_kien_executable (test_kiem_ke.A1.test_dieu_kien_executable)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_hoa_thuong_linux (test_kiem_ke.A1.test_hoa_thuong_linux)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_hoa_thuong_windows (test_kiem_ke.A1.test_hoa_thuong_windows)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_managed_che (test_kiem_ke.A1.test_managed_che)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_managed_khong_chay (test_kiem_ke.A1.test_managed_khong_chay)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_managed_ngoai_path (test_kiem_ke.A1.test_managed_ngoai_path)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_nguon_cu (test_kiem_ke.A1.test_nguon_cu)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_so_ban_duyet_khong_ban_moi (test_kiem_ke.A1.test_so_ban_duyet_khong_ban_moi)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_status_danh_muc (test_kiem_ke.A1.test_status_danh_muc)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_thu_tu_path (test_kiem_ke.A1.test_thu_tu_path)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_verified (test_kiem_ke.A1.test_verified)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_bien_rong (test_kiem_ke.A2.test_bien_rong)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_cau_truc_va_mien (test_kiem_ke.A2.test_cau_truc_va_mien)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_duong_dan_cha (test_kiem_ke.A2.test_duong_dan_cha)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_duong_dan_tuong_doi (test_kiem_ke.A2.test_duong_dan_tuong_doi)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_int_thay_bool (test_kiem_ke.A2.test_int_thay_bool)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_nul (test_kiem_ke.A2.test_nul)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_o_windows (test_kiem_ke.A2.test_o_windows)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_trung_duong_dan (test_kiem_ke.A2.test_trung_duong_dan)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_trung_managed (test_kiem_ke.A2.test_trung_managed)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_ast_va_xuat (test_kiem_ke.A3.test_ast_va_xuat)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_doi_chung_bo_chan_va_identity (test_kiem_ke.A3.test_doi_chung_bo_chan_va_identity)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_khong_io (test_kiem_ke.A3.test_khong_io)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_khong_moi_truong (test_kiem_ke.A3.test_khong_moi_truong)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_khong_ro_ri_khi_nap (test_kiem_ke.A3.test_khong_ro_ri_khi_nap)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_khong_sua_dau_vao (test_kiem_ke.A3.test_khong_sua_dau_vao)",
+      "ket_qua": "passed"
+    },
+    {
+      "id": "test_khong_tien_trinh (test_kiem_ke.A3.test_khong_tien_trinh)",
+      "ket_qua": "passed"
+    }
+  ],
+  "ruff": "ruff 0.17.8",
+  "lint": [
+    "ruff",
+    "check",
+    "--no-cache",
+    "--select",
+    "F,W",
+    "ops/tool_manager/kiem_ke.py",
+    "ops/tool_manager/test_kiem_ke.py",
+    "ops/tool_manager/test_dot_bien_kiem_ke.py"
+  ]
+}

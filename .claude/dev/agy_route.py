@@ -217,7 +217,12 @@ def _nap_helper_b1():
     try:
         spec = importlib.util.spec_from_file_location("tl_cloud_agent_creds_b1", tep) if tep.is_file() else None
         if spec is None or spec.loader is None: raise LoiCauHinh(f"khong nap duoc helper B1: {tep}")
-        spec.loader.exec_module(mod := importlib.util.module_from_spec(spec))
+        co_cu = sys.dont_write_bytecode
+        try:
+            sys.dont_write_bytecode = True
+            spec.loader.exec_module(mod := importlib.util.module_from_spec(spec))
+        finally:
+            sys.dont_write_bytecode = co_cu
         ver, doc_pb, dat = getattr(mod, "AGY_VER", None), getattr(mod, "doc_phien_ban", None), getattr(mod, "dat_san", None)
     except LoiCauHinh: raise
     except Exception as e: raise LoiCauHinh(f"loi nap helper B1 ({type(e).__name__})") from e

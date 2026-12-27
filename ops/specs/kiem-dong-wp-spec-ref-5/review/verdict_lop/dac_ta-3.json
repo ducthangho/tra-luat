@@ -1,0 +1,69 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "kiem-dong-wp-spec-ref-5",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "027e8532774b790e16249d389683a01bf3f94948b683da11a7e6bc6f13703ecd",
+ "luc": "2026-12-27T07:03:20Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "ops/reviews/kiem-dong-wp-spec-ref-5-spec-review-3-codex/VERDICT.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "F09",
+   "class_slug": "acceptance-observation",
+   "muc": "P2"
+  },
+  {
+   "id": "F13",
+   "class_slug": "acceptance-observation",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "acceptance-observation",
+   "finding_ids": [
+    "F09",
+    "F13"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "spec-ref-acceptance-coverage",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "F09",
+   "class_slug": "acceptance-observation",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "14 bản làm méo có sẵn bị bác, nhưng mã bước BAD ở hàng mới của I, cột thừa ở nhan và thay tiêu đề N2 vẫn KHỚP"
+  },
+  {
+   "finding_id_truoc": "F10",
+   "class_slug": "spec-ref-acceptance-coverage",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "N2 76 cũ + 4 mới, I 12 cũ + 3 mới, N1 18 cũ + 7 mới theo dấu (mới)"
+  },
+  {
+   "finding_id_truoc": "F11",
+   "class_slug": "acceptance-observation",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Q7.2 phân biệt 147 hành vi, 3 đối chứng chấm, 5 trung tính; bản thử Q8 cho X08 GIET, Y15–Y17 TIN_DUNG_GIA"
+  },
+  {
+   "finding_id_truoc": "F12",
+   "class_slug": "acceptance-observation",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "Bốn đối chứng HT-D1–D4 làm sr1985_cham_ha_tang đỏ bằng ChotSr1985 của chính nó trên bản thử"
+  }
+ ]
+}

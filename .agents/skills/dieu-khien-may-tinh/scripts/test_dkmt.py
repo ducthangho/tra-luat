@@ -24,7 +24,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from functools import partial
+from functools import cache, partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -284,9 +284,9 @@ def run_within(limit, args, **kw):
     return subprocess.CompletedProcess(args, p.wait(limit), "".join(out))
 
 
-def clean_env(home: Path) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items()
-           if not k.upper().startswith("DKMT_") and k.upper() != "TL_MASTER_KEY"}
+def clean_env(home: Path, src=None) -> dict[str, str]:
+    env = {k: v for k, v in (os.environ if src is None else src).items()
+           if not k.upper().startswith(("DKMT_", "PYTHON", "NODE_OPTIONS")) and k.upper() != "TL_MASTER_KEY"}
     env.update(HOME=str(home), USERPROFILE=str(home), DKMT_DISABLE_CLOUD_CREDS="1", PYTHONUTF8="1")
     return env
 
@@ -1469,6 +1469,130 @@ def launcher_cases(tmp: Path):
     return {f"launcher:{n}": f for n, f in cases.items()}
 
 
+FAKE_TUNNEL = 'using System.IO; class P { static void Main() { File.WriteAllText(System.Reflection.Assembly.GetExecutingAssembly().Location + ".ran", "x"); System.Console.WriteLine("{\\"token\\": \\"new-token\\"}"); } }'
+SIG_ANSWERS = (("0", "Valid|Microsoft Corporation", ""), ("0", "Valid|Microsoft Corporation\r\n", ""), ("0", " Valid|Microsoft Corporation", "no valid"), ("0", "Valid|Microsoft Corporation ", "no valid"), ("0", "Valid|Microsoft Corporation \r\n", "no valid"), ("0", "Valid|Microsoft Corporation LLC", "no valid"), ("0", "Valid|Sub Microsoft Corporation", "no valid"), ("0", "Valid|Microsoft Corp", "no valid"), ("0", "Valid|Microsoft Windows", "no valid"), ("0", "Valid|Contoso", "no valid"),
+               ("0", "NotValid|Microsoft Corporation", "no valid"), ("0", "NotSigned|", "no valid"), ("0", "HashMismatch|Microsoft Corporation", "no valid"), ("0", "Microsoft Corporation", "no valid"), ("0", "|", "not be checked"), ("0", "", "not be checked"), ("1", "Valid|Microsoft Corporation", "not be checked"), ("1", "NotSigned|", "not be checked"), ("timeout", "Valid|Microsoft Corporation", "not be checked"), ("throws", "", "not be checked"))
+
+def _expected_sig_reason(h: str, t: str, s: str) -> bool | str:
+    return "" if not s else f"it has no valid signature of Microsoft Corporation ({t.rstrip(chr(13) + chr(10))[:80]})" if s == "no valid" else "its signature could not be checked" if h == "0" else True
+
+def reads_the_signature(who: str):
+    env = clean_env(Path(tempfile.gettempdir()))
+    if who == "py":
+        c = ("import importlib.util as u,json,subprocess as s,sys;sp=u.spec_from_file_location('d',sys.argv[1]);m=u.module_from_spec(sp);sp.loader.exec_module(m);m.os=type('O',(),{'name':'nt','environ':{'SystemRoot':'C:/Windows'}});setattr(m.subprocess,'CREATE_NO_WINDOW',0)\nfor h,t,_ in json.loads(sys.argv[2]):\n m.subprocess.run=lambda *a,h=h,t=t,**k:(_ for _ in ()).throw(PermissionError('EPERM') if h=='throws' else s.TimeoutExpired(a[0],20,output=t.encode())) if h in ('throws','timeout') else s.CompletedProcess(a[0],int(h),t.encode(),b'');print(json.dumps(m._not_from_microsoft('x')))\n")
+        p = subprocess.run([sys.executable, "-B", "-c", c, str(HERE / "dc-router.py"), json.dumps(SIG_ANSWERS)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    else:
+        js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
+        drv = "import path from 'node:path';Object.defineProperty(process,'platform',{value:'win32'});let cur=['0',''];const execFile=(e,a,o,cb)=>{const[h,t]=cur;if(h==='throws')throw Object.assign(new Error('x'),{code:'EPERM'});cb(h==='timeout'?Object.assign(new Error('t'),{killed:true,signal:'SIGTERM'}):h!=='0'?Object.assign(new Error('e'),{code:Number(h)}):null,t);return{};};\n" + js[js.index("const SIGNER ="):js.index("/** Fresh connect token")] + "\nfor(const r of JSON.parse(process.argv[1])){cur=r;console.log(JSON.stringify(await notFromMicrosoft('x')));}\n"
+        p = subprocess.run(["node", "--input-type=module", "-e", drv, json.dumps(SIG_ANSWERS)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    lines = p.stdout.splitlines()
+    assert p.returncode == 0 and len(lines) == len(SIG_ANSWERS), (who, p.returncode, p.stdout, p.stderr[-420:])
+    for (h, t, s), raw in zip(SIG_ANSWERS, lines):
+        a, exp = json.loads(raw), _expected_sig_reason(h, t, s)
+        assert (a.startswith("its signature could not be checked (") and a.endswith(")")) if exp is True else a == exp, (who, h, t, s, a)
+
+def caller_signature_flow(who: str, tmp: Path):
+    root = Path(tempfile.mkdtemp(dir=tmp)); env = clean_env(root)
+    assert {"PYTHONUNBUFFERED", "DKMT_DISABLE_TOKEN_AUTOREFRESH", "NODE_OPTIONS"}.isdisjoint(clean_env(root, {**os.environ, "PYTHONUNBUFFERED": "1", "DKMT_DISABLE_TOKEN_AUTOREFRESH": "1", "NODE_OPTIONS": "--no-warnings"}))
+    if who == "py":
+        c = ("import importlib.util as u,io,os,pathlib,subprocess as s,sys;sp=u.spec_from_file_location('d',sys.argv[1]);m=u.module_from_spec(sp);sp.loader.exec_module(m);b=pathlib.Path(sys.argv[2]);eo=dict(os.environ,SystemRoot='C:/Windows');m.os=type('O',(),{**os.__dict__,'name':'nt','environ':eo});setattr(m.subprocess,'CREATE_NO_WINDOW',0)\nfor src in ('absent','local','path'):\n h,pb=b/src/'h',b/src/'pb';(h/'.local/bin').mkdir(parents=True);pb.mkdir(parents=True);m._home=lambda h=h:h\n if src=='local': (h/'.local/bin/devtunnel.exe').write_text('x');(pb/'devtunnel.exe').write_text('y')\n elif src=='path': (pb/'devtunnel.exe').write_text('x')\n exp='' if src=='absent' else str((h/'.local/bin/devtunnel.exe') if src=='local' else (pb/'devtunnel.exe'));m.shutil=type('S',(),{'which':lambda n,pb=pb:str(pb/'devtunnel.exe') if (pb/'devtunnel.exe').is_file() else None})\n"
+             " for md,rc,out,em in [('ok',0,'Valid|Microsoft Corporation','ok'),('bad',0,'NotSigned|','ok'),('rc1',1,'Valid|Microsoft Corporation','ok'),('open_err',-1,'','ok'),('n',-1,'','n'),('c',-1,'','c'),('p',-1,'','p')]:\n"
+             "  cs,bc=[],[0]\n  def r(cmd,*a,rc=rc,out=out,**k):\n   if 'powershell' in str(cmd[0]).lower():\n    cs.append(['ps',k['env']['DKMT_EXE']])\n    if rc<0: raise OSError('x')\n    return s.CompletedProcess(cmd,rc,out.encode(),b'')\n   cs.append(['cli',str(cmd[0]),list(cmd[1:])]); return s.CompletedProcess(cmd,0,'{\"token\":\"cli-tok\"}','')\n"
+             "  m.subprocess.run=r;m._bundle_with_fresh_token=lambda t,bc=bc:(bc.__setitem__(0,bc[0]+1) or type('B',(),{'tunnels':{'me':{'token':'bundle-tok'}}})());oe,oo,co,ce=m.sys.stderr,m.sys.stdout,io.StringIO(),io.StringIO();m.sys.stdout=co;cl=io.StringIO();cl.close();m.sys.stderr=None if em=='n' else cl if em=='c' else type('E',(),{'write':staticmethod(lambda *_:(_ for _ in ()).throw(BrokenPipeError()))})() if em=='p' else ce\n"
+             "  try: tun={'alias':'ME','url':'https://abc-80.asse.devtunnels.ms','token':'old'}; ok=m._try_auto_refresh_tunnel_token(tun)\n  finally: m.sys.stderr,m.sys.stdout=oe,oo\n  et=ce.getvalue()\n"
+             "  if src=='absent': assert co.getvalue()=='' and et=='' and ok and (cs,bc[0],tun['token'])==([],1,'bundle-tok'),(src,md,cs,bc,tun,et)\n  elif md=='ok': assert co.getvalue()=='' and et=='' and ok and (cs,bc[0],tun['token'])==([['ps',exp],['cli',exp,['token','abc.asse','--scopes','connect','--json']]],0,'cli-tok'),(src,md,cs,bc,tun,et)\n  else:\n   assert co.getvalue()=='' and ok and (cs,bc[0],tun['token'])==([['ps',exp]],1,'bundle-tok'),(src,md,cs,bc,tun)\n   if em=='ok': assert (et==f'[dkmt] {exp}: it has no valid signature of Microsoft Corporation (NotSigned|); it is not asked for a new token\\n' if md=='bad' else (et.startswith(f'[dkmt] {exp}: its signature could not be checked (') and et.endswith('); it is not asked for a new token\\n'))),(src,md,et)\n"
+             "eo['DKMT_DISABLE_TOKEN_AUTOREFRESH']='1';cs,bc=[],[0];tun={'alias':'ME','url':'https://abc-80.asse.devtunnels.ms','token':'old'};assert not m._try_auto_refresh_tunnel_token(tun) and (cs,bc[0],tun['token'])==([],0,'old')\n")
+        p = subprocess.run([sys.executable, "-B", "-c", c, str(HERE / "dc-router.py"), str(root)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        assert p.returncode == 0 and p.stdout == "", (who, p.returncode, p.stdout, p.stderr[-420:])
+        relay = Host("expired", pc="FAR-PC")
+        try:
+            pe = {**env, "DKMT_TUNNELS_JSON": json.dumps({"devices": {"ME": {"name": "FAR-PC", "url": f"http://127.0.0.1:{relay.port}", "token": "old", "tunnelId": "abc.asse"}}})}
+            pc = "import importlib.util as u,os,subprocess as s,sys;sp=u.spec_from_file_location('d',sys.argv[1]);m=u.module_from_spec(sp);sp.loader.exec_module(m);md,ex=sys.argv[2],sys.argv[3];m.os=type('O',(),{**os.__dict__,'name':'nt','environ':dict(os.environ,SystemRoot='C:/Windows')});setattr(m.subprocess,'CREATE_NO_WINDOW',0);m._find_devtunnel_cli=lambda:'' if md=='absent' else ex;m.subprocess.run=lambda c,*a,**k:(_ for _ in ()).throw(OSError('x')) if md=='open_err' else s.CompletedProcess(c,0,b'NotSigned|',b'');sys.stdout.write('R\\n');sys.stdout.flush();sys.stdin.read();sys.exit(m.main(['call','start_process','{\"command\":\"x\"}','--device','ME','--json']))\n"
+            for md in ("absent", "bad", "open_err"):
+                pr = subprocess.Popen([sys.executable, "-B", "-c", pc, str(HERE / "dc-router.py"), md, str(root / "local/h/.local/bin/devtunnel.exe")], env=pe, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+                assert pr.stdout.readline().strip() == "R"; pr.stderr.close(); pr.stdin.close(); out = pr.stdout.read(); pr.stdout.close(); rc = pr.wait(30); doc = json.loads(out)
+                assert rc == 20 and doc.get("fallback_required") is True and doc.get("reason") == "http_401", (md, rc, out)
+        finally: relay.close()
+    else:
+        js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
+        drv = ("import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { Writable } from 'node:stream'; Object.defineProperty(process,'platform',{value:'win32'});const extractTunnelIdForRefresh=()=>'abc.asse',isDirect=()=>false,isInsideGitRepo=()=>false,assertHeaderSafeAscii=()=>{},REFRESHED_TOKENS_BY_ALIAS=new Map(),persistRefreshedTokenToFile=()=>{},CONFIG_DIR='',writeCloudState=()=>{};let cs=[],bc=0,pm=['0','']; const bundleWithFreshToken=async()=>{bc++;return{tunnels:new Map([['me',{token:'bundle-tok'}]])};};const execFile=(e,a,o,cb)=>{ if(String(e).toLowerCase().includes('powershell')){cs.push(['ps',o.env.DKMT_EXE]);const[h,t]=pm;if(h==='throws')throw new Error('x');cb(h!=='0'?Object.assign(new Error('e'),{code:1}):null,t);return{};} cs.push(['cli',String(e),[...a]]);cb(null,'{\"token\":\"cli-tok\"}');return{}; };\n"
+               + js[js.index("function findDevTunnelCli()"):js.index("function isStale(")] + "\n" + js[js.index("const SIGNER ="):js.index("// -- cloud credential bundle")]
+               + "\nconst b=process.argv[1];\nfor(const src of['absent','local','path']){const h=path.join(b,src,'h'),pb=path.join(b,src,'pb');fs.mkdirSync(path.join(h,'.local','bin'),{recursive:true});fs.mkdirSync(pb,{recursive:true});if(src==='local'){fs.writeFileSync(path.join(h,'.local','bin','devtunnel.exe'),'x');fs.writeFileSync(path.join(pb,'devtunnel.exe'),'y');}else if(src==='path')fs.writeFileSync(path.join(pb,'devtunnel.exe'),'x');const exp=src==='absent'?'':src==='local'?path.join(h,'.local','bin','devtunnel.exe'):path.join(pb,'devtunnel.exe');os.homedir=()=>h;process.env.PATH=pb;"
+               "for(const[md,m,em]of[['ok',['0','Valid|Microsoft Corporation'],'ok'],['bad',['0','NotSigned|'],'ok'],['rc1',['1','Valid|Microsoft Corporation'],'ok'],['open_err',['throws',''],'ok'],['n',['throws',''],'n'],['t',['throws',''],'t'],['ep',['0','NotSigned|'],'ep']]){cs=[];bc=0;pm=m;let et='';const mk=()=>em==='n'?null:em==='t'?{write(){throw new Error('e');}}:em==='ep'?new Writable({write(_c,_e,cb){setImmediate(()=>cb(Object.assign(new Error('ep'),{code:'EPIPE'})));}}):{write(s){et+=String(s);}};Object.defineProperty(process,'stderr',{value:mk(),configurable:true});"
+               "const tun={alias:'ME',url:'https://abc-80.asse.devtunnels.ms',token:'old'};const ok=await tryAutoRefreshTunnelToken(tun);await new Promise(r=>setImmediate(r));const want=src==='absent'?[[],1,'bundle-tok']:md==='ok'?[[['ps',exp],['cli',exp,['token','abc.asse','--scopes','connect','--json']]],0,'cli-tok']:[[['ps',exp]],1,'bundle-tok'];if(!ok||JSON.stringify([cs,bc,tun.token])!==JSON.stringify(want))throw new Error(src+':'+md+':'+JSON.stringify([cs,bc,tun.token]));"
+               "if(src==='absent'||md==='ok'){if(et!=='')throw new Error('et:'+et);}else if(em==='ok'){const okEt=md==='bad'?et===`[dkmt] ${exp}: it has no valid signature of Microsoft Corporation (NotSigned|); it is not asked for a new token\\n`:et.startsWith(`[dkmt] ${exp}: its signature could not be checked (`)&&et.endsWith('); it is not asked for a new token\\n');if(!okEt)throw new Error(md+':'+et);}}}\n"
+               "process.env.DKMT_DISABLE_TOKEN_AUTOREFRESH='1';cs=[];bc=0;const tun={alias:'ME',url:'https://abc-80.asse.devtunnels.ms',token:'old'};if((await tryAutoRefreshTunnelToken(tun))||cs.length||bc||tun.token!=='old')throw new Error('off');\n")
+        p = subprocess.run(["node", "--input-type=module", "-e", drv, str(root)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        assert p.returncode == 0 and p.stdout == "", (who, p.returncode, p.stdout, p.stderr[-420:])
+
+
+def signature_cases(routers, mcp, hostd, tmp: Path):
+    """Windows only. A program called devtunnel.exe is not started unless Microsoft signed it, from ~/.local/bin or PATH."""
+    system, one_at_a_time = Path(os.environ["SystemRoot"]), threading.Lock()
+    csc = system / r"Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+
+    @cache
+    def unsigned():
+        folder = Path(tempfile.mkdtemp(dir=tmp))
+        (folder / "p.cs").write_text(FAKE_TUNNEL, encoding="utf-8")
+        p = subprocess.run([str(csc), "/nologo", f"/out:{folder / 'devtunnel.exe'}", str(folder / "p.cs")], capture_output=True, text=True, timeout=60)
+        assert p.returncode == 0, p.stdout
+        p2 = subprocess.run([str(folder / "devtunnel.exe")], capture_output=True, text=True, timeout=60)
+        assert p2.returncode == 0 and json.loads(p2.stdout) == {"token": "new-token"} and (folder / "devtunnel.exe.ran").exists()
+        return folder / "devtunnel.exe"
+
+    def not_started(label, cmd, kind, in_path=False):
+        relay, home = Host("expired", pc="FAR-PC"), Path(tempfile.mkdtemp(dir=tmp))
+        exe = (home / "pbin" if in_path else home / ".local" / "bin") / "devtunnel.exe"
+        exe.parent.mkdir(parents=True)
+        base_e = clean_env(home)
+        sys_p = os.pathsep.join(d for d in base_e.get("PATH", "").split(os.pathsep) if "devtunnel" not in d.lower())
+        tunnels = {"devices": {"ME": {"name": "FAR-PC", "url": f"http://127.0.0.1:{relay.port}", "token": "relay-token", "tunnelId": "abc.asse"}}}
+        env = {**base_e, "DKMT_TUNNELS_JSON": json.dumps(tunnels), "LOCALAPPDATA": str(home), "PATH": f"{exe.parent}{os.pathsep}{sys_p}" if in_path else sys_p}
+        try:
+            with one_at_a_time:
+                shutil.copy(unsigned(), exe)
+                p = subprocess.run([*cmd, *(CALL if kind == "cli" else [])], env=env, input="" if kind == "cli" else mcp_line("start_process"), capture_output=True, text=True, encoding="utf-8", timeout=90)
+            why_tag = "0x800B0100" if "rust" in label else "it has no valid signature of Microsoft Corporation (NotSigned|"
+            assert relay.asked and not relay.ran and not Path(f"{exe}.ran").exists() and why_tag in p.stderr and "it is not asked for a new token" in p.stderr, p.stderr
+            if kind == "cli":
+                doc = json.loads(p.stdout)
+                assert p.returncode == 20 and isinstance(doc, dict) and doc.get("fallback_required") is True, (p.returncode, p.stdout, p.stderr)
+            else:
+                lines = p.stdout.splitlines()
+                assert p.returncode == 0 and len(lines) == 1, (p.returncode, p.stdout, p.stderr)
+                ans = json.loads(lines[0])
+                assert ans.get("jsonrpc") == "2.0" and ans.get("id") == 7 and "error" not in ans and ans["result"]["isError"] is True and "FALLBACK_REQUIRED" in ans["result"]["content"][0]["text"], ans
+        finally:
+            relay.close()
+
+    js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
+    js = "import path from 'node:path'; import { execFile } from 'node:child_process';\n" + js[js.index("const SIGNER ="):js.index("/** Fresh connect token")]
+    ask = {"py": [sys.executable, "-c", "import runpy, sys; print('WHY', runpy.run_path(sys.argv[1])['_not_from_microsoft'](sys.argv[2]))", str(HERE / "dc-router.py")],
+           "node": ["node", "--input-type=module", "-e", js + "console.log('WHY', await notFromMicrosoft(process.argv[1]));"], "rust": [hostd, "verify-signature", "--path"]}
+
+    def verdict(who, exe, kind_tag, detail="", rust_err=""):
+        with one_at_a_time:
+            p = subprocess.run([*ask[who], str(exe() if callable(exe) else exe)], env=clean_env(tmp), capture_output=True, text=True, encoding="utf-8", timeout=90)
+        if who == "rust":
+            assert (p.returncode == 0 and p.stdout.rstrip("\r\n") == "Valid" and "\n" not in p.stdout.rstrip("\r\n")) if not kind_tag \
+                else (p.returncode == 1 and p.stdout == "" and rust_err in p.stderr), (p.returncode, p.stdout, p.stderr)
+        else:
+            out = p.stdout.rstrip("\r\n")
+            head, _, tail = out.partition(" (")
+            assert p.returncode == 0 and "\n" not in out and (out == "WHY " if not kind_tag else (head == f"WHY {kind_tag}" and (not detail or detail in f"({tail}"))), (p.returncode, out, p.stderr)
+
+    ms_exe = next((Path(p) for p in (shutil.which("pwsh"), shutil.which("dotnet"), Path(os.environ.get("ProgramFiles(x86)", "")) / r"Microsoft\Edge\Application\msedge.exe") if p and Path(p).is_file()), csc)
+    no_valid, unchecked = "it has no valid signature of Microsoft Corporation", "its signature could not be checked"
+    files = {"microsoft": (ms_exe, "", "", ""), "nobody": (unsigned, no_valid, "(NotSigned|", "0x800B0100"), "absent": (tmp / "no.exe", unchecked, "", "0x80092003"),
+             "somebody_else": (shutil.which("node") or tmp / "no.exe", no_valid, "(Valid|", "signer is not Microsoft Corporation (signer:")}
+    named = {**{(who, n): f for who in ask for n, f in files.items()}, **{(who, "another_microsoft"): (system / r"System32\cmd.exe", no_valid, "(Valid|Microsoft Windows", "") for who in ("py", "node")}}
+    callers = [(n, c, "cli") for n, c in routers.items()] + [(n, c, k) for n, (c, k) in mcp.items()]
+    return {**{f"{n}:signature:not_started": partial(not_started, n, c, k, False) for n, c, k in callers},
+            **{f"{n}:signature:not_started_path": partial(not_started, n, c, k, True) for n, c, k in callers},
+            **{f"signature:{who}:{n}": partial(verdict, who, *f) for (who, n), f in named.items()}}
+
+
 def bin_matches_its_sums():
     sums = (SKILL / "bin/SHA256SUMS").read_text(encoding="utf-8")
     files = dict(reversed(line.split("  ")) for line in sums.splitlines() if not line.startswith("#"))
@@ -1592,6 +1716,11 @@ def main() -> int:
         cases["docs:one_entry_point"] = docs_name_one_entry_point
         cases["docs:watchdog"] = watchdog_runs_every_30_minutes
         cases["bin:matches_its_sums"] = bin_matches_its_sums
+        for w in ("py", "node"):
+            cases[f"signature:{w}:answers"] = partial(reads_the_signature, w)
+            cases[f"signature:{w}:caller_flow"] = partial(caller_signature_flow, w, tmp)
+        if WINDOWS:
+            cases.update(signature_cases(routers, mcp, a.hostd, tmp))
         cases.update({**lock_cases(tmp), **hostd_cases(a.hostd, a.router, tmp), **proof_cases(a.hostd, tmp), **launcher_cases(tmp)})
         todo = {n: f for n, f in cases.items() if not a.only or a.only in n}
 

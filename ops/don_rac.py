@@ -142,18 +142,19 @@ def dung_guong(a) -> Path:
         g.mkdir(parents=True, exist_ok=True)
         git_ra(g, "init", "-q", "--bare")
         (g / DAU_GUONG).write_text(json.dumps({"cong_cu": "ops/don_rac.py"}) + "\n", encoding="utf-8")
-    git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
-    may_chu = set()
-    for dong in git_ra(".", "ls-remote", "--heads", a.remote).splitlines():
-        sha, ref = dong.split("\t", 1)
-        may_chu.add((ref.removeprefix("refs/heads/"), sha))
-    cuc_bo = set()
-    for dong in git_ra(g, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads").splitlines():
-        ten, sha = dong.rsplit(" ", 1)
-        cuc_bo.add((ten, sha))
-    if may_chu != cuc_bo:
-        raise Dung(3, f"gương lệch máy chủ: thiếu {sorted(may_chu - cuc_bo)[:5]} thừa {sorted(cuc_bo - may_chu)[:5]}")
-    return g
+    for _ in range(1 if a.lenh == "may" else 3):   # nhánh đổi giữa fetch và ls-remote thì đo lại; `may`: bộ bọc trên máy tự đo lại
+        git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
+        may_chu = set()
+        for dong in git_ra(".", "ls-remote", "--heads", a.remote).splitlines():
+            sha, ref = dong.split("\t", 1)
+            may_chu.add((ref.removeprefix("refs/heads/"), sha))
+        cuc_bo = set()
+        for dong in git_ra(g, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads").splitlines():
+            ten, sha = dong.rsplit(" ", 1)
+            cuc_bo.add((ten, sha))
+        if may_chu == cuc_bo:
+            return g
+    raise Dung(3, f"gương lệch máy chủ: thiếu {sorted(may_chu - cuc_bo)[:5]} thừa {sorted(cuc_bo - may_chu)[:5]}")
 
 
 class TienDo:

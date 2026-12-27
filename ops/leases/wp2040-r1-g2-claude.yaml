@@ -1,0 +1,78 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-2009
+mission_revision: 2
+plan_hash: 56fe1b2cbabf5dba7dbbe44ef12aba6a21c5e827858291d1444af9e11407b440
+start_event: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8113488768
+packet_issue: 2040
+packet_id: wp2040
+revision: 1
+generation: 2
+lease_id: wp2040-r1-g2-claude
+role: executor
+executor: claude
+provider: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_service
+reviewer_transport: machine
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2040-r1-g2-claude
+branch_ownership: exclusive
+target_branch_neu_land: mission/gh-2009-r2
+base_sha: 08d1752de73dc5a79dec79973301fcf99d40b936
+start_from_sha: 08d1752de73dc5a79dec79973301fcf99d40b936
+reviewed_sha_required: 08d1752de73dc5a79dec79973301fcf99d40b936
+spec_ref: refs/heads/ops/wp2040-spec-r1@9f963b18f900a503adf09df672a07f95199c8981
+spec_path: ops/specs/wp2040.md
+spec_hash: a56ad1fce08735eae97ee6d7f76eb407091977e6e7df823485fd8c9c839cf90c
+spec_sha256_required: a56ad1fce08735eae97ee6d7f76eb407091977e6e7df823485fd8c9c839cf90c
+spec_blob: f9e5f7b87d3d51b51b53072387f95ae7825d25b0
+prompt_path: ops/specs/wp2040.md
+prompt_sha256_required: a56ad1fce08735eae97ee6d7f76eb407091977e6e7df823485fd8c9c839cf90c
+granted_by: ducthangho
+recorded_by: Codex Dispatcher gh-2009
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2040#issuecomment-8117568540
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2040#issuecomment-8117568540
+leased_at_utc: '2026-12-27T10:04:37Z'
+heartbeat_at: '2026-12-27T10:04:37Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T16:04:37Z'
+lease_expires_at_utc: '2026-12-27T16:04:37Z'
+max_run_minutes: 90
+packet_attempt: 1
+depends_on: []
+write_set: &id001
+- ops/mission_start/schema.py
+- ops/mission_start/reconciler.py
+- ops/mission_start/cli.py
+- ops/mission_start/test_reconciler.py
+write_set_hash: 077c7e3968963a00ad4aec41245a9d6547015918e7e0c20a21e5d9f12917f0e1
+effective_write_set: *id001
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho:
+- wp2038-r1-g1-claude
+uy_quyen_merge: false
+land_obligations:
+- Không tự merge. Review độc lập đúng SHA. Windows và CI hậu merge ghi nhận, đỏ phải xử lý. Miễn full mutant audit và K3 khi đã có review độc lập.
+- E5 human audit, exact SHA and E4/E5 live approval required. No deployment or R3.
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+infrastructure_approval: https://github.com/ducthangho/tra-luat/issues/2040#issuecomment-8117568540

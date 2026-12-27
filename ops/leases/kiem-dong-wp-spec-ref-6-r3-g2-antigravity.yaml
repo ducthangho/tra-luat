@@ -1,0 +1,85 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1985
+packet_id: kiem-dong-wp-spec-ref-6
+revision: 3
+generation: 2
+lease_id: kiem-dong-wp-spec-ref-6-r3-g2-antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model: gemini-4-neon-xhigh
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: Executor agy (google_antigravity, đường sub đăng nhập Google) trên DESKTOP-T9R33P2 qua launcher.py run -- agy_route.py exec; reviewer mã Codex qua launcher.py run, khác họ model.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/kiem-dong-wp-spec-ref-6-r3-g2-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+start_from_sha: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+reviewed_sha_required: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
+spec_ref: refs/heads/ops/kiem-dong-wp-spec-ref-6-spec-r1@d3f97ccf1a5602959b527c00240c1f150d7d1fc9
+spec_path: ops/specs/kiem-dong-wp-spec-ref-6-r3.md
+spec_hash: ab4d50460633a1de93dfbc398672d642ff1315089d5c761f281622ca42e4b039
+spec_sha256_required: ab4d50460633a1de93dfbc398672d642ff1315089d5c761f281622ca42e4b039
+spec_blob: 92f5266a13c68fde3693e494e40431ae773e96e4
+prompt_path: ops/specs/kiem-dong-wp-spec-ref-6-r3.md
+prompt_sha256_required: ab4d50460633a1de93dfbc398672d642ff1315089d5c761f281622ca42e4b039
+granted_by: ducthangho
+recorded_by: phien session_015Gtxrcf3umP9p6Gtbm8ooN
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1985#issuecomment-8124033501
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1985#issuecomment-8115043946
+leased_at_utc: '2026-12-27T15:51:00Z'
+heartbeat_at: '2026-12-27T15:51:00Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T15:51:00Z'
+lease_expires_at_utc: '2026-12-28T15:51:00Z'
+max_run_minutes: 1200
+packet_attempt: 2
+depends_on: []
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: a7ec25392f536bb7467de62e4bb9b0da8689fe4c020031ed88fec36390ea96b3
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'Không lease nào còn hiệu lực giữ hai tệp: g1 của packet này rút hạn còn 2026-12-27T13:32:00Z (9d33f29); wp1992-r1-g1-antigravity hết hạn 2026-12-27T15:41:00Z, phiên #1992 xác nhận không cấp lại; wp1991-r1-g1-claude (#1991 đã land, PR #2021) rút hạn còn 2026-12-27T15:50:00Z (ceb6f1f) theo duyệt của chủ kho. Ba lease đều đã hết hạn nên không ghi bia mộ.'
+pham_vi_e: Không E1–E5.
+windows: required
+uy_quyen_merge: false
+land_obligations:
+- human audit K4 và merge do chủ kho duyệt neo SHA H (ADR-0060 M7).
+- Nghĩa vụ N3 hai phần (reviewer mã chạy bảng DB, full_mutant_audit M9) trước merge, trừ khi chủ kho miễn.
+- N6 chạy đủ suite packet_loop_test.py trước mọi lượt review mã.
+- Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land.
+- Sau land: M8, dọn rác, nhả lease, kiem-dong-wp.
+- 'Tiền đề P0: đo agy ghi tệp và chạy python qua agy_route.py exec trên Desktop trước mọi việc; trượt thì dừng, báo điều phối.'
+mien_lop:
+  class_slug: acceptance-observation
+  finding:
+  - F01
+  - F02
+  pham_vi: giàn chấm đột biến sr1985_ (không phải hành vi sản phẩm)
+  quyet_dinh: https://github.com/ducthangho/tra-luat/issues/1985#issuecomment-8123846748
+  viec_tach: https://github.com/ducthangho/tra-luat/issues/2065
+ma_ung_vien:
+  bundle: ops/specs/kiem-dong-wp-spec-ref-7/ma/ung-vien-49300f3.bundle trên ops/kiem-dong-wp-spec-ref-7-spec-r1@964b57c
+  pham_vi: 00e522e..49300f3
+  yeu_cau: áp lên base_sha, patch-id khớp 49300f3

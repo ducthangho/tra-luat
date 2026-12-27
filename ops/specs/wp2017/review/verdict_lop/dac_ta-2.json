@@ -1,0 +1,88 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2017",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "7d160a57dada12bb8145b18483e3c16a101e8009290392a984764f10740d6df7",
+  "luc": "2026-12-27T04:07:25Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp2017-bundle-d2\\dac_ta_2_report.md | spec_sha256=7d160a57dada12bb8145b18483e3c16a101e8009290392a984764f10740d6df7 | base_sha=2d9dfb904ac65e50c9ee12f6a987c4fe4a5f8ef5",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "nghiem-thu-thieu-rang-l3-l6",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "so-do-va-chi-muc-nen-lech-base-moi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bo-sot-tep-test-ghim-pyyaml-khoi-write-set",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khoi-nang-tran-thieu-truong-adr0053",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-rang-l3-l6",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "luat-dung-va-tham-quyen-lech-adr0067-adr0069",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-do-va-chi-muc-nen-lech-base-moi",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "bo-sot-tep-test-ghim-pyyaml-khoi-write-set",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/lease_publish_test.py đã vào write_set (#27, review_class=sensitive), M3.8 (L7101 t137/t159, giữ L2488), A1, A2.10 (bash ops/chay_lease_publish_test.sh), A4 và gỡ khỏi ngoai_pham_vi; quét toàn kho 2d9dfb90 (git ls-files, 44 tệp DANG_KY, mọi workflow) xác nhận 0 tệp test sống nào khác ghim 6.0.3/6\\.0\\.3 ngoài write_set; regex t137 trên ứng viên ops-thu-hoi-admission.yml trả old_603=False, new_605=True."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "khoi-nang-tran-thieu-truong-adr0053",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Khối YAML nang_tran (wp2017-r2.md:40-58) parse hợp lệ bằng yaml.safe_load, đủ đúng 4 khóa ADR-0053 (ai_nang, can_cu, tran_cu, tran_moi), cơ cấu 12+1+6+8=27 tệp không đếm trùng khoa_cong_cu.json, tran_moi <= 27 tệp / <= 450 dòng thêm và số đo git diff --numstat (2026-12-27T03:45Z) là 27 tệp +49/-49 dòng khớp 100% mô phỏng độc lập trên scratch (FILES=27 TOTAL=+49/-49)."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "nghiem-thu-thieu-rang-l3-l6",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A1 (vế âm 6\\\\?\\.0\\\\?\\.3 với 6 ngoại lệ đóng, vế dương từng tệp, thuần diff 19 cặp, thứ tự khóa khoa_cong_cu.json khớp đột biến 25 test_dong_bo_ghim.py:190), A2.2 và A3.1 đã vá đúng, nhưng phép làm ĐỎ L3 vừa bổ sung ở A2.6 (L190) sai so với mã thật: chạy ops/kiem_lease_pr_test.py (chay_ca) với lease-pr.yml bị tháo ghim PyYAML và bị lệch PyYAML==6.0.4 đều trả 23/23 ĐẠT (fails={}, ca_cau_truc_workflow L212-237 không kiểm bước pip install); thêm vào đó A2.11 (L195) giữ màu xanh khi trôi phiên bản 6.0.5->6.0.4 ở ops/cong_cu.yaml:49 vì bootstrap_pyyaml_khop_ban_ke_that (ops/vm/cap-nhat-cong-cu_test.ps1:106-110) tự so hai hàm đọc trên cùng tệp và chỉ đỏ khi tháo ghim hoặc phá cú pháp PyYAML==X.Y.Z."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "luat-dung-va-tham-quyen-lech-adr0067-adr0069",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp2017-r2.md có 0 dòng chép con số trần ADR-0069 Q2 hoặc ngưỡng lặp Q4, 0 ngân sách mềm, 0 dẫn chỉ thị miệng không URL (INV-23); dẫn đủ ADR-0069 Q2-Q6 (gồm Q4/Q6 neo xet_lai_cach_lam mỗi lượt và Q3 thu hẹp/tách); phân loại đúng E5 cho cả 4 quyết định QĐ2-QĐ5 (duyệt băm, cấp lease, audit cấm delegated_audited, duyệt merge M7); buộc dừng r2 lập r3 + review + duyệt E5 mới nếu #2000 đổi base_sha/$DauVanCi; mọi miễn cổng K3/K6/K7 neo exact H theo ADR-0060."
+    }
+  ]
+}

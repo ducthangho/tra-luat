@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2017",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "a3f4d738b34ebfe703f7d335a6ec2f5ffd2ceaab2a5c5a24c02165eee0d8e45d",
+  "luc": "2026-12-27T03:37:04Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp2017-bundle-d1\\dac_ta_1_report.md | spec_sha256=a3f4d738b34ebfe703f7d335a6ec2f5ffd2ceaab2a5c5a24c02165eee0d8e45d | base_sha=fa8ba864155daa9a50d843db01b4c79cdffbd78e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "bo-sot-tep-test-ghim-pyyaml-khoi-write-set",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "khoi-nang-tran-thieu-truong-adr0053",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "nghiem-thu-thieu-rang-l3-l6",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "luat-dung-va-tham-quyen-lech-adr0067-adr0069",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bo-sot-tep-test-ghim-pyyaml-khoi-write-set",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "khoi-nang-tran-thieu-truong-adr0053",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-rang-l3-l6",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "luat-dung-va-tham-quyen-lech-adr0067-adr0069",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

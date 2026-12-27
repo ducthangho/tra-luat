@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2017",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "15158507c2eb5825b40c8c82daf9f3f955ab996130e0b959fc4afa28e8b107b4",
+  "luc": "2026-12-27T04:39:49Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "C:\\Users\\ThangHD\\tl-work\\wp2017-bundle-d3\\dac_ta_3_report.md | spec_sha256=15158507c2eb5825b40c8c82daf9f3f955ab996130e0b959fc4afa28e8b107b4 | base_sha=783301a63ec75118dccb5dd2b19c37eb9e4cf173",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-thieu-rang-l3-l6",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-do-va-chi-muc-nen-lech-base-moi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "nghiem-thu-thieu-rang-l3-l6",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiểm chứng trực tiếp trên 783301a6 (scratch ngoài workspace): A2.6 (wp2017-r3.md:190) đã thay vế làm ĐỎ xanh giả bằng 3 đột biến cấu trúc/YAML thật trên .github/workflows/lease-pr.yml — chạy ca_cau_truc_workflow xác nhận cả 3 đều ĐỎ (fetch-depth: 0->1 ném TinHieuCa và làm neo bo_fetch_depth còn 0; if: false trên bước kiểm ném TinHieuCa; YAML lỗi jobs:[ ném ParserError), còn ứng viên PyYAML==6.0.5 giữ 24/24 ca đạt (fails={}), và ops.tool_manager.test_dong_bo_ghim (A2.3) trả rc=1 (FAIL A1/A3/A4) khi tháo ghim hoặc làm lệch PyYAML==6.0.4 trong lease-pr.yml; A2.11 (L195) và A3 (L203) đã làm rõ phép làm ĐỎ của bootstrap_pyyaml_khop_ban_ke_that là tháo ghim (PyYAML trần) hoặc phá cú pháp (PyYAML==6.0.*) tại ops/cong_cu.yaml:49 — đối chiếu trực tiếp ops/vm/cap-nhat-cong-cu.ps1:238-307 và cap-nhat-cong-cu_test.ps1:83-135 xác nhận cả hai làm Read-GhimPyYamlBootstrap ném lỗi (rc=1), còn trôi phiên bản 6.0.4 tại ops/cong_cu.yaml:49 do test_dong_bo_ghim (A2.3/A3.3) bắt với rc=1 (đã chạy phản chứng trực tiếp); các vế L3/L6 khác (A1 numstat 27 tệp +49/-49, thuần diff 19/19, vế âm 6 ngoại lệ đóng, đột biến 25 khoa_cong_cu.json rc=1, đột biến 9 PyYAML 6.0.4 giết đúng 4 ca vs no-op 6.0.5, PowerShell AST 0 lỗi trên 3/3 tệp .ps1) đều đạt không hồi quy."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "so-do-va-chi-muc-nen-lech-base-moi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Xác minh trực tiếp cả 5 hạng mục trên 783301a63ec75118dccb5dd2b19c37eb9e4cf173: (1) .claude/dev/launcher_test.py:8193 (L79) khớp đúng dòng chú thích PyYAML==6.0.3; (2) git grep -n -I -E '6\\\\*\\.0\\\\*\\.3' dưới bộ lọc loại trừ ops/specs/, ops/reviews/, ops/leases/, ops/land/, ops/acceptance/, docs/ trả đúng 32 tệp = 27 tệp write_set + 5 tệp ngoài write_set (CHANGELOG.md L1130,5279,5336,5378,5413,5459,5466, launcher_test.py:8193, requirements.txt L28,42,46, test_danh_muc_khoa.py:228, cap-nhat-cong-cu_test.ps1) kèm chú thích riêng ops/acceptance/llm-khoan-docx/r1/review-48-codex/VERDICT.md:11; (3) ops/kiem_lease_pr_test.py trên 783301a6 có len(CA)=24, len(DOT_BIEN)=21, chay_ca 24/24 đạt, ghi đủ đơn vị 24/24 ca + 21/21 đột biến (TONG: DAT) tại L96, L190, L226; (4) .github/workflows/ci.yml:79-85 (L206) bao trọn biểu thức outputs.os gồm nhánh fallback L85; (5) L22 gán đúng verdict_lop.v1 về ADR-0069 Q5 và review theo lớp INV-12 về ADR-0068 Q1. Toàn bộ tham chiếu tệp:dòng khác và 6 job ci.yml khớp 100% trên 783301a6."
+    }
+  ]
+}

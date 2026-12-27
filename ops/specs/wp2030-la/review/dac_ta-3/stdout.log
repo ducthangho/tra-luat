@@ -1,0 +1,158 @@
+# Review đặc tả wp2030-la r2 — lượt 3
+
+**Đề nghị duyệt đặc tả r2.** F02 đã vá thật. Không phát hiện finding mới. Cả 63 đột biến liên quan đều bị giết đúng ca trên bản thử.
+
+## 1. Neo review
+
+| Thuộc tính | Kết quả |
+|---|---|
+| `reviewed_sha` | `812431534e6db08310960163dc62837590346099` |
+| Tree | `f84d4da4458052f1c26fb30746e2d3aa64921e72` |
+| Đặc tả | `ops/specs/wp2030-la-r2.md` |
+| SHA-256 | `926bc088d5ebc5a916b5e8ba71d080046851ea80d1de374416e483be520247b5` |
+| Revision / generation | 2 / 1 |
+| Review Class | `sensitive`, xác nhận bằng classifier |
+| Provider / surface / transport | `openai_codex` / `codex_cli` / `machine` |
+| Môi trường | Linux, Python 3.13.18 |
+| Windows M3 | `required` |
+
+Checkout giữ nguyên HEAD và tree sau review. Không có thay đổi tracked hoặc untracked. Thư mục `.codex/` được Git bỏ qua đã tồn tại từ trước.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+### F02 — P2 — `winerror-bi-errno-che` — ĐÃ VÁ THẬT
+
+Nguồn lượt 2 tại SHA `cc368a1710b2a0f73a854da7cd263be8bddb2fab`.
+
+Vị trí sửa tại `ops/specs/wp2030-la-r2.md:266,308`.
+
+`diff -u ops/specs/wp2030-la-r{1,2}.md` trả rc 1 do hai bản có khác biệt. Ngoài thông tin revision, lịch sử và số lần xuất hiện của lớp, thay đổi nội dung tập trung vào A5 và giới hạn kiểm TREO.
+
+**Bằng chứng tự đo**
+
+Chạy `python3 -B ../probe.py` trong bản sao tạm, rc 0. Phép đo thay lỗi thật của lá bằng ENOENT kèm từng `winerror`, giữ nguyên lỗi giả do ca kiểm tự tiêm.
+
+| Ca | Nguyên bản | 53 | 2 | 3 | 1921 | Điều thực sự được kiểm |
+|---|---:|---:|---:|---:|---:|---|
+| `t20zi` | 0 | 3 | 0 | 0 | 0 | TREO ngoài diff |
+| `t20zj` | 0 | 0 | 0 | 0 | 0 | Lỗi duyệt và hợp đồng `copytree` |
+| `t20zk` | 0 | 3 | 0 | 0 | 0 | TREO qua bí danh thư mục |
+| `t20zl` | 0 | 0 | 0 | 0 | 0 | Mẫu bỏ qua |
+| `t20zm` | 0 | 0 | 0 | 0 | 0 | Vòng và danh tính thư mục |
+| `t20zn` | 0 | 3 | 0 | 0 | 0 | TREO khi chuỗi vượt giới hạn |
+| `t145` | 0 | 3 | 0 | 0 | 0 | Ba symlink hỏng thật trong danh sách năm dòng |
+
+Các ca rc 3 đều đỏ vì dòng TREO mong đợi bị thay bằng KHONG DO DUOC. Riêng `t145`, hai dòng EIO vẫn giữ nguyên.
+
+Phản chứng bổ sung cho A5:
+
+- Đổi nội dung nhận dạng dòng VONG khiến `t20zm` trả rc 3.
+- Đổi nội dung nhận dạng dòng LA khiến `t20zo` trả rc 3 tại nhánh FIFO.
+- `t20zo` nguyên bản trả rc 0 khi được phép tạo socket Unix cục bộ. Lần chạy đầu trong sandbox trả rc 4 vì `bind` bị chặn, đã loại khỏi bằng chứng đạt.
+
+`python3 -B ../matrix.py` trả rc 0, **48/48 tổ hợp** errno và `winerror` đúng phân loại, kể cả `winerror=0`. Số lần gọi `lstat` cũng đúng theo từng nhánh.
+
+Câu mới tại dòng 308 mô tả đúng từng ca. Bốn ca đòi TREO không phân biệt được các mã khác nhau cùng thuộc tập đích treo trong phép đo lỗi thật. A5 cũng đã phân biệt đúng trách nhiệm kiểm VONG và LA.
+
+## 3. Dựng lại mã ghim
+
+`python3 -B ../check.py` trả rc 0.
+
+| Phép kiểm | Kết quả |
+|---|---|
+| Mục Mã ghim giữa r1 và r2 | Giống từng byte |
+| Khối Python | 14 khối, 7 cặp thay |
+| Số lần xuất hiện của từng đoạn gốc | `1,1,1,1,1,1,1` |
+| Blob dựng lại | `aeb3c0533aaf42426d3d3f46512edc6c0aa3adcf` |
+| So với mã bản thử | Giống từng byte |
+| Blob test bản thử | `eee9bf3307111838d992c27cd5b050690be662d9` |
+
+Hai blob nền cũng khớp dòng 35 của đặc tả.
+
+## 4. Quét cả lớp và nghiệm thu
+
+Đã rà các lời khai tại mục nguyên nhân, mục tiêu, mã ghim, ngoài phạm vi, A1–A5, kích thước bản thử và phần chưa đo được.
+
+| Phạm vi | Bằng chứng | Kết quả |
+|---|---|---|
+| A1, dòng 225–235 | Đọc fixture và phép so nguyên danh sách, chạy `t145` | rc 0 |
+| Vế đỏ A1 | Test mới đặt cạnh mã nền | rc 3, dòng LA cũ tại EIO |
+| A2, dòng 236–262 | Đối chiếu tên, thứ tự, ca đích và thực thi L1–L23 | 23/23 rc 3 đúng lý do |
+| A3, dòng 264 | Kiểm kê nền và bản thử | 144/639 → 145/662 |
+| Sáu mẫu neo cũ | So AST phần thay và ca đích | Giữ nguyên |
+| 40 đột biến cũ liên quan | `python3 -B ../old.py` và `python3 -B ../old.py socket` | 35 + 5 `GIET`, cả hai rc 0 |
+| A4, dòng 265 | Blob, write set và kích thước | Đúng hai tệp |
+| A5, dòng 266 | Phản chứng TREO, VONG, LA | Đúng phạm vi khai |
+| Giới hạn, dòng 215–218, 308–311 | Đối chiếu mã và phép đo | Không thấy lời khai vượt phạm vi cần mở finding |
+
+Trong 23 đột biến mới, L16–L21 phát hiện đúng những sai lệch liên quan thứ tự ưu tiên và tập `winerror`. L22 phát hiện sai nội dung TREO. L23 phát hiện sai thứ tự liên nhóm.
+
+Các phép kiểm bổ sung trên bản sao tạm:
+
+| Lệnh | Kết quả |
+|---|---|
+| `git diff --numstat` | `+42/-6`, `+135/-6` |
+| `git diff --check` | rc 0 |
+| `python3 -B -m ruff check --no-cache --select F ops/ci_duong_nhanh{,_test}.py` | rc 0, sạch |
+| `python3 -B .claude/dev/packet_loop.py doctrine-scan --root .` | rc 0, sạch, 20 tệp |
+
+Tổng cộng 177 dòng thêm, 12 dòng xóa. Phạm vi hai tệp đủ để thực hiện đặc tả.
+
+## 5. Windows theo ADR-0060 M3
+
+1. Packet không thuộc làn lưu trữ M8.
+2. Đặc tả dòng 25 khai `windows: required`. Khớp bước 2, dừng phân loại.
+
+**Kết luận Windows là `required`.**
+
+Đầu ra được cấp trong `win_do.txt` khớp hai blob bản thử, chín ca rc 0, `ELOOP=10062` mang tên `WSAELOOP` và năm cặp mã tại dòng 279–283. Script `do_win.py` dựng những hình dạng tương ứng.
+
+Lỗi thiếu `thu_thap.py` trong đầu ra Windows cũng phù hợp với lời khai chưa đo được đột biến trên máy đó.
+
+Phép đo Windows, yêu cầu của chủ kho và kết quả quét lease lúc 07:43Z là **dữ kiện được cấp**. Tôi không xác minh độc lập qua mạng hoặc trên máy Windows.
+
+A5 vẫn phải thực hiện đủ M3(a)–(c) trên nền và ứng viên sau khi thi công. `full_mutant_audit` bắt buộc theo M9.
+
+## 6. Bảng lớp
+
+Nguồn lịch sử gồm lượt 1 tại SHA `3fd03c1c5cda2f5bc8568f90d1e33ae0a2949983`, lượt 2 tại SHA đã nêu và lượt 3 tại HEAD hiện hành.
+
+| `class_slug` | Finding và biểu hiện | Mức mở | Trạng thái | Phép kiểm đóng lớp |
+|---|---|---|---|---|
+| `loi-la-khong-luon-lam-do` | F01, mất lỗi `is_dir` khi stat ra tệp thường | — | Đóng từ lượt 2 | Giới hạn tại dòng 146, 215 giữ nguyên |
+| `winerror-bi-errno-che` | F02, ưu tiên mã và phạm vi phát hiện TREO | — | ĐÃ VÁ THẬT | Ma trận 48 tổ hợp, phản chứng bảy ca với bốn mã Windows |
+| `t145-khong-so-nguyen-danh-sach` | F03, nội dung TREO và thứ tự liên nhóm | — | Đóng từ lượt 2 | So nguyên danh sách, L22–L23 đều rc 3 |
+
+- Tỷ lệ đóng lớp so với lượt trước **1/1 = 100%**.
+- Còn 0 lớp mở, 0 finding, 0 biểu hiện.
+- P0 = 0, P1 = 0, P2 = 0, P3 = 0.
+- Lượt approve này không làm tăng số lần xuất hiện của F02 theo ADR-0069 Q4.
+
+## 7. Trạng thái bằng chứng
+
+| Trạng thái | Nội dung |
+|---|---|
+| `passed` | Neo SHA, băm đặc tả, dựng blob, chín ca nhắm đích, phản chứng F02, ma trận 48 tổ hợp, vế đỏ A1, 63 đột biến, kích thước, Ruff, doctrine-scan |
+| `failed` | Không còn phép kiểm thất bại ngoài các phản chứng đỏ chủ đích |
+| `skipped` | Không có trong các lượt nhắm đích cuối |
+| `not_run` | Trọn 145 ca, trọn 662 đột biến, `scripts/tl.py --selftest`, Windows thật, CI, connector, audit và các gate trên T |
+
+## 8. Biên nhận
+
+Đã xuất `verdict_lop.v1` tại:
+
+`/tmp/tmp.lK3LG6KIYa/dac_ta-3.json`
+
+Kiểm tra bằng lệnh:
+
+```bash
+python3 -B .claude/dev/packet_loop.py kiem-verdict \
+  /tmp/tmp.lK3LG6KIYa/dac_ta-3.json \
+  --truoc ops/specs/wp2030-la/review/verdict_lop/dac_ta-2.json
+```
+
+Kết quả rc 0, `kiem-verdict HỢP LỆ: wp2030-la dac_ta-3 ket_luan=approve`.
+
+Verdict này chỉ duyệt đặc tả revision 2. Việc đóng băng vẫn chờ chủ kho duyệt băm. Chưa cấp lease, chưa thi công và giữ #2030 mở theo yêu cầu.
+
+KET_LUAN: approve

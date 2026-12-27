@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2030-la",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "926bc088d5ebc5a916b5e8ba71d080046851ea80d1de374416e483be520247b5",
+  "luc": "2026-12-27T08:31:12Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2030-la/review/dac_ta-3/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "winerror-bi-errno-che",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "winerror-bi-errno-che",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2:266,308. python3 -B ../probe.py rc 0. Với ENOENT/53 thay lỗi thật, t20zi, t20zk, t20zn và t145 rc 3 do mất TREO, t20zj, t20zl, t20zm rc 0. Với 2, 3, 1921 cả bảy ca rc 0. Sai VONG làm t20zm rc 3, sai LA làm t20zo rc 3. matrix.py 48/48."
+    }
+  ]
+}

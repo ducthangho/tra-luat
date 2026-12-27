@@ -43,8 +43,11 @@ freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1954#issuecomment-
 leased_at_utc: '2026-12-26T18:07:10Z'
 heartbeat_at: '2026-12-26T18:07:10Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-27T18:07:10Z'
-lease_expires_at_utc: '2026-12-27T18:07:10Z'
+lease_until: '2026-12-27T02:33:58Z'
+lease_expires_at_utc: '2026-12-27T02:33:58Z'
+withdrawn_at_utc: '2026-12-27T02:28:58Z'
+withdrawn_by: 'phien dieu phoi session_015GtxrZLX6kapqVuph5gZeM (ghi lease g1 cho #1954)'
+withdrawn_reason: 'PR #1993 da merge (3bdd0ff, chu kho duyet M7 neo 9b23c64); CI master 52035467304 success 39/39; M8 #1954 issuecomment-8109800457. Rut som de nha write set sau land. Khong doi spec_hash, write_set hay dieu cam.'
 max_run_minutes: 240
 packet_attempt: 1
 depends_on: []
@@ -87,3 +90,8 @@ da_bi_thay_the_ly_do: >-
   Packet #1954 da land (PR #1993, merge 3bdd0ff tren master). Lease con han toi 2026-12-27T18:07:10Z va giu dung
   .claude/dev/packet_loop.py, .claude/dev/packet_loop_test.py. Chu kho duyet thu hoi som ngay 27-12-2026 trong phien
   session_015Gtxrcf3umP9p6Gtbm8ooN de cap lease cho kiem-dong-wp-spec-ref-4 (#1985).
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-27T18:07:10Z'
+  han_moi_utc: '2026-12-27T02:33:58Z'
+  chi_thi: 'Quy trinh hau merge ADR-0070 D1 (chu kho yeu cau: land, ghi so, rut lease, don nhanh roi dong WP).'
+  ly_do: 'Packet #1954 da LAND (PR #1993 merge 3bdd0ffd300c3249451ea3722e85651279fc3c19; ban ghi M8 #1954 issuecomment-8109800457).'

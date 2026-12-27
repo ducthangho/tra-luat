@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2022",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "66ceeda0c2fafcae5f88c400eb498ca60b4ffda7a35e2259356a597563c78ecb",
+  "luc": "2026-12-27T05:00:15Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/pull/2023#issuecomment-8112397395",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

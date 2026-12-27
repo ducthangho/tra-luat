@@ -186,6 +186,10 @@ def chay_gia(out=b"", rc=0, nem=None, log=None, merge_base=(GOC_A + "\n").encode
         if log is not None:
             log.append(list(argv))
         a = bo_attr_source(argv)
+        if a[:3] == ["git", "rev-list", "--parents"]:   # merge ref hai cha: cha mot = goc su kien, cha hai = dau
+            return KQ(0, f"{HOP_GIA} {GOC_A} {GOC_B}\n".encode())
+        if a[:3] == ["git", "merge-base", "--is-ancestor"]:
+            return KQ(0, b"")
         if a[:3] == ["git", "merge-base", "--all"]:
             return _tra_gia(merge_base)
         if a[:3] == ["git", "merge-tree", "--write-tree"]:
@@ -278,6 +282,8 @@ def t05_thieu_hoac_hong_sha_day_du():
         che_do, _ = m.phan_loai(env, chay_gia(tot, log=log))
         bang(che_do == "day_du", f"{ten}: phai la day_du (fail-close), duoc {che_do!r}")
         bang(not log, f"{ten}: SHA hong thi khong duoc goi git: {log}")
+        bang(m.doc_diff(env, chay_gia(tot, log=log)) is None and not log, f"{ten}: doc_diff phai la None va khong goi git: {log}")
+    bang(m.phan_loai_tu_diff(None)[0] == "day_du", "diff khong do duoc phai la day_du")
 
 
 @ca
@@ -682,6 +688,8 @@ def t12_doi_ten_ra_khoi_vung_ma_day_du():
     # git chi in duong dan DICH; merge (gia) khong doi them gi — chi ba cham quyet dinh.
     def chay_doi_ten(argv, **kw):
         argv = bo_attr_source(argv)
+        if argv[:2] == ["git", "rev-list"] or argv[:3] == ["git", "merge-base", "--is-ancestor"]:   # merge ref hai cha that
+            return KQ(0, f"{HOP_GIA} {GOC_A} {GOC_B}\n".encode() if argv[1] == "rev-list" else b"")
         if argv[:3] == ["git", "merge-base", "--all"]:
             return KQ(0, (GOC_A + "\n").encode())
         if argv[:3] == ["git", "merge-tree", "--write-tree"]:
@@ -1062,7 +1070,7 @@ def t20u_moi_loi_goi_git_doc_thuoc_tinh_tu_goc():
         for mot in thay:
             bang(mot[1] == f"--attr-source={GOC_A}", f"{ten}: thuoc tinh phai doc tu cay GOC (--attr-source ngay sau git): {mot}")
     con_lai = [a for a in goi_git if not any(k(bo_attr_source(a)) for k in LOI_GOI_DOC_THUOC_TINH.values())]
-    bang([a[1:3] for a in con_lai] == [["merge-base", "--all"]],
+    bang([a[1:3] for a in con_lai] == [["rev-list", "--parents"], ["merge-base", "--is-ancestor"], ["merge-base", "--all"]],
          f"loi goi git ngoai hop dong (phai xep vao LOI_GOI_DOC_THUOC_TINH hoac khai mien): {con_lai}")
 
 
@@ -2555,9 +2563,11 @@ def t56_dau_do_bi_bat_tren_duong_nhanh():
             git(wt, "add", "-A")
             git(wt, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", ten)
             dau_sha = git(wt, "rev-parse", "HEAD").stdout.decode().strip()
+            hop = git(wt, "-c", "user.name=t", "-c", "user.email=t@t", "commit-tree", dau_sha + "^{tree}", "-p", goc, "-p", dau_sha, "-m", "merge").stdout.decode().strip()
+            git(wt, "checkout", "-q", "--detach", hop)
             shutil.copyfile(CAY / "ops" / "ci_duong_nhanh.py", wt / "ops" / "ci_duong_nhanh.py")
             env = dict(os.environ, CI_DUONG_NHANH_DAU_DO="1", CI_DUONG_NHANH_SU_KIEN="pull_request", CI_DUONG_NHANH_GOC=goc,
-                       CI_DUONG_NHANH_DAU=dau_sha, CI_DUONG_NHANH_MERGE=dau_sha)
+                       CI_DUONG_NHANH_DAU=dau_sha, CI_DUONG_NHANH_MERGE=hop)
             # CI ghim core.abbrev=7 (r241); khong ghim thi L2 cua doc-claims-check do do dai SHA theo co kho => do gia.
             env["GIT_CONFIG_PARAMETERS"] = (env.get("GIT_CONFIG_PARAMETERS", "") + " 'core.abbrev=7'").strip()
             kq = {}
@@ -3906,7 +3916,7 @@ def t110_dong_bong_khong_bao_gio_vao_output():
     """wp1448: `GITHUB_OUTPUT` giu NGUYEN tung byte (dung nam khoa job khac doc), hai dong bong chi ra stdout. Luoi su kien x
     loai diff: pull_request / push / workflow_dispatch / su kien la, toan ho so, ngoai allowlist, diff khong do duoc, diff rong."""
     m = nap_module()
-    cap_pr, cap_push = (GOC_A, GOC_B, HOP_GIA), (GOC_A, HOP_GIA, HOP_GIA)
+    cap_pr, cap_push = (P1_GIA, GOC_B, HOP_GIA), (GOC_A, HOP_GIA, HOP_GIA)
     ho_so, ma, tai_lieu = nul("ops/land/x.yaml"), nul("scripts/tl.py"), nul("docs/a.md")
     push = lambda **kw: env_pr("push", dau="", **kw)
     luoi = {
@@ -3919,7 +3929,7 @@ def t110_dong_bong_khong_bao_gio_vao_output():
         "pr_diff_rong": (env_pr(), chay_gia_bong(out=b""), output_mong("duong_nhanh", "chay", cap_pr)),
         "pr_thieu_sha": (env_pr(goc=""), chay_gia_bong(out=ho_so), output_mong("day_du", "chay")),
         "pr_goc_cu_ho_so": (env_pr(), chay_gia_bong(out=ho_so, merge_ref=nul("ops/land/x.yaml", "scripts/y.py"), dong_gop=ho_so),
-                            output_mong("day_du", "bo_qua")),
+                            output_mong("duong_nhanh", "bo_qua", cap_pr)),
         "push_ho_so": (push(), chay_gia_bong(out=ho_so, merge_ref=ho_so), output_mong("duong_nhanh", "chay", cap_push)),
         "push_ma": (push(), chay_gia_bong(out=ma, merge_ref=ma), output_mong("day_du", "chay")),
         "push_khong_do_duoc": (push(goc="0" * 40), chay_gia_bong(out=ho_so), output_mong("day_du", "chay")),
@@ -3940,8 +3950,8 @@ def t110_dong_bong_khong_bao_gio_vao_output():
              f"{ten}: GITHUB_OUTPUT chi duoc mang nam khoa {KHOA_OUTPUT}: {out!r}")
         bang(bong["BONG_CONG_CU"]["quyet_dinh"] in ("chay", "bo_qua", "khong_do_duoc") and bong["BONG_CONG_CU"].get("run") == "4412/3",
              f"{ten}: dong BONG_CONG_CU phai mang quyet dinh ba trang thai va danh tinh luot: {bong['BONG_CONG_CU']}")
-        bang(bong["BONG_PHAN_LOAI"].get("cu") == mong.split(b"\n")[0].split(b"=")[1].decode(),
-             f"{ten}: `cu` cua BONG_PHAN_LOAI phai la phan loai dang chay: {bong['BONG_PHAN_LOAI']}")
+        cu_mong = "day_du" if ten == "pr_goc_cu_ho_so" else mong.split(b"\n")[0].split(b"=")[1].decode()   # goc cu: luat cu khac luat dang chay
+        bang(bong["BONG_PHAN_LOAI"].get("cu") == cu_mong, f"{ten}: `cu` cua BONG_PHAN_LOAI phai la {cu_mong}: {bong['BONG_PHAN_LOAI']}")
         # khong co GITHUB_OUTPUT: van hai dong bong, khong tep nao duoc tao
         rc2, out2, _log2, _b2 = main_bong(m, env, chay, co_output=False)
         bang(rc2 == 0 and out2 is None, f"{ten}: khong co GITHUB_OUTPUT thi khong duoc tao tep nao (rc={rc2}, {out2!r})")
@@ -4143,16 +4153,19 @@ def t112_bong_cong_cu_ca_doi_khang_tren_kho_that():
         _hop, che_do, cc, _pl = pr("hoso", _sua({"ops/land/y.yaml": "a: 2\n"}))
         bang(che_do == "duong_nhanh" and (cc["quyet_dinh"], cc["ly_do"]) == ("chay", "che_do_dang_chay_khong_phai_day_du"),
              f"diff CHI ho so: duong_nhanh (nhan bo san co), bong KHONG duoc la bo moi: {che_do} {cc}")
-        # goc cu: nhanh dich them tep TRONG bao dong sau base.sha => chay
+        # goc cu: tep rieng cua nhanh dich KHONG con tinh cho PR
         tien = _nhanh(kho, "main", nen, _sua({"ops/them.yaml": "a: 1\n"}))
         _hop, che_do, cc, _pl = pr("goccu", _sua({"docs/a.md": "c\n"}), goc_su_kien=nen, dich=tien)
-        bang(che_do == "day_du" and cc["quyet_dinh"] == "chay" and cc["ly_do"] == "cham_bao_dong:ops=1" and cc["van_tay"] == "-",
-             f"goc cu (nhanh dich them tep trong bao dong): phai chay, duoc {che_do} {cc}")
-        # goc cu, nhanh dich chi them tep NGOAI bao dong; PR chi ho so => luat cu day_du, dong gop merge chi ho so => chay
+        bang(che_do == "day_du" and (cc["quyet_dinh"], cc["ly_do"], cc["duong_dan"]) == ("chay", "van_tay_lech", "bo_qua"),
+             f"goc cu: tep rieng cua nhanh dich khong tinh vao duong dan, chi lam van tay lech; duoc {che_do} {cc}")
+        # hai ben cung them MOT tep giong het: diff ba cham co no, dong gop merge khong co no => van phai xet ca `doi`
+        _hop, che_do, cc, _pl = pr("chung1", _sua({"docs/a.md": "d\n", "ops/them.yaml": "a: 1\n"}), goc_su_kien=nen, dich=tien)
+        bang(che_do == "day_du" and cc["quyet_dinh"] == "chay" and cc["ly_do"] == "cham_bao_dong:ops=1",
+             f"hai ben cung them tep trong bao dong: phai chay, duoc {che_do} {cc}")
         tien2 = _nhanh(kho, "main", nen, _sua({"docs/khac.md": "k\n"}))
-        _hop, che_do, cc, _pl = pr("goccu2", _sua({"ops/land/z.yaml": "a: 3\n"}), goc_su_kien=nen, dich=tien2)
+        _hop, che_do, cc, _pl = pr("chung2", _sua({"ops/land/z.yaml": "a: 3\n", "docs/khac.md": "k\n"}), goc_su_kien=nen, dich=tien2)
         bang(che_do == "day_du" and (cc["quyet_dinh"], cc["ly_do"]) == ("chay", "dong_gop_merge_chi_ho_so"),
-             f"goc cu + PR chi ho so: phai chay (dong gop merge chi ho so), duoc {che_do} {cc}")
+             f"hai ben cung them tep ngoai bao dong, dong gop merge chi ho so: phai chay, duoc {che_do} {cc}")
 
 
 @ca
@@ -4201,7 +4214,7 @@ def t114_bong_phan_loai_ngu_canh_moi():
         tien = _nhanh(kho, "main", nen, _sua({"scripts/y.py": "print(1)\n"}))
         hop = merge_ref_that(kho, tien, dau)
         che_do, _cc, pl = _bong_that(m, kho, nen, dau, hop)
-        bang(che_do == "day_du" and (pl["cu"], pl["moi"], pl["kiem_moi"]) == ("day_du", "duong_nhanh", "dat")
+        bang(che_do == "duong_nhanh" and (pl["cu"], pl["moi"], pl["kiem_moi"]) == ("day_du", "duong_nhanh", "dat")
              and (pl["goc_su_kien"], pl["goc_so"], pl["dau"], pl["hop"]) == (nen, tien, dau, hop),
              f"ca duong PR4: cu=day_du, moi=duong_nhanh, bon OID dung; duoc che_do={che_do} {pl}")
         # doi chung: nhanh dich khong tien => hai ngu canh trung nhau
@@ -4267,8 +4280,8 @@ def nap_thu_thap():
 @ca
 def t115_bo_dem_loi_ich_va_ton_du_tu_dong_bong_that():
     """wp1448: dong bong THAT cua `main` di qua bo thu v2 (`trich_bong`, oracle tinh lai DOC LAP tu OID, `dem_bong`). Ca duong cua
-    PR4 o packet nay: phan loai dang chay van la luat cu => CA bo dem LOI ICH lan bo dem SAI SOT TON DU deu bat. MO PHONG sau PR4
-    (dang chay = moi) => loi ich bat, ton du tat. Cac bo dem khong duoc tron vao nhau."""
+    PR4 (wp1980: phan loai dang chay theo cha thu nhat): loi ich bat, ton du tat. MO PHONG luat cu (dang chay = cu) => ca hai bat.
+    Cac bo dem khong duoc tron vao nhau."""
     m, tt = nap_module(), nap_thu_thap()
     with kho_bong(m) as (kho, nen):
         dau = _nhanh(kho, "pr", nen, _sua({"ops/land/y.yaml": "a: 2\n"}))
@@ -4286,12 +4299,13 @@ def t115_bo_dem_loi_ich_va_ton_du_tu_dong_bong_that():
             return tb, oracle
 
         tb, oracle = do(nen, tien)
-        bang((tb["che_do_chay"], tb["bong_phan_loai"]["cu"], tb["bong_phan_loai"]["moi"], oracle) == ("day_du", "day_du", "duong_nhanh", "duong_nhanh"),
-             f"ca duong PR4: dang chay/cu = day_du, moi = oracle = duong_nhanh; duoc {tb} oracle={oracle}")
+        bang((tb["che_do_chay"], tb["bong_phan_loai"]["cu"], tb["bong_phan_loai"]["moi"], oracle) == ("duong_nhanh", "day_du", "duong_nhanh", "duong_nhanh"),
+             f"ca duong PR4: cu = day_du, dang chay = moi = oracle = duong_nhanh; duoc {tb} oracle={oracle}")
         d = tt.dem_bong(tb["che_do_chay"], tb["bong_phan_loai"], oracle)
-        bang(d == {"loi_ich": 1, "ton_du": 1}, f"ca duong PR4 o PR1 (tich hop bong that): loi ich = 1 va ton du = 1, duoc {d}")
-        d_mo_phong = tt.dem_bong(tb["bong_phan_loai"]["moi"], tb["bong_phan_loai"], oracle)
-        bang(d_mo_phong == {"loi_ich": 1, "ton_du": 0}, f"MO PHONG sau PR4 (dang chay = moi): loi ich = 1, ton du = 0, duoc {d_mo_phong}")
+        bang(d == {"loi_ich": 1, "ton_du": 0}, f"ca duong PR4 (tich hop bong that): loi ich = 1 va ton du = 0, duoc {d}")
+        bang(tb["bong_phan_loai"]["goc_su_kien"] == nen != tb["bong_phan_loai"]["goc_so"] == tien, f"goc_su_kien phai la base.sha, khac goc_so: {tb}")
+        d_mo_phong = tt.dem_bong(tb["bong_phan_loai"]["cu"], tb["bong_phan_loai"], oracle)
+        bang(d_mo_phong == {"loi_ich": 1, "ton_du": 1}, f"MO PHONG luat cu (dang chay = cu): loi ich = 1, ton du = 1, duoc {d_mo_phong}")
         tb0, oracle0 = do(nen, nen)
         d0 = tt.dem_bong(tb0["che_do_chay"], tb0["bong_phan_loai"], oracle0)
         bang(oracle0 == "duong_nhanh" and d0 == {"loi_ich": 0, "ton_du": 0}, f"goc khong cu: ca hai bo dem = 0, duoc {d0} oracle={oracle0}")
@@ -4338,7 +4352,8 @@ def t117_loi_trong_ma_bong_khong_doi_output_va_ma_thoat():
             shutil.rmtree(tam, ignore_errors=True)
         finally:
             setattr(m, ten_ham, cu)
-        bang(rc == 0 and out == out0, f"{ten_ham} nem: ma thoat va GITHUB_OUTPUT phai giu nguyen (rc={rc}, {out!r})")
+        mong_out = output_mong("day_du", "chay") if ten_ham == "ngu_canh_merge" else out0   # phan loai THAT dung no: fail-close
+        bang(rc == 0 and out == mong_out, f"{ten_ham} nem: ma thoat va GITHUB_OUTPUT phai giu nguyen (rc={rc}, {out!r})")
         dong_in = [x for x in bo_dem.getvalue().splitlines() if x.startswith(dong + ": ")]
         if ten_ham != "dong_bong":   # loi cua MOT dong khong duoc lam mat dong kia
             bang(sorted(x.split(": ")[0] for x in bo_dem.getvalue().splitlines() if x.startswith("BONG_")) == ["BONG_CONG_CU", "BONG_PHAN_LOAI"],
@@ -4376,6 +4391,160 @@ def t117_loi_trong_ma_bong_khong_doi_output_va_ma_thoat():
 
 class LoiGitGia(OSError):
     """Loi git do CHINH ca tiem vao mot lenh cua ngu canh moi (review F3)."""
+
+
+@ca
+def t143_luat_cu_giu_ket_qua_khi_buoc_bong_khac_loi():
+    """Goc cu: dang chay `duong_nhanh`, luat cu `day_du`. Loi o MOT buoc bong khong duoc thay ket qua luat cu bang phan loai dang chay:
+    bo thu v2 that phai con xep luot vao mau so (`lan_cu` = day_du)."""
+    m, tt = nap_module(), nap_thu_thap()
+    fx = json.loads((ROOT_THAT / "ops/specs/wp1448-r2/do/fixtures/g4b/b03_ca_duong_pr4_mo_phong.json").read_text(encoding="utf-8"))
+
+    def nem(*a, **k):
+        raise LoiBongGia("loi gia trong ma bong")
+
+    with kho_bong(m) as (kho, nen):
+        dau = _nhanh(kho, "pr", nen, _sua({"ops/land/y.yaml": "a: 2\n"}))
+        tien = _nhanh(kho, "main", nen, _sua({"scripts/y.py": "print(1)\n"}))
+        hop = merge_ref_that(kho, tien, dau)
+        git(kho, "checkout", "-q", "--detach", hop)
+        env = dict(env_pr(goc=nen, dau=dau, CI_DUONG_NHANH_MERGE=hop), GITHUB_RUN_ID="9003", GITHUB_RUN_ATTEMPT="1")
+        out0 = None
+        for ham, cu_do, moi in ((None, "do_duoc", "duong_nhanh"), ("bong_cong_cu", "do_duoc", "duong_nhanh"), ("bong_phan_loai", "do_duoc", "khong_do_duoc"),
+                                ("phan_loai_bong", "khong_do_duoc", "khong_do_duoc"), ("_chay_co_han", "khong_do_duoc", "khong_do_duoc")):
+            goc_ham = getattr(m, ham) if ham else None
+            if ham:
+                setattr(m, ham, nem)
+            try:
+                rc, out, log, bong = main_bong(m, env, chay_that, kho)
+            finally:
+                if ham:
+                    setattr(m, ham, goc_ham)
+            out0 = out0 or out
+            pl = bong["BONG_PHAN_LOAI"]
+            bang(rc == 0 and out == out0 == output_mong("duong_nhanh", "bo_qua", (tien, dau, hop)), f"{ham}: ma thoat va output phai giu nguyen: {rc} {out!r}")
+            bang((pl["cu"], pl["cu_do"], pl["moi"]) == ("day_du", cu_do, moi), f"{ham}: mong cu=day_du cu_do={cu_do} moi={moi}, duoc {pl}")
+            chuan_bi = "".join("2026-11-01T00:00:00.0Z " + x + "\n" for x in log.splitlines())
+            l = tt.luot_fixture({**fx, "log": {**fx["log"], "chuan_bi": chuan_bi}}, ROOT_THAT / "ops/specs/wp1448-r2/do/fixtures")
+            bang(l["lan_cu"] == "day_du" and tt.quy_g4b(l) == ("duong_nhanh_co_bang_chung", 3), f"{ham}: bo thu phai giu luot trong mau so, duoc {l['lan_cu']} {tt.quy_g4b(l)}")
+
+
+def _goc_cu(kho, nen, ten, sua, sua_dich):
+    """PR re tu `nen` (= base.sha cua su kien), `main` tien them `sua_dich` SAU do; cay lam viec = merge ref. Tra (dau, cha mot, hop, env)."""
+    dau = _nhanh(kho, ten, nen, _sua(sua))
+    tien = _nhanh(kho, "main", nen, _sua(sua_dich))
+    hop = merge_ref_that(kho, tien, dau)
+    git(kho, "checkout", "-q", "--detach", hop)
+    return dau, tien, hop, env_pr(goc=nen, dau=dau, CI_DUONG_NHANH_MERGE=hop)
+
+
+def _env_kiem_re(goc, dau, hop):
+    return env_pr(goc=goc, dau=dau, CI_DUONG_NHANH_MERGE=hop)
+
+
+_HO_SO_MOI, _MA_DICH = {"ops/specs/moi.md": "a\n"}, {"scripts/y.py": "print(1)\n"}
+
+
+@ca
+def t140_pr_goc_cu_ho_so_duong_nhanh_dau_cuoi():
+    """wp1980 A2: `main` tien them ma SAU base.sha; PR chi them ho so => duong nhanh voi goc = cha thu nhat, va `kiem-re` nhan dung ba
+    gia tri ay thi DAT. PR ma van day_du. `packet_loop` chi xet tep cua PR, khong xet phu thuoc ma `main` vua doi."""
+    m = nap_module()
+    with kho_bong(m) as (kho, nen):
+        dau, tien, hop, env = _goc_cu(kho, nen, "hoso", _HO_SO_MOI, _MA_DICH)
+        rc, out, log, _b = main_bong(m, env, chay_that, kho)
+        bang(rc == 0 and out == output_mong("duong_nhanh", "bo_qua", (tien, dau, hop)), f"PR ho so, goc cu: rc={rc} {out!r} {log}")
+        cap = dict(x.split("=", 1) for x in out.decode().splitlines())
+        ra = io.StringIO()
+        rc = m.lenh_kiem_re(_env_kiem_re(cap["goc"], cap["dau"], cap["hop"]), chay_that_bo_ca_du_lieu, kho, ra)
+        bang(rc == 0, f"kiem-re nhan ba gia tri cua main phai DAT, rc={rc}: {ra.getvalue()}")
+        _d, _t, _h, env = _goc_cu(kho, nen, "ma", {"scripts/z.py": "print(2)\n"}, _MA_DICH)
+        rc, out, log, _b = main_bong(m, env, chay_that, kho)
+        bang(rc == 0 and out == output_mong("day_du", "bo_qua"), f"PR ma, goc cu: day_du, ba gia tri rong; rc={rc} {out!r} {log}")
+        phu_thuoc = {"docs/adr/9999-moi.md": "a\n"}
+        bang(all(x.startswith(m.PHU_THUOC_PACKET_LOOP) for x in (*phu_thuoc, ".claude/dev/launcher.py")), "fixture vo hieu: tep phai thuoc PHU_THUOC_PACKET_LOOP")
+        for ten, sua, che_do, pl in (("plhoso", _HO_SO_MOI, "duong_nhanh", "bo_qua"), ("pltailieu", {"docs/a.md": "b\n"}, "day_du", "bo_qua"),
+                                     ("plphuthuoc", {".claude/dev/launcher.py": "print(2)\n"}, "day_du", "chay")):
+            dau, tien, hop, env = _goc_cu(kho, nen, ten, sua, phu_thuoc)
+            rc, out, log, _b = main_bong(m, env, chay_that, kho)
+            mong = output_mong(che_do, pl, (tien, dau, hop)) if che_do == "duong_nhanh" else output_mong(che_do, pl)
+            bang(rc == 0 and out == mong, f"{ten}: `main` vua doi phu thuoc packet-loop, mong {che_do}/{pl}; rc={rc} {out!r} {log}")
+
+
+@ca
+def t141_pr_ngu_canh_merge_hong_ve_day_du():
+    """wp1980 A3: khong dung duoc ngu canh merge => day_du, ba gia tri rong, packet_loop=chay, ly do KHONG DO DUOC, rc 0. Moi dau vao deu
+    co diff toan ho so va goc KHONG cu, nen quay ve goc cua su kien se ra duong nhanh."""
+    m = nap_module()
+    with kho_bong(m) as (kho, nen):
+        dau, _tien, _hop, _env = _goc_cu(kho, nen, "hoso", _HO_SO_MOI, {})
+        hop = merge_ref_that(kho, nen, dau)
+        le = _nhanh(kho, "le", nen, _sua({"ops/land/le.md": "a\n"}))
+        khac = _nhanh(kho, "khac", nen, _sua({"ops/specs/khac.md": "a\n"}))
+        git(kho, "checkout", "-q", "--detach", hop)
+
+        def commit(*cha):
+            return git(kho, "commit-tree", hop + "^{tree}", *(x for c in cha for x in ("-p", c)), "-m", "di dang").stdout.decode().strip()
+
+        def gia(lenh, kq):
+            def chay(argv, **kw):
+                if bo_attr_source(argv)[1:3] == lenh:
+                    if isinstance(kq, Exception):
+                        raise kq
+                    return kq
+                return chay_that(argv, **kw)
+            return chay
+        rc, out, _log, _b = main_bong(m, env_pr(goc=nen, dau=dau, CI_DUONG_NHANH_MERGE=hop), chay_that, kho)
+        bang(rc == 0 and out == output_mong("duong_nhanh", "bo_qua", (nen, dau, hop)), f"fixture vo hieu: doi chung phai duong_nhanh, duoc {out!r}")
+        cac = {
+            "mot cha": (nen, commit(nen), chay_that), "ba cha": (nen, commit(nen, dau, khac), chay_that),
+            "cha hai khac head.sha": (nen, commit(nen, khac), chay_that), "base.sha khong la to tien cua cha mot": (le, hop, chay_that),
+            "base.sha rong": ("", hop, chay_that), "merge ref khong ton tai": (nen, "f" * 40, chay_that),
+            "rev-list nem": (nen, hop, gia(["rev-list", "--parents"], LoiGitGia("gia"))),
+            "is-ancestor rc 128": (nen, hop, gia(["merge-base", "--is-ancestor"], KQ(128, b""))),
+        }
+        for ten, (goc, h, chay) in cac.items():
+            try:
+                rc, out, log, _b = main_bong(m, env_pr(goc=goc, dau=dau, CI_DUONG_NHANH_MERGE=h), chay, kho)
+            except LoiGitGia as e:
+                raise TinHieuChotCa(f"{ten}: loi git lot ra khoi main: {e}") from e
+            bang(rc == 0 and out == output_mong("day_du", "chay"), f"{ten}: mong day_du, ba gia tri rong, packet_loop=chay; rc={rc} {out!r}")
+            ly_do = [x for x in log.splitlines() if x.startswith("DUONG_NHANH: ")]
+            bang(len(ly_do) == 1 and "KHONG DO DUOC" in ly_do[0], f"{ten}: ly do phai noi KHONG DO DUOC, duoc {ly_do}")
+
+
+_KIEM_RE_GOI = ("kiem_yaml", "kiem_loai_tep", "kiem_diff_check", "kiem_nhi_phan", "kiem_mode_git", "kiem_symlink_treo_ca_cay", "kiem_lease",
+                "kiem_ca_du_lieu", "kiem_land_evidence", "kiem_xoa_bi_trich")
+
+
+@ca
+def t142_kiem_re_tu_choi_goc_khong_phai_cha_mot():
+    """wp1980 A4: `kiem-re` tu kiem lai goc nhan duoc. Goc khac cha thu nhat, hay merge ref mot cha => rc 1 TRUOC moi phep kiem (dem loi
+    goi, khong doc stdout); goc dung => moi phep kiem chay dung mot lan."""
+    m = nap_module()
+    cay = ast.parse((CAY / "ops" / "ci_duong_nhanh.py").read_text(encoding="utf-8"))
+    than = next(n for n in cay.body if isinstance(n, ast.FunctionDef) and n.name == "lenh_kiem_re")
+    goi = {n.func.id for n in ast.walk(than) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id.startswith("kiem_")}
+    bang(goi == set(_KIEM_RE_GOI), f"tap ham kiem_* trong lenh_kiem_re lech danh sach dem: {sorted(goi ^ set(_KIEM_RE_GOI))}")
+    dem = {}
+
+    def boc(ten, ham):
+        def f(*a, **k):
+            dem[ten] += 1
+            return ham(*a, **k)
+        return f
+    for ten in ("phan_loai_day_du", *_KIEM_RE_GOI):
+        dem[ten] = 0
+        setattr(m, ten, boc(ten, getattr(m, ten)))
+    with kho_bong(m) as (kho, nen):
+        dau, tien, hop, _env = _goc_cu(kho, nen, "hoso", _HO_SO_MOI, _MA_DICH)
+        mot_cha = git(kho, "commit-tree", hop + "^{tree}", "-p", tien, "-m", "mot cha").stdout.decode().strip()
+        for ten, goc, h, rc_mong, lan in (("base.sha cu", nen, hop, 1, 0), ("cha thu nhat", tien, hop, 0, 1), ("merge ref mot cha", tien, mot_cha, 1, 0)):
+            dem.update(dict.fromkeys(dem, 0))
+            ra = io.StringIO()
+            rc = m.lenh_kiem_re(_env_kiem_re(goc, dau, h), chay_that_bo_ca_du_lieu, kho, ra)
+            bang(rc == rc_mong and ("cha thu nhat" in ra.getvalue()) == (rc_mong == 1), f"{ten}: mong rc {rc_mong}, duoc {rc}: {ra.getvalue()}")
+            bang(set(dem.values()) == {lan}, f"{ten}: ca {len(dem)} bo dem phai bang {lan}, duoc {dem}")
 
 
 def _loai_lenh_git(a):
@@ -4419,7 +4588,7 @@ def t118_bong_phan_loai_loi_doc_ngu_canh_moi_la_khong_do_duoc():
         kq0 = m.bong_phan_loai("pull_request", "day_du", env, chay_that, kho)
         bang(kq0 == ("day_du", "duong_nhanh", tien, "-", "dat"), f"doi chung: ngu canh moi do duoc, duoc {kq0}")
         rc0, out0, _log0, b0 = main_bong(m, env, chay_that, kho)
-        bang(rc0 == 0 and out0 == output_mong("day_du", "bo_qua") and b0["BONG_PHAN_LOAI"]["cu_do"] == "do_duoc",
+        bang(rc0 == 0 and out0 == output_mong("duong_nhanh", "bo_qua", (tien, dau, hop)) and b0["BONG_PHAN_LOAI"]["cu_do"] == "do_duoc",
              f"doi chung main: {rc0} {out0!r} {b0}")
         mong = {("merge-base-all", 1): "diff_ngu_canh_moi_khong_do_duoc", ("ten", 1): "diff_ngu_canh_moi_khong_do_duoc",
                 ("merge-tree", 1): "diff_ngu_canh_moi_khong_do_duoc", ("ten", 2): "diff_ngu_canh_moi_khong_do_duoc",
@@ -4428,6 +4597,9 @@ def t118_bong_phan_loai_loi_doc_ngu_canh_moi_la_khong_do_duoc():
                 ("raw", 3): "raw_ngu_canh_moi_khong_do_duoc", ("merge-tree", 3): "kiem_mode_khong_do_duoc",
                 ("raw", 4): "kiem_mode_khong_do_duoc", ("raw", 5): "kiem_mode_khong_do_duoc", ("raw", 6): "kiem_mode_khong_do_duoc",
                 ("check", 1): "kiem_diff_check_khong_do_duoc", ("numstat", 1): "kiem_nhi_phan_khong_do_duoc"}
+        # phan loai DANG CHAY nay cung doc ngu canh ay truoc bong: dem so lan no doc de tiem dung vao lan doc cua BONG
+        truoc = []
+        m.phan_loai(env, lambda a, **kw: truoc.append(_loai_lenh_git(bo_attr_source(a)) if any(tien in str(x) for x in a) else None) or chay_that(a, **kw), kho)
         for (loai, lan), ly in mong.items():
             for cach in ("rc", "nem"):
                 try:
@@ -4436,7 +4608,7 @@ def t118_bong_phan_loai_loi_doc_ngu_canh_moi_la_khong_do_duoc():
                     raise TinHieuChotCa(f"{loai}#{lan} {cach}: loi git lot ra khoi bong_phan_loai: {e}") from e
                 bang(kq[1] == "khong_do_duoc" and kq[3] == ly, f"{loai}#{lan} {cach}: mong moi=khong_do_duoc vi {ly}, duoc {kq}")
             if loai != "ten":   # bong_cong_cu cung doc diff ten cua cha mot => dem lan cua `main` lech; da do truc tiep o tren
-                rc, out, _log, b = main_bong(m, env, _chay_tiem(tien, loai, lan, "rc"), kho)
+                rc, out, _log, b = main_bong(m, env, _chay_tiem(tien, loai, lan + truoc.count(loai), "rc"), kho)
                 pl = b["BONG_PHAN_LOAI"]
                 bang(rc == 0 and out == out0 and (pl["moi"], pl["ly_do"], pl["cu_do"]) == ("khong_do_duoc", ly, "do_duoc"),
                      f"main {loai}#{lan}: output/ma thoat giu nguyen, moi=khong_do_duoc vi {ly}; duoc rc={rc} {out!r} {pl}")
@@ -4448,12 +4620,30 @@ def t118_bong_phan_loai_loi_doc_ngu_canh_moi_la_khong_do_duoc():
         bang(out_dc == output_mong("duong_nhanh", "bo_qua", (nen, dau, hop0)) and b_dc["BONG_PHAN_LOAI"]["cu_do"] == "do_duoc",
              f"doi chung fail-close: luat cu do duoc => duong_nhanh, cu_do=do_duoc; duoc {out_dc!r} {b_dc}")
         rc, out, _log, b = main_bong(m, env0, _chay_tiem(nen, "raw", 1, "rc"), kho)
-        # chi lan doc DAU (cua phan loai dang chay) loi: ngu canh moi (cung OID) do duoc => cu=day_du (fail-close) khac moi=duong_nhanh
-        # — chinh cap ma bo dem LOI ICH khong duoc tinh (`cu_do=khong_do_duoc`).
+        # chi lan doc DAU (cua phan loai dang chay) loi: luat cu va ngu canh moi doc lai cung OID deu do duoc => cu=moi=duong_nhanh, nhung
+        # `cu_do=khong_do_duoc` de bo dem khong tinh luot nay.
         bang(rc == 0 and out == output_mong("day_du", "bo_qua") and b["BONG_PHAN_LOAI"]["cu_do"] == "khong_do_duoc"
-             and (b["BONG_PHAN_LOAI"]["cu"], b["BONG_PHAN_LOAI"]["moi"]) == ("day_du", "duong_nhanh")
+             and (b["BONG_PHAN_LOAI"]["cu"], b["BONG_PHAN_LOAI"]["moi"]) == ("duong_nhanh", "duong_nhanh")
              and (b["BONG_CONG_CU"]["quyet_dinh"], b["BONG_CONG_CU"]["ly_do"]) == ("khong_do_duoc", "che_do_dang_chay_la_fail_close"),
              f"fail-close cua luat cu: output that day_du nhu cu, bong khong dem no la do duoc; duoc rc={rc} {out!r} {b}")
+        # wp1980: bon dong cua bang (dang chay do duoc?, luat cu do duoc?) qua bo thu THAT; chi dong mot moi dem duoc `ton_du`
+        tt = nap_thu_thap()
+
+        def ca_hai(argv, **kw):   # luat dang chay doc merge-base cua (tien, dau), luat cu cua (nen, dau)
+            return KQ(128, b"") if _loai_lenh_git(bo_attr_source(argv)) == "merge-base-all" else chay_that(argv, **kw)
+        for so, e, chay, dang_chay, cu_mong, cu_do, ton_du in (
+                (1, env, chay_that, "duong_nhanh", "day_du", "do_duoc", 0),
+                (2, env0, _chay_tiem(nen, "raw", 1, "rc"), "day_du", "duong_nhanh", "khong_do_duoc", None),
+                (3, env, _chay_tiem(nen, "merge-base-all", 1, "rc"), "duong_nhanh", "day_du", "khong_do_duoc", None),
+                (4, env, ca_hai, "day_du", "day_du", "khong_do_duoc", None)):
+            git(kho, "checkout", "-q", "--detach", e["CI_DUONG_NHANH_MERGE"])
+            _rc, _out, log, _b = main_bong(m, dict(e, GITHUB_RUN_ID="7", GITHUB_RUN_ATTEMPT="1"), chay, kho)
+            tb = tt.trich_bong("".join("2026-11-20T00:00:00.0000000Z " + x + "\n" for x in log.splitlines()))
+            pl = tb["bong_phan_loai"]
+            bang((tb["che_do_chay"], pl["cu"], pl["cu_do"]) == (dang_chay, cu_mong, cu_do), f"dong {so}: mong {dang_chay}/{cu_mong}/{cu_do}, duoc {tb}")
+            oracle = tt.oracle_moi(kho, pl["goc_su_kien"], tien if e is env else nen, dau, e["CI_DUONG_NHANH_MERGE"], chay_that)
+            d = tt.dem_bong(tb["che_do_chay"], pl, oracle)
+            bang(oracle == "duong_nhanh" and d["ton_du"] == ton_du, f"dong {so}: mong ton_du={ton_du}, duoc {d} oracle={oracle}")
         # bong KHONG troi khoi bo phan loai that: tren moi dau vao do duoc, `phan_loai_bong` = `phan_loai_day_du`
         nen2 = _nhanh(kho, "nen2", nen, _sua({"ops/specs/s.md": "a\n"}))
 
@@ -5589,8 +5779,24 @@ DOT_BIEN += [
 ]
 
 _manh = lambda cu, moi: (DUONG_MANH, lambda vb: thay_mot(vb, cu, moi))   # noqa: E731
+_T140, _T142, _T143 = (tuple(c for c in CA if c.startswith(f"t{i}_")) for i in (140, 142, 143))
 _T100, _T101, _T102, _T103 = (tuple(c for c in CA if c.startswith(f"t10{i}_")) for i in range(4))
 _T56C, _T56D = ("t56c_chinh_sach_han_tien_trinh_con",), ("t56d_phan_hang_het_han_khong_thanh_giet",)
+DOT_BIEN += [   # wp1980 (N5, N6 o `ops/kiem_lease_pr_test.py`)
+    ("wp1980_n1_goc_cua_su_kien", _ma("        return {**env, BIEN_GOC: goc_so}, None\n", "        return dict(env), None\n"), _T140),
+    ("wp1980_n2_khong_do_duoc_giu_goc_cu", _ma('return None, f"KHONG DO DUOC ngu canh merge ref', 'return dict(env), f"KHONG DO DUOC ngu canh merge ref'),
+     ("t141_pr_ngu_canh_merge_hong_ve_day_du",)),
+    ("wp1980_n3_kiem_re_tin_goc", _ma("if goc_so is None or goc_so != env.get(BIEN_GOC):", "if goc_so is None:"), _T142),
+    ("wp1980_n4_cu_lay_dang_chay", _ma("if cu == BONG_KDD else (cu, cu_do)", "if cu == BONG_KDD else (che_do, cu_do)"),
+     ("t115_bo_dem_loi_ich_va_ton_du_tu_dong_bong_that",)),
+    ("wp1980_n7_cu_do_bo_qua_dang_chay", _ma("if cu == BONG_KDD else (cu, cu_do)", "if cu == BONG_KDD else (cu, BONG_DO_DUOC)"), _T118),
+    ("wp1980_n8_packet_loop_theo_goc_su_kien", _ma('phan_loai_packet_loop(env.get(BIEN_SU_KIEN) or "", doi[0] if doi else None)',
+                                                   'phan_loai_packet_loop(env.get(BIEN_SU_KIEN) or "", doc_diff(env, chay, kho))'), _T140),
+    ("wp1980_n9_kiem_truoc_phep_so_goc", _ma("        if goc_so is None or goc_so != env.get(BIEN_GOC):",
+                                             "        kiem_symlink_treo_ca_cay(kho)\n        if goc_so is None or goc_so != env.get(BIEN_GOC):"), _T142),
+    ("wp1980_n10_loi_bong_thay_cu", _ma("        moi, goc_so, ly_pl, kiem = BONG_KDD, None, f", "        cu, moi, goc_so, ly_pl, kiem = che_do, BONG_KDD, None, f"), _T143),
+    ("wp1980_n11_loi_chuan_bi_thay_cu", _ma("cu={DAY_DU if env.get(BIEN_SU_KIEN) == 'pull_request' else che_do}", "cu={che_do}"), _T143),
+]
 DOT_BIEN += [   # wp1343: N1 (phan loai), N2/M7 (phan hoach), N3 (gom), M6 (chot cua main goc)
     ("pl_cham_phu_thuoc_van_bo_qua", _ma('        return PL_CHAY, f"PACKET_LOOP: chay vi', '        return PL_BO_QUA, f"PACKET_LOOP: chay vi'), _T100),
     ("pl_khong_do_duoc_thi_bo_qua", _ma('        return PL_CHAY, f"PACKET_LOOP: chay (su', '        return PL_BO_QUA, f"PACKET_LOOP: chay (su'), _T100),

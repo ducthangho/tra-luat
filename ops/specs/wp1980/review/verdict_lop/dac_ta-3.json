@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1980",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "d85257120906ed455beab4f1f6401d6c9beb64a996530d1dd7c7724633f5d77e",
+  "luc": "2026-12-27T01:48:07Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1980/review/dac_ta-3/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "baseline-commit-identity",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "required-check-consumer-scope",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "baseline-commit-identity",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "required-check-consumer-scope",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

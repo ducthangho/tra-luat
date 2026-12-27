@@ -1,0 +1,220 @@
+# Review đặc tả WP1980 r2 — lượt 4
+
+**Đề nghị approve đặc tả.** Cả hai finding P2 của lượt 3 đã được vá thật. Không phát hiện finding mới sau khi kiểm tra bản vá và các phần liên quan.
+
+## 1. Danh tính và phạm vi
+
+| Thuộc tính | Kết quả |
+|---|---|
+| `reviewed_sha` | `591353015e610bea1524aca12f5bbdbb79366a70` |
+| Tree | `04e8b27ecf3790861b9d2050bfe2289607e3b1e5` |
+| Đặc tả | `ops/specs/wp1980-r2.md` |
+| SHA-256 đặc tả | `382d7718ca6bd8061526d3cbcb5b8d1bfe4bc784c8f71f24e4c46cb05219df6c` |
+| Revision / generation | 2 / 1, trước đóng băng |
+| Mốc soạn | `5ffa0ac99a422550e68fe8f741a25913b918bb5d` |
+| Review Class | `sensitive`, khớp classifier |
+| Reviewer | `openai_codex / codex_cli / machine` |
+| Run | `f9e3aa1f8476459da255ee90f58df2ed` |
+| Model family | `openai` |
+| Model phục vụ / effort | `KHONG_DO_DUOC` từ receipt hiện hành |
+| Môi trường | Linux x86_64, Git 2.43.0, Python 3.13.18, Ruff 0.17.8, `core.abbrev=7` |
+| Sandbox | `workspace-write`, checkout được đối xử chỉ đọc |
+
+`git rev-parse`, `git merge-base --is-ancestor`, `sha256sum` và `_tinh_lop_tu_write_set` đều rc 0. Băm đặc tả và ba hiện vật trong `do/` khớp nội dung Git tại HEAD.
+
+Write set giữ nguyên bốn tệp đã khai. Chưa có T sản phẩm hoặc lease cần nghiệm thu trong lượt này.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Lượt 3 tại `1ccbd68102d6b315607380352f019f20ceaa0575`, đặc tả SHA-256 `d85257120906ed455beab4f1f6401d6c9beb64a996530d1dd7c7724633f5d77e`. Đã đối chiếu cả `stdout.log` và `verdict_lop/dac_ta-3.json`.
+
+Chạy đúng lệnh được giao, rc 0.
+
+```bash
+git diff 1ccbd68102d6b315607380352f019f20ceaa0575 591353015e610bea1524aca12f5bbdbb79366a70 -- ops/specs/wp1980-r2.md ops/specs/wp1980/do/
+```
+
+Diff trong phạm vi này gồm đặc tả `+5/-5` và `moc_ham.py` `+16/-3`.
+
+### F02 — P2 — `baseline-commit-identity` — ĐÃ VÁ THẬT
+
+Vị trí `ops/specs/wp1980-r2.md:37` và `ops/specs/wp1980/do/moc_ham.py:25–35,48–51,67–72`.
+
+**Bằng chứng tự đo**
+
+Dùng `git cat-file -t`, `git rev-parse`, `git show HEAD^:ops/specs/wp1980/do/moc_ham.py` và `python3 -B` chạy hai phiên bản script trên object có sẵn. Bộ đo đối chiếu rc 0.
+
+| Đầu vào B | Lượt 3 | Lượt 4 |
+|---|---:|---:|
+| Tree của mốc `97c5ccebd470d7c90639f9140e99513f6923d5b0` | 0 | **2** |
+| Rỗng trên checkout review | 0 | **2** |
+| Rỗng trên `thu4`, có bốn tệp staged | 1, 15 lệch | **2** |
+
+Hai biểu hiện cũ đều đóng. Index không còn quyết định kết quả khi thiếu commit.
+
+Quét tiếp cả hai vị trí đối số OID bằng cùng script.
+
+| Đối số | Rc khi ở vị trí mốc | Rc khi ở vị trí B |
+|---|---:|---:|
+| Rỗng | 2 | 2 |
+| Tree | 2 | 2 |
+| Blob `99aa3d9…` | 2 | 2 |
+| Annotated tag `3f86257…` | 2 | 2 |
+| OID không có trong checkout review | 2 | 2 |
+| Ref `HEAD` | 2 | 2 |
+| OID viết tắt `5ffa0ac` | 2 | 2 |
+
+Các trường hợp truyền 0, 1, 2 hoặc 4 đối số thay vì đúng 3 đều trả rc 2, có dấu `KHONG DO DUOC`.
+
+**Đối chứng với commit hợp lệ**
+
+```bash
+python3 -B ops/specs/wp1980/do/moc_ham.py <kho> <mốc> <B>
+```
+
+| So sánh | Rc | Số lệch |
+|---|---:|---:|
+| `04fd3ee…` → `5ffa0ac…` | 0 | 0 |
+| `5ffa0ac…` → chính nó | 0 | 0 |
+| `5ffa0ac…` → HEAD review | 0 | 0 |
+| `5ffa0ac…` → commit bản thử `1f92198ad2bc7cb0c3165b70c21bb21ad72f4789` trong `thu4` | 1 | 15 |
+
+Tự phân tích AST và so byte các hàm giữa mốc và bản thử, rc 0. Tệp test CI có đúng 11 hàm cũ thay đổi, tệp test lease có đúng 2. Tập này bằng `HAM`, không thiếu hoặc thừa. Hai tệp mã đều khác mốc trên bản thử.
+
+Băm mới của script là `107165b26f6b1de1b1a3e97f70a32deb34f2e86d262b4140cb3e5385ec5b37d8`, khớp dòng 37.
+
+**Kết luận lớp.** Cả hai lần gọi `kiem_commit` đứng trước mọi lần đọc blob. Kiểm đủ số đối số, dạng OID và kiểu object. Không tìm thấy đường trả rc 0 hoặc rc 1 khi chưa nhận đủ hai commit trong phạm vi đã kiểm. Việc xác minh B đúng đầu `master` vẫn thuộc preflight cấp lease như đặc tả quy định.
+
+### F03 — P2 — `required-check-consumer-scope` — ĐÃ VÁ THẬT
+
+Vị trí `ops/specs/wp1980-r2.md:171`.
+
+Đối chiếu `.github/workflows/ci.yml:63–1249`, `.github/workflows/lease-pr.yml:9–37`, `.claude/dev/packet_loop.py:2591,4072` và `ops/gate_output_doi_chieu.py:40–41`.
+
+**Bằng chứng tự đo**
+
+Chạy `python3 -B` nạp `packet_loop`, `gate_output_doi_chieu`, phân tích hai workflow bằng `yaml.safe_load` và trích các tham chiếu `needs.chuan-bi.outputs.*`, rc 0.
+
+Danh sách sáu check của ruleset là **dữ kiện được cấp**, đọc qua REST lúc 01:50Z ngày 27-12-2026. Tôi không gọi mạng để xác minh lại.
+
+| Check | K2 đọc | Input thực tế |
+|---|---|---|
+| `gate (ubuntu-latest)` | Có | `che_do`, `os` |
+| `gate-ops (ubuntu-latest)` | Có | `che_do`, `os`, `goc`, `dau`, `hop` |
+| `gate-registry (ubuntu-latest)` | Có | `che_do`, `os` |
+| `gate-cong-cu-gop (ubuntu-latest)` | Có | `che_do`, `os` |
+| `gate-packet-loop (ubuntu-latest)` | Có | `packet_loop`, `os` |
+| `kiem-lease-pr` | Không | Sự kiện, `base.sha`, `head.sha`, `github.sha` |
+
+Hai hằng `CHECK_BAT_BUOC` và `CHECK_BAT_BUOC_TEN` cùng chứa đúng năm context Ubuntu. Cộng `kiem-lease-pr` thì khớp đủ sáu context được cấp.
+
+`lease-pr.yml:33–37` tiếp tục truyền gốc sự kiện. Bản thử `ops/kiem_lease_pr.py:132–136` chuẩn hóa gốc trước `doc_diff`. Cách mô tả tại dòng 171 phù hợp với thiết kế sản phẩm.
+
+**Đo trực tiếp hai đường gom**
+
+Dùng thư mục tạm rỗng ngoài checkout và các lệnh sau với biến môi trường tương ứng.
+
+```bash
+python3 -B ops/cong_cu_test.py --gop <thư-mục-tạm>
+python3 -B .claude/dev/packet_loop_test_manh.py --gom <thư-mục-tạm> --n 16
+```
+
+| Điều kiện | Rc | Dấu kết quả |
+|---|---:|---|
+| `CONG_CU_TEST_GOP_CHE_DO=duong_nhanh`, 0 mảnh | 0 | `GOM: KHÔNG ĐO`, 499 đột biến không chạy |
+| `CONG_CU_TEST_GOP_CHE_DO=day_du`, 0 mảnh | 1 | `G-rong` |
+| `PACKET_LOOP=bo_qua`, `KQ_MANH=skipped` | 0 | `GOM: KHÔNG ĐO` |
+| `PACKET_LOOP=chay`, `KQ_MANH=skipped` | 1 | Thiếu bản ghi mảnh |
+
+Kết quả khớp `ops/cong_cu_test.py:8603–8607` và `.claude/dev/packet_loop_test_manh.py:131–136`. Đặc tả đã phân biệt đúng trạng thái xanh của job gom với bằng chứng thực thi các mảnh.
+
+**Đo lại phạm vi ảnh hưởng**
+
+Chạy `python3 -B` phát lại `bong-551.tsv` qua `phan_loai` và `phan_loai_packet_loop` của nền và bản thử, với object tạm ngoài checkout. Rc 0, đủ 551 run ID khác nhau, không lượt nào thiếu tập đường dẫn.
+
+| Chuyển đổi | Số lượt |
+|---|---:|
+| `day_du` → `duong_nhanh` | 94 |
+| `duong_nhanh` → `day_du` | 0 |
+| `chay` → `bo_qua` | 84 |
+| `bo_qua` → `chay` | 0 |
+
+Trong 84 lượt đổi `packet_loop`, có 52 lượt đồng thời đổi `che_do` và 32 lượt giữ `day_du`. Khớp dòng 65 và 171.
+
+**Kết luận lớp.** Đã sửa đủ phạm vi sáu check, năm check K2, hai đường gom và consumer lease. Phân loại E5 được giữ nguyên. Không cần mở rộng write set.
+
+## 3. Kiểm tra bản vá có sinh lỗi mới
+
+### A8 và quyền miễn của chủ kho
+
+Vị trí `ops/specs/wp1980-r2.md:27–28,150,169–171`.
+
+Đối chiếu ADR-0060:193–210, `.claude/dev/packet_loop.py:3498–3544,4059–4114,4383–4408` và PROTOCOL §10.2.3.
+
+| Mốc | Neo bắt buộc | Đánh giá |
+|---|---|---|
+| K6 Windows | Head T | Đúng phạm vi quyết định được cấp |
+| K7 `full_mutant_audit` | Head T | Đúng phạm vi quyết định được cấp |
+| D2 CI hậu merge | `merge_commit` của M8 | Đúng phạm vi quyết định được cấp |
+
+A8 đã dành ngoại lệ cho lời miễn neo đúng SHA và yêu cầu ghi nhận kết quả miễn. Khai báo `full_mutant_audit: required` vẫn phù hợp với M9.
+
+Tự gọi `_doc_mien_cong` khi chưa có comment readback, rc 0 của phép đo, kết quả `({}, False)` cho cả nhóm K và D.
+
+**Hiện chưa có lời miễn hữu hiệu trên SHA.** Chỉ thị ngày 27-12-2026 và comment `8109024561` là dữ kiện được cấp về quyết định của chủ kho. Khi có T, cần lời miễn K6/K7 neo T. Khi có commit merge, cần lời miễn D2 neo commit ấy. CI hậu merge vẫn chạy để lưu kết quả theo chỉ thị.
+
+Không suy ra miễn K2, K2b, D2b, selftest hoặc các bước khác. D2b vẫn kiểm căn cứ khi M8 khai `gate_output` là `passed` hoặc `owner_waived`.
+
+Không phát hiện mâu thuẫn A8 với ADR-0060.
+
+### Windows theo ADR-0060 M3
+
+Chạy `_phan_loai_windows` và `_cham_m9` trên ba diff, rc 0.
+
+| Diff | Windows | Chạm M9 |
+|---|---|---|
+| Lượt 3 → lượt 4 | `required` | Có |
+| `5ffa0ac…` → HEAD review | `required` | Có |
+| `5ffa0ac…` → commit bản thử | `required` | Có |
+
+Cả ba dừng ở bước 2 của M3. Bản vá `moc_ham.py:29` thêm dòng chứa `subprocess`. Bản thử thêm dòng chứa `encoding=`. Phải phân loại lại trên diff sản phẩm T.
+
+### Phần giữ nguyên
+
+`git diff --no-index` giữa r1 và r2 trả rc 1 do nội dung khác nhau, `+23/-9`. Đối chiếu các hunk xác nhận mục tiêu, write set, A2–A7 và N1–N11 không đổi.
+
+Sáu tệp workflow, cổng và bộ gom đã kiểm đều cùng byte giữa mốc `5ffa0ac…` và HEAD. Không có bằng chứng hồi quy mới khiến các tiêu chí còn lại không khả thi trong write set.
+
+F01 giữ đóng từ lượt 2. Không tái mở năm lớp kế thừa từ wp1959.
+
+## 4. BẢNG LỚP
+
+| `class_slug` | Finding nguồn | Nguồn | Trạng thái | Mức mở cao nhất | Cách vá chung và phép kiểm đóng |
+|---|---|---|---|---|---|
+| `baseline-commit-identity` | F02, hai biểu hiện | L3 `1ccbd68…` → L4 `5913530…` | ĐÃ VÁ THẬT | Không | Kiểm cả hai commit trước khi đọc blob. Hai vị trí OID, số đối số, index khác nhau và các đối chứng commit đều đúng rc. |
+| `required-check-consumer-scope` | F03, một biểu hiện | L3 `1ccbd68…` → L4 `5913530…` | ĐÃ VÁ THẬT | Không | Đối chiếu sáu context, năm context K2, hai đường gom, consumer lease và phát lại 551 lượt. |
+
+- Lớp mở lượt trước `|U| = 2`.
+- Lớp đã xác minh đóng `|F| = 2`.
+- Tỷ lệ hội tụ **2/2 = 100%**.
+- Ba biểu hiện đã đóng. Không có lớp mới hoặc lớp tái mở.
+- Finding hiện hành `[]`. P0 = 0, P1 = 0, P2 = 0, P3 = 0.
+
+Đây là lượt review đặc tả thứ hai của r2. Theo ADR-0069 Q2–Q3, approve ở lượt cuối được phép không tự gây điều kiện tách packet.
+
+## 5. Gate và giới hạn bằng chứng
+
+| Trạng thái | Phạm vi |
+|---|---|
+| `passed` | SHA/tree, băm, classifier, `git diff --check` rc 0, đối chứng F02, kiểm kê 13 hàm, đối chiếu workflow và K2, bốn phép thử gom, phát lại 551 lượt. |
+| `passed` | Ruff contract `loi_ruff_ci()` rc 0, `RUFF_CONTRACT 3 []`. Bare Ruff `python3 -B -m ruff check --no-cache --select F ops/specs/wp1980/do/moc_ham.py` rc 0. |
+| `failed` | Không có phép kiểm nghiệm thu lượt review này thất bại. Các rc âm mong đợi đã được ghi riêng. |
+| `skipped` | Không ghi nhận phép đo reviewer bị bỏ qua. |
+| `not_run` | Full suite, N1–N11, Windows, CI, `full_mutant_audit`, connector, human audit. |
+| `not_measured` | T sản phẩm, lease và closure thực tế, remote hiện hành, REST gốc, lời miễn neo SHA, runner sau merge và receipt terminal của run này. |
+
+Snapshot đầu và cuối khớp HEAD, tree, index và nội dung diff. Không quan sát thấy thay đổi tracked, untracked hoặc nội dung ignored. Bốn thay đổi staged có sẵn của `thu4` giữ nguyên. Không sửa checkout, commit, ghi GitHub hoặc gọi mạng.
+
+Verdict này áp dụng cho đặc tả trước đóng băng trên đúng SHA đã nêu. Không cấp quyền thi công, merge hoặc land.
+
+KET_LUAN: approve

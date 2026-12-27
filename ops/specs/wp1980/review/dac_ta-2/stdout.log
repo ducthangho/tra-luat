@@ -1,0 +1,157 @@
+# Review đặc tả WP1980 r1 — lượt 2
+
+**Approve đặc tả.** F01 đã được vá thật ở cả hai biểu hiện. Không phát hiện finding mới từ P0 đến P3. Thiết kế và tám tiêu chí nghiệm thu khả thi trong write set bốn tệp.
+
+## 1. Danh tính và phạm vi
+
+| Thuộc tính | Kết quả |
+|---|---|
+| `reviewed_sha` | `98d78b0c9519d0cf1792284d99c775792a26a767` |
+| Tree | `22cead2101cb131cc9bf3004f573b67665be7015` |
+| Đặc tả | `ops/specs/wp1980-r1.md` |
+| SHA-256 | `39018b19922c793e8aec412a5f3cbcebe56233c36e5ff151c8b9e601108d887b` |
+| Revision / generation | 1 / 1, trước đóng băng |
+| Review Class | `sensitive`, khớp classifier |
+| Reviewer | `openai_codex / codex_cli / machine` |
+| Run | `82db4b9daded44049965a5774bb7c44c` |
+| Model family | `openai` |
+| Model phục vụ / effort | `KHONG_DO_DUOC` từ receipt hiện hành |
+| Môi trường | Linux x86_64, Git 2.43.0, Python 3.13.18, `core.abbrev=7` |
+| Sandbox | `workspace-write`, checkout được đối xử chỉ đọc |
+
+`git rev-parse`, `git ls-tree`, `sha256sum` và phép gọi `_tinh_lop_tu_write_set` đều rc 0. Bốn blob sản phẩm khớp nền `04fd3eeffdd54a2f2ae3b509c7d669e0771c94d0`.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Nguồn lượt 1 là `4c81a4fc6781db27d6f09714c07de8d2569a030f`, verdict `truoc-1980-1.md`.
+
+Đã chạy đúng lệnh được giao, rc 0.
+
+```bash
+git diff 4c81a4fc6781db27d6f09714c07de8d2569a030f 98d78b0c9519d0cf1792284d99c775792a26a767 -- ops/specs/
+```
+
+Chỉ `ops/specs/wp1980-r1.md` thay đổi, +17/-5.
+
+### F01 — P2 — `shadow-measurement-error-propagation` — ĐÃ VÁ THẬT
+
+Vị trí `ops/specs/wp1980-r1.md:71–82,105–113,142–144`.
+
+| Biểu hiện lượt 1 | Cách đặc tả khóa lỗi | Kết quả |
+|---|---|---|
+| Ghi đè `cu` đã đo khi `bong_phan_loai` ném lỗi | Chốt riêng kết quả luật cũ, kiểm bằng `t143` và N10 | ĐÃ VÁ THẬT |
+| Mượn phân loại đang chạy khi chưa đo được luật cũ | Quy định `day_du, khong_do_duoc`, kiểm bằng `t143` và N11 | ĐÃ VÁ THẬT |
+
+**Bằng chứng tự đo**
+
+Chạy trên bản thử được chỉ định.
+
+```bash
+cd ../../tac/thu1
+python3 -B ops/ci_duong_nhanh_test.py --mot-ca t143_luat_cu_giu_ket_qua_khi_buoc_bong_khac_loi
+```
+
+Rc 0. Chạy thêm `python3 -B` với `runpy.run_path` và `sys.setprofile` để quan sát từng nhánh có sẵn, đưa log qua `trich_bong`, `oracle_moi`, `dem_bong`, `luot_fixture` và `quy_g4b` thật. Rc 0.
+
+| Hàm ném lỗi | `cu` | `cu_do` | `moi` | `ton_du` | G4b |
+|---|---|---|---|---:|---|
+| Không có | `day_du` | `do_duoc` | `duong_nhanh` | 0 | 3 |
+| `bong_cong_cu` | `day_du` | `do_duoc` | `duong_nhanh` | 0 | 3 |
+| `bong_phan_loai` | `day_du` | `do_duoc` | `khong_do_duoc` | 0 | 3 |
+| `phan_loai_bong` | `day_du` | `khong_do_duoc` | `khong_do_duoc` | `None` | 3 |
+| `_chay_co_han` | `day_du` | `khong_do_duoc` | `khong_do_duoc` | `None` | 3 |
+
+Cả năm nhánh đều có `main` rc 0, `GITHUB_OUTPUT` trùng từng byte, `lan_cu=day_du` và kết quả `duong_nhanh_co_bang_chung` ở bước 3.
+
+Hai biểu hiện gây loại nhầm lượt khỏi mẫu số G4b ở lượt trước đều được phát hiện bởi các khẳng định mới của `t143`.
+
+## 3. Kiểm mâu thuẫn và lỗi sinh thêm
+
+### Bảng bốn dòng
+
+Quan sát các ca `t114`, `t118`, `t143` trên bản thử bằng cùng phương pháp, rc 0.
+
+| Đang chạy đo được | Luật cũ đo được | `cu` quan sát | `cu_do` | `ton_du` |
+|---|---|---|---|---|
+| Có | Có | `day_du` | `do_duoc` | 0 |
+| Không | Có | `duong_nhanh` | `khong_do_duoc` | `None` |
+| Có | Không | `day_du` | `khong_do_duoc` | `None` |
+| Không | Không | `day_du` | `khong_do_duoc` | `None` |
+
+Khớp mục tiêu 4. Bản thử chưa tích hợp toàn bộ ma trận này vào chính `t118`. A6 đã yêu cầu executor bổ sung khi thi công.
+
+### Tương thích với các ca cũ
+
+- `t117` đạt. `ngu_canh_merge` ném lỗi dẫn tới `day_du, chay`. Các lỗi bóng còn lại giữ output.
+- `t118` đạt. Bảy kỳ vọng `cu_do` theo lý do vẫn gồm ba `do_duoc` và bốn `khong_do_duoc`. Các lỗi đọc ngữ cảnh mới giữ `cu_do=do_duoc` khi cả hai phép phân loại đã đo được.
+- Khi `bong_phan_loai` ném, `goc_so=-` nhưng `oracle_moi` vẫn dựng lại cha thứ nhất từ ba OID còn lại. Đo được `ton_du=0`.
+- Khi `_chay_co_han` ném, cả bốn OID là `-`. Chạy `t117` trên nền và bản thử xác nhận cùng hành vi này. Oracle không đo được, hai bộ đếm đều `None`, G4b vẫn giữ lượt theo `cu`.
+
+Giới hạn mất hẳn dòng bóng ở dòng 82 đúng với bộ thu tại `ops/specs/wp1448-r2/do/thu_thap.py:435,504–505`. Đồ gá B01 xác nhận trường hợp không có dòng bóng, chế độ đang chạy `duong_nhanh` dẫn đến G4b bước 1. Đặc tả đã khai rõ giới hạn ấy.
+
+Không phát hiện lỗi mới do bản vá F01 sinh ra.
+
+## 4. Rà soát nghiệm thu còn lại
+
+### A1 — Phát lại
+
+Đã chạy ba phép đo nhắm đích từ checkout được giao.
+
+```bash
+python3 -B ops/specs/wp1980/do/phat_lai.py . ops
+python3 -B ops/specs/wp1980/do/phat_lai.py . ../../tac/thu1/ops
+python3 -B ops/specs/wp1980/do/phat_lai.py . ../../tac/thu1/ops --gia-loi 300
+```
+
+| Đối chứng | Rc thực | Kết quả |
+|---|---:|---|
+| Nền | 1 | `389/551 khop - DO` |
+| Bản thử | 0 | `551/551 khop - DAT` |
+| Bản thử, giả lỗi 300 | 2 | Một lời gọi `merge-tree` rc 128, `KHONG DO DUOC` |
+
+Cả ba đúng kỳ vọng. Hai lượt thường không có `khong_do_duoc=True`. Toàn bộ 231 lượt đường nhanh trên bản thử có `ngoai_ho_so=0`.
+
+SHA-256 của TSV và script phát lại đều khớp đặc tả.
+
+### A2–A8
+
+| Tiêu chí | Kết quả tự đo |
+|---|---|
+| A2 | Tính lại phân loại và `packet_loop` trên 551 lượt bằng `python3 -B`, rc 0. Đúng 52 + 32 lượt chuyển `chay → bo_qua`, chiều ngược lại 0. |
+| A3 | `t05`, `t11d`, `t12`, `t114` đạt. Giữ được trường hợp đổi tên sang vùng mã. |
+| A4 | AST xác nhận đúng mười hàm `kiem_*`. Trên đồ gá thật của `t114`, gốc cũ và merge một cha đều rc 1, đủ 11 bộ đếm bằng 0. Gốc đúng rc 0, đủ 11 bộ đếm bằng 1. Dùng adapter dữ liệu sẵn có của bộ test. `t54` đạt. |
+| A5 | Bốn ca lease nhắm đích đạt, gồm SHA hỏng, lease còn hạn, nhánh đích khác và cấu trúc workflow. |
+| A6 | F01 đóng theo bằng chứng ở trên. |
+| A7 | Kiểm kê bằng `runpy` cho nền 135/550 ca/đột biến CI, bản thử 136/550. Không mất ca cũ, không đổi tập đích của 550 đột biến. Bộ lease giữ 23/19. |
+| A8 | `git diff --check` rc 0. Phạm vi bốn tệp đủ cho thiết kế. Các cổng trên T chưa đo. |
+
+`git diff --numstat` trên bản thử xác nhận **+108/-30**, khớp từng tệp với dòng 151. Cộng ước tính 100–170 dòng mới vẫn dưới trần 450 dòng thêm của ADR-0053.
+
+## 5. BẢNG LỚP
+
+| `class_slug` | Finding / biểu hiện | Nguồn | Trạng thái | Mức cao nhất còn mở | Cách vá chung và phép kiểm đóng |
+|---|---|---|---|---|---|
+| `shadow-measurement-error-propagation` | F01 lượt trước, hai biểu hiện | WP1980 L1 `4c81a4f` → L2 `98d78b0` | Đóng | Không | Tách trạng thái luật cũ khỏi các bước bóng khác. `t143` đạt 5/5 nhánh, G4b giữ mẫu số, bảng bốn dòng khớp. |
+
+- Lớp mở lượt trước 1, đóng thật 1. Tỷ lệ hội tụ **1/1 = 100%**.
+- Hai biểu hiện đã đóng. Không có lớp mới hoặc tái mở.
+- Finding hiện hành P0 = 0, P1 = 0, P2 = 0, P3 = 0.
+- Năm lớp kế thừa tại dòng 165–173 không tái xuất hiện. F12 lịch sử của wp1959 vẫn ngoài phạm vi.
+
+## 6. Gate và giới hạn bằng chứng
+
+| Trạng thái | Phạm vi |
+|---|---|
+| `passed` | SHA/tree, băm đặc tả và dữ liệu, classifier, so blob, `git diff --check`, ba đối chứng A1, 12 ca CI và 4 ca lease nhắm đích trên bản thử, đối chiếu F01 và bộ thu. |
+| `failed` | Không có phép kiểm nhắm đích sai kỳ vọng. |
+| `skipped` | Không ghi nhận ca bị bỏ qua trong các phép đo đã chạy. |
+| `not_run` | Full suite, chạy riêng N10/N11, Ruff, Windows, CI, `full_mutant_audit`, connector, human audit. |
+| `not_measured` | Ứng viên sản phẩm T, closure và lease do dispatcher xác nhận, độ mới của remote, log GitHub gốc, hành vi runner và receipt terminal của run này. |
+
+**Windows theo ADR-0060 M3:** diff riêng lượt 2 là `not_required` ở bước 3 vì chỉ sửa Markdown. Diff đặc tả tích lũy `HEAD~2..HEAD` vẫn `required` ở bước 2 do `phat_lai.py`. Phân loại lại trên diff sản phẩm T khi có ứng viên.
+
+Snapshot đầu và cuối khớp HEAD, tree, index và trạng thái tracked, untracked, ignored. Không quan sát thấy thay đổi checkout giữa hai mốc. Không gọi mạng, không ghi GitHub, không commit.
+
+Verdict này áp dụng cho đặc tả trước đóng băng. Không cấp quyền thi công hoặc merge.
+
+KET_LUAN: approve

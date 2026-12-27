@@ -85,20 +85,27 @@ def o(ln):
 
 
 def khoi(t, tieu_de):
-    """Các dòng bảng trong mục `tieu_de` (tới tiêu đề `##`/`###` kế tiếp). LỆCH (ValueError) nếu dòng bảng thụt lề hay bảng
-    không phải đúng một dải liền."""
+    """Các dòng của khối bảng trong mục `tieu_de` (tới tiêu đề `##`/`###` kế tiếp), xác định theo RANH GIỚI trước khi xét dạng:
+    khối bắt đầu ở dòng đầu tiên của mục có `|` sau khoảng trắng và kết thúc ở dòng trống đầu tiên sau đó. ValueError (LỆCH) khi
+    mục không có khối, một dòng trong khối không mở và đóng bằng `|` ở cột 0, hay một dòng của mục NGOÀI khối có dấu `|` chưa
+    thoát (hàng bảng thiếu dấu mở đầu, hàng tách bằng dòng trống, bảng thứ hai)."""
     hit = [m.start() for m in re.finditer(r"(?m)^" + re.escape(tieu_de), t)]
     if len(hit) != 1:
         raise ValueError(f"tiêu đề {tieu_de!r} ở đầu dòng xuất hiện {len(hit)} lần")
     a = hit[0] + len(tieu_de)
     m = re.search(r"^#{2,3} ", t[a:], re.M)
-    dong = t[a:a + m.start() if m else len(t)].splitlines()
-    chi_so = [k for k, ln in enumerate(dong) if ln.lstrip().startswith("|")]
-    if any(not dong[k].startswith("|") for k in chi_so):
-        raise ValueError(f"{tieu_de}: dòng bảng thụt lề")
-    if chi_so and chi_so != list(range(chi_so[0], chi_so[-1] + 1)):
-        raise ValueError(f"{tieu_de}: bảng không phải một dải liền")
-    return [dong[k] for k in chi_so]
+    dong = t[a:a + m.start() if m else len(t)].split("\n")[1:]
+    dau = next((k for k, ln in enumerate(dong) if ln.lstrip().startswith("|")), None)
+    if dau is None:
+        raise ValueError(f"{tieu_de}: không có bảng")
+    cuoi = next((k for k in range(dau, len(dong)) if not dong[k].strip()), len(dong))
+    for k in range(dau, cuoi):
+        if not (dong[k].startswith("|") and dong[k].endswith("|")):
+            raise ValueError(f"{tieu_de}: dòng trong khối bảng sai dạng {dong[k][:60]!r}")
+    for k, ln in enumerate(dong):
+        if not dau <= k < cuoi and re.search(r"(?<!\\)\|", ln):
+            raise ValueError(f"{tieu_de}: dòng ngoài khối bảng có dấu | {ln[:60]!r}")
+    return dong[dau:cuoi]
 
 
 def doc_bang(t, ten, lech):
@@ -177,6 +184,16 @@ def lam_meo():
             if t.count(moc) != 1: raise RuntimeError(f"mốc chèn khớp {t.count(moc)} chỗ: {moc[:40]!r}")
             return t.replace(moc, them + moc)
         return f
+    def chen_sau_bang(tieu_de, tao):
+        """Chèn `tao(hàng cuối)` ngay sau hàng cuối của bảng trong mục `tieu_de` (khối tính như `khoi`)."""
+        def f(t):
+            hit = [m.start() for m in re.finditer(r"(?m)^" + re.escape(tieu_de), t)]
+            if len(hit) != 1: raise RuntimeError(f"mốc mục khớp {len(hit)} chỗ: {tieu_de!r}")
+            ds = t.split("\n"); k = t[:hit[0]].count("\n")
+            dau = next(i for i in range(k + 1, len(ds)) if ds[i].lstrip().startswith("|"))
+            cuoi = next(i for i in range(dau, len(ds)) if not ds[i].strip())
+            return "\n".join(ds[:cuoi] + [tao(ds[cuoi - 1])] + ds[cuoi:])
+        return f
     a01 = next(ln for ln in dung_db().splitlines() if ln.startswith("| A01 |"))
     a02 = next(ln for ln in dung_db().splitlines() if ln.startswith("| A02 |"))
     return [
@@ -209,6 +226,13 @@ def lam_meo():
         ("mã lạ ở loai_128", thay("(128, `commit\\n`) | `5t:128` |", "(128, `commit\\n`) | `5x:128` |")),
         ("mã BAD ở nhan", thay("| `nhan` | — | nhận |", "| `nhan` | — | `BAD` |")),
         ("đổi ID A02 thành A01", thay(a02, a02.replace("| A02 |", "| A01 |", 1))),
+        # sáu bản của review lượt 1 của -6 (F01): hàng thiếu dấu | mở đầu liền sau hàng cuối, cả bốn bảng; cột thừa; hàng tách
+        ("N1: hàng trùng không dấu mở đầu cuối bảng", chen_sau_bang("### N1", lambda h: h[1:])),
+        ("N2: hàng trùng không dấu mở đầu cuối bảng", chen_sau_bang("### N2", lambda h: h[1:])),
+        ("I: hàng trùng không dấu mở đầu cuối bảng", chen_sau_bang("### I ", lambda h: h[1:])),
+        ("DB: hàng trùng không dấu mở đầu cuối bảng", chen_sau_bang("### DB", lambda h: h[1:])),
+        ("N2: hàng không dấu mở đầu có cột thừa", chen_sau_bang("### N2", lambda h: "`nhan` | — | `3` | nhận |")),
+        ("N2: hàng tách khỏi bảng bằng dòng trống", chen_sau_bang("### N2", lambda h: "\n| `nhan` | — | `3` |")),
     ]
 
 

@@ -317,15 +317,17 @@ def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False
             "devices": {"ME": {"name": name, "url": url or f"http://127.0.0.1:{relay.port}", "token": "relay-token",
                                "localSecret": "r" * 40, "tunnelId": "abc.asse"}}})
         e.update(env or {})
-        p = subprocess.run(router + command, env=e, input=stdin, capture_output=True, text=True,
-                           encoding="utf-8", timeout=60)
-        out = p.stdout + p.stderr
+        p = subprocess.run(router + command, env=e, input=stdin.encode("utf-8") if isinstance(stdin, str) else stdin,
+                           capture_output=True, timeout=60)
+        stdout, stderr = p.stdout.decode("utf-8").replace("\r\n", "\n"), p.stderr.decode("utf-8").replace("\r\n", "\n")
+        out = stdout + stderr
         assert rc is None or p.returncode == rc, f"exit code {p.returncode}, expected {rc}: {out}"
         assert not any(c in out for c in CREDENTIALS), f"a credential was printed: {out}"
         stray = [{k: v for k, v in q.items() if k not in ("authorization", "x-tunnel-authorization", "x-dkmt-secret")} for q in third.seen]
         assert may_fall_back or not third.seen, f"the fallback service was asked: {stray}, relay ran {relay.ran}: {out}"
         mints = len(minted.read_text().splitlines()) if minted.exists() else 0
-        return SimpleNamespace(out=out, stdout=p.stdout, stderr=p.stderr, here=here, relay=relay, third=third, mints=mints)
+        return SimpleNamespace(out=out, stdout=stdout, stderr=stderr, raw_out=p.stdout, raw_err=p.stderr,
+                               here=here, relay=relay, third=third, mints=mints)
     finally:
         for host in (relay, third, here):
             host.close()
@@ -558,7 +560,7 @@ def router_cases(router, tmp):
     return cases
 
 
-REFUSALS = ("HASH_MISMATCH", "BUSY", "STUCK_WRITE", "BACKUP_FAILED", "WRITE_TIMEOUT", "BAD_PATH", "DRAINING")
+REFUSALS = ("HASH_MISMATCH", "BUSY", "STUCK_WRITE", "BACKUP_FAILED", "WRITE_TIMEOUT", "WRITE_FAILED", "BAD_PATH", "DRAINING")
 GUARD_ARGS = {"path": "t", "content": "x", "expected_sha256": "ab" * 32, "want_sha256": True}
 NO_GUARD = "không có khóa"
 SILENT, CUT = "silent", "cut"
@@ -777,6 +779,12 @@ def far_cases(router, tmp, kind):
     return {f"far:{n}": f for n, f in cases.items()}
 
 
+def check_cli_refusal(raw_out: bytes, raw_err: bytes, want: str) -> None:
+    out_b, err_b = raw_out.replace(b"\r\n", b"\n"), raw_err.replace(b"\r\n", b"\n")
+    assert b"\r" not in out_b and b"\r" not in err_b, (raw_out, raw_err)
+    assert out_b == (want + "\n").encode("utf-8") and err_b == b"[MCP isError]\n", (raw_out, raw_err)
+
+
 def guard_cases(router, tmp, kind):
     """What the host's file guard says reaches the caller, and never becomes a write without it."""
     run = partial(run_case, router, tmp, name="OTHER-PC")
@@ -788,17 +796,27 @@ def guard_cases(router, tmp, kind):
         result = {"content": [{"type": "text", "text": text}], "_dkmt": meta}
         return Host(pc="OTHER-PC", result={**result, "isError": True} if "refused" in meta else result)
 
+    def check_relay(rv):
+        assert rv.relay.ran == ["write_file"] and rv.relay.args[0]["expected_sha256"] == "ab" * 32, (rv.relay.ran, rv.relay.args)
+
     def refusal(code):
-        text = f"DKMT_REFUSED {code}: x"
-        if kind != "cli":
-            r = run(relay=host(text, refused=code), stdin=line, command=[])
-            assert json.loads(r.stdout)["result"]["isError"] is True and text in r.stdout, r.out
-        else:
-            r = run(relay=host(text, refused=code), command=write, rc=1)
-            assert text in r.stdout and r.relay.ran == ["write_file"], r.out
-            r = run(relay=host(text, refused=code), command=write + ["--json"])
-            assert json.loads(r.stdout)["ok"] is False, r.out
-        assert r.relay.ran == ["write_file"] and r.relay.args[0]["expected_sha256"] == "ab" * 32, r.relay.args
+        for text in (f"DKMT_REFUSED {code}: chưa ghi gì — dòng 1\ndòng 2", f"DKMT_REFUSED {code}"):
+            if kind != "cli":
+                r = run(relay=host(text, refused=code), stdin=line, command=[])
+                env = json.loads(r.stdout)
+                res = env["result"]
+                assert env.get("jsonrpc") == "2.0" and env.get("id") == 7 and "ok" not in env, r.out
+                assert res.get("isError") is True and res.get("_dkmt", {}).get("refused") == code and res["content"][0]["text"] == text, r.out
+            else:
+                r = run(relay=host(text, refused=code), command=write, rc=1)
+                check_cli_refusal(r.raw_out, r.raw_err, text)
+                check_relay(r)
+                r = run(relay=host(text, refused=code), command=write + ["--json"])
+                obj = json.loads(r.stdout)
+                res = obj["result"]
+                assert obj.get("ok") is False and res.get("isError") is True and res.get("_dkmt", {}).get("refused") == code, r.out
+                assert res["content"][0]["text"] == text, r.out
+            check_relay(r)
 
     def hash_and_warnings():
         if kind != "cli":
@@ -1330,9 +1348,71 @@ def hostd_cases(hostd: str, router: str, tmp: Path):
             p.kill()
             p.wait()
 
+    def refusal_reaches_router():
+        import gzip
+        with Rig() as r:
+            calls: list[dict] = []
+
+            class Tap(BaseHTTPRequestHandler):
+                def log_message(self, *_):
+                    pass
+
+                def _fwd(self, method: str):
+                    body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                    if method == "POST" and self.path == "/mcp" and body:
+                        is_gz = (self.headers.get("Content-Encoding") or "").lower() == "gzip"
+                        msg = json.loads((gzip.decompress(body) if is_gz else body).decode("utf-8"))
+                        if msg.get("method") == "tools/call":
+                            calls.append(msg)
+                    hdrs = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "content-length", "connection")}
+                    req = Request(f"http://127.0.0.1:{r.old['port']}{self.path}", data=(body if method == "POST" else None), headers=hdrs, method=method)
+                    try:
+                        with build_opener(ProxyHandler({})).open(req, timeout=30) as resp:
+                            st, out, rh = resp.status, resp.read(), resp.headers
+                    except HTTPError as e:
+                        st, out, rh = e.code, e.read(), e.headers
+                    self.send_response(st)
+                    for k, v in rh.items():
+                        if k.lower() not in ("transfer-encoding", "connection", "content-length"):
+                            self.send_header(k, v)
+                    self.send_header("Content-Length", str(len(out)))
+                    self.end_headers()
+                    self.wfile.write(out)
+
+                def do_GET(self):
+                    self._fwd("GET")
+
+                def do_POST(self):
+                    self._fwd("POST")
+
+            tap = ThreadingHTTPServer(("127.0.0.1", 0), Tap)
+            threading.Thread(target=tap.serve_forever, daemon=True).start()
+            try:
+                tunnels = {"devices": {"ME": {"name": PC, "url": f"http://127.0.0.1:{tap.server_address[1]}",
+                                              "token": "t", "localSecret": r.old["localSecret"]}}}
+                env = {**clean_env(r.home), "DKMT_DISABLE_LOOPBACK": "1",
+                       "DKMT_DEVICES_JSON": json.dumps([{"alias": "ME", "name": PC, "deviceId": "d"}]),
+                       "DKMT_TUNNELS_JSON": json.dumps(tunnels)}
+                miss, want = str(r.home / "missing.txt"), "DKMT_REFUSED HASH_MISMATCH: chưa ghi gì\ntệp đích không tồn tại"
+                for idx, cmd in enumerate(([router, "--no-daemon"], [sys.executable, str(HERE / "dc-router.py")])):
+                    for is_js, h in ((False, f"{idx * 2 + 1}" * 64), (True, f"{idx * 2 + 2}" * 64)):
+                        c0 = len(calls)
+                        cli = [*cmd, "call", "write_file", json.dumps({"path": miss, "content": "x", "expected_sha256": h}), "--device", "ME", *(["--json"] if is_js else [])]
+                        p = subprocess.run(cli, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+                        want_p = {"name": "write_file", "arguments": {"path": miss, "content": "x", "expected_sha256": h, "_expectedComputer": PC}}
+                        assert p.returncode == (0 if is_js else 1) and len(calls) == c0 + 1 and calls[-1]["params"] == want_p, (cmd, is_js, len(calls) - c0, calls[-1:])
+                        if is_js:
+                            obj = json.loads(p.stdout.decode("utf-8"))
+                            assert obj["ok"] is False and obj["result"]["isError"] is True and obj["result"]["_dkmt"]["refused"] == "HASH_MISMATCH" and obj["result"]["content"][0]["text"] == want, (cmd, obj)
+                        else:
+                            check_cli_refusal(p.stdout, p.stderr, want)
+            finally:
+                tap.shutdown()
+                tap.server_close()
+
     cases = {f.__name__: f for f in (
         doctor_sees_the_host, tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
-        answers_outlive_the_host, late_command_reopens_the_gate, shutdown_needs_the_secret)}
+        answers_outlive_the_host, late_command_reopens_the_gate, shutdown_needs_the_secret, refusal_reaches_router)}
     for name, replace in (("stop", False), ("start", True)):
         cases[f"waits_for_the_command:{name}"] = partial(waits_for_the_command, replace)
         cases[f"open_terminal_keeps_the_host:{name}"] = partial(open_terminal_keeps_the_host, replace)
@@ -1596,12 +1676,15 @@ def main() -> int:
         todo = {n: f for n, f in cases.items() if not a.only or a.only in n}
 
         def attempt(item) -> bool:
+            import traceback
             name, fn = item
             try:
                 fn()
                 return True
-            except Exception as exc:  # noqa: BLE001 - every failure is reported by name
-                print(f"FAIL {name}: {type(exc).__name__}: {str(exc)[:500]}")
+            except Exception as exc:  # noqa: BLE001 - every failure is reported by name and site
+                tb = traceback.extract_tb(exc.__traceback__)
+                site = f"@{tb[-1].name}:{tb[-1].lineno}" if tb else "@?:0"
+                print(f"FAIL {name}: {type(exc).__name__}{site}: {str(exc)[:500]}")
                 return False
 
         with ThreadPoolExecutor(min(8, 2 * (os.cpu_count() or 1))) as pool:

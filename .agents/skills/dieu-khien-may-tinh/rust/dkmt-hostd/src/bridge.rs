@@ -86,8 +86,9 @@ pub fn sanitize_text(text: &str, secrets: &[String]) -> String {
         }
     }
     if out.chars().count() > 300 {
-        let truncated: String = out.chars().take(297).collect();
-        out = format!("{}...", truncated);
+        let head: String = out.chars().take(148).collect();
+        let tail: String = out.chars().rev().take(149).collect::<Vec<_>>().into_iter().rev().collect();
+        out = format!("{head}...{tail}");
     }
     out
 }
@@ -1217,6 +1218,11 @@ rl.on('line', function hear(line) {
   setTimeout(function run() {
     if (a.until_gone && fs.existsSync(a.until_gone)) return setTimeout(run, 20);
     try {
+      const out = a.outputPath || a.path;
+      if (a.refuse && out.includes(a.refuse) || has('.deny') && a.path === fs.readFileSync(__filename + '.deny', 'utf8')) throw 'Path not allowed';
+      if (a.tear) { fs.writeFileSync(out, 'n'); if (!a.raw_reply) throw 'disk full'; }
+      if (a.drop_out) { try { fs.unlinkSync(out); } catch {} if (a.drop_out === 'dir') fs.mkdirSync(out); return say(m.id, 'wrote ' + out); }
+      if (a.raw_reply) return console.log(JSON.stringify({ jsonrpc: '2.0', id: m.id, ...a.raw_reply }));
       const text = work[p.name](a);
       if (a.meddle) fs.writeFileSync(a.meddle, 'outside');
       say(m.id, text);

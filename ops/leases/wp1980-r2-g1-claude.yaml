@@ -1,0 +1,86 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1980
+packet_id: wp1980
+revision: 2
+generation: 1
+lease_id: wp1980-r2-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp1448
+mission_issue: null
+spec_ref: refs/heads/ops/wp1980-r1-spec@e2c3645128013eb83f655e90caaa8d3e1f989d9a
+spec_path: ops/specs/wp1980-r2.md
+spec_hash: 382d7718ca6bd8061526d3cbcb5b8d1bfe4bc784c8f71f24e4c46cb05219df6c
+spec_sha256_required: 382d7718ca6bd8061526d3cbcb5b8d1bfe4bc784c8f71f24e4c46cb05219df6c
+write_set:
+- ops/ci_duong_nhanh.py
+- ops/ci_duong_nhanh_test.py
+- ops/kiem_lease_pr.py
+- ops/kiem_lease_pr_test.py
+write_set_hash: 1fb02c4f7b34d60fd31f6a8506e7c6b7a01b3a7a2345dfe740522211063720a5
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-27T01:57:38Z'
+  goc_quet: refs/heads/* sau fetch đủ 429 nhánh trong kho gương
+  ket_qua: NGƯỜI_GIỮ 0 cho cả bốn đường dẫn
+branch: agent/wp1980-r2-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 5ffa0ac99a422550e68fe8f741a25913b918bb5d
+start_from_sha: 5ffa0ac99a422550e68fe8f741a25913b918bb5d
+reviewed_sha_required: 5ffa0ac99a422550e68fe8f741a25913b918bb5d
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1980#issuecomment-8109204885
+granted_on_instruction_readback: 'chủ kho 27-12-2026 (giờ Việt Nam): "Duyệt đóng băng wp1980 r2 … Cho cấp lease wp1980 r2/g1: Claude viết mã, Codex review, đúng bốn tệp trong đặc tả."'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1980#issuecomment-8109204885
+recorded_by: Claude Code, phiên session_015GtxrcbqS2EUJPhVJgiJmV
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-27T01:57:58Z'
+heartbeat_at: '2026-12-27T01:57:58Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T01:57:58Z'
+lease_expires_at_utc: '2026-12-28T01:57:58Z'
+packet_attempt: 1
+windows: 'required (chủ kho miễn, #1980 comment 8109024561; lời miễn neo SHA viết khi có head)'
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; A1 đến A8 của đặc tả r2.
+- id: M-2
+  dieu_kien: CI Ubuntu của PR xanh trên head cuối; Windows và full_mutant_audit chỉ được bỏ bằng lời miễn neo đúng head; merge do chủ kho duyệt neo SHA (M7).
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+pham_vi_e: Không chạm E4. Coi là chạm E5; chủ kho đã duyệt băm.

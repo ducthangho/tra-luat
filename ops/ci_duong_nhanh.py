@@ -1084,6 +1084,20 @@ def kiem_land_evidence(kho=ROOT, chay=subprocess.run) -> list[str]:
     return []
 
 
+def kiem_ho_so_land(kho=ROOT, chay=subprocess.run) -> list[str]:
+    """wp1535 (uy nhiem DO7): luat L-6 (`authorization_url`, `authorized_head_sha`) tren TOAN cay `ops/land`. Duong day du co ca
+    `ca_wp1535_cay_that` cua `ops/kiem_ho_so_land_test.py` (chi chay trong `test registry`, bi bo o duong nhanh)."""
+    try:
+        r = chay([sys.executable, "-B", "ops/kiem_ho_so_land.py", "--root", "."], cwd=kho, capture_output=True)
+    except Exception as e:
+        return [f"KHONG DO DUOC: kiem_ho_so_land nem {type(e).__name__}"]
+    if getattr(r, "returncode", None) != 0:
+        dong = _dau_ra(r).strip().splitlines()
+        return [f"kiem_ho_so_land rc={getattr(r, 'returncode', None)}: "
+                + " | ".join([x for x in dong if x.startswith(("TRUOT ", "LOI "))][:3] + dong[-1:])]
+    return []
+
+
 def kiem_xoa_bi_trich(env, chay=subprocess.run, kho=ROOT):
     """Loi (DAU RIENG `xoa tep tai lieu con trich`) khi diff xoa tep ma tai lieu o `dau` con trich; `KHONG DO DUOC` cung la loi."""
     raw = doc_raw_ba_cap(env, chay, kho)
@@ -1115,6 +1129,7 @@ def lenh_kiem_re(env=os.environ, chay=subprocess.run, kho=ROOT, ra=None, bay_gio
            + kiem_lease(doi, kho, chay, bay_gio, ra)
            + kiem_ca_du_lieu(kho, chay)
            + kiem_land_evidence(kho, chay)
+           + kiem_ho_so_land(kho, chay)
            + kiem_xoa_bi_trich(env, chay, kho))
     for x in loi:
         print("DUONG_NHANH: LOI - " + x, file=ra)

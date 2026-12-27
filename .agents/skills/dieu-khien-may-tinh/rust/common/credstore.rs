@@ -3,47 +3,13 @@
 //!
 //! `GWSC1 | salt(16) | nonce(16) | ciphertext | HMAC(mac_key, everything before)`
 
-use crate::sha256::{compress, sha256, sha256_from, INIT};
+use crate::sha256::HmacKey;
 
 pub const MAGIC: &[u8; 5] = b"GWSC1";
 pub const MAX_BLOB: usize = 1_048_576;
 const HEADER: usize = 5 + 16 + 16;
 const TAG: usize = 32;
 const KDF_ITERATIONS: u32 = 200_000;
-
-/// RFC 2104 key with both pads already hashed: every message saves two compressions.
-pub struct HmacKey {
-    inner: [u32; 8],
-    outer: [u32; 8],
-}
-
-impl HmacKey {
-    pub fn new(key: &[u8]) -> Self {
-        let mut block = [0u8; 64];
-        if key.len() > 64 {
-            block[..32].copy_from_slice(&sha256(key));
-        } else {
-            block[..key.len()].copy_from_slice(key);
-        }
-        let pad = |byte: u8| {
-            let mut state = INIT;
-            compress(&mut state, &block.map(|b| b ^ byte));
-            state
-        };
-        Self {
-            inner: pad(0x36),
-            outer: pad(0x5c),
-        }
-    }
-
-    pub fn sign(&self, data: &[u8]) -> [u8; 32] {
-        sha256_from(self.outer, 64, &sha256_from(self.inner, 64, data))
-    }
-}
-
-pub fn hmac_sha256(key: &[u8], data: &[u8]) -> [u8; 32] {
-    HmacKey::new(key).sign(data)
-}
 
 /// RFC 8018 PBKDF2 with HMAC-SHA256.
 pub fn pbkdf2_hmac_sha256(password: &[u8], salt: &[u8], iters: u32, out: &mut [u8]) {
@@ -118,6 +84,7 @@ pub fn decrypt(blob: &[u8], master_key: &str) -> Result<Vec<u8>, &'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sha256::hmac_sha256;
 
     fn unhex(s: &str) -> Vec<u8> {
         (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()

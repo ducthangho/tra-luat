@@ -80,6 +80,10 @@ git fetch origin '+refs/heads/*:refs/remotes/origin/*' 'refs/tags/luu-tru/*:refs
     --bien-nhan-don "$SCRATCH/dot1.json" --bien-nhan-don "$SCRATCH/dot2.json"
 ```
 
+Ba lệnh `--packet` chỉ đụng nhánh nêu bằng `--nhanh <tên>@<SHA40 đầu nhánh>` (lặp được); công cụ không tự nhận nhánh nào. Chạy
+khô không `--nhanh` trước: mục `H4.can_neu_ten` liệt kê nhánh có thể là của packet kèm SHA và packet khác còn lease ở đó. Xem từng
+nhánh, rồi nêu đúng nhánh của packet ở cả lượt khô lẫn lượt làm thật. Nhánh có PR cũ phải nêu ở lệnh `pr` trước khi xoá nhánh.
+
 Phiên Claude Code trên web không xoá được ref (proxy chặn, xem `CLAUDE.md` mục *Đẩy ref*): chạy hai lệnh `nhanh` KHÔNG
 `--ap-dung` để lấy kế hoạch, tạo tag `luu-tru/*` rồi xoá nhánh qua `ops-don-ref.yml` (`hanh_dong` `tao-tag`, rồi `xoa-nhanh`),
 và ghi biên nhận `don_rac.v1` với `che_do: ap_dung`, `lenh` là số run đã dùng. Lấy số run theo tham số `REF` trong log của

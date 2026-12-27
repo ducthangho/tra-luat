@@ -424,16 +424,32 @@ def _host_state_path() -> Path:
     return _home() / ".gemini" / "config" / "dkmt-host-state.json"
 
 
-def _port_owner(port: int) -> str:
+def _usable_secret(secret: object) -> bool:
+    """Same as `usable_secret` in rust/common/netroute.rs, for a value as stored."""
+    return isinstance(secret, str) and re.fullmatch(r"[!-~]{32,}", secret) is not None
+
+
+def _port_proof(secret: str, port: int, challenge: str, pc: str) -> str:
+    """Same as `port_proof` in rust/common/netroute.rs."""
+    text = f"dkmt-port-proof-v1\n{port}\n{challenge}\n{pc.strip().lower()}"
+    return hmac.new(secret.encode("utf-8"), text.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def _port_owner(port: int, secret: str) -> str:
     """Lower-case computer name the bridge on this loopback port puts on every reply, or "".
 
     The bridge names itself even when it refuses a request without the secret. Same rules as
-    `port_owner` in rust/common/netroute.rs: a well-formed HTTP answer, one name, one deadline.
+    `port_owner` in rust/common/netroute.rs: a well-formed HTTP answer, one name, one deadline, and a
+    proof that the port knows `secret`, which is not sent here.
     """
+    if not _usable_secret(secret):
+        return ""
     deadline = time.monotonic() + PORT_OWNER_TIMEOUT
+    challenge = os.urandom(32).hex()
     head = b""
     with socket.create_connection(("127.0.0.1", port), timeout=0.25) as sock:
-        sock.sendall(f"GET /health HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n".encode())
+        ask = f"GET /health HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-DKMT-Challenge: {challenge}\r\nConnection: close\r\n\r\n"
+        sock.sendall(ask.encode())
         while b"\r\n\r\n" not in head:
             sock.settimeout(_remaining_timeout(deadline))
             chunk = sock.recv(4096)
@@ -444,13 +460,20 @@ def _port_owner(port: int) -> str:
     if not re.match(r"HTTP/1\.[01] [2-5][0-9][0-9]( |$)", status):
         return ""
     names: set[str] = set()
+    proof = ""
     for line in lines:
         key, colon, value = line.partition(":")
         if not colon or not key or key != key.strip():
             return ""
+        if key.lower() == "x-dkmt-proof":
+            proof = value.strip()
         if key.lower() == PC_HEADER:
             names.update(v.strip().lower() for v in value.split(","))
-    return names.pop() if len(names) == 1 else ""
+    if len(names) != 1:
+        return ""
+    name = names.pop()
+    known = hmac.compare_digest(proof.encode(), _port_proof(secret, port, challenge, name).encode())
+    return name if known else ""
 
 
 def _same_pc_tunnel(device: dict[str, str], tunnel: dict[str, str] | None) -> dict[str, str] | None:
@@ -468,13 +491,11 @@ def _same_pc_tunnel(device: dict[str, str], tunnel: dict[str, str] | None) -> di
     try:
         state = json.loads(_host_state_path().read_text(encoding="utf-8-sig"))
         port, secret, pc = state["port"], state["localSecret"], state["pc"]
-        if not isinstance(secret, str) or not isinstance(pc, str) or type(port) is not int:
+        if not _usable_secret(secret) or not isinstance(pc, str) or type(port) is not int:
             return None
-        secret = secret.strip()
-        if pc.strip().lower() != this_pc or len(secret) < MIN_DIRECT_SECRET or not 0 < port < 65536:
+        if pc.strip().lower() != this_pc or not 0 < port < 65536:
             return None
-        _assert_header_safe_ascii(secret, "localSecret")
-        if _port_owner(port) != this_pc:
+        if _port_owner(port, secret) != this_pc:
             return None
     except (OSError, ValueError, KeyError, TypeError, IdentityConfigError):
         return None

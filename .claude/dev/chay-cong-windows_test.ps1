@@ -1340,10 +1340,10 @@ for j, v in sorted((d.get('jobs') or {}).items()):
 # job gom chỉ còn Force LF + checkout + setup-python, `timeout-minutes: 10` (t9 canh trần). Đổi LỆNH: `packet-loop selftest` chạy
 # `packet_loop_test_manh.py` (mảnh, sổ ca − `CA_DAI`, không đột biến) thay `packet_loop_test.py`; bước MỚI `gom manh packet-loop (so TAP
 # ca; wp1343)` = `packet_loop_test_manh.py --gom manh --n 16`. Gương: script giữ `packet_loop_test.py` TRỌN + dòng `THAY BẰNG` nêu tên hai bước.
-$DauVanCi = @{ '<workflow>' = '44136fa355b3'; 'gate' = '2ac14592d704'; 'gate-cong-cu' = '3d82f41a1eb5'; 'gate-cong-cu-gop' = 'ade3f0565731'
+$DauVanCi = @{ '<workflow>' = '44136fa355b3'; 'gate' = '2ac14592d704'; 'gate-cong-cu' = '7c1b68681435'; 'gate-cong-cu-gop' = '823855bc2aad'
                'gate-nhanh-gop' = '3d6daa7c4f6c'; 'gate-nhanh-manh' = 'ac39ba6c783c'
-               'gate-ops' = '3382603e4cb1'; 'gate-packet-loop' = '67a508fb841f'; 'gate-packet-loop-manh' = 'c386d4cf83f3'
-               'gate-registry' = 'ee363521ea67' }
+               'gate-ops' = '3382603e4cb1'; 'gate-packet-loop' = '67a508fb841f'; 'gate-packet-loop-manh' = '07420745211b'
+               'gate-registry' = 'aef3ea4debc3' }
 # Trả về các hàng "tên :: đích đuôi" của ci.yml mà script KHÔNG gương và KHÔNG khai tên, cộng các job có dấu vân lệch bảng ghim
 # (`$DauVan`; $null = chỉ bộ so từng dòng — t34 dùng để đo răng riêng từng chốt). Rỗng = gương đủ.
 function Tim-ThieuGuong { param([string]$Ci, [string]$Tep, [string[]]$Nep, [hashtable]$DauVan, [switch]$ChiBoSoTungDong)

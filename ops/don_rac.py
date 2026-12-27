@@ -34,7 +34,7 @@ TUOI_GIU = timedelta(hours=24)                   # D8.tuoi — hằng số, khô
 TUOI_NHANH = timedelta(days=7)                   # D6.tuoi — chỉ lượt quét toàn kho; hằng số, không có cờ đổi
 GIU_SAO_LUU = timedelta(days=90)                 # H17
 RE_SAO_LUU = re.compile(r"^(\d{8}T\d{6}Z)-[0-9a-f]{8}$")
-RE_SHA40 = re.compile(r"^[0-9a-f]{40}$")
+RE_SHA40 = re.compile(r"^[0-9a-f]{40}\Z")   # không dùng `$`: `$` nhận cả LF ở cuối
 RE_M8 = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/issues/\d+#issuecomment-\d+$")
 TRANG_THAI = ("se_lam", "da_lam", "giu", "khong_do_duoc", "loi", "chuyen_lich")
 
@@ -182,6 +182,7 @@ class TienDo:
                 self.lease_theo_cap[(w["blob"], w["path"])] = w
         self._tep_lease = {}
         self._chi_muc = None
+        self.goi_y = {}
 
     def _ref(self, tien_to):
         out = git_ra(self.g, "for-each-ref", "--format=%(refname) %(objectname)", tien_to)
@@ -237,14 +238,23 @@ class TienDo:
         return "khong_do_duoc" if bia is False else "giu"
 
     def nhanh_packet(self, n):
-        """H4: `branch:` của lease có `packet_issue == N` cộng nhánh chứa tệp lease ấy (đo riêng từng nhánh)."""
+        """H4 (#2019): nhánh của packet n là đúng các nhánh người chạy nêu bằng `--nhanh <tên>@<SHA>`; công cụ không suy chủ nhánh từ đâu.
+        `self.khai_n`: nhánh lease của n khai ở `branch:`. `self.goi_y`: nhánh chưa nêu mà lease của n khai, hay mang tên `wp<n>` và có
+        tệp lease của n, kèm ghi chú; chỉ để báo."""
         cua_n = [w for w in self.lease if type(w["lease"].get("packet_issue")) is int and w["lease"]["packet_issue"] == n]
         if not cua_n:
             raise Dung(3, f"không đọc được lease nào của packet {n}")
-        ten = {w["lease"]["branch"] for w in cua_n if isinstance(w["lease"].get("branch"), str)}
-        cap = {(w["blob"], w["path"]) for w in cua_n}
-        ten |= {nh for nh in self.nhanh if cap & set(self.tep_lease_tren(nh))}
-        return {t for t in ten if t in self.nhanh}
+        for ten, sha in self.a.nhanh.items():
+            if ten == self.mac_dinh or self.nhanh.get(ten) != sha:
+                raise Dung(3, f"--nhanh {ten}: là nhánh mặc định, hay máy chủ không có nhánh ấy ở {sha}")
+        self.khai_n = {w["lease"]["branch"] for w in cua_n if isinstance(w["lease"].get("branch"), str)}
+        cap, goc = {(w["blob"], w["path"]) for w in cua_n}, set(self.tep_lease_tren(self.mac_dinh))
+        for t in sorted(set(self.nhanh) - set(self.a.nhanh) - {self.mac_dinh}):
+            tren = set(self.tep_lease_tren(t))
+            if t in self.khai_n or (cap & tren and re.search(rf"(?i)(?<![a-z0-9])wp{n}(?![0-9])", t)):
+                khac = {str(self.lease_theo_cap[c]["lease"].get("packet_issue")) for c in tren - goc} - {str(n)}
+                self.goi_y[t] = "đúng là của packet thì nêu --nhanh" + (f"; còn lease của packet {', '.join(sorted(khac))}" if khac else "")
+        return set(self.a.nhanh)
 
     def pr_cua_packet(self, ds_pr, nhanh_n):
         return [p for p in ds_pr if (p.get("head") or {}).get("ref") in nhanh_n
@@ -380,8 +390,11 @@ def lenh_nhanh(a, bn):
         nhanh_n = td.nhanh_packet(a.packet)
         if a.dot == 1:
             ung_vien = [t for t in nhanh_n if not t.startswith("ops/") and not td.tep_lease_tren(t)]
+            td.goi_y = {t: v for t, v in td.goi_y.items() if not t.startswith("ops/") and not td.tep_lease_tren(t)}
         else:
             ung_vien = list(nhanh_n)
+        for t, v in td.goi_y.items():
+            bn.them("nhanh", t, "chuyen_lich" if a.ap_dung else "giu", td.nhanh[t], "H4.can_neu_ten", ghi_chu=v)
     else:
         ung_vien = [t for t in td.nhanh if t != td.mac_dinh]
     ngay = ngay_theo_sha(td.g, td.nhanh.values()) if a.packet is None else {}
@@ -442,24 +455,42 @@ def dong_pr(a, bn, td, so, sha, loi_noi):
     if not a.ap_dung:
         bn.them("pr", f"#{so}", "se_lam", sha, ghi_chu=loi_noi)
         return
+    def do():
+        p = gh(f"repos/{a.repo}/pulls/{so}")
+        return p["state"], p["head"]["sha"]
     try:
-        gh(f"repos/{a.repo}/issues/{so}/comments", "POST", {"body": loi_noi})
+        if do() != ("open", sha):       # đo lại ngay trước khi đóng; GitHub không có CAS nên đo cả sau khi đóng
+            bn.them("pr", f"#{so}", "khong_do_duoc", sha, ghi_chu="PR đã đổi từ lúc liệt kê")
+            return
         gh(f"repos/{a.repo}/pulls/{so}", "PATCH", {"state": "closed"})
-        trang = gh(f"repos/{a.repo}/pulls/{so}")
+        sau = do()
+        dat = sau == ("closed", sha)
+        if dat:
+            gh(f"repos/{a.repo}/issues/{so}/comments", "POST", {"body": loi_noi})
     except Dung as e:
         bn.them("pr", f"#{so}", "loi", sha, ghi_chu=e.ly_do[:300])
         return
-    bn.them("pr", f"#{so}", "da_lam" if (trang or {}).get("state") == "closed" else "loi", sha, ghi_chu=loi_noi)
+    if dat:
+        bn.them("pr", f"#{so}", "da_lam", sha, ghi_chu=loi_noi)
+    else:
+        bn.them("pr", f"#{so}", "loi", sha, ghi_chu=f"sau khi đóng: {sau[0]} ở {sau[1]}; head đổi giữa chừng thì xem rồi mở lại PR")
 
 
 def lenh_pr(a, bn):
     td = TienDo(a)
     if a.packet is not None:
         nhanh_n = td.nhanh_packet(a.packet)
-        chung_minh_land(td, a.packet, a.land_pr, nhanh_n)
-        for p in td.pr_cua_packet(td.pr_mo, nhanh_n):
-            if p.get("number") != a.land_pr:
-                dong_pr(a, bn, td, p["number"], p["head"].get("sha"), f"Thay bởi #{a.land_pr} (đã land) — ADR-0070 D7.")
+        chung_minh_land(td, a.packet, a.land_pr, nhanh_n | td.khai_n)
+        for p in td.pr_cua_packet(td.pr_mo, nhanh_n | set(td.goi_y)):
+            ten, sha = p["head"]["ref"], p["head"].get("sha")
+            if p.get("number") == a.land_pr:
+                continue
+            if ten in td.goi_y:
+                bn.them("pr", f"#{p['number']}", "chuyen_lich" if a.ap_dung else "giu", sha, "H4.can_neu_ten", ghi_chu=f"{ten}: {td.goi_y[ten]}")
+            elif sha != td.nhanh[ten]:
+                bn.them("pr", f"#{p['number']}", "khong_do_duoc", sha, ghi_chu="head.sha lệch SHA đã nêu")
+            else:
+                dong_pr(a, bn, td, p["number"], sha, f"Thay bởi #{a.land_pr} (đã land) — ADR-0070 D7.")
         return
     for p in td.pr_mo:
         h = p.get("head") or {}
@@ -820,6 +851,7 @@ def phan_tich(argv):
         p.add_argument("--ap-dung", action="store_true", help="làm thật; thiếu cờ này là chạy khô")
         p.add_argument("--packet", type=int)
         p.add_argument("--ban-ghi-m8", help="URL comment bản ghi M8 (bắt buộc khi có --packet)")
+        p.add_argument("--nhanh", action="append", default=[], metavar="TEN@SHA40", help="nhánh của packet kèm SHA đầu nhánh; lặp được")
         if ten == "nhanh":
             p.add_argument("--dot", type=int, choices=(1, 2))
             p.add_argument("--nha-lease", help="SHA40 commit nhả lease (bắt buộc ở đợt 2)")
@@ -849,6 +881,10 @@ def phan_tich(argv):
         raise Dung(2, "--packet đòi --ban-ghi-m8 là URL comment trên Issue")
     if a.packet is None and a.ban_ghi_m8:
         raise Dung(2, "--ban-ghi-m8 chỉ đi với --packet")
+    neu = [x.rpartition("@")[::2] for x in a.nhanh]
+    a.nhanh = dict(neu)
+    if neu and (a.packet is None or len(a.nhanh) != len(neu) or not all(t and RE_SHA40.match(s) for t, s in neu)):
+        raise Dung(2, "--nhanh đòi --packet, dạng <tên>@<SHA40>, mỗi nhánh một lần")
     nha = getattr(a, "nha_lease", None)
     if getattr(a, "dot", None) == 2 and not (nha and RE_SHA40.match(nha)):
         raise Dung(2, "--dot 2 đòi --nha-lease SHA40")

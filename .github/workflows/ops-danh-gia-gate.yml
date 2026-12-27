@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m pip install --quiet PyYAML==6.0.3
+      - run: python3 -m pip install --quiet PyYAML==6.0.5
       - run: python3 ops/danh_gia_gate.py sinh --run "$RUN_ID" --attempt "$RUN_ATTEMPT" --out "out/danh-gia-gate-output-$RUN_ID.txt"
         env:
           GH_TOKEN: ${{ github.token }}

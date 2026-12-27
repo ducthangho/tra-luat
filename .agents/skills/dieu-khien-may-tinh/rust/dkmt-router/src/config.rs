@@ -3,7 +3,7 @@
 pub use crate::appconfig::{parse_transport_mode, AppConfig};
 pub use crate::basics::*;
 use crate::cloud;
-use crate::netroute::port_owner;
+use crate::netroute::{port_owner, usable_secret};
 use crate::osutil::{atomic_write_private, find_executable, run_with_timeout, FileLock};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -182,7 +182,7 @@ impl Loaded {
             &read_host_state(&self.env.host_state_path())?,
         )?;
         let port = parse_basic_url(&entry.url).ok()?.port;
-        let owner = port_owner(port, PORT_OWNER_LIMIT)?;
+        let owner = port_owner(port, &entry.local_secret, PORT_OWNER_LIMIT)?;
         (owner == device.name.trim().to_lowercase()).then_some(entry)
     }
 }
@@ -198,13 +198,13 @@ fn same_pc_entry(
 ) -> Option<TunnelEntry> {
     let text = |k: &str| state.get(k).and_then(|v| v.as_str()).unwrap_or("").trim();
     let same = |name: &str| name.trim().eq_ignore_ascii_case(this_pc.trim());
-    let secret = text("localSecret");
+    // As stored: a host with this secret must read the very same text.
+    let secret = state.get("localSecret")?.as_str()?;
     let port = u16::try_from(state.get("port")?.as_u64()?).ok().filter(|p| *p != 0)?;
     if this_pc.trim().is_empty()
         || !same(&device.name)
         || !same(text("pc"))
-        || secret.len() < MIN_DIRECT_SECRET
-        || assert_header_safe_ascii(secret, "localSecret").is_err()
+        || !usable_secret(secret)
     {
         return None;
     }

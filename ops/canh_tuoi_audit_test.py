@@ -79,7 +79,7 @@ MONG_WF = {"name": "canh-tuoi-audit", "on": {"schedule": [{"cron": "41 */6 * * *
            "concurrency": {"group": "canh-tuoi-audit", "cancel-in-progress": False}}
 MONG_BUOC = ({"uses": "actions/checkout@v4", "with": {"persist-credentials": False}},
              {"uses": "actions/setup-python@v5", "with": {"python-version": "3.12"}},
-             {"run": "python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0"},
+             {"run": "python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0"},
              {"run": "python ops/canh_tuoi_audit.py", "env": {"GH_TOKEN": BT + " github.token }}", "B2_RUN_ID": BT + " github.run_id }}",
                                                                "B2_RUN_ATTEMPT": BT + " github.run_attempt }}"}})
 
@@ -141,7 +141,7 @@ def kiem_hinh(tho):
 
 W = W_TEP.read_text(encoding="utf-8")
 B1, B2, B3, B4 = ("      - uses: actions/checkout@v4\n", "      - uses: actions/setup-python@v5\n",
-                  "      - run: python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0\n", "      - run: python ops/canh_tuoi_audit.py\n")
+                  "      - run: python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0\n", "      - run: python ops/canh_tuoi_audit.py\n")
 ENV4, RO = W.partition(B4)[2], "    runs-on: ubuntu-latest\n"
 CUOI = "          B2_RUN_ATTEMPT: " + BT + " github.run_attempt }}\n"
 KHOA_CAM = (("if", "if", "false"), ("coe", "continue-on-error", "true"), ("name", "name", "x"), ("id", "id", "x"), ("shell", "shell", "bash"),

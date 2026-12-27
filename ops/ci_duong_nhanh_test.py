@@ -34,6 +34,7 @@ from __future__ import annotations
 import ast
 import concurrent.futures
 import contextlib
+import errno
 import importlib.util
 import io
 import json
@@ -799,6 +800,7 @@ def t18_main_khong_ghi_duoc_output_thi_do():
 # ---------------------------------------------------------------- `kiem-re`
 CA_DU_LIEU_GOI: list = []
 LAND_GOI: list = []
+L6_GOI: list = []
 
 
 def chay_that_bo_ca_du_lieu(argv, **kw):
@@ -806,6 +808,9 @@ def chay_that_bo_ca_du_lieu(argv, **kw):
     if "ops/land_evidence_nguon.py" in argv:
         LAND_GOI.append(list(argv))
         return KQ(0, b"TONG: DAT\n")
+    if "ops/kiem_ho_so_land.py" in argv:
+        L6_GOI.append(list(argv))
+        return KQ(0, "TỔNG: 1/1 · rc=0\n".encode())
     if "ops/lease_publish_test.py" in argv:
         CA_DU_LIEU_GOI.append(list(argv))
         return KQ(0, b"DAT\n")
@@ -1745,6 +1750,56 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
                  f"{nhan}: chuoi khong vong qua gioi han phan giai phai DO, dung mot dong TREO tu dau chuoi: {pd}")
 
 
+@ca
+def t144_loi_duyet_cay_in_errno_va_noi_goi():
+    """`OSError` tran gom nhieu ma loi: dong KHONG DO DUOC phai in ten va so errno cung NOI GOI (`os.walk` hay `os.stat`), kem dung
+    duong dan (#2015). errno va duong dan DOC LAP: thieu cai nay khong lam mat cai kia. Cac loi trung nhau trong mot lan duyet van ra du dong."""
+    m = nap_module()
+    that = {"scandir": os.scandir, "stat": os.stat}
+
+    def loi_gia(so, duong):
+        e = OSError("loi gia") if so is None else OSError(so, "loi gia")
+        e.filename = duong
+        return e
+
+    def do(**loi):   # ten ham cua `os` -> {duong dan: ngoai le nem ra khi ham ay cham dung duong ay}
+        def gia(ham):
+            def goi(p=".", *a, **k):
+                if isinstance(p, str) and p in loi[ham]:
+                    raise loi[ham][p]
+                return that[ham](p, *a, **k)
+            return goi
+        with mock.patch.multiple(os, **{h: gia(h) for h in loi}):
+            return m.kiem_symlink_treo_ca_cay(kho)
+
+    def dong(e, ten, so, noi):
+        return ("KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: "
+                f"{type(e).__name__}[{ten}/{so}] tai {noi}: {e.filename!r}")
+    with _cay_tam(NEN_DIA) as kho:
+        b = str(kho / "ops" / "specs")
+        bang(m.kiem_symlink_treo_ca_cay(kho) == [], "doi chung: khong tiem loi thi khong dong nao")
+        ma = [(x, getattr(errno, x), b) for x in ("EIO", "EMFILE", "ENOMEM", "ENOENT")]
+        ma += [("khong_ro", 10 ** 6, b), ("khong_ro", None, None), ("EMFILE", errno.EMFILE, None), ("khong_ro", None, b)]
+        for ham, noi in (("scandir", "os.walk"), ("stat", "os.stat")):
+            for ten, so, duong in ma:
+                e = loi_gia(so, duong)
+                mong = [dong(e, ten, so, noi)]
+                duoc = do(**{ham: {b: e}})
+                bang(duoc == mong, f"{noi} {ten}/{so} {duong!r}: mong {mong}, duoc {duoc}")
+        # nhieu thu muc loi trong MOT lan duyet, du kieu trung nhau: cung errno, cung noi, cung duong dan None, ca dong y het
+        loi, mong = {"scandir": {}, "stat": {}}, []
+        for i, (ham, noi) in enumerate((("scandir", "os.walk"), ("stat", "os.stat")) * 6):
+            d = kho / "ops" / f"n{i}"
+            if i in (4, 5, 10, 11):   # khac cha, cung ten cuoi, moi noi goi mot cap
+                d = d / "cung"
+            d.mkdir(parents=True)
+            ten, co_duong = ("EIO" if i < 2 else "EMFILE"), i not in (6, 7, 8, 9)
+            e = loi[ham][str(d)] = loi_gia(getattr(errno, ten), str(d) if co_duong else None)
+            mong.append(dong(e, ten, e.errno, noi))
+        duoc = do(**loi)
+        bang(sorted(duoc) == sorted(mong), f"nhieu thu muc loi: moi loi dung mot dong, mong {mong}, duoc {duoc}")
+
+
 def _tao_socket(thu_muc, ten):
     """Socket UNIX tai `thu_muc/ten`; bind bang ten TUONG DOI vi duong dan socket co tran do dai."""
     cu = os.getcwd()
@@ -2268,6 +2323,27 @@ def t55_kiem_re_chay_validator_land_toan_cay():
          "validator land DO phai thanh loi; DAT thi khong loi")
 
 
+@ca
+def t1535_kiem_re_chay_luat_l6_toan_cay():
+    """wp1535, uy nhiem DO7: `kiem-re` goi `ops/kiem_ho_so_land.py --root .` DUNG mot lan; ma thoat khac khong hay ngoai le
+    thi ra dung mot loi neu ten ho so truot; ma khong thi khong loi."""
+    m = nap_module()
+    with kho_that(nhanh_pr={"ops/land/x.yaml": "a: 1\n"}) as (kho, goc, dau):
+        L6_GOI.clear()
+        rc, log = kiem_re(m, kho, goc, dau)
+        bang(rc == 0 and len(L6_GOI) == 1 and L6_GOI[0][-3:] == ["ops/kiem_ho_so_land.py", "--root", "."],
+             f"kiem-re phai goi luat L-6 DUNG mot lan tren toan cay: rc={rc} goi={L6_GOI}: {log}")
+    dong = "DAT ops/land/a-land-evidence.yaml — du\nTRUOT ops/land/b-land-evidence.yaml — trượt\nDAT ops/land/c-land-evidence.yaml — du\nTỔNG: x\n"
+    for rc in (1, 2, 3, None):
+        loi = m.kiem_ho_so_land(ROOT_THAT, lambda a, rc=rc, **k: KQ(rc, dong.encode()))
+        bang(len(loi) == 1 and f"kiem_ho_so_land rc={rc}:" in loi[0] and "TRUOT ops/land/b-land-evidence.yaml" in loi[0], f"rc={rc}: {loi}")
+
+    def nem(*a, **k):
+        raise OSError("x")
+    bang(m.kiem_ho_so_land(ROOT_THAT, nem) == ["KHONG DO DUOC: kiem_ho_so_land nem OSError"], "ngoai le phai thanh KHONG DO DUOC")
+    bang(m.kiem_ho_so_land(ROOT_THAT, lambda a, **k: KQ(0, b"")) == [], "rc 0 thi khong loi")
+
+
 # A7c (dac ta CI-LAN-LUU-TRU r1, muc tap cho phep): bo dau do CO DINH tren bon tien to; moi dau do phai bi DUNG validator da uy
 # nhiem bat, bang DAU RIENG cua no. Validator du lieu = tap cho phep tru buoc setup va tru `ci-duong-nhanh selftest` (buoc
 # chua chinh harness nay — chay no la de quy). Lenh lay tu CHINH ci.yml; buoc mang `che_do` thi khong con o duong nhanh.
@@ -2285,6 +2361,9 @@ DAU_DO = {   # ten: (thay doi tren cay, buoc phai bat, dau rieng trong dau ra)
     # DO6: xoa (gia tri None) tep ma mot ADR trong `docs/adr/` trich. doc-claims-check coi tep da xoa trong lich su la PATH_DELETED
     # (advisory, rc=0) tren CA HAI duong; nen diff van duong nhanh va kiem-re (`kiem_xoa_bi_trich`) DO.
     "DO6": ({"ops/land/pr909-wp748-r25-land-evidence.yaml": None}, KIEM_RE, "xoa tep tai lieu con trich ['ops/land/pr909-wp748-r25-land-evidence.yaml']"),
+    # DO7 (wp1535): them mot dong chu thich vao ho so ma `MIEN_TRU` da ghim bam; `land_evidence_nguon` van DAT, chi luat L-6 DO. Sua ho so
+    # ay cho dung thi bam lech, nen PR do phai go muc mien tru va doi mau nay cung luc.
+    "DO7": ("doi_ho_so_mien_tru", KIEM_RE, "kiem_ho_so_land rc=3: LOI ops/land/pr1614-wp1604-land-evidence.yaml"),
 }
 
 
@@ -2336,7 +2415,7 @@ UY_NHIEM = {
     ('gate-registry', 'cài rg cho G5 (cài xong đo lại)'): 'cai_dat',
     ('gate-registry', 'cài Ruff 0.17.8 và in probe dương'): 'cai_dat',
     ('gate-registry', 'G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6'): 'khong_doi_mau',
-    ('gate-registry', 'test registry (phạm vi + các bộ chưa được nối)'): 'uy_nhiem: DO4 -> kiem-re (kiem_land_evidence); bo con lai khong_doi_mau',
+    ('gate-registry', 'test registry (phạm vi + các bộ chưa được nối)'): 'uy_nhiem: DO4, DO7 -> kiem-re (kiem_land_evidence, kiem_ho_so_land); bo con lai khong_doi_mau',
     ('gate-nhanh-manh', 'chạy mảnh nhanh_don_duoc (targeted_mutant_gate)'): 'khong_doi_mau',
     ('gate-nhanh-manh', 'actions/upload-artifact@v4'): 'cai_dat',
     ('gate-nhanh-gop', 'actions/download-artifact@v4'): 'cai_dat',
@@ -2366,6 +2445,8 @@ def t58_bang_uy_nhiem_phu_dung_buoc_bi_bo():
     la = {k: v for k, v in UY_NHIEM.items() if v not in ("khong_doi_mau", "cai_dat", "chua_do")
           and not (v.startswith("uy_nhiem: DO") and "-> kiem-re (" in v)}
     bang(not la, f"gia tri uy nhiem la: {la}")
+    dk = next(v for (job, ten), v in UY_NHIEM.items() if job == "gate-registry" and ten.startswith("test registry"))
+    bang(re.findall(r"DO\d+", dk) == ["DO4", "DO7"] and "kiem_land_evidence, kiem_ho_so_land" in dk, f"dong `test registry` phai tro DO4 va DO7: {dk}")
     gia = [k for k, v in UY_NHIEM.items() if v == "cai_dat" and not k[1].startswith(CAI_DAT_HOP_LE)]
     bang(not gia, f"chi buoc cai cong cu / tai artifact duoc gan cai_dat (cross-review offline luot 2-3): {gia}")
 
@@ -2533,7 +2614,7 @@ def t56d_phan_hang_het_han_khong_thanh_giet():
 @ca
 def t56_dau_do_bi_bat_tren_duong_nhanh():
     """A7c: tren worktree tam cua kho THAT (du ref cho bia mo lease), doi chung (them mot tep ho so lanh) phai ra duong nhanh va
-    DAT o moi validator cua harness; moi dau do DO1-DO6 phai ra duong nhanh roi lam DO dung buoc uy nhiem voi dau rieng. Ma `ci_duong_nhanh.py` lay tu cay dang do."""
+    DAT o moi validator cua harness; moi dau do DO1-DO7 phai ra duong nhanh roi lam DO dung buoc uy nhiem voi dau rieng. Ma `ci_duong_nhanh.py` lay tu cay dang do."""
     bang(os.environ.get("CI_DUONG_NHANH_DAU_DO") is None, "harness dau do bi goi long nhau (de quy)")
     bang(TAP_CHO_PHEP - BUOC_SETUP - {BUOC_HARNESS} == {"bien-nhan v2 selftest", "eol-policy survey", "doc-claims-check strict"},
          "tap validator du lieu lech tap cho phep")
@@ -2557,6 +2638,9 @@ def t56_dau_do_bi_bat_tren_duong_nhanh():
                 p = wt / "ops/reviews/wp461-review-1-codex-verdict.receipt.yaml"
                 p.write_text(re.sub(r"(verdict_sha256: )[0-9a-f]{64}", r"\g<1>" + "0" * 64, p.read_text(encoding="utf-8"), count=1),
                              encoding="utf-8")
+            elif thay == "doi_ho_so_mien_tru":
+                with (wt / "ops/land/pr1614-wp1604-land-evidence.yaml").open("ab") as f:
+                    f.write(b"# DO7\n")
             else:
                 for d, nd in thay.items():
                     (wt / d).unlink() if nd is None else (wt / d).write_bytes(nd)
@@ -2576,7 +2660,6 @@ def t56_dau_do_bi_bat_tren_duong_nhanh():
                  f"{ten}: phan loai phai ra duong nhanh (khong thi validator duong nhanh khong chay): {pl.stdout[-200:]!r}")
             for buoc_ten in (VALIDATOR_HARNESS if can is None else [can]):
                 lenh = _lenh_validator(buoc_ten)
-                lenh = "python ops/ci_duong_nhanh.py kiem-re" if buoc_ten == KIEM_RE and lenh else lenh
                 if lenh is None:
                     kq[buoc_ten] = (None, "vang o duong nhanh")
                     continue
@@ -2588,6 +2671,7 @@ def t56_dau_do_bi_bat_tren_duong_nhanh():
             else:
                 rc, ra = kq[can]
                 bang(rc not in (None, 0) and dau in ra, f"{ten}: buoc {can!r} phai DO voi dau {dau!r}, duoc rc={rc}: {ra[-300:]}")
+                bang(ten != "DO7" or ", 1 loi)" in ra, f"DO7: chi luat L-6 duoc DO, `land_evidence_nguon` phai DAT: {ra[-300:]}")
     finally:
         subprocess.run(["git", "-C", str(ROOT_THAT), "worktree", "remove", "--force", str(wt)], capture_output=True)
         shutil.rmtree(tam, ignore_errors=True)
@@ -4525,7 +4609,7 @@ def t141_pr_ngu_canh_merge_hong_ve_day_du():
 
 
 _KIEM_RE_GOI = ("kiem_yaml", "kiem_loai_tep", "kiem_diff_check", "kiem_nhi_phan", "kiem_mode_git", "kiem_symlink_treo_ca_cay", "kiem_lease",
-                "kiem_ca_du_lieu", "kiem_land_evidence", "kiem_xoa_bi_trich")
+                "kiem_ca_du_lieu", "kiem_land_evidence", "kiem_ho_so_land", "kiem_xoa_bi_trich")
 
 
 @ca
@@ -5614,7 +5698,20 @@ DOT_BIEN = [
     ("vong_khong_phat_hien", _ma("            if dd in tren:\n", "            if False:\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
     ("vong_chi_so_thu_muc_cha", _ma("            if dd in tren:\n", "            if dd == danh_tinh(goc):\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
     ("vong_bao_ca_tham_lai_khong_vong", _ma("            if dd in tren:\n", "            da = to_tien.setdefault('', set())\n            moi = dd not in da\n            da.add(dd)\n            if dd in tren or not moi:\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
-    ("vong_danh_tinh_nuot_loi", _ma("            khong_doc_duoc(e)\n            return None\n", "            return None\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
+    ("vong_danh_tinh_nuot_loi", _ma("            khong_doc_duoc(e, \"os.stat\")\n            return None\n", "            return None\n"), ("t20zm_vong_symlink_thu_muc_do_va_khong_bung_no",)),
+    # #2015: dong KHONG DO DUOC thieu ten errno, thieu so, thieu hay sai noi goi
+    ("loi_duyet_bo_errno", _ma("{type(e).__name__}[{ma}] tai", "{type(e).__name__} tai"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_bo_ten_errno", _ma("{errno.errorcode.get(e.errno, 'khong_ro')}/{e.errno}", "{e.errno}"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_bo_so_errno", _ma("'khong_ro')}/{e.errno}\"", "'khong_ro')}\""), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_bo_noi_goi", _ma("[{ma}] tai {noi}: ", "[{ma}]: "), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_stat_ghi_nham_walk", _ma('khong_doc_duoc(e, "os.stat")', "khong_doc_duoc(e)"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_walk_ghi_nham_stat", _ma('noi="os.walk"', 'noi="os.stat"'), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_bo_qua_khi_errno_la", _ma("        ma = f\"{errno.errorcode", "        if e.errno not in errno.errorcode:\n            return\n        ma = f\"{errno.errorcode"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_chi_ghi_loi_dau", _ma("        ma = f\"{errno.errorcode", "        if loi:\n            return\n        ma = f\"{errno.errorcode"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_gop_theo_errno", _ma("        loi.append(\"KHONG DO DUOC: khong duyet", "        if any(f\"[{ma}]\" in x for x in loi):\n            return\n        loi.append(\"KHONG DO DUOC: khong duyet"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_gop_dong_y_het", _ma("        loi.append(\"KHONG DO DUOC: khong duyet", "        if any(x.endswith(f\"[{ma}] tai {noi}: {e.filename!r}\") for x in loi):\n            return\n        loi.append(\"KHONG DO DUOC: khong duyet"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_gop_theo_ten_cuoi", _ma("        loi.append(\"KHONG DO DUOC: khong duyet", "        if e.filename and any(f\"[{ma}] tai {noi}: \" in x and x.endswith(os.path.basename(e.filename) + \"'\") for x in loi):\n            return\n        loi.append(\"KHONG DO DUOC: khong duyet"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
+    ("loi_duyet_mat_errno_khi_thieu_duong", _ma("        ma = f\"{errno.errorcode", "        if e.filename is None:\n            e.errno = None\n        ma = f\"{errno.errorcode"), ("t144_loi_duyet_cay_in_errno_va_noi_goi",)),
     # (4) khu trung thu muc DA VAO (toan cuc, im lang): lot chuoi khong vong khi thu tu ten dua duong ngan toi truoc
     ("chuoi_khu_trung_da_vao_toan_cuc", (MA, lambda vb: thay_mot(thay_mot(vb, _NEO_TREN, _NEO_TREN + "        to_tien.setdefault('', set()).update(tren)\n"), "            if dd in tren:\n", "            if dd in to_tien[''] and dd not in tren:\n                continue\n            if dd in tren:\n")), ("t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do",)),
     # (5) la: bo chot tep thuong; noi danh sach cho phep them FIFO / socket; doc la KHONG theo symlink
@@ -5659,6 +5756,12 @@ DOT_BIEN += [
     ("wp1113_land_bo_kiem_rc", _ma("    if getattr(r, \"returncode\", None) != 0:\n        return [f\"land_evidence_nguon", "    if False:\n        return [f\"land_evidence_nguon"), ("t55_kiem_re_chay_validator_land_toan_cay",)),
     ("wp1113_dau_do_bo_t26", _ma('CA_DU_LIEU = ("t23_MOI_lease_THAT_trong_kho_phai_QUA", "t26_moi_bien_nhan_review_phai_khop_BAM_tep_no_tro_toi",', 'CA_DU_LIEU = ("t23_MOI_lease_THAT_trong_kho_phai_QUA",'), ("t56_dau_do_bi_bat_tren_duong_nhanh",)),
     ("wp1113_dau_do_bo_land", _ma("           + kiem_land_evidence(kho, chay)\n", "           + []\n"), ("t56_dau_do_bi_bat_tren_duong_nhanh",)),
+    ("wp1535_kiem_re_bo_l6", _ma("           + kiem_ho_so_land(kho, chay)\n", "           + []\n"), ("t1535_kiem_re_chay_luat_l6_toan_cay",)),
+    ("wp1535_l6_bo_kiem_rc", _ma("    if getattr(r, \"returncode\", None) != 0:\n        dong = ", "    if False:\n        dong = "), ("t1535_kiem_re_chay_luat_l6_toan_cay",)),
+    ("wp1535_l6_rc3_cho_qua", _ma("    if getattr(r, \"returncode\", None) != 0:\n        dong = ", "    if r.returncode == 1:\n        dong = "), ("t1535_kiem_re_chay_luat_l6_toan_cay",)),
+    ("wp1535_l6_khong_neu_ten", _ma('[x for x in dong if x.startswith(("TRUOT ", "LOI "))][:3] + dong[-1:]', "dong[-1:]"), ("t1535_kiem_re_chay_luat_l6_toan_cay",)),
+    ("wp1535_l6_nem_cho_qua", _ma('        return [f"KHONG DO DUOC: kiem_ho_so_land nem {type(e).__name__}"]', "        return []"), ("t1535_kiem_re_chay_luat_l6_toan_cay",)),
+    ("wp1535_dau_do_bo_l6", _ma("           + kiem_ho_so_land(kho, chay)\n", "           + []\n"), ("t56_dau_do_bi_bat_tren_duong_nhanh",)),
     ("wp1113_xoa_trich_tat", _ma("           + kiem_xoa_bi_trich(env, chay, kho))", "           + [])"), ("t56_dau_do_bi_bat_tren_duong_nhanh",)),
     ("wp1113_xoa_trich_rc0_rong_la_khop", _ma("isinstance(ra, (bytes, bytearray)) or not ra:", "isinstance(ra, (bytes, bytearray)):"), ("t57_xoa_tep_tai_lieu_con_trich_kiem_re_do",)),
     ("wp1113_xoa_trich_tren_goc", _ma("+ [hop, \"--\", *TAI_LIEU_TRICH]", "+ [env.get(BIEN_GOC) or \"\", \"--\", *TAI_LIEU_TRICH]"),

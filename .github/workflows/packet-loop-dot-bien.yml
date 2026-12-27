@@ -36,7 +36,7 @@ jobs:
       - name: cài PyYAML + jsonschema + rg
         shell: bash
         run: |
-          python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+          python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
           bash ops/cai_cong_cu.sh rg
       - name: packet-loop bảng đột biến (mảnh)
         shell: bash

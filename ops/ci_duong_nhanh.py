@@ -101,6 +101,7 @@ ba loại khoảng trắng có bị tắt rộng hơn ba loại đó không).
 """
 from __future__ import annotations
 
+import errno
 import os
 import re
 import shutil
@@ -836,8 +837,11 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
     bo_qua = shutil.ignore_patterns(*BO_QUA_NHU_T82)
     loi = []
 
-    def khong_doc_duoc(e):
-        loi.append(f"KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: {type(e).__name__}: {getattr(e, 'filename', '')!r}")
+    def khong_doc_duoc(e, noi="os.walk"):
+        # in errno và nơi gọi: `OSError` trần gom ELOOP, EMFILE, ENOMEM..., thiếu mã thì một lần đỏ chập chờn không truy được (#2015)
+        ma = f"{errno.errorcode.get(e.errno, 'khong_ro')}/{e.errno}"
+        loi.append("KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: "
+                   f"{type(e).__name__}[{ma}] tai {noi}: {getattr(e, 'filename', '')!r}")
 
     def tuong_doi(p):
         return os.path.relpath(p, kho).replace(os.sep, "/")
@@ -847,7 +851,7 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
         try:
             st = os.stat(p)
         except OSError as e:
-            khong_doc_duoc(e)
+            khong_doc_duoc(e, "os.stat")
             return None
         return st.st_dev, st.st_ino
 
@@ -1080,6 +1084,20 @@ def kiem_land_evidence(kho=ROOT, chay=subprocess.run) -> list[str]:
     return []
 
 
+def kiem_ho_so_land(kho=ROOT, chay=subprocess.run) -> list[str]:
+    """wp1535 (uy nhiem DO7): luat L-6 (`authorization_url`, `authorized_head_sha`) tren TOAN cay `ops/land`. Duong day du co ca
+    `ca_wp1535_cay_that` cua `ops/kiem_ho_so_land_test.py` (chi chay trong `test registry`, bi bo o duong nhanh)."""
+    try:
+        r = chay([sys.executable, "-B", "ops/kiem_ho_so_land.py", "--root", "."], cwd=kho, capture_output=True)
+    except Exception as e:
+        return [f"KHONG DO DUOC: kiem_ho_so_land nem {type(e).__name__}"]
+    if getattr(r, "returncode", None) != 0:
+        dong = _dau_ra(r).strip().splitlines()
+        return [f"kiem_ho_so_land rc={getattr(r, 'returncode', None)}: "
+                + " | ".join([x for x in dong if x.startswith(("TRUOT ", "LOI "))][:3] + dong[-1:])]
+    return []
+
+
 def kiem_xoa_bi_trich(env, chay=subprocess.run, kho=ROOT):
     """Loi (DAU RIENG `xoa tep tai lieu con trich`) khi diff xoa tep ma tai lieu o `dau` con trich; `KHONG DO DUOC` cung la loi."""
     raw = doc_raw_ba_cap(env, chay, kho)
@@ -1111,6 +1129,7 @@ def lenh_kiem_re(env=os.environ, chay=subprocess.run, kho=ROOT, ra=None, bay_gio
            + kiem_lease(doi, kho, chay, bay_gio, ra)
            + kiem_ca_du_lieu(kho, chay)
            + kiem_land_evidence(kho, chay)
+           + kiem_ho_so_land(kho, chay)
            + kiem_xoa_bi_trich(env, chay, kho))
     for x in loi:
         print("DUONG_NHANH: LOI - " + x, file=ra)

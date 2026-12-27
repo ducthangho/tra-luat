@@ -1022,8 +1022,8 @@ def parse_cloud_bundle(plain: bytes) -> CloudBundle:
         raise IdentityConfigError(f"Invalid {label}: not UTF-8") from exc
     if not isinstance(doc, dict) or type(doc.get("schema")) is not int or doc["schema"] != 1:
         raise IdentityConfigError(f"Invalid {label}: unsupported schema")
-    if type(doc.get("rev")) is not int or doc["rev"] < 1:
-        raise IdentityConfigError(f"Invalid {label}: rev must be a positive integer")
+    if type(doc.get("rev")) is not int or not (1 <= doc["rev"] <= (1 << 64) - 1):
+        raise IdentityConfigError(f"Invalid {label}: rev must be a positive 64-bit integer")
     if not isinstance(doc.get("tunnels"), dict):
         raise IdentityConfigError(f"Invalid {label}: missing tunnels")
     known = [] if doc.get("devices") is None else parse_devices(doc["devices"])
@@ -1033,6 +1033,18 @@ def parse_cloud_bundle(plain: bytes) -> CloudBundle:
     return CloudBundle(
         doc["rev"], updated if isinstance(updated, str) else "", doc.get("devices"), doc["tunnels"], tunnels
     )
+
+
+def _used_cloud_rev(cfg_dir: Path | None = None) -> int | None:
+    try:
+        u = json.loads(((cfg_dir or _config_dir()) / "dkmt-cloud-state.json").read_text(encoding="utf-8-sig"))["rev"]
+        return u if type(u) is int and 1 <= u <= (1 << 64) - 1 else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def _older_bundle_error(rev: int, used: int) -> IdentityConfigError:
+    return IdentityConfigError(f"The cloud bundle has revision {rev}, older than revision {used} that this computer has used, and is not used. To go back on purpose: dkmt-cloud-creds.py pull --allow-older")
 
 
 _CLOUD_LOCK = threading.Lock()
@@ -1058,17 +1070,24 @@ def _pull_cloud_bundle(key: str, source: str | Path) -> CloudBundle:
         return bundle
 
 
-def write_private_json(path: Path, value: Any, held: tuple = ()) -> None:
-    """Atomic replacement, not done once the lock `held` (path, code) is lost; the new file is readable by its owner only (mode 0600 on Unix)."""
+def write_private_json(path: Path, value: Any, held: tuple = (), raw: bool = False) -> None:
+    """Atomic replacement, raising OSError once the lock `held` (path, code) is lost; mode 0600 on Unix."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(dir=str(path.parent), prefix=f".{path.name}.tmp-")
     try:
         with os.fdopen(fd, "wb") as fh:
-            fh.write((json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-        if not held or _owns_lock(*held):
-            os.replace(tmp_name, path)
+            fh.write(value if raw else (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        if held and not _owns_lock(*held):
+            raise OSError("config lock lost, nothing written")
+        os.replace(tmp_name, path)
     finally:
         Path(tmp_name).unlink(missing_ok=True)
+
+
+def _restore_bytes(path: Path, old: bytes | None, held: tuple) -> None:
+    if _owns_lock(*held):
+        try: path.unlink(missing_ok=True) if old is None else write_private_json(path, old, held, raw=True)
+        except OSError: pass
 
 
 def write_cloud_state(bundle: CloudBundle, held: tuple = ()) -> None:
@@ -1076,21 +1095,25 @@ def write_cloud_state(bundle: CloudBundle, held: tuple = ()) -> None:
     write_private_json(_config_dir() / "dkmt-cloud-state.json", state, held)
 
 
-def materialize_cloud_bundle(bundle: CloudBundle, overwrite: bool = False) -> None:
-    """Write the decrypted files; tunnels last, because that file marks the bootstrap as done."""
-    target = _config_dir() / "dkmt-devtunnels.json"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    lock = target.with_name(target.name + ".lock")
-    code = _acquire_lock(lock, 5.0)
+def materialize_cloud_bundle(bundle: CloudBundle, overwrite: bool = False, allow_older: bool = False) -> None:
+    """Write the decrypted files; tunnels and state commit together under state + tunnels locks."""
+    sf, df, target = (_config_dir() / n for n in ("dkmt-cloud-state.json", "devices.json", "dkmt-devtunnels.json"))
+    target.parent.mkdir(parents=True, exist_ok=True); slock, lock = sf.with_name(sf.name + ".lock"), target.with_name(target.name + ".lock")
+    scode = _acquire_lock(slock, 5.0)
     try:
-        if not overwrite and any(p.exists() for p in _tunnel_file_candidates()):
-            return  # Another process was faster.
-        if bundle.raw_devices is not None and (overwrite or not any(p.exists() for p in _device_file_candidates())):
-            write_private_json(_config_dir() / "devices.json", bundle.raw_devices, (lock, code))
-        write_cloud_state(bundle, (lock, code))
-        write_private_json(target, bundle.raw_tunnels, (lock, code))
-    finally:
-        _release_lock(lock, code)
+        code = _acquire_lock(lock, 5.0)
+        try:
+            if not allow_older and (used := _used_cloud_rev(sf.parent)) is not None and bundle.rev < used: raise _older_bundle_error(bundle.rev, used)
+            if not overwrite and any(p.exists() for p in _tunnel_file_candidates()): return
+            os0, od0, ot0 = (p.read_bytes() if p.is_file() else None for p in (sf, df, target))
+            try:
+                if bundle.raw_devices is not None and (overwrite or not any(p.exists() for p in _device_file_candidates())): write_private_json(df, bundle.raw_devices, (lock, code))
+                write_private_json(target, bundle.raw_tunnels, (lock, code)); write_cloud_state(bundle, (slock, scode))
+            except Exception:
+                for p, old, h in ((target, ot0, (lock, code)), (df, od0, (lock, code)), (sf, os0, (slock, scode))): _restore_bytes(p, old, h)
+                raise
+        finally: _release_lock(lock, code)
+    finally: _release_lock(slock, scode)
 
 
 def bootstrap_from_cloud(tunnels_file: str | None) -> None:
@@ -1118,8 +1141,10 @@ def bootstrap_from_cloud(tunnels_file: str | None) -> None:
 def _bundle_with_fresh_token(tunnel: dict[str, str]) -> CloudBundle | None:
     """Bundle holding a usable token for this tunnel that differs from the current one."""
     key = master_key()
+    if not key or is_inside_git_repo(_config_dir()):
+        return None
     try:
-        located = locate_cloud_bundle() if key else None
+        located = locate_cloud_bundle()
         bundle = _pull_cloud_bundle(key, located[0]) if located else None
     except (CloudUnavailable, IdentityConfigError):
         return None
@@ -2012,6 +2037,31 @@ def _mint_connect_token(tunnel: dict[str, str]) -> str:
         return ""
 
 
+def _commit_cloud_refresh(bundle: CloudBundle, source_file: str, alias: str, new_tok: str) -> bool:
+    cfg_dir, slock = _config_dir(), _config_dir() / "dkmt-cloud-state.json.lock"
+    if is_inside_git_repo(cfg_dir): return False
+    try: cfg_dir.mkdir(parents=True, exist_ok=True); scode = _acquire_lock(slock, 5.0)
+    except OSError: return False
+    try:
+        if (_used_cloud_rev(cfg_dir) or 0) > bundle.rev: return False
+        if not source_file:
+            try: write_cloud_state(bundle, (slock, scode)); return True
+            except OSError: return False
+        p = Path(source_file); plock = p.with_name(p.name + ".lock")
+        if not p.is_file() or is_inside_git_repo(p): return False
+        try: pcode = _acquire_lock(plock, 5.0)
+        except OSError: return False
+        try:
+            old_src = p.read_bytes(); raw = json.loads(old_src.decode("utf-8-sig")); devs = raw.get("devices") if isinstance(raw, dict) else None
+            if (hit := next((v for k, v in (devs.items() if isinstance(devs, dict) else ()) if str(k).strip().lower() == alias.lower() and isinstance(v, dict)), None)) is None: return False
+            hit["token"] = new_tok; write_private_json(p, raw, (plock, pcode))
+            try: write_cloud_state(bundle, (slock, scode)); return True
+            except OSError: _restore_bytes(p, old_src, (plock, pcode)); return False
+        except (OSError, ValueError): return False
+        finally: _release_lock(plock, pcode)
+    finally: _release_lock(slock, scode)
+
+
 def _try_auto_refresh_tunnel_token(
     tunnel: dict[str, str] | None,
     secrets: list[str] | None = None,
@@ -2027,17 +2077,13 @@ def _try_auto_refresh_tunnel_token(
         if bundle is None:
             return False
         new_tok = bundle.tunnels[tunnel["alias"].lower()]["token"]
-        if source_file and is_inside_git_repo(Path(source_file)):
-            source_file = ""
+        if not _commit_cloud_refresh(bundle, source_file, tunnel.get("alias", ""), new_tok):
+            return False
     tunnel["token"] = new_tok
     if secrets is not None and new_tok not in secrets:
         secrets.append(new_tok)
-    _persist_refreshed_token_to_file(source_file, tunnel.get("alias", ""), new_tok)
-    if bundle is not None and source_file and not is_inside_git_repo(_config_dir()):
-        try:
-            write_cloud_state(bundle)
-        except OSError:
-            pass
+    if bundle is None:
+        _persist_refreshed_token_to_file(source_file, tunnel.get("alias", ""), new_tok)
     return True
 
 

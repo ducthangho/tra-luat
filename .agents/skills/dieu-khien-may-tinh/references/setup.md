@@ -25,7 +25,7 @@ Từ bản 4.1, skill hỗ trợ kênh **Microsoft devtunnel** dùng cùng giao 
 
 - **Tuyệt đối không commit** `references/devices.json`, `~/.gemini/config/dkmt-devtunnels.json` hay bất kỳ token/UUID thật nào lên Git công khai.
 - Trên máy đích, dùng `scripts/devtunnel-host.ps1` (hỗ trợ Windows PowerShell 5.1 và PowerShell 7+, đi qua HTTPS 443 kể cả sau proxy doanh nghiệp).
-- Trên Antigravity Remote Agent, nạp cấu hình qua biến `DKMT_TUNNELS_JSON` trong Network Secrets thay vì ghi tệp vào repo. Hoặc để máy tự lấy: chạy `python scripts/dkmt-cloud-creds.py push --init` một lần trên ASUS, rồi đặt `DKMT_MASTER_KEY` (hoặc `TL_MASTER_KEY`) và `DKMT_CREDS_FILEID` trên Remote Agent. Xem “Gói cấu hình đám mây” trong `references/devtunnel.md`.
+- Trên Antigravity Remote Agent, nạp cấu hình qua biến `DKMT_TUNNELS_JSON` trong Network Secrets thay vì ghi tệp vào repo. Hoặc để máy tự lấy: chạy `python scripts/dkmt-cloud-creds.py push --init` một lần trên ASUS, rồi đặt `DKMT_MASTER_KEY` (hoặc `TL_MASTER_KEY` kèm `DKMT_ALLOW_TL_MASTER_KEY=1`) và `DKMT_CREDS_FILEID` trên Remote Agent. Xem “Gói cấu hình đám mây” trong `references/devtunnel.md`.
 
 ### Nâng cấp từ 4.1
 

@@ -5,7 +5,7 @@
 use crate::config::*;
 use crate::credstore::{decrypt, MAGIC, MAX_BLOB};
 use crate::http_pool::{HttpPool, HttpReq, NetCtx};
-use crate::osutil::{atomic_write_private, FileLock};
+use crate::osutil::{atomic_write_private, locks_intact, FileLock};
 use crate::sha256::sha256;
 use serde_json::{json, Value};
 use std::fs;
@@ -318,32 +318,42 @@ fn pretty(v: &Value) -> Vec<u8> {
     format!("{}\n", serde_json::to_string_pretty(v).unwrap_or_default()).into_bytes()
 }
 
-fn write_state(dir: &Path, bundle: &Bundle) -> std::io::Result<()> {
-    let state = json!({
-        "rev": bundle.rev,
-        "updatedAt": bundle.updated_at,
-        "fetchedAtEpoch": now_epoch_f64() as u64,
-    });
-    atomic_write_private(&dir.join("dkmt-cloud-state.json"), &pretty(&state))
+fn used_rev_in(dir: &Path) -> Option<u64> {
+    let text = fs::read_to_string(dir.join("dkmt-cloud-state.json")).ok()?;
+    serde_json::from_str::<Value>(text.strip_prefix('\u{feff}').unwrap_or(&text)).ok()?.get("rev")?.as_u64().filter(|&n| n >= 1)
+}
+fn used_rev(env: &EnvCtx) -> Option<u64> { used_rev_in(&env.config_dir()) }
+fn older_err(bundle_rev: u64, used: u64) -> IdentityError {
+    IdentityError(format!("The cloud bundle has revision {bundle_rev}, older than revision {used} that this computer has used, and is not used. To go back on purpose: dkmt-cloud-creds.py pull --allow-older"))
 }
 
-/// The tunnels file goes last: its presence is what marks the bootstrap as done.
-fn materialize(env: &EnvCtx, bundle: &Bundle) -> std::io::Result<()> {
-    let dir = env.config_dir();
-    let target = dir.join("dkmt-devtunnels.json");
-    fs::create_dir_all(&dir)?;
-    let _lock = FileLock::acquire(&target, Duration::from_secs(5))?;
-    if tunnel_file_candidates(env).iter().any(|p| p.exists()) {
-        return Ok(()); // Another process was faster.
-    }
-    if let Some(devices) = &bundle.devices {
-        if !device_file_candidates(env).iter().any(|p| p.exists()) {
-            atomic_write_private(&dir.join("devices.json"), &pretty(devices))?;
-        }
-    }
-    write_state(&dir, bundle)?;
-    atomic_write_private(&target, &pretty(&bundle.tunnels))
+fn state_bytes(bundle: &Bundle) -> Vec<u8> {
+    pretty(&json!({ "rev": bundle.rev, "updatedAt": bundle.updated_at, "fetchedAtEpoch": now_epoch_f64() as u64 }))
 }
+fn write_state(dir: &Path, bundle: &Bundle) -> std::io::Result<()> { atomic_write_private(&dir.join("dkmt-cloud-state.json"), &state_bytes(bundle)) }
+
+fn restore_bytes(path: &Path, old: Option<&[u8]>) {
+    if !locks_intact(path) { return; }
+    match old { Some(b) => { let _ = atomic_write_private(path, b); } None => { let _ = fs::remove_file(path); } }
+}
+
+/// State goes last under both locks so an uncommitted revision is never visible on disk.
+fn materialize_with(env: &EnvCtx, bundle: &Bundle, mut write: impl FnMut(&Path, &[u8]) -> std::io::Result<()>) -> Result<(), Result<std::io::Error, IdentityError>> {
+    let dir = env.config_dir();
+    let (sf, df, target) = (dir.join("dkmt-cloud-state.json"), dir.join("devices.json"), dir.join("dkmt-devtunnels.json"));
+    fs::create_dir_all(&dir).map_err(Ok)?;
+    let (_sl, _lock) = (FileLock::acquire(&sf, Duration::from_secs(5)).map_err(Ok)?, FileLock::acquire(&target, Duration::from_secs(5)).map_err(Ok)?);
+    if let Some(u) = used_rev_in(&dir).filter(|&u| bundle.rev < u) { return Err(Err(older_err(bundle.rev, u))); }
+    if tunnel_file_candidates(env).iter().any(|p| p.exists()) { return Ok(()); }
+    let (od, ot) = (fs::read(&df).ok(), fs::read(&target).ok());
+    let res = (|| -> std::io::Result<()> {
+        if let Some(devices) = bundle.devices.as_ref().filter(|_| !device_file_candidates(env).iter().any(|p| p.exists())) { write(&df, &pretty(devices))?; }
+        write(&target, &pretty(&bundle.tunnels))?;
+        write(&sf, &state_bytes(bundle))
+    })();
+    res.map_err(|e| { restore_bytes(&target, ot.as_deref()); restore_bytes(&df, od.as_deref()); Ok(e) })
+}
+fn materialize(env: &EnvCtx, bundle: &Bundle) -> Result<(), Result<std::io::Error, IdentityError>> { materialize_with(env, bundle, atomic_write_private) }
 
 /// Fill an empty config directory from the bundle. Does nothing when tunnels are configured in
 /// any other way, and only a bundle that is present but unusable is an error.
@@ -366,7 +376,8 @@ pub fn bootstrap(env: &EnvCtx, app: &AppConfig, files: &ConfigFiles) -> Result<(
     }
     match pull(env, app, key, &at) {
         Ok(bundle) => {
-            if let Err(e) = materialize(env, &bundle) {
+            if let Err(err) = materialize(env, &bundle) {
+                let e = err.map_err(|older| older)?;
                 if let Some(p) = last_pull().as_mut() {
                     p.outcome = Err(format!("cannot write to the config directory: {:?}", e.kind()));
                 }
@@ -386,7 +397,7 @@ pub struct FreshToken {
 
 pub fn fresh_token(env: &EnvCtx, app: &AppConfig, tun: &TunnelEntry) -> Option<FreshToken> {
     let key = master_key(env)?;
-    if tun.direct {
+    if tun.direct || is_inside_git_repo(&env.config_dir()) {
         return None;
     }
     let at = locate(env, app).ok()??;
@@ -402,22 +413,25 @@ pub fn fresh_token(env: &EnvCtx, app: &AppConfig, tun: &TunnelEntry) -> Option<F
 }
 
 impl FreshToken {
-    /// Record which revision the persisted token came from.
-    pub fn save_state(&self, env: &EnvCtx) {
+    pub fn commit(&self, env: &EnvCtx, src: &str, alias: &str) -> bool {
         let dir = env.config_dir();
-        if dir.is_dir() && !is_inside_git_repo(&dir) {
-            let _ = write_state(&dir, &self.bundle);
-        }
+        if is_inside_git_repo(&dir) || fs::create_dir_all(&dir).is_err() { return false; }
+        let Ok(_sl) = FileLock::acquire(&dir.join("dkmt-cloud-state.json"), Duration::from_secs(5)) else { return false; };
+        if used_rev_in(&dir).is_some_and(|u| self.bundle.rev < u) { return false; }
+        if src.is_empty() { return write_state(&dir, &self.bundle).is_ok(); }
+        let p = Path::new(src);
+        if !p.is_file() || is_inside_git_repo(p) { return false; }
+        let (Ok(_pl), Ok(old_src)) = (FileLock::acquire(p, Duration::from_secs(5)), fs::read(p)) else { return false; };
+        let Some(mut root) = std::str::from_utf8(&old_src).ok().and_then(|s| serde_json::from_str::<Value>(s.strip_prefix('\u{feff}').unwrap_or(s)).ok()) else { return false; };
+        let Some(entry) = root.get_mut("devices").and_then(|v| v.as_object_mut()).and_then(|m| m.iter_mut().find(|(k, _)| k.trim().eq_ignore_ascii_case(alias))).and_then(|(_, v)| v.as_object_mut()) else { return false; };
+        entry.insert("token".to_string(), Value::String(self.token.clone()));
+        atomic_write_private(p, &pretty(&root)).is_ok() && (write_state(&dir, &self.bundle).is_ok() || { restore_bytes(p, Some(&old_src)); false })
     }
 }
 
 /// `cloud_bundle` section of the doctor report, and a warning when the last download failed.
 pub fn report(env: &EnvCtx, app: &AppConfig) -> (Value, Option<String>) {
     let located = locate(env, app);
-    let rev = fs::read_to_string(env.config_dir().join("dkmt-cloud-state.json"))
-        .ok()
-        .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .and_then(|v| v.get("rev").and_then(|r| r.as_u64()));
     let warning = match &located {
         Err(e) => Some(e.0.clone()),
         Ok(_) => last_pull().as_ref().and_then(|p| p.outcome.as_ref().err().cloned()),
@@ -427,7 +441,7 @@ pub fn report(env: &EnvCtx, app: &AppConfig) -> (Value, Option<String>) {
         "configured": label.is_some(),
         "has_master_key": master_key(env).is_some(),
         "source": label,
-        "rev": rev,
+        "rev": used_rev(env),
     });
     (value, warning)
 }
@@ -500,5 +514,28 @@ mod tests {
         assert!(is_inside_git_repo(&root.join("other").join("..").join("repo")));
         assert!(!is_inside_git_repo(&root.join("other")));
         fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn state_rev_bom_and_order() {
+        let dir = std::env::temp_dir().join(format!("dkmt-cld-{}", std::process::id()));
+        let (sf, src) = (dir.join("dkmt-cloud-state.json"), dir.join("ext.json"));
+        let _ = fs::remove_dir_all(&dir); fs::create_dir_all(&dir).unwrap();
+        for s in [r#"{"rev":true}"#, "\u{feff}\u{feff}{\"rev\":5}"] { fs::write(&sf, s).unwrap(); assert_eq!(used_rev_in(&dir), None, "{s}"); }
+        fs::write(&sf, "\u{feff}{\"rev\":5}").unwrap(); assert_eq!(used_rev_in(&dir), Some(5));
+        let env: EnvCtx = serde_json::from_value(json!({ "vars": { "DKMT_CONFIG_DIR": &dir, "HOME": &dir, "USERPROFILE": &dir } })).unwrap();
+        let b6 = Arc::new(parse_bundle(br#"{"schema":1,"rev":6,"updatedAt":"x","devices":{"version":2,"devices":[{"alias":"ME","name":"PC"}]},"tunnels":{"devices":{"ME":{"name":"PC","url":"https://abc-def-18765.asse.devtunnels.ms","token":"tok6"}}}}"#).unwrap());
+        let ft = FreshToken { token: "tok6".into(), bundle: b6.clone() };
+        fs::write(&src, "\u{feff}\u{feff}{\"devices\":{\"ME\":{\"token\":\"old\"}}}").unwrap(); assert!(!ft.commit(&env, src.to_str().unwrap(), "ME") && used_rev_in(&dir) == Some(5));
+        fs::write(&src, "\u{feff}{\"devices\":{\"ME\":{\"token\":\"old\"}}}").unwrap(); assert!(ft.commit(&env, src.to_str().unwrap(), "ME") && used_rev_in(&dir) == Some(6));
+        for init in [Some(5u64), None] {
+            let _ = fs::remove_dir_all(&dir); fs::create_dir_all(&dir).unwrap();
+            if let Some(v) = init { fs::write(&sf, format!(r#"{{"rev":{v}}}"#)).unwrap(); }
+            let mut seq = Vec::new();
+            materialize_with(&env, &b6, |p, b| { seq.push((p.file_name().unwrap().to_str().unwrap().to_string(), used_rev_in(&dir))); atomic_write_private(p, b) }).unwrap();
+            assert_eq!(seq, [("devices.json".into(), init), ("dkmt-devtunnels.json".into(), init), ("dkmt-cloud-state.json".into(), init)]);
+            assert_eq!(used_rev_in(&dir), Some(6));
+        }
+        fs::remove_dir_all(&dir).unwrap();
     }
 }

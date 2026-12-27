@@ -1916,6 +1916,7 @@ function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
   const lockFile = `${sourceFile}.lock`;
   const code = acquireLock(lockFile);
   if (!code) return;
+  let tmpFile = '';
   try {
     let rawText = fs.readFileSync(sourceFile, 'utf8');
     if (rawText.startsWith('\ufeff')) rawText = rawText.slice(1);
@@ -1930,14 +1931,14 @@ function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
       }
     }
     if (!updated) return;
-    const tmpFile = `${sourceFile}.tmp-${process.pid}-${Date.now()}`;
+    tmpFile = `${sourceFile}.tmp-${process.pid}-${Date.now()}`;
     const mode = fs.statSync(sourceFile).mode & 0o777;
     fs.writeFileSync(tmpFile, `${JSON.stringify(parsed, null, 2)}\n`, { encoding: 'utf8', mode });
     if (ownsLock(lockFile, code)) fs.renameSync(tmpFile, sourceFile);
-    else fs.rmSync(tmpFile, { force: true });
   } catch {
     // ignore persistence errors on read-only paths
   } finally {
+    if (tmpFile) fs.rmSync(tmpFile, { force: true });
     releaseLock(lockFile, code);
   }
 }
@@ -1980,7 +1981,7 @@ async function tryAutoRefreshTunnelToken(tun, secrets = null) {
     bundle = await bundleWithFreshToken(tun);
     if (!bundle) return false;
     newTok = bundle.tunnels.get(tun.alias.toLowerCase()).token;
-    if (sourceFile && isInsideGitRepo(sourceFile)) sourceFile = '';
+    if (!commitCloudRefresh(bundle, sourceFile, tun.alias || '', newTok)) return false;
   }
   const key = String(tun.alias || '').toLowerCase();
   const prev = REFRESHED_TOKENS_BY_ALIAS.get(key);
@@ -1988,14 +1989,7 @@ async function tryAutoRefreshTunnelToken(tun, secrets = null) {
   tun.token = newTok;
   REFRESHED_TOKENS_BY_ALIAS.set(key, { url: tun.url, old, token: newTok });
   if (Array.isArray(secrets) && !secrets.includes(newTok)) secrets.push(newTok);
-  persistRefreshedTokenToFile(sourceFile, tun.alias || '', newTok);
-  if (bundle && sourceFile && !isInsideGitRepo(CONFIG_DIR)) {
-    try {
-      writeCloudState(bundle);
-    } catch {
-      // informational file only
-    }
-  }
+  if (!bundle) persistRefreshedTokenToFile(sourceFile, tun.alias || '', newTok);
   return true;
 }
 
@@ -2178,16 +2172,16 @@ async function fetchCloudBundleBytes(source) {
 }
 
 function parseCloudBundle(plain) {
-  const label = 'cloud bundle';
-  const doc = parseJsonStrict(plain.toString('utf8'), label);
+  const label = 'cloud bundle', text = plain.toString('utf8');
+  const doc = parseJsonStrict(text, label), rev = topCloudRev(text);
   if (!doc || typeof doc !== 'object' || doc.schema !== 1) throw new Error(`Invalid ${label}: unsupported schema`);
-  if (!Number.isSafeInteger(doc.rev) || doc.rev < 1) throw new Error(`Invalid ${label}: rev must be a positive integer`);
+  if (rev === null) throw new Error(`Invalid ${label}: rev must be a positive 64-bit integer`);
   if (!doc.tunnels || typeof doc.tunnels !== 'object') throw new Error(`Invalid ${label}: missing tunnels`);
   const known = doc.devices === undefined || doc.devices === null ? [] : parseDevices(doc.devices);
   // An empty environment: the bundle must be valid by itself.
   const { tunnels } = parseTunnels(doc.tunnels, '', known, {});
   const updatedAt = typeof doc.updatedAt === 'string' ? doc.updatedAt : '';
-  return { rev: doc.rev, updatedAt, rawDevices: doc.devices ?? null, rawTunnels: doc.tunnels, tunnels };
+  return { rev, updatedAt, rawDevices: doc.devices ?? null, rawTunnels: doc.tunnels, tunnels };
 }
 
 /** Last download: { id, at, promise }. Parallel calls share one, and so do calls shortly after it. */
@@ -2213,39 +2207,85 @@ function pullCloudBundle(key, source) {
   return entry.promise;
 }
 
-/** Atomic replacement, not done once the lock `held` [file, code] is lost. The new file is readable by its owner only (mode 0600 on Unix). */
-function writePrivateJson(file, value, held) {
+/** Atomic replacement, throwing once the lock `held` [file, code] is lost. The new file is readable by its owner only (mode 0600 on Unix). */
+function writePrivateJson(file, value, held, raw = false) {
   const tmp = `${file}.tmp-${process.pid}-${Date.now()}`;
   try {
-    fs.writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-    if (!held || ownsLock(...held)) fs.renameSync(tmp, file);
+    fs.writeFileSync(tmp, raw ? value : `${JSON.stringify(value, null, 2)}\n`, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+    if (held && !ownsLock(...held)) throw new Error('config lock lost, nothing written');
+    fs.renameSync(tmp, file);
   } finally {
     fs.rmSync(tmp, { force: true });
   }
 }
 
+function topCloudRev(s) {
+  const skipStr = (i) => { for (i += 1; i < s.length && s[i] !== '"'; i += s[i] === '\\' ? 2 : 1); return i + 1; };
+  let d = 0, last = '';
+  for (let i = 0; i < s.length; ) {
+    if (s[i] === '"') {
+      const ke = skipStr(i), key = d === 1 ? JSON.parse(s.slice(i, ke)) : '';
+      for (i = ke; /\s/.test(s[i] || ''); i += 1);
+      if (d === 1 && s[i] === ':') {
+        for (i += 1; /\s/.test(s[i] || ''); i += 1);
+        const vs = i;
+        if (s[i] === '"') i = skipStr(i); else if (s[i] === '{' || s[i] === '[') { if (key === 'rev') last = ''; continue; } else while (i < s.length && !/[\s,}\]]/.test(s[i])) i += 1;
+        if (key === 'rev') last = s.slice(vs, i);
+      }
+    } else { d += s[i] === '{' || s[i] === '[' ? 1 : s[i] === '}' || s[i] === ']' ? -1 : 0; i += 1; }
+  }
+  return /^[1-9]\d*$/.test(last) && BigInt(last) <= 18446744073709551615n ? BigInt(last) : null;
+}
+function usedCloudRev() {
+  try { const s = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(fs.readFileSync(path.join(CONFIG_DIR, 'dkmt-cloud-state.json'))).replace(/^\ufeff/, ''), doc = JSON.parse(s); return doc && typeof doc === 'object' && !Array.isArray(doc) ? topCloudRev(s) : null; } catch { return null; }
+}
+class OlderCloudBundleError extends Error {}
+const olderBundleError = (rev, used) => new OlderCloudBundleError(`The cloud bundle has revision ${rev}, older than revision ${used} that this computer has used, and is not used. To go back on purpose: dkmt-cloud-creds.py pull --allow-older`);
+const readFileOrNull = (f) => { try { return fs.statSync(f).isFile() ? fs.readFileSync(f) : null; } catch { return null; } };
+const restoreBytes = (f, old, held) => { if (ownsLock(...held)) try { if (old === null) fs.rmSync(f, { force: true }); else writePrivateJson(f, old, held, true); } catch { /* rollback */ } };
+
 function writeCloudState(bundle, held) {
-  const state = { rev: bundle.rev, updatedAt: bundle.updatedAt, fetchedAtEpoch: Math.floor(Date.now() / 1000) };
-  writePrivateJson(path.join(CONFIG_DIR, 'dkmt-cloud-state.json'), state, held);
+  writePrivateJson(path.join(CONFIG_DIR, 'dkmt-cloud-state.json'), `{\n  "rev": ${bundle.rev},\n  "updatedAt": ${JSON.stringify(bundle.updatedAt)},\n  "fetchedAtEpoch": ${Math.floor(Date.now() / 1000)}\n}\n`, held, true);
 }
 
-/** Tunnels go last, because that file marks the bootstrap as done. */
+/** State goes last under both locks so an uncommitted revision is never visible on disk. */
 function materializeCloudBundle(bundle) {
-  const target = path.join(CONFIG_DIR, 'dkmt-devtunnels.json');
+  const [stateFile, devFile, target] = ['dkmt-cloud-state.json', 'devices.json', 'dkmt-devtunnels.json'].map((n) => path.join(CONFIG_DIR, n));
   fs.mkdirSync(CONFIG_DIR, { recursive: true });
-  const lockFile = `${target}.lock`;
-  const code = acquireLock(lockFile);
-  if (!code) return;
+  const [stateLock, lockFile] = [`${stateFile}.lock`, `${target}.lock`], stateCode = acquireLock(stateLock);
+  if (!stateCode) throw new Error('config lock busy');
   try {
-    if (TUNNEL_FILES.some((f) => fs.existsSync(f))) return; // Another process was faster.
-    if (bundle.rawDevices !== null && !DEVICE_FILES.some((f) => fs.existsSync(f))) {
-      writePrivateJson(path.join(CONFIG_DIR, 'devices.json'), bundle.rawDevices, [lockFile, code]);
-    }
-    writeCloudState(bundle, [lockFile, code]);
-    writePrivateJson(target, bundle.rawTunnels, [lockFile, code]);
-  } finally {
-    releaseLock(lockFile, code);
-  }
+    const code = acquireLock(lockFile); if (!code) throw new Error('config lock busy');
+    try {
+      const used = usedCloudRev(); if (used !== null && BigInt(bundle.rev) < used) throw olderBundleError(bundle.rev, used);
+      if (TUNNEL_FILES.some((f) => fs.existsSync(f))) return;
+      const [os0, od0, ot0] = [stateFile, devFile, target].map(readFileOrNull);
+      try {
+        if (bundle.rawDevices !== null && !DEVICE_FILES.some((f) => fs.existsSync(f))) writePrivateJson(devFile, bundle.rawDevices, [lockFile, code]);
+        writePrivateJson(target, bundle.rawTunnels, [lockFile, code]); writeCloudState(bundle, [stateLock, stateCode]);
+      } catch (err) { restoreBytes(target, ot0, [lockFile, code]); restoreBytes(devFile, od0, [lockFile, code]); restoreBytes(stateFile, os0, [stateLock, stateCode]); throw err; }
+    } finally { releaseLock(lockFile, code); }
+  } finally { releaseLock(stateLock, stateCode); }
+}
+function commitCloudRefresh(bundle, sourceFile, alias, newTok) {
+  if (isInsideGitRepo(CONFIG_DIR)) return false;
+  const stateLock = `${path.join(CONFIG_DIR, 'dkmt-cloud-state.json')}.lock`; let stateCode = '';
+  try { fs.mkdirSync(CONFIG_DIR, { recursive: true }); stateCode = acquireLock(stateLock); } catch { return false; }
+  if (!stateCode) return false;
+  try {
+    const used = usedCloudRev(); if (used !== null && BigInt(bundle.rev) < used) return false;
+    if (!sourceFile) { try { writeCloudState(bundle, [stateLock, stateCode]); return true; } catch { return false; } }
+    if (readFileOrNull(sourceFile) === null || isInsideGitRepo(sourceFile)) return false;
+    const pLock = `${sourceFile}.lock`, pCode = acquireLock(pLock); if (!pCode) return false;
+    try {
+      const latest = readFileOrNull(sourceFile); if (latest === null) return false;
+      const parsed = JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(latest).replace(/^\ufeff/, ''));
+      const hit = parsed && typeof parsed === 'object' && parsed.devices && typeof parsed.devices === 'object' ? Object.entries(parsed.devices).find(([k, v]) => String(k).trim().toLowerCase() === alias.toLowerCase() && v && typeof v === 'object') : null;
+      if (!hit) return false;
+      hit[1].token = newTok; writePrivateJson(sourceFile, parsed, [pLock, pCode]);
+      try { writeCloudState(bundle, [stateLock, stateCode]); return true; } catch { restoreBytes(sourceFile, latest, [pLock, pCode]); return false; }
+    } catch { return false; } finally { releaseLock(pLock, pCode); }
+  } finally { releaseLock(stateLock, stateCode); }
 }
 
 /** Fill an empty config directory. Only a bundle that is present but unusable is an error. */
@@ -2269,7 +2309,8 @@ async function bootstrapFromCloud() {
   }
   try {
     materializeCloudBundle(bundle);
-  } catch {
+  } catch (err) {
+    if (err instanceof OlderCloudBundleError) throw err;
     // A read-only config directory leaves the tunnels unconfigured.
   }
 }
@@ -2278,7 +2319,8 @@ async function bootstrapFromCloud() {
 async function bundleWithFreshToken(tun) {
   try {
     const key = cloudMasterKey();
-    const source = key ? locateCloudBundle() : null;
+    if (!key || isInsideGitRepo(CONFIG_DIR)) return null;
+    const source = locateCloudBundle();
     if (!source) return null;
     const bundle = await pullCloudBundle(key, source);
     const entry = bundle.tunnels.get(String(tun.alias || '').toLowerCase());

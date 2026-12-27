@@ -822,13 +822,10 @@ pub fn try_auto_refresh_tunnel_token(
     let Some(fresh) = cloud::fresh_token(env, &cfg.app, tun) else {
         return false;
     };
-    adopt_token(tun, &fresh.token, secrets);
-    if !tun.source_file.is_empty()
-        && !cloud::is_inside_git_repo(Path::new(&tun.source_file))
-        && persist_refreshed_token(&tun.source_file, &tun.alias, &fresh.token).is_some()
-    {
-        fresh.save_state(env);
+    if !fresh.commit(env, &tun.source_file, &tun.alias) {
+        return false;
     }
+    adopt_token(tun, &fresh.token, secrets);
     true
 }
 

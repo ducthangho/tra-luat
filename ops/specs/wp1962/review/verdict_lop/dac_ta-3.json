@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1962",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a13eedac9407c8e5b7717f99ab9b004eedab7a62610215f065f758e1f9d5b75f",
+  "luc": "2026-12-27T13:24:17Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1962/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "phan-giai-lenh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "mo-ta-do-tay-a2",
+      "muc": "P3"
+    },
+    {
+      "id": "F10",
+      "class_slug": "khoi-dong-khi-thieu-git",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-giai-lenh-gia",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nhan-dang-loi-windows-m14",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "a1-chap-nhan-mode-sai-cua-nen",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-do-tay-a2",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "khoi-dong-khi-thieu-git",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "phan-giai-lenh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "probe.py direct: z01 T ghim 3.399 Git, 0 trần. probe.py tools: B gọi gh canary ngoài fixture khi stub không thực thi. A3 chưa chứng minh Python Windows chọn đúng canary. x20.py: x20 rc 0 dù đột biến gọi thêm gh giả sau khi phát hiện thiếu git."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nhan-dang-loi-windows-m14",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "a3.py: đối tượng chỉ đọc WinError 5 khớp mẫu, đối tượng ghi được và đường .git/objects/../../moi.txt bị bác. do-tay.py đạt 13/13. Mã đọc trực tiếp ngoại lệ và không phân tích dấu nháy từ biên nhận."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "a1-chap-nhan-mode-sai-cua-nen",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "a1.sh: cây đúng in A1 DAT, T sai nội dung hoặc mode in A1 DO, B mode 100755 dừng rc 1 không in phán quyết, đúng hợp đồng."
+    }
+  ]
+}

@@ -9,12 +9,13 @@ from pathlib import Path
 T = Path(sys.argv[1]).resolve()
 KIEM, MA = "ops/don_rac_test.py", "ops/don_rac.py"
 s, m = ((T / x).read_text(encoding="utf-8") for x in (KIEM, MA))
-X20, X21, M14, Z01 = "x20_lenh_gia_mat_thi_dung", "x21_khong_do_duoc_tru_khoi_mau_so", "m14_sao_luu_phuc_hoi_du", "z01_guong_lech_thi_do_lai"
+X20, X21, M14, Z01 = "x20_lenh_gia_mat_thi_dung", "x21_khong_do_duoc_khong_phai_dat", "m14_sao_luu_phuc_hoi_du", "z01_guong_lech_thi_do_lai"
 # sửa một chỗ của bộ kiểm: ca phải hỏng với mã thoát và đoạn chữ này
+GOC_X20 = '                os.write(2, b"thieu lenh gia'
 SUA = [('args[0] in ("gh", "git"):\n            args = [sys', 'args[0] in ():\n            args = [sys', X20, 3, "DO:"), ("if not os.path.isfile(args[2]):", "if False:", X20, 3, "DO:"),
-       ("    if argv:        # lượt", "    if True:        # lượt", X21, 3, "DO:"),
-       ("        kq = [x for x in kq if x[0] != 5]\n", "        pass\n", X21, 3, "DO:"),
-       ('if getattr(e, "winerror", None) != 1314:     # 1314', "if False:     # 1314", X21, 3, "DO:"),
+       (GOC_X20, '                if args[2].endswith("git"): super().__init__([sys.executable, "-B", os.path.join(BIN, "gh"), "api", "-X", "GET", "repos/o/r"]); self.wait()\n'
+        + GOC_X20, X20, 3, "vẫn phóng lệnh sau khi thiếu"),
+       ('return 5, f"KHONG', 'return 0, f"KHONG', X21, 3, "DO:"), ('if getattr(e, "winerror", None) != 1314:     # 1314', "if False:     # 1314", X21, 3, "DO:"),
        ('mock.patch.object(subprocess, "Popen", PopenGhim), ', "", Z01, 4, "FileNotFoundError")]
 GIA = '''
 import shutil as _s

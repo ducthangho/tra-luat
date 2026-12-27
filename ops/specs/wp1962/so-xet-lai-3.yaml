@@ -1,0 +1,19 @@
+schema: uy_quyen_quyet_dinh.v1
+loai: xet_lai_cach_lam
+packet: wp1962
+revision: 3
+sha: "fd898480263cb29ec7af0fe4264583fe39485eee"
+spec_sha256: "a13eedac9407c8e5b7717f99ab9b004eedab7a62610215f065f758e1f9d5b75f"
+can_cu:
+  - {vai: review, url: "https://github.com/ducthangho/tra-luat/issues/1962#issuecomment-8121558688"}
+phep_do:
+  - lenh: "đọc ops/specs/wp1962/review/dac-ta-3/VERDICT.md, đếm số lượt xuất hiện của lớp phan-giai-lenh-gia"
+    rc: 0
+    ket_qua: "lop=phan-giai-lenh-gia loai=dac_ta luot=3"
+  - lenh: "xét lại cách làm sau ba lượt xuất hiện lớp phan-giai-lenh-gia và soạn nội dung r4"
+    rc: 0
+    ket_qua: "quyết định: thay cách vá từng đường gọi bằng (a) sổ ghi mọi tiến trình được phóng (sitecustomize.py nạp qua PYTHONPATH, audit hook ghi theo thứ tự tiến trình và sự kiện don_rac_test.thieu_gia), và (b) kiểm cách ly từ chính tiến trình sẽ chạy nền; đồng thời thu hẹp r4 bằng cách bỏ G6 sang packet kế nhiệm (ADR-0069 Q3 mục 1)"
+kiem_e: {E1: khong, E2: khong, E3: khong, E4: khong, E5: khong}
+nguoi_quyet: {provider: claude, model_family: claude, session_id: session_015Gtxra992EfsMQe1eYdtWe}
+hoan_tac: "bỏ hướng thu hẹp ở wp1962 r4, dừng wp1962 tại r3 theo ADR-0069 Q3 mục 2 và tách phần việc còn lại sang packet kế nhiệm"
+luc: "2026-12-27T13:34:59Z"

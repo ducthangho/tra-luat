@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1980",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "382d7718ca6bd8061526d3cbcb5b8d1bfe4bc784c8f71f24e4c46cb05219df6c",
+  "luc": "2026-12-27T01:54:08Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp1980/review/dac_ta-4/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "baseline-commit-identity",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "required-check-consumer-scope",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "baseline-commit-identity",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "dac_ta-4/stdout.log mục 2: tree, OID rỗng, tag, ref, OID viết tắt đều rc 2; ba đối chứng commit giữ đúng rc"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "required-check-consumer-scope",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "dac_ta-4/stdout.log mục 2: sáu context, năm context K2, hai đường gom và 551 lượt phát lại khớp"
+    }
+  ]
+}

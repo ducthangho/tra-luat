@@ -99,8 +99,8 @@ E4_ACTIVATION = _spec("repo:repo mission_id:text revision:int1 plan_hash:hex64 c
 MISSION_CANCELLED = _spec("repo:repo mission_id:text reason:text", "mission_cancelled.v1")
 MCR_APPROVED = _spec("repo:repo mission_id:text supersedes_revision:int1", "mcr_approved.v1", decision=_one_of("approved"),
                      change_request_id=lambda v: _matches(r"mcr-[A-Za-z0-9_.-]+-[1-9][0-9]*")(v) or v in MCR_LITERAL_IDS)
-# v1.wp2038 (E5 #2038, MCR-2009-001) — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
-MCR_LITERAL_IDS = {"mcr-2009-001": ("ducthangho/tra-luat", "gh-2009", 2)}
+# v1.wp2038 (E5 #2038, MCR-2009-001) & #2053 (MCR-2009-002) — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
+MCR_LITERAL_IDS = {"mcr-2009-001": ("ducthangho/tra-luat", "gh-2009", 2), "mcr-2009-002": ("ducthangho/tra-luat", "gh-2009", 3)}
 TRANSITION_KEYS = ("change_request_id", "from_revision", "from_plan_hash", "to_revision", "to_plan_hash")
 TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
     "change_request_id": "mcr-2009-001", "from_revision": 2, "from_plan_hash": "56fe1b2cbabf5dba7dbbe44ef12aba6a21c5e827858291d1444af9e11407b440",
@@ -113,6 +113,23 @@ TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
     "r2_projection": [8113489289, "a2dc1d97337d3850f2a96238de1a3c2a4a78d64441311a83d220fd49f237aab7"],
     "sources": {"approval": [8114678044, "52b73ef94d3673dcdfcff0d4f28fd46a65987d4a2990965ebaaf379889df7625"],
                 "dossier": [8114529077, "3cfdffd78786826ebad4e4b4458d61967e7568baa557bb90ad1f8f42515bc3ef"]}}}
+# #2053 (MCR-2009-002): đúng một bước R3 -> R4; lịch sử R3 ghim nguyên văn độc lập với G1 cũ.
+FOLLOWUP_TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
+    "change_request_id": "mcr-2009-002", "from_revision": 3, "from_plan_hash": "b1e7c0e9b89c96b8cf687f16cf4fb1a45e0b3238921af4a5b4c38a90845b891b",
+    "to_revision": 4, "to_plan_hash": "3f48b42c06f7de09cc32b1b34fe4361466541462356fb4314f02c7bb5788de3b", "cancelled": ["wp2004", "wp2008"],
+    "eligible": ["wp2031", "wp2032"], "seed_generation": {"wp2031": 3, "wp2032": 3, "wp2033": 2, "wp2034": 2, "wp2035": 2, "wp2006": 2, "wp2007": 2},
+    "leases": [{"lease_id": "wp2031-r2-g2-claude", "packet_id": "wp2031", "generation": 2}, {"lease_id": "wp2032-r3-g2-codex", "packet_id": "wp2032", "generation": 2}],
+    "lease_heads": {"wp2031-r2-g2-claude": "37ae2dfdb6442498d588c1a1ea574d2df8ae5f9a", "wp2032-r3-g2-codex": "4a879129d9f06a923753dd844f1d22b8f2c7491f"},
+    "r3_event": [8118401937, "3fc231a53fa015d6adac1e82e5315d5e12b90f4000be0e8654fc897c3ee26f25"],
+    "r3_projection": [8113489289, "a92600e96a672a42c1f2e84a60af80e13ea8767b9eccc61e1d2163126685ecf0"],
+    "r3_decision": [8118395912, "195353efdac5c66b3feb63bb4082eded80f7cc30492b66ac7dd38dd1eb1730eb"],
+    "sources": {"approval": [8119540769, "7c9ef9655b8a332ee98834f3c8f0f32859d386cc28f6d97c74c13cd816e418da"],
+                "dossier": [8119550443, "d6562a88fb3480197fdb9bd0bddd6101927a9a4c837bbd0181268126635aaff9"]}}}
+def transition_chain(repo, mission_id):
+    first, second = TRANSITIONS.get((repo, mission_id)), FOLLOWUP_TRANSITIONS.get((repo, mission_id))
+    if first is None: return ()
+    if second is not None and (second["from_revision"], second["from_plan_hash"]) == (first["to_revision"], first["to_plan_hash"]): return (first, second)
+    return (first,)
 SEED = _spec("packet_id:text revision:int1 generation:int1 spec_ref:text spec_commit:oid spec_path:text spec_sha256:hex64 depends_on:texts")
 INSTALL_PAYLOAD = _spec("plan_line:text cancelled:texts eligible:texts", "mcr_install_payload.v1", seeds=_list_of(_shape(SEED)),
                         invalidated_leases=_list_of(_shape(_spec("lease_id:text packet_id:text generation:int1"))))
@@ -136,8 +153,9 @@ def check_install_payload(payload, transition):
     check_closed(payload, INSTALL_PAYLOAD, "mcr_install_payload")
     if raw_utf8_sha256(payload["plan_line"]) != transition["to_plan_hash"]: raise SchemaError("plan_line lệch plan_hash đích")
     try:
-        plan = loads_strict(payload["plan_line"])["packet_plan"]
-        wanted = [{"packet_id": seed["packet_id"], "revision": seed["revision"], "generation": transition["seed_generation"], "spec_ref": seed["spec_ref"],
+        plan, seed_gen = loads_strict(payload["plan_line"])["packet_plan"], transition["seed_generation"]
+        if type(seed_gen) is dict and set(seed_gen) != {seed["packet_id"] for seed in plan["seeds"]}: raise SchemaError("bảng seed_generation lệch danh sách seed")
+        wanted = [{"packet_id": seed["packet_id"], "revision": seed["revision"], "generation": seed_gen[seed["packet_id"]] if type(seed_gen) is dict else seed_gen, "spec_ref": seed["spec_ref"],
                    "spec_commit": seed["spec_commit"], "spec_path": seed["source"], "spec_sha256": seed["spec_hash"], "depends_on": seed["dependencies"]} for seed in plan["seeds"]]
         superseded, change_id = sorted(plan["superseded"]), plan["change_request_id"]
     except (KeyError, TypeError) as exc: raise SchemaError(f"plan R3 thiếu packet_plan: {exc}") from exc

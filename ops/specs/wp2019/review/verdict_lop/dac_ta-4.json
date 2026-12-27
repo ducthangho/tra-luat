@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2019",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "4d5b973bbb9f8a8b1df59ff00e9f89efc14aa0bcf0e6622d338403a031de6805",
+  "luc": "2026-12-27T05:19:04Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "/tmp/claude-0/s/584155328997/scratchpad/rv19/runs/b1790292/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-04",
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "muc": "P2"
+    },
+    {
+      "id": "S-05",
+      "class_slug": "bao-dam-sha-vuot-qua-cas-xoa",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "finding_ids": [
+        "S-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "bao-dam-sha-vuot-qua-cas-xoa",
+      "finding_ids": [
+        "S-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-04",
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Dòng 64, 93, 99–107. n06 đạt và giết dot1_bo_ops trên nhánh ops/wp7-spec đã gộp không có lease. Bốn biến thể GET/PATCH không comment, các đột biến tách trạng thái, SHA và SHA gợi ý đều bị giết. Nhưng sinh19.py trên nền dcca390 sinh 111 bản khác nhau, không sinh loc T cho hai bộ lọc dòng nháp 250, 393. Thay riêng sau = do() hoặc dat = sau == (\"closed\", sha) bằng pass ở 466, 467 rồi chạy pr --packet 7 --land-pr 11 --ap-dung nêu claude/wp7 đúng SHA. Cả hai đã PATCH #12 thành closed trước NameError, rc 1, không biên nhận, không comment. Hai SAP này không đủ điều kiện N5. Giả lập #11 mở khi liệt kê rồi đã merge khi chứng minh cũng khiến bỏ loại --land-pr đổi biên nhận từ không có #11 sang khong_do_duoc. Cần kiểm đủ bộ lọc, đối chiếu tác dụng trước khi sập và xét tương đương cả biên nhận khi PR đổi."
+    },
+    {
+      "finding_id_truoc": "S-05",
+      "class_slug": "bao-dam-sha-vuot-qua-cas-xoa",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Dòng 48–50, 64–65, 93–94. Chạy lại đổi ops/wp7-lease sang master ngay trước push tag. Tag ở 1078d1d1, nhánh ở f7295ffe, CAS báo loi rc 4 đúng n14. Lặp lại với PR #30 đang mở trên cùng nhánh. Tag ở a777115f, nhánh ở c05846d1, D5.3 ghi giu rc 0 vì chưa tới CAS. B4 vẫn hứa loi rc 4 cho mọi thay đổi sau kiểm SHA. Cần giới hạn kết quả này vào lần thử xoá có CAS phát hiện lệch, thêm ca D5 giữ trước CAS và quy định kết quả riêng cho đường đó."
+    }
+  ]
+}

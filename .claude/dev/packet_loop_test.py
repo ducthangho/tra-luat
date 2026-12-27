@@ -9300,8 +9300,8 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
             ket[ten] = (_TinDungGia(f"{type(ex).__name__}: {ex}") if _co_sap_do(ex) else
                         ex if isinstance(ex.__cause__, OSError) else f"BỎ QUA không có OSError đo được: {ex}")
         except Exception as ex:  # noqa: BLE001 — ca đỏ là dữ liệu, không phải sự cố
-            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ
-                ket[ten] = (str if type(ex) is ChotB4 and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
+            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
+                ket[ten] = (str if type(ex) is (ChotSr1985 if ten.startswith("sr1985_") else ChotB4) and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
                 continue
             if ten.startswith("wp1174_"):
                 ket[ten] = ex if isinstance(ex, AssertionError) and not _co_sap_do(ex) else CliSapDo(f"{type(ex).__name__}: {ex}")
@@ -10497,7 +10497,7 @@ CASES += [("r1187_spec_ref_name", _ca1187("spec", lambda x: x["ls"].update(spec_
           ("r1187_milestone_missing", _ca1187("human", lambda x: _milestone1187(x, True)))]
 MUTANTS.update({
     "r1187_drop_ref_format": ('_git_do(root, "check-ref-format", ref.split("@")[0])[0] or ', '', ["r1187_spec_ref_name"]),
-    "r1187_fallback_metadata": ('    spec = blob(m[1])', '    spec = blob(h)', ["r1187_spec_missing_object"]),
+    "r1187_fallback_metadata": ('    spec = blob(m[2])', '    spec = blob(h)', ["r1187_spec_missing_object"]),
     "r1187_ignore_metadata": ('    if "spec_ref" not in lease:', '    if True:', ["r1187_spec_floating"]),
     "r1187_drop_policy": ('    _adr0063_landed(root)\n    if spec is None', '    if spec is None', ["r1187_no_policy"]),
     "r1187_drop_milestone_birth": ('or parent_rc or parent_file', 'or parent_rc', ["r1187_milestone_not_birth"]),
@@ -11188,9 +11188,9 @@ def _ref_form1187(x, kind):
 for kind in ("short","upper","tag"):
     CASES.append(("r1187_ref_"+kind,_ca1187("spec",lambda x,k=kind:_ref_form1187(x,k))))
 MUTANTS.update({
-    "r1187_ref_abbreviated": ('@([0-9a-f]{40})", ref)', '@([0-9a-f]{7,40})", ref)', ["r1187_ref_short"]),
-    "r1187_ref_uppercase": ('@([0-9a-f]{40})", ref)', '@([0-9a-fA-F]{40})", ref)', ["r1187_ref_upper"]),
-    "r1187_ref_tags": ('r"refs/heads/[^\\s@:\\\\]+@', 'r"refs/(?:heads|tags)/[^\\s@:\\\\]+@', ["r1187_ref_tag"]),
+    "r1187_ref_abbreviated": ('+)@([0-9a-f]{40})"', '+)@([0-9a-f]{7,40})"', ["r1187_ref_short"]),
+    "r1187_ref_uppercase": ('+)@([0-9a-f]{40})"', '+)@([0-9a-fA-F]{40})"', ["r1187_ref_upper"]),
+    "r1187_ref_tags": ('r"(refs/heads/[^\\s@:\\\\]+)@', 'r"(refs/(?:heads|tags)/[^\\s@:\\\\]+)@', ["r1187_ref_tag"]),
 })
 
 
@@ -21306,6 +21306,15 @@ _SR_LY = {"1": "KHÔNG ĐO ĐƯỢC: spec_hash của lease không phải 64 hex 
           "5h": "spec_hash_lech: sha256 của đặc tả tại spec_ref khác spec_hash"}
 
 
+class ChotSr1985(AssertionError):
+    """#1985 Q8: args = (tên ca, chi tiết). Định nghĩa CHỈ ở tệp test: mã sản phẩm không ném được."""
+
+
+def _sr_nem(x):
+    ex, goc = x if type(x) is tuple else (x, None)
+    raise ex from goc
+
+
 def _sr_oid40(*oids):
     if not all(type(x) is str and re.fullmatch(r"[0-9a-f]{40}", x) for x in oids):  # hợp đồng OID40: kho SHA-256 là lỗi fixture
         raise CliSapDo(f"sr: fixture không phải OID40: {oids!r}")
@@ -21317,10 +21326,10 @@ def _sr_commit(goc, w):
     try:
         env = dict(os.environ, GIT_INDEX_FILE=str(goc / "sr-idx"))
         g = lambda *a, vao=None: subprocess.run(["git", *a], cwd=w, env=env, input=vao, capture_output=True, check=True).stdout.decode().strip()  # noqa: E731
-        bl = {k: g("hash-object", "-w", "--stdin", vao=v) for k, v in (("s", _SR_S), ("k", _SR_KHAC), ("c", _SR_CRLF), ("l", b"s.md"))}
+        bl = {k: g("hash-object", "-w", "--stdin", vao=v) for k, v in (("s", _SR_S), ("k", _SR_KHAC), ("c", _SR_CRLF), ("l", b"s.md"), ("r", b""))}
         nen = g("rev-parse", "HEAD")
         tep = (("100644", bl["s"], "ops/specs/s.md"), ("100644", bl["k"], "ops/specs/khac.md"), ("100755", bl["s"], "x/exec.md"),
-               ("100644", bl["c"], "ops/specs/Case.md"), ("120000", bl["l"], "x/lnk"), ("160000", nen, "x/sub"))
+               ("100644", bl["c"], "ops/specs/Case.md"), ("120000", bl["l"], "x/lnk"), ("160000", nen, "x/sub"), ("100644", bl["r"], "ops/specs/rong.md"))
         for mode, oid, p in tep:
             g("update-index", "--add", "--cacheinfo", f"{mode},{oid},{p}")
         t = g("write-tree")
@@ -21380,9 +21389,9 @@ def _sr_doi(o, ls, buoc):
     return ly, vet[:so], int(ma in ("", "5h"))
 
 
-def _sr_pl_do(P, root, ls, tiem=None):
+def _sr_pl_do(P, root, ls, tiem=None, ca="", hang=""):
     """(lý do, chuỗi lệnh git, số lần băm, số lần tiêm) của `_kiem_spec_ref`. `tiem=(tiền tố argv, (rc, stdout) hay hàm)`: đúng lệnh ấy
-    bị thay. Băm đếm qua `P.hashlib` chỉ trong lời gọi. Ném ra D4 ⇒ AssertionError (ca đỏ: Q2 cấm)."""
+    bị thay. Băm đếm qua `P.hashlib` chỉ trong lời gọi. Ném ra D4 ⇒ `ChotSr1985(ca, "<hàng>: _kiem_spec_ref ném <Loại>")` (Q2 cấm)."""
     import types
     that, hl, vet, dem = P._git_do, P.hashlib, [], [0, 0]
 
@@ -21400,7 +21409,7 @@ def _sr_pl_do(P, root, ls, tiem=None):
     try:
         return P._kiem_spec_ref(root, ls), vet, *dem
     except Exception as ex:  # noqa: BLE001
-        raise AssertionError(f"_kiem_spec_ref ném {type(ex).__name__}: {ex}") from None
+        raise ChotSr1985(ca, f"{hang}: _kiem_spec_ref ném {type(ex).__name__}: {ex}") from None
     finally:
         P._git_do, P.hashlib = that, hl
 
@@ -21414,6 +21423,9 @@ _SR_BANG = [
     ("nhan", {}, None), ("nhan_req_bang", {"spec_sha256_required": _sr_ban(_SR_H)}, None), ("nhan_100755", {"spec_path": "x/exec.md"}, None),
     ("nhan_ref_dai", {"spec_ref": _sr_ref("refs/heads/a/b-c_d.e")}, None), ("nhan_ref_dau", {"spec_ref": _sr_ref("refs/heads/đúng")}, None),
     ("nhan_ref_hoa", {"spec_ref": _sr_ref("refs/heads/Test.LOCK")}, None), ("b3_lock", {"spec_ref": _sr_ref("refs/heads/test.lock")}, "3g"),
+    ("nhan_rong", {"spec_path": "ops/specs/rong.md", "spec_hash": hashlib.sha256(b"").hexdigest()}, None),
+    ("b1_ff10", {"spec_hash": _SR_H[:63] + "\uff10"}, "1"), ("b3_oid_ff10", {"spec_ref": lambda o: f"{_SR_HN}@{o['C'][:39]}\uff10"}, "3"),
+    ("b3_ns_hoa", {"spec_ref": lambda o: f"refs/Heads/ops/spec@{o['C']}"}, "3"),
     ("nhan_hoa_crlf", {"spec_path": "ops/specs/Case.md", "spec_hash": hashlib.sha256(_SR_CRLF).hexdigest()}, None),
     ("b5_hoa_thuong", {"spec_path": "ops/specs/case.md", "spec_hash": hashlib.sha256(_SR_CRLF).hexdigest()}, "5l:0"),
     ("b5_crlf_lf", {"spec_path": "ops/specs/Case.md", "spec_hash": hashlib.sha256(_SR_CRLF.replace(b"\r\n", b"\n")).hexdigest()}, "5h"),
@@ -21470,11 +21482,11 @@ def _sr_n2(c):
                 if buoc is None:
                     raise CliSapDo(f"sr {ten}: bộ thu ném {type(ex).__name__} ở hàng nhận") from ex
                 thu = _SR_KDD
-        r, v, n, _ = _sr_pl_do(P, w, dict(ls))
+        r, v, n, _ = _sr_pl_do(P, w, dict(ls), None, "sr1985_n2_dong_nhat_bo_thu", ten)
         if thu != ma or (r, v, n) != (ly, vet, bam):
             lech.append(f"{ten}: đòi {ma!r}/{ly!r}/{vet!r}/băm {bam}, bộ thu {thu!r}, kiem-dong-wp {r!r}/{v!r}/băm {n}")
     if lech:
-        raise AssertionError("sr N2 lệch: " + "; ".join(lech))
+        raise ChotSr1985("sr1985_n2_dong_nhat_bo_thu", "sr N2 lệch: " + "; ".join(lech))
 
 
 def _sr_tiem(c):
@@ -21485,15 +21497,16 @@ def _sr_tiem(c):
     LS, CB = ("--literal-pathspecs", "ls-tree"), ("cat-file", "blob")
     for ten, dau, sua, buoc in (("ref_128", ("check-ref-format",), lambda rc, x: (128, x), "3:128"), ("ref_am", ("check-ref-format",), (-1, b""), "3:-1"),
                                 ("loai_am", ("cat-file", "-t"), (-1, b"commit\n"), "5t:-1"), ("loai_khong_xd", ("cat-file", "-t"), (0, b"commit"), None),
-                                ("loai_128", ("cat-file", "-t"), (128, b"commit\n"), "5t:128"),
+                                ("loai_128", ("cat-file", "-t"), (128, b"commit\n"), "5t:128"), ("loai_1_dung", ("cat-file", "-t"), (1, b"commit\n"), "5t:1"),
+                                ("ls_1_dung", LS, lambda rc, x: (1, x), "5l:1"), ("blob_1_khop", CB, (1, _SR_S), "5b:1"),
                                 ("ls_am", LS, lambda rc, x: (-1, x), "5l:-1"), ("ls_128", LS, lambda rc, x: (128, x), "5l:128"),
                                 ("ls_hai", LS, lambda rc, x: (0, x + x), "5l:0"), ("ls_kieu", LS, lambda rc, x: (0, x.replace(b" blob ", b" tree ")), "5l:0"),
                                 ("blob_am_khop", CB, (-1, _SR_S), "5b:-1"), ("blob_1_lech", CB, (1, b"x"), "5b:1"), ("blob_128_rong", CB, (128, b""), "5b:128")):
-        r, v, n, dem = _sr_pl_do(P, w, dict(ls), (dau, sua))
+        r, v, n, dem = _sr_pl_do(P, w, dict(ls), (dau, sua), "sr1985_tiem_loi_git", ten)
         if (r, v, n, dem) != (*_sr_doi(o, ls, buoc), 1):
             lech.append(f"{ten}: được {r!r}/{v!r}/băm {n}/tiêm {dem}")
     if lech:
-        raise AssertionError("sr tiêm lỗi git: " + "; ".join(lech))
+        raise ChotSr1985("sr1985_tiem_loi_git", "sr tiêm lỗi git: " + "; ".join(lech))
 
 
 def _sr_n1_kho(c, doi_ls, doi_bb=None, head_khac=False, mien=None, tac_gia="ducthangho"):
@@ -21521,9 +21534,11 @@ def _sr_n1_kho(c, doi_ls, doi_bb=None, head_khac=False, mien=None, tac_gia="duct
     return x, o, ds
 
 
-def _sr_n1(rc_doi, doi_ls, doi_dong, mien=None, tac_gia="ducthangho", head_khac=False, doi_bb=None):
+def _sr_n1(hau_to, rc_doi, doi_ls, doi_dong, mien=None, tac_gia="ducthangho", head_khac=False, doi_bb=None):
     """N1: `kiem-dong-wp` trên kho tạm thật. Đòi rc, kết luận đúng luồng, và đúng danh sách mọi dòng chứa THIẾU/MIỄN/ĐÓNG ĐƯỢC/D4 của
-    CẢ HAI luồng (gộp khoảng trắng, `M` = merge). rc ngoài {0, 12} là CLI sập (CliSapDo, không tính giết)."""
+    CẢ HAI luồng (gộp khoảng trắng, `M` = merge). rc ngoài {0, 12} là CLI sập (CliSapDo, không tính giết). Trả (tên ca, hàm)."""
+    ten = f"sr1985_n1_{hau_to}"
+
     def ca(c):
         x, o, ds = _sr_n1_kho(c, doi_ls, doi_bb, head_khac, mien, tac_gia)
         try:
@@ -21532,15 +21547,16 @@ def _sr_n1(rc_doi, doi_ls, doi_dong, mien=None, tac_gia="ducthangho", head_khac=
             raise CliSapDo(f"sr N1: không chạy được CLI: {type(ex).__name__}: {ex}") from ex
         if rc not in (0, 12):
             raise CliSapDo(f"sr N1: CLI sập rc={rc}; err={_txt(err)[-300:]!r}")
-        _doi(rc_doi, rc, err, "sr N1")
+        if rc != rc_doi:
+            raise ChotSr1985(ten, f"sr N1: đòi rc={rc_doi}, được rc={rc}; stderr={_txt(err)!r}")
         m = x["bb"]["merge_commit"]
         so, se = _txt(out).replace(m, "M"), _txt(err).replace(m, "M")
         if (rc == 0) != ("ĐÓNG ĐƯỢC WP" in so) or (rc == 12) != ("CHƯA ĐÓNG ĐƯỢC WP: thiếu" in se):
-            raise AssertionError(f"sr N1: kết luận lệch rc {rc}; out={so!r} err={se!r}")
+            raise ChotSr1985(ten, f"sr N1: kết luận lệch rc {rc}; out={so!r} err={se!r}")
         dong = [" ".join(d.split()) for d in (se + "\n" + so).splitlines() if re.search(r"THIẾU|MIỄN|ĐÓNG ĐƯỢC|D4", d)]
         if dong != doi_dong:
-            raise AssertionError(f"sr N1: dòng lệch — đòi {doi_dong!r}, được {dong!r}")
-    return ca
+            raise ChotSr1985(ten, f"sr N1: dòng lệch — đòi {doi_dong!r}, được {dong!r}")
+    return ten, ca
 
 
 def _sr_goi_d4(c):
@@ -21562,10 +21578,12 @@ def _sr_goi_d4(c):
             raise CliSapDo(f"sr gọi D4: cmd_kiem_dong_wp ném {type(ex).__name__}: {ex}") from ex
         finally:
             P._kiem_spec_ref = that
+        if rc not in (0, 12) or type(rc) is not int:  # G: rc lạ (kể cả SystemExit khác 0/12) là sập, TRƯỚC phép so
+            raise CliSapDo(f"sr gọi D4: {ten} rc lạ {rc!r}")
         if (rc, len(dem)) != (rc_doi, n_doi):
             lech.append(f"{ten}: đòi rc {rc_doi}/{n_doi} lời gọi, được {rc}/{len(dem)}")
     if lech:
-        raise AssertionError("sr gọi D4: " + "; ".join(lech))
+        raise ChotSr1985("sr1985_goi_d4", "sr gọi D4: " + "; ".join(lech))
 
 
 _SR_D4L = "THIẾU D4 lease: không khớp lease_cuoi/packet/generation hoặc lease_until chưa qua"
@@ -21583,28 +21601,65 @@ CASES += [
     ("sr1985_n2_dong_nhat_bo_thu", _sr_n2),
     ("sr1985_tiem_loi_git", _sr_tiem),
     ("sr1985_goi_d4", _sr_goi_d4),
-    ("sr1985_n1_khong_khoa", _sr_n1(0, lambda ls, o: None, ["ĐÓNG ĐƯỢC WP P — merge M"])),
-    ("sr1985_n1_dung", _sr_n1(0, _sr_dung, ["ĐÓNG ĐƯỢC WP P — merge M"])),
-    ("sr1985_n1_1554", _sr_n1(12, _sr_sai, [_SR_D4S, _SR_C4])),
-    ("sr1985_n1_null", _sr_n1(12, _sr_dung_va(spec_ref=None), [_SR_D4S, _SR_C4])),
-    ("sr1985_n1_hash_vang", _sr_n1(12, _sr_dung_va(spec_hash=_SR_VANG), _sr_d4(_SR_LY["1"]))),
-    ("sr1985_n1_path_sai", _sr_n1(12, _sr_dung_va(spec_path="../s.md"), _sr_d4(_SR_LY["2"]))),
-    ("sr1985_n1_req_null", _sr_n1(12, _sr_dung_va(spec_sha256_required=None), _sr_d4(_SR_LY["4"]))),
-    ("sr1985_n1_req_khac", _sr_n1(12, _sr_dung_va(spec_sha256_required="b" * 64), _sr_d4(_SR_LY["4"]))),
-    ("sr1985_n1_kdd", _sr_n1(12, _sr_dung_va(spec_ref=_SR_O0), _sr_d4(f"{_SR_KDD}: {'0' * 40} không phải commit có trong kho (rc 128)"))),
-    ("sr1985_n1_head_khac", _sr_n1(0, _sr_dung, ["ĐÓNG ĐƯỢC WP P — merge M"], head_khac=True)),
-    ("sr1985_n1_bam_lech", _sr_n1(12, _sr_dung_va(spec_path="ops/specs/khac.md"), _sr_d4(_SR_LY["5h"]))),
-    ("sr1985_n1_kep", _sr_n1(12, _sr_song(_sr_sai), _SR_KEP)),
-    ("sr1985_n1_chi_lease", _sr_n1(12, _sr_song(_sr_dung), [_SR_D4L, _SR_C4])),
+    _sr_n1("khong_khoa", 0, lambda ls, o: None, ["ĐÓNG ĐƯỢC WP P — merge M"]),
+    _sr_n1("dung", 0, _sr_dung, ["ĐÓNG ĐƯỢC WP P — merge M"]),
+    _sr_n1("1554", 12, _sr_sai, [_SR_D4S, _SR_C4]),
+    _sr_n1("null", 12, _sr_dung_va(spec_ref=None), [_SR_D4S, _SR_C4]),
+    _sr_n1("hash_vang", 12, _sr_dung_va(spec_hash=_SR_VANG), _sr_d4(_SR_LY["1"])),
+    _sr_n1("path_sai", 12, _sr_dung_va(spec_path="../s.md"), _sr_d4(_SR_LY["2"])),
+    _sr_n1("req_null", 12, _sr_dung_va(spec_sha256_required=None), _sr_d4(_SR_LY["4"])),
+    _sr_n1("req_khac", 12, _sr_dung_va(spec_sha256_required="b" * 64), _sr_d4(_SR_LY["4"])),
+    _sr_n1("kdd", 12, _sr_dung_va(spec_ref=_SR_O0), _sr_d4(f"{_SR_KDD}: {'0' * 40} không phải commit có trong kho (rc 128)")),
+    _sr_n1("head_khac", 0, _sr_dung, ["ĐÓNG ĐƯỢC WP P — merge M"], head_khac=True),
+    _sr_n1("bam_lech", 12, _sr_dung_va(spec_path="ops/specs/khac.md"), _sr_d4(_SR_LY["5h"])),
+    _sr_n1("kep", 12, _sr_song(_sr_sai), _SR_KEP),
+    _sr_n1("chi_lease", 12, _sr_song(_sr_dung), [_SR_D4L, _SR_C4]),
     # vị trí gọi: trong `if not sai:` (D1 hỏng ⇒ không D4), độc lập với D2
-    ("sr1985_n1_d1_sai", _sr_n1(12, _sr_sai, ["THIẾU D1 trường M8: thiếu hoặc sai kiểu ['revision']", "CHƯA ĐÓNG ĐƯỢC WP: thiếu D1"], doi_bb=lambda b: b.pop("revision"))),
-    ("sr1985_n1_d2_sai", _sr_n1(12, _sr_sai, ["THIẾU D2 chưa land: landed, bốn mốc, nghiệm thu và CI master phải cùng đạt", _SR_D4S, "CHƯA ĐÓNG ĐƯỢC WP: thiếu D2; D4"],
-                                doi_bb=lambda b: b.update(landed=False))),
-    ("sr1985_n1_mien_kep", _sr_n1(0, _sr_song(_sr_sai), [f"MIỄN {_SR_D4L[6:]} (chủ kho: chu kho mien)", f"MIỄN {_SR_D4S[6:]} (chủ kho: chu kho mien)",
-                                                        "ĐÓNG ĐƯỢC WP P (CÓ MIỄN: D4) — merge M"], mien=_SR_MIEN)),
-    ("sr1985_n1_mien_sai_neo", _sr_n1(12, _sr_song(_sr_sai), _SR_KEP, mien="mien_cong: " + "0" * 40 + " D4 \u2014 chu kho mien")),
-    ("sr1985_n1_mien_sai_tac_gia", _sr_n1(12, _sr_song(_sr_sai), _SR_KEP, mien=_SR_MIEN, tac_gia="evil")),
+    _sr_n1("d1_sai", 12, _sr_sai, ["THIẾU D1 trường M8: thiếu hoặc sai kiểu ['revision']", "CHƯA ĐÓNG ĐƯỢC WP: thiếu D1"], doi_bb=lambda b: b.pop("revision")),
+    _sr_n1("d2_sai", 12, _sr_sai, ["THIẾU D2 chưa land: landed, bốn mốc, nghiệm thu và CI master phải cùng đạt", _SR_D4S, "CHƯA ĐÓNG ĐƯỢC WP: thiếu D2; D4"],
+                                doi_bb=lambda b: b.update(landed=False)),
+    _sr_n1("mien_kep", 0, _sr_song(_sr_sai), [f"MIỄN {_SR_D4L[6:]} (chủ kho: chu kho mien)", f"MIỄN {_SR_D4S[6:]} (chủ kho: chu kho mien)",
+                                                        "ĐÓNG ĐƯỢC WP P (CÓ MIỄN: D4) — merge M"], mien=_SR_MIEN),
+    _sr_n1("mien_sai_neo", 12, _sr_song(_sr_sai), _SR_KEP, mien="mien_cong: " + "0" * 40 + " D4 \u2014 chu kho mien"),
+    _sr_n1("mien_sai_tac_gia", 12, _sr_song(_sr_sai), _SR_KEP, mien=_SR_MIEN, tac_gia="evil"),
+    _sr_n1("path_vang", 12, _sr_dung_va(spec_path=_SR_VANG), _sr_d4(_SR_LY["2"])),
+    *[_sr_n1(f"{dau}_{k}", 12, _sr_dung_va(spec_ref=_SR_1554, **{k: v}) if dau == "kep" else _sr_dung_va(**{k: v}),
+             _SR_KEP if dau == "kep" else [_SR_D4L, _SR_C4]) for dau in ("kep", "chi") for k, v in (("lease_id", "l2"), ("packet_id", "Q"), ("generation", 2))],
+    ("sr1985_cham_ha_tang", lambda c: _sr_cham_ha_tang(c)),  # hàm định nghĩa ngay dưới
 ]
+
+
+def _sr_cham_ha_tang(c):
+    """#1985 HT: tiêm một lỗi hạ tầng trong tiến trình (hoàn nguyên trong `finally`), chạy từng ID qua `chay_suite` của chính tệp này,
+    đòi `_phan_loai_giet` của kết quả (Q8). Lỗi hạ tầng không bao giờ được thành GIẾT."""
+    import pathlib
+    N2, I, G, D, T = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_dung", {"TIN_DUNG_GIA"}
+    g, mk, wt, r, cu = _g, tempfile.mkdtemp, pathlib.Path.write_text, run, os.environ.get("GIT_DEFAULT_HASH")
+    loi = lambda f: lambda i: globals().update(_g=lambda *a: _sr_nem(f(i)))  # noqa: E731 — thay hàm chạy git của fixture (`_g`)
+    BON = (N2, I, G, D)
+    hang = [("ht_g_os", loi(lambda i: OSError("ht")), BON, T), ("ht_g_cpe", loi(lambda i: subprocess.CalledProcessError(128, ["git"])), BON, T),
+            ("ht_g_unicode", loi(lambda i: UnicodeDecodeError("utf-8", b"\xff", 0, 1, "ht")), BON, T),
+            ("ht_mkdtemp", lambda i: setattr(tempfile, "mkdtemp", lambda *a, **k: _sr_nem(OSError(28, "ht"))), BON, T),
+            ("ht_nap", None, (N2, I, G), T),
+            ("ht_ghi_yaml", lambda i: setattr(pathlib.Path, "write_text", lambda p, *a, **k: _sr_nem(OSError("ht")) if p.suffix in (".yaml", ".json") else wt(p, *a, **k)), (G, D), T),
+            ("ht_run", lambda i: globals().update(run=lambda *a, **k: _sr_nem(OSError("ht"))), ("sr1985_n1_1554",), T),
+            ("ht_sha256", lambda i: os.environ.update(GIT_DEFAULT_HASH="sha256"), BON, {"SONG", "TIN_DUNG_GIA"}),
+            ("ht_assert_thuong", loi(lambda i: AssertionError("ht")), BON, T), ("ht_chot_ca_khac", loi(lambda i: ChotSr1985("sr1985_ca_khac", "ht")), BON, T),
+            ("ht_chot_tu_sap", loi(lambda i: (ChotSr1985(i, "ht"), CliSapDo("ht"))), BON, T)]
+    lech = []
+    for ten, sua, ids, doi in hang:
+        for i in ids:
+            try:
+                _ = sua and sua(i)
+                ket = chay_suite(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
+            finally:
+                globals().update(_g=g, run=r)
+                tempfile.mkdtemp, pathlib.Path.write_text = mk, wt
+                _ = os.environ.pop("GIT_DEFAULT_HASH", None) if cu is None else os.environ.update(GIT_DEFAULT_HASH=cu)
+            if (k := _phan_loai_giet(ket.get(i))) not in doi:
+                lech.append(f"{ten} ({i}): {k} — {str(ket.get(i))[:160]}")
+    if lech:
+        raise ChotSr1985("sr1985_cham_ha_tang", "HT lệch: " + "; ".join(lech))
 
 
 def _mc_bang_phu_thuoc(c):

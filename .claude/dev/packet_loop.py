@@ -3558,6 +3558,10 @@ def _adr0063_landed(root):
     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
 
 
+# #1985 Q5: regex `spec_ref` DUY NHẤT của tệp (nhóm 1 = ref, nhóm 2 = OID40); `_spec_merge` và `_kiem_spec_ref` cùng dùng, không hàm nào viết lại.
+_RE_SPEC_REF = r"(refs/heads/[^\s@:\\]+)@([0-9a-f]{40})"
+
+
 def _spec_merge(root, h, path, lease):
     def blob(oid):
         rc, spec = _git_do(root, "show", f"{oid}:{path}")
@@ -3572,10 +3576,10 @@ def _spec_merge(root, h, path, lease):
     if "spec_sha256_required" in lease and lease["spec_sha256_required"] != lease["spec_hash"]:
         raise ValueError("spec_sha256_required khác spec_hash")
     ref = lease["spec_ref"]
-    m = re.fullmatch(r"refs/heads/[^\s@:\\]+@([0-9a-f]{40})", ref) if isinstance(ref, str) else None
+    m = re.fullmatch(_RE_SPEC_REF, ref) if isinstance(ref, str) else None
     if not m or _git_do(root, "check-ref-format", ref.split("@")[0])[0] or lease.get("spec_path") != path or not path or PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
         raise ValueError("spec_ref phải ghim OID40 và spec_path đúng nguồn")
-    spec = blob(m[1])
+    spec = blob(m[2])
     visible, errors = _che_khong_render(spec.decode("utf-8"))
     if errors: raise ValueError("spec Markdown không đóng rào/comment")
     declaration = r'''(?:- )?(?:packet_id: [^\s;'"](?:[^;\r\n]*[^\s;'"])?|revision: [1-9][0-9]*)'''
@@ -4363,7 +4367,7 @@ def _kiem_spec_ref(root: Path, ls: dict) -> str | None:
     if not (type(duong) is str and duong == duong.strip() and "\\" not in duong and not re.search(r"[\x00-\x1f\x7f-\x9f]", duong)
             and not {"", ".", ".."} & set(duong.split("/"))):
         return f"{kdd}: spec_path của lease không phải đường dẫn tương đối sạch"
-    m = re.fullmatch(r"(refs/heads/[^\s@:\\]+)@([0-9a-f]{40})", ref) if type(ref) is str else None
+    m = re.fullmatch(_RE_SPEC_REF, ref) if type(ref) is str else None
     rc = _git_do(root, "check-ref-format", m[1])[0] if m else 1
     if rc not in (0, 1):
         return f"{kdd}: git check-ref-format trả mã {rc}"

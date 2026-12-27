@@ -206,7 +206,16 @@ class Host:
                     return
                 self.answer(200, {"jsonrpc": "2.0", "id": req["id"], "result": result})
 
-        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        class Server(ThreadingHTTPServer):
+            daemon_threads = True
+
+            def get_request(s):
+                req = super().get_request()
+                outer.conns += 1
+                return req
+
+        self.conns = 0
+        self.server = Server(("127.0.0.1", 0), Handler)
         self.port = self.server.server_address[1]
         threading.Thread(target=self.server.serve_forever, args=(0.05,), daemon=True).start()
 
@@ -215,44 +224,87 @@ class Host:
         self.server.server_close()
 
 
+def is_client_hello(buf: bytes) -> bool:
+    return len(buf) >= 9 and buf[0] == 0x16 and buf[1] == 0x03 and buf[2] <= 4 and buf[5] == 0x01 and len(buf) >= 5 + int.from_bytes(buf[3:5], "big")
+
+
 class RawPort:
     """Local service that sends fixed bytes to whoever connects, `pause` seconds after each one.
 
     PROOF in the header X-DKMT-Proof becomes the right answer to the challenge, so that only the rest of the head is wrong."""
 
-    def __init__(self, reply: bytes, pause: float = 0, hold: bool = False):
-        self.got = b""
-        self.sock = socket.create_server(("127.0.0.1", 0))
+    def __init__(self, reply: bytes, pause: float = 0, hold: bool = False, host: str = "127.0.0.1",
+                 dual: bool = False, rst: bool = False, timeline: list[str] | None = None, tag: str = ""):
+        import struct
+        self.got, self.records, self.conns = b"", [], 0
+        self._lock, self._threads, self._open, self._closed = threading.Lock(), [], [], False
+        fam = socket.AF_INET6 if ":" in host else socket.AF_INET
+        self.sock = socket.create_server((host, 0), family=fam, dualstack_ipv6=(dual and fam == socket.AF_INET6))
+        self.sock.settimeout(0.05)
         self.port = self.sock.getsockname()[1]
+        complete = lambda b: b"\r\n\r\n" in b or is_client_hello(b)  # noqa: E731
 
         def serve(conn):
             with conn:
                 try:
+                    if rst:
+                        try: conn.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+                        except OSError: pass
+                        return
+                    end_t = time.monotonic() + 8.5
+                    conn.settimeout(8.0)
                     asked = conn.recv(65536)
-                    self.got += asked
+                    while asked and not complete(asked) and time.monotonic() < end_t:
+                        conn.settimeout(max(0.05, end_t - time.monotonic()))
+                        try: more = conn.recv(65536)
+                        except OSError: break
+                        if not more: break
+                        asked += more
+                    with self._lock:
+                        self.got += asked
+                        self.records.append(asked)
+                    conn.settimeout(None)
                     sent = re.search(rb"X-DKMT-Challenge: (\w+)", asked)
                     known = proof(SECRET, self.port, sent[1].decode() if sent else "", PC)
                     said = reply.replace(b"X-DKMT-Proof: PROOF\r", b"X-DKMT-Proof: " + known.encode() + b"\r")
                     for part in [bytes([b]) for b in said] if pause else [said]:
                         conn.sendall(part)
-                        time.sleep(pause)
+                        if pause: time.sleep(pause)
                     while hold and conn.recv(65536):
                         pass
                 except OSError:
                     pass
+                finally:
+                    with self._lock:
+                        if conn in self._open: self._open.remove(conn)
 
         def accept():
-            while True:
-                try:
-                    conn, _ = self.sock.accept()
-                except OSError:
-                    return
-                threading.Thread(target=serve, args=(conn,), daemon=True).start()
+            while not self._closed:
+                try: conn, _ = self.sock.accept()
+                except TimeoutError: continue
+                except OSError: return
+                t = threading.Thread(target=serve, args=(conn,), daemon=True)
+                with self._lock:
+                    self.conns += 1; self._open.append(conn); self._threads.append(t)
+                    if timeline is not None: timeline.append(tag)
+                t.start()
 
-        threading.Thread(target=accept, daemon=True).start()
+        self._acc = threading.Thread(target=accept, daemon=True)
+        self._acc.start()
 
     def close(self):
+        self._closed = True
         self.sock.close()
+        self._acc.join(2.0)
+        with self._lock:
+            open_conns, threads = list(self._open), list(self._threads)
+        for c in open_conns:
+            for op in (lambda: c.shutdown(socket.SHUT_RDWR), c.close):
+                try: op()
+                except OSError: pass
+        for t in threads:
+            t.join(2.0)
+        assert not self._acc.is_alive() and not any(t.is_alive() for t in threads)
 
 
 CONSOLE_OF = """import ctypes, sys
@@ -285,8 +337,9 @@ def run_within(limit, args, **kw):
 
 
 def clean_env(home: Path) -> dict[str, str]:
+    drop = {"TL_MASTER_KEY", "NO_PROXY", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"}
     env = {k: v for k, v in os.environ.items()
-           if not k.upper().startswith("DKMT_") and k.upper() != "TL_MASTER_KEY"}
+           if not k.upper().startswith("DKMT_") and k.upper() not in drop}
     env.update(HOME=str(home), USERPROFILE=str(home), DKMT_DISABLE_CLOUD_CREDS="1", PYTHONUTF8="1")
     return env
 
@@ -1562,6 +1615,365 @@ def watchdog_runs_every_30_minutes():
     assert not [p for p in about if re.search(r"(?<!\d)(6|sáu) giờ", p)], about
 
 
+LOOPBACK_COMMON = {
+    "localhost": True, "LOCALHOST": True, "127.0.0.1": True, "127.0.0.2": True, "127.255.255.254": True, "[::1]": True,
+    "LOCALHOST.": False, "[::ffff:127.0.0.1]": False, "[::ffff:7f00:1]": False, "[::]": False, "[::2]": False,
+    "0.0.0.0": False, "126.255.255.255": False, "128.0.0.0": False, "10.0.0.1": False, "192.168.1.1": False, "example.com": False,
+}
+HTTPS_MANUAL_HOSTS = (
+    "localhost", "127.0.0.1", "127.0.0.2", "127.255.255.254", "[::1]",
+    "[0:0:0:0:0:0:0:1]", "[::0001]", "[::ffff:127.0.0.1]", "[::ffff:7f00:1]",
+)
+FORBIDS = b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+DNS_MARKERS = ("DnsResolutionFailed", "getaddrinfo", "gaierror", "Name or service", "not known", "nodename", "resolution", "11001", "ENOTFOUND")
+
+
+PY_HOOK = ("import json,os,socket\nif lg:=os.environ.get('DKMT_TEST_HOOK_LOG'):\n _ga,_sc=socket.getaddrinfo,socket.socket.connect\n def _rec(e):\n  with open(lg,'a',encoding='utf-8') as f: f.write(json.dumps(e)+'\\n')\n"
+           " def _g(h,p=0,*a,**k):\n  if isinstance(h,str) and (h.lower().endswith(('.test','.invalid','.com')) or h.lower()=='localhost.'): _rec(['dns',h,int(p or 0)]); raise socket.gaierror(11001,'local resolver')\n  return _ga(h,p,*a,**k)\n"
+           " def _c(s,ad):\n  if isinstance(ad,tuple) and len(ad)>=2: _rec(['tcp',str(ad[0]),int(ad[1])])\n  return _sc(s,ad)\n socket.getaddrinfo,socket.socket.connect=_g,_c\n")
+NODE_HOOK = ("import dns from 'node:dns';import fs from 'node:fs';import net from 'node:net';\nconst lg=process.env.DKMT_TEST_HOOK_LOG;\nif(lg){const rec=(e)=>fs.appendFileSync(lg,JSON.stringify(e)+'\\n'),lk=dns.lookup.bind(dns),cn=net.Socket.prototype.connect;\n"
+             " dns.lookup=(h,o,cb)=>{const fn=typeof o==='function'?o:cb;if(typeof h==='string'&&((/\\.(test|invalid|com)$/i).test(h)||h.toLowerCase()==='localhost.')){rec(['dns',h,0]);queueMicrotask(()=>fn(Object.assign(new Error('ENOTFOUND '+h),{code:'ENOTFOUND'})));return;}return lk(h,o,cb);};\n"
+             " net.Socket.prototype.connect=function(...a){const r=Array.isArray(a[0])?a[0][0]:a[0],o=typeof r==='object'&&r!==null?r:typeof a[0]==='number'?{port:a[0],host:typeof a[1]==='string'?a[1]:'127.0.0.1'}:null;if(o&&o.port)rec(['tcp',String(o.host||'127.0.0.1'),Number(o.port)]);return cn.apply(this,a);};}\n")
+
+def can_bind_ipv6() -> bool:
+    try:
+        with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as s:
+            s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1); s.bind(("::1", 0)); s.listen(1)
+        return True
+    except (OSError, ValueError): return False
+
+def can_bind_dual() -> bool:
+    if not getattr(socket, "has_dualstack_ipv6", lambda: False)(): return False
+    try:
+        with socket.create_server(("::", 0), family=socket.AF_INET6, dualstack_ipv6=True): return True
+    except (OSError, ValueError): return False
+
+def reachable_non_loopback() -> tuple[str, str, bool]:
+    cands: list[tuple[str, str, bool]] = []
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 1)); ip = s.getsockname()[0]
+        if ip and not ip.startswith("127.") and ip != "0.0.0.0": cands.append((ip, ip, False))
+    except OSError: pass
+    if can_bind_dual(): cands.append(("[::ffff:127.0.0.1]", "::", True))
+    for u_host, b_host, dual in cands:
+        p = None
+        try:
+            p = RawPort(FORBIDS, host=b_host, dual=dual)
+            with socket.create_connection((u_host.strip("[]"), p.port), timeout=1.0): return u_host, b_host, dual
+        except (OSError, ValueError): pass
+        finally:
+            if p is not None: p.close()
+    raise RuntimeError("UNMEASURED_ENV: no reachable non-loopback local target")
+
+def assert_direct_tls(target: RawPort, says: str):
+    if "TlsCredFailed" in says and target.conns >= 1 and not any(is_client_hello(r) for r in target.records):
+        raise RuntimeError("UNMEASURED_ENV: Windows SChannel credential handle unavailable in sandbox (TlsCredFailed)")
+    assert target.conns >= 1 and any(is_client_hello(r) for r in target.records), (says, target.conns, [r[:12] for r in target.records])
+
+def address_cases(label, router, tmp, kind):
+    """A1 plain_http:* and A2/A3 manual_proxy:* with lazy capability probes, per-connection records, and local DNS/TCP hooks."""
+    canon_v6 = label in ("py", "node-mcp")
+    matrix = {**LOOPBACK_COMMON, "[0:0:0:0:0:0:0:1]": canon_v6, "[::0001]": canon_v6}
+    hook_dir = tmp / "hooks"
+    if not hook_dir.exists():
+        hook_dir.mkdir(parents=True, exist_ok=True)
+        (hook_dir / "sitecustomize.py").write_text(PY_HOOK, encoding="utf-8")
+        (hook_dir / "hook.mjs").write_text(NODE_HOOK, encoding="utf-8")
+
+    def ask_events(url, rc, **env) -> tuple[str, list[list]]:
+        log_f = Path(tempfile.mktemp(dir=tmp, prefix="hk-"))
+        e = dict(env, DKMT_TEST_HOOK_LOG=str(log_f))
+        if label == "py": e["PYTHONPATH"] = str(hook_dir) + (os.pathsep + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else "")
+        elif label == "node-mcp": e["NODE_OPTIONS"] = f"--import={(hook_dir / 'hook.mjs').as_uri()}"
+        r = run_case(router, tmp, rc=(rc if kind == "cli" else 0), name="FAR-PC", fallback=False, url=url, env=e,
+                     command=(CALL if kind == "cli" else []), stdin=("" if kind == "cli" else mcp_line("start_process")))
+        ev = [json.loads(ln) for ln in log_f.read_text(encoding="utf-8").splitlines() if ln.strip()] if log_f.exists() else []
+        log_f.unlink(missing_ok=True)
+        assert (r.here.conns, r.relay.conns, r.third.conns, r.here.seen, r.relay.seen, r.third.seen) == (0, 0, 0, [], [], []), url
+        if kind == "cli":
+            if rc == 20:
+                obj = json.loads(r.stdout)
+                assert obj.get("fallback_required") is True and isinstance(obj.get("reason"), str) and obj["reason"].strip(), obj
+                return obj["reason"] + "\n" + r.stderr, ev
+            assert r.out.strip(), (url, r.out)
+            return r.out, ev
+        lines = r.stdout.splitlines()
+        assert len(lines) == 1, lines
+        answer = json.loads(lines[0]); res = answer.get("result"); content = (res or {}).get("content")
+        assert answer.get("id") == 7 and answer.get("jsonrpc") == "2.0" and "error" not in answer and isinstance(res, dict) and res.get("isError") is True, answer
+        assert isinstance(content, list) and content and content[0].get("type") == "text" and isinstance(content[0].get("text"), str) and content[0]["text"].strip(), answer
+        return content[0]["text"], ev
+
+    ask = lambda url, rc, **env: ask_events(url, rc, **env)[0]  # noqa: E731
+
+    def bind_for(host, need_live):
+        v6_ok, dual_ok = can_bind_ipv6(), can_bind_dual()
+        if host.startswith("[::ffff:"):
+            if need_live and not dual_ok: raise RuntimeError("UNMEASURED_ENV: dual-stack :: socket unavailable on this host")
+            return RawPort(FORBIDS, host="::", dual=True) if dual_ok else RawPort(FORBIDS, host="127.0.0.1")
+        if host.startswith("["):
+            if need_live and not v6_ok: raise RuntimeError("UNMEASURED_ENV: IPv6 ::1 socket unavailable on this host")
+            return RawPort(FORBIDS, host="::1") if v6_ok else RawPort(FORBIDS, host="127.0.0.1")
+        return RawPort(FORBIDS, host=host) if host.startswith("127.") else (RawPort(FORBIDS, host="::", dual=True) if dual_ok else RawPort(FORBIDS, host="127.0.0.1"))
+
+    def expect_connect(records: list[bytes], host: str, port: int):
+        assert records, (host, port)
+        eqs = {f"{host.lower()}:{port}"} | ({f"[::ffff:127.0.0.1]:{port}", f"[::ffff:7f00:1]:{port}"} if host.lower() in ("[::ffff:127.0.0.1]", "[::ffff:7f00:1]") else set())
+        for rec in records:
+            parts = rec.split(b"\r\n", 1)[0].decode("latin1", errors="replace").split(" ")
+            assert len(parts) == 3 and parts[0] == "CONNECT" and parts[2] in ("HTTP/1.1", "HTTP/1.0") and parts[1].lower() in eqs, (parts, eqs)
+
+    def plain_http(host, here):
+        target = bind_for(host, here)
+        try: says, ev = ask_events(f"http://{host}:{target.port}", 20 if here else 2)
+        finally: target.close()
+        if here:
+            assert "https://" not in says and any(w in says for w in ("403", "Forbidden", "health", "host_unreachable")), (host, says)
+            assert target.conns >= 1 and any(r.startswith(b"GET /health HTTP/1.") and b"\r\n\r\n" in r for r in target.records), (host, target.conns, target.records)
+        else:
+            assert "https://" in says and target.conns == 0 and target.records == [] and (not canon_v6 or ev == []), (host, says, target.conns, ev)
+
+    p403 = lambda s: (s.splitlines()[0].endswith("; connection_error: HTTPException") if label == "py" else bool(re.search(r"proxy_connect_http_403(?![0-9])", s)))  # noqa: E731
+
+    def manual_direct_or_proxy(host, here):
+        target, proxy = bind_for(host, here), None
+        try:
+            proxy = RawPort(FORBIDS)
+            says = ask(f"https://{host}:{target.port}", 20, DKMT_CONFIG_JSON=json.dumps({"version": 1, "proxy": {"mode": "manual", "url": f"http://127.0.0.1:{proxy.port}"}}))
+        finally:
+            if proxy is not None: proxy.close()
+            target.close()
+        if here:
+            assert proxy.conns == 0 and proxy.records == [], (host, proxy.conns)
+            assert_direct_tls(target, says)
+        else:
+            assert proxy.conns >= 1 and target.conns == 0 and target.records == [] and p403(says), (host, says, target.conns)
+            expect_connect(proxy.records, host, target.port)
+
+    def manual_never_falls_back(kind_case):
+        nl_host, nl_bind, nl_dual = reachable_non_loopback()
+        tl: list[str] = []
+        target, proxy = RawPort(FORBIDS, host=nl_bind, dual=nl_dual, timeline=tl, tag="target"), None
+        try:
+            proxy = RawPort(FORBIDS, timeline=tl, tag="proxy") if kind_case == "proxy_403" else RawPort(b"", rst=True, timeline=tl, tag="proxy") if kind_case in ("proxy_drop", "auto_contrast") else None
+            closed_p = 0 if proxy else closed_port()
+            mode = "auto" if kind_case in ("auto_contrast", "auto_refused_contrast") else "manual"
+            p_cfg = {"mode": mode, "url": f"http://127.0.0.1:{proxy.port if proxy else closed_p}", **({} if proxy else {"connectTimeoutMs": 5000})}
+            says, ev = ask_events(f"https://{nl_host}:{target.port}", 20, DKMT_CONFIG_JSON=json.dumps({"version": 1, "proxy": p_cfg}))
+        finally:
+            if proxy: proxy.close()
+            target.close()
+        tcp_ports = [e[2] for e in ev if e[0] == "tcp"]
+        if kind_case == "proxy_403":
+            assert proxy.conns >= 1 and target.conns == 0 and target.records == [] and tl == ["proxy"] and p403(says), (says, tl)
+            expect_connect(proxy.records, nl_host, target.port)
+        elif kind_case == "proxy_drop":
+            assert proxy.conns >= 1 and target.conns == 0 and target.records == [] and "proxy_unreachable" in says and set(tl) == {"proxy"}, (says, tl)
+        elif kind_case == "proxy_refused":
+            assert "proxy_unreachable" in says and any(r in says for r in ("ConnectionRefused", "ECONNREFUSED")) and target.conns == 0 and target.records == [] and tl == [], (says, tl)
+            if canon_v6: assert closed_p in tcp_ports and target.port not in tcp_ports, (closed_p, tcp_ports)
+        elif kind_case == "auto_refused_contrast":
+            assert "target" in tl, (says, tl); assert_direct_tls(target, says)
+            if canon_v6: assert closed_p in tcp_ports and target.port in tcp_ports and tcp_ports.index(closed_p) < tcp_ports.index(target.port), tcp_ports
+        else:
+            assert proxy.conns >= 1 and tl and tl[0] == "proxy" and "target" in tl[1:], (says, tl); assert_direct_tls(target, says)
+
+    def manual_noproxy_rules():
+        for no_proxy, host, port, via_proxy, extra_env, dev_proxy in [
+            (["invalid.test"], "invalid.test", 8443, False, {}, None), (["invalid.test"], "sub.invalid.test", 8443, False, {}, None),
+            (["invalid.test"], "myinvalid.test", 8443, True, {}, None), (["invalid.test:8443"], "invalid.test", 8443, False, {}, None),
+            (["invalid.test:8443"], "invalid.test", 9443, True, {}, None), ([], "env.invalid.test", 8443, True, {"NO_PROXY": "*", "no_proxy": "*"}, None),
+            (["kept.invalid"], "kept.invalid", 8443, False, {"NO_PROXY": "*", "no_proxy": "*"}, {}),
+            (["kept.invalid"], "kept.invalid", 8443, True, {"NO_PROXY": "*", "no_proxy": "*"}, {"noProxy": []}),
+            (["kept.invalid"], "kept.invalid", 8443, True, {"NO_PROXY": "*", "no_proxy": "*"}, {"noProxy": ["only-device.invalid"]}),
+            (["kept.invalid"], "only-device.invalid", 8443, False, {"NO_PROXY": "*", "no_proxy": "*"}, {"noProxy": ["only-device.invalid"]}),
+        ]:
+            if not via_proxy and not canon_v6: continue  # Rust has no local DNS hook; direct bypass on Rust uses nl_host IP listener below with zero external DNS
+            proxy = RawPort(FORBIDS)
+            cfg: dict = {"version": 1, "proxy": {"mode": "manual", "url": f"http://127.0.0.1:{proxy.port}", "noProxy": no_proxy}}
+            if dev_proxy is not None: cfg["devices"] = {"ME": {"proxy": dev_proxy}}
+            try: says, ev = ask_events(f"https://{host}:{port}", 20, DKMT_CONFIG_JSON=json.dumps(cfg), **extra_env)
+            finally: proxy.close()
+            dns_ev = [e for e in ev if e[0] == "dns"]
+            if via_proxy:
+                assert proxy.conns >= 1 and p403(says) and not dns_ev, (no_proxy, dev_proxy, host, says, dns_ev)
+                expect_connect(proxy.records, host, port)
+            else:
+                assert proxy.conns == 0 and proxy.records == [] and not p403(says) and "proxy_unreachable" not in says and "host_unreachable" in says and any(m in says for m in DNS_MARKERS), says
+                if label == "py": assert dns_ev == [["dns", host, port]], dns_ev
+                elif label == "node-mcp": assert [e[1] for e in dns_ev] == [host], dns_ev
+
+        nl_host, nl_bind, nl_dual = reachable_non_loopback()
+        for no_proxy, dev_proxy in [(["*"], None), ([], {"mode": "direct"}), ([nl_host], {})]:
+            target, proxy = RawPort(FORBIDS, host=nl_bind, dual=nl_dual), RawPort(FORBIDS)
+            cfg = {"version": 1, "proxy": {"mode": "manual", "url": f"http://127.0.0.1:{proxy.port}", "noProxy": no_proxy}}
+            if dev_proxy is not None: cfg["devices"] = {"ME": {"proxy": dev_proxy}}
+            try: says = ask(f"https://{nl_host}:{target.port}", 20, DKMT_CONFIG_JSON=json.dumps(cfg))
+            finally: proxy.close(); target.close()
+            assert proxy.conns == 0 and proxy.records == []; assert_direct_tls(target, says)
+
+        t_ok, t_other, proxy = RawPort(FORBIDS, host=nl_bind, dual=nl_dual), RawPort(FORBIDS, host=nl_bind, dual=nl_dual), RawPort(FORBIDS)
+        cfg_p = {"version": 1, "proxy": {"mode": "manual", "url": f"http://127.0.0.1:{proxy.port}", "noProxy": [f"{nl_host}:{t_ok.port}"]}}
+        try:
+            s_ok = ask(f"https://{nl_host}:{t_ok.port}", 20, DKMT_CONFIG_JSON=json.dumps(cfg_p))
+            assert proxy.conns == 0 and t_other.conns == 0; assert_direct_tls(t_ok, s_ok)
+            s_other = ask(f"https://{nl_host}:{t_other.port}", 20, DKMT_CONFIG_JSON=json.dumps(cfg_p))
+            assert proxy.conns >= 1 and p403(s_other) and t_other.conns == 0; expect_connect(proxy.records, nl_host, t_other.port)
+        finally:
+            for s in (proxy, t_ok, t_other): s.close()
+
+        p_env, p1, p2_ok, p2_rst, t_inh = RawPort(FORBIDS), RawPort(FORBIDS), RawPort(FORBIDS), RawPort(b"", rst=True), RawPort(FORBIDS, host=nl_bind, dual=nl_dual)
+        try:
+            s_auto = ask(f"https://{nl_host}:{t_inh.port}", 20, DKMT_CONFIG_JSON=json.dumps({"version": 1, "proxy": {"mode": "auto"}}), HTTPS_PROXY=f"http://127.0.0.1:{p_env.port}")
+            assert p_env.conns >= 1 and t_inh.conns == 0 and p403(s_auto), s_auto
+            c_before = p_env.conns
+            s_nourl = ask(f"https://{nl_host}:{t_inh.port}", 2, DKMT_CONFIG_JSON=json.dumps({"version": 1, "proxy": {"mode": "manual"}}), HTTPS_PROXY=f"http://127.0.0.1:{p_env.port}")
+            assert p_env.conns == c_before and t_inh.conns == 0 and "proxy.mode is manual but proxy.url is empty" in s_nourl, s_nourl
+            cfg_u = {"version": 1, "proxy": {"mode": "manual", "url": f"http://127.0.0.1:{p1.port}", "noProxy": [nl_host]}, "devices": {"ME": {"proxy": {"url": f"http://127.0.0.1:{p2_ok.port}"}}}}
+            s_kept = ask(f"https://{nl_host}:{t_inh.port}", 20, DKMT_CONFIG_JSON=json.dumps(cfg_u), NO_PROXY="*", no_proxy="*", HTTPS_PROXY=f"http://127.0.0.1:{p_env.port}")
+            assert p1.conns == 0 and p2_ok.conns == 0 and p_env.conns == c_before; assert_direct_tls(t_inh, s_kept); tc0 = t_inh.conns
+            s_new = ask("https://new.invalid:8443", 20, DKMT_CONFIG_JSON=json.dumps(cfg_u), NO_PROXY="*", no_proxy="*", HTTPS_PROXY=f"http://127.0.0.1:{p_env.port}")
+            assert p1.conns == 0 and p2_ok.conns >= 1 and p_env.conns == c_before and t_inh.conns == tc0 and p403(s_new); expect_connect(p2_ok.records, "new.invalid", 8443)
+            for dev_ov in ({"noProxy": ["only-device.invalid"]}, {"url": f"http://127.0.0.1:{p2_rst.port}"}):
+                base_url = f"http://127.0.0.1:{p2_rst.port}" if "url" not in dev_ov else f"http://127.0.0.1:{p1.port}"
+                rst_before = p2_rst.conns
+                s_inh = ask(f"https://{nl_host}:{t_inh.port}", 20, DKMT_CONFIG_JSON=json.dumps({"version": 1, "proxy": {"mode": "manual", "url": base_url, "noProxy": ["kept.invalid"]}, "devices": {"ME": {"proxy": dev_ov}}}), NO_PROXY="*", no_proxy="*")
+                assert p2_rst.conns > rst_before and p1.conns == 0 and t_inh.conns == tc0 and "proxy_unreachable" in s_inh, (dev_ov, s_inh)
+        finally:
+            for s in (p_env, p1, p2_ok, p2_rst, t_inh): s.close()
+
+    return {**{f"plain_http:{h}": partial(plain_http, h, here) for h, here in matrix.items()},
+            **{f"manual_proxy:direct:{h}": partial(manual_direct_or_proxy, h, matrix[h]) for h in HTTPS_MANUAL_HOSTS},
+            **{f"manual_proxy:{kc}": partial(manual_never_falls_back, kc) for kc in ("proxy_403", "proxy_drop", "proxy_refused", "auto_contrast", "auto_refused_contrast")},
+            "manual_proxy:noproxy": manual_noproxy_rules}
+
+
+def cloud_url_matrix(routers, mcp, tmp: Path):
+    """A1b: standalone DKMT_CREDS_URL / cloudBundle.url loopback check across Python, Node, and Rust without downloading."""
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("dc_router_cloud_url", HERE / "dc-router.py")
+    mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod)
+    py_mat = {**LOOPBACK_COMMON, "[0:0:0:0:0:0:0:1]": True, "[::0001]": True}
+    for h, ok_http in py_mat.items():
+        u_http, u_https = f"http://{h}:18080/b.enc", f"https://{h}:18080/b.enc"
+        assert mod.check_cloud_url(u_https) == u_https, u_https
+        try: got = mod.check_cloud_url(u_http); assert ok_http and got == u_http, h
+        except mod.IdentityConfigError: assert not ok_http, h
+    js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
+    drv = ("import net from 'node:net'; import { URL } from 'node:url'; class ConfigError extends Error {}\n"
+           + js[js.index("function assertHeaderSafeAscii("):js.index("function validateEndpointUrl(")]
+           + js[js.index("function checkCloudUrl("):js.index("function checkCloudUrl(") + 750].split("\n}\n")[0] + "\n}\n"
+           + "for(const[u,ok]of JSON.parse(process.argv[1])){let p=true;try{if(checkCloudUrl(u)!==u)throw 1;}catch{p=false;}if(p!==ok)throw new Error(u+':'+p);}\n")
+    pairs = [[f"http://{h}:18080/b.enc", ok] for h, ok in py_mat.items()] + [[f"https://{h}:18080/b.enc", True] for h in py_mat]
+    cp = subprocess.run(["node", "--input-type=module", "-e", drv, json.dumps(pairs)], env=clean_env(tmp), capture_output=True, text=True, encoding="utf-8", timeout=30)
+    assert cp.returncode == 0, (cp.returncode, cp.stdout, cp.stderr)
+    nl_host, nl_bind, nl_dual = reachable_non_loopback()
+    hook_dir = tmp / "cloud-hooks"; hook_dir.mkdir(parents=True, exist_ok=True)
+    (hook_dir / "sitecustomize.py").write_text(PY_HOOK, encoding="utf-8"); (hook_dir / "hook.mjs").write_text(NODE_HOOK, encoding="utf-8")
+    p_ok, p_nl = RawPort(FORBIDS, host="127.0.0.2"), RawPort(FORBIDS, host=nl_bind, dual=nl_dual)
+    p_map = RawPort(FORBIDS, host="::", dual=True) if can_bind_dual() else RawPort(FORBIDS, host="127.0.0.1")
+    p_v6 = RawPort(FORBIDS, host="::1") if can_bind_ipv6() else None
+    try:
+        for lbl, (cmd, kind) in {**{n: (c, "cli") for n, c in routers.items()}, **mcp}.items():
+            base = {**{k: v for k, v in clean_env(Path(tempfile.mkdtemp(dir=tmp))).items() if k != "DKMT_DISABLE_CLOUD_CREDS"}, "DKMT_MASTER_KEY": "m" * 32, "DKMT_DEVICES_JSON": json.dumps([{"alias": "ME", "name": "FAR-PC", "deviceId": "d1"}])}
+            if lbl == "py": base["PYTHONPATH"] = str(hook_dir) + (os.pathsep + os.environ["PYTHONPATH"] if os.environ.get("PYTHONPATH") else "")
+            elif lbl == "node-mcp": base["NODE_OPTIONS"] = f"--import={(hook_dir / 'hook.mjs').as_uri()}"
+            c0 = p_ok.conns
+            r_ok = subprocess.run([*cmd, *(CALL if kind == "cli" else [])], env={**base, "DKMT_CREDS_URL": f"http://127.0.0.2:{p_ok.port}/b.enc"},
+                                  input="" if kind == "cli" else mcp_line("start_process"), capture_output=True, text=True, encoding="utf-8", timeout=30)
+            assert p_ok.conns > c0 and (r_ok.returncode == 20 if kind == "cli" else (r_ok.returncode == 0 and "Invalid cloud bundle URL" not in r_ok.stdout)), (lbl, r_ok.returncode, r_ok.stdout, r_ok.stderr)
+            bad_targets = [(nl_host, p_nl), ("[::ffff:127.0.0.1]", p_map), ("[::ffff:7f00:1]", p_map), *([("[0:0:0:0:0:0:0:1]", p_v6)] if "rust" in lbl and p_v6 is not None else [])]
+            for bad_h, obs in bad_targets:
+                cb, lg = obs.conns, Path(tempfile.mktemp(dir=tmp, prefix="chk-"))
+                r_bad = subprocess.run([*cmd, *(CALL if kind == "cli" else [])], env={**base, "DKMT_CREDS_URL": f"http://{bad_h}:{obs.port}/b.enc", "DKMT_TEST_HOOK_LOG": str(lg)},
+                                       input="" if kind == "cli" else mcp_line("start_process"), capture_output=True, text=True, encoding="utf-8", timeout=30)
+                ev = [ln for ln in lg.read_text(encoding="utf-8").splitlines() if ln.strip()] if lg.exists() else []; lg.unlink(missing_ok=True)
+                assert obs.conns == cb and ev == [] and (r_bad.returncode == 2 if kind == "cli" else r_bad.returncode == 0) and "https://" in (r_bad.stdout + r_bad.stderr), (lbl, bad_h, r_bad.returncode, obs.conns, ev)
+    finally:
+        for s in (p_ok, p_nl, p_map, *([p_v6] if p_v6 is not None else [])): s.close()
+
+
+def docs_contract():
+    """A4: 3-layer allowlist Markdown/CommonMark contract (char, block/container, left-to-right inline tokenizer) plus exact docstring."""
+    import importlib.util, unicodedata
+    inline_re = re.compile(r"(?<!`)`([^` ](?:[^`]*[^` ])?)`(?!`)|\[([^\[\]`\\<>!&*_~() ](?:[^\[\]`\\<>!&*_~()]*[^\[\]`\\<>!&*_~() ])?)\]\(https://[A-Za-z0-9./_?=&-]+\)|((?:[^`\[\]\\<>!&]|&(?= ))+)")
+    block_open = re.compile(r"^(?:#{1,6}(?: |$)|`{3,}|~{3,}|(?:[-+*>]|\d{1,9}[.)])(?: |$)|(?:=+|-+|(?:[-*_] *){3,}) *$)")
+    def parse_sections(rel_path: str) -> tuple[str, str, list[tuple[tuple[str, str], list[tuple[str, str]]]]]:
+        raw = (SKILL / rel_path).read_text(encoding="utf-8")
+        assert raw == unicodedata.normalize("NFC", raw) and "<!--" not in raw and "-->" not in raw and all(ch in "\n\r" or 32 <= ord(ch) <= 126 or (unicodedata.category(ch) in ("Lu", "Ll") and (ch in "đĐ" or (len(unicodedata.normalize("NFD", ch)) >= 2 and unicodedata.normalize("NFD", ch)[0] in "aeiouyAEIOUY" and set(unicodedata.normalize("NFD", ch)[1:]) <= set("\u0300\u0301\u0302\u0303\u0306\u0309\u031b\u0323")))) or ch in "–—“”→↔" for ch in raw), rel_path
+        def tok_vis(body: str) -> str:
+            pos, vis = 0, []
+            for m in inline_re.finditer(body):
+                assert m.start() == pos, (rel_path, body[pos:]); pos = m.end()
+                vis.append(m.group(1) if m.group(1) is not None else (m.group(2) if m.group(2) is not None else re.sub(r"[*_~]", "", m.group(3))))
+            assert pos == len(body), (rel_path, body[pos:])
+            return "".join(vis)
+        secs, cur, fence, fbuf, items, top_ok, in_q = [], ("", ""), "", [], [], True, False
+        for line in raw.splitlines():
+            m_f = re.fullmatch(r"(`{3,}|~{3,})([a-z0-9_-]*)", line)
+            if not fence and m_f: assert top_ok, (rel_path, line); fence, fbuf = m_f.group(1), [m_f.group(2)]; continue
+            if fence:
+                if re.fullmatch(rf" {{0,3}}{re.escape(fence[0])}{{{len(fence)},}} *", line): assert not line.startswith(" "), (rel_path, line); c = "CODE:" + " ".join(fbuf); items += [None, (c, c), None]; fence, fbuf, top_ok, in_q = "", [], True, False
+                else: fbuf.append(line)
+                continue
+            if line == "": items.append(None); top_ok, in_q = True, False; continue
+            assert not line.startswith("   ") and not line.endswith("  "), (rel_path, line)
+            m_h = re.fullmatch(r"(#{1,6}) (.+)", line)
+            if m_h:
+                body = m_h.group(2); assert body[0] != " " and not body.rstrip(" ").endswith("#"), (rel_path, line); hv = tok_vis(body)
+                if cur[0] or any(items): secs.append((cur, [(" ".join(r.split()), " ".join(v.split())) for r, v in (x for x in items if x)]))
+                cur, items, top_ok, in_q = (" ".join(line.split()), " ".join(hv.split())), [], True, False; continue
+            m_c = re.match(r"^(?:- |\d{1,9}\. |> (?:\d{1,9}\. )?|  )", line)
+            pre, body = (m_c.group(0), line[m_c.end():]) if m_c else ("", line)
+            if pre == "  ": assert not top_ok and items and items[-1], (rel_path, line)
+            assert body and body[0] != " " and not block_open.match(body), (rel_path, line)
+            vis = tok_vis(body)
+            if (pre in ("", "  ") or (pre == "> " and in_q)) and items and items[-1]: items[-1] = (items[-1][0] + " " + body, items[-1][1] + " " + vis)
+            else: items.append((body, vis))
+            top_ok, in_q = False, pre.startswith("> ") or (in_q and pre in ("", "  "))
+        assert not fence, rel_path
+        secs.append((cur, [(" ".join(r.split()), " ".join(v.split())) for r, v in (x for x in items if x)]))
+        vis_flat = " ".join(t for (_, hv), us in secs for t in (hv, *(v for _, v in us)) if t)
+        return " ".join(raw.split()), vis_flat, secs
+
+    def find_heading(secs: list[tuple[tuple[str, str], list[tuple[str, str]]]], prefix: str) -> list[tuple[str, str]]:
+        matches = [v for (k, _), v in secs if k.startswith(prefix)]
+        assert len(matches) == 1 and sum(hv.lower().startswith(prefix.split(" ", 1)[1].lower()) for (_, hv), _ in secs) == 1, (prefix, [k for (k, _), _ in secs])
+        return matches[0]
+
+    pinned: set[str] = set()
+    def require_unit(units: list[tuple[str, str]], exact: str):
+        assert [r for r, _ in units].count(exact) == 1 and sum(r == exact for _, us in (*dev, *setup) for r, _ in us) == 1, (exact, units); pinned.add(exact)
+    dev_flat, dev_vis, dev = parse_sections("references/devtunnel.md")
+    set_flat, set_vis, setup = parse_sections("references/setup.md")
+    dev_h, set_h = [hv.lower() for (k, hv), _ in dev if k], [hv.lower() for (k, hv), _ in setup if k]
+    assert (len(dev_h), len(set_h)) == (len(set(dev_h)), len(set(set_h))) == (13, 7), (dev_h, set_h)
+    sec_1b, sec_cloud, sec_proxy, sec_upg = find_heading(dev, "## 1b. Host trực tiếp"), find_heading(dev, "### Gói cấu hình đám mây"), find_heading(dev, "### Proxy ("), find_heading(setup, "### Nâng cấp từ 4.1")
+    assert (len(sec_1b), len(sec_cloud), len(sec_proxy), len(sec_upg)) == (7, 8, 8, 3), (len(sec_1b), len(sec_cloud), len(sec_proxy), len(sec_upg))
+    require_unit(find_heading(dev, "## 1. Bật host"), 'Chạy bằng Windows PowerShell 5.1 hoặc PowerShell 7+ (không tự sửa proxy/mạng/tường lửa; `devtunnel.exe` kế thừa biến `HTTP_PROXY`/`HTTPS_PROXY` hiện có để đi qua HTTPS 443 kể cả sau proxy doanh nghiệp):')
+    require_unit(sec_1b, 'Máy gọi khai báo `"transportMode": "direct"`, `url` bắt đầu bằng `https://` và `localSecret` từ 32 ký tự. HTTP thuần (`http://`) chỉ được phép với địa chỉ của chính máy này: `localhost`, `127.0.0.0/8` và `::1`, vì secret này cho quyền chạy lệnh trên máy đích. Thiếu `localSecret`, hoặc dùng HTTP thuần tới địa chỉ khác, thì dòng lệnh trả mã `2`, MCP trả lỗi.')
+    require_unit(sec_cloud, '**Địa chỉ gói**, lấy mục đầu tiên có giá trị: `DKMT_CREDS_FILE` (tệp cục bộ), `DKMT_CREDS_URL` (`https://`, hoặc `http://` tới loopback `localhost`, `127.0.0.0/8`, `[::1]`), `DKMT_CREDS_FILEID` (Google Drive), `cloudBundle` trong `~/.dkmt/config.json`, hoặc `references/cloud-bundle.json` (chỉ dùng cho gói Personal Skill riêng tư; **không bao giờ commit `references/cloud-bundle.json` chứa `fileId` thật lên kho GitHub công khai**).')
+    require_unit(sec_proxy, '`auto` (mặc định): lấy proxy theo thứ tự `devices.<BÍ_DANH>.proxy`, `proxy.url`, `HTTPS_PROXY`/`HTTP_PROXY`, proxy hệ thống của Windows. Không nối được tới proxy trong `connectTimeoutMs` thì đi thẳng ngay trong lượt gọi đó, và bỏ qua proxy trong `cooldownSec` giây (nhân đôi mỗi lần hỏng, tối đa 5 phút, xóa khi đổi mạng).')
+    require_unit(sec_proxy, '`manual`: địa chỉ loopback và đích khớp `noProxy` đi thẳng; mọi đích khác đi qua URL hiệu lực của `devices.<BÍ_DANH>.proxy.url` hoặc `proxy.url` (chế độ này không đọc `HTTPS_PROXY`/`HTTP_PROXY` hay `NO_PROXY`; thiếu URL hiệu lực khi cần qua proxy thì trả mã `2`), và proxy hỏng thì lệnh báo lỗi chứ không đi thẳng. `direct`: không dùng proxy.')
+    require_unit(sec_proxy, 'Một tên trong `noProxy` khớp cả tên con: `example.com` khớp `nas.example.com`, không khớp `myexample.com`. Ghi kèm cổng, như `example.com:8443`, thì chỉ khớp cổng ấy. Mục `*` đứng riêng khớp mọi đích; ngoài `*`, đừng dùng ký tự mẫu khác vì các bản máy gọi hiểu chúng khác nhau.')
+    require_unit(sec_proxy, '`devices.<BÍ_DANH>.proxy` kế thừa từng trường đơn còn thiếu (`mode`, `url`) từ `proxy`, còn nếu khai `noProxy` riêng (kể cả mảng rỗng `[]`) thì thay thế toàn bộ danh sách `noProxy` chung.')
+    require_unit(sec_proxy, 'Proxy hỏng cú pháp trả mã `2`. Địa chỉ loopback luôn bỏ qua proxy (IPv6 viết đúng `[::1]`; dạng viết dài chỉ được bản Python/Node chuẩn hóa, còn địa chỉ ánh xạ `::ffff:127.0.0.1` không được bản nào coi là loopback). PAC chưa được hỗ trợ, `doctor` sẽ báo nếu Windows đang dùng PAC.')
+    require_unit(sec_proxy, '`dc-mcp-server.mjs` không đọc proxy hệ thống của Windows. Nếu dùng nó, hãy đặt `proxy.url` (hoặc `HTTPS_PROXY` khi dùng chế độ `auto`).')
+    require_unit(sec_upg, 'Tệp cấu hình 4.1 dùng được nguyên trạng, trừ khi có bí danh nay bị cấm (xem `references/devtunnel.md`). Nâng cấp máy nào trước cũng được, vì nén chỉ bật khi cả hai đầu hỗ trợ. Riêng máy đích có tên dài hơn 15 ký tự thì nâng cấp các máy gọi trước. Hai thay đổi hành vi cần biết: proxy từ biến môi trường nay tự lùi về đi thẳng khi không kết nối được (nếu không muốn tự lùi khi proxy lỗi, hãy khai báo URL proxy trong `proxy.url` hoặc `devices.<BÍ_DANH>.proxy.url` kèm `"mode": "manual"`, vì `manual` không đọc `HTTPS_PROXY`/`HTTP_PROXY`; xem ngoại lệ loopback/`noProxy` tại mục Proxy trong `references/devtunnel.md`), và host Rust báo tên DNS đầy đủ của máy. Tên dài hơn 15 ký tự ghi trong cấu hình cũ theo dạng 15 ký tự vẫn khớp.')
+    reserved = ("manual", "dkmt_creds_url", "http thuần", "http://", "ffff", "noproxy", "no_proxy", "https_proxy", "http_proxy")
+    for (hr, hv), units in (*dev, *setup):
+        for r, v in ((hr, hv), *units):
+            if r and r not in pinned:
+                rl, vl = r.lower(), v.lower()
+                assert not any(t in rl or t in vl or t.replace("_", "") in vl for t in reserved), (hr, r)
+    for banned in ("không bao giờ tự đi thẳng", "bắt buộc qua proxy", "bắt buộc mọi kết nối qua proxy", "không đúng khi nói", "The following is false"):
+        assert all(banned.lower() not in s.lower() for s in (dev_flat, set_flat, dev_vis, set_vis)), banned
+    spec = importlib.util.spec_from_file_location("dc_router_doc_check", HERE / "dc-router.py")
+    mod = importlib.util.module_from_spec(spec); sys.modules["dc_router_doc_check"] = mod; spec.loader.exec_module(mod)
+    assert " ".join((mod._open_https.__doc__ or "").split()) == "TLS socket to the target, via the proxy when one applies. In auto mode an unreachable proxy is skipped and rested for a while. An answer from the proxy (403, 407, ...) is policy and never bypassed. Without `may_go_direct` (manual mode) a proxy that fails is an error. Targets that need no proxy at all come here without `proxy_url`."
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--router", default=str(BIN / f"dkmt-router{EXE}"))
@@ -1581,13 +1993,17 @@ def main() -> int:
             found = {**router_cases(cmd, tmp), **guard_cases(cmd, tmp, "cli"), **wrong_pc_cases(cmd, tmp, "cli")}
             cases.update({f"{label}:{n}": f for n, f in found.items()})
         for label, (cmd, kind) in mcp.items():
-            found = {**guard_cases(cmd, tmp, kind), **wrong_pc_cases(cmd, tmp, kind)}
+            found = {**guard_cases(cmd, tmp, kind), **wrong_pc_cases(cmd, kind=kind, tmp=tmp)}
             cases.update({f"{label}:{n}": f for n, f in found.items()})
         for label, cmd, kind in (("py", routers["py"], "cli"), ("rust", routers["rust"], "cli"),
                                  ("daemon", [a.router], "daemon"), *((n, c, "mcp") for n, (c, _) in mcp.items())):
             cases.update({f"{label}:{n}": f for n, f in far_cases(cmd, tmp, kind).items()})
+        for label, (cmd, kind) in {**{n: (c, "cli") for n, c in routers.items()}, **mcp}.items():
+            cases.update({f"{label}:{n}": f for n, f in address_cases(label, cmd, tmp, kind).items()})
+        cases["cloud_url:loopback_matrix"] = partial(cloud_url_matrix, routers, mcp, tmp)
         cases["py:wrong_setting"] = partial(a_wrong_setting_is_not_an_absent_computer, tmp)
         cases["docs:loopback"] = loopback_is_described_once_and_matches_the_code
+        cases["docs:contract"] = docs_contract
         cases["docs:exit_20"] = exit_20_says_the_computer_may_be_off
         cases["docs:one_entry_point"] = docs_name_one_entry_point
         cases["docs:watchdog"] = watchdog_runs_every_30_minutes

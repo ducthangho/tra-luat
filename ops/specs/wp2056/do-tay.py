@@ -11,8 +11,11 @@ KIEM, MA = "ops/don_rac_test.py", "ops/don_rac.py"
 s, m = ((T / x).read_text(encoding="utf-8") for x in (KIEM, MA))
 X20, X21, M14, Z01 = "x20_lenh_gia_mat_thi_dung", "x21_khong_do_duoc_khong_phai_dat", "m14_sao_luu_phuc_hoi_du", "z01_guong_lech_thi_do_lai"
 # sửa một chỗ của bộ kiểm: ca phải hỏng với mã thoát và đoạn chữ này
+TRUOC_X20 = '                sys.audit("don_rac_test.thieu_gia"'
 GOC_X20 = '                os.write(2, b"thieu lenh gia'
 SUA = [('args[0] in ("gh", "git"):\n            args = [sys', 'args[0] in ():\n            args = [sys', X20, 3, "DO:"), ("if not os.path.isfile(args[2]):", "if False:", X20, 3, "DO:"),
+       (TRUOC_X20, "                os.system('gh')\\n" + TRUOC_X20, X20, 3, "gọi lệnh ngoài danh sách"),
+       (TRUOC_X20, "                os.system('exit 0')\\n" + TRUOC_X20, X20, 3, "gọi lệnh ngoài danh sách"),
        (GOC_X20, '                if args[2].endswith("git"): super().__init__([sys.executable, "-B", os.path.join(BIN, "gh"), "api", "-X", "GET", "repos/o/r"]); self.wait()\n'
         + GOC_X20, X20, 3, "vẫn chạy tiếp sau khi thiếu"),
        (GOC_X20, "                os.system('exit 0')\\n" + GOC_X20, X20, 3, "vẫn chạy tiếp sau khi thiếu"),
@@ -25,6 +28,7 @@ _goc = _s.rmtree
 def _gia(p, *a, **kw):
     if os.path.basename(str(p)) != "c1":
         return _goc(p, *a, **kw)
+    globals()["xoa_chi_doc"] = lambda _: (_ for _ in ()).throw(OSError("gia"))
     e = PermissionError(13, "Access is denied", %s)
     if e.filename:
         os.chmod(e.filename, %s)

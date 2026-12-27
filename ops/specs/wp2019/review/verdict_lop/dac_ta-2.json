@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2019",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "a28b64bed9a3c7f39794e052b0bb11822e54b80206f78877f470d0b42325b91d",
+  "luc": "2026-12-27T04:26:09Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "/tmp/claude-0/s/584155328997/scratchpad/rv19/runs/4939e826/ket-qua.json",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "khong-neo-sha-cuc-bo",
+      "muc": "P1"
+    },
+    {
+      "id": "S-03",
+      "class_slug": "xoa-de-quy-vuot-pham-vi-packet",
+      "muc": "P1"
+    },
+    {
+      "id": "S-04",
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khong-neo-sha-cuc-bo",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dong-pr-theo-anh-chup-cu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "xoa-de-quy-vuot-pham-vi-packet",
+      "finding_ids": [
+        "S-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "finding_ids": [
+        "S-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "S-01",
+      "class_slug": "khong-neo-sha-cuc-bo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "B6, N4b dòng 62–66, 87. Chạy may --ap-dung giữ clone và nhánh trong kho chính lệch SHA bằng D8.lech_sha. Nhưng nêu cả claude/wp7 và ops/wp7-lease đúng SHA máy chủ, clone checkout nhánh đầu đúng SHA, tạo nhánh thứ hai trong clone tại origin/master ae6f42c8 thay vì bd9cd251. Làm cũ cây, chạy thật được da_lam và clone biến mất. Cần kiểm mọi refs/heads bị mất khi gỡ clone, giữ cả cây nếu nhánh đã nêu lệch SHA hoặc không đo được. Thử cả HEAD rời và nhánh phụ."
+    },
+    {
+      "finding_id_truoc": "S-02",
+      "class_slug": "dong-pr-theo-anh-chup-cu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "B5, N4 dòng 57–61, 85. Tiêm đổi SHA #12 khi GET trước đóng thì còn mở, khong_do_duoc. Đổi lúc PATCH thì closed, loi kèm SHA mới, không comment ở cả hai ca. Tiêm lại ngay trước POST như lượt 1 thì PR đã đóng và đã được đọc lại đúng SHA, nhận da_lam. Đổi sau lần đo cuối nằm ngoài bảo đảm đã thu hẹp. Fork #13 vẫn mở."
+    },
+    {
+      "finding_id_truoc": "S-03",
+      "class_slug": "xoa-de-quy-vuot-pham-vi-packet",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "B6, N4b dòng 62–66, 87–88. Scratch có dấu 7 chứa clone 8 được giữ D8.git_long khi không nêu tên. Tuy nhiên git clone --bare máy_chủ c/child.git trong clone c đang checkout claude/wp7 đúng SHA tạo refs/heads/claude/wp8 e518e3ec mà không có mục .git. Làm cũ, may --packet 7 --ap-dung chỉ nêu claude/wp7 vẫn da_lam và mất cả cây. Không nêu nhánh, thư mục sao lưu 20000101T000000Z-12345678 có x/manifest.json và clone 8 cũng bị xoá. Cần chốt trước mọi phép gỡ đệ quy theo packet, nhận cả kho bare, giữ khi không đo được và tách việc hết hạn sao lưu khỏi lượt packet hoặc bảo vệ tương đương."
+    },
+    {
+      "finding_id_truoc": "S-04",
+      "class_slug": "thieu-phan-chung-dieu-kien-doc-lap",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "N1, N4, N5 dòng 78–90. Đo 30/30 ca, 47/47 đột biến GIET, neo hỏng 0, gồm neu_chi_nhanh_dau, land_bo_neu, pr_goi_y_kho, goi_y_dot1_bo_ops. Nhưng bỏ riêng kiểm trạng thái open trước PATCH hoặc closed trước comment, giữ so SHA, đều SONG_SOT ở n12. Thay SHA gợi ý bằng None vẫn SONG_SOT ở n08. Cần ca đổi riêng trạng thái giữ nguyên SHA ở mỗi lần đọc, kiểm SHA từng gợi ý và đột biến riêng cho từng điều kiện, kể cả các biên B6."
+    }
+  ]
+}

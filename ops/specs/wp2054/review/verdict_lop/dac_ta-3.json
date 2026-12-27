@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2054",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "ed3edd59750750a0ec4c2e100d13b29d0ff51311047498c4af678d3a36628c90",
+  "luc": "2026-12-27T13:41:47Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2054/review/dac_ta-3/stdout.log",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "bang-chung-ci-sai-thoi-diem",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dieu-phoi-ghi-thay-executor",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "bang-chung-ci-sai-thoi-diem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2054-r2.md:135–145. check.py rc 0, main mô phỏng BO QUA 657 / 657/657 / 656/657, chỉ 657/657 đủ tỷ số. probe.py rc 0, sáu đích t56, trạng thái riêng không vào D2."
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "dieu-phoi-ghi-thay-executor",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2054-r2.md:149–156. probe.py rc 0, launcher và router nhận accept-edits/auto qua sub, chặn cờ bỏ quyền. Executor duy nhất commit, Dispatcher kiểm bundle. Phép thử riêng không thay tiền kiểm và bằng chứng cô lập theo §6."
+    }
+  ]
+}

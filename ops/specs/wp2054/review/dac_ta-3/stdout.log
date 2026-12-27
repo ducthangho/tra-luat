@@ -1,0 +1,221 @@
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+**Lượt 3 — Đề nghị duyệt đặc tả revision 2. Không còn finding P0–P3 mở.**
+
+Đã chạy `git diff --no-index ops/specs/wp2054-r1.md ops/specs/wp2054-r2.md`, rc 1 do hai tệp khác nhau, và đối chiếu toàn bộ thay đổi.
+
+| ID | Phân loại | Bằng chứng tự đo |
+|---|---|---|
+| F1 | ĐÃ VÁ THẬT | `probe.py` rc 0. Sáu đích `t56`, hạn 1.000 giây, mô phỏng xác nhận 6 hoặc 12 lần gọi tùy pha treo. Dòng 77–84 vẫn tính đủ hai pha. |
+| F2 | ĐÃ VÁ THẬT | `t146` rc 0 và 12/12 đột biến mới trả `GIET`. |
+| F3 | ĐÃ VÁ THẬT | `check.py` rc 0. Phân biệt được `BO QUA`, `657/657` và `656/657`. Dòng 135–145 tách theo dõi sau land khỏi nghiệm thu M8. |
+| F4 | ĐÃ VÁ THẬT | `probe.py` rc 0. Router nhận hai mode được chỉ định. Dòng 149–156 giữ Executor là bên duy nhất commit và quy định bàn giao bundle. |
+
+## 1. Phạm vi và nhận dạng
+
+| Mục | Kết quả |
+|---|---|
+| Packet | `wp2054`, Issue #2054 |
+| Revision / generation | 2 / 1 |
+| `reviewed_sha` | `a19e48fe65aff7761b4354b50a65846b94ef38b2` |
+| Tree | `7fa6aaeb1e3655533f81cb31be88d1c596b6595f` |
+| Base | `cc8e7827c958a4e3ab8d06010f4fad39caaca9ff` |
+| SHA-256 đặc tả | `ed3edd59750750a0ec4c2e100d13b29d0ff51311047498c4af678d3a36628c90` |
+| Blob mã nền | `9a1ee74e5542a2c0a41451ae2c528ab49eff03f5` |
+| Effective write set | `ops/ci_duong_nhanh_test.py` |
+| Review Class | `sensitive`, khớp classifier |
+| Reviewer | `openai_codex / codex_cli / machine` |
+| Run | `e00a03a9` |
+| Môi trường | Linux, Python 3.13.18, sandbox `workspace-write` |
+| Model / effort thực phục vụ | `KHONG_DO_DUOC` từ biên nhận hiện có |
+
+HEAD và tree đầu cuối khớp. `git status --porcelain` không có thay đổi. Toàn bộ phép thử chạy trên bản sao ngoài checkout. Không gọi mạng, không commit, không ghi GitHub.
+
+## 2. F3 — `bang-chung-ci-sai-thoi-diem`
+
+**Đã đóng cả hai biểu hiện.**
+
+Vị trí đã kiểm tra tại `ops/specs/wp2054-r2.md:135–145`.
+
+### Bằng chứng chạy đủ pha đột biến
+
+Đối chiếu `che_do_harness`, `chay_tap_dot_bien`, `chay_mot_dot_bien` và `main` của bản thử, cùng `.github/workflows/ci.yml:776–780`.
+
+Chạy trong bản sao tạm:
+
+```bash
+PYTHONPATH=. python3 -B ../check.py
+```
+
+rc 0. Phép thử dùng `main` thật, mô phỏng kết quả các ca và bộ chạy đột biến.
+
+| Tình huống | Số lần gọi bộ đột biến | Log | rc của `main` | Đủ điều kiện đạt |
+|---|---:|---|---:|---|
+| Đường nhanh | 0 | `BO QUA 657`, `TONG: DAT` | 0 | Không |
+| Chạy đủ, giết hết | 1 | `657/657`, `TONG: DAT` | 0 | Có, nếu đủ các điều kiện khác |
+| Thiếu một lần giết | 1 | `656/657`, `TONG: DO` | 1 | Không |
+
+Kiểm kê độc lập xác nhận có 657 đột biến, trong đó sáu mục có đích `t56`.
+
+Dòng 143–145 còn loại lượt thiếu log, bị huỷ, thiếu `TONG:`, sai tổng kiểm kê và không xác minh được phạm vi. Không tìm thấy đường thực thi hiện hành cho phép ghi đạt khi bỏ pha đột biến.
+
+### M8, `kiem-dong-wp` và A5
+
+Đối chiếu `.claude/dev/packet_loop.py:3397,4365–4375` với ADR-0060 M8.
+
+```bash
+PYTHONPATH=.:.claude/dev:ops python3 -B ../probe.py
+```
+
+rc 0.
+
+| Giá trị | Được phép trong `nghiem_thu` | Trường theo dõi riêng làm D2 đỏ |
+|---|---|---|
+| `passed` | Có | Không |
+| `owner_waived` | Có | Không |
+| `chưa đo được` | Không | Không |
+| `đạt` | Không | Không |
+| `đỏ` | Không | Không |
+
+M8 quy định các trường tối thiểu. D2 kiểm các giá trị của `nghiem_thu`, không kiểm trường bổ sung `theo_doi_runner_cham`.
+
+A5 hiện có hai thời điểm thu bằng chứng. Theo dõi sau land nằm ngoài A1–A5. Không còn xung đột với điều kiện đóng WP.
+
+## 3. F4 — `dieu-phoi-ghi-thay-executor`
+
+**Đã đóng.**
+
+Vị trí đã kiểm tra tại `ops/specs/wp2054-r2.md:149–156,181`.
+
+Đã quét các đoạn quy định lease, quyền ghi, commit, chuyển môi trường, bàn giao và xử lý khi Executor thiếu quyền. Không còn câu cho phép Dispatcher ghi hoặc commit thay Executor.
+
+### Kiểm khuôn router
+
+Chạy `probe.py` qua `_kiem_lenh_agy_run` của launcher và `_kiem_doi_so_exec` của router, rc 0.
+
+| Đối số | Kết quả |
+|---|---|
+| `--mode accept-edits` | Nhận, `sub`, `gemini-4-hydrogen-xhigh` |
+| `--mode auto` | Nhận, `sub`, `gemini-4-hydrogen-xhigh` |
+| `--dangerously-skip-permissions` | Từ chối |
+
+Phép thử quyền có tiêu chí đo được gồm commit mới do chính lượt thử tạo và diff đúng tệp. Hai mode đều thất bại thì dừng.
+
+**Giới hạn cần giữ khi thi công.** Phép thử trên clone riêng chỉ xác nhận khả năng của Executor. PROTOCOL §6, dòng 555–569 vẫn yêu cầu kiểm đọc đúng đặc tả và quyền sửa trên checkout thực dùng, kiểm lại khi cấu hình thay đổi, cùng bằng chứng cô lập quyền ghi kho nguồn, remote và credential push khi dùng clone cách ly.
+
+Đặc tả không miễn các nghĩa vụ này. Quy trình Executor tạo bundle, Dispatcher nhập và kiểm base, head, tree, parent cùng toàn bộ diff phù hợp §6.
+
+Khả năng `agy` thực sự commit được trên Windows vẫn chưa đo được.
+
+## 4. Bản thử và các phép kiểm
+
+SHA-256 bản thử đã xác minh:
+
+`ba68607fd3b867fc32b76e36ec02bf42cc1873f99d3abada37bc27f89c3ba838`
+
+Bản sao tại `/tmp/tmp.YlBXMn2xlC/repo`, tạo từ `git archive HEAD` rồi thay đúng tệp được giao.
+
+### Ca nhắm đích
+
+```bash
+python3 -B ops/ci_duong_nhanh_test.py --mot-ca t146_han_t56_theo_so_canh
+python3 -B ops/ci_duong_nhanh_test.py --mot-ca t98b_moi_so_do_trong_docstring_va_chu_thich_phai_co_neo
+python3 -B ops/ci_duong_nhanh_test.py --mot-ca t94b_main_chi_bo_dot_bien_khi_nhan_duong_nhanh
+```
+
+Cả ba lệnh đều rc 0.
+
+### Mười hai đột biến A2
+
+Chọn toàn bộ mục trong `DOT_BIEN` có đích bắt đầu bằng `t146_`, xác nhận đúng 12 mục rồi gọi `chay_mot_dot_bien(*x)` cho từng mục. Script rc 0.
+
+| Đột biến | Kết quả |
+|---|---|
+| `han_t56_ve_400` | GIET |
+| `han_t56_co_dinh_1000` | GIET |
+| `han_t56_bo_canh_nen` | GIET |
+| `han_t56_moi_canh_50` | GIET |
+| `han_t56_chay_con_bo_qua` | GIET |
+| `han_ca_khac_theo_mac_dinh` | GIET |
+| `han_ca_khac_theo_t56` | GIET |
+| `han_t56_chan_tran` | GIET |
+| `han_t56_con_muc_co_dinh` | GIET |
+| `han_ca_bo_han_nguoi_goi` | GIET |
+| `han_t56_nhan_he_so_hai_lan` | GIET |
+| `han_t56_chi_cay_that` | GIET |
+
+### Tổng hợp bằng chứng
+
+| Phép kiểm | Trạng thái | Bằng chứng |
+|---|---|---|
+| Ba ca nhắm đích | passed | 3/3 rc 0 |
+| Đột biến mới | passed | 12/12 GIET |
+| Kiểm kê | passed | 146 ca, 657 đột biến |
+| Kích thước bản thử | passed | +53/−2, một tệp |
+| Ruff contract `loi_ruff_ci()` | passed | rc 0, 3 phép, không lỗi |
+| Ruff `--no-cache --select F` bản thử | passed | rc 0 |
+| Bare Ruff `scripts/tl.py` | failed | rc 1, 12 F821 nền, tệp không đổi so với base |
+| Ca nhắm đích bị skipped | Không có | Đã chạy đủ |
+| Trọn bộ A3, `tl.py --selftest` | not_run | Theo giới hạn review |
+| Windows thật, CI, connector, human audit | not_run | Chưa có T |
+| Executor thật và quyền commit trên Windows | not_run | Review ngoại tuyến |
+
+Câu yêu cầu chủ kho, phép quét người giữ lease, phép đo `kiem_sub` tại hai máy Windows, khóa máy và các số đo trên máy khác là **dữ kiện được cấp**.
+
+## 5. Phân loại Windows
+
+Áp ADR-0060 M3 theo đúng thứ tự cho packet thi công.
+
+1. Không thuộc làn lưu trữ M8.
+2. Khớp `windows: required` tại dòng 25. Diff bản thử cũng thêm các dòng chứa `subprocess` và `platform.system`.
+
+Dừng tại bước 2.
+
+**Windows `required`.**
+
+**`full_mutant_audit: required`** theo M9 vì write set chạm tệp Python trong `ops/`.
+
+## 6. BẢNG LỚP
+
+Nguồn lịch sử:
+
+- L1 — `da92745d0d8154ccdb931c8bd54f1af06182669c`
+- L2 — `678d9684bcd5bfe83aa389a1a50fae322797cb78`
+- L3 — `a19e48fe65aff7761b4354b50a65846b94ef38b2`
+
+| `class_slug` | ID | Nguồn finding | Cao nhất còn mở | Trạng thái và phép kiểm đóng lớp |
+|---|---|---|---|---|
+| `chi-phi-treo-thieu-pha-chay` | F1 | L1 | — | Đóng. Tính đủ hai pha, kiểm sáu đích và số lần gọi. |
+| `han-ca-thieu-doi-chung` | F2 | L1 | — | Đóng. `t146` xanh và 12/12 đột biến bị giết. |
+| `bang-chung-ci-sai-thoi-diem` | F3 | L1–L2 | — | Đóng. Kiểm lượt bỏ qua, đủ, thiếu và trạng thái M8 riêng. |
+| `dieu-phoi-ghi-thay-executor` | F4 | L2 | — | Đóng. Kiểm một bên ghi, hai mode router, điều kiện dừng và bàn giao bundle. |
+
+Tổng cộng 4 lớp lịch sử, 4 lớp đóng, 0 lớp mở. Ba biểu hiện còn mở từ lượt 2 đều đã đóng. Không phát sinh finding cùng lớp ở lượt 3.
+
+**P0 = 0 · P1 = 0 · P2 = 0 · P3 = 0.**
+
+## 7. Biên nhận `verdict_lop.v1`
+
+Đã xác minh `doi_tuong` của lượt 1 khớp SHA-256 đặc tả lấy từ Git. Kiểm chuyển tiếp L1 → L2 bằng biên nhận nguyên bản trong kho, rc 0.
+
+Đã xuất biên nhận lượt 3 tại:
+
+`/tmp/tmp.YlBXMn2xlC/dac_ta-3.json`
+
+```bash
+python3 -B .claude/dev/packet_loop.py kiem-verdict \
+  /tmp/tmp.YlBXMn2xlC/dac_ta-3.json \
+  --truoc ops/specs/wp2054/review/verdict_lop/dac_ta-2.json
+```
+
+rc 0.
+
+```text
+kiem-verdict HỢP LỆ: wp2054 dac_ta-3 ket_luan=approve
+```
+
+Biên nhận máy chỉ mang hai lớp còn mở từ lượt 2 theo hợp đồng validator. Bảng lịch sử phía trên giữ đủ bốn lớp.
+
+Phê duyệt này áp dụng cho **đặc tả revision 2 đúng băm đã giao**. Việc duyệt băm của chủ kho, cấp lease và nghiệm thu ứng viên thi công vẫn là các bước riêng.
+
+KET_LUAN: approve

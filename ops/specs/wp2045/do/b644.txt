@@ -1,3 +1,4 @@
 mode=644
 agy_route tests: 22/22 ca QUA · 95/95 dot bien GIET
-rc=0
+rc_python=0
+rc_bash=0

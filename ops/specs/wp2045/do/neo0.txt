@@ -1,0 +1,2 @@
+KHONG_DO_DUOC neo=0
+rc_bash=9

@@ -1,4 +1,7 @@
+numstat=1 1 .claude/dev/agy_route_test.py
+@@ -155 +155 @@ class Ban:
 mode=644
 CA HONG ragy_tao_ban_nguon_chi_doc: TinHieuChotCa: ragy_tao_ban_nguon_chi_doc: ban sao helper B1 mat quyen ghi cua chu (S_IWUSR)
 agy_route tests: 22/23 ca QUA · 95/95 dot bien GIET
-rc=1
+rc_python=1
+rc_bash=0

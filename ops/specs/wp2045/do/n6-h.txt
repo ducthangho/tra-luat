@@ -1,0 +1,2 @@
+rc_ruff=1
+F541 | f-string without any placeholders | (nha_a / ".gemini" / ".env", f"\ufeffexport 'GOOGLE_GENAI_USE_VERTEXAI' = 1\n", "BOM + export"),

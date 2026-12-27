@@ -1,5 +1,5 @@
-base=34c83847f1674000c1f44230870a23ccc4b1e6cf
-H_thu=bac2faa78b70d56afb2d8ec0a061c031d845fe4e (git apply ban-thu-eea6a75.diff len base, commit tam cuc bo, khong day)
-m644, m444c: clone moi cua H_thu, chay n4.sh truoc n2.sh
-1	1	.claude/dev/agy_route_test.py
-@@ -155 +155 @@ class Ban:
+base=567f97b39007abead3470b6d8f01b8d7d1872129
+H_thu: git apply ban-thu-eea6a75.diff (blob o 8759eb8) len base, commit tam cuc bo, khong day; tree f1ac3f367cece017e2c71292a6ce0778ed0beccd
+khoi.sh: trich bang sed tu ops/specs/wp2045.md r2, sha256 c8d88cd165f56cf83f8591391c7952eea9fdc9a0688c054276eec8f97578f469
+chay: cd <clone> && bash -c '. khoi.sh; <ham>' > <tep>.txt 2>&1; echo rc_bash=$? >> <tep>.txt
+vbash: VO=bash; u077: clone dung duoi umask 0077 (helper 0600 truoc khi do); neo0: dot_bien_copy2 tren base (khong co cau copyfile)

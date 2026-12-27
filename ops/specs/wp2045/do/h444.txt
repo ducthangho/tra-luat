@@ -1,0 +1,6 @@
+mode=444
+vo=capsh --drop=cap_dac_override,cap_dac_read_search,cap_fowner --
+agy_route tests: 23/23 ca QUA · 95/95 dot bien GIET
+rc_python=0
+rc_khoi_phuc=0
+rc_bash=0

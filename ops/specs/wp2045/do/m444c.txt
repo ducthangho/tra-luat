@@ -1,7 +1,0 @@
-mode=444
-CA HONG ragy_tao_ban_nguon_chi_doc: TinHieuChotCa: ragy_tao_ban_nguon_chi_doc: ban sao helper B1 mat quyen ghi cua chu (S_IWUSR)
-CA HONG ragy_b1_tra_lai_co_bytecode: PermissionError: [Errno 13] Permission denied: '/tmp/agyrt-zo7_o77p/ban-co/ops/cloud_agent_creds.py'
-DOT BIEN SONG W2_khong_tra_lai_co: PermissionError
-DOT BIEN SONG W3_tra_lai_ngoai_finally: PermissionError
-agy_route tests: 21/23 ca QUA · 93/95 dot bien GIET
-rc=1

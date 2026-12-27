@@ -1,0 +1,13 @@
+diff --git a/.claude/dev/agy_route_test.py b/.claude/dev/agy_route_test.py
+index 9b21c17..2d8e6a1 100644
+--- a/.claude/dev/agy_route_test.py
++++ b/.claude/dev/agy_route_test.py
+@@ -152,7 +152,7 @@ class Ban:
+             (goc / "ops").mkdir(exist_ok=True)
+             if nguon_b1 is None:
+                 nguon_b1 = GOC.parents[1] / "ops" / "cloud_agent_creds.py"
+-            shutil.copyfile(nguon_b1, goc / "ops" / "cloud_agent_creds.py")
++            shutil.copy2(nguon_b1, goc / "ops" / "cloud_agent_creds.py")
+         return tep
+
+     def chay_o2(self, args, env, dau_vao=None, cwd=None):

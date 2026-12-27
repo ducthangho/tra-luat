@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2056"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-27T14:52:33Z"
+sha: "fc6175b5df4a8134f5e0a1b4c03e3f920f96ed57"
+spec_sha256: "621cfcc45cb1a3298edc6025f86bde42a88fde8afd55f14539c0aaea29857030"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2056#issuecomment-8123095700"}]
+phep_do: [{"lenh": "p.py trên ASUS: xoá tệp chỉ đọc qua SetFileInformationByHandle(FileDispositionInfoEx, DELETE|POSIX|IGNORE_READONLY)", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=1 — liên kết cứng bên ngoài còn và giữ cờ chỉ đọc; symlink bị xoá mà đích còn nguyên; thư mục và junction bị từ chối; quyết: không đổi thuộc tính tệp nào nữa, xoá đúng tên đang chặn qua handle"}, {"lenh": "p.py trên ASUS: tệp vắng, tệp đang mở, thư mục", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — ba ca đều ném OSError rõ ràng (2, 32, 5); quyết: bước phụ hỏng thì ném lại lỗi gỡ gốc, mỗi tên chỉ thử một lần, không còn bước trả cờ"}, {"lenh": "đọc x20 và sổ tiến trình ở nội dung r1", "rc": 0, "ket_qua": "lop=phan-giai-lenh-gia loai=dac_ta luot=1 — chốt trước dấu là danh sách cấm hai tên; quyết: đảo thành danh sách cho phép, chỉ Python đang chạy và Git đã ghim, mọi đường shell là đỏ"}, {"lenh": "đếm điều kiện của go_clone ở r1 và ở cách mới", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — sáu điều kiện về vị trí, loại, cờ được bỏ vì không còn đổi thuộc tính; quyết: mỗi điều kiện còn lại có một ca âm và một đột biến riêng"}]
+hoan_tac: "quay về go_clone bỏ cờ chỉ đọc như r1"

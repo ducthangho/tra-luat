@@ -1044,6 +1044,22 @@ def m12i_ten_nhanh_giu_nguyen_byte():
 
 
 @ca
+def m12j_ten_nhanh_mat_byte_thi_khong_nhan():
+    """B1, B4: nhánh ở clone có byte FF đọc ra trùng tên nhánh U+FFFD của N trên máy chủ thì không coi là của N."""
+    with kho() as k:
+        dung_packet(k)
+        goc, khac = dung_may(k, "khac", "claude/wp7")
+        g(khac, "push", "-q", "origin", "origin/ops/wp7-lease:refs/heads/claude/wp7\ufffd")
+        g(khac, "checkout", "-q", "-b", "claude/wp7\udcff")              # `\udcff`: byte FF
+        _, lan = dung_may(k, "lan", "claude/wp7")
+        g(lan, "branch", "claude/wp7\udcff")
+        for x in (khac, lan):
+            lam_cu(x)
+        _, d, _ = chay_may(k, goc, packet=7)
+        bang(tt(d, "thu_muc", khac) is None and tt(d, "thu_muc", lan) == ("giu", "D8.nhieu_packet"), f"{d['muc']}")
+
+
+@ca
 def m12b_symlink_ra_ngoai():
     with kho() as k:
         k.nhanh("x")
@@ -1970,6 +1986,8 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
      "m12g_thu_tu_ma_giu"),
     ("may_lien_ket_ca_worktree", "don_rac", "    if loai == \"clone\" and sum(", "    if sum(",
      "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+    ("may_ten_mat_byte", "don_rac", "nhanh_n = {t for t in nhanh_n if \"\\ufffd\" not in t}", "pass",
+     "m12j_ten_nhanh_mat_byte_thi_khong_nhan"),
     ("may_bo_chot_clone_lan", "don_rac", "    if nhanh_n is not None and loai == \"clone\" and set(nhanh_cb)", "    if False and set(nhanh_cb)",
      "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
     ("may_bo_chot_worktree", "don_rac", ".split(\"\\n\")) > 1:", ".split(\"\\n\")) > 2:",

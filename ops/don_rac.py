@@ -662,6 +662,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
     head = git_ra(p, "rev-parse", "HEAD").strip()
     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
     if nhanh_n is not None:
+        nhanh_n = {t for t in nhanh_n if "\ufffd" not in t}          # byte không phải UTF-8 đọc ra U+FFFD: hai tên khác nhau thành một, nên không nhận
         rc, o, _ = git(p, "symbolic-ref", "-q", "HEAD")             # chủ của thư mục là nhánh đang checkout, không phải ref dùng chung
         if rc not in (0, 1):                                         # rc 1: HEAD rời; mã khác: git lỗi
             raise Dung(3, f"{p}: không đọc được HEAD (git rc={rc})")

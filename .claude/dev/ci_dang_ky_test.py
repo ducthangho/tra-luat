@@ -3932,9 +3932,14 @@ def _long_nhau_het_gio(M):
         tep = pathlib.Path(t, "pid")
         try:
             for han in (10, 40, 160):   # máy chậm: cháu chưa kịp ghi PID là chưa dựng được ca, thử lại với hạn dài hơn; không tính là lỗi dọn
+                tep.unlink(missing_ok=True)
                 _, _, loi = M._chay_co_lap([sys.executable, "-c", ma, M.__file__, str(tep)], gioi_han=han)
-                if tep.exists() and tep.read_text(): break
-            pid = int(tep.read_text())
+                with contextlib.suppress(OSError, ValueError):
+                    v = int(tep.read_text())
+                    if v > 0:
+                        pid = v
+                        break
+            if pid is None: return None   # hết ba lượt chưa có PID hợp lệ ⇒ chưa dựng được ca
             return loi == f"hết giờ {han} giây" and not M._pid_song(pid) and ngoai.poll() is None
         finally:
             ngoai.kill(); ngoai.wait()
@@ -3943,7 +3948,8 @@ def _long_nhau_het_gio(M):
 
 
 DOT_BIEN_WP2052 = [   # (tên, cũ, mới, ĐÚNG tập ca phải đỏ)
-    *([("dau-khong-noi", '    moc = os.environ.get(BIEN_MOC, "") + moc  #', '    #', {"long-nhau-het-gio-don-ca-chau"})] if os.name != "nt" else []),
+    *([("dau-khong-noi", '    moc = os.environ.get(BIEN_MOC, "") + moc  #',
+        lambda: f"    moc = {os.environ.get(BIEN_MOC, '')!r} + moc  #", {"long-nhau-het-gio-don-ca-chau"})] if os.name != "nt" else []),
     ("vai-nhan-di-kem", '    return 0 if doi_so == [CO_PHAN_CHUNG] else 2\n', '    return 0\n', {"vai-di-kem"}),
     ("vai-chi-xet-dau", '    if CO_PHAN_CHUNG not in doi_so: return None\n', '    if doi_so[:1] != [CO_PHAN_CHUNG]: return None\n', {"vai-di-kem"}),
     ("bo-rc", '    ly = [f"rc={rc}"] * (rc != 0)\n', '    ly = []\n', {"nhan-rc-1", "N2-con-do-van-in-tron"}),
@@ -3968,11 +3974,13 @@ def dot_bien_wp2052():
     ra = []
     with tempfile.TemporaryDirectory(prefix="wp2052-dot-bien-") as t:
         for i, (ten, cu, moi, dich) in enumerate([("nen", "", "", set())] + DOT_BIEN_WP2052):
+            moi = moi() if callable(moi) else moi
             ban = dau.replace(cu, moi) if cu and dau.count(cu) == 1 else dau if not cu else None
             do = None
             if ban is not None:
                 try:
-                    do = {c for c, dat in ca_wp2052(nap_ban_sao(ban + moc + duoi, t, f"w{i}"), os.name != "nt" and ten in ("nen", "dau-khong-noi")).items() if not dat}
+                    kq = ca_wp2052(nap_ban_sao(ban + moc + duoi, t, f"w{i}"), os.name != "nt" and ten in ("nen", "dau-khong-noi"))
+                    do = {c if dat is False else f"CHƯA DỰNG ĐƯỢC {c}" for c, dat in kq.items() if dat is not True}
                 except Exception as e:  # noqa: BLE001 — ném là lỗi vô can, KHÔNG phải giết
                     do = {f"NÉM {type(e).__name__}: {e}"}
             ra.append((ten, do == dich))
@@ -5394,8 +5402,8 @@ def phan_chung():
     _them("p643-A4-hai-buoc-registry", _hong_env(lambda b, w: w["jobs"]["gate"]["steps"].append(dict(b))))
     # Bang ten KHONG con ton tai: 47 ten cu tung nam o day, cach cho sinh ket qua hang tram dong —
     # chinh nguon lech F02 to cao. Nay ten VA ket qua o CUNG mot `_them`, khong con `zip` de cat im.
-    for _t, _ok in ca_wp2052(sys.modules[__name__]).items(): _them("p2052-" + _t, _ok)
-    for _t, _ok in dot_bien_wp2052(): _them("p2052-dot-bien-" + _t, _ok)
+    for _t, _ok in ca_wp2052(sys.modules[__name__]).items(): _them("p2052-" + _t, _ok is True)
+    for _t, _ok in dot_bien_wp2052(): _them("p2052-dot-bien-" + _t, _ok is True)
     for _t, _ds in (("chay", [CO_PHAN_CHUNG, "--chay"]), ("help", ["--help", CO_PHAN_CHUNG]), ("viet-tat", ["--chi-phan"]), ("gia-tri", [CO_PHAN_CHUNG + "=1"])):
         _r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), *_ds], capture_output=True, text=True, encoding="utf-8", timeout=120)
         _them("p2052-cli-" + _t, _r.returncode == 2 and "TỔNG" not in _r.stdout and "PHẢN CHỨNG" not in _r.stdout)

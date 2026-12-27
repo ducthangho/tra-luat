@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2020",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "1a0b70f2633eb25807edc913244a2d0fb3a596eeb29302e00d992e29203faa82",
+  "luc": "2026-12-27T04:06:20Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "84d68b21",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "S-01",
+      "class_slug": "thieu-thu-tu-chot-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "S-02",
+      "class_slug": "thieu-phan-chung-bien-d8",
+      "muc": "P1"
+    },
+    {
+      "id": "S-03",
+      "class_slug": "bo-lich-su-lop-ke-thua",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thieu-thu-tu-chot-thu-muc",
+      "finding_ids": [
+        "S-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-phan-chung-bien-d8",
+      "finding_ids": [
+        "S-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "bo-lich-su-lop-ke-thua",
+      "finding_ids": [
+        "S-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

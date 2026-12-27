@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "BIEN-NHAN-DEEPSEEK-A",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "5663d06fb309a1d04641136acd5f2e3303f41730",
+  "luc": "2026-12-27T04:11:12Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

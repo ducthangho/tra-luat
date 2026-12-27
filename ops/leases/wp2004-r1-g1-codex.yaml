@@ -1,0 +1,75 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-2009
+mission_revision: 2
+plan_hash: 56fe1b2cbabf5dba7dbbe44ef12aba6a21c5e827858291d1444af9e11407b440
+start_event: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8113488768
+packet_issue: 2004
+packet_id: wp2004
+revision: 1
+generation: 1
+lease_id: wp2004-r1-g1-codex
+role: executor
+executor: codex
+provider: codex
+model_family: openai
+execution_surface: codex_service
+transport: machine
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2004-r1-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: mission/gh-2009-r2
+base_sha: 9bf300c6bea956745e793da0dc4a74e7fb2a21e7
+start_from_sha: 9bf300c6bea956745e793da0dc4a74e7fb2a21e7
+reviewed_sha_required: 9bf300c6bea956745e793da0dc4a74e7fb2a21e7
+spec_ref: refs/heads/ops/wp2004-p6a-spec-r1@610b2cb99007a6b147c0009c0a45576d077aa196
+spec_path: ops/specs/wp2004.md
+spec_hash: 48d4f618e1d031dbd5379bd5bc0bf5d8c4430ef4b33130feb26f61fb216646bb
+spec_sha256_required: 48d4f618e1d031dbd5379bd5bc0bf5d8c4430ef4b33130feb26f61fb216646bb
+spec_blob: 6e152b0334049879d654e50bed6ff6f4214fbb64
+prompt_path: ops/specs/wp2004.md
+prompt_sha256_required: 48d4f618e1d031dbd5379bd5bc0bf5d8c4430ef4b33130feb26f61fb216646bb
+granted_by: ducthangho
+recorded_by: Codex Dispatcher gh-2009
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8113469181
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2004#issuecomment-8113511379
+leased_at_utc: '2026-12-27T06:08:43Z'
+heartbeat_at: '2026-12-27T06:08:43Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-27T12:08:43Z'
+lease_expires_at_utc: '2026-12-27T12:08:43Z'
+max_run_minutes: 90
+packet_attempt: 1
+depends_on: []
+write_set: &id001
+- ops/do_tai_dung_ci.py
+write_set_hash: 99e4507dfe5187c89d4c2d4669149a90c7c0ea986ace08b312a20979d47b7089
+effective_write_set: *id001
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+uy_quyen_merge: false
+land_obligations:
+- Không tự merge. Review độc lập đúng SHA. Windows và CI hậu merge ghi nhận, đỏ phải xử lý. Miễn full mutant audit và K3 khi đã có review độc lập.
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+chi_dinh_executor: codex@ADR-0045
+adr_0045: 'Chủ kho chỉ định riêng #2004, Claude Code Opus review độc lập. human_audited và human readback trên exact SHA trước land.'
+decision_url: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8109455154

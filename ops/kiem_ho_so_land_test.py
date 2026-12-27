@@ -20,7 +20,8 @@ TOOL = Path(__file__).resolve().parent / "kiem_ho_so_land.py"
 GLOB = "ops/land/*-land-evidence.yaml"
 SHA = "0123456789abcdef0123456789abcdef01234567"
 URL = "https://github.com/ducthangho/tra-luat/pull/1"
-PR672 = "ops/land/pr672-wp574-land-evidence.yaml"
+# wp1535: ĐÚNG tập này, xếp theo tên.
+MIEN_TRU_GIAO = ("ops/land/pr1510-r1509-acl-codex-land-evidence.yaml", "ops/land/pr1614-wp1604-land-evidence.yaml")
 
 # Gọi main() với danh sách miễn trừ tiêm `{}`; `chan_yaml` chặn import yaml TRƯỚC khi nạp công cụ.
 _TIEM = (
@@ -38,7 +39,7 @@ def _chay(root, *, tiem=False, chan_yaml=False, json_out=True, tool=TOOL):
         code = _TIEM.format(chan="sys.modules['yaml'] = None\n" if chan_yaml else "", tool=str(tool))
         cmd = [sys.executable, "-B", "-c", code, *args]
     else:
-        cmd = [sys.executable, "-B", str(TOOL), *args]
+        cmd = [sys.executable, "-B", str(tool), *args]
     p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", timeout=120)
     kq = None
     if json_out and p.returncode != 2:
@@ -178,26 +179,68 @@ def ca_b1b_thieu_pyyaml():
 
 
 # ---- B2: CLI thật, KHÔNG tiêm — đo hằng của bản giao.
+def _b2_lo(tool=TOOL):
+    """{tên: (rc, {đường dẫn: trạng thái})} trên cây tạm chép NGUYÊN BYTE hai hồ sơ được miễn trừ. CLI thật, không tiêm."""
+    that = {p: (TOOL.parent.parent / p).read_bytes() for p in MIEN_TRU_GIAO}
+    x, kq = MIEN_TRU_GIAO[1], {}
+    for ten, doi in (("nguyen", {}), ("them-chu-thich", {x: that[x] + b"# x\n"}), ("loi-khac", {x: that[x].replace(b"authorized_head_sha: ", b"authorized_head_sha: x", 1)}),
+                     ("da-sua-dung", {x: that[x].replace(b"/pull/1614\n", b"/pull/1614#issuecomment-1\n", 1)}),
+                     ("het-landed", {x: that[x].replace(b"  landed: true\n", b"  landed: false\n", 1)})):
+        assert not doi or doi[x] != that[x], f"{ten}: phép đổi không áp được"
+        goc = _cay({**that, **doi})
+        try:
+            rc, j, _, err = _chay(goc, tool=tool)
+            assert j is not None and "Traceback" not in err, f"{ten}: rc {rc}; {err[-200:]}"
+            kq[ten] = (rc, tuple(t["trang_thai"] for t in j["tep"]))
+        finally:
+            shutil.rmtree(goc)
+    return kq
+
+
+B2_CAN = {"nguyen": (0, ("MIEN_TRU", "MIEN_TRU")), **{t: (3, ("MIEN_TRU", "LOI")) for t in ("them-chu-thich", "loi-khac", "da-sua-dung", "het-landed")}}
+
+
 def ca_b2_mien_tru_hang():
-    goc = _cay({PR672: _ho_so(sha=None, url=None)})
-    try:
-        rc, _, out, err = _chay(goc, json_out=False)
-        assert rc == 0, f"ca A rc {rc} (cần 0); {out[-300:]}{err[-200:]}"
-        dong = [d for d in out.splitlines() if d.split(" ", 1)[0] == "MIEN_TRU"]
-        assert len(dong) == 1, f"ca A {len(dong)} dòng MIEN_TRU (cần 1)"
-        assert PR672 in dong[0], dong[0]
-        ly_do = dong[0].split(" — ", 1)[1] if " — " in dong[0] else ""
-        assert ly_do.split(" (", 1)[0].strip(), f"ca A lý do rỗng: {dong[0]!r}"
-        rc_j, kq, _, _ = _chay(goc)
-        assert rc_j == 0 and kq["n_mien_tru"] == 1, (rc_j, kq and kq["n_mien_tru"])
-    finally:
-        shutil.rmtree(goc)
+    kq = _b2_lo()
+    assert kq == B2_CAN, kq
     goc = _cay({_ld("khac"): _ho_so()})
     try:
         rc, _, _, _ = _chay(goc, json_out=False)
-        assert rc == 3, f"ca B (không có pr672) rc {rc} (cần 3 — miễn trừ vắng)"
+        assert rc == 3, f"ca B (không có hồ sơ miễn trừ) rc {rc} (cần 3 — miễn trừ vắng)"
     finally:
         shutil.rmtree(goc)
+
+
+# ---- wp1535: CÂY THẬT, CLI không tiêm. Bộ này chạy ở `test registry` nên PHỦ đường đầy đủ; đường nhanh có `kiem-re`.
+def ca_wp1535_cay_that():
+    rc, kq, out, err = _chay(TOOL.parent.parent)
+    assert kq is not None, f"rc {rc}, không có JSON: {err[-300:]}"
+    hong = [f"{t['trang_thai']} {t['duong_dan']}: {t['ly_do']}" for t in kq["tep"] if t["trang_thai"] in ("TRUOT", "LOI")]
+    assert rc == 0 and not hong, f"cây thật rc {rc}: {hong}"
+    mien = tuple(t["duong_dan"] for t in kq["tep"] if t["trang_thai"] == "MIEN_TRU")
+    assert mien == MIEN_TRU_GIAO, f"miễn trừ dùng trên cây thật lệch tập giao (mục thừa cũng là lỗi): {mien}"
+    assert kq["n_dat"] > 0 and kq["n_dat"] + len(mien) == kq["n_landed"], {k: v for k, v in kq.items() if k != "tep"}
+
+
+# (tên, cũ, mới, ĐÚNG tập ca con đổi kết quả)
+DOT_BIEN_WP1535 = [
+    ("bo_so_bam", ' or hashlib.sha256(tep.read_bytes()).hexdigest() != mien_tru[rel][0]):', "):", {"them-chu-thich", "loi-khac"}),
+    ("bo_muc_thua", 'trang_thai != "TRUOT" or hashlib', 'trang_thai == "TRUOT" and hashlib', {"da-sua-dung", "het-landed"}),
+]
+
+
+def ca_wp1535_dot_bien():
+    ma = TOOL.read_text(encoding="utf-8")
+    for ten, cu, moi, dich in DOT_BIEN_WP1535:
+        assert ma.count(cu) == 1, f"{ten}: mẫu không khớp đúng một lần"
+        tam = Path(tempfile.mkdtemp(prefix="kiem-ho-so-land-wp1535-"))
+        try:
+            ban = tam / "kiem_ho_so_land.py"
+            ban.write_text(ma.replace(cu, moi), encoding="utf-8")
+            kq = _b2_lo(ban)
+            assert {t for t in B2_CAN if kq[t] != B2_CAN[t]} == dich, f"{ten}: {kq}"
+        finally:
+            shutil.rmtree(tam)
 
 
 # ---- B2b: phạm vi quét — không đệ quy, tên tệp là quy ước.
@@ -399,11 +442,15 @@ def ca_wp981_dot_bien():
 
 
 CA = [ca_b1_rang_l6, ca_b1b_fail_close, ca_b1b_the_python, ca_b1b_scalar_hong, ca_b1b_thieu_pyyaml,
-      ca_b2_mien_tru_hang, ca_b2b_pham_vi, ca_glob_token, ca_b7_root_sai, ca_wp981_kieu_b, ca_wp981_dot_bien]
+      ca_b2_mien_tru_hang, ca_b2b_pham_vi, ca_glob_token, ca_b7_root_sai, ca_wp981_kieu_b, ca_wp981_dot_bien,
+      ca_wp1535_cay_that, ca_wp1535_dot_bien]
 
 
 def main():
-    dat = 0
+    dat, la = 0, {n for n, f in globals().items() if n.startswith("ca_") and callable(f)} ^ {c.__name__ for c in CA}
+    if la or len(set(CA)) != len(CA):  # wp1535: ca viết ra mà không nối vào CA thì không ai chạy
+        print(f"DO CA: ca chưa nối hoặc nối trùng: {sorted(la)}")
+        return 1
     for ca in CA:
         try:
             ca()

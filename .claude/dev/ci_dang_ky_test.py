@@ -1341,6 +1341,7 @@ def _chay_co_lap(argv, cwd=ROOT, goc_tam=None, gioi_han=GIAY_TOI_DA_MOT_BO, env_
     #643: `env_doi` đặt khoá (giá trị chuỗi) hoặc GỠ khoá (None) trên bản sao ấy.
     `bien_tam` is an optional child-only variable set to the private temp path."""
     tam, posix, moc = pathlib.Path(tempfile.mkdtemp(prefix="bo-", dir=goc_tam)), os.name != "nt", os.urandom(8).hex()
+    moc = os.environ.get(BIEN_MOC, "") + moc  # wp2052: dấu lồng nhau NỐI SAU dấu của lớp ngoài, nên `_pid_song` lớp ngoài (khớp tiền tố) thấy cả cây con
     env = dict(os.environ, TMPDIR=str(tam), TEMP=str(tam), TMP=str(tam), **{BIEN_MOC: moc})
     env = {k: v for k, v in {**env, **(env_doi or {})}.items() if v is not None}
     if bien_tam is not None:
@@ -3815,6 +3816,170 @@ if __name__ == "__main__":
 '''
 
 
+MAU_PHAN_CHUNG = re.compile(r"PHẢN CHỨNG: ([1-9]\d*)/(\d+) đỏ đúng")
+
+
+def nhan_phan_chung(rc, ban_in, loi):
+    """wp2052: lý do KHÔNG nhận kết quả `phan_chung()` chạy ở tiến trình con ([] ⇒ nhận). Không tin rc trơn: đòi dòng tổng
+    N/N là dòng CUỐI và duy nhất, cùng đúng N dòng ca `ĐỎ đúng` tên không trùng."""
+    if loi is not None:
+        return [f"lỗi hạ tầng: {loi}"]
+    dong = ban_in.splitlines()
+    ca = [x for x in dong if x.startswith("ĐỘT BIẾN ") and x.endswith((": ĐỎ đúng", ": LỌT"))]
+    dat = [x for x in ca if x.endswith(": ĐỎ đúng")]
+    tong = [m for m in map(MAU_PHAN_CHUNG.fullmatch, dong) if m]
+    ly = [f"rc={rc}"] * (rc != 0)
+    if len(tong) != 1 or not MAU_PHAN_CHUNG.fullmatch(dong[-1]) or tong[0][1] != tong[0][2]:
+        return ly + ["không có đúng một dòng tổng N/N ở cuối"]
+    return ly + ([] if len(ca) == len(dat) == len(set(dat)) == int(tong[0][1]) else ["số dòng ca không khớp dòng tổng"])
+
+
+CO_PHAN_CHUNG = "--chi-phan-chung"
+
+
+def vai_phan_chung_con(doi_so):
+    """wp2052: None ⇒ không phải vai tiến trình con; 0 ⇒ chạy `phan_chung()`; 2 ⇒ cờ riêng đi kèm đối số khác. Xét TRƯỚC argparse và không
+    đăng ký ở đó: `--help` đi kèm không thoát 0, còn dạng viết tắt hay `=giá trị` thành đối số lạ ⇒ argparse thoát 2."""
+    if CO_PHAN_CHUNG not in doi_so: return None
+    return 0 if doi_so == [CO_PHAN_CHUNG] else 2
+
+
+def _phan_chung_con():
+    return _chay_co_lap([sys.executable, str(pathlib.Path(__file__).resolve()), CO_PHAN_CHUNG])
+
+
+def chay_cung_phan_chung(tien_kiem, chay_bo, so_worker, chay_con=_phan_chung_con, tai_cho=None, dong_ho=_gio_utc):
+    """wp2052: True ⇔ phản chứng VÀ mọi bộ đạt. N ≥ 2 ⇒ `phan_chung()` ở tiến trình con CÙNG LÚC với `chay_bo()`, CỘNG THÊM vào N
+    luồng bộ; N = 1 (mặc định, Windows) ⇒ tuần tự trong tiến trình này như trước. Tiền kiểm đỏ ⇒ bỏ phản chứng, vẫn chạy đủ bộ.
+    Hai phía luôn chạy hết: đỏ bên này không cắt bên kia."""
+    if not tien_kiem:
+        chay_bo()
+        return False
+    if so_worker < 2:
+        pc = (tai_cho or phan_chung)() is True
+        return chay_bo() is True and pc
+    def _do():
+        bd = dong_ho()
+        try:
+            kq = chay_con()
+        except Exception as e:  # noqa: BLE001 — cùng luật `_mot` của `chay_moi`: ngoại lệ là lỗi hạ tầng ⇒ ĐỎ
+            kq = -1, "", f"ngoại lệ {type(e).__name__}: {e}"
+        return kq, bd, dong_ho()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
+        tl = ex.submit(_do)
+        bo = chay_bo()
+        (rc, ban_in, loi), bd, kt = tl.result()
+    print(ban_in, end="" if ban_in.endswith("\n") else "\n")
+    ly = nhan_phan_chung(rc, ban_in, loi)
+    for x in ly: print("ĐỎ: phản chứng (tiến trình con):", x)
+    print("CI_DANG_KY_PHAN_CHUNG " + json.dumps({"rc": rc, "giay": round((kt - bd).total_seconds(), 3),
+                                                 "bat_dau_utc": _iso(bd), "ket_thuc_utc": _iso(kt)}))
+    return not ly and bo is True
+
+
+def ca_wp2052(M, long_nhau=os.name != "nt"):
+    """wp2052: {tên ca: đạt} đo CHÍNH hai hàm của module `M` (bản thật hay bản sao đột biến). Không ca nào chạy `phan_chung()` thật."""
+    tot, kq = "ĐỘT BIẾN a: ĐỎ đúng\nĐỘT BIẾN b: ĐỎ đúng\nPHẢN CHỨNG: 2/2 đỏ đúng\n", {}
+    c = "--chi-phan-chung"
+    kq["vai-mot-minh"] = M.vai_phan_chung_con([c]) == 0
+    kq["vai-khong-co"] = [M.vai_phan_chung_con(x) for x in ([], ["--chay"], ["--help"])] == [None] * 3
+    kq["vai-di-kem"] = [M.vai_phan_chung_con(x) for x in ([c, "--chay"], ["--chay", c], [c, "--help"], ["-h", c], [c, c], ["--mutant", c])] == [2] * 6
+    kq["nhan-tot"] = M.nhan_phan_chung(0, tot, None) == []
+    for ten, rc, ra, loi in (("rc-1", 1, tot, None), ("loi-ha-tang", 0, tot, "hết giờ"), ("rong", 0, "", None),
+                             ("mat-dong-tong", 0, tot.rsplit("PHẢN", 1)[0], None), ("tong-lech", 0, tot.replace("2/2", "2/3"), None),
+                             ("tong-0", 0, "PHẢN CHỨNG: 0/0 đỏ đúng\n", None), ("tong-khong-cuoi", 0, tot + "gì đó\n", None),
+                             ("hai-tong", 0, "PHẢN CHỨNG: 2/2 đỏ đúng\n" + tot, None), ("thieu-ca", 0, tot.split("\n", 1)[1], None),
+                             ("trung-ten", 0, tot.replace(" b:", " a:"), None), ("co-lot", 0, "ĐỘT BIẾN c: LỌT\n" + tot, None)):
+        kq["nhan-" + ten] = M.nhan_phan_chung(rc, ra, loi) != []
+
+    def goi(tien_kiem, N, bo=True, con=None, tai_cho=True):
+        nk, out = [], io.StringIO()
+        def _ghi(ten, tra):
+            def f():
+                nk.append(ten)
+                if isinstance(tra, Exception): raise tra
+                return tra
+            return f
+        with contextlib.redirect_stdout(out):
+            r = M.chay_cung_phan_chung(tien_kiem, _ghi("bo", bo), N, chay_con=_ghi("con", con or (0, tot, None)), tai_cho=_ghi("tai-cho", tai_cho))
+        return r, sorted(nk) if N > 1 else nk, out.getvalue()
+    kq["N1-tuan-tu-tai-cho"] = goi(True, 1)[:2] == (True, ["tai-cho", "bo"])
+    kq["N1-phan-chung-do-van-chay-bo"] = goi(True, 1, tai_cho=False)[:2] == (False, ["tai-cho", "bo"])
+    kq["N1-bo-do"] = goi(True, 1, bo=False)[:2] == (False, ["tai-cho", "bo"])
+    kq["N2-dat"] = goi(True, 2)[:2] == (True, ["bo", "con"])
+    kq["N2-bo-do"] = goi(True, 2, bo=False)[:2] == (False, ["bo", "con"])
+    r = goi(True, 2, con=(1, tot, None))
+    kq["N2-con-do-van-in-tron"] = r[:2] == (False, ["bo", "con"]) and tot in r[2] and "ĐỎ: phản chứng (tiến trình con): rc=1" in r[2]
+    r = goi(True, 2, con=OSError("x"))
+    kq["N2-con-nem-la-do"] = r[:2] == (False, ["bo", "con"]) and "ngoại lệ OSError: x" in r[2]
+    kq["tien-kiem-do-bo-phan-chung-van-chay-bo"] = [goi(False, n)[:2] for n in (1, 2)] == [(False, ["bo"])] * 2
+    a, b = threading.Event(), threading.Event()   # chồng nhau thật: mỗi phía CHỜ phía kia đã vào
+    gap = []
+    with contextlib.redirect_stdout(io.StringIO()):
+        M.chay_cung_phan_chung(True, lambda: (a.set(), gap.append(b.wait(5)))[0] is None, 2,
+                               chay_con=lambda: (b.set(), gap.append(a.wait(5)), (0, tot, None))[2])
+    kq["N2-chay-chong-nhau"] = gap == [True, True]
+    if long_nhau: kq["long-nhau-het-gio-don-ca-chau"] = _long_nhau_het_gio(M)
+    return kq
+
+
+def _long_nhau_het_gio(M):
+    """wp2052: lớp ngoài hết giờ khi đang có `_chay_co_lap` lồng bên trong ⇒ cháu (nhóm khác, session khác) cũng phải chết; tiến trình ngoài cây còn nguyên."""
+    ma = ("import importlib.util as u, sys\ns = u.spec_from_file_location('m', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m)\n"
+          "m._chay_co_lap([sys.executable, '-c', 'import os, sys, time; open(sys.argv[1], \"w\").write(str(os.getpid())); time.sleep(600)', sys.argv[2]])")
+    ngoai, pid = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"]), None
+    with tempfile.TemporaryDirectory(prefix="wp2052-long-") as t:
+        tep = pathlib.Path(t, "pid")
+        try:
+            for han in (10, 40, 160):   # máy chậm: cháu chưa kịp ghi PID là chưa dựng được ca, thử lại với hạn dài hơn; không tính là lỗi dọn
+                _, _, loi = M._chay_co_lap([sys.executable, "-c", ma, M.__file__, str(tep)], gioi_han=han)
+                if tep.exists() and tep.read_text(): break
+            pid = int(tep.read_text())
+            return loi == f"hết giờ {han} giây" and not M._pid_song(pid) and ngoai.poll() is None
+        finally:
+            ngoai.kill(); ngoai.wait()
+            if pid and M._pid_song(pid):
+                with contextlib.suppress(OSError): os.kill(pid, signal.SIGKILL)
+
+
+DOT_BIEN_WP2052 = [   # (tên, cũ, mới, ĐÚNG tập ca phải đỏ)
+    *([("dau-khong-noi", '    moc = os.environ.get(BIEN_MOC, "") + moc  #', '    #', {"long-nhau-het-gio-don-ca-chau"})] if os.name != "nt" else []),
+    ("vai-nhan-di-kem", '    return 0 if doi_so == [CO_PHAN_CHUNG] else 2\n', '    return 0\n', {"vai-di-kem"}),
+    ("vai-chi-xet-dau", '    if CO_PHAN_CHUNG not in doi_so: return None\n', '    if doi_so[:1] != [CO_PHAN_CHUNG]: return None\n', {"vai-di-kem"}),
+    ("bo-rc", '    ly = [f"rc={rc}"] * (rc != 0)\n', '    ly = []\n', {"nhan-rc-1", "N2-con-do-van-in-tron"}),
+    ("bo-loi-ha-tang", '    if loi is not None:\n        return [f"lỗi hạ tầng', '    if False:\n        return [f"lỗi hạ tầng', {"nhan-loi-ha-tang", "N2-con-nem-la-do"}),
+    ("bo-so-tong", ' or tong[0][1] != tong[0][2]:', ':', {"nhan-tong-lech"}),
+    ("nhan-tong-0", 'PHẢN CHỨNG: ([1-9]\\d*)/', 'PHẢN CHỨNG: (\\d+)/', {"nhan-tong-0"}),
+    ("bo-tong-cuoi", ' or not MAU_PHAN_CHUNG.fullmatch(dong[-1])', '', {"nhan-tong-khong-cuoi"}),
+    ("nhan-hai-tong", 'if len(tong) != 1 or', 'if not tong or', {"nhan-hai-tong"}),
+    ("bo-dem-ca", 'len(ca) == len(dat) == len(set(dat)) == int(tong[0][1])', 'len(ca) == len(dat) == len(set(dat))', {"nhan-thieu-ca"}),
+    ("bo-trung-ten", 'len(dat) == len(set(dat)) == int', 'len(dat) == int', {"nhan-trung-ten"}),
+    ("bo-lot", 'if len(ca) == len(dat) ==', 'if len(dat) ==', {"nhan-co-lot"}),
+    ("N2-tuan-tu", '        tl = ex.submit(_do)\n        bo = chay_bo()\n', '        bo = chay_bo()\n        tl = ex.submit(_do)\n', {"N2-chay-chong-nhau"}),
+    ("N2-bo-qua-bo", '    return not ly and bo is True\n', '    return not ly\n', {"N2-bo-do"}),
+    ("N1-cat-som", '        return chay_bo() is True and pc\n', '        return pc and chay_bo() is True\n', {"N1-phan-chung-do-van-chay-bo"}),
+    ("tien-kiem-do-khong-chay-bo", '        chay_bo()\n        return False\n', '        return False\n', {"tien-kiem-do-bo-phan-chung-van-chay-bo"}),
+]
+
+
+def dot_bien_wp2052():
+    """[(tên, giết đúng)]: bản sao đột biến phải làm đỏ ĐÚNG tập ca khai; không áp được, ném hay đỏ lệch tập ⇒ False."""
+    dau, moc, duoi = pathlib.Path(__file__).read_text(encoding="utf-8").partition("\nDOT_BIEN_WP2052 = [")
+    ra = []
+    with tempfile.TemporaryDirectory(prefix="wp2052-dot-bien-") as t:
+        for i, (ten, cu, moi, dich) in enumerate([("nen", "", "", set())] + DOT_BIEN_WP2052):
+            ban = dau.replace(cu, moi) if cu and dau.count(cu) == 1 else dau if not cu else None
+            do = None
+            if ban is not None:
+                try:
+                    do = {c for c, dat in ca_wp2052(nap_ban_sao(ban + moc + duoi, t, f"w{i}"), os.name != "nt" and ten in ("nen", "dau-khong-noi")).items() if not dat}
+                except Exception as e:  # noqa: BLE001 — ném là lỗi vô can, KHÔNG phải giết
+                    do = {f"NÉM {type(e).__name__}: {e}"}
+            ra.append((ten, do == dich))
+            if do != dich: print(f"ĐỘT BIẾN wp2052 {ten}: cần đỏ {sorted(dich)}, đo {sorted(do) if do is not None else 'KHÔNG ÁP ĐƯỢC'}")
+    return ra
+
+
 def phan_chung():
     """Mỗi chốt dùng một bản sao fixture riêng dưới /tmp."""
     # F02 luot 3 — MOT danh sach, MOT diem noi; ten va ket qua o CUNG mot tuple. Hai ban va truoc
@@ -5229,6 +5394,11 @@ def phan_chung():
     _them("p643-A4-hai-buoc-registry", _hong_env(lambda b, w: w["jobs"]["gate"]["steps"].append(dict(b))))
     # Bang ten KHONG con ton tai: 47 ten cu tung nam o day, cach cho sinh ket qua hang tram dong —
     # chinh nguon lech F02 to cao. Nay ten VA ket qua o CUNG mot `_them`, khong con `zip` de cat im.
+    for _t, _ok in ca_wp2052(sys.modules[__name__]).items(): _them("p2052-" + _t, _ok)
+    for _t, _ok in dot_bien_wp2052(): _them("p2052-dot-bien-" + _t, _ok)
+    for _t, _ds in (("chay", [CO_PHAN_CHUNG, "--chay"]), ("help", ["--help", CO_PHAN_CHUNG]), ("viet-tat", ["--chi-phan"]), ("gia-tri", [CO_PHAN_CHUNG + "=1"])):
+        _r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), *_ds], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        _them("p2052-cli-" + _t, _r.returncode == 2 and "TỔNG" not in _r.stdout and "PHẢN CHỨNG" not in _r.stdout)
     for ten, ok in KQ:
         print(f"ĐỘT BIẾN {ten}: {'ĐỎ đúng' if ok else 'LỌT'}")
     print(f"PHẢN CHỨNG: {sum(ok for _, ok in KQ)}/{len(KQ)} đỏ đúng")
@@ -5236,6 +5406,12 @@ def phan_chung():
 
 
 def main():
+    vai = vai_phan_chung_con(sys.argv[1:])
+    if vai is not None:
+        if vai:
+            print(f"ĐỎ: {CO_PHAN_CHUNG} không đi kèm đối số khác")
+            return vai
+        return 0 if phan_chung() is True else 1
     ap = argparse.ArgumentParser()
     ap.add_argument("--chay", action="store_true")
     ap.add_argument("--mutant", choices=("windows_311_launcher_workflow",))
@@ -5291,16 +5467,20 @@ def main():
     print(f"TRẠNG THÁI: chan={trong_so - len(CACH_LY)} cach_ly={len(CACH_LY)}")
     print(f"LAUNCHER WINDOWS: {launcher_chot - len(launcher_loi)}/{launcher_chot} hợp đồng")
     print(f"RUFF CI: {ruff_chot - len(ruff_loi)}/{ruff_chot} hợp đồng")
-    ok = not loi and tren_cay == trong_so and phan_chung()
+    ok = not loi and tren_cay == trong_so
     if ns.chay:
-        bc, kh = {}, ke_hoach(doc_diff(), manh=manh)
-        for p, (cd, ly) in kh.items(): print(f"CI_DANG_KY_KE_HOACH {p}: {cd} — {ly}")
-        ok = chay_moi(so_worker=so_worker, bao_cao=bc, kh=kh,
-                      chay_mot=lambda p: _chay_that(p, che_do=kh.get(p, (DAY_DU,))[0])) == 0 and ok
-        print("CI_DANG_KY_THOI_GIAN " + json.dumps(bc, ensure_ascii=False))
-        loi_js = loi_json_thoi_gian(bc)
-        for x in loi_js: print("ĐỎ: JSON thời gian:", x)
-        ok = ok and not loi_js
+        def _chay_bo():
+            bc, kh = {}, ke_hoach(doc_diff(), manh=manh)
+            for p, (cd, ly) in kh.items(): print(f"CI_DANG_KY_KE_HOACH {p}: {cd} — {ly}")
+            dat = chay_moi(so_worker=so_worker, bao_cao=bc, kh=kh,
+                           chay_mot=lambda p: _chay_that(p, che_do=kh.get(p, (DAY_DU,))[0])) == 0
+            print("CI_DANG_KY_THOI_GIAN " + json.dumps(bc, ensure_ascii=False))
+            loi_js = loi_json_thoi_gian(bc)
+            for x in loi_js: print("ĐỎ: JSON thời gian:", x)
+            return dat and not loi_js
+        ok = chay_cung_phan_chung(ok, _chay_bo, so_worker)
+    else:
+        ok = ok and phan_chung()
     print("TỔNG:", "ĐẠT" if ok else "ĐỎ")
     return 0 if ok else 1
 

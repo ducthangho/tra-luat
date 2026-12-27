@@ -1,0 +1,76 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2054",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "39df9eebd9b23c61b6bf01050a90bf17ffae7ac041ebc9569b0f116802bcbf86",
+  "luc": "2026-12-27T13:36:24Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2054/review/dac_ta-2/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F3",
+      "class_slug": "bang-chung-ci-sai-thoi-diem",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "dieu-phoi-ghi-thay-executor",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "chi-phi-treo-thieu-pha-chay",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "han-ca-thieu-doi-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-chung-ci-sai-thoi-diem",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-phoi-ghi-thay-executor",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "chi-phi-treo-thieu-pha-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe.py rc 0, sáu đích: 6000, 11400, 11999.94 giây mô phỏng. Dòng 76–83 tính cả hai pha."
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "han-ca-thieu-doi-chung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "thu56.py d2406009…: extra.py rc 0, 5 phản chứng và ca ghép đều rc 3. probe.py rc 0, 12 GIET. Tệp theo đường dẫn prompt vẫn là bản 7."
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "bang-chung-ci-sai-thoi-diem",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Dòng 136–138 tách mốc, nhưng t94b rc 0 xác nhận BO QUA vẫn TONG: DAT. extra.py cho thấy chưa đo được ngoài DAT_MOC."
+    }
+  ]
+}

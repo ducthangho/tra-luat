@@ -1,0 +1,88 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2043",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "2ae45e196d9c766c99e8e7aa1253ae43539c2f2196e61993d78144497d8e7843",
+  "luc": "2026-12-27T12:10:16Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2043/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "scope-delta-incomplete",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ci-rerun-authority",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "performance-evidence-scope",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "scope-delta-incomplete",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "sample-group-classification",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "đã bỏ phân loại nguồn CI, nhưng hai lượt cùng chạy nhẹ vẫn ra 7/7 DAT, trái lời khai đã đóng chỗ hở"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "scope-delta-incomplete",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ba kiểm tra của wp1963 r3 bị bỏ mà chưa khai: đủ bốn dòng kế hoạch, không ca LỌT, đối chứng chạy nhẹ"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "sample-group-classification",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "dung_ca từ chối phần phản chứng có GỐC khác B"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "ci-rerun-authority",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "đã bỏ chỉ dẫn chạy lại job CI xanh"
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "performance-evidence-scope",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "chỉ còn kết luận tốc độ tại máy"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1963",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "85697d0abb00ff720e1445c9517e0825ee7a15c021e0e48f2add65a8fec0b9f6",
+  "luc": "2026-12-27T08:53:31Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1963/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "G01",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    },
+    {
+      "id": "G07",
+      "class_slug": "nested-process-cleanup",
+      "muc": "P3"
+    },
+    {
+      "id": "G10",
+      "class_slug": "swap-sample-evidence",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nested-process-cleanup",
+      "finding_ids": [
+        "G07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ruff-evidence-scope",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [
+        "G01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "swap-sample-evidence",
+      "finding_ids": [
+        "G10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "G01",
+      "class_slug": "sample-group-classification",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Chặn được sai SHA, sai N, chế độ con nhẹ; nhưng hai bản thật của chon_reviewer_test.py chạy 42 và 45 đột biến cùng được trích thành 28/28, và chín số TU KIEM PHAN HANG bị bỏ qua."
+    },
+    {
+      "finding_id_truoc": "G07",
+      "class_slug": "nested-process-cleanup",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "_chay_co_lap lồng hai tầng: nhóm tiến trình, dấu môi trường, thư mục tạm đều khác nhau; giới hạn đã khai, giữ P3."
+    },
+    {
+      "finding_id_truoc": "G09",
+      "class_slug": "ruff-evidence-scope",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Ruff 0.17.8: một tệp rc 0; cả kho rc 1 với 10.260 cảnh báo ở cả hai cây, băm đầu ra trùng; đặc tả ghi đúng phạm vi."
+    }
+  ]
+}

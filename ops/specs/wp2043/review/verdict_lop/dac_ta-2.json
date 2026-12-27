@@ -1,0 +1,114 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2043",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "c8b29aa344407ada9d130dc037f7f5a79d0702332d2dde2c211b83fcf42af8d4",
+  "luc": "2026-12-27T12:00:09Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2043/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "scope-delta-incomplete",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "ci-rerun-authority",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "performance-evidence-scope",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ci-rerun-authority",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "performance-evidence-scope",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "process-tree-cpu-accounting",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [
+        "F01",
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "scope-delta-incomplete",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "sample-group-classification",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "hai log sai SHA đã bị loại, nhưng ngoại lệ đường nhanh vẫn nhận commit phải chạy day_du"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "sample-group-classification",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "B7-xoa đạt khi dont_write_bytecode bật và đỏ khi tắt; mẫu che đã bỏ"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "sample-group-classification",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "do.sh dừng rc 1 khi thiếu công cụ; kiểm ssh-keygen bằng test -x"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "scope-delta-incomplete",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "hai nghĩa vụ cũ đã ghi, nhưng yêu cầu bản ghim công cụ theo ci.yml bị bỏ mà không khai"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "process-tree-cpu-accounting",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ngưỡng CPU đã bỏ, giới hạn khai đúng"
+    }
+  ]
+}

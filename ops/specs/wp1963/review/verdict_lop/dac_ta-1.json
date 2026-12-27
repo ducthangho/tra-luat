@@ -1,0 +1,110 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1963",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "32dd668ac842facae53fdd6b2c998834eae2d7f4158e175fd6b29475729637fb",
+  "luc": "2026-12-27T06:01:04Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1963/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "G01",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    },
+    {
+      "id": "G02",
+      "class_slug": "result-collection-on-failure",
+      "muc": "P2"
+    },
+    {
+      "id": "G03",
+      "class_slug": "verdict-predecessor-gap",
+      "muc": "P2"
+    },
+    {
+      "id": "G04",
+      "class_slug": "scope-delta-incomplete",
+      "muc": "P2"
+    },
+    {
+      "id": "G05",
+      "class_slug": "cli-exclusive-flag",
+      "muc": "P2"
+    },
+    {
+      "id": "G06",
+      "class_slug": "child-case-inventory",
+      "muc": "P3"
+    },
+    {
+      "id": "G07",
+      "class_slug": "nested-process-cleanup",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "child-case-inventory",
+      "finding_ids": [
+        "G06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "cli-exclusive-flag",
+      "finding_ids": [
+        "G05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nested-process-cleanup",
+      "finding_ids": [
+        "G07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "result-collection-on-failure",
+      "finding_ids": [
+        "G02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [
+        "G01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "scope-delta-incomplete",
+      "finding_ids": [
+        "G04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "verdict-predecessor-gap",
+      "finding_ids": [
+        "G03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

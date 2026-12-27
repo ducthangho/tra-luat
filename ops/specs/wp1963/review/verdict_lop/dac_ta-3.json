@@ -1,0 +1,83 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1963",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6bb9d10b34dfa15f137289c1e1bd28c4903c4237d27ff9b6617b1a165f002bbd",
+  "luc": "2026-12-27T07:08:02Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1963/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "G01",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    },
+    {
+      "id": "G07",
+      "class_slug": "nested-process-cleanup",
+      "muc": "P3"
+    },
+    {
+      "id": "G09",
+      "class_slug": "ruff-evidence-scope",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nested-process-cleanup",
+      "finding_ids": [
+        "G07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "packet-mission-issue-type",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ruff-evidence-scope",
+      "finding_ids": [
+        "G09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [
+        "G01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "G01",
+      "class_slug": "sample-group-classification",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Kiểm nhóm loại đúng ca thiếu G, nhưng checkout cũ, sai số luồng và chế độ con nhẹ (2/2 thay vì 344/344 đột biến) vẫn ra đúng dòng cố định."
+    },
+    {
+      "finding_id_truoc": "G07",
+      "class_slug": "nested-process-cleanup",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "_chay_co_lap lồng hai tầng: khác nhóm, khác dấu, khác thư mục tạm; giới hạn đã khai, giữ P3."
+    },
+    {
+      "finding_id_truoc": "G08",
+      "class_slug": "packet-mission-issue-type",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "yaml.safe_load cho mission_issue là số nguyên 1963, khớp PROTOCOL §3.2 và tiền lệ."
+    }
+  ]
+}

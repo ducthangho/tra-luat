@@ -1,0 +1,131 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1963",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "ac13884f29e2a3e6186a788a671b00c85c8050079cb9de0becf7dfa7c3124648",
+  "luc": "2026-12-27T06:55:49Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1963/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "G01",
+      "class_slug": "sample-group-classification",
+      "muc": "P2"
+    },
+    {
+      "id": "G07",
+      "class_slug": "nested-process-cleanup",
+      "muc": "P3"
+    },
+    {
+      "id": "G08",
+      "class_slug": "packet-mission-issue-type",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "child-case-inventory",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cli-exclusive-flag",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nested-process-cleanup",
+      "finding_ids": [
+        "G07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "packet-mission-issue-type",
+      "finding_ids": [
+        "G08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "result-collection-on-failure",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [
+        "G01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "scope-delta-incomplete",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "verdict-predecessor-gap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "G01",
+      "class_slug": "sample-group-classification",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Bản sao thiếu G: bo_qua_dot_bien_1460 vẫn None nhưng kèm OSError, vector chuyển sang đủ ở cả hai cây; A1 không loại."
+    },
+    {
+      "finding_id_truoc": "G02",
+      "class_slug": "result-collection-on-failure",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Điều kiện nhận mẫu loại đúng lượt a2 (rc 1, hai bộ đỏ, thiếu 36 dòng ca)."
+    },
+    {
+      "finding_id_truoc": "G03",
+      "class_slug": "verdict-predecessor-gap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r1 có 0 dòng khai ADR-0069, r2 có một; kiem-verdict trên dac_ta-1.json rc 0."
+    },
+    {
+      "finding_id_truoc": "G04",
+      "class_slug": "scope-delta-incomplete",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu 68 dòng r1 với bảng: các thay đổi chính đã khai."
+    },
+    {
+      "finding_id_truoc": "G05",
+      "class_slug": "cli-exclusive-flag",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "10 tổ hợp CLI trên a4 đều rc 2."
+    },
+    {
+      "finding_id_truoc": "G06",
+      "class_slug": "child-case-inventory",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tập 44 tên dựng độc lập khớp log a4."
+    },
+    {
+      "finding_id_truoc": "G07",
+      "class_slug": "nested-process-cleanup",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "_chay_co_lap vẫn đổi nhóm và dấu ở mỗi tầng; giới hạn đã khai, giữ P3."
+    }
+  ]
+}

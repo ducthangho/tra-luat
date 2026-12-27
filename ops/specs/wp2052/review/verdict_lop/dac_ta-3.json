@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2052",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "017e32828d8d544c93eb1e4d5320af77958d40af21595e1a0d2b3d58a36a2622",
+  "luc": "2026-12-27T12:53:08Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2052/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "sample-group-classification",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "sample-group-classification",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "11.694/11.694 commit đổi được cả SHA lẫn tree; --tu-kiem không còn là tiêu chí"
+    }
+  ]
+}

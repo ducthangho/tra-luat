@@ -56,8 +56,9 @@ thay_the_cho: []
 leased_at_utc: '2026-12-27T01:57:58Z'
 heartbeat_at: '2026-12-27T01:57:58Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-28T01:57:58Z'
-lease_expires_at_utc: '2026-12-28T01:57:58Z'
+lease_until: '2026-12-27T04:14:15Z'
+lease_expires_at_utc: '2026-12-27T04:14:15Z'
+withdrawn_at_utc: '2026-12-27T04:14:15Z'
 packet_attempt: 1
 windows: 'required (chủ kho miễn, #1980 comment 8109024561; lời miễn neo SHA viết khi có head)'
 requires_live: false

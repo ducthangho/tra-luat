@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DEEPSEEK-REVIEWER-CODEX",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "437146fec4a133c7de62b369dee7fa55bb476255",
+  "luc": "2026-12-27T15:23:30Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-phep-do-thanh-dat",
+      "finding_ids": [
+        "M01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã chạy nc_probe.py và m01_probe.py trên bản sao của 437146fec4a133c7de62b369dee7fa55bb476255, đều rc=0. Hai phản chứng lượt 2 đã thành TIN_DUNG_GIA. Tuy nhiên, đổi nc[v][\"model_family\"] in (*HO_CANON,) thành nc[v] in HO_CANON làm _nc_hop_le sập TypeError: unhashable type: dict ngay trên họ claude hợp lệ; ds1899_nc_ho vẫn nhận GIET bằng ChotDs. Nền trả True, ca nền và ba đối chứng khác họ đạt. nc_regression.py rc=0 xác nhận 8/8 kết quả: giới hạn ngoại lệ vào đúng đầu vào list loại tín dụng giả, vẫn giữ GIET cho ds_nc_bam_ho. Log: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-7e7be8db/nc-probe.log; m01-probe.log; nc-regression-v2.log."
+    }
+  ]
+}

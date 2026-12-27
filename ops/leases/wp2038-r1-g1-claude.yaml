@@ -75,3 +75,5 @@ required_checks:
 - - .github/workflows/lease-pr.yml
   - kiem-lease-pr
 infrastructure_approval: https://github.com/ducthangho/tra-luat/issues/2038#issuecomment-8114823455
+
+da_bi_thay_the: wp2040-r1-g2-claude

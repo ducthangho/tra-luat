@@ -1,0 +1,86 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2030
+packet_id: wp2030-la
+revision: 3
+generation: 1
+lease_id: wp2030-la-r3-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp2015
+- wp1535
+mission_issue: null
+spec_ref: refs/heads/ops/wp2030-la-r3-spec@9a28e59745950d4798af0a5f38ca281feffea370
+spec_path: ops/specs/wp2030-la-r3.md
+spec_hash: 0bc67ec1c055ba3d7af5e304f6a80136dd4cc4966fa11516d1d45413df4548c0
+spec_sha256_required: 0bc67ec1c055ba3d7af5e304f6a80136dd4cc4966fa11516d1d45413df4548c0
+write_set:
+- ops/ci_duong_nhanh.py
+- ops/ci_duong_nhanh_test.py
+write_set_hash: 30ab9a21b6ae272b517ee5dc23fc5db5041c15b6263d455715bb6fa46bd3b202
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-27T11:13:25Z'
+  goc_quet: refs/heads/* sau fetch đủ 451 nhánh trong kho gương
+  ket_qua: NGƯỜI_GIỮ 0 cho cả hai đường dẫn
+branch: agent/wp2030-la-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 00e522e5defaf43051eb945a68da48f20251bb0f
+start_from_sha: 00e522e5defaf43051eb945a68da48f20251bb0f
+reviewed_sha_required: 00e522e5defaf43051eb945a68da48f20251bb0f
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2030#issuecomment-8118947071
+granted_on_instruction_readback: 'chủ kho 27-12-2026 (giờ Việt Nam): "Duyệt đóng băng wp2030-la r3 … Cho cấp lease wp2030-la r3/g1: Claude viết mã, Codex review, đúng hai tệp trong đặc tả."'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2030#issuecomment-8118947071
+recorded_by: Claude Code, phiên session_015GtxrYj3uUHT32jLxxg6Bn
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-27T11:13:33Z'
+heartbeat_at: '2026-12-27T11:13:33Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T11:13:33Z'
+lease_expires_at_utc: '2026-12-28T11:13:33Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; A1 đến A5 của đặc tả r3, gồm blob ghim c3e7944c742825350f338f79325ef394dbf07bc5.
+- id: M-2
+  dieu_kien: CI Ubuntu và Windows của PR xanh trên head cuối, full_mutant_audit đạt; chỉ được bỏ bằng lời miễn của chủ kho neo đúng head; merge do chủ kho duyệt neo SHA (M7).
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+- 'giữ #2030 mở; bản ghi hoàn tất đăng lên #2030'
+pham_vi_e: Không chạm E4. Coi là chạm E5; chủ kho đã duyệt băm.

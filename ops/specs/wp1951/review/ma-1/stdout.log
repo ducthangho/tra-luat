@@ -1,0 +1,138 @@
+Reviewed commit: 9f4bc029b938f9af412dcadb9dd81f173198e1cb
+
+# Review mã độc lập — wp1951 r4 · ma/1
+
+**Kết luận `approve`** — 0 finding P0–P3. Bản vá khớp đặc tả từng byte. Chưa đủ bằng chứng để kết luận đạt điều kiện merge.
+
+## 1. Phạm vi và bằng chứng
+
+| Thuộc tính | Kết quả |
+|---|---|
+| Repository | `ducthangho/tra-luat` |
+| Branch | `agent/wp1951-r4-g1-claude` |
+| B | `5ffa0ac99a422550e68fe8f741a25913b918bb5d` |
+| Tree T | `0ee794b6dc26a91ea139fca60c9274f6b306e882` |
+| Lease | `wp1951-r4-g1-claude`, revision 4, generation 1, còn hạn |
+| Review Class | `sensitive`, khớp classifier |
+| Executor | Claude Code, theo lease |
+| Reviewer | `openai_codex`, họ `openai`, transport `machine`, Linux, sandbox read-only |
+| Run | `6cd7aef7`, theo đường dẫn prompt |
+
+Đã đọc toàn bộ prompt, đặc tả r4, lease, diff, sáu script ghim, `nguon.md`, `so-do.md`, các phần liên quan của protocol, ADR-0060/0068 và verdict đặc tả. Đã đọc trọn các hàm được giao trong `launcher_test.py`, `launcher.py`, cùng các hàm phụ trợ về argv, tạo thư mục, tiến trình và dọn bản chụp.
+
+**Lệnh và kết quả tự đo**
+
+| Lệnh | rc | Bằng chứng |
+|---|---:|---|
+| `git log -1`, `git worktree list`, `git status --porcelain --ignored` | 0 | Đúng B/T/tree, sạch đầu và cuối |
+| `sha256sum`, `git hash-object` | 0 | Spec `a8109e72bda797cb39acf3647e7d4eebb30749a8379c10d63d21e0bcf476dd8b`, blob `d7c73a6ff7f18a9b91e503f3d5640b233c9398fd`, bảy hiện vật khớp |
+| `git diff HEAD^ HEAD`, `cmp`, `git diff --check HEAD^ HEAD` | 0 | Đúng patch, một tệp, +14/−7 |
+| `python3 -B do_nen.py . HEAD^` | 0 | `DO_NEN 15 phan, lech=[]` |
+| `python3 -B .claude/dev/packet_loop.py doctrine-scan --root .` | 0 | 20 tệp, 0 lỗi |
+| `python3.11 -B -c …` | 0 | Áp hunk trong RAM, so byte, AST, classifier, mô phỏng chín tình huống |
+| `ruff check --no-cache --select F …` | 1/1 | Ruff 0.16.9, B/T cùng 5 cảnh báo, delta rỗng |
+
+Phép đếm AST đầu tiên rc 1 do chưa bung danh sách lồng `R1757`. Đếm lại có bung danh sách rc 0, B/T cùng 765 đột biến.
+
+## 2. Đối chiếu mục tiêu
+
+| Mục | Kết quả | Căn cứ |
+|---|---|---|
+| 1 | Đạt qua mã | `launcher_test.py:1213–1215` chờ `*/prompt.snapshot`, hạn monotonic 60 giây, kiểm `poll()`, không đọc nội dung tệp. |
+| 2 | Đạt qua mã | Dòng 1216–1218 ném đúng `RuntimeError` trước lần ghi thứ hai. Mô phỏng rc 7 và treo đều giữ nguyên prompt. |
+| 3 | Đạt qua mã | Dòng 1193–1208, 1218–1223 đổi prompt rồi tạo dấu. Con chờ 90 giây, thiếu dấu thì thoát 3 trước đọc/ghi. Giữ hai chốt cuối, nâng `wait` lên 60. |
+
+### Thứ tự và vòng đời
+
+`launcher.py:3482,3493–3505` ghi sổ trước, đọc trọn byte gốc, kiểm băm rồi mới `os.open` bản chụp. Ca có thể thấy bản chụp đang ghi, nhưng byte gốc đã được giữ trong `b`. Launcher đóng bản chụp trước khi phóng con tại 3607.
+
+`khong_chup_prompt` ở `launcher_test.py:19675–19679` chỉ vô hiệu hóa thay placeholder tại `launcher.py:3511`. Bản chụp vẫn được tạo. Con đợi dấu trước khi mở đường dẫn literal `{PROMPT_FILE}`, nên lỗi đọc xảy ra sau khi ca thấy bản chụp.
+
+Linux chỉ xoá sau `p.wait()` và xác nhận cây chết, dòng 3671, 3801–3808. Windows giữ bản chụp. Nếu con chết bất thường hoặc hết 90 giây trước khi ca được lập lịch lại, Linux có thể đã xoá bản chụp. Ca khi ấy đỏ, không xanh giả.
+
+`rr.glob` trên thư mục chưa tồn tại trả rỗng khi tự đo bằng Python 3.11.18, 3.12.3 và 3.13.18. Đã đọc `_Selector`, `_WildcardSelector`, `_PreciseSelector` của 3.11. Việc tạo dần thư mục chỉ khiến một nhịp chưa thấy tệp trong đường chạy này. Không phát hiện lỗi do thiếu `rr.is_dir()`.
+
+`_tom_tat_lenh` tại 2460–2475 chỉ ghi tên chương trình, số đối số và vân tay. Thêm `da-doi` thay hai giá trị sau, không đổi quyết định agent, probe hay chốt argv. Đường dẫn truyền riêng qua argv.
+
+`finally` vẫn giết launcher và đợi tối đa 10 giây. Linux có thể còn con riêng phiên tới hạn 90 giây nếu mất dấu. Windows có `KILL_ON_JOB_CLOSE` khi gán Job Object thành công. Thời gian tồn tại tiềm năng tăng từ 1,5 giây đã khai trong `ngoai_pham_vi`. Không thấy đường chờ vô hạn mới trong mã con.
+
+## 3. Đối chiếu nghiệm thu
+
+| Tiêu chí | Đánh giá |
+|---|---|
+| A1 | Đủ tám hàng T và năm hàng B trong script. Mô phỏng độc lập xác nhận thứ tự, sai đường dẫn, hết hạn con, launcher chết/treo. Executor khai 13/13 Linux. Chưa tự chạy tích hợp. |
+| A2 | Đúng một đột biến đích `t56`, cùng `r16`. `cham_mot_ca` phân `RuntimeError` thành `loi`, `TinHieuChotCa` thành `giet`. Mô phỏng xác nhận phân loại. Executor khai `(0, 0)`. |
+| A3 | Đủ chín ID trong `tung_ca.py`. Windows trên T chưa đo. |
+| A4 | AST giữ 500 ca. Executor khai 498 qua, hai bỏ qua, không lệch sau khi đồng nhất cách phóng. Chưa tự xác minh nhật ký. |
+| A5 | So byte độc lập đạt, SHA-256 tệp `90d8801a80859fd882c07f117878d79e6e09eae32cd5f76360aa3995819c4d48`. Doctrine đạt. Ruff đúng pin 0.17.8, selftest, doc-claims, CI và full audit chưa tự xác minh. |
+
+## 4. Windows — ADR-0060 M3
+
+1. Không thuộc làn lưu trữ M8.
+2. **Khớp đầu tiên tại bước 2 — `required`** vì `.claude/dev/**`, đồng thời đặc tả khai `windows: required`.
+
+Dừng phân loại tại bước 2. M3(a) chưa có cặp B/T trên máy Windows được cấp, nên chưa thể xác nhận M3(b), M3(c). M9 bắt buộc `full_mutant_audit`.
+
+## 5. Finding
+
+Không phát hiện lỗi mới thuộc T. Không có finding mở hoặc lớp cần vá.
+
+## 6. BẢNG LỚP
+
+Nguồn quét là ma/1 trên SHA đầu báo cáo.
+
+| class_slug | Finding ID | Mức mở | Chỗ đã quét và kết luận |
+|---|---|---|---|
+| `spec-nghiem-thu-xanh-gia` | — | — | Tệp dấu, hai chốt, A1/A2/A5, máy chấm. Sạch. |
+| `spec-nghiem-thu-do-oan` | — | — | Glob, băm lại, hạn chờ, argv, A1. Sạch trong điều kiện đã khai. |
+| `spec-tu-mau-thuan` | — | — | Mục tiêu 1–3, patch, phạm vi và nghiệm thu. Sạch. |
+| `spec-dieu-kien-nen-chua-khep` | — | — | 15 phần nền, registry, neo đột biến và diff. Sạch qua phép đo tĩnh. |
+| `spec-tu-dat-diem-dung` | — | — | Luật dừng r4, không có thay đổi tương ứng trong T. Sạch. |
+| `vong-doi-tien-trinh` | — | — | `finally`, Job Object, nhóm POSIX, xoá snapshot. Không thấy lỗi mới ngoài giới hạn đã duyệt. |
+
+## 7. Bảng săn bổ sung
+
+| Giả thuyết | Đã kiểm | Kết luận |
+|---|---|---|
+| Dấu cũ làm con đọc sớm | `San:197–205` | KHÔNG PHẢI LỖI, thư mục riêng. |
+| Đường dẫn Unicode làm hỏng mã con | 1194–1208 | KHÔNG PHẢI LỖI, argv riêng. |
+| Đổi thân ca phá neo harness | 21529–21551 | KHÔNG PHẢI LỖI, 87 neo đều duy nhất. |
+| Đổi registry hoặc tập ca | AST B/T | KHÔNG PHẢI LỖI, 500 tên duy nhất. |
+| Đổi mã ngoài `t56` | AST loại thân `t56` | KHÔNG PHẢI LỖI, băm AST trùng. |
+| Timeout được tính giết đột biến | 242–277, 21461–21479 | KHÔNG PHẢI LỖI, mô phỏng trả `SAI`. |
+| Dấu trùng placeholder kết quả | `launcher.py:3468,3526` | KHÔNG PHẢI LỖI. |
+| `r1906_phuc_hoi` liên đới | 10192–10200 | KHÔNG PHẢI LỖI của T, giữ nguyên đường nền. |
+| Tác động tải Windows thực | A3 | KHÔNG ĐO ĐƯỢC. |
+
+## 8. Phần không kiểm được
+
+`git ls-tree` trên commit chứa spec trả rc 128 vì checkout thiếu object đó. Bản đóng băng được giao khớp cả blob và SHA-256 của lease. Không xác minh độc lập ref từ xa, receipt GitHub, model/effort phục vụ hoặc bề mặt CLI qua log launcher.
+
+- **passed:** kiểm byte, phạm vi, nền tĩnh, doctrine, mô phỏng RAM.
+- **failed:** lint thô cùng năm cảnh báo nền, không tăng.
+- **skipped:** không tự bỏ qua ca nào.
+- **not_run / KHÔNG ĐO ĐƯỢC:** các phép tích hợp cần ghi thư mục tạm do sandbox chỉ đọc, Windows, CI và full audit.
+
+Verdict này giới hạn ở review mã ngoại tuyến, chưa cấp quyền push hoặc merge.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1951",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "9f4bc029b938f9af412dcadb9dd81f173198e1cb",
+  "luc": "2026-12-27T01:44:13Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout của lượt ma/1",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: approve

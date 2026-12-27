@@ -59,9 +59,10 @@ thay_the_cho: []
 thay_the_cho_ghi_chu: 'packet mới; r1, r2 chưa từng được cấp lease.'
 leased_at_utc: '2026-12-26T18:36:32Z'
 heartbeat_at: '2026-12-26T18:36:32Z'
-lease_until: '2026-12-27T06:36:32Z'
-lease_expires_at_utc: '2026-12-27T06:36:32Z'
-lease_until_ghi_chu: '12h; rút hạn sau land.'
+lease_until: '2026-12-27T05:08:57Z'
+lease_expires_at_utc: '2026-12-27T05:08:57Z'
+withdrawn_at_utc: '2026-12-27T05:08:57Z'
+lease_until_ghi_chu: '12h; rút hạn trước merge theo chủ kho (2026-12-27): cổng LEASE_VAO_MAC_DINH chặn PR mang lease còn hạn.'
 attempts_used: 1
 attempts_limit: 2
 budget:

@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1978",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "315436c2813d0ec12dd1c5532532471995fb537a",
+  "luc": "2026-12-27T04:48:56Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "/tmp/claude-0/s/476497238294/scratchpad/rv1978-ma3/scratch/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

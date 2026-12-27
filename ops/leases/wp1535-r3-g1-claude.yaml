@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1535
+packet_id: wp1535
+revision: 3
+generation: 1
+lease_id: wp1535-r3-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+spec_ref: refs/heads/ops/wp1535-r3-spec@2623b1b69ebb0ae3638dcf686665f4896f2352f6
+spec_path: ops/specs/wp1535-r3.md
+spec_hash: 851a52e92f9380481a733376d7b166061a11d991440770fd79dab3e8af92863e
+spec_sha256_required: 851a52e92f9380481a733376d7b166061a11d991440770fd79dab3e8af92863e
+write_set:
+- ops/ci_duong_nhanh.py
+- ops/ci_duong_nhanh_test.py
+- ops/kiem_ho_so_land.py
+- ops/kiem_ho_so_land_test.py
+write_set_hash: e40742a0ebd5c3e95f3a998c4146f5c475e841cc0c3d8dfdd839350afa373647
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-27T08:03:47Z'
+  goc_quet: refs/heads/* sau fetch đủ các nhánh trong kho gương
+  ket_qua: NGƯỜI_GIỮ 0 cho cả bốn đường dẫn
+branch: agent/wp1535-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 08d1752de73dc5a79dec79973301fcf99d40b936
+start_from_sha: 08d1752de73dc5a79dec79973301fcf99d40b936
+reviewed_sha_required: 08d1752de73dc5a79dec79973301fcf99d40b936
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1535#issuecomment-8113618086
+granted_on_instruction_readback: 'chủ kho 27-12-2026 (giờ Việt Nam): "Cho cấp lease wp1535 r3/g1: Claude viết mã, Codex review, đúng bốn tệp trong đặc tả đã đóng băng…"; "Đồng ý, cấp lease wp1535 r3/g1 sau khi #2025 merge"'
+granted_on_instruction_note: 'không cấp merge, deploy, LIVE; ngoại lệ một lần cho điều 1 của B: https://github.com/ducthangho/tra-luat/issues/1535#issuecomment-8113647420'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1535#issuecomment-8113555106
+recorded_by: Claude Code, phiên session_015GtxrcbqS2EUJPhVJgiJmV
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-27T08:03:57Z'
+heartbeat_at: '2026-12-27T08:03:57Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-28T08:03:57Z'
+lease_expires_at_utc: '2026-12-28T08:03:57Z'
+packet_attempt: 1
+windows: required (chưa có lời miễn)
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; A1 đến A6 của đặc tả r3.
+- id: M-2
+  dieu_kien: CI Ubuntu của PR xanh trên head cuối; Windows và full_mutant_audit chỉ được bỏ bằng lời miễn neo đúng head; merge do chủ kho duyệt neo SHA (M7).
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+pham_vi_e: Theo mục pham_vi_e của đặc tả r3; chủ kho đã duyệt băm.
+dieu_kien_B:
+  dieu_1: 'chỉ khác ops/ci_duong_nhanh.py, đúng diff của PR #2025, theo ngoại lệ chủ kho đồng ý'
+  dieu_2: đạt
+  dieu_3: đạt, run 52071686785
+  dieu_4: đạt

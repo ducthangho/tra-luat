@@ -1,0 +1,232 @@
+# Review đặc tả wp2015 r1 — lượt 2
+
+**Đề nghị sửa đặc tả.** Còn 2 finding P2 và 1 finding P3. Hai phản chứng cũ F02 và F03 đều đã bị bắt, nhưng tôi đo được một phản chứng xanh giả khác cùng lớp F02 và một yêu cầu bằng chứng gây đỏ giả ở F05.
+
+## 1. Neo review
+
+| Thuộc tính | Giá trị |
+|---|---|
+| `reviewed_sha` | `b3b234db34bdf5fab0e4a79b5cd97daacfca3704` |
+| Tree | `a839f4ab5538ce82f0962f801acfcd3880458359` |
+| Đặc tả | `ops/specs/wp2015-r1.md` |
+| SHA-256 | `54d29930eff70844d43f6ecce32d33d4a1fbf59895c85aecc2a67b1fd89c8629` |
+| Revision / generation | 1 / 1 |
+| Review Class | `sensitive`, đo bằng `_tinh_lop_tu_write_set` |
+| Provider / surface / transport | `openai_codex` / `codex_cli` / `machine`, theo `run.json` |
+| Môi trường | Linux x86_64, Python 3.13.18 |
+
+Băm tệp trên đĩa khớp `git show HEAD:ops/specs/wp2015-r1.md | sha256sum`. Hai blob nền khớp dòng 34. Checkout detached đúng SHA, sạch trước và sau review.
+
+Tôi đã đọc diff từ `e45b991386cedb5bef41df16f7adfabce1b715eb` đến SHA được giao. Mọi phép thử có sửa mã đều thực hiện trong `/tmp/tmp.f7QLdoKev1`, trên bản sao checkout và hai tệp `banthu2`. Không commit, không ghi GitHub, không gọi mạng.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Nguồn lượt 1 là `ops/specs/wp2015/review/dac_ta-1/stdout.log`, SHA `e45b991386cedb5bef41df16f7adfabce1b715eb`.
+
+| ID | Mức cũ | Phân loại | Bằng chứng tự đo |
+|---|---|---|---|
+| F01 | P2 | **ĐÃ VÁ THẬT** | `python3 -B probe.py` rc 0. Tiêm EIO vào `lstat` trên tệp thường và symlink đều trả `[]`. Tiêm vào `stat` lần lượt ra LA và TREO. Dòng 59, 64 hiện mô tả đúng cả bốn trường hợp. |
+| F02 | P2 | **VÁ HỜ** | N8 bắt đúng phản chứng chỉ ghi lỗi đầu tiên. Tuy nhiên `python3 -B equal.py` rc 0 chứng minh gộp theo errno vẫn qua `t144` và N1–N9, làm mất một dòng khi hai thư mục cùng lỗi EMFILE. |
+| F03 | P2 | **ĐÃ VÁ THẬT** | `probe.py` và `equal.py` rc 0. Cả hai nơi gọi giữ `EMFILE/24` khi thiếu filename và giữ filename khi errno là `None`. N9 làm mất errno bị `t144` bắt với rc 3. |
+| F04 | P2 | **VÁ HỜ** | Đột biến `chuoi_khu_trung_da_vao_toan_cuc` cho rc 3, `TREO tu dau chuoi: []`, không có errno. A5 đã hướng dẫn đúng trường hợp này và phân biệt chạy lại CI với retry trong ca. Còn nhánh `HONG` và lời khai dòng 130 cần làm rõ. |
+| F05 | P3 | **VÁ SINH LỖI MỚI** | `doctrine-scan` có bằng chứng dương, vế đỏ A1 đúng. Tuy nhiên dòng 87 yêu cầu tên `t144` trong dòng tổng chỉ có số đếm. Thử thêm tên vào dòng đó khiến `t93` rc 3. |
+
+## 3. Findings còn mở
+
+### F02 — P2 — `mat-loi-khi-nhieu-thu-muc`
+
+**Vị trí** `ops/specs/wp2015-r1.md:59,85,99`.
+
+Điều kiện chức năng yêu cầu mỗi lần gọi `khong_doc_duoc` sinh đúng một dòng, không gộp. A1 chỉ kiểm hai thư mục có errno **khác nhau**. N8 chỉ kiểm việc giữ lỗi đầu tiên.
+
+Tôi chạy lại phản chứng lượt 1 bằng đúng phép biến đổi N8:
+
+```python
+if loi:
+    return
+```
+
+`python3 -B do.py` cho bản gốc rc 0, bản đột biến rc 3, `GIET`. Thông báo cho thấy mong hai dòng EMFILE và EIO, thực tế chỉ có EMFILE.
+
+Sau đó, trong bản sao tạm, tôi thử một cách gộp lỗi khác:
+
+```python
+seen = set()
+
+def khong_doc_duoc(e, noi="os.walk"):
+    if e.errno in seen:
+        return
+    seen.add(e.errno)
+```
+
+Phần định dạng và ghi dòng phía sau giữ nguyên.
+
+**Bằng chứng tự đo** bằng `python3 -B equal.py`, rc 0.
+
+| Phép đo | Bản thử đúng | Chỉ ghi lỗi đầu | Gộp theo errno |
+|---|---:|---:|---:|
+| Hai thư mục cùng EMFILE tại `os.stat` | 2 dòng | 1 dòng | 1 dòng |
+| Hai thư mục cùng EMFILE tại `os.walk` | 2 dòng | 1 dòng | 1 dòng |
+| `t144` | rc 0 | rc 3 | **rc 0** |
+| N1–N9 trên bản gộp theo errno | — | — | **9/9 GIẾT** |
+
+Đây là xanh giả có hậu quả cụ thể. Hai thư mục gặp cùng một lỗi tài nguyên có thể mất thông tin đường dẫn của thư mục thứ hai.
+
+**Đề nghị sửa:** Giữ lượt hai errno khác nhau và thêm lượt hai thư mục cùng EMFILE cho từng nơi gọi. So bằng nhau toàn bộ danh sách sau sắp xếp. Thêm phản chứng gộp theo errno hoặc yêu cầu lưu phép đo độc lập giết phản chứng ấy. Nếu đăng ký thêm đột biến, cập nhật đồng bộ tổng A2, A3 và phần kích thước.
+
+### F05 — P2 — `bang-chung-duong-gate-dia-phuong`
+
+**Vị trí** `ops/specs/wp2015-r1.md:87,102`; `ops/ci_duong_nhanh_test.py:3291-3304,6072-6080`.
+
+A1 yêu cầu lưu bằng chứng:
+
+> `t144` có trong dòng `CA: 144/144` của lượt chạy trọn (A3)
+
+Harness hiện không in tên ca đạt trong dòng tổng. `t93` còn kiểm chính xác định dạng dòng này.
+
+**Bằng chứng tự đo:**
+
+- `python3 -B probe.py` rc 0. `chay_con(t144, ...)` trả `(0, '', [])`.
+- Gọi `main([])` với các hàm chạy ca và đột biến được mô phỏng để kiểm riêng định dạng. Đã xác nhận `t144` được gọi, dòng in là `CA: 144/144 dat · 0 do · 0 hong`.
+- `python3 -B ops/ci_duong_nhanh_test.py --mot-ca t93_main_ket_luan_va_ma_thoat_theo_duong_goi_that` trên bản thử rc 0.
+- Trong scratch, thêm ` t144` vào cuối dòng tổng rồi chạy lại cùng lệnh, rc 3:
+
+```text
+DO:t93_main_ket_luan_va_ma_thoat_theo_duong_goi_that:main/sach: thieu dong 'CA: 144/144 dat · 0 do · 0 hong'
+```
+
+Nếu hiểu đúng nghĩa đen A1, executor không thể cung cấp bằng chứng này với harness hiện hành. Nếu sửa định dạng để cung cấp, `t93` đỏ và A3 cấm đổi kỳ vọng ca cũ.
+
+Tôi nâng từ P3 lên P2 do bản vá đã tạo điều kiện nghiệm thu đỏ giả.
+
+**Đề nghị sửa:** Tách thành ba bằng chứng độc lập.
+
+1. Kiểm `t144_loi_duyet_cay_in_errno_va_noi_goi` có trong `CA`, `len(CA) == 144`.
+2. `--mot-ca t144…` rc 0 và lượt chạy trọn in đúng `CA: 144/144 dat · 0 do · 0 hong`.
+3. Giữ nguyên vế đỏ trên mã nền với rc 3 và đúng nội dung dòng lỗi cũ.
+
+Không cần thay định dạng harness hoặc kỳ vọng `t93`.
+
+### F04 — P3 — `t20zn-do-khong-luon-co-errno`
+
+**Vị trí** `ops/specs/wp2015-r1.md:63,104,130`; `ops/ci_duong_nhanh_test.py:1725-1746,4795-4802,6072-6080`.
+
+A5 đã xử lý được biểu hiện P2 cũ đối với ca trả `DO`. Hai điểm còn lại thuộc cùng lớp bằng chứng chẩn đoán.
+
+- Harness phân biệt `DO` và `HONG`. A5 chỉ yêu cầu nguyên dòng `[DO] t20zn…`.
+- Dòng 130 vẫn viết rằng chỉ biết errno thật của lần đỏ cũ khi `t20zn` đỏ lại sau land. Lần đỏ tương lai có thể không sinh errno hoặc phát sinh nguyên nhân khác.
+
+**Bằng chứng tự đo:** `python3 -B probe.py` rc 0 và `python3 -B do.py` rc 0.
+
+| Tình huống | Kết quả |
+|---|---|
+| Đột biến khu trùng toàn cục | `DO`, kết thúc bằng `TREO tu dau chuoi: []` |
+| Duyệt thư mục không tồn tại | `DO`, có `FileNotFoundError[ENOENT/2] tai os.walk` |
+| Tiêm EMFILE khi tạo symlink đồ gá | `HONG`, `OSError: [Errno 24] fixture` |
+
+Tôi hạ phần còn mở xuống P3 vì A5 đã giải quyết được phản chứng P2 ban đầu. Nhánh `HONG` có phân loại riêng trong harness.
+
+**Đề nghị sửa:** Ghi nguyên dòng `[DO]` hoặc `[HONG]` thực tế khi lưu bằng chứng thất bại. Dòng 130 nên ghi rằng errno của lần cũ không thể khôi phục từ log hiện có, lần tái hiện sau chỉ cung cấp bằng chứng cho chính lần đó.
+
+## 4. Kiểm tra bản vá và bản thử mới
+
+### A1 — 16 tổ hợp và hai lượt đa lỗi
+
+`python3 -B probe.py` rc 0. Tôi bọc hàm được kiểm để quan sát từng danh sách thực trả về trong `t144`.
+
+| Đầu vào | `os.walk` | `os.stat` |
+|---|---|---|
+| EIO, có đường dẫn | `OSError[EIO/5]` | Đúng |
+| EMFILE, có đường dẫn | `OSError[EMFILE/24]` | Đúng |
+| ENOMEM, có đường dẫn | `OSError[ENOMEM/12]` | Đúng |
+| ENOENT, có đường dẫn | `FileNotFoundError[ENOENT/2]` | Đúng |
+| 1000000, có đường dẫn | `OSError[khong_ro/1000000]` | Đúng |
+| Thiếu cả errno và đường dẫn | `OSError[khong_ro/None]`, cuối `None` | Đúng |
+| EMFILE, thiếu đường dẫn | `OSError[EMFILE/24]`, cuối `None` | Đúng |
+| Thiếu errno, có đường dẫn | `OSError[khong_ro/None]`, giữ đường dẫn | Đúng |
+
+- Đối chứng sạch trả `[]`.
+- **16/16 tổ hợp** khớp toàn bộ danh sách, gồm nơi gọi và đường dẫn.
+- **2/2 lượt hai thư mục khác errno** trả đủ hai dòng, đúng EMFILE tại `ops/land` và EIO tại `ops/specs`.
+- Vế đỏ với tệp test mới cạnh mã nền, `--mot-ca t144_loi_duyet_cay_in_errno_va_noi_goi` rc 3. Dòng cuối bắt đầu đúng `DO:t144_loi_duyet_cay_in_errno_va_noi_goi:` và phần `duoc` chứa `OSError: '<đường dẫn>'` cũ.
+
+Hai trường hợp đa lỗi cùng errno cho kết quả đúng trên bản thử, nhưng nghiệm thu chưa bảo vệ tính chất này, như F02.
+
+### A2 — Chín đột biến mới
+
+Chạy `python3 -B do.py`, sử dụng `chay_mot_dot_bien` và ghi nhận `chay_con`.
+
+| Đột biến | Gốc → đột biến | Lý do bị giết | Kết quả |
+|---|---|---|---|
+| N1 | 0 → 3 | Thiếu cả cụm errno | GIẾT |
+| N2 | 0 → 3 | Thiếu tên errno | GIẾT |
+| N3 | 0 → 3 | Thiếu số errno | GIẾT |
+| N4 | 0 → 3 | Thiếu nơi gọi | GIẾT |
+| N5 | 0 → 3 | Stat bị ghi thành walk | GIẾT |
+| N6 | 0 → 3 | Walk bị ghi thành stat | GIẾT |
+| N7 | 0 → 3 | Mã 1000000 không sinh dòng | GIẾT |
+| N8 | 0 → 3 | Hai lỗi chỉ còn một dòng | GIẾT |
+| N9 | 0 → 3 | EMFILE thiếu đường dẫn thành `khong_ro/None` | GIẾT |
+
+N8 và N9 chính là hai phép biến đổi của phản chứng lượt 1. N9 cho kết quả sai `OSError[khong_ro/None] tai os.stat: None` khi đo trực tiếp tại `os.stat`, và sai tương tự tại `os.walk`.
+
+### A3–A4 — Kích thước, kiểm kê và cổng địa phương
+
+| Phép đo | Mã nền | Bản thử | Kết quả |
+|---|---:|---:|---|
+| Ca đăng ký | 143 | 144 | Khớp |
+| Đột biến đăng ký | 627 | 636 | Khớp |
+| Đột biến trên tệp mã | 317 | 326 | Khớp |
+| Diff mã | — | +7/−3 | Khớp |
+| Diff test | — | +52/−1 | Khớp |
+| Tổng | — | +59/−4 | Dưới trần |
+| Đột biến liên quan đã đo | — | 34/34 GIẾT | Khớp |
+
+Lệnh và bằng chứng:
+
+- `git diff --no-index --numstat` rc 1 ở từng tệp, đúng quy ước có khác biệt.
+- `git diff --check` trong scratch rc 0.
+- `dong_kiem_ke()` xác nhận hai tổng 143/627 và 144/636.
+- `python3 -B -m ruff check --no-cache --select F` trên hai tệp ở cả hai phiên bản rc 0, `All checks passed!`.
+- `python3 -B .claude/dev/packet_loop.py doctrine-scan --root .` rc 0, `doctrine-scan: sạch — đã quét 20 tệp, 0 chỗ chép doctrine`.
+
+Đối với 34 đột biến nhắm đích, lần đầu 29 `GIET`, 5 `HONG` do sandbox chặn bind socket UNIX tại `t20zo`. Chạy lại riêng `python3 -B do.py 334 353 354 355 356` trong scratch với quyền cần thiết, rc 0, cả năm `GIET`. Tổng cuối là 25 cũ và 9 mới, gồm `vong_danh_tinh_nuot_loi` với neo mới.
+
+Chưa xác nhận độc lập lời khai đã chạy đủ 144 ca hoặc các mốc thời gian của người soạn. Số kiểm kê đăng ký không chứng minh toàn bộ ca đã chạy.
+
+### A5 — Windows và cổng ngoài kho
+
+`_phan_loai_windows` trên hai tree dựng từ mã nền và bản thử trả `unknown`, đúng khai báo.
+
+Theo M3, tôi chốt **`required` đối với diff bản thử** vì hành vi ánh xạ errno, hệ thống tệp và symlink trên Windows chưa được đo. Reviewer mã cần đánh giá lại trên diff chính thức của T. `full_mutant_audit` vẫn bắt buộc theo M9.
+
+Hai attempt của CI `52035161783` và phép quét người giữ lease lúc 04:22Z là **dữ kiện được cấp**. Tôi không xác minh độc lập các dữ kiện ngoài kho ấy.
+
+## 5. Bảng lớp theo ADR-0068
+
+Nguồn chung của năm lớp là lượt 1 trên `e45b991386cedb5bef41df16f7adfabce1b715eb`. Kết quả dưới đây được đo lại trên SHA review lượt 2.
+
+| `class_slug` | ID | Mức mở | Phạm vi và phép kiểm đóng lớp |
+|---|---|---|---|
+| `loi-la-khong-luon-lam-do` | F01 | Đóng | Bốn phép tiêm lỗi lá khớp lời khai mới, giới hạn bảo đảm đúng callback. |
+| `mat-loi-khi-nhieu-thu-muc` | F02 | P2 | N8 đã chết. Cần giết cả phản chứng gộp cùng errno tại hai nơi gọi. |
+| `errno-doc-lap-voi-filename` | F03 | Đóng | 16 tổ hợp, hai chiều thiếu thuộc tính, N9 và phép tiêm trực tiếp đều xác nhận. |
+| `t20zn-do-khong-luon-co-errno` | F04 | P3 | Đã kiểm thất bại có và không có errno. Cần phân biệt `DO`/`HONG` và giới hạn kết luận về lần cũ. |
+| `bang-chung-duong-gate-dia-phuong` | F05 | P2 | Doctrine có bằng chứng dương. Cần tách bằng chứng đăng ký khỏi dòng tổng và giữ `t93` xanh. |
+
+**Tổng:** 5 lớp, 5 finding được đối chiếu, 2 lớp đóng, 3 lớp còn mở với 4 biểu hiện. P0 = 0, P1 = 0, P2 = 2, P3 = 1.
+
+Ba lớp còn mở đã xuất hiện ở hai lượt. Giữ nguyên lịch sử lớp sang revision kế tiếp. Revision 1 đã hết hai lượt review đặc tả theo ADR-0069 Q2.
+
+## 6. Trạng thái bằng chứng
+
+- **Passed:** SHA, tree, băm đặc tả, blob nền, classifier, kích thước, kiểm kê, Ruff, `diff --check`, `doctrine-scan`, đối chứng A1, 16 tổ hợp, hai lượt đa lỗi khác errno, vế đỏ và 34 đột biến nhắm đích.
+- **Failed:** Phản chứng gộp cùng errno lọt A1–A2. Yêu cầu tên `t144` trong dòng tổng xung đột trực tiếp với `t93`.
+- **Skipped:** Không có phép đo bị bỏ qua rồi tính đạt. Năm trường hợp socket bị chặn đã được đo lại.
+- **Not run:** Toàn bộ 144 ca, toàn bộ 636 đột biến, `tl.py --selftest`, Windows, CI, connector, LIVE và human audit.
+
+`git diff --exit-code`, `git diff --cached --exit-code` và `git status --porcelain --ignored` cuối lượt đều rc 0, không có thay đổi. HEAD và tree giữ nguyên.
+
+**Chưa đủ điều kiện approve đặc tả theo ADR-0060 M1 do F02 và F05 còn mở mức P2.**
+
+KET_LUAN: changes_requested

@@ -1,0 +1,101 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2015",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "54d29930eff70844d43f6ecce32d33d4a1fbf59895c85aecc2a67b1fd89c8629",
+  "luc": "2026-12-27T04:40:17Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2015/review/dac_ta-2/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "mat-loi-khi-nhieu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "t20zn-do-khong-luon-co-errno",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "bang-chung-duong-gate-dia-phuong",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mat-loi-khi-nhieu-thu-muc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "t20zn-do-khong-luon-co-errno",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "bang-chung-duong-gate-dia-phuong",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-la-khong-luon-lam-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "errno-doc-lap-voi-filename",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "loi-la-khong-luon-lam-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "stdout.log mục 2: bốn phép tiêm EIO vào lstat/stat khớp dòng 59, 64"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "mat-loi-khi-nhieu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "stdout.log mục 3: gộp theo errno vẫn qua t144 và N1–N9"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "errno-doc-lap-voi-filename",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "stdout.log mục 2: hai chiều thiếu thuộc tính đúng ở cả hai nơi gọi, N9 bị giết"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "t20zn-do-khong-luon-co-errno",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "stdout.log mục 3: A5 chưa nói nhánh HONG, dòng 130 hứa quá phép đo"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "bang-chung-duong-gate-dia-phuong",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "stdout.log mục 3: dòng tổng không có tên ca; thêm tên thì t93 rc 3"
+    }
+  ]
+}

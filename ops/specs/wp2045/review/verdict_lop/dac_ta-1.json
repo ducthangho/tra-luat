@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2045",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "e3e2e62b17509b4c9a8e3df6503df69072be6d1d5fe64953a73b5e019962f233",
+  "luc": "2026-12-27T10:23:38Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "59239c989cb54e3585d4474753d0f292",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F3",
+      "class_slug": "do-nen-khong-truyen-loi",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F13",
+      "class_slug": "mien-thieu-truong-bat-buoc",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F14",
+      "class_slug": "ruff-chi-so-tong-so-finding",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mau-so-dot-bien-theo-nen",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "do-nen-khong-truyen-loi",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mien-thieu-truong-bat-buoc",
+      "finding_ids": [
+        "D1-F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ruff-chi-so-tong-so-finding",
+      "finding_ids": [
+        "D1-F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

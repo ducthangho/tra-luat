@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1535",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "fcfa249c4d6c20176ee78321e9184adadf8ecc88417b1298ad153ca0021f92da",
+  "luc": "2026-12-27T05:55:08Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1535/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "base-hop-le-thieu-bat-bien-phu-thuoc",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "base-hop-le-thieu-bat-bien-phu-thuoc",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-b-nham-loi-moi-truong-voi-base-sai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-chua-chung-minh-dung-duong-chay",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "base-hop-le-thieu-bat-bien-phu-thuoc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Trong 11 ca có sẵn, loi_vung_thiet_lap và loi_env_registry được gọi 0 lần; DAU_DO chỉ có một nơi đọc."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-chua-chung-minh-dung-duong-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "DO7 trên bản sao tạm: rc 3 đúng pr1614, validator nguồn rỗng."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "kiem-b-nham-loi-moi-truong-voi-base-sai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Script không còn; công cụ L-6 ở LC_ALL=C ra rc 1 đủ kết quả, thiếu PyYAML ra rc 3."
+    }
+  ]
+}

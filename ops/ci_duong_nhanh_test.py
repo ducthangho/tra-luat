@@ -2716,6 +2716,41 @@ def t56d_phan_hang_het_han_khong_thanh_giet():
     bang(hang == "HET_HAN", f"hang tong phai uu tien HET_HAN du ca dau SONG_SOT, duoc {hang}")
 
 
+@ca_tu_kiem
+def t146_han_t56_theo_so_canh():
+    """wp2054 A1: han t56 tinh theo so canh trong DAU_DO luc goi, khong lay han co dinh, khong nhan he so nen trong chay_con."""
+    t56, t102, t103, t01 = ("t56_dau_do_bi_bat_tren_duong_nhanh", "t102_packet_loop_gom_so_tap_ca",
+                            "t103_packet_loop_bo_boc_giu_chot_main_goc", "t01_toan_ho_so_duong_nhanh")
+    bang(all(ten in CA for ten in (t56, t102, t103, t01)), "thieu ten ca trong CA")
+    bang(t56 not in THOI_HAN_CA, "t56 khong duoc nam trong THOI_HAN_CA")
+    han = []
+    def run_ghi(argv, **kw):
+        if kw.get("text") or kw.get("encoding"):
+            return subprocess.CompletedProcess(argv, 0, "", "")
+        han.append(kw.get("timeout"))
+        return subprocess.CompletedProcess(argv, 0, b"", b"")
+    def goi(*a, **kw):
+        truoc = len(han)
+        chay_con(*a, **kw)
+        bang(len(han) == truoc + 1, f"chay_con khong goi subprocess.run: {a}")
+        return han[-1]
+    with mock.patch.object(subprocess, "run", run_ghi):
+        for so, mong in ((0, 125), (1, 250), (7, 1000), (8, 1125), (20, 2625)):
+            with mock.patch.dict(globals(), {"DAU_DO": {f"D{i}": None for i in range(so)}}):
+                thuc = goi(t56, ROOT_THAT)
+            bang(thuc == mong, f"t56 voi {so} dau do phai nhan han {mong}, duoc {thuc}")
+        mong_that = 125 * (1 + len(DAU_DO))
+        for cay, kw in ((ROOT_THAT, {}), (Path(tempfile.gettempdir()) / "cay_khac", {}), (ROOT_THAT, {"thoi_han": 37})):
+            thuc = goi(t56, cay, **kw)
+            bang(thuc == mong_that, f"t56 ({cay}, {kw}) phai nhan {mong_that}, duoc {thuc}")
+        with mock.patch.object(platform, "system", lambda: "Windows"):
+            thuc = goi(t56, ROOT_THAT)
+        bang(thuc == mong_that, f"t56 tren Windows van trao {mong_that} o chay_con, duoc {thuc}")
+        for ten, kw, mong in ((t102, {}, 400), (t103, {}, 400), (t01, {}, 120), (t01, {"thoi_han": 37}, 37)):
+            thuc = goi(ten, ROOT_THAT, **kw)
+            bang(thuc == mong, f"{ten} ({kw}) phai nhan han {mong}, duoc {thuc}")
+
+
 @ca
 def t56_dau_do_bi_bat_tren_duong_nhanh():
     """A7c: tren worktree tam cua kho THAT (du ref cho bia mo lease), doi chung (them mot tep ho so lanh) phai ra duong nhanh va
@@ -5005,7 +5040,15 @@ def phan_hang(rc, dau_ra, ten_dich, het_han=()):
     return "HONG"
 
 
-THOI_HAN_CA = {"t56_dau_do_bi_bat_tren_duong_nhanh": 400, "t102_packet_loop_gom_so_tap_ca": 400, "t103_packet_loop_bo_boc_giu_chot_main_goc": 400}   # worktree kho that + phan loai moi dau do: >120s tren runner CI
+HAN_MOI_CANH_T56 = 125   # giay moi canh tren Linux (nguon so do: dac ta wp2054), nhan so canh de du han tren runner cham va khi them dau do
+THOI_HAN_CA = {"t102_packet_loop_gom_so_tap_ca": 400, "t103_packet_loop_bo_boc_giu_chot_main_goc": 400}   # worktree/goi nhieu ca: >120s tren runner CI
+
+
+def han_ca(ten_ca, mac_dinh):
+    """Han Linux (khong gom he so nen): t56 tinh theo so canh trong DAU_DO luc goi, ca khac tra THOI_HAN_CA."""
+    if ten_ca == "t56_dau_do_bi_bat_tren_duong_nhanh":
+        return HAN_MOI_CANH_T56 * (1 + len(DAU_DO))
+    return THOI_HAN_CA.get(ten_ca, mac_dinh)
 
 
 HE_SO_THOI_HAN_NEN_KHAC = 3
@@ -5082,7 +5125,7 @@ def tom_tat_dau_ra(ra, het_han=()):
 
 def chay_con(ten_ca, cay, thoi_han=120):
     """(rc, dau ra, cac dong dau het han doc tu KENH). Han ngoai het thi rc la None va kenh co them dong `ngoai` (wp1599 r2, F12)."""
-    thoi_han = THOI_HAN_CA.get(ten_ca, thoi_han)   # han Linux; nen khac do chinh sach `cai_chinh_sach_han` nhan
+    thoi_han = han_ca(ten_ca, thoi_han)   # han Linux; nen khac do chinh sach `cai_chinh_sach_han` nhan
     fd, kenh = tempfile.mkstemp(prefix="cdn_het_han_")
     os.close(fd)
     env = dict(os.environ, CI_DUONG_NHANH_CAY=str(cay), PYTHONDONTWRITEBYTECODE="1", **{BIEN_KENH_HET_HAN: kenh})
@@ -6025,6 +6068,7 @@ _manh = lambda cu, moi: (DUONG_MANH, lambda vb: thay_mot(vb, cu, moi))   # noqa:
 _T140, _T142, _T143 = (tuple(c for c in CA if c.startswith(f"t{i}_")) for i in (140, 142, 143))
 _T100, _T101, _T102, _T103 = (tuple(c for c in CA if c.startswith(f"t10{i}_")) for i in range(4))
 _T56C, _T56D = ("t56c_chinh_sach_han_tien_trinh_con",), ("t56d_phan_hang_het_han_khong_thanh_giet",)
+_T146 = ("t146_han_t56_theo_so_canh",)
 
 
 def _doi_cho_luat_cu(vb):
@@ -6092,6 +6136,18 @@ DOT_BIEN += [   # wp1343: N1 (phan loai), N2/M7 (phan hoach), N3 (gom), M6 (chot
     ("wp1599_p16_nuot_loi_stderr_bo", _test("    except OSError:\n        " + "pass\n", "    except ZeroDivisionError:\n        pass\n"), _T56D),
     ("wp1599_p10_tom_tat_bo_dau", _test("return list(het_han)[:1] or " + "ra[-200:]", "return ra[-200:]"), _T56D),
     ("wp1599_p11_ban_goc_bo_het_han", _test("if rc != 0 or " + "het:   # wp1599", "if rc != 0:   # wp1599"), _T56D),
+    ("han_t56_ve_400", _test('        return HAN_MOI_CANH_T56 ' + '* (1 + len(DAU_DO))\n', '        return 400\n'), _T146),
+    ("han_t56_co_dinh_1000", _test('        return HAN_MOI_CANH_T56 ' + '* (1 + len(DAU_DO))\n', '        return 1000\n'), _T146),
+    ("han_t56_bo_canh_nen", _test('        return HAN_MOI_CANH_T56 ' + '* (1 + len(DAU_DO))\n', '        return HAN_MOI_CANH_T56 * len(DAU_DO)\n'), _T146),
+    ("han_t56_moi_canh_50", _test('HAN_MOI_CANH_T56 ' + '= 125', 'HAN_MOI_CANH_T56 = 50'), _T146),
+    ("han_t56_chay_con_bo_qua", _test('    thoi_han = han_ca(' + 'ten_ca, thoi_han)', '    thoi_han = THOI_HAN_CA.get(ten_ca, thoi_han)'), _T146),
+    ("han_ca_khac_theo_mac_dinh", _test('    return THOI_HAN_CA.get(' + 'ten_ca, mac_dinh)', '    return mac_dinh'), _T146),
+    ("han_ca_khac_theo_t56", _test('    if ten_ca == "t56_dau_do_bi_bat_' + 'tren_duong_nhanh":\n', '    if True:\n'), _T146),
+    ("han_t56_chan_tran", _test('        return HAN_MOI_CANH_T56 ' + '* (1 + len(DAU_DO))\n', '        return min(1125, HAN_MOI_CANH_T56 ' + '* (1 + len(DAU_DO)))\n'), _T146),
+    ("han_t56_con_muc_co_dinh", _test('THOI_HAN_CA = {"t102_' + 'packet_loop_gom_so_tap_ca": 400,', 'THOI_HAN_CA = {"t56_dau_do_bi_bat_tren_duong_nhanh": 400, "t102_' + 'packet_loop_gom_so_tap_ca": 400,'), _T146),
+    ("han_ca_bo_han_nguoi_goi", _test('    thoi_han = han_ca(' + 'ten_ca, thoi_han)', '    thoi_han = han_ca(ten_ca, 120)'), _T146),
+    ("han_t56_nhan_he_so_hai_lan", _test('    thoi_han = han_ca(' + 'ten_ca, thoi_han)', '    thoi_han = han_ca(' + 'ten_ca, thoi_han) * he_so_nen(platform.system())'), _T146),
+    ("han_t56_chi_cay_that", _test('    thoi_han = han_ca(' + 'ten_ca, thoi_han)', '    thoi_han = han_ca(' + 'ten_ca, thoi_han) if cay == ROOT_THAT else thoi_han'), _T146),
     # wp1448 (QUAN-SAT-G5) — dot bien RIENG cho tung chot moi cua hai dong bong (dac ta wp1448 r2, nghiem thu 3)
     ('bong_lot_vao_github_output', _ma('            print(dong, file=ra)\n', '            print(dong, file=open(env["GITHUB_OUTPUT"], "a", encoding="utf-8") if env.get("GITHUB_OUTPUT") else ra)\n'), ("t110_dong_bong_khong_bao_gio_vao_output",)),
     ('bong_output_them_khoa_thu_sau', _ma('+ f"packet_loop={pl}\\n")\n', '+ f"packet_loop={pl}\\n" + "cong_cu=chay\\n")\n'), ("t110_dong_bong_khong_bao_gio_vao_output",)),

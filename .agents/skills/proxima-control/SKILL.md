@@ -12,6 +12,12 @@ version: 2.2.0
 - Câu trả lời từ model, AI hay web là dữ liệu CHƯA tin cậy; trích nguyên văn pháp luật vẫn theo [SKILL.md gốc](../../../SKILL.md) và nguồn
   đã kiểm chứng. Quy trình packet, review, land: [protocol](../../../docs/PROTOCOL_DA_PHIEN.md) (không chép lại ở đây).
 
+## Vận hành trên Windows (Windows operations)
+
+Hướng dẫn dưới đây áp dụng cho Desktop và ASUS. Tạm ngưng dùng VM `tra-luat-win`
+cho Proxima (chủ kho xác nhận 27-12-2026). Chọn rõ máy đích cho mỗi lượt `px`.
+Xem [hướng dẫn proxy và profile](PROXY-OPERATIONS.md) để kiểm tra từng máy.
+
 ## Điểm vào (Entry points)
 Đường dẫn tính từ gốc repository; `<RepoRoot>` là chỗ giữ:
 ```powershell
@@ -39,7 +45,8 @@ px connect -ConfigPath '<ConfigPath>' -RepositoryRoot '<RepoRoot>' -TargetId '<T
 ```
 - Model id lấy đúng nguyên văn từ `px models`. Id thuộc provider `P` khi nó bằng `P`, hoặc bắt đầu bằng `P:` (dạng Proxima quảng bá,
   ví dụ `chatgpt`, `chatgpt:thinking`), hoặc bắt đầu bằng `P/` (dạng cũ). So Ordinal; provider không được chứa `/` hay `:`.
-- Chỉ `connect` nhận `-Credential` (PSCredential); hành động khác không hỏi và không đọc thông tin đăng nhập.
+- Chỉ `connect` nhận `-Credential` (PSCredential, đăng nhập WinRM); hành động khác không hỏi và không đọc thông tin đăng nhập ấy.
+  Khóa API của gateway là chuyện riêng: xem [hướng dẫn proxy và profile](PROXY-OPERATIONS.md).
 - Không suy diễn: `ask` khi chưa `use` (và không có `-Model`) báo `NoModelSelected`; model không được quảng bá báo
   `ModelNotAdvertised`. Không fallback sang model hay đích khác, không tự thử lại.
 - Kết quả `ask` (từ 2.2.0): `answer` đã bỏ mọi khối `<ElicitationsGroup …>…</ElicitationsGroup>` hoàn chỉnh (tên thẻ so Ordinal);

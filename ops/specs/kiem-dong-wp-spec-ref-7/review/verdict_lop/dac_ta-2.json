@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "kiem-dong-wp-spec-ref-7",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "4631f622aae833726dae5a1e28269dfa2841ee31589275aa9688ff465315a0ed",
+  "luc": "2026-12-27T15:02:15Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/reviews/kiem-dong-wp-spec-ref-7-spec-review-2-codex/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "executor-identity-evidence",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "review-scope-invariant",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "executor-identity-evidence",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Parser cho None, claude, gemini. Mục 0 vế 4 đòi bằng chứng độc lập với CLI và đủ bốn trường khớp lease từng lượt."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "review-scope-invariant",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "raise CliSapDo(\"x\") from None vẫn ra TIN_DUNG_GIA, vi phạm Q9 nay thuộc Q7.3 và không được loại tại dòng 189."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên 2049 và 2078 ID Linux, đạt sang BoQua và đỏ sang đạt đều qua phép cũ và trượt so bằng nhau N6 mới."
+    }
+  ]
+}

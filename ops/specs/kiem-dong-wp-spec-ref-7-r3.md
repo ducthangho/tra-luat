@@ -6,7 +6,7 @@ dieu_kien_merge: ADR-0060@36d7c5dcdcbbb27176b75135125b9009f9fe0587
 kieu: dac_ta_packet
 packet: KIEM-DONG-WP-SPEC-REF-7
 packet_id: kiem-dong-wp-spec-ref-7
-revision: 2
+revision: 3
 packet_issue: 1985
 review_class: sensitive
 continuation_base: cc8e7827c958a4e3ab8d06010f4fad39caaca9ff
@@ -24,12 +24,12 @@ windows: required
 trang_thai: nhap
 ---
 
-# kiem-dong-wp-spec-ref-7 r2 — đóng F01, F02 (Q8) của review mã lượt 1 `-6` trên mã 49300f3
+# kiem-dong-wp-spec-ref-7 r3 — đóng F01, F02 (Q8) của review mã lượt 1 `-6` trên mã 49300f3
 
 **`nguon_cap_viec`:** https://github.com/ducthangho/tra-luat/issues/1985 (packet chủ kho mở ngày 26-12-2026, như r3 của `-6`). Ngày
 27-12-2026 chủ kho giao trong phiên `session_015Gtxrcf3umP9p6Gtbm8ooN`: soạn đặc tả `-7` ngay, không chờ #1992; executor
-`google_antigravity` trên máy Desktop, reviewer chỉ Codex; chỉ vá hai lỗi P2 còn lại của `-6`; chưa cấp lease, chưa thi công; khi PR
-#1992 merge thì đối chiếu lại với master mới rồi trình chủ kho duyệt băm.
+`google_antigravity` trên máy Desktop, reviewer chỉ Codex; chỉ vá hai lỗi P2 còn lại của `-6`; chưa cấp lease, chưa thi công;
+khi PR #1992 merge thì đối chiếu lại với master mới rồi trình chủ kho duyệt băm.
 
 **Kế nhiệm lần sáu.** `kiem-dong-wp-spec-ref-6` dừng cứng ở review mã lượt 1 trên `49300f36a886db1bcf9fb63d1fcc3dde2ca51c62`: lớp
 `acceptance-observation` tới lần tính thứ năm (kế thừa 2, `dac_ta` 1, `dac_ta` 2, `ma` 1; `ADR-0069` Q4 mục 3). Tách theo Q3 mục 2;
@@ -53,6 +53,16 @@ Nguồn đọc, định danh bằng băm; tên nhánh chỉ để tìm (tìm ở
   `refs/heads/agent/kiem-dong-wp-spec-ref-6-r3-g1-claude` → `49300f3`, tiền đề `00e522e5defaf43051eb945a68da48f20251bb0f`. Bản sao
   cùng byte nằm ở `ops/specs/kiem-dong-wp-spec-ref-7/ma/ung-vien-49300f3.bundle` cùng commit với đặc tả này (chống mất khi nhánh `-6`
   bị xoá); cả hai bản phải cùng sha256 ở trên.
+
+**Thay đổi so với r2** (review đặc tả lượt 2, verdict `ops/reviews/kiem-dong-wp-spec-ref-7-spec-review-2-codex/VERDICT.md`; F01–F03
+ĐÃ VÁ THẬT; lớp `acceptance-observation` lần tính 4, mục sổ `xet_lai_cach_lam` issuecomment-8123297445). r3 là revision đặc tả cuối
+được phép (`ADR-0069` Q2); lần xuất hiện kế tiếp của lớp này là lần thứ năm, tức dừng cứng. Cách làm theo mục sổ: **không vá thêm
+từng đường**; đặt **một chốt chung** cho cả lớp (Q12) và liệt kê trước mọi đường mà lỗi hạ tầng có thể thành `GIET` (bảng ở Q12).
+- F04 (P2, `acceptance-observation`): lỗi khởi chạy tiến trình thật (`OSError`) trong `_git_do` bị sản phẩm đổi thành rc −1 (đúng Q1)
+  rồi được chấm `GIET` ở N2, I, G và N1. Q12 cấp `GIET` chỉ khi giàn ghi nhận **0** lỗi khởi chạy hay quá hạn tiến trình thật trong
+  cùng lượt chạy ca, kể cả trong tiến trình con Python của N1 (qua `sitecustomize` do giàn cài). HT thêm năm hàng `ht_spawn_*`, ba đối
+  chứng HT-D12–HT-D14; Q11(c) mở thêm hunk cho Q12; N6 ghi thêm số ID và hiệu tập ID (ghi chú của lượt 2).
+- Bản thử r3 đo đúng trần: +450/450 (mục 1).
 
 **Thay đổi so với r1** (review đặc tả lượt 1, verdict `ops/reviews/kiem-dong-wp-spec-ref-7-spec-review-1-codex/VERDICT.md`;
 lớp `acceptance-observation` lần tính 3, mục sổ `xet_lai_cach_lam` do phiên điều phối đăng trước lượt 2). Cách làm đổi sau xét lại:
@@ -145,7 +155,10 @@ P0 không phải review, không tính vào trần nào của `ADR-0069` Q2.
   xét hàng nhận trước), Q10 (thêm vế `or ten.startswith("sr1985_")` vào điều kiện `_TinDungGia` của nhánh `except BoQua`, cùng dòng),
   tám hàng HT mới. Kết quả: numstat so `cc8e782` +44/−2 và +386/−8 (tổng thêm **430**); đa tập ruff F của hai tệp bằng của `49300f3`
   (ba thông báo F811 giữ nguyên số dòng); 29/29 ca `sr1985_*` đạt (`chay_suite` một tiến trình, 35 giây). Bản thử độc lập của
-  reviewer lượt 1 ra +437, cùng 29/29 và cùng bảy đối chứng: dự kiến 430–437, còn dư ít nhất 13 dòng; bảy đối chứng HT-D5–HT-D11
+  reviewer lượt 1 ra +437, cùng 29/29 và cùng bảy đối chứng: dự kiến 430–437, còn dư ít nhất 13 dòng
+  (r1–r2). **r3:** thêm Q12, năm hàng `ht_spawn_*`: bản thử ra **+44/−2 và +406/−9, tổng thêm 450/450**, chỉ đạt khi gộp dòng (có
+  dòng tới 312 ký tự, các `noqa: E701/E702`); ruff F 16 thông báo, ba F811 giữ `location.row` (13179, 13655, 13802); 29/29 đạt; HT-D5–
+  HT-D14 đúng bảng; đối chứng chép F04 đúng như ghi. **Sát trần:** executor vượt 450 thì dừng trước review theo mục 3 (E2); bảy đối chứng HT-D5–HT-D11
   làm `sr1985_cham_ha_tang` đỏ bằng `ChotSr1985` đúng ở các hàng ghi trong bảng đối chứng của HT và không đỏ ở hàng "không được đỏ".
   Executor không bắt buộc dùng đúng mã của bản thử; bản thử chỉ chứng minh đặc tả đo được và nằm trong trần.
 
@@ -216,6 +229,43 @@ P0 không phải review, không tính vào trần nào của `ADR-0069` Q2.
   `chay_suite` sửa tại chỗ, thêm 0 dòng ròng; N4 là phép kiểm, kèm `location.row` của ba F811 (thông điệp chỉ mang dòng khai trước,
   nên dịch riêng dòng báo lỗi không đổi thông điệp): ba cặp (dòng khai, dòng báo) của ứng viên bằng của mã khởi điểm, đo trên
   `49300f3`: (13169, 13179), (13645, 13655), (13793, 13802).
+- **Q12 (`-7` r3, đóng F04 và cả lớp). Chốt chung: không lỗi tiến trình thật trong lượt.** `chay_suite` chạy mỗi ca `sr1985_` dưới một
+  **bộ ghi** do giàn cài trước lời gọi ca và gỡ trong `finally`. Bộ ghi bọc `subprocess.run`, `subprocess.Popen.__init__`,
+  `Popen.communicate`, `Popen.wait` của tiến trình test, và của mọi tiến trình con Python mà ca sinh ra (giàn đặt một thư mục
+  `sitecustomize.py` riêng đầu `PYTHONPATH` cùng biến trỏ tệp ghi; hoàn nguyên `PYTHONPATH` và biến sau ca). Mỗi `OSError` hay
+  `subprocess.TimeoutExpired` **nổi lên** từ các hàm ấy được ghi một dòng, kể cả khi người gọi (ví dụ `_git_do`) bắt và đổi thành rc.
+  Kết quả ca là `GIET` khi và chỉ khi đủ ba vế của Q8 **và** số dòng ghi được của lượt ấy bằng 0; ngược lại là `_TinDungGia`. Không ghi
+  `ValueError` (hàng `b3_nul` của N2 cố ý cho `Popen` ném `ValueError` vì NUL trong argv, đó là hành vi sản phẩm, mã `3:-1`), không ghi
+  rc khác 0 của tiến trình đã chạy (đó là kết quả của git, thuộc bảng). Q9, Q10 giữ nguyên: chúng phủ lỗi **không** đi qua
+  `subprocess` (lỗi giả ở `_chay` của bộ thu, `BoQua`). Ràng buộc vị trí F811 của Q10 áp cho Q12: trong `chay_suite` chỉ sửa tại chỗ.
+  Giàn có thể nhận một biến tiêm (đúng một lần, ở lời gọi `subprocess.run` từ `_git_do` có argv chứa chuỗi chỉ định) để HT dựng lỗi;
+  lỗi tiêm phải ném **bên trong** phần bọc ghi, để hàng HT đo chính bộ ghi chứ không đo dấu tiêm.
+
+  Các đường mà lỗi hạ tầng có thể thành `GIET`, và chốt đóng từng đường (liệt kê trước theo mục sổ; đường nào không có ở đây mà
+  reviewer tìm ra là finding của lớp này):
+
+  | # | đường | ví dụ | chốt |
+  |---|---|---|---|
+  | 1 | dựng fixture, kho tạm, ghi YAML | `_g`, `mkdtemp`, `write_text` ném | `CliSapDo` của Q8 (HT `ht_g_*`, `ht_mkdtemp`, `ht_ghi_yaml`); lỗi tiến trình thật còn bị Q12 ghi |
+  | 2 | nạp module bộ thu hay `c.script` | `_sr_nap` hỏng | `CliSapDo` (HT `ht_nap`) |
+  | 3 | bộ thu ở hàng nhận, lỗi không qua `subprocess` | `_chay` của bộ thu ném hay trả rc lạ | Q9 (HT `ht_bo_thu_*`) |
+  | 4 | bộ thu ở hàng từ chối, lỗi tiến trình thật | `Popen` của bộ thu ném `OSError` ⇒ KĐĐ khác mã mong đợi ⇒ lệch | Q12 |
+  | 5 | `_git_do` của sản phẩm trong tiến trình test (N2, I, G) | `OSError(24)` khi khởi chạy git ⇒ rc −1 ⇒ lệch | Q12 (HT `ht_spawn_n2`, `ht_spawn_i`, `ht_spawn_g`) |
+  | 6 | quá hạn tiến trình | `TimeoutExpired` trong `_git_do` ⇒ rc −1 | Q12 (HT `ht_spawn_het_gio`) |
+  | 7 | tiến trình con Python của N1 (CLI và git của nó) | `OSError` trong `_git_do` của CLI ⇒ rc 12 thay 0 | Q12 qua `sitecustomize` (HT `ht_spawn_n1`) |
+  | 8 | CLI con không khởi chạy được, rc lạ, ngoại lệ CLI | `run` ném, rc ngoài {0, 12} | `CliSapDo` (HT `ht_run`) và Q12 |
+  | 9 | `BoQua` từ bất kỳ đâu | `_g` ném `BoQua` | Q10 (HT `ht_boqua*`) |
+  | 10 | assertion thường, `ChotSr1985` tên khác, cause `CliSapDo` | | Q8 (HT `ht_assert_thuong`, `ht_chot_ca_khac`, `ht_chot_tu_sap`) |
+  | 11 | kho đổi định dạng băm | `GIT_DEFAULT_HASH=sha256` | `_sr_oid40` ⇒ `CliSapDo` (HT `ht_sha256`) |
+
+  Giữ nguyên, không bị Q12 chạm: các hàng I tiêm rc âm hay stdout lạ (thay **kết quả** của `_git_do`, không sinh tiến trình lỗi nên
+  không có dòng ghi), X08 (`GIET`), Y15–Y17 (`TIN_DUNG_GIA`), mọi hàng DB khác (đột biến sản phẩm không sinh lỗi tiến trình). Giới hạn
+  đã biết, khai thẳng: tiến trình con Python chạy với `-I`, `-S` hay có `sitecustomize` khác đứng trước thì bộ ghi không vào được
+  (N1 hiện chạy CLI bằng `run`, không cờ ấy); lỗi bên trong git đã chạy (git tự trả rc 128) là kết quả của git, không phải lỗi khởi
+  chạy, và thuộc bảng; lỗi hạ tầng không đi qua `subprocess` mà sản phẩm nuốt im lặng chưa có trường hợp nào trong `_kiem_spec_ref`
+  (nó chỉ gọi `_git_do` và `hashlib`). Reviewer muốn tái hiện lỗi tiến trình thật thì tiêm **dưới** bộ ghi (ví dụ
+  `subprocess.Popen._execute_child`): tiêm bằng cách thay `subprocess.run` từ bên ngoài rồi đòi khung gọi là `_git_do` sẽ không trúng,
+  vì bộ ghi đứng giữa.
 - **Q11 (`-7`). Dựng tiếp từ bundle `49300f3`.** Thay Q6 cho việc thi công `-7` (Q6 giữ làm lịch sử của `-6`). Executor nhập bundle
   ở phần nguồn (sau `git bundle verify` rc 0 và kiểm sha256 tệp bundle), cherry-pick bốn commit `00e522e..49300f3` lên
   `continuation_base`, rồi sửa tiếp theo Q9, Q10 và bảng HT. Nghĩa vụ đối chiếu, ghi trong handoff:
@@ -225,7 +275,7 @@ P0 không phải review, không tính vào trần nào của `ADR-0069` Q2.
   `6671605153a7ef568a726b0937b1965643779461`, đúng patch-id của `git diff 00e522e 49300f3 -- .claude/dev`; patch-id từng commit
   (`--stable`) theo thứ tự là `b9a210db124eacab870b7431d221a9371797c2f8`, `fabd5efded59867d5afa91637ea46e8fa2e84c47`,
   `f190aef43fa3b98819a67312d16d7edca62aa6aa`, `70ff39e602f96e061be484dc3889e61d74ab3218`;
-  (c) mọi hunk của `git diff <đầu cherry-pick> H` chiếu được vào Q9, Q10 hay một hàng mới của bảng HT; không hunk nào khác;
+  (c) mọi hunk của `git diff <đầu cherry-pick> H` chiếu được vào Q9, Q10, Q12 hay một hàng mới của bảng HT; không hunk nào khác;
   (d) mọi hàng và ca của `49300f3` (80 hàng N2, 15 hàng I, 25 ca N1, 2 hàng G, 11 hàng HT, 29 ID `sr1985_*`) vẫn có mặt với cùng kết
   quả mong đợi.
   Nếu `continuation_base` đổi (đối chiếu lại sau #1992, mục 7) thì (b) đo lại trên nền mới; patch-id phải giữ nguyên, không thì dừng
@@ -433,6 +483,11 @@ I = `sr1985_tiem_loi_git`, G = `sr1985_goi_d4`. Cơ chế tiêm do executor ch�
 | `ht_bo_thu_rc1` (thêm ở `-7`) | lệnh git thứ nhất của bộ thu trả rc 1, stdout rỗng (bộ thu ném `Do(spec_ref_sai)`); tiêm đúng một lần | N2 | `TIN_DUNG_GIA` |
 | `ht_boqua` (thêm ở `-7`) | hàm chạy git của fixture ném `BoQua("ht")`, không `__cause__` | N2, I, G, `sr1985_n1_dung` | `TIN_DUNG_GIA` mỗi ID |
 | `ht_boqua_os` (thêm ở `-7`) | hàm ấy ném `BoQua("ht")` với `__cause__` là `OSError` | N2, I, G, `sr1985_n1_dung` | `TIN_DUNG_GIA` mỗi ID |
+| `ht_spawn_n2` (thêm ở `-7` r3) | qua biến tiêm của Q12: lần gọi `subprocess.run` đầu tiên từ `_git_do` có argv chứa `check-ref-format` ném `OSError(24)`; ca HT đòi bộ ghi ghi đúng 1 dòng | N2 | `TIN_DUNG_GIA` |
+| `ht_spawn_i` (thêm ở `-7` r3) | như trên, argv chứa `ls-tree` | I | `TIN_DUNG_GIA` |
+| `ht_spawn_g` (thêm ở `-7` r3) | như `ht_spawn_n2` | G | `TIN_DUNG_GIA` |
+| `ht_spawn_n1` (thêm ở `-7` r3) | như `ht_spawn_n2`, xảy ra trong tiến trình CLI con (qua `sitecustomize`) | `sr1985_n1_dung` | `TIN_DUNG_GIA` |
+| `ht_spawn_het_gio` (thêm ở `-7` r3) | như `ht_spawn_n2` nhưng ném `TimeoutExpired` | N2 | `TIN_DUNG_GIA` |
 
 Đối chứng làm HT đổi màu (mỗi đối chứng áp trên bản sao của ứng viên; `sr1985_cham_ha_tang` phải đỏ bằng `ChotSr1985` của chính
 nó, thông điệp nêu tên hàng ghi ở cột cuối):
@@ -457,10 +512,17 @@ là các hàng mới của `-7` phải vắng mặt, để chứng minh hai ch�
 | HT-D9 | phép xét hàng nhận của Q9 bỏ qua `KhongDoDuoc` | `ht_bo_thu_os1`–`os4`, `ht_bo_thu_rc128` (N2) | `ht_bo_thu_rc1`, `ht_boqua`, `ht_boqua_os` |
 | HT-D10 | vế Q10 chỉ áp khi `__cause__` là `OSError` | `ht_boqua` (N2, I) | `ht_boqua_os`, mọi `ht_bo_thu_*` |
 | HT-D11 | điểm tiêm của `ht_bo_thu_os1` đổi sang một k không bao giờ tới (ví dụ 10⁶) | hàng ấy, lý do "tiêm 0 lần" (N2) | các hàng `ht_bo_thu_*` còn lại, `ht_boqua`, `ht_boqua_os` |
+| HT-D12 (r3) | nhánh `sr1985_` bỏ vế "0 dòng ghi" của Q12 | cả năm `ht_spawn_*` (ID của từng hàng) | mọi `ht_bo_thu_*`, `ht_boqua*` |
+| HT-D13 (r3) | giàn không đặt thư mục `sitecustomize` vào `PYTHONPATH` | `ht_spawn_n1` | bốn `ht_spawn_*` còn lại |
+| HT-D14 (r3) | bộ ghi chỉ ghi `OSError`, bỏ `TimeoutExpired` | `ht_spawn_het_gio` | bốn `ht_spawn_*` còn lại |
+
+Đối chứng chép của F04 (r3, không phải hàng HT; reviewer chạy): trên ứng viên, tiêm `OSError(24)` ở `subprocess.Popen._execute_child`
+đúng một lần, cho lệnh git đầu tiên mà `_git_do` khởi chạy (N2, G: `check-ref-format`; I: `ls-tree`) ⇒ ba ca `TIN_DUNG_GIA`; cùng phép
+tiêm trên bản sao HT-D12 ⇒ ba ca `GIET`; bỏ tiêm ⇒ 29/29 ca `sr1985_*` đạt. N1 đo bằng `ht_spawn_n1`.
 
 Lượt 3 của `-4` đo được hai "GIET sai" ở `ht_g_unicode` và `ht_mkdtemp` (N2 và I trả chuỗi lỗi hạ tầng trước phép so). Ca này
-chưa có ở H3 (màu "chưa làm" là vắng ca); trên ứng viên nó phải đạt cả mười chín hàng (`-7`: mười một hàng
-của `-6` và tám hàng mới).
+chưa có ở H3 (màu "chưa làm" là vắng ca); trên ứng viên nó phải đạt cả hai mươi bốn hàng (`-7`: mười một hàng
+của `-6`, tám hàng của r1, năm hàng của r3).
 
 ### DB — bảng đột biến (luật giết ở N3)
 
@@ -647,7 +709,7 @@ Tổng: 155 hàng (A 6, H 8, P 14, R 22, Q 7, B 36, O 4, D 17, X 16, Y 20, C 5);
    chủ kho miễn. Nghĩa vụ này không thay nghĩa vụ 1: M9 không chạy bảng đột biến của `packet_loop_test.py`
    (`.claude/dev/ci_dang_ky_test.py` xếp tệp ấy vào `DA_NOI`).
 
-Đột biến làm tiêu chí N1, N2, I, G đổi màu: chính bảng DB. HT đổi màu bằng mười một đối chứng HT-D1–HT-D11 của bảng HT (`-7`) (không hàng DB
+Đột biến làm tiêu chí N1, N2, I, G đổi màu: chính bảng DB. HT đổi màu bằng mười bốn đối chứng HT-D1–HT-D14 của bảng HT (`-7`) (không hàng DB
 nào nhắm HT). Trên H3, đo ở lượt 3: Y01–Y03, Y05, Y06,
 Y08–Y12 sống (màu "chưa làm"), Y15 và Y16 bị chấm `GIET` (tín dụng giả).
 
@@ -675,7 +737,8 @@ rig (ví dụ `r1187_actual_milestone` đỏ trong clone thiếu ref, mục Q5) 
 hồi quy ở N7. (`-7`, thay câu "Đạt khi …" ở trên cho packet này) Mỗi vế ghi riêng bốn tập: ID mà `main()` loại theo nền (không chạy),
 ID đỏ, ID `BO_QUA` (đã chạy và trả `BoQua`), ID đạt. Đạt khi, trên các ID có ở nền: tập loại bằng nhau, tập đỏ **bằng nhau** và tập
 `BO_QUA` **bằng nhau** giữa hai vế; mọi ID mới của ứng viên đạt. Một ID cũ đổi từ đạt sang `BO_QUA`, hay từ đỏ sang đạt, đều là lệch.
-Lệch thì chạy lại riêng ID ấy ở cả hai vế cùng rig; lệch còn lại là finding loại 3 của Q7. (`-7`) Số ca mới so với nền của `-7` là 29 (`-7` không thêm ID, tám hàng HT mới nằm trong
+Lệch thì chạy lại riêng ID ấy ở cả hai vế cùng rig; lệch còn lại là finding loại 3 của Q7. Số ID: ứng viên bằng nền cộng 29, và ghi
+cả hiệu tập ID hai chiều (nền trừ ứng viên phải rỗng) để phân biệt ID biến mất với ID đạt. (`-7`) Số ca mới so với nền của `-7` là 29 (`-7` không thêm ID, tám hàng HT mới nằm trong
 `sr1985_cham_ha_tang`). Executor chạy N6 trên máy của mình (Windows) thì ghi tập ID mà `main()` loại trên Windows và so hai vế cùng
 máy; reviewer Codex tự chạy lại nhóm bắt buộc trên Linux.
 
@@ -808,7 +871,8 @@ mỗi đường có một hàng HT riêng và một đối chứng gỡ riêng �
 | `executor-identity-evidence` | — | 1 (F01) | 1 | không cần (< 3) |
 | `review-scope-invariant` | — (1 lần ở `-5`, không kế thừa) | 1 (F02) | 1 | không cần (< 3) |
 
-Lần xuất hiện kế tiếp của `acceptance-observation` là lần tính 4 (cần mục sổ mới); lần sau nữa là lần thứ năm, tức dừng cứng.
+Sau `dac_ta` 2 (r2): F01–F03 đóng; `acceptance-observation` 1 lần (F04), lần tính **4**, mục sổ issuecomment-8123297445 (mục sổ lượt 1:
+issuecomment-8123193328; mục sổ tách `-6`: issuecomment-8123193045). Lần xuất hiện kế tiếp của lớp này là lần thứ năm, tức dừng cứng.
 
 Lịch sử `-6` (nguyên văn r3, giữ để truy): bảng kế thừa của `-6` từ `-5` và từ `-4` nằm ở mục 5b của đặc tả `-6` r3 (blob ở phần
 nguồn); `-6` đếm `acceptance-observation` 3 sau `dac_ta` 1 (mục sổ issuecomment-8114636006), 4 sau `dac_ta` 2 (issuecomment-8114772699),

@@ -97,6 +97,9 @@ if duong == R + "/pulls" and m == "GET":
 if duong.startswith(R + "/pulls/"):
     n = duong.rsplit("/", 1)[1]
     if m == "PATCH": pulls[n]["state"] = f["state"]
+    if [m, n] == st.get("doi_pr", [])[:2]:          # tác nhân khác đẩy commit, đóng hay mở lại PR đúng lúc ấy
+        if st["doi_pr"][2] == "sha": pulls[n]["head"]["sha"] = "0" * 40
+        else: pulls[n]["state"] = st["doi_pr"][2]
     ra(pulls[n])
 if duong.startswith(R + "/issues/") and duong.endswith("/comments"):
     n = duong.split("/")[-2]
@@ -218,7 +221,7 @@ class Kho:
         self.st["issues"].setdefault(str(so), {"state": state, "body": "", "comments": []})
         self.luu()
 
-    def chay(self, *a, ap=False, packet=None, dot=None, nha=None, land=None, rc_mong=None, them=(), cho_sap=False, chen=None):
+    def chay(self, *a, ap=False, packet=None, dot=None, nha=None, land=None, rc_mong=None, them=(), cho_sap=False, chen=None, nhanh=()):
         """`chen`: mã Python chạy trên mô-đun `m` đã nạp, trước `m.main` — ghim giờ hay tiêm lỗi (wp1948)."""
         bn = self.t / f"bn{len(list(self.t.glob('bn*')))}.json"
         cmd = [sys.executable, "-B", MA["don_rac"], a[0], "--repo", REPO, "--remote", self.mc, "--guong", self.t / "guong",
@@ -230,6 +233,8 @@ class Kho:
             cmd.append("--ap-dung")
         if packet is not None:
             cmd += ["--packet", packet, "--ban-ghi-m8", f"https://github.com/o/r/issues/{packet}#issuecomment-1"]
+        for t in nhanh:                         # tên trần: ghép SHA đầu nhánh hiện có trên máy chủ
+            cmd += ["--nhanh", t if "@" in t else f"{t}@{g(self.mc, 'rev-parse', 'refs/heads/' + t)}"]
         if dot is not None:
             cmd += ["--dot", dot]
         if nha:
@@ -238,10 +243,12 @@ class Kho:
             cmd += ["--land-pr", land]
         env = dict(os.environ, **ENV_GIT, PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}", GH_STATE=str(self.st_p),
                    DON_RAC_GIT_THAT=GIT_THAT, PYTHONDONTWRITEBYTECODE="1", **self.env_them)
+        ghi_truoc, ref_truoc = sum(not x.startswith("GET ") for x in self.st["log"]), g(self.mc, "for-each-ref")
         r = subprocess.run([str(x) for x in cmd], capture_output=True, env=env, cwd=self.t, timeout=240)
         self.doc()
         if b"Traceback (most recent call last)" in r.stderr and not cho_sap:
-            raise RuntimeError("don_rac.py sập (lỗi vô can, không phải chốt): " + r.stderr.decode()[-300:])
+            ghi = sum(not x.startswith("GET ") for x in self.st["log"]) - ghi_truoc + (g(self.mc, "for-each-ref") != ref_truoc)
+            raise RuntimeError(f"don_rac.py sập, đã ghi {ghi} (lỗi vô can, không phải chốt): " + r.stderr.decode()[-300:])
         d = json.loads(bn.read_text()) if bn.exists() else None
         if rc_mong is not None:
             bang(r.returncode == rc_mong, f"rc={r.returncode} mong {rc_mong}: {r.stderr.decode()[-300:]}")
@@ -324,7 +331,7 @@ def n04_quan_he_packet_khong_theo_ten():
         k.gop("claude/wp7-gia")
         k.nhanh("claude/wp70")
         k.gop("claude/wp70")
-        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0)
+        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0, nhanh=["claude/wp7"])
         bang(tt(d, "nhanh", "claude/wp7") == ("se_lam", None), f"{d['muc']}")
         bang(tt(d, "nhanh", "claude/wp7-gia") is None and tt(d, "nhanh", "claude/wp70") is None, f"đụng ngoài packet {d['muc']}")
 
@@ -333,9 +340,9 @@ def dung_land(k):
     sha_m, sha_l = dung_packet(k)
     mc = g(k.w, "rev-parse", "master")
     k.pr(11, "claude/wp7", sha_m, merged=True, state="closed", mc=mc)
-    sha_cu = k.nhanh("claude/wp7-cu")
-    k.pr(12, "claude/wp7", sha_cu)           # PR thế hệ cũ, cùng head.ref
-    k.pr(13, "claude/wp7", sha_cu, fork=True)
+    k.nhanh("claude/wp7-cu")
+    k.pr(12, "claude/wp7", sha_m)            # PR còn mở của packet, cùng head.ref
+    k.pr(13, "claude/wp7", sha_m, fork=True)
     k.pr(14, "claude/khac", k.nhanh("claude/khac"))
     return mc
 
@@ -373,8 +380,181 @@ def n06_dot1_khong_dung_ops_va_nhanh_co_lease():
         duong, nd = k.lease("wp7-r1-g1", 7, "claude/wp7")
         k.nhanh("claude/wp7", tep={duong: nd, "m": "1"})
         k.gop("claude/wp7")
-        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0)
+        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0, nhanh=["claude/wp7"])
         bang(tt(d, "nhanh", "claude/wp7") is None, f"đợt 1 đụng nhánh có tệp lease: {d['muc']}")
+    with kho() as k:
+        duong, nd = k.lease("wp7-r1-g1", 7, "claude/wp7")
+        k.nhanh("ops/wp7-lease", tep={duong: nd})
+        k.nhanh("ops/wp7-spec", tep={"dac_ta": "7"})      # không có tệp lease, đã gộp: chỉ còn vế `ops/` giữ nó
+        k.gop("ops/wp7-spec")
+        _, d, _ = k.chay("nhanh", ap=True, packet=7, dot=1, rc_mong=0, nhanh=["ops/wp7-spec"])
+        bang(tt(d, "nhanh", "ops/wp7-spec") is None and g(k.mc, "for-each-ref", "refs/heads/ops/wp7-spec"), f"đợt 1 đụng nhánh ops/: {d['muc']}")
+    with kho() as k:
+        dung_packet(k)
+        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0)
+        bang([(m["dich"], m["trang_thai"], m["ma"]) for m in d["muc"]] == [("claude/wp7", "giu", "H4.can_neu_ten")], f"đợt 1 không gợi ý nhánh lease khai: {d['muc']}")
+
+
+@ca
+def n14_nhanh_doi_sau_khi_kiem_sha():
+    """#2019 S-05: nhánh được nêu đổi ngay trước khi tạo tag: tag giữ đúng SHA đã nêu, nhánh còn nguyên. Xoá có CAS thấy lệch thì `loi`,
+    rc 4; chốt D5 giữ trước đó (PR đang mở) thì `giu`, rc 0."""
+    for co_pr in (False, True):
+        with kho() as k:
+            duong, nd = k.lease("wp7-r1-g1", 7, "claude/wp7", con_han=False)
+            cu = k.nhanh("ops/wp7-lease", tep={duong: nd})
+            moi = g(k.mc, "rev-parse", "refs/heads/master")
+            if co_pr:
+                k.pr(30, "ops/wp7-lease", cu)
+            chen = ("goc = m.git\ndef gia(*a, **kw):\n    if a[1] == 'push' and 'refs/tags/' in a[-1]:\n"
+                    f"        goc({str(k.mc)!r}, 'update-ref', 'refs/heads/ops/wp7-lease', {moi!r})\n    return goc(*a, **kw)\nm.git = gia")
+            _, d, _ = k.chay("nhanh", ap=True, packet=7, dot=2, nha=moi, rc_mong=0 if co_pr else 4, nhanh=["ops/wp7-lease"], chen=chen)
+            m = k.muc(d, "nhanh", "ops/wp7-lease")[0]
+            bang((m["trang_thai"], m["ma"]) == ("giu", "D5.3") if co_pr else m["trang_thai"] == "loi" and m["ghi_chu"].startswith(
+                f"cas: nhánh đã đổi sang {moi}"), f"{d['muc']}")
+            bang(g(k.mc, "rev-parse", "refs/heads/ops/wp7-lease") == moi and g(k.mc, "rev-parse", "refs/tags/luu-tru/ops/wp7-lease") == cu, "nhánh hay tag sai SHA")
+
+
+@ca
+def n15_pr_land_con_trong_danh_sach_mo():
+    """#2019: PR `--land-pr` vừa merge mà lượt liệt kê còn thấy mở: không đóng, không ghi mục, dù nhánh được nêu, chỉ được gợi ý hay lệch SHA."""
+    for nhanh, lech in ((["claude/wp7"], False), ([], False), (["claude/wp7"], True)):
+        with kho() as k:
+            dung_land(k)
+            k.st["pulls"]["11"]["state"] = "open"
+            if lech:
+                k.nhanh("claude/wp7", tu="claude/wp7", tep={"them.txt": "x"})
+            k.luu()
+            _, d, _ = k.chay("pr", packet=7, land=11, ap=True, rc_mong=0, nhanh=nhanh)
+            bang(tt(d, "pr", "#11") is None and k.st["pulls"]["11"]["state"] == "open", f"{nhanh} {lech}: {d['muc']}")
+            bang(lech or tt(d, "pr", "#12")[0] == ("da_lam" if nhanh else "chuyen_lich"), f"{nhanh}: {d['muc']}")
+
+
+@ca
+def n16_lease_khai_branch_khong_phai_chuoi():
+    """#2019: lease của N có `branch:` là danh sách: bỏ qua trường ấy, lệnh vẫn chạy."""
+    with kho() as k:
+        dung_packet(k)
+        k.nhanh("ops/wp7-r2-lease", tep=dict([k.lease("wp7-r2-g1", 7, ["claude/wp7"], con_han=False)]))
+        rc, d, e = k.chay("nhanh", packet=7, dot=2, nha=SHA0, cho_sap=True)
+        bang(rc == 0 and {m["dich"] for m in d["muc"]} == {"claude/wp7", "ops/wp7-lease", "ops/wp7-r2-lease"}, f"rc={rc}: {e[-200:]}")
+
+
+@ca
+def n08_khong_neu_ten_thi_khong_dung():
+    """Lớp S-01 (#1977): lease 7 tới nhánh packet 8 bằng mọi đường, nhánh lease 7 khai được dùng tiếp cho packet 8, bia mộ ở nhánh mặc
+    định: ba lệnh không tự nhận nhánh nào, chỉ gợi ý."""
+    with kho() as k:
+        sha_m, _ = dung_packet(k)
+        k.pr(11, "claude/wp7", sha_m, merged=True, state="closed", mc=g(k.w, "rev-parse", "master"))
+        d7, n7 = k.lease("wp7-r1-g1", 7, "claude/wp7", con_han=False, da_bi_thay_the="wp8-r1-g1")
+        d8, n8 = k.lease("wp8-r1-g1", 8, "claude/wp8", con_han=False)
+        k.nhanh("ops/dac-ta-chung")      # tách trước khi nhánh mặc định có lease nào
+        k.nhanh("ops/wp9-lease", tep=dict([k.lease("wp9-r1-g1", 9, "claude/wp9", con_han=False)]))
+        k.gop("ops/wp9-lease")
+        k.nhanh("ops/wp7-r3-lease", tep=dict([k.lease("wp7-r3-g1", 7, "master", con_han=False)]))    # khai nhầm nhánh mặc định; lease 7 riêng, lease 9 như nhánh mặc định
+        k.nhanh("ops/wp8-tach", tu="ops/wp7-lease")
+        k.nhanh("ops/wp8-doi-ten", tep={"ops/leases/ten-khac.yaml": n7})
+        k.nhanh("ops/wp7-ban-giao", tu="ops/wp7-lease", tep={d8: n8, "ops/specs/wp8-r1.md": "8"})
+        k.nhanh("claude/wp7", tep={d8: n8, "ops/specs/wp8-r2.md": "8"})
+        k.nhanh("ops/wp70-lease", tu="ops/wp7-lease")
+        k.nhanh("ops/wp7-khong-lease")
+        k.nhanh("ops/leases-khac", tep=dict([k.lease("wp7-r2-g1", 7, "ops/dac-ta-chung", con_han=False)]))
+        k.gop("ops/leases-khac")
+        k.gop("ops/wp7-lease")
+        k.nhanh("claude/wp8")
+        la = ["ops/wp8-tach", "ops/wp8-doi-ten", "ops/wp7-ban-giao", "claude/wp7", "claude/wp8", "ops/wp7-lease"]
+        for i, ten in enumerate(la):
+            goc, _ = dung_may(k, f"c{i}", ten)
+        gy = {"claude/wp7", "ops/wp7-ban-giao", "ops/wp7-lease", "ops/dac-ta-chung", "ops/wp7-r3-lease"}
+        for ap in (False, True):
+            _, d, _ = k.chay("nhanh", packet=7, dot=2, nha=SHA0, rc_mong=0, ap=ap)
+            mong = ("chuyen_lich" if ap else "giu", "H4.can_neu_ten")
+            bang({m["dich"] for m in d["muc"]} == gy and all((m["trang_thai"], m["ma"]) == mong for m in d["muc"]), f"ap={ap}: {d['muc']}")
+            bang(all(m["sha"] == g(k.mc, "rev-parse", "refs/heads/" + m["dich"]) for m in d["muc"]), f"gợi ý sai SHA: {d['muc']}")
+            chu = {m["dich"]: m["ghi_chu"] for m in d["muc"]}
+            bang(all(m["loai"] == "nhanh" for m in d["muc"]) and chu == {t: "đúng là của packet thì nêu --nhanh" + ("; còn lease của packet 8" if t in (
+                "claude/wp7", "ops/wp7-ban-giao") else "") for t in gy}, f"ghi chú packet khác: {chu}")
+        bang(all(k.con(t) for t in la), "có nhánh bị xoá")
+        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0)
+        bang(d["muc"] == [], f"đợt 1 gợi ý nhánh ops hay nhánh có lease: {d['muc']}")
+        for i, ten in enumerate(la):
+            k.pr(20 + i, ten, g(k.mc, "rev-parse", "refs/heads/" + ten))
+        for ap in (False, True):
+            _, d, _ = k.chay("pr", packet=7, land=11, rc_mong=0, ap=ap)
+            bang([(m["loai"], m["trang_thai"], m["ma"]) for m in d["muc"]] == [("pr", "chuyen_lich" if ap else "giu", "H4.can_neu_ten")] * 3, f"pr ap={ap}: {d['muc']}")
+            bang(all(m["sha"] == k.st["pulls"][m["dich"][1:]]["head"]["sha"] for m in d["muc"]), f"gợi ý PR sai SHA: {d['muc']}")
+        bang(all(k.st["pulls"][str(20 + i)]["state"] == "open" for i in range(len(la))), "đóng PR không ai nêu")
+        _, d, _ = chay_may(k, goc, packet=7, nhanh=())
+        bang(d["muc"] == [], f"may: {d['muc']}")
+
+
+@ca
+def n09_neu_ten_thi_chi_dung_dung_nhanh_ay():
+    with kho() as k:
+        _, sha_l = dung_packet(k)
+        k.nhanh("ops/wp7-spec", tu="ops/wp7-lease")
+        _, d, _ = k.chay("nhanh", packet=7, dot=2, nha=SHA0, rc_mong=0, ap=True, nhanh=["ops/wp7-lease"])
+        bang(tt(d, "nhanh", "ops/wp7-lease") == ("da_lam", None) and not k.con("ops/wp7-lease"), f"{d['muc']}")
+        bang(g(k.mc, "rev-parse", "refs/tags/luu-tru/ops/wp7-lease") == sha_l, "tag lưu trữ sai")
+        bang(k.con("ops/wp7-spec") and k.con("claude/wp7"), "xoá nhánh không ai nêu")
+        k.nhanh("ops/dac-ta@v1")     # không tên wp7, không lease, tên có @: vẫn làm được khi nêu đích danh
+        neu = ["ops/dac-ta@v1", "ops/wp7-spec"]
+        _, d, _ = k.chay("nhanh", packet=7, dot=2, nha=SHA0, rc_mong=0, nhanh=[f"{t}@{g(k.mc, 'rev-parse', 'refs/heads/' + t)}" for t in neu])
+        bang([m["dich"] for m in d["muc"] if m["loai"] == "nhanh" and m["trang_thai"] == "se_lam"] == neu, f"{d['muc']}")
+        bang([m["dich"] for m in d["muc"] if m["ma"] == "H4.can_neu_ten"] == ["claude/wp7"], f"gợi ý nhánh đã nêu: {d['muc']}")
+
+
+@ca
+def n10_neu_sai_thi_dung():
+    with kho() as k:
+        sha_m, sha_l = dung_packet(k)
+        for sai, rc in (([f"ops/wp7-lease@{sha_m}"], 3), ([f"ops/khong-co@{sha_l}"], 3), (["master"], 3), (["ops/wp7-lease@abc"], 2), ([f"ops/wp7-lease@{sha_l.upper()}"], 2),
+                        ([f"ops/wp7-lease@{sha_l}\n"], 2), ([f"ops/wp7-lease@{sha_l} "], 2), ([f"ops/wp7-lease@{sha_l}0"], 2),
+                        ([f"@{sha_l}"], 2), (["ops/wp7-lease", "ops/wp7-lease"], 2), (["claude/wp7", f"ops/wp7-lease@{sha_m}"], 3)):
+            _, d, e = k.chay("nhanh", packet=7, dot=2, nha=SHA0, rc_mong=rc, ap=True, nhanh=sai)
+            bang(d is None and "--nhanh" in e and k.con("claude/wp7") and k.con("ops/wp7-lease"), f"{sai}: {e[-200:]}")
+        k.chay("nhanh", rc_mong=2, nhanh=["ops/wp7-lease"])
+        k.chay("nhanh", packet=7, dot=2, nha=SHA0 + "\n", rc_mong=2, nhanh=["ops/wp7-lease"])
+
+
+@ca
+def n11_pr_lech_sha_da_neu():
+    with kho() as k:
+        dung_land(k)
+        k.st["pulls"]["12"]["head"]["sha"] = SHA0
+        k.luu()
+        _, d, _ = k.chay("pr", packet=7, land=11, ap=True, rc_mong=0, nhanh=["claude/wp7"])
+        bang(tt(d, "pr", "#12") == ("khong_do_duoc", None) and k.st["pulls"]["12"]["state"] == "open", f"{d['muc']}")
+
+
+@ca
+def n12_pr_doi_giua_chung():
+    """#2019: PR đổi SHA hay trạng thái sau khi liệt kê, hoặc đúng lúc đóng: không báo `da_lam`, không comment."""
+    for luc, doi, mong, con in (("GET", "sha", "khong_do_duoc", "open"), ("GET", "closed", "khong_do_duoc", "closed"),
+                                ("PATCH", "sha", "loi", "closed"), ("PATCH", "open", "loi", "open")):
+        with kho() as k:
+            dung_land(k)
+            k.st["doi_pr"] = [luc, "12", doi]
+            k.luu()
+            _, d, _ = k.chay("pr", packet=7, land=11, ap=True, rc_mong=4 if mong == "loi" else 0, nhanh=["claude/wp7"])
+            bang(tt(d, "pr", "#12") == (mong, None) and k.st["pulls"]["12"]["state"] == con, f"{luc} {doi}: {d['muc']}")
+            bang(any(x.startswith("PATCH") for x in k.st["log"]) == (luc == "PATCH"), f"{luc} {doi}: gọi PATCH sai lúc")
+            bang(not k.st["issues"].get("12", {}).get("comments"), f"{luc} {doi}: vẫn comment")
+            bang(luc != "PATCH" or k.muc(d, "pr", "#12")[0]["ghi_chu"].startswith(f"sau khi đóng: {con} ở {k.st['pulls']['12']['head']['sha']}"), f"{d['muc']}")
+
+
+@ca
+def n13_land_pr_theo_nhanh_neu():
+    with kho() as k:
+        dung_land(k)
+        k.st["pulls"]["11"]["head"]["ref"] = "claude/khac"
+        k.luu()
+        k.chay("pr", packet=7, land=11, rc_mong=0, nhanh=["claude/khac"])
+        g(k.w, "push", "-q", "origin", ":refs/heads/claude/wp7")       # nhánh lease khai đã bị xoá: vẫn chứng minh được land
+        k.st["pulls"]["11"]["head"]["ref"] = "claude/wp7"
+        k.luu()
+        k.chay("pr", packet=7, land=11, rc_mong=0)
 
 
 @ca
@@ -421,7 +601,7 @@ def d51_chua_gop_dot1_giu():
         k.nhanh("ops/wp7-lease", tep={duong: nd})
         sha = k.nhanh("claude/wp7")
         g(k.w, "push", "-q", "origin", f"{sha}:refs/tags/luu-tru/claude/wp7")
-        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0)
+        _, d, _ = k.chay("nhanh", packet=7, dot=1, rc_mong=0, nhanh=["claude/wp7"])
         bang(tt(d, "nhanh", "claude/wp7") == ("giu", "D5.1"), f"{d['muc']}")
 
 
@@ -667,7 +847,7 @@ def y02_hai_dot_cua_packet_khong_xet_tuoi():
         _, sha_l = dung_packet(k, luc="2020-01-07T00:00:00Z")
         for dot, ten, nha in ((1, "claude/wp7", None), (2, "ops/wp7-lease", sha_l)):
             for ap, mong in ((False, "se_lam"), (True, "da_lam")):
-                d = chay_xong(k, ap=ap, packet=7, dot=dot, nha=nha, chen=GHIM)
+                d = chay_xong(k, ap=ap, packet=7, dot=dot, nha=nha, chen=GHIM, nhanh=[ten])
                 bang(tt(d, "nhanh", ten) == (mong, None) and k.con(ten) == (not ap),
                      f"[dot{dot}{' that' if ap else ''}] {tt(d, 'nhanh', ten)}")
 
@@ -847,10 +1027,12 @@ def h9b_loi_quyen_khong_phai_cas():
 def p10_dong_pr_cu_cua_packet():
     with kho() as k:
         dung_land(k)
-        _, d, _ = k.chay("pr", packet=7, land=11, ap=True, rc_mong=0)
+        _, d, _ = k.chay("pr", packet=7, land=11, ap=True, rc_mong=0, nhanh=["claude/wp7"])
         bang(k.st["pulls"]["12"]["state"] == "closed", "PR cũ của packet chưa đóng")
         bang(k.st["pulls"]["13"]["state"] == "open" and k.st["pulls"]["14"]["state"] == "open", "đóng nhầm fork/packet khác")
         bang(any("Thay bởi #11" in c["body"] for c in k.st["issues"]["12"]["comments"]), "thiếu comment")
+        m = [x for x in d["muc"] if x["dich"] == "#12"]
+        bang([(x["loai"], x["trang_thai"], x["sha"]) for x in m] == [("pr", "da_lam", k.st["pulls"]["12"]["head"]["sha"])] and m[0]["ghi_chu"].startswith("Thay bởi #11"), f"{d['muc']}")
 
 
 @ca
@@ -887,11 +1069,11 @@ def lam_cu(thu):
         os.utime(p, (cu, cu), follow_symlinks=False)
 
 
-def chay_may(k, goc, ap=False, packet=None, giu=None, rc_mong=0, cho_sap=False, chen=None):
+def chay_may(k, goc, ap=False, packet=None, giu=None, rc_mong=0, cho_sap=False, chen=None, nhanh=("claude/wp7",)):
     them = ["--kho", goc, "--sao-luu", k.t / "sao_luu"]
     if giu is not None:
         them += ["--giu", giu]
-    return k.chay("may", ap=ap, packet=packet, rc_mong=rc_mong, them=them, cho_sap=cho_sap, chen=chen)
+    return k.chay("may", ap=ap, packet=packet, rc_mong=rc_mong, them=them, cho_sap=cho_sap, chen=chen, nhanh=nhanh if packet else ())
 
 
 @ca
@@ -999,7 +1181,7 @@ def m12g_thu_tu_ma_giu():
         g(app / "a", "branch", "claude/wp8", "origin/claude/wp7")
         g(app / "a", "worktree", "add", "-q", "--detach", k.t / "ngoai2", "origin/master")
         giu.write_bytes(f"{app / 'a'}\n".encode())
-        _, d, _ = k.chay("may", packet=7, rc_mong=0, them=["--kho", goc, "--sao-luu", k.t / "sao_luu", "--goc-clone", app, "--giu", giu])
+        _, d, _ = k.chay("may", packet=7, rc_mong=0, nhanh=["claude/wp7"], them=["--kho", goc, "--sao-luu", k.t / "sao_luu", "--goc-clone", app, "--giu", giu])
         bang([m["ma"] for m in k.muc(d, "thu_muc", str(app / "a"))] == ["D8.app"], f"{d['muc']}")
         _, d, _ = chay_may(k, goc)
         bang(tt(d, "thu_muc", lan) != ("giu", "D8.nhieu_packet"), f"chốt lẫn nhánh áp cả khi không --packet: {d['muc']}")
@@ -1055,7 +1237,7 @@ def m12j_ten_nhanh_mat_byte_thi_khong_nhan():
         g(lan, "branch", "claude/wp7\udcff")
         for x in (khac, lan):
             lam_cu(x)
-        _, d, _ = chay_may(k, goc, packet=7)
+        _, d, _ = chay_may(k, goc, packet=7, nhanh=("claude/wp7", "claude/wp7\ufffd"))
         bang(tt(d, "thu_muc", khac) is None and tt(d, "thu_muc", lan) == ("giu", "D8.nhieu_packet"), f"{d['muc']}")
 
 
@@ -1089,7 +1271,7 @@ def m12l_head_ngoai_refs_heads():
         g(c, "symbolic-ref", "HEAD", "refs/tags/abc")
         for x in (c, dung):
             lam_cu(x)
-        _, d, _ = chay_may(k, goc, packet=7)
+        _, d, _ = chay_may(k, goc, packet=7, nhanh=("claude/wp7", "refs/tags/abc"))
         bang(tt(d, "thu_muc", c) is None and tt(d, "thu_muc", dung) == ("se_lam", None), f"{d['muc']}")
 
 
@@ -1331,7 +1513,7 @@ def k02_chay_kho_pr_khong_ghi():
     with kho() as k:
         dung_land(k)
         truoc = anh_trang_thai(k)
-        _, d, _ = k.chay("pr", packet=7, land=11, cho_sap=True)
+        _, d, _ = k.chay("pr", packet=7, land=11, cho_sap=True, nhanh=["claude/wp7"])
         bang(anh_trang_thai(k) == truoc, "chạy khô đã ghi")
         bang(d is not None and tt(d, "pr", "#12") == ("se_lam", None), f"{d['muc']}")
 
@@ -1944,7 +2126,91 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
     ("bo_chu_quyen_guong", "don_rac", "    if g.exists() and any(g.iterdir()) and not (g / DAU_GUONG).is_file():", "    if False:", "n02_guong_chu_quyen"),
     ("nuot_loi_gh", "don_rac", "            raise Dung(3, f\"gh api {duong}: trang {trang} không phải danh sách\")", "            return tat_ca", "n03_loi_doc_gh_va_lease"),
     ("nuot_loi_gh_rc", "don_rac", "    if rc != 0:\n        raise Dung(3, f\"gh api {phuong_thuc}", "    if rc != 0:\n        return []\n        raise Dung(3, f\"gh api {phuong_thuc}", "n03_loi_doc_gh_va_lease"),
-    ("nhan_theo_ten", "don_rac", "        ten |= {nh for nh in self.nhanh if cap & set(self.tep_lease_tren(nh))}", "        ten |= {nh for nh in self.nhanh if f\"wp{n}\" in nh}", "n04_quan_he_packet_khong_theo_ten"),
+    ("pr_truoc_bo_trang_thai", "don_rac", "if do() != (\"open\", sha):", "if do()[1] != sha:",
+     "n12_pr_doi_giua_chung"),
+    ("pr_truoc_bo_sha", "don_rac", "if do() != (\"open\", sha):", "if do()[0] != \"open\":",
+     "n12_pr_doi_giua_chung"),
+    ("pr_sau_bo_trang_thai", "don_rac", "dat = sau == (\"closed\", sha)", "dat = sau[1] == sha",
+     "n12_pr_doi_giua_chung"),
+    ("pr_sau_bo_sha", "don_rac", "dat = sau == (\"closed\", sha)", "dat = sau[0] == \"closed\"",
+     "n12_pr_doi_giua_chung"),
+    ("pr_comment_du_loi", "don_rac", "        if dat:\n", "        if True:\n",
+     "n12_pr_doi_giua_chung"),
+    ("goi_y_bo_sha", "don_rac", "\"giu\", td.nhanh[t], \"H4.can_neu_ten\"", "\"giu\", None, \"H4.can_neu_ten\"",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("pr_goi_y_bo_sha", "don_rac", "\"giu\", sha, \"H4.can_neu_ten\"", "\"giu\", None, \"H4.can_neu_ten\"",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("dot1_bo_ops", "don_rac", 'nhanh_n if not t.startswith("ops/") and not', 'nhanh_n if not',
+     "n06_dot1_khong_dung_ops_va_nhanh_co_lease"),
+    ("nhanh_neu_bo_cas", "don_rac", 'f"--force-with-lease=refs/heads/{ten}:{sha}"', '"--force"',
+     "n14_nhanh_doi_sau_khi_kiem_sha"),
+    ("nhanh_khai_moi_kieu", "don_rac", "self.khai_n = {w[\"lease\"][\"branch\"] for w in cua_n if isinstance(w[\"lease\"].get(\"branch\"), str)}", "self.khai_n = {w[\"lease\"][\"branch\"] for w in cua_n}",
+     "n16_lease_khai_branch_khong_phai_chuoi"),
+    ("pr_dong_ca_land", "don_rac", "if p.get(\"number\") == a.land_pr:", "if False:",
+     "n15_pr_land_con_trong_danh_sach_mo"),
+    ("goi_y_dot1_rong", "don_rac", "td.goi_y = {t: v for t, v in td.goi_y.items() if not t.startswith(\"ops/\") and not td.tep_lease_tren(t)}", "td.goi_y = {}",
+     "n06_dot1_khong_dung_ops_va_nhanh_co_lease"),
+    ("neu_chi_nhanh_dau", "don_rac", "        return set(self.a.nhanh)\n", "        return set(list(self.a.nhanh)[:1])\n",
+     "n09_neu_ten_thi_chi_dung_dung_nhanh_ay"),
+    ("neu_cat_a_dau", "don_rac", "x.rpartition(\"@\")[::2]", "x.partition(\"@\")[::2]",
+     "n09_neu_ten_thi_chi_dung_dung_nhanh_ay"),
+    ("neu_sha_hoa", "don_rac", "    a.nhanh = dict(neu)\n", "    neu = [(t, s.lower()) for t, s in neu]\n    a.nhanh = dict(neu)\n",
+     "n10_neu_sai_thi_dung"),
+    ("goi_y_bo_khai", "don_rac", "            if t in self.khai_n or (cap & tren", "            if (cap & tren",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("goi_y_bo_tep_lease", "don_rac", "(cap & tren and re.search(", "(re.search(",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("goi_y_ca_nhanh_da_neu", "don_rac", " - set(self.a.nhanh) - {self.mac_dinh}):", " - {self.mac_dinh}):",
+     "n09_neu_ten_thi_chi_dung_dung_nhanh_ay"),
+    ("goi_y_ke_lease_mac_dinh", "don_rac", "for c in tren - goc}", "for c in tren}",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("goi_y_ke_chinh_n", "don_rac", " - {str(n)}", "",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("goi_y_dot1_bo_ops", "don_rac", "for t, v in td.goi_y.items() if not t.startswith(\"ops/\") and", "for t, v in td.goi_y.items() if",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("pr_goi_y_kho", "don_rac", "\"chuyen_lich\" if a.ap_dung else \"giu\", sha, \"H4", "\"giu\", sha, \"H4",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("pr_goi_y_im_lang", "don_rac", "td.pr_cua_packet(td.pr_mo, nhanh_n | set(td.goi_y))", "td.pr_cua_packet(td.pr_mo, nhanh_n)",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("land_bo_neu", "don_rac", "nhanh_n | td.khai_n)", "td.khai_n)",
+     "n13_land_pr_theo_nhanh_neu"),
+    ("land_khai_con_song", "don_rac", "nhanh_n | td.khai_n)", "nhanh_n | (td.khai_n & set(td.nhanh)))",
+     "n13_land_pr_theo_nhanh_neu"),
+    ("nhan_theo_ten", "don_rac", "        return set(self.a.nhanh)\n", "        return set(self.a.nhanh) | {t for t in self.nhanh if f\"wp{n}\" in t}\n",
+     "n04_quan_he_packet_khong_theo_ten"),
+    ("nhan_theo_khai", "don_rac", "        return set(self.a.nhanh)\n", "        return set(self.a.nhanh) | (self.khai_n & set(self.nhanh))\n",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("nhan_theo_goi_y", "don_rac", "        return set(self.a.nhanh)\n", "        return set(self.a.nhanh) | set(self.goi_y)\n",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("nhan_theo_tep_lease", "don_rac", "        return set(self.a.nhanh)\n", "        return set(self.a.nhanh) | {t for t in self.nhanh if cap & set(self.tep_lease_tren(t))}\n",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("goi_y_wp70", "don_rac", "(?![0-9])\", t)", "\", t)",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("goi_y_khong_ghi_chu", "don_rac", "{', '.join(sorted(khac))}\" if khac", "\" if False",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("goi_y_that_van_giu", "don_rac", "            bn.them(\"nhanh\", t, \"chuyen_lich\" if a.ap_dung else \"giu\"", "            bn.them(\"nhanh\", t, \"giu\"",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("goi_y_dot1_bo_loc", "don_rac", "            td.goi_y = {t: v for t, v in td.goi_y.items() if not", "            td.goi_y = {t: v for t, v in td.goi_y.items() if True or not",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("pr_dong_goi_y", "don_rac", "            if ten in td.goi_y:", "            if False:",
+     "n08_khong_neu_ten_thi_khong_dung"),
+    ("neu_ten_bi_bo_qua", "don_rac", "        return set(self.a.nhanh)\n", "        return set()\n",
+     "n09_neu_ten_thi_chi_dung_dung_nhanh_ay"),
+    ("neu_sai_sha", "don_rac", "or self.nhanh.get(ten) != sha:", "or ten not in self.nhanh:",
+     "n10_neu_sai_thi_dung"),
+    ("neu_mac_dinh", "don_rac", "            if ten == self.mac_dinh or self", "            if self",
+     "n10_neu_sai_thi_dung"),
+    ("neu_trung", "don_rac", "len(a.nhanh) != len(neu)", "False",
+     "n10_neu_sai_thi_dung"),
+    ("sha40_nhan_lf_cuoi", "don_rac", 'RE_SHA40 = re.compile(r"^[0-9a-f]{40}\\Z")', 'RE_SHA40 = re.compile(r"^[0-9a-f]{40}$")', "n10_neu_sai_thi_dung"),
+    ("neu_sai_khuon", "don_rac", "not all(t and RE_SHA40.match(s) for t, s in neu)", "False",
+     "n10_neu_sai_thi_dung"),
+    ("neu_khong_packet", "don_rac", "(a.packet is None or len(", "(len(",
+     "n10_neu_sai_thi_dung"),
+    ("pr_bo_so_sha", "don_rac", "            elif sha != td.nhanh[ten]:", "            elif False:",
+     "n11_pr_lech_sha_da_neu"),
+    ("land_bo_khai", "don_rac", "nhanh_n | td.khai_n)", "nhanh_n)",
+     "n05_land_pr_chung_minh"),
     ("bo_chot_base", "don_rac", "    if (p.get(\"base\") or {}).get(\"ref\") != td.mac_dinh:", "    if False:", "n05_land_pr_chung_minh"),
     ("bo_chot_first_parent", "don_rac", "    if mc not in git_ra(td.g, \"rev-list\", \"--first-parent\", f\"refs/heads/{td.mac_dinh}\").split():", "    if False:", "n05_land_pr_chung_minh"),
     ("bo_chot_merged", "don_rac", "    if not (isinstance(p, dict) and p.get(\"merged\") is True):", "    if False:", "n05b_land_pr_chua_merge"),

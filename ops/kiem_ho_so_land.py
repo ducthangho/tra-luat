@@ -80,10 +80,19 @@ def _khoi_truot(ten, kb):
 
 def _xet_mot_tep(tep, yaml):
     """Trả (trang_thai, ly_do, landed_la_true). trang_thai ∈ DAT · TRUOT · BO_QUA · LOI (LOI ⇒ rc 3)."""
+    return _doc_va_xet(tep, yaml)[0]
+
+
+def _doc_va_xet(tep, yaml):
+    """Đọc tệp ĐÚNG MỘT lần, trả (kết quả của `_xet_byte`, SHA-256 | None): luật và băm miễn trừ xét trên cùng một chuỗi byte (#1535 F01)."""
     try:
         du_lieu = tep.read_bytes()
     except OSError as e:
-        return "LOI", f"không đọc được tệp ({type(e).__name__})", False
+        return ("LOI", f"không đọc được tệp ({type(e).__name__})", False), None
+    return _xet_byte(du_lieu, yaml), hashlib.sha256(du_lieu).hexdigest()
+
+
+def _xet_byte(du_lieu, yaml):
     try:
         van_ban = du_lieu.decode("utf-8")
     except UnicodeDecodeError as e:
@@ -133,11 +142,10 @@ def kiem(root, mien_tru):
     n_dat = n_landed = n_mien_tru = 0
     for tep in sorted(thu_muc.glob("*-land-evidence.yaml")):
         rel = tep.relative_to(root).as_posix()
-        trang_thai, ly_do, la_true = _xet_mot_tep(tep, yaml)
+        (trang_thai, ly_do, la_true), bam = _doc_va_xet(tep, yaml)
         if la_true:
             n_landed += 1
-        if rel in mien_tru and trang_thai != "LOI" and (
-                trang_thai != "TRUOT" or hashlib.sha256(tep.read_bytes()).hexdigest() != mien_tru[rel][0]):
+        if rel in mien_tru and trang_thai != "LOI" and (trang_thai != "TRUOT" or bam != mien_tru[rel][0]):
             trang_thai, ly_do = "LOI", f"mục miễn trừ không còn khớp hồ sơ, gỡ hoặc duyệt lại ({trang_thai}: {ly_do})"
         if trang_thai == "TRUOT" and rel in mien_tru:
             trang_thai, ly_do = "MIEN_TRU", f"{mien_tru[rel][1]} ({ly_do})"

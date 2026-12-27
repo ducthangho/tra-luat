@@ -179,25 +179,41 @@ def ca_b1b_thieu_pyyaml():
 
 
 # ---- B2: CLI thật, KHÔNG tiêm — đo hằng của bản giao.
+# Chạy công cụ như CLI, rồi in số lần từng hồ sơ bị mở. Đọc hai lần thì luật và băm có thể xét hai nội dung khác nhau (#1535 F01).
+_DEM_MO = (
+    "import collections, os, runpy, sys\n"
+    "d = collections.Counter()\n"
+    "sys.addaudithook(lambda e, a: d.update([os.path.basename(str(a[0]))]) if e == 'open' else None)\n"
+    "sys.argv = sys.argv[1:]\n"
+    "try:\n    runpy.run_path(sys.argv[0], run_name='__main__')\n"
+    "finally:\n    print('MO', *[n for t, n in sorted(d.items()) if t.endswith('-land-evidence.yaml')])\n"
+)
+
+
 def _b2_lo(tool=TOOL):
     """{tên: (rc, {đường dẫn: trạng thái})} trên cây tạm chép NGUYÊN BYTE hai hồ sơ được miễn trừ. CLI thật, không tiêm."""
     that = {p: (TOOL.parent.parent / p).read_bytes() for p in MIEN_TRU_GIAO}
     x, kq = MIEN_TRU_GIAO[1], {}
     for ten, doi in (("nguyen", {}), ("them-chu-thich", {x: that[x] + b"# x\n"}), ("loi-khac", {x: that[x].replace(b"authorized_head_sha: ", b"authorized_head_sha: x", 1)}),
                      ("da-sua-dung", {x: that[x].replace(b"/pull/1614\n", b"/pull/1614#issuecomment-1\n", 1)}),
-                     ("het-landed", {x: that[x].replace(b"  landed: true\n", b"  landed: false\n", 1)})):
+                     ("het-landed", {x: that[x].replace(b"  landed: true\n", b"  landed: false\n", 1)}), ("la-thu-muc", {x: None})):
         assert not doi or doi[x] != that[x], f"{ten}: phép đổi không áp được"
         goc = _cay({**that, **doi})
         try:
             rc, j, _, err = _chay(goc, tool=tool)
             assert j is not None and "Traceback" not in err, f"{ten}: rc {rc}; {err[-200:]}"
             kq[ten] = (rc, tuple(t["trang_thai"] for t in j["tep"]))
+            if ten == "nguyen":
+                p = subprocess.run([sys.executable, "-B", "-c", _DEM_MO, str(tool), "--root", str(goc)], capture_output=True, text=True,
+                                   encoding="utf-8", timeout=120)
+                kq["so-lan-mo"] = (p.returncode, p.stdout.splitlines()[-1:])
         finally:
             shutil.rmtree(goc)
     return kq
 
 
-B2_CAN = {"nguyen": (0, ("MIEN_TRU", "MIEN_TRU")), **{t: (3, ("MIEN_TRU", "LOI")) for t in ("them-chu-thich", "loi-khac", "da-sua-dung", "het-landed")}}
+B2_CAN = {"nguyen": (0, ("MIEN_TRU", "MIEN_TRU")), **{t: (3, ("MIEN_TRU", "LOI")) for t in ("them-chu-thich", "loi-khac", "da-sua-dung", "het-landed")},
+          "la-thu-muc": (3, ("MIEN_TRU", "LOI", "LOI")), "so-lan-mo": (0, ["MO 1 1"])}
 
 
 def ca_b2_mien_tru_hang():
@@ -224,8 +240,9 @@ def ca_wp1535_cay_that():
 
 # (tên, cũ, mới, ĐÚNG tập ca con đổi kết quả)
 DOT_BIEN_WP1535 = [
-    ("bo_so_bam", ' or hashlib.sha256(tep.read_bytes()).hexdigest() != mien_tru[rel][0]):', "):", {"them-chu-thich", "loi-khac"}),
-    ("bo_muc_thua", 'trang_thai != "TRUOT" or hashlib', 'trang_thai == "TRUOT" and hashlib', {"da-sua-dung", "het-landed"}),
+    ("bo_so_bam", ' or bam != mien_tru[rel][0]):', "):", {"them-chu-thich", "loi-khac"}),
+    ("bo_muc_thua", 'trang_thai != "TRUOT" or bam', 'trang_thai == "TRUOT" and bam', {"da-sua-dung", "het-landed"}),
+    ("doc_hai_lan", " or bam != ", " or hashlib.sha256(tep.read_bytes()).hexdigest() != ", {"so-lan-mo"}),
 ]
 
 

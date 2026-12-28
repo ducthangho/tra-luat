@@ -17,10 +17,12 @@ _KHONG_CO, _CACHE_HOP, _KHOA_BC = object(), {"lanh", "am"}, {"luot", "phi_quan_s
 _RE_HEX40, _RE_HEX64 = re.compile(r"^[0-9a-f]{40}$"), re.compile(r"^[0-9a-f]{64}$")
 _RE_CHUOI_AN, _RE_CMT = re.compile(r'"(?:[^"\\]|\\.)*"'), re.compile(r"\s*/\*.*?\*/")
 _KHOA_DONG_BO = ("H", "tree", "nguon", "so_manh", "sha256_test", "van_tay_kiem_ke", "lenh", "goc_trace", "cwd_goc", "phien_ban")
-_KHOA_MAN = {"ca", "dot_bien", "symlink", *_KHOA_DONG_BO} - {"phien_ban"}
+_KHOA_NGUON = {"ci_yml_blob": _RE_HEX40, "harness_sha": _RE_HEX64}
+_KHOA_PHI = {"a_s", "a2_s"}
+_KHOA_MAN = {"ca", "dot_bien", "symlink", *_KHOA_DONG_BO}
 _KHOA_LUOT = {"ten", "ma_luot", "thu_tu", "trace", "atime", "co_lap", "cache", "khoa", *_KHOA_DONG_BO}
-_KHOA_ATIME = {"mount", "cung_mount", "doi_chung", "tep", "khoa", *_KHOA_DONG_BO}
-_KHOA_NEO = {"bam_manifest", "bam_bang_chung", "bam_phi_quan_sat"}
+_KHOA_ATIME = {"ma_luot", "mount", "cung_mount", "doi_chung", "tep", "khoa", *_KHOA_DONG_BO}
+_KHOA_NEO = {"bam_manifest", "bam_bang_chung", "bam_phi_quan_sat", "bam_canh_them"}
 _GOC_KHO = Path(__file__).resolve().parents[1]
 SuKien = namedtuple("SuKien", "pha ca pid kieu logic that goi")
 P0, PAT = ((None, 0),), ((0, 1),)   # (chỉ số dirfd, chỉ số đường)
@@ -295,31 +297,27 @@ def _sl_thuc(duong):   # bảng symlink thật cho fixture; /proc/self/exe khai 
     return sl
 
 # ---------------------------------------------------------------- bản đồ P5a2 (p5_map.v1)
-def _chuan(obj):
-    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-def _bam(obj):
-    return hashlib.sha256(obj if isinstance(obj, bytes) else _chuan(obj)).hexdigest()
-def _trong(p, goc):
-    p, goc = Path(p).resolve(), Path(goc).resolve()
-    return p == goc or goc in p.parents
-def _doc_json(p):
-    return json.loads(Path(p).read_text(encoding="utf-8"))
-def _duoi(p, x):
-    return p == x or p.startswith("/" if x == "/" else x + "/")
-def _cham(p, th, kieu, f):
-    return any(x == y or (x.startswith("/") and y.startswith("/") and (_duoi(y, x) or (kieu in ("liet_ke", "vang") and _duoi(x, y)))) for x in f for y in (p, th))
+def _chuan(obj): return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+def _bam(obj): return hashlib.sha256(obj if isinstance(obj, bytes) else _chuan(obj)).hexdigest()
+def _trong(p, goc): p, goc = Path(p).resolve(), Path(goc).resolve(); return p == goc or goc in p.parents
+def _doc_json(p): return json.loads(Path(p).read_text(encoding="utf-8"))
+def _duoi(p, x): return p == x or p.startswith("/" if x == "/" else x + "/")
+def _cham_tap(a_tap, kieu, b_tap):
+    return bool(a_tap & b_tap) or any(x.startswith("/") and y.startswith("/") and (_duoi(y, x) or (kieu in ("liet_ke", "vang", "khong_ro") and _duoi(x, y))) for x in b_tap for y in a_tap)
 def _la_so(v): return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 def _la_chuoi(v): return isinstance(v, str) and bool(v.strip())
+def _la_hex(rx): return lambda v: isinstance(v, str) and bool(rx.fullmatch(v))
+def _la_duong(v): return _la_chuoi(v) and v.startswith("/")
+_CHECKS_DB = {**dict.fromkeys(("H", "tree"), _la_hex(_RE_HEX40)), **dict.fromkeys(("sha256_test", "van_tay_kiem_ke"), _la_hex(_RE_HEX64)),
+              **dict.fromkeys(("goc_trace", "cwd_goc"), _la_duong), "lenh": _la_chuoi,
+              "so_manh": lambda v: type(v) is int and v > 0, "phien_ban": lambda v: (type(v) is int and v == 1) or v == "1"}
 def _loc_args(ten, raw):
     giu = {pi for _, pi in VI_TRI.get(ten, ())} | ({2 if ten == "readlinkat" else 1} if ten in ("readlink", "readlinkat") else set())
     phan, cur, sau = [], "", 0
     for manh in _RE_MANH.findall(raw):
         sau += (manh in "([{") - (manh in ")]}")
-        if manh == "," and sau == 0:
-            phan.append(cur)
-            cur = ""
-        else:
-            cur += manh
+        if manh == "," and sau == 0: phan.append(cur); cur = ""
+        else: cur += manh
     return ",".join(x if i in giu else _RE_CMT.sub("", _RE_CHUOI_AN.sub('""', x)) for i, x in enumerate(phan + [cur]))
 def _loc_trace(van_ban):
     """Bỏ nội dung đệm/tham số riêng tư trong trace, giữ đường dẫn và tính bất định."""
@@ -331,22 +329,30 @@ def _loc_trace(van_ban):
         elif (m := _RE_DONG.match(d)): ra.append(d[:m.start(3)] + _loc_args(m.group(2), m.group(3)) + d[m.end(3):])
         else: ra.append("<dong-la>")
     return "\n".join(ra)
-def _giai_duong_tap(duong, sl, bi_danh, th_ev=None):
+def _giai_duong_tap(duong, sl, bi_danh, th_ev=None, rev_bd=None):
     th, _ = _that(duong, sl) if isinstance(duong, str) and duong.startswith("/") else (None, ())
-    tap = ({posixpath.normpath(duong), th} if th is not None else set()) | ({th_ev} if th_ev is not None else set())
-    return th, tap | {bi_danh[k] for k in (th, duong, *(tap if th is not None else ())) if k is not None and k in bi_danh}
+    tap = ({posixpath.normpath(duong), th} if th is not None else set()) | ({th_ev} if th_ev is not None else set()) | ({bi_danh[duong]} if duong in bi_danh else set())
+    tap |= {bi_danh[k] for k in tuple(tap) if k in bi_danh}
+    if rev_bd:
+        for i in tuple(tap): tap |= rev_bd.get(i, ())
+        for b in (duong, th):
+            if isinstance(b, str) and b.startswith("/"):
+                tap |= {a + b[len(kp):] for kp, vp in bi_danh.items() if kp.startswith("/") and _duoi(b, kp) for a in rev_bd.get(vp, ()) if a.startswith("/")}
+    return th, tap
+def _kiem_nguon_sach(d): return {k: d[k] for k, rx in _KHOA_NGUON.items() if isinstance(d.get(k), str) and rx.fullmatch(d[k])} if isinstance(d, dict) else None
 def _kiem_man(man):
     if not isinstance(man, dict): return {}, [["manifest-khong-hop-le", ""]]
-    bd = ([["khoa-ngoai-schema", "manifest"]] if set(man) - _KHOA_MAN - {"bi_danh", "phien_ban"} else []) + [["manifest-thieu-khoa", k] for k in sorted(_KHOA_MAN) if k not in man]
-    checks = {**dict.fromkeys(("H", "tree"), lambda v: isinstance(v, str) and bool(_RE_HEX40.fullmatch(v))),
-              **dict.fromkeys(("sha256_test", "van_tay_kiem_ke"), lambda v: isinstance(v, str) and bool(_RE_HEX64.fullmatch(v))),
-              "lenh": _la_chuoi, "so_manh": lambda v: type(v) is int and v > 0, "phien_ban": lambda v: (type(v) is int and v == 1) or v == "1",
-              **dict.fromkeys(("goc_trace", "cwd_goc"), lambda v: _la_chuoi(v) and v.startswith("/")),
-              "nguon": lambda d: isinstance(d, dict) and bool(d) and all(_la_chuoi(a) and _la_chuoi(b) for a, b in d.items()),
-              "symlink": lambda d: isinstance(d, dict) and all(_la_chuoi(a) and a.startswith("/") and _la_chuoi(b) for a, b in d.items()),
+    bd = ([["khoa-ngoai-schema", "manifest"]] if set(man) - _KHOA_MAN - {"bi_danh"} else []) + [["manifest-thieu-khoa", k] for k in sorted(_KHOA_MAN) if k not in man]
+    checks = {**_CHECKS_DB, "symlink": lambda d: isinstance(d, dict) and all(_la_duong(a) and _la_chuoi(b) for a, b in d.items()),
               "bi_danh": lambda d: isinstance(d, dict) and all(_la_chuoi(a) and _la_chuoi(b) for a, b in d.items())}
     sach = {k: (dict(man[k]) if isinstance(man[k], dict) else man[k]) for k, ok in checks.items() if k in man and ok(man[k])}
     bd += [["manifest-sai-kieu", k] for k, ok in checks.items() if k in man and not ok(man[k])]
+    if "nguon" in man:
+        if (ns := _kiem_nguon_sach(man["nguon"])) is None: bd.append(["manifest-sai-kieu", "nguon"])
+        else:
+            if set(man["nguon"]) - set(_KHOA_NGUON): bd.append(["khoa-ngoai-schema", "manifest.nguon"])
+            bd += [["manifest-thieu-khoa" if k not in man["nguon"] else "manifest-sai-kieu", f"nguon.{k}"] for k in _KHOA_NGUON if k not in ns]
+            sach["nguon"] = ns
     if "ca" in man:
         ids = man["ca"]
         if isinstance(ids, list) and ids and all(_la_chuoi(c) for c in ids) and len(set(ids)) == len(ids): sach["ca"] = list(ids)
@@ -356,7 +362,7 @@ def _kiem_man(man):
     elif "dot_bien" in man:
         for ten, db in man["dot_bien"].items():
             if not _la_chuoi(ten) or not isinstance(db, dict) or not _la_chuoi(db.get("tep")) or not _la_chuoi(db.get("dich")) or (ids_set and db["dich"] not in ids_set):
-                bd.append(["manifest-sai-kieu", f"dot_bien.{ten}"]); continue
+                bd.append(["manifest-sai-kieu", "dot_bien"]); continue
             if set(db) - {"tep", "dich", "phu_thuoc", "bien"}: bd.append(["khoa-ngoai-schema", f"dot_bien.{ten}"])
             muc = {"tep": db["tep"], "dich": db["dich"]}
             for ok_k, ok_fn in (("phu_thuoc", lambda v: isinstance(v, list) and all(_la_chuoi(x) for x in v)), ("bien", _la_chuoi)):
@@ -367,54 +373,102 @@ def _kiem_man(man):
         sach["dot_bien"] = dbs
     return sach, bd
 def _kiem_khoa_dong_bo(obj, man, ma_man, lop, nhan, bd):
-    bd += [[lop, f"{nhan}:{k}"] for k in _KHOA_DONG_BO if k in obj and (k not in man or _bam(obj[k]) != _bam(man[k]))]
+    sach = {"khoa": obj["khoa"]} if "khoa" in obj and _la_hex(_RE_HEX64)(obj["khoa"]) else {}
     if "khoa" in obj and obj["khoa"] != ma_man: bd.append([lop, f"{nhan}:khoa"])
+    co_khoa = sach.get("khoa") == ma_man
+    for k in _KHOA_DONG_BO:
+        if k not in obj:
+            if not co_khoa: bd.append([lop, f"{nhan}:thieu:{k}"])
+            continue
+        if k == "nguon":
+            if (ns := _kiem_nguon_sach(obj[k])) is not None:
+                sach["nguon"] = ns
+                if set(obj[k]) - set(_KHOA_NGUON): bd.append(["khoa-ngoai-schema", f"{nhan}.nguon"])
+            ok = ns is not None and len(ns) == len(_KHOA_NGUON) and set(obj[k]) == set(_KHOA_NGUON)
+        elif (ok := _CHECKS_DB[k](obj[k])): sach[k] = obj[k]
+        if not ok or k not in man or _bam(sach.get(k)) != _bam(man[k]): bd.append([lop, f"{nhan}:{k}"])
+    return sach
 def _kiem_phi(phi):
     if not isinstance(phi, dict): return None, [[("thieu-phi-quan-sat" if phi is None else "phi-quan-sat-khong-hop-le"), ""]]
-    bd = ([["khoa-ngoai-schema", "phi_quan_sat"]] if "doi_chung" in phi else []) + [["thieu-phi-quan-sat", k] for k in ("a_s", "a2_s") if k not in phi]
-    sach = {k: v for k, v in phi.items() if k != "doi_chung" and _la_chuoi(k) and _la_so(v) and v >= 0}
-    bd += [["phi-quan-sat-khong-hop-le", str(k)[:40]] for k in phi if k != "doi_chung" and k not in sach]
-    return sach, bd
-def tao_neo(man, bc):
-    return {"bam_manifest": _bam(man), "bam_bang_chung": _bam(bc), "bam_phi_quan_sat": _bam(bc.get("phi_quan_sat"))}
-
+    bd = ([["khoa-ngoai-schema", "phi_quan_sat"]] if set(phi) - _KHOA_PHI else []) + [["thieu-phi-quan-sat", k] for k in sorted(_KHOA_PHI) if k not in phi]
+    sach = {k: phi[k] for k in sorted(_KHOA_PHI) if k in phi and _la_so(phi[k]) and phi[k] >= 0}
+    return sach, bd + [["phi-quan-sat-khong-hop-le", k] for k in sorted(_KHOA_PHI) if k in phi and k not in sach]
+def _loc_canh_them(canh_them):
+    if not isinstance(canh_them, (list, tuple)): return [], [["canh-them-khong-hop-le", ""]]
+    sach, bd = set(), []
+    for m in canh_them:
+        if isinstance(m, (list, tuple)) and len(m) == 3 and isinstance(m[0], str) and isinstance(m[1], str) and (m[2] is None or isinstance(m[2], str)):
+            sach.add((m[0], m[1], "" if m[2] is None else m[2]))
+        else: bd.append(["canh-them-khong-hop-le", ""])
+    return [list(e) for e in sorted(sach)], bd
+def _kiem_ma(obj, ten, ma_da, bd, dich):
+    if not _la_chuoi(ma := obj.get("ma_luot")): bd.append(["thieu-ma-luot", ten]); return
+    dich["ma_luot"] = ma
+    if ma in ma_da: bd.append(["luot-khong-tach-biet", ten])
+    else: ma_da.add(ma)
+def _loc_atime(at, man_sach, ma_man, ten, tep_ids, ma_da, bd):
+    if not isinstance(at, dict): bd.append(["thieu-atime" if at is None else "atime-khong-hop-le", ten]); return None, None
+    if set(at) - _KHOA_ATIME: bd.append(["khoa-ngoai-schema", f"atime:{ten}"])
+    a_s = _kiem_khoa_dong_bo(at, man_sach, ma_man, "khoa-atime-lech", ten, bd)
+    _kiem_ma(at, f"atime:{ten}", ma_da, bd, a_s)
+    mount, dc, doi = at.get("mount"), at.get("doi_chung"), None
+    if mount in MOUNTS_ATIME: a_s["mount"] = mount
+    else: bd.append(["atime-mount-la", ten])
+    if type(at.get("cung_mount")) is bool: a_s["cung_mount"] = at["cung_mount"]
+    if a_s.get("cung_mount") is not True: bd.append(["atime-khac-mount", ten])
+    if isinstance(dc, list) and len(dc) == 2 and all(_la_so(v) for v in dc):
+        a_s["doi_chung"], doi = [dc[0], dc[1]], dc[1] > dc[0]
+        if dc[1] < dc[0]: bd.append(["atime-doi-chung-giam", ten])
+        if mount in MOUNTS_ATIME and doi != (mount != "noatime"): bd.append(["atime-mau-thuan", mount])
+    else: bd.append(["atime-khong-hop-le", ten])
+    if isinstance(at.get("tep"), list):
+        a_s["tep"] = []
+        for m in at["tep"]:
+            if not isinstance(m, list) or len(m) != 4: bd.append(["atime-khong-hop-le", ten])
+            elif not isinstance(m[0], str) or m[0] not in tep_ids: bd.append(["ca-ngoai-manifest", f"atime:{ten}"])
+            elif not _la_duong(m[1]) or not _la_so(m[2]) or not _la_so(m[3]): bd.append(["atime-khong-hop-le", f"{ten}:{m[0]}"])
+            else: a_s["tep"].append(list(m))
+    elif "tep" in at: bd.append(["atime-khong-hop-le", ten])
+    return a_s, doi
+def tao_neo(man, bc, canh_them=()):
+    return {"bam_manifest": _bam(man), "bam_bang_chung": _bam(bc), "bam_phi_quan_sat": _bam(bc.get("phi_quan_sat")), "bam_canh_them": _bam(_loc_canh_them(canh_them)[0])}
 def dung_ban_do(man, bc, canh_them=()):
     """Dựng gói p5_map.v1 từ manifest + bằng chứng. `canh_them`: [[x, y, lý do]] cạnh bảo thủ thêm tay."""
-    if not isinstance(man, dict) or not isinstance(bc, dict) or not isinstance(bc.get("luot"), list):
-        raise TypeError("manifest/bang_chung khong hop le")
+    if not isinstance(man, dict) or not isinstance(bc, dict) or not isinstance(bc.get("luot"), list): raise TypeError("manifest/bang_chung khong hop le")
     man_sach, bd = _kiem_man(man)
     if set(bc) - _KHOA_BC: bd.append(["khoa-ngoai-schema", "bang_chung"])
     ids, sl, bi_danh, ma_man = list(man_sach.get("ca", ())), man_sach.get("symlink", {}), man_sach.get("bi_danh", {}), _bam(man_sach)
-    phi_sach, bd_phi = _kiem_phi(bc.get("phi_quan_sat"))
-    bd.extend(bd_phi)
+    rev_bd, gt_cache = {}, {}
+    for kp, vp in bi_danh.items(): rev_bd.setdefault(vp, set()).add(kp)
+    giai = lambda d, te=None: gt_cache.get((d, te)) or gt_cache.setdefault((d, te), _giai_duong_tap(d, sl, bi_danh, te, rev_bd))
+    phi_sach, bd_phi = _kiem_phi(bc.get("phi_quan_sat")); bd.extend(bd_phi)
     co_luot_du = co_goc = co_dao = False
     caches_du, co_lap_da, ten_da, ma_luot_da, pid_da, luot_sach = set(), set(), set(), set(), set(), []
     if not bc["luot"]: bd.append(["thieu-luot", ""])
-    tep, canh, bao_thu, chung, chung_tap, dc_atime, doc_kenh = {c: set() for c in ids}, set(), set(), set(), set(), [], {}
+    tep, canh, bao_thu, chung, chung_sk, dc_atime, doc_kenh = {c: set() for c in ids}, set(), set(), set(), set(), [], {}
     for luot in bc["luot"]:
         if not isinstance(luot, dict) or not _la_chuoi(luot.get("ten")) or not isinstance(luot.get("thu_tu"), list) or not isinstance(luot.get("trace"), str):
             bd.append(["luot-khong-hop-le", ""]); continue
-        ten_luot, tt, co_lap = luot["ten"], list(luot["thu_tu"]), bool(luot.get("co_lap"))
+        ten_luot, tt_raw, co_lap = luot["ten"], luot["thu_tu"], False
         if set(luot) - _KHOA_LUOT: bd.append(["khoa-ngoai-schema", f"luot:{ten_luot}"])
         if ten_luot in ten_da: bd.append(["luot-trung-ten", ten_luot])
-        ten_da.add(ten_luot)
-        _kiem_khoa_dong_bo(luot, man_sach, ma_man, "khoa-luot-lech", ten_luot, bd)
-        ma_luot, cache, tr_sach = luot.get("ma_luot"), luot.get("cache"), _loc_trace(luot["trace"])
-        if not _la_chuoi(ma_luot): bd.append(["thieu-ma-luot", ten_luot])
-        elif ma_luot in ma_luot_da: bd.append(["luot-khong-tach-biet", ten_luot])
-        else: ma_luot_da.add(ma_luot)
-        if cache is not None and cache not in _CACHE_HOP: bd.append(["cache-khong-hop-le", ten_luot])
+        else: ten_da.add(ten_luot)
+        ls = _kiem_khoa_dong_bo(luot, man_sach, ma_man, "khoa-luot-lech", ten_luot, bd)
+        tr_sach = _loc_trace(luot["trace"]); ls.update(ten=ten_luot, trace=tr_sach)
+        _kiem_ma(luot, ten_luot, ma_luot_da, bd, ls)
+        if (cache := luot.get("cache")) in _CACHE_HOP: ls["cache"] = cache
+        elif cache is not None: bd.append(["cache-khong-hop-le", ten_luot])
+        if "co_lap" in luot:
+            if type(luot["co_lap"]) is bool: co_lap = ls["co_lap"] = luot["co_lap"]
+            else: bd.append(["luot-khong-hop-le", f"{ten_luot}:co_lap"])
         if (m_pid := re.match(r"^(\d+)\s", tr_sach)):
             if m_pid.group(1) in pid_da: bd.append(["luot-khong-tach-biet", ten_luot])
             pid_da.add(m_pid.group(1))
-        at, ls = luot.get("atime"), {k: luot[k] for k in _KHOA_LUOT if k in luot and k not in ("trace", "atime")}
-        ls["trace"] = tr_sach
-        if isinstance(at, dict):
-            if set(at) - _KHOA_ATIME: bd.append(["khoa-ngoai-schema", f"atime:{ten_luot}"])
-            ls["atime"] = {k: at[k] for k in _KHOA_ATIME if k in at}
-        else: bd.append(["thieu-atime" if at is None else "atime-khong-hop-le", ten_luot])
+        ls["thu_tu"] = tt = [c for c in tt_raw if isinstance(c, str) and c in tep]
+        at_sach, doi = _loc_atime(luot.get("atime"), man_sach, ma_man, ten_luot, tep, ma_luot_da, bd)
+        if at_sach is not None: ls["atime"] = at_sach
         luot_sach.append(ls)
-        if not ((len(tt) == 1 and tt[0] in tep) if co_lap else (bool(ids) and sorted(tt) == sorted(ids) and len(set(tt)) == len(tt))):
+        if not (len(tt) == len(tt_raw) and (len(tt) == 1 if co_lap else bool(ids) and sorted(tt) == sorted(ids) and len(set(tt)) == len(tt))):
             bd.append(["thu-tu-khong-hop-le", ten_luot]); continue
         if co_lap: co_lap_da.add(tt[0])
         else:
@@ -425,120 +479,97 @@ def dung_ban_do(man, bc, canh_them=()):
         if kq_tr["cua_so"] != tt: bd.append(["thu-tu-lech" if sorted(kq_tr["cua_so"]) == sorted(tt) else "thieu-cua-so", ten_luot])
         ev = {c: set() for c in tt}
         for sk in kq_tr["su_kien"]:
-            if sk.ca is None: chung.update((sk.logic, sk.that)); chung_tap |= _giai_duong_tap(sk.logic, sl, bi_danh, sk.that)[1]
-            elif sk.ca not in ev: bd.append(["ca-ngoai-manifest", sk.ca])
+            if sk.ca is None: chung.update((sk.logic, sk.that)); chung_sk.add((sk.logic, sk.that, sk.kieu))
+            elif sk.ca not in ev: bd.append(["ca-ngoai-manifest", ten_luot])
             else: ev[sk.ca].add((sk.logic, sk.that, sk.kieu)); tep[sk.ca].add((sk.logic, sk.that, sk.kieu))
-        if isinstance(at, dict):
-            _kiem_khoa_dong_bo(at, man_sach, ma_man, "khoa-atime-lech", ten_luot, bd)
-            dc, mount = at.get("doi_chung"), at.get("mount")
-            if mount not in MOUNTS_ATIME: bd.append(["atime-mount-la", str(mount)])
-            elif not isinstance(dc, list) or len(dc) != 2 or not all(_la_so(v) for v in dc): bd.append(["atime-khong-hop-le", ten_luot])
-            else:
-                if at.get("cung_mount") is not True: bd.append(["atime-khac-mount", ten_luot])
-                if dc[1] < dc[0]: bd.append(["atime-doi-chung-giam", ten_luot])
-                doi = dc[1] > dc[0]
-                if doi != (mount != "noatime"): bd.append(["atime-mau-thuan", mount])
-                tep_at = at.get("tep") if isinstance(at.get("tep"), list) and at.get("tep") else ()
-                if not tep_at: bd.append(["atime-thieu-tep", ten_luot])
-                for muc_at in tep_at:
-                    if not isinstance(muc_at, list) or len(muc_at) != 4: bd.append(["atime-khong-hop-le", ten_luot]); continue
-                    ca, p, a0, a1 = muc_at
-                    if not isinstance(ca, str) or ca not in ev: bd.append(["ca-ngoai-manifest", f"atime:{ca}"]); continue
-                    if not _la_chuoi(p) or not _la_so(a0) or not _la_so(a1): bd.append(["atime-khong-hop-le", f"{ten_luot}:{ca}"]); continue
-                    if a1 < a0: bd.append(["atime-tep-giam", f"{ten_luot}:{ca}"])
-                    th_a, p_tap = _giai_duong_tap(p, sl, bi_danh)
-                    if th_a is None: bd.append(["duong-khong-giai", f"atime:{ten_luot}:{ca}"]); p_tap = {p}
-                    ev_p = [k for pp, th, k in ev[ca] if p_tap & _giai_duong_tap(pp, sl, bi_danh, th)[1]]
-                    doc, meta = any(k in ("doc", "thuc_thi", "liet_ke") for k in ev_p), any(k in ("meta", "vang", "khong_ro") for k in ev_p)
-                    lop = ("khop" if doc else "chi-atime") if a1 > a0 else \
-                        ("chi-strace-khong-giai-thich" if mount == "strictatime" and doi else "chi-strace-" + mount) if doc else \
-                        "chi-strace-meta" if meta else "khong-truy-cap"
-                    dc_atime.append([ten_luot, ca, p, lop])
-                    if lop == "chi-atime":
-                        th_luu = bi_danh.get(th_a, th_a) if th_a is not None else p
-                        ev[ca].add((p, th_luu, "doc")); tep[ca].add((p, th_luu, "doc"))
-                    if lop in ("chi-atime", "chi-strace-khong-giai-thich"): bd.append(["chenh-lech-atime", f"{ca}:{p}:{lop}"])
+        if at_sach is not None:
+            mount, tep_at = at_sach.get("mount"), at_sach.get("tep") or ()
+            if not tep_at: bd.append(["atime-thieu-tep", ten_luot])
+            for ca, p, a0, a1 in tep_at:
+                if ca not in ev: bd.append(["ca-ngoai-manifest", f"atime:{ten_luot}"]); continue
+                if a1 < a0: bd.append(["atime-tep-giam", f"{ten_luot}:{ca}"])
+                if a1 > a0 and (mount == "noatime" or doi is False): bd.append(["atime-mau-thuan", f"{ten_luot}:{ca}:{p}"])
+                th_a, p_tap = giai(p)
+                if th_a is None: bd.append(["duong-khong-giai", f"atime:{ten_luot}:{ca}"]); p_tap = {p}
+                ev_p = [k for pp, th, k in ev[ca] if p_tap & giai(pp, th)[1]]
+                doc, meta = any(k in ("doc", "thuc_thi", "liet_ke") for k in ev_p), any(k in ("meta", "vang", "khong_ro") for k in ev_p)
+                lop = ("khop" if doc else "chi-atime") if a1 > a0 else (("chi-strace-khong-giai-thich" if mount == "strictatime" and doi else "chi-strace-" + (mount or "khong-ro")) if doc else ("chi-strace-meta" if meta else "khong-truy-cap"))
+                dc_atime.append([ten_luot, ca, p, lop])
+                if lop == "chi-atime":
+                    th_luu = bi_danh.get(th_a, th_a) if th_a is not None else p
+                    ev[ca].add((p, th_luu, "doc")); tep[ca].add((p, th_luu, "doc"))
+                if lop in ("chi-atime", "chi-strace-khong-giai-thich"): bd.append(["chenh-lech-atime", f"{ca}:{p}:{lop}"])
         ghi_truoc, wk, doc_luot = {}, {}, set()
         for ca in tt:
             for p, th, kieu in ev[ca]:
-                if kieu not in DOC_KIEU: continue
-                r_tap = _giai_duong_tap(p, sl, bi_danh, th)[1]
-                for (w_ca, w_key), w_tap in ghi_truoc.items():
-                    if w_ca == ca: continue
-                    if r_tap & w_tap: canh.add((w_ca, ca, "tep:" + (p if p in w_tap else th if th in w_tap else w_key)))
-                    elif any(a.startswith("/") and b.startswith("/") and ((kieu in ("liet_ke", "vang") and _duoi(a, b)) or _duoi(b, a)) for a in w_tap for b in r_tap):
-                        canh.add((w_ca, ca, "tep:" + w_key))
+                if kieu in DOC_KIEU:
+                    r_tap = giai(p, th)[1]
+                    canh.update((w_ca, ca, "tep:" + (p if p in w_tap else th if th in w_tap else w_key)) for (w_ca, w_key), w_tap in ghi_truoc.items() if w_ca != ca and _cham_tap(r_tap, kieu, w_tap))
             for p, th, kieu in ev[ca]:
-                if kieu in GHI_KIEU: ghi_truoc.setdefault((ca, p), set()).update(_giai_duong_tap(p, sl, bi_danh, th)[1])
+                if kieu in GHI_KIEU: ghi_truoc.setdefault((ca, p), set()).update(giai(p, th)[1])
             for c, op, ten, _ in kq_tr["kenh"]:
-                if c != ca: continue
-                if op == "doc": canh.update((w, ca, "kenh:" + ten) for w in wk.get(ten, ()) if w != ca); doc_kenh.setdefault(ten, set()).add(ca); doc_luot.add(ten)
-                elif op == "ghi": wk.setdefault(ten, []).append(ca)
+                if c == ca and op == "doc": canh.update((w, ca, "kenh:" + ten) for w in wk.get(ten, ()) if w != ca); doc_kenh.setdefault(ten, set()).add(ca); doc_luot.add(ten)
+                elif c == ca and op == "ghi": wk.setdefault(ten, []).append(ca)
         for ten, ws in wk.items():
             for w in ws if ten not in doc_luot else ():
-                for sau in tt[tt.index(w) + 1:]:
-                    canh.add((w, sau, "bao_thu")); bao_thu.add((w, sau, "kenh-khong-quan-sat-doc:" + ten, "tu_dong"))
+                for sau in tt[tt.index(w) + 1:]: canh.add((w, sau, "bao_thu")); bao_thu.add((w, sau, "kenh-khong-quan-sat-doc:" + ten, "tu_dong"))
     if bc["luot"]:
         thieu_cl = [c for c in ids if c not in co_lap_da]
-        bd += [[ma, ct] for dk, ma, ct in (
-            (not co_luot_du, "thieu-luot-du", ""), (not co_goc, "thieu-luot-goc", ""), (not co_dao, "thieu-luot-dao", ""),
-            (bool(thieu_cl), "thieu-co-lap", ",".join(thieu_cl)),
-            (bool(_CACHE_HOP - caches_du), "thieu-cache-lanh-am", ",".join(sorted(_CACHE_HOP - caches_du)))) if dk]
-    for x, y, ly in canh_them:
+        bd += [[ma, ct] for dk, ma, ct in ((not co_luot_du, "thieu-luot-du", ""), (not co_goc, "thieu-luot-goc", ""), (not co_dao, "thieu-luot-dao", ""),
+            (bool(thieu_cl), "thieu-co-lap", ",".join(thieu_cl)), (bool(_CACHE_HOP - caches_du), "thieu-cache-lanh-am", ",".join(sorted(_CACHE_HOP - caches_du)))) if dk]
+    them_sach, bd_them = _loc_canh_them(canh_them); bd.extend(bd_them)
+    for x, y, ly in them_sach:
         if x not in tep or y not in tep: bd.append(["canh-them-id-la", f"{x}>{y}"]); continue
-        if not _la_chuoi(ly): bd.append(["canh-them-khong-ly-do", f"{x}>{y}"]); ly = "" if ly is None else str(ly)
+        if not _la_chuoi(ly): bd.append(["canh-them-khong-ly-do", f"{x}>{y}"])
         canh.add((x, y, "bao_thu")); bao_thu.add((x, y, ly, "them"))
-    sau, tu, cha = {c: {y for x, y, _ in canh if x == c} for c in ids}, {}, {c: c for c in ids}
-    for c in ids:
+    sau, cha = {c: {y for x, y, _ in canh if x == c} for c in ids}, {c: c for c in ids}
+    def _go_sau(c):
         da, ngan = set(), list(sau[c])
         while ngan:
             if (y := ngan.pop()) not in da: da.add(y); ngan.extend(sau.get(y, ()))
-        tu[c] = da
-    def goc(c):
+        return da
+    tu = {c: _go_sau(c) for c in ids}
+    def _goc(c):
         while cha[c] != c: c = cha[c]
         return c
     for x, y, _ in canh:
-        if x in cha and y in cha: cha[goc(x)] = goc(y)
+        if x in cha and y in cha: cha[_goc(x)] = _goc(y)
     nhom = {}
-    for c in ids: nhom.setdefault(goc(c), []).append(c)
+    for c in ids: nhom.setdefault(_goc(c), []).append(c)
+    chung_tap = [(giai(p, th), k) for p, th, k in chung_sk]
+    if (chung_loi := any(th_s is None for (th_s, _), _ in chung_tap)): bd.append(["duong-khong-giai", "chung"])
     anh_xa = {}
     for ten, db in man_sach.get("dot_bien", {}).items():
         f_all, f_loi = set(), False
         for x in [db["tep"], *db.get("phu_thuoc", [])]:
-            th_x, tx = _giai_duong_tap(posixpath.join(man_sach.get("goc_trace", "/"), x), sl, bi_danh)
+            th_x, tx = giai(posixpath.join(man_sach.get("goc_trace", "/"), x))
             if th_x is None: bd.append(["duong-khong-giai", f"dot_bien:{ten}:{x}"]); f_loi = True
             else: f_all |= tx
-        ly, cham = [], {c for c in ids if any(_cham(p, th, k, f_all) for p, th, k in tep[c])}
-        if f_loi or any(_cham(p, p, "doc", f_all) for p in chung_tap):
-            cham, ly = set(ids), ly + (["duong-khong-giai"] if f_loi else ["nap-ngoai-cua-so"])
+        ly, cham = [], {c for c in ids if any(_cham_tap(giai(p, th)[1], k, f_all) for p, th, k in tep[c])}
+        if f_loi or chung_loi or any(_cham_tap(ts, k_s, f_all) for (_, ts), k_s in chung_tap):
+            cham, ly = set(ids), ly + (["duong-khong-giai"] if f_loi or chung_loi else ["nap-ngoai-cua-so"])
         if db.get("bien"):
             if db["bien"] in doc_kenh: cham |= doc_kenh[db["bien"]]
             else: cham, ly = set(ids), ly + ["bien-khong-quan-sat:" + db["bien"]]
         if db["dich"] not in cham: bd.append(["dich-khong-cham", ten])
-        nhom_cham = {goc(c) for c in cham}
-        anh_xa[ten] = {"ca": [c for c in ids if goc(c) in nhom_cham], "ly_do": ly}
-    bc_sach = {"luot": luot_sach, **({"phi_quan_sat": dict(phi_sach)} if phi_sach is not None else {})}
-    return dong_goi({"manifest": man_sach, "bang_chung": bc_sach, "thu_tu": ids,
-                     "canh_tep": {c: sorted(list(e) for e in tep[c]) for c in ids}, "canh_ca": sorted(list(e) for e in canh),
+        nhom_cham = {_goc(c) for c in cham}; anh_xa[ten] = {"ca": [c for c in ids if _goc(c) in nhom_cham], "ly_do": ly}
+    return dong_goi({"manifest": man_sach, "bang_chung": {"luot": luot_sach, **({"phi_quan_sat": dict(phi_sach)} if phi_sach is not None else {})},
+                     "thu_tu": ids, "canh_tep": {c: sorted(list(e) for e in tep[c]) for c in ids}, "canh_ca": sorted(list(e) for e in canh),
                      "bao_dong": sorted([x, y] for x in ids for y in tu[x]), "nhom": sorted(nhom.values(), key=lambda g: ids.index(g[0])),
-                     "canh_bao_thu": sorted(list(e) for e in bao_thu), "phu_thuoc_chung": sorted(chung),
-                     "doi_chieu_atime": dc_atime, "bat_dinh": bd, "anh_xa": None if bd else anh_xa,
-                     "phi_quan_sat": dict(phi_sach) if phi_sach is not None else None, "hop_le": not bd})
-
+                     "canh_bao_thu": sorted(list(e) for e in bao_thu), "phu_thuoc_chung": sorted(chung), "doi_chieu_atime": dc_atime,
+                     "bat_dinh": bd, "anh_xa": None if bd else anh_xa, "phi_quan_sat": dict(phi_sach) if phi_sach is not None else None, "hop_le": not bd})
 def dong_goi(tp):
-    bam = {k: _bam(tp[k]) for k in THANH_PHAN}
-    return {"schema": SCHEMA, "thanh_phan": tp, "bam": bam, "bam_goi": _bam(bam)}
-
+    return {"schema": SCHEMA, "thanh_phan": tp, "bam": (b := {k: _bam(tp[k]) for k in THANH_PHAN}), "bam_goi": _bam(b)}
 def kiem_goi(goi, man_ngoai=_KHONG_CO, neo=_KHONG_CO):
     """Danh sách lỗi (rỗng = toàn vẹn). Kiểm neo ngoài, manifest, phí rồi dựng lại từ bằng chứng đã lọc."""
     if not isinstance(goi, dict) or goi.get("schema") != SCHEMA: return ["schema"]
     if set(goi) != KHOA_GOI: return ["khung-goi-la"]
-    tp = goi.get("thanh_phan")
-    if not isinstance(tp, dict) or set(tp) != set(THANH_PHAN): return ["thanh-phan-la"]
+    if not isinstance((tp := goi.get("thanh_phan")), dict) or set(tp) != set(THANH_PHAN): return ["thanh-phan-la"]
     bam = goi.get("bam") if isinstance(goi.get("bam"), dict) else {}
     loi = [f"bam-lech:{k}" for k in THANH_PHAN if bam.get(k) != _bam(tp[k])] + (["bam-la"] if set(bam) != set(THANH_PHAN) else []) + (["bam-goi-lech"] if goi.get("bam_goi") != _bam(bam) else [])
+    neo_ok = neo is not _KHONG_CO and isinstance(neo, dict) and set(neo) == _KHOA_NEO and all(_la_hex(_RE_HEX64)(v) for v in neo.values())
     if neo is not _KHONG_CO:
-        if not isinstance(neo, dict) or set(neo) != _KHOA_NEO or not all(isinstance(v, str) and _RE_HEX64.fullmatch(v) for v in neo.values()): loi.append("neo-khong-hop-le")
+        if not neo_ok: loi.append("neo-khong-hop-le")
         else: loi += [ma for k, ma in (("phi_quan_sat", "neo-phi-lech"), ("manifest", "neo-manifest-lech"), ("bang_chung", "neo-bang-chung-lech")) if _bam(tp[k]) != neo["bam_" + k]]
     if man_ngoai is not _KHONG_CO:
         if not isinstance(man_ngoai, dict): loi.append("manifest-khong-hop-le")
@@ -549,8 +580,9 @@ def kiem_goi(goi, man_ngoai=_KHONG_CO, neo=_KHONG_CO):
         loi += [f"trace-chua-loc:{li.get('ten', '')}" for li in (bc_tp.get("luot") if isinstance(bc_tp.get("luot"), list) else ()) if isinstance(li, dict) and isinstance(li.get("trace"), str) and _loc_trace(li["trace"]) != li["trace"]]
     cbt = tp["canh_bao_thu"]
     if not isinstance(cbt, list) or not all(isinstance(c, list) and len(c) == 4 and all(isinstance(v, str) for v in c) for c in cbt): return loi + ["canh-bao-thu-hong"]
+    them = _loc_canh_them([c[:3] for c in cbt if c[3] == "them"])[0]
+    if neo_ok and _bam(them) != neo["bam_canh_them"]: loi.append("neo-canh-them-lech")
     try:
-        them = [c[:3] for c in cbt if c[3] == "them"]
         loi += [f"canh-them-khong-ly-do:{x}>{y}" for x, y, ly in them if not ly.strip()]
         lai = dung_ban_do(tp["manifest"], tp["bang_chung"], them)["thanh_phan"]
         if tp["thu_tu"] != lai["thu_tu"]: loi.append("thieu-id" if set(lai["thu_tu"]) - (set(tp["thu_tu"]) if isinstance(tp["thu_tu"], list) else set()) else "thu-tu-lech")
@@ -727,49 +759,33 @@ def r02_hoi_quy():
         r, ly, sk = t_z(th(p_r, ok, ""), ("read",))
         _dam(r["hop_le"] and sk and sk[-1] == ("102", "doc", "/k/old"), f"F9 ok: {ly}")
 def _fx_man_p5a2():
-    return {"H": "a" * 40, "tree": "b" * 40, "ca": ["t_x", "t_y", "t_z", "t_w"], "goc_trace": "/k", "cwd_goc": "/k",
+    return {"phien_ban": 1, "H": "a" * 40, "tree": "b" * 40, "ca": ["t_x", "t_y", "t_z", "t_w"], "goc_trace": "/k", "cwd_goc": "/k",
             "dot_bien": {"m1": {"tep": "ops/x.py", "dich": "t_z"}, "m2": {"tep": "w.txt", "dich": "t_w"},
                          "m3": {"tep": "ops/cong_cu_test.py", "dich": "t_x"}},
             "symlink": {"/k/lnk": "/k/data"}, "nguon": {"ci_yml_blob": "c" * 40, "harness_sha": "d" * 64},
             "lenh": "python ops/cong_cu_test.py", "van_tay_kiem_ke": "e" * 64, "sha256_test": "f" * 64, "so_manh": 8}
-
-
-def _fx_trace_p5a2():
-    m = lambda loai, i: f'100 stat("{MOC}{loai}/{i}", 0x1) = -1 ENOENT (No such file or directory)'
-    return ['100 execve("/usr/bin/py", ["py", "h.py"], 0x7ffd /* 3 vars */) = 0', m("pha", "nap"),
-            '100 openat(AT_FDCWD, "/k/ops/cong_cu_test.py", O_RDONLY|O_CLOEXEC) = 3', '100 close(3) = 0',
-            m("vao", "t_x"), '100 openat(AT_FDCWD, "tmp/T", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 3',
-            '100 write(3, "v", 1) = 1', '100 close(3) = 0', m("ra", "t_x"),
-            m("vao", "t_y"), '100 openat(AT_FDCWD, "/k/tmp/T", O_RDONLY) = 3',
-            '100 clone(child_stack=NULL, flags=CLONE_CHILD_SETTID|SIGCHLD) = 101', '101 read(3, "v", 1) = 1',
-            '101 +++ exited with 0 +++', '100 readlink("/k/lnk", "/k/data", 64) = 7',
-            '100 openat(AT_FDCWD, "/k/lnk/f", O_RDONLY) = 4', '100 close(4) = 0', m("ghi", "V"), m("ra", "t_y"),
-            m("vao", "t_z"), m("doc", "V"),
-            '100 newfstatat(AT_FDCWD, "/k/ops/x.py", {st_mode=S_IFREG|0644, st_size=1, ...}, 0) = 0',
-            '100 openat(AT_FDCWD, "/k/khong_co", O_RDONLY) = -1 ENOENT (No such file or directory)',
-            '100 openat(AT_FDCWD, "/k/dir", O_RDONLY|O_DIRECTORY) = 4', '100 getdents64(4, 0x55 /* 3 entries */, 32768) = 72',
-            m("ra", "t_z"), m("vao", "t_w"), '100 openat(AT_FDCWD, "/k/w.txt", O_RDONLY) = 5', '100 read(5, "w", 1) = 1',
-            m("ra", "t_w"), '100 +++ exited with 0 +++']
-
-
+_M_OP = {
+    "t_x": ['PID openat(AT_FDCWD, "/k/tmp/T", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 3', 'PID close(3) = 0'],
+    "t_y": ['PID openat(AT_FDCWD, "/k/tmp/T", O_RDONLY) = 3', 'PID close(3) = 0', 'PID readlink("/k/lnk", "/k/data", 64) = 7', 'PID openat(AT_FDCWD, "/k/lnk/f", O_RDONLY) = 4', 'PID close(4) = 0', f'PID stat("{MOC}ghi/V", 0x1) = -1 ENOENT'],
+    "t_z": [f'PID stat("{MOC}doc/V", 0x1) = -1 ENOENT', 'PID newfstatat(AT_FDCWD, "/k/ops/x.py", {}, 0) = 0', 'PID openat(AT_FDCWD, "/k/khong_co", O_RDONLY) = -1 ENOENT', 'PID openat(AT_FDCWD, "/k/dir", O_RDONLY|O_DIRECTORY) = 4', 'PID getdents64(4, 0x55, 32768) = 72'],
+    "t_w": ['PID openat(AT_FDCWD, "/k/w.txt", O_RDONLY) = 5', 'PID read(5, "w", 1) = 1'],
+}
 def _trace_luot(pid, khoi):
     m = lambda l, i: f'{pid} stat("{MOC}{l}/{i}", 0x1) = -1 ENOENT (No such file or directory)'
     ra = [f'{pid} execve("/usr/bin/py", ["py", "h.py"], 0x7ffd /* 3 vars */) = 0', m("pha", "nap"), f'{pid} openat(AT_FDCWD, "/k/ops/cong_cu_test.py", O_RDONLY|O_CLOEXEC) = 3', f'{pid} close(3) = 0']
     for ten, dong in khoi: ra += [m("vao", ten)] + [d.replace("PID", pid) for d in dong] + [m("ra", ten)]
     return "\n".join(ra + [f'{pid} +++ exited with 0 +++']) + "\n"
-
+def _fx_trace_p5a2():
+    op = {**_M_OP, "t_x": ['PID openat(AT_FDCWD, "tmp/T", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 3', 'PID write(3, "v", 1) = 1', 'PID close(3) = 0'],
+          "t_y": ['PID openat(AT_FDCWD, "/k/tmp/T", O_RDONLY) = 3', 'PID clone(child_stack=NULL, flags=CLONE_CHILD_SETTID|SIGCHLD) = 101', '101 read(3, "v", 1) = 1', '101 +++ exited with 0 +++', *_M_OP["t_y"][2:]]}
+    return _trace_luot("100", [(c, op[c]) for c in ("t_x", "t_y", "t_z", "t_w")]).splitlines()
 def _fx_bc_p5a2(dong=None, atime=None, thu_tu=None):
-    at = lambda tep: {"mount": "relatime", "cung_mount": True, "doi_chung": [5, 9], "tep": tep}
-    m_op = {
-        "t_x": ['PID openat(AT_FDCWD, "/k/tmp/T", O_WRONLY|O_CREAT|O_TRUNC, 0644) = 3', 'PID close(3) = 0'],
-        "t_y": ['PID openat(AT_FDCWD, "/k/tmp/T", O_RDONLY) = 3', 'PID close(3) = 0', 'PID readlink("/k/lnk", "/k/data", 64) = 7', 'PID openat(AT_FDCWD, "/k/lnk/f", O_RDONLY) = 4', 'PID close(4) = 0', f'PID stat("{MOC}ghi/V", 0x1) = -1 ENOENT'],
-        "t_z": [f'PID stat("{MOC}doc/V", 0x1) = -1 ENOENT', 'PID newfstatat(AT_FDCWD, "/k/ops/x.py", {}, 0) = 0', 'PID openat(AT_FDCWD, "/k/khong_co", O_RDONLY) = -1 ENOENT', 'PID openat(AT_FDCWD, "/k/dir", O_RDONLY|O_DIRECTORY) = 4', 'PID getdents64(4, 0x55, 32768) = 72'],
-        "t_w": ['PID openat(AT_FDCWD, "/k/w.txt", O_RDONLY) = 5', 'PID read(5, "w", 1) = 1'],
-    }
+    km = {k: json.loads(json.dumps(_fx_man_p5a2()[k])) for k in _KHOA_DONG_BO}; gan = lambda o: {**km, **o}
+    at = lambda tep, ma: gan({"ma_luot": ma, "mount": "relatime", "cung_mount": True, "doi_chung": [5, 9], "tep": tep})
     at_ca = {"t_x": [["t_x", "/k/tmp/T", 1, 1]], "t_y": [["t_y", "/k/lnk/f", 1, 2]], "t_z": [["t_z", "/k/ops/x.py", 1, 1]], "t_w": [["t_w", "/k/w.txt", 1, 2]]}
-    goc = {"ten": "goc", "ma_luot": "L-goc", "cache": "lanh", "thu_tu": thu_tu or ["t_x", "t_y", "t_z", "t_w"], "trace": "\n".join(dong or _fx_trace_p5a2()) + "\n", "atime": at([["t_w", "/k/w.txt", 1, 2]]) if atime is None else atime}
-    dao = {"ten": "dao", "ma_luot": "L-dao", "cache": "am", "thu_tu": ["t_w", "t_z", "t_y", "t_x"], "trace": _trace_luot("200", [(c, m_op[c]) for c in ("t_w", "t_z", "t_y", "t_x")]), "atime": at([["t_w", "/k/w.txt", 2, 2]])}
-    co_lap = [{"ten": f"co_lap_{c}", "ma_luot": f"L-{c}", "co_lap": True, "thu_tu": [c], "trace": _trace_luot(str(300 + i), [(c, m_op[c])]), "atime": at(at_ca[c])} for i, c in enumerate(("t_x", "t_y", "t_z", "t_w"))]
+    goc = gan({"ten": "goc", "ma_luot": "L-goc", "cache": "lanh", "thu_tu": thu_tu or ["t_x", "t_y", "t_z", "t_w"], "trace": "\n".join(dong or _fx_trace_p5a2()) + "\n", "atime": at([["t_w", "/k/w.txt", 1, 2]], "A-goc") if atime is None else gan({"ma_luot": "A-goc", **atime})})
+    dao = gan({"ten": "dao", "ma_luot": "L-dao", "cache": "am", "thu_tu": ["t_w", "t_z", "t_y", "t_x"], "trace": _trace_luot("200", [(c, _M_OP[c]) for c in ("t_w", "t_z", "t_y", "t_x")]), "atime": at([["t_w", "/k/w.txt", 2, 2]], "A-dao")})
+    co_lap = [gan({"ten": f"co_lap_{c}", "ma_luot": f"L-{c}", "co_lap": True, "thu_tu": [c], "trace": _trace_luot(str(300 + i), [(c, _M_OP[c])]), "atime": at(at_ca[c], f"A-{c}")}) for i, c in enumerate(("t_x", "t_y", "t_z", "t_w"))]
     return {"luot": [goc, dao, *co_lap], "phi_quan_sat": {"a_s": 100.0, "a2_s": 130.0}}
 
 def r05_canh_chuan():
@@ -783,37 +799,26 @@ def r05_canh_chuan():
     for e in (["/k/ops/x.py", "/k/ops/x.py", "meta"], ["/k/khong_co", "/k/khong_co", "vang"], ["/k/dir", "/k/dir", "liet_ke"]):
         _dam(e in tp["canh_tep"]["t_z"], e)
     ax = tp["anh_xa"]
-    _dam(ax["m1"]["ca"] == ["t_x", "t_y", "t_z"] and ax["m2"]["ca"] == ["t_w"], ax)
-    _dam(ax["m3"] == {"ca": ["t_x", "t_y", "t_z", "t_w"], "ly_do": ["nap-ngoai-cua-so"]}, ax["m3"])
+    _dam(ax["m1"]["ca"] == ["t_x", "t_y", "t_z"] and ax["m2"]["ca"] == ["t_w"] and ax["m3"] == {"ca": ["t_x", "t_y", "t_z", "t_w"], "ly_do": ["nap-ngoai-cua-so"]}, ax)
     _dam(["goc", "t_w", "/k/w.txt", "khop"] in tp["doi_chieu_atime"], tp["doi_chieu_atime"])
     _dam(kiem_goi(json.loads(json.dumps(goi)), _fx_man_p5a2()) == [], kiem_goi(goi, _fx_man_p5a2()))
     _dam(_chuan(goi) == _chuan(dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2())), "khong-xac-dinh")
 
 def r05_canh_bo_quan_he():
     goi = dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2())
-    for sua, mong in ((lambda tp: tp["canh_tep"]["t_y"].remove(["/k/tmp/T", "/k/tmp/T", "doc"]), "thieu-canh-tep:t_y:/k/tmp/T"),
-                      (lambda tp: tp["canh_ca"].remove(["t_x", "t_y", "tep:/k/tmp/T"]), "thieu-canh-ca:t_x>t_y"),
-                      (lambda tp: tp["canh_ca"].remove(["t_y", "t_z", "kenh:V"]), "thieu-canh-ca:t_y>t_z"),
-                      (lambda tp: tp["bao_dong"].remove(["t_x", "t_z"]), "thieu-bao-dong:t_x>t_z"),
-                      (lambda tp: tp["thu_tu"].reverse(), "thu-tu-lech"),
-                      (lambda tp: tp["thu_tu"].remove("t_w"), "thieu-id"),
-                      (lambda tp: tp["canh_tep"]["t_z"].remove(["/k/ops/x.py", "/k/ops/x.py", "meta"]), "thieu-canh-tep:t_z:/k/ops/x.py"),
-                      (lambda tp: tp["canh_ca"].append(["t_w", "t_x", "nghi-an"]), "canh-la:t_w>t_x"),
-                      (lambda tp: tp.__setitem__("phi_quan_sat", {"a_s": 1.0, "a2_s": 2.0}), "lech:phi_quan_sat"),
-                      (lambda tp: tp["manifest"]["ca"].pop(), "khoa-lech")):
-        g = json.loads(json.dumps(goi))
-        sua(g["thanh_phan"])
-        loi = kiem_goi(dong_goi(g["thanh_phan"]), _fx_man_p5a2())
-        _dam(mong in loi, f"{mong} ∉ {loi}")
-    g = json.loads(json.dumps(goi))
-    g["thanh_phan"]["canh_ca"].pop()
-    _dam("bam-lech:canh_ca" in kiem_goi(g), "sua canh khong bam lai")
-    g = json.loads(json.dumps(goi))
-    g["thanh_phan"]["doi_chung"] = {}
-    _dam(kiem_goi(dong_goi(g["thanh_phan"])) == ["thanh-phan-la"], "goi mang doi_chung")
-    g = json.loads(json.dumps(goi))
-    g["doi_chung"] = {}
-    _dam(kiem_goi(g) == ["khung-goi-la"], "khung goi la")
+    for sua, mong in (
+        (lambda tp: tp["canh_tep"]["t_y"].remove(["/k/tmp/T", "/k/tmp/T", "doc"]), "thieu-canh-tep:t_y:/k/tmp/T"), (lambda tp: tp["canh_ca"].remove(["t_x", "t_y", "tep:/k/tmp/T"]), "thieu-canh-ca:t_x>t_y"),
+        (lambda tp: tp["canh_ca"].remove(["t_y", "t_z", "kenh:V"]), "thieu-canh-ca:t_y>t_z"), (lambda tp: tp["bao_dong"].remove(["t_x", "t_z"]), "thieu-bao-dong:t_x>t_z"),
+        (lambda tp: tp["thu_tu"].reverse(), "thu-tu-lech"), (lambda tp: tp["thu_tu"].remove("t_w"), "thieu-id"),
+        (lambda tp: tp["canh_tep"]["t_z"].remove(["/k/ops/x.py", "/k/ops/x.py", "meta"]), "thieu-canh-tep:t_z:/k/ops/x.py"), (lambda tp: tp["canh_ca"].append(["t_w", "t_x", "nghi-an"]), "canh-la:t_w>t_x"),
+        (lambda tp: tp.__setitem__("phi_quan_sat", {"a_s": 1.0, "a2_s": 2.0}), "lech:phi_quan_sat"), (lambda tp: tp["manifest"]["ca"].pop(), "khoa-lech")):
+        g = json.loads(json.dumps(goi)); sua(g["thanh_phan"])
+        _dam(mong in (loi := kiem_goi(dong_goi(g["thanh_phan"]), _fx_man_p5a2())), f"{mong} ∉ {loi}")
+    for sua, mong in ((lambda g: g["thanh_phan"]["canh_ca"].pop(), "bam-lech:canh_ca"),
+                      (lambda g: g["thanh_phan"].__setitem__("doi_chung", {}), "thanh-phan-la"),
+                      (lambda g: g.__setitem__("doi_chung", {}), "khung-goi-la")):
+        g = json.loads(json.dumps(goi)); sua(g)
+        _dam(mong in kiem_goi(dong_goi(g["thanh_phan"]) if mong == "thanh-phan-la" else g), mong)
 
 def r05_canh_bao_thu_phai_co_ly_do():
     goi = dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2(), [["t_w", "t_x", "nghi-global-chua-quan-sat"]])
@@ -826,18 +831,12 @@ def r_trace_phan_chung():
     d0 = _fx_trace_p5a2()
     i_w = d0.index(f'100 stat("{MOC}vao/t_w", 0x1) = -1 ENOENT (No such file or directory)')
     for ten, bc, loai in (
-            ("bo-theo-doi-con", _fx_bc_p5a2([x for x in d0 if not x.startswith("101 ")]), "con-khong-theo-doi"),
-            ("doi-dich-symlink", _fx_bc_p5a2([x.replace('"/k/data", 64', '"/k/khac", 64') for x in d0]), "symlink-lech"),
-            ("cat-cuoi-trace", _fx_bc_p5a2(d0[:-3]), "pid-chua-thoat"),
-            ("fd-la", _fx_bc_p5a2(d0[:i_w + 1] + ['100 read(9, "", 1) = 0'] + d0[i_w + 1:]), "fd-khong-ro"),
-            ("gia-atime-khong-doi", _fx_bc_p5a2(atime={"mount": "relatime", "doi_chung": [5, 5], "tep": []}), "atime-mau-thuan"),
-            ("chi-atime", _fx_bc_p5a2(atime={"mount": "relatime", "doi_chung": [5, 9], "tep": [["t_w", "/k/ops/x.py", 1, 2]]}), "chenh-lech-atime"),
-            ("khac-mount", _fx_bc_p5a2(atime={"mount": "relatime", "doi_chung": [5, 9], "cung_mount": False, "tep": []}), "atime-khac-mount"),
-            ("mount-la", _fx_bc_p5a2(atime={"mount": "la", "doi_chung": [5, 9], "tep": []}), "atime-mount-la"),
-            ("strictatime-khong-doi", _fx_bc_p5a2(atime={"mount": "strictatime", "doi_chung": [5, 9], "tep": [["t_w", "/k/w.txt", 1, 1]]}), "chenh-lech-atime"),
-            ("thieu-id-atime", _fx_bc_p5a2(atime={"mount": "relatime", "doi_chung": [5, 9], "tep": [["t_la", "/k/w.txt", 1, 2]]}), "ca-ngoai-manifest"),
-            ("thieu-id-luot", _fx_bc_p5a2(thu_tu=["t_x", "t_y", "t_z"]), "thu-tu-khong-hop-le"),
-            ("dao-thu-tu-khai", _fx_bc_p5a2(thu_tu=["t_w", "t_z", "t_y", "t_x"]), "thu-tu-lech")):
+            ("bo-theo-doi-con", _fx_bc_p5a2([x for x in d0 if not x.startswith("101 ")]), "con-khong-theo-doi"), ("doi-dich-symlink", _fx_bc_p5a2([x.replace('"/k/data", 64', '"/k/khac", 64') for x in d0]), "symlink-lech"),
+            ("cat-cuoi-trace", _fx_bc_p5a2(d0[:-3]), "pid-chua-thoat"), ("fd-la", _fx_bc_p5a2(d0[:i_w + 1] + ['100 read(9, "", 1) = 0'] + d0[i_w + 1:]), "fd-khong-ro"),
+            ("gia-atime-khong-doi", _fx_bc_p5a2(atime={"mount": "relatime", "doi_chung": [5, 5], "tep": []}), "atime-mau-thuan"), ("chi-atime", _fx_bc_p5a2(atime={"mount": "relatime", "doi_chung": [5, 9], "tep": [["t_w", "/k/ops/x.py", 1, 2]]}), "chenh-lech-atime"),
+            ("khac-mount", _fx_bc_p5a2(atime={"mount": "relatime", "doi_chung": [5, 9], "cung_mount": False, "tep": []}), "atime-khac-mount"), ("mount-la", _fx_bc_p5a2(atime={"mount": "la", "doi_chung": [5, 9], "tep": []}), "atime-mount-la"),
+            ("strictatime-khong-doi", _fx_bc_p5a2(atime={"mount": "strictatime", "doi_chung": [5, 9], "tep": [["t_w", "/k/w.txt", 1, 1]]}), "chenh-lech-atime"), ("thieu-id-atime", _fx_bc_p5a2(atime={"mount": "relatime", "doi_chung": [5, 9], "tep": [["t_la", "/k/w.txt", 1, 2]]}), "ca-ngoai-manifest"),
+            ("thieu-id-luot", _fx_bc_p5a2(thu_tu=["t_x", "t_y", "t_z"]), "thu-tu-khong-hop-le"), ("dao-thu-tu-khai", _fx_bc_p5a2(thu_tu=["t_w", "t_z", "t_y", "t_x"]), "thu-tu-lech")):
         tp = dung_ban_do(_fx_man_p5a2(), bc)["thanh_phan"]
         _dam(loai in [b[0] for b in tp["bat_dinh"]] and not tp["hop_le"] and tp["anh_xa"] is None, f"{ten}: {tp['bat_dinh']}")
         if ten == "chi-atime":
@@ -845,9 +844,7 @@ def r_trace_phan_chung():
 
 def r01_atime():
     bc = _fx_bc_p5a2()
-    bc["luot"][1]["trace"] = bc["luot"][1]["trace"].replace(
-        '200 openat(AT_FDCWD, "/k/tmp/T", O_RDONLY) = 3',
-        '200 openat(AT_FDCWD, "/k/only_dao.cfg", O_RDONLY) = 3')
+    bc["luot"][1]["trace"] = bc["luot"][1]["trace"].replace('200 openat(AT_FDCWD, "/k/tmp/T", O_RDONLY) = 3', '200 openat(AT_FDCWD, "/k/only_dao.cfg", O_RDONLY) = 3')
     bc["luot"][0]["atime"]["tep"].append(["t_z", "/k/ops/x.py", 1, 1])
     tp = dung_ban_do(_fx_man_p5a2(), bc)["thanh_phan"]
     _dam(tp["hop_le"] and not tp["bat_dinh"], tp["bat_dinh"])
@@ -864,7 +861,7 @@ def r01_atime():
     _dam("dich-khong-cham" in [b[0] for b in dung_ban_do(_fx_man_p5a2(), bo_meta)["thanh_phan"]["bat_dinh"]], "bo meta lam do")
 
 def r_dong_lop_f01_f07():
-    """Bảng đóng lớp F01–F07 (23 biểu hiện)."""
+    """Bảng đóng lớp F01–F07 (23 biểu hiện + F02–F06 lượt 2)."""
     def chen(bc, ca, dong):
         tr = bc["luot"][0]["trace"]
         tag = next(x for x in tr.splitlines() if f'/ra/{ca}"' in x)
@@ -888,70 +885,75 @@ def r_dong_lop_f01_f07():
     _dam(dung_ban_do(m_ng, bc_ng)["thanh_phan"]["anh_xa"]["ngoai"]["ca"] == ["t_w"], "F02 ngoai")
     m_ng["symlink"]["/k/vong"], m_ng["dot_bien"]["vong"] = "/k/vong", {"tep": "vong/a", "dich": "t_x"}
     _dam("duong-khong-giai" in [b[0] for b in dung_ban_do(m_ng, bc_ng)["thanh_phan"]["bat_dinh"]], "F02 vong")
-    for k in ("H", "tree", "nguon", "so_manh", "sha256_test", "van_tay_kiem_ke"):
+    m_pr, bc_pr = _fx_man_p5a2(), _fx_bc_p5a2()
+    bc_pr["luot"][0]["trace"] = bc_pr["luot"][0]["trace"].replace('100 close(3) = 0', '100 openat(AT_FDCWD, "/k/ops", O_RDONLY|O_DIRECTORY) = 7\n100 getdents64(7, 0x55, 32768) = 72\n100 close(7) = 0\n100 close(3) = 0', 1)
+    tp_pr = dung_ban_do(m_pr, bc_pr)["thanh_phan"]
+    _dam(tp_pr["hop_le"] and tp_pr["anh_xa"]["m1"]["ca"] == m_pr["ca"] and "nap-ngoai-cua-so" in tp_pr["anh_xa"]["m1"]["ly_do"], "F02 preload")
+    for k in ("H", "tree", "nguon", "so_manh", "sha256_test", "van_tay_kiem_ke", "phien_ban"):
         mk = _fx_man_p5a2(); mk.pop(k)
         _dam(["manifest-thieu-khoa", k] in dung_ban_do(mk, _fx_bc_p5a2())["thanh_phan"]["bat_dinh"], k)
-    bc = _fx_bc_p5a2(); bc["luot"][0].update(H="0" * 40, cache="?"); bc["luot"][0]["atime"]["H"] = "1" * 40
-    _dam({"khoa-luot-lech", "khoa-atime-lech", "cache-khong-hop-le"} <= {b[0] for b in dung_ban_do(_fx_man_p5a2(), bc)["thanh_phan"]["bat_dinh"]}, "F03 lech")
+    mk = _fx_man_p5a2(); mk["nguon"].pop("harness_sha")
+    _dam(["manifest-thieu-khoa", "nguon.harness_sha"] in dung_ban_do(mk, _fx_bc_p5a2())["thanh_phan"]["bat_dinh"], "F03 nguon")
+    bc_h = _fx_bc_p5a2(); tp_h = dung_ban_do(dict(_fx_man_p5a2(), H="3" * 40), bc_h)["thanh_phan"]
+    _dam({"khoa-luot-lech", "khoa-atime-lech"} <= {b[0] for b in tp_h["bat_dinh"]}, "F03 doi H")
+    for tag, fn, why in (
+        ("bo-khoa-luot", lambda b: [b["luot"][0].pop(k) for k in _KHOA_DONG_BO], "khoa-luot-lech"), ("bo-khoa-atime", lambda b: [b["luot"][0]["atime"].pop(k) for k in _KHOA_DONG_BO], "khoa-atime-lech"),
+        ("thieu-atime", lambda b: b["luot"][0].pop("atime"), "thieu-atime"), ("atime-thieu-tep", lambda b: b["luot"][0]["atime"].pop("tep"), "atime-thieu-tep"),
+        ("atime-khac-mount", lambda b: b["luot"][0]["atime"].__setitem__("cung_mount", 0), "atime-khac-mount"), ("atime-doi-chung-giam", lambda b: b["luot"][0]["atime"].update(mount="noatime", doi_chung=[9, 5]), "atime-doi-chung-giam"),
+        ("noatime-up", lambda b: b["luot"][0]["atime"].update(mount="noatime", doi_chung=[5, 5]), "atime-mau-thuan"), ("thieu-ma-atime", lambda b: b["luot"][0]["atime"].pop("ma_luot"), "thieu-ma-luot"),
+        ("trung-ma-atime", lambda b: b["luot"][0]["atime"].__setitem__("ma_luot", "L-goc"), "luot-khong-tach-biet"), ("thieu-luot-dao", lambda b: b["luot"].pop(1), "thieu-luot-dao"),
+        ("thieu-co-lap", lambda b: b["luot"].pop(-1), "thieu-co-lap"), ("thieu-cache-lanh-am", lambda b: b["luot"][1].__setitem__("cache", "lanh"), "thieu-cache-lanh-am"),
+        ("luot-khong-tach-biet", lambda b: b["luot"][1].__setitem__("ma_luot", "L-goc"), "luot-khong-tach-biet"), ("thieu-phi-quan-sat", lambda b: b.pop("phi_quan_sat"), "thieu-phi-quan-sat")):
+        bc = _fx_bc_p5a2(); fn(bc); tp = dung_ban_do(_fx_man_p5a2(), bc)["thanh_phan"]
+        _dam(not tp["hop_le"] and tp["anh_xa"] is None and why in [b[0] for b in tp["bat_dinh"]], tag)
+    bc_bc = _fx_bc_p5a2(); bc_bc["luot"][0]["atime"].update(doi_chung=[], tep=[["t_y", "/k/unique", 1, 2]])
+    tp_bc = dung_ban_do(_fx_man_p5a2(), bc_bc)["thanh_phan"]
+    _dam(not tp_bc["hop_le"] and "atime-khong-hop-le" in [b[0] for b in tp_bc["bat_dinh"]] and ["/k/unique", "/k/unique", "doc"] in tp_bc["canh_tep"]["t_y"], "F04 badctrl")
     _dam("manifest-khong-hop-le" in kiem_goi(dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2()), None), "F03 null")
-    for mong, sua in (
-        ("thieu-atime", lambda b: b["luot"][0].pop("atime")), ("atime-thieu-tep", lambda b: b["luot"][0]["atime"].pop("tep")),
-        ("atime-khac-mount", lambda b: b["luot"][0]["atime"].__setitem__("cung_mount", 0)),
-        ("atime-doi-chung-giam", lambda b: b["luot"][0]["atime"].update(mount="noatime", doi_chung=[9, 5])),
-        ("thieu-luot-dao", lambda b: b["luot"].pop(1)), ("thieu-co-lap", lambda b: b["luot"].pop(-1)),
-        ("thieu-cache-lanh-am", lambda b: b["luot"][1].__setitem__("cache", "lanh")),
-        ("luot-khong-tach-biet", lambda b: b["luot"][1].__setitem__("ma_luot", "L-goc")),
-        ("thieu-phi-quan-sat", lambda b: b.pop("phi_quan_sat"))):
-        bc = _fx_bc_p5a2(); sua(bc)
-        tp = dung_ban_do(_fx_man_p5a2(), bc)["thanh_phan"]
-        _dam(not tp["hop_le"] and tp["anh_xa"] is None and mong in [b[0] for b in tp["bat_dinh"]], mong)
-    m, g = _fx_man_p5a2(), dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2())
-    neo = tao_neo(g["thanh_phan"]["manifest"], g["thanh_phan"]["bang_chung"])
+    m, them = _fx_man_p5a2(), [["t_w", "t_x", "global"]]
+    g = dung_ban_do(m, _fx_bc_p5a2(), them); neo = tao_neo(g["thanh_phan"]["manifest"], g["thanh_phan"]["bang_chung"], them)
     def sua_goi(fn):
-        t = json.loads(json.dumps(g["thanh_phan"])); fn(t)
-        return kiem_goi(dong_goi(t), m, neo)
-    def bo_kc(t):
-        for l_i in t["bang_chung"]["luot"]: l_i["trace"] = "\n".join(s for s in l_i["trace"].split("\n") if "/k/khong_co" not in s)
-        t["canh_tep"]["t_z"].remove(["/k/khong_co", "/k/khong_co", "vang"])
-    _dam(kiem_goi(g, m, neo) == [] and "neo-bang-chung-lech" in sua_goi(bo_kc), "F05 trace")
+        t = json.loads(json.dumps(g["thanh_phan"])); fn(t); return kiem_goi(dong_goi(t), m, neo)
+    _dam(kiem_goi(g, m, neo) == [] and "neo-canh-them-lech" in sua_goi(lambda t: t["canh_bao_thu"].clear()), "F05 extra")
+    _dam("neo-canh-them-lech" in sua_goi(lambda t: t["canh_bao_thu"][0].__setitem__(2, "khac")), "F05 reason")
+    _dam("neo-bang-chung-lech" in sua_goi(lambda t: ([l_i.__setitem__("trace", "\n".join(s for s in l_i["trace"].split("\n") if "/k/khong_co" not in s)) for l_i in t["bang_chung"]["luot"]], t["canh_tep"]["t_z"].remove(["/k/khong_co", "/k/khong_co", "vang"]))), "F05 trace")
     _dam("neo-phi-lech" in sua_goi(lambda t: (t["phi_quan_sat"].__setitem__("a_s", 1.0), t["bang_chung"]["phi_quan_sat"].__setitem__("a_s", 1.0))), "F05 phi")
-    bc = _fx_bc_p5a2(); bc["doi_chung"] = {"A": "TEST_A", "A2": "TEST_B"}
-    bc["luot"][0]["trace"] = bc["luot"][0]["trace"].replace('"w", 1', '"TEST_READ", 1')
-    g_cn = dung_ban_do(m, bc)
-    _dam(not g_cn["thanh_phan"]["hop_le"] and all(s not in _chuan(g_cn).decode("utf-8") for s in ("TEST_A", "TEST_B", "TEST_READ")), "F06 canary")
+    for tag, fn in (
+        ("nested", lambda mm, bb: bb.__setitem__("doi_chung", {"A": "TEST_A", "A2": "TEST_B"})), ("buffer", lambda mm, bb: bb["luot"][0].__setitem__("trace", bb["luot"][0]["trace"].replace('"w", 1', '"TEST_READ", 1'))),
+        ("co_lap", lambda mm, bb: bb["luot"][2].__setitem__("co_lap", {"doi_chung": "TEST_A"})), ("cost", lambda mm, bb: bb["phi_quan_sat"].__setitem__("TEST_A", 1)),
+        ("source", lambda mm, bb: mm["nguon"].__setitem__("doi_chung", "TEST_A")), ("atime", lambda mm, bb: bb["luot"][0]["atime"]["tep"].append(["t_x", "/k/extra", {"A": "TEST_A"}, 2])),
+        ("bad_order", lambda mm, bb: bb["luot"][0].__setitem__("thu_tu", ["TEST_A"]))):
+        mm, bb = _fx_man_p5a2(), _fx_bc_p5a2(); fn(mm, bb); g_cn = dung_ban_do(mm, bb)
+        _dam((g_cn["thanh_phan"]["hop_le"] if tag == "buffer" else not g_cn["thanh_phan"]["hop_le"]) and "TEST_" not in _chuan(g_cn).decode("utf-8"), f"F06 {tag}")
     _dam(any(x.startswith("trace-chua-loc:") for x in sua_goi(lambda t: t["bang_chung"]["luot"][0].__setitem__("trace", t["bang_chung"]["luot"][0]["trace"].replace('"", 1', '"TEST_READ", 1')))), "F06 loc")
 
 def r_cli_xay_kiem():
     with tempfile.TemporaryDirectory(prefix="g5_p5a2_") as tmp:
         t = Path(tmp)
-        p_man, p_bc, p_ra, p_ra2, p_neo = t / "m.json", t / "bc.json", t / "goi.json", t / "goi2.json", t / "neo.json"
-        p_man.write_bytes(_chuan(_fx_man_p5a2())); p_bc.write_bytes(_chuan(_fx_bc_p5a2()))
+        def ghi(n, v): p = t / n; p.write_bytes(_chuan(v)); return str(p)
+        p_man, p_bc, p_ra, p_ra2, p_neo = ghi("m.json", _fx_man_p5a2()), ghi("bc.json", _fx_bc_p5a2()), str(t / "goi.json"), str(t / "goi2.json"), str(t / "neo.json")
         def chay_cli(*args):
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()): return main(list(args)), buf.getvalue()
-        _dam(chay_cli("xay", "--manifest", str(p_man), "--bang-chung", str(p_bc), "--ra", str(p_ra), "--xuat-neo", str(p_neo))[0] == 0, "xay rc=0")
-        _dam(chay_cli("xay", "--manifest", str(p_man), "--bang-chung", str(p_bc), "--ra", str(p_ra2))[0] == 0, "xay2 rc=0")
-        goc_bytes = p_ra.read_bytes()
-        _dam(goc_bytes == p_ra2.read_bytes() and chay_cli("xay", "--manifest", str(p_man), "--bang-chung", str(p_bc), "--ra", str(p_ra))[0] == 2 and p_ra.read_bytes() == goc_bytes, "cam ghi de")
+        _dam(chay_cli("xay", "--manifest", p_man, "--bang-chung", p_bc, "--ra", p_ra, "--xuat-neo", p_neo)[0] == 0 and chay_cli("xay", "--manifest", p_man, "--bang-chung", p_bc, "--ra", p_ra2)[0] == 0, "xay rc=0")
+        goc_bytes = Path(p_ra).read_bytes()
+        _dam(goc_bytes == Path(p_ra2).read_bytes() and chay_cli("xay", "--manifest", p_man, "--bang-chung", p_bc, "--ra", p_ra)[0] == 2 and Path(p_ra).read_bytes() == goc_bytes, "cam ghi de")
         trong_kho = _GOC_KHO / "_khong_duoc_ghi_p5a2.json"
-        _dam(chay_cli("xay", "--manifest", str(p_man), "--bang-chung", str(p_bc), "--ra", str(trong_kho))[0] == 2 and not trong_kho.exists(), "cam ghi trong cay")
-        rc, out = chay_cli("kiem", "--goi", str(p_ra), "--manifest", str(p_man), "--neo", str(p_neo))
+        _dam(chay_cli("xay", "--manifest", p_man, "--bang-chung", p_bc, "--ra", str(trong_kho))[0] == 2 and not trong_kho.exists(), "cam ghi trong cay")
+        rc, out = chay_cli("kiem", "--goi", p_ra, "--manifest", p_man, "--neo", p_neo)
         _dam(rc == 0 and json.loads(out)["che_do"] == "neo-doc-lap", out)
-        p_null, p_mk = t / "null.json", t / "m_khac.json"
-        p_null.write_text("null", encoding="utf-8"); p_mk.write_bytes(_chuan(dict(_fx_man_p5a2(), H="0" * 40)))
-        _dam(chay_cli("kiem", "--goi", str(p_ra), "--manifest", str(p_null))[0] == 1 and chay_cli("kiem", "--goi", str(p_ra), "--manifest", str(p_mk))[0] == 1, "manifest")
+        p_th, p_gx, p_nx = ghi("th.json", [["t_w", "t_x", "global"]]), str(t / "gx.json"), str(t / "nx.json")
+        _dam(chay_cli("xay", "--manifest", p_man, "--bang-chung", p_bc, "--canh-them", p_th, "--ra", p_gx, "--xuat-neo", p_nx)[0] == 0 and chay_cli("kiem", "--goi", p_gx, "--manifest", p_man, "--neo", p_nx)[0] == 0 and "neo-canh-them-lech" in json.loads(chay_cli("kiem", "--goi", p_ra, "--manifest", p_man, "--neo", p_nx)[1])["loi"], "F05 cli")
+        _dam(chay_cli("kiem", "--goi", p_ra, "--manifest", ghi("null.json", None))[0] == 1 and chay_cli("kiem", "--goi", p_ra, "--manifest", ghi("mk.json", dict(_fx_man_p5a2(), H="0" * 40)))[0] == 1, "manifest")
         for ten, sua, mong in (("bg", lambda g: g.__setitem__("bam_goi", ("1" if g["bam_goi"][0] != "1" else "0") + g["bam_goi"][1:]), ["bam-goi-lech"]),
                                ("bt", lambda g: (g["bam"].__setitem__("canh_ca", "0" * 64), g.__setitem__("bam_goi", _bam(g["bam"]))), ["bam-lech:canh_ca"])):
-            g, p_f = json.loads(goc_bytes), t / f"{ten}.json"
-            sua(g); p_f.write_bytes(_chuan(g))
-            rc, out = chay_cli("kiem", "--goi", str(p_f))
+            g = json.loads(goc_bytes); sua(g)
+            rc, out = chay_cli("kiem", "--goi", ghi(f"{ten}.json", g))
             _dam(rc == 1 and json.loads(out)["loi"] == mong, f"F07 {ten}: {rc} {out}")
-        g, p_dao = json.loads(goc_bytes), t / "dao.json"
-        g["thanh_phan"]["thu_tu"].reverse(); p_dao.write_bytes(_chuan(dong_goi(g["thanh_phan"])))
-        _dam(chay_cli("kiem", "--goi", str(p_dao))[0] == 1, "sai thu tu bam lai")
-        p_bd, p_gbd = t / "bc_bd.json", t / "gbd.json"
-        p_bd.write_bytes(_chuan(_fx_bc_p5a2(atime={"mount": "relatime", "cung_mount": True, "doi_chung": [5, 5], "tep": [["t_w", "/k/w.txt", 1, 2]]})))
-        _dam(chay_cli("xay", "--manifest", str(p_man), "--bang-chung", str(p_bd), "--ra", str(p_gbd))[0] == 1 and chay_cli("kiem", "--goi", str(p_gbd))[0] == 1, "bat dinh")
+        g = json.loads(goc_bytes); g["thanh_phan"]["thu_tu"].reverse()
+        _dam(chay_cli("kiem", "--goi", ghi("dao.json", dong_goi(g["thanh_phan"])))[0] == 1, "sai thu tu bam lai")
+        p_bd, p_gbd = ghi("bc_bd.json", _fx_bc_p5a2(atime={"mount": "relatime", "cung_mount": True, "doi_chung": [5, 5], "tep": [["t_w", "/k/w.txt", 1, 2]]})), str(t / "gbd.json")
+        _dam(chay_cli("xay", "--manifest", p_man, "--bang-chung", p_bd, "--ra", p_gbd)[0] == 1 and chay_cli("kiem", "--goi", p_gbd)[0] == 1, "bat dinh")
 
 
 _CA.extend([r02_hoi_quy, r05_canh_chuan, r05_canh_bo_quan_he, r05_canh_bao_thu_phai_co_ly_do, r_trace_phan_chung, r01_atime, r_dong_lop_f01_f07, r_cli_xay_kiem])
@@ -1011,11 +1013,12 @@ def main(argv=None):
                 if _trong(a.ra, _GOC_KHO) or (a.xuat_neo and _trong(a.xuat_neo, _GOC_KHO)):
                     print("TỪ CHỐI: đầu ra nằm trong cây làm việc", file=sys.stderr)
                     return 2
-                goi = dung_ban_do(_doc_json(a.manifest), _doc_json(a.bang_chung), _doc_json(a.canh_them) if a.canh_them else ())
+                them_in = _doc_json(a.canh_them) if a.canh_them else ()
+                goi = dung_ban_do(_doc_json(a.manifest), _doc_json(a.bang_chung), them_in)
                 if a.xuat_neo and Path(a.xuat_neo).exists(): raise FileExistsError(a.xuat_neo)
                 with open(a.ra, "xb") as f: f.write(_chuan(goi))
                 if a.xuat_neo:
-                    with open(a.xuat_neo, "xb") as f: f.write(_chuan(tao_neo(goi["thanh_phan"]["manifest"], goi["thanh_phan"]["bang_chung"])))
+                    with open(a.xuat_neo, "xb") as f: f.write(_chuan(tao_neo(goi["thanh_phan"]["manifest"], goi["thanh_phan"]["bang_chung"], them_in)))
                 print(json.dumps({"bam_goi": goi["bam_goi"], "hop_le": goi["thanh_phan"]["hop_le"],
                                   "bat_dinh": goi["thanh_phan"]["bat_dinh"]}, ensure_ascii=False))
                 return 0 if goi["thanh_phan"]["hop_le"] else 1

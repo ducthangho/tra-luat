@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2130",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "679018bbccc077f0c10fbe3fa118621f7836018f636172b7ee92539cdd347efb",
+  "luc": "2026-12-28T19:40:31Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2be23-a0f7-7623-a225-8bff0edf0bcc",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "W2130-D2-F1",
+      "class_slug": "muc-so-khong-dung-khuon",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-than-sai-bien-rao",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-phan-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "muc-so-khong-dung-khuon",
+      "finding_ids": [
+        "W2130-D2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kich-hoat-mission-thieu-quyet-dinh-start",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "W2130-D1-F2",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§4 dòng 76–101 và ban-thu.diff dòng 28–29 đã chốt chưa công nhận khi phần còn lại chưa rõ. Trên 8160796940, 8161325285 và mẫu thường trực 4 khóa, sau cắt, Pandoc GFM + PyYAML và do_mau.py cùng nhận rào đủ, cùng bác văn bản dư, khác nhau ở thiếu rào đóng và định nghĩa liên kết ngoài rào. Hai ca bất đồng thuộc diện chưa công nhận. Mapping trần + ... + chú thích vẫn parse được, §4 nhận diện là chưa rõ. Thân không có CK giữ nguyên. Đã thử 280 ca, gồm 232 lần thay hoặc xóa một ký tự CK trên hai dạng thân, không lần nào trong 232 ca được cắt."
+    },
+    {
+      "finding_id_truoc": "W2130-D1-F3",
+      "class_slug": "nghiem-thu-thieu-phan-chung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§5 dòng 116–130 đã giới hạn lời khai theo phép đo cục bộ. Trên base 848aa3963602780333c813b3fe54d7efd031a24c dựng đúng 856ffe23560ba9518e7e1892ab2eb09a0085bb1f. Đổi _Generated thành _Xenerated cho 246969a38fd745024a0347feee1baf73d015fc43, N2 và strict vẫn rc 0. Bỏ trạng thái 0069, đổi khoảng trắng INV-01, thêm wp2130_d3_khong_ton_tai lần lượt rc 9, 9, 2 đúng đích. Fixture K2 trả 12 khi job failure hoặc skipped. CI PR thật not_run."
+    },
+    {
+      "finding_id_truoc": "W2130-D2-F1",
+      "class_slug": "muc-so-khong-dung-khuon",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "§7 dòng 165–173 đã phân biệt đăng và hợp lệ, đổi đường đăng cho lượt 2. GET 4 comment #2130, hai bản lưu khớp nguyên thân và thời điểm. 8161325285 tạo 19:11:12Z trong cửa sổ [19:05:53Z,19:22:02Z) ngày 28-12-2026, sau rào còn 59 byte. Pandoc GFM cho CodeBlock, HorizontalRule, Para. Chỉ sau cắt CK giả định mới còn một CodeBlock. 8161749479 tạo 19:27:23Z, đúng khuôn nhưng chỉ neo lượt 2. Sửa làm lệch updated_at, đăng lại muộn. ADR-0069 Q4.2, Q6 đang áp dụng, 1/2 neo đạt trước land, không có căn cứ chuyển tiếp trong hồ sơ đã kiểm."
+    },
+    {
+      "finding_id_truoc": "W2130-D2-F2",
+      "class_slug": "kich-hoat-mission-thieu-quyet-dinh-start",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§6 dòng 138–150 tách duyệt băm, ý chí start, quyền E4 và đọc lại running. Kênh Memory với verify_e4 và MissionStartTest giả lập GitHub cho E4 hợp lệ rc 0 có event/projection running, khác command_id rc 11, thiếu URL, hết hạn, bị thu hồi, sai commit hoặc tree rc 2 không event, thiếu khối gây ConfigError. R2 giả lập chỉ duyệt băm kèm revision vẫn có thể running nên phải giữ kiểm ý chí riêng. parse_mission_issue đọc #2128 thực là R1 proposed, R2 chưa có."
+    }
+  ]
+}

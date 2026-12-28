@@ -1,0 +1,14 @@
+GIET lui_toi_da_2 lui_3_an
+GIET lui_toi_da_1 lui_2_an,lui_3_an,rao_trong_co_tab
+GIET lui_toi_da_0 lui_1_an,lui_2_an,lui_3_an,rao_trong_co_tab
+GIET bo_chot_cr cr_trong_yaml,crlf_rao_trong_an
+GIET tab_khong_la_khoang_trang rao_trong_co_tab
+GIET bo_phan_duoi_rao chuoi_thong_tin_trong
+GIET nhan_dau_nga dau_nga_trong
+GIET bo_chot_dong_cuoi chu_ky_bon_lf,van_ban_sau_rao,hai_khoi_rao,lui_0_dong_trong
+GIET bo_chot_dung_ba_backtick dong_cuoi_bon_backtick,dong_cuoi_co_dau_cach,dong_cuoi_lui_1
+GIET bo_chot_dong_mo mo_rao_khac
+GIET bo_chot_mapping khong_mapping
+GIET ngoai_pham_vi_thanh_dat khong_chu_ky_rao,khong_chu_ky_tran,chu_ky_hai_lf,chu_ky_them_lf_doi
+GIET nhan_chu_ky_hai_lf chu_ky_hai_lf
+TONG: 13/13

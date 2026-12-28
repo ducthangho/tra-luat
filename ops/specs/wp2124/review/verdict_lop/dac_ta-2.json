@@ -1,0 +1,164 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2124",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "a2ac8433d6d9f17106d296aaea7d1876889b5b618830c44b3788122b7e394dcc",
+  "luc": "2026-12-28T18:16:54Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "f78c7ee6b1ff411cbe82a1ed1c4c62a3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "muc": "P1"
+    },
+    {
+      "id": "D1-F2",
+      "class_slug": "thieu-chot-tham-quyen-e5",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F3",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F4",
+      "class_slug": "delta-doc-claims-sai-truong",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F7",
+      "class_slug": "hop-dong-packet-thieu-truong",
+      "muc": "P2"
+    },
+    {
+      "id": "D2-F1",
+      "class_slug": "hoi-e2-khong-thieu-nguon-luc",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "thieu-chot-tham-quyen-e5",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-than-sai-bien-rao",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "delta-doc-claims-sai-truong",
+      "finding_ids": [
+        "D1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-base-bo-sot-dau-vao",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-packet-thieu-truong",
+      "finding_ids": [
+        "D1-F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "hoi-to-thieu-moc-hieu-luc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hoi-e2-khong-thieu-nguon-luc",
+      "finding_ids": [
+        "D2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "R2 bỏ miễn D2 và yêu cầu đủ bảy khóa. Fixture D5 thật trong kho tạm, không miễn, D2b ĐẠT. Khi ghi M8 với N7=passed trước nhả và trước D10, kiem-dong-wp rc 12 thiếu D4, D5. Sau D10, N7=not_run vẫn rc 12 thiếu D2, đổi thành passed mới rc 0. N7 đòi ghi trước chính kết quả chỉ đo được sau M8."
+    },
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "thieu-chot-tham-quyen-e5",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã tách bốn mốc E5. Với _c1106, cả model và audit chủ kho đúng H, run pull_request đầu 17:01:00Z, audit cập nhật lúc 17:00:59Z cho rc 0, lúc 17:01:00Z hoặc 17:01:01Z cho rc 12 tại K4. §6 đặt audit K4 trên PR mở sau push. Chỉ model rc 0, bỏ cả hai rc 12."
+    },
+    {
+      "finding_id_truoc": "D1-F3",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Trên rb-8158395939, hoan_tac nhiều dòng có rào thụt 1–3 với LF bị bác rc 1. Chỉ thay LF sau dấu đóng bên trong bằng CRLF thì cả ba rc 0, YAML vẫn 12 khóa, pandoc -f gfm vẫn có hai CodeBlock kẹp một Para. Thụt 4 là đối chứng rc 0. Bỏ nhận diện riêng thụt 2 hay 3 vẫn 24/24."
+    },
+    {
+      "finding_id_truoc": "D1-F4",
+      "class_slug": "delta-doc-claims-sai-truong",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "cmp phát hiện đổi reason, số lần và layers_skipped, rc 1. Với ulimit -f 4, cả hai lệnh trả rc 1 vì Errno 27 và ghi 4096 byte, cmp rc 0 dù json.tool rc 1. Nền thử thiếu dữ liệu L8 ở cả hai phía cũng cmp rc 0. N3 thiếu điều kiện xác nhận báo cáo đầy đủ."
+    },
+    {
+      "finding_id_truoc": "D1-F5",
+      "class_slug": "doi-base-bo-sot-dau-vao",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đổi riêng Q6 vế 4 từ sớm hơn hẳn sang không muộn hơn trên nền thử 1357399ab06025ad2a75a0902c4dbcdb7a3b7cc6. git apply --check, N2 và cmp N3 đều rc 0, nhưng git diff --quiet trên hai ADR rc 1 nên §7 buộc dừng và ra revision mới."
+    },
+    {
+      "finding_id_truoc": "D1-F6",
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R2 không áp miễn K6/K7. Diff hai ADR cho not_required và M9 False. Fixture kích hoạt cả hai không miễn, chỉ hai dòng đúng H, sai H và CI bắt buộc đỏ cho rc 12, 0, 12, 12. N5 không dùng rc 0 của hai dòng trần làm căn cứ miễn."
+    },
+    {
+      "finding_id_truoc": "D1-F7",
+      "class_slug": "hop-dong-packet-thieu-truong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đọc YAML r2 có đủ tên năm trường nhưng mission_issue là null, trái kiểu số của §3.2. Issue #2124 không có comment bổ sung. _spec_merge nhận nguồn ghim còn init --mission null trả rc 2. Chưa có căn cứ ngoại lệ cho trường này của packet độc lập."
+    },
+    {
+      "finding_id_truoc": "D1-F8",
+      "class_slug": "hoi-to-thieu-moc-hieu-luc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bản thử ghi mốc first-parent master và giới hạn hình dạng, giữ thời điểm, bac:, thu hồi và quyết định cũ. Sáu readback khớp GitHub. Tái lấy 26 mục trên bảy Issue, 23 đạt và ba mục #1995 chỉ hai LF bị bác, thêm một LF thì đạt. R1 không liệt kê trọn bộ ID để chứng minh trùng mẫu. Đối chứng Q6 bác đúng biên trên và bản đã sửa."
+    }
+  ]
+}

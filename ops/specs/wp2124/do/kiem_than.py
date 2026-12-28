@@ -1,9 +1,14 @@
-"""Kiểm hình dạng thân comment theo luật *Chữ ký tự nối* của đặc tả wp2124 (chỉ HÌNH DẠNG, không kiểm khoá của mapping).
+"""Kiểm hình dạng thân comment theo mục *Chữ ký tự nối* của ADR-0067 bản thử wp2124 (chỉ HÌNH DẠNG, không kiểm khoá).
 
 Dùng: python3 -I kiem_than.py <readback.json>...   (JSON đầy đủ của `gh api repos/<kho>/issues/comments/<id>`)
       python3 -I kiem_than.py --tu-thu              (chạy ma trận phản chứng dựng sẵn)
-Mỗi thân in `DAT <dạng>` hay `KHONG DAT <lý do>`; rc 0 khi mọi thân đạt (hay mọi ca tự thử ra đúng kỳ vọng), 1 khi không,
-2 khi đọc hỏng. Dạng: `trần`, `rào`, `rào+chữ ký`.
+Kết quả mỗi thân: `DAT` (thân kết bằng chữ ký và đúng mục), `KHONG DAT <lý do>` (kết bằng chữ ký mà sai), hay
+`NGOAI` (không kết bằng chữ ký: mục không áp, luật cũ của ADR-0067 áp nguyên). rc 0 khi mọi thân `DAT` (hay mọi ca tự
+thử ra đúng kỳ vọng), 1 khi không, 2 khi đọc hỏng.
+
+Luật (mục *Chữ ký tự nối*): thân kết bằng CHU_KY, có hay không thêm một LF, thì (1) không chứa CR; (2) bắt đầu bằng dòng
+đúng ```yaml; (3) dấu rào đóng của khối, tức dòng đầu tiên sau dòng mở có 0–3 dấu cách, ít nhất ba backtick rồi chỉ có
+dấu cách hay tab, phải là đúng ``` ở cột đầu và là dòng cuối trước CHU_KY; (4) phần giữa là một mapping YAML.
 """
 import json
 import sys
@@ -15,80 +20,86 @@ MO, DONG = "```yaml\n", "```"
 
 
 def la_rao_dong(dong):
-    """Dấu rào đóng theo luật M1: 0–3 dấu cách, ít nhất ba backtick, rồi chỉ khoảng trắng (dấu cách hay tab)."""
-    d = dong[len(dong) - len(dong.lstrip(" ")):] if len(dong) - len(dong.lstrip(" ")) <= 3 else None
-    if d is None or not d.startswith("```"):
+    """Dấu rào đóng của khối backtick theo CommonMark: 0–3 dấu cách, ít nhất ba backtick, rồi chỉ dấu cách hay tab."""
+    lui = len(dong) - len(dong.lstrip(" "))
+    if lui > 3:
+        return False
+    d = dong[lui:]
+    if not d.startswith("```"):
         return False
     return d.lstrip("`").strip(" \t") == ""
 
 
-def la_dong_rao(dong):
-    """Dòng mà Markdown coi là mở hay đóng một khối rào: 0–3 dấu cách rồi ba backtick hay ba dấu ngã trở lên."""
-    lui = len(dong) - len(dong.lstrip(" "))
-    return lui <= 3 and (dong[lui:].startswith("```") or dong[lui:].startswith("~~~"))
-
-
 def kiem(than):
-    """Trả (đạt, mô tả). Luật M1: (a) thân trần là một mapping YAML, không dòng nào là dòng rào; hoặc (b) dòng đầu đúng
-    ```yaml, dấu rào đóng là dòng đầu tiên sau đó khớp `la_rao_dong`, phần sau dấu rào đóng là "", "\n", CHU_KY hay
-    CHU_KY + "\n"; phần giữa là một mapping YAML."""
+    """Trả (kết quả, mô tả); kết quả là True, False, hay None khi mục không áp."""
     if not isinstance(than, str) or not than:
         return False, "thân rỗng hay không phải chuỗi"
-    if than.startswith(MO):
-        dong = than[len(MO):].split("\n")
-        k = next((i for i, d in enumerate(dong) if la_rao_dong(d)), None)
-        if k is None:
-            return False, "không có dấu rào đóng"
-        y = "\n".join(dong[:k]) + "\n"
-        sau = "\n".join(dong[k + 1:])
-        sau = ("\n" + sau) if k + 1 < len(dong) else ""
-        if dong[k] != DONG:
-            return False, f"dấu rào đóng không phải đúng ```: {dong[k]!r}"
-        if sau in ("", "\n"):
-            dang = "rào"
-        elif sau in (CHU_KY, CHU_KY + "\n"):
-            dang = "rào+chữ ký"
-        else:
-            return False, f"văn bản sau dấu rào đóng: {sau[:40]!r}"
+    if than.endswith(CHU_KY + "\n"):
+        truoc = than[:-len(CHU_KY) - 1]
+    elif than.endswith(CHU_KY):
+        truoc = than[:-len(CHU_KY)]
     else:
-        if any(la_dong_rao(d) for d in than.split("\n")):
-            return False, "thân trần có dòng rào Markdown"
-        y, dang = than, "trần"
+        return None, "không kết bằng chữ ký: mục không áp"
+    if "\r" in than:
+        return False, "có ký tự CR"
+    if not truoc.startswith(MO):
+        return False, "dòng đầu không phải ```yaml"
+    dong = truoc[len(MO):].split("\n")
+    k = next((i for i, d in enumerate(dong) if la_rao_dong(d)), None)
+    if k is None:
+        return False, "không có dấu rào đóng"
+    if k != len(dong) - 1:
+        return False, f"dấu rào đóng ở dòng {k + 2}, có văn bản sau nó"
+    if dong[k] != DONG:
+        return False, f"dấu rào đóng không phải đúng ```: {dong[k]!r}"
     try:
-        d = yaml.safe_load(y)
+        d = yaml.safe_load("\n".join(dong[:k]) + "\n")
     except yaml.YAMLError as e:
         return False, f"YAML hỏng: {type(e).__name__}"
     if not isinstance(d, dict):
         return False, "YAML không phải mapping"
-    return True, dang
+    return True, "rào+chữ ký"
 
 
 Y = "schema: uy_quyen_quyet_dinh.v1\nloai: khac\n"
+
+
+def an(lui):
+    """Văn bản giấu ngoài khối: một dòng rào thụt `lui` dấu cách nằm trong giá trị nhiều dòng; YAML vẫn là mapping."""
+    return MO + Y + "h: |\n" + " " * lui + "```\n" + " " * max(lui, 2) + "ngoai rao\n" + DONG + CHU_KY
+
+
 CA = [
-    ("tran", Y, True),
-    ("rao", MO + Y + DONG, True),
-    ("rao_lf", MO + Y + DONG + "\n", True),
-    ("rao_chu_ky", MO + Y + DONG + CHU_KY, True),
-    ("rao_chu_ky_lf", MO + Y + DONG + CHU_KY + "\n", True),
-    ("tran_chu_ky", Y + CHU_KY, False),
-    ("chu_ky_lech_mot_ky_tu", MO + Y + DONG + CHU_KY.replace("Code]", "Code ]"), False),
-    ("chu_ky_hai_dong_trong", MO + Y + DONG + CHU_KY[1:], False),
-    ("chu_ky_them_loi", MO + Y + DONG + CHU_KY + "\nthem: loi", False),
-    ("van_ban_truoc_rao", "ghi chu\n" + MO + Y + DONG, False),
-    ("hai_khoi_rao", MO + Y + DONG + "\n" + MO + Y + DONG, False),
-    ("van_ban_sau_rao", MO + Y + DONG + "\nghi chu", False),
-    ("crlf_chu_ky", MO + Y + DONG + CHU_KY.replace("\n", "\r\n"), False),
-    ("khong_mapping", MO + "- 1\n" + DONG, False),
-    ("thieu_rao_dong", MO + Y, False),
-    ("rao_dong_lui_1_roi_van_ban", MO + Y + "h: |\n ```\n" + DONG, False),
-    ("rao_dong_lui_3_roi_van_ban", MO + Y + "h: |\n   ```\n  ngoai\n```yaml\n" + DONG, False),
-    ("lui_4_la_noi_dung", MO + Y + "h: |\n    ```\n    trong\n" + DONG + CHU_KY, True),
-    ("rao_dong_dai_hon", MO + Y + "````", False),
-    ("dau_nga_khong_dong", MO + Y + "h: |\n  ~~~\n" + DONG, True),
-    ("backtick_giua_scalar", MO + Y + "h: \"a ``` b\"\n" + DONG + CHU_KY, True),
-    ("tran_dong_rao", Y + "```\n", False),
-    ("tran_backtick_giua_scalar", Y + "h: \"a ``` b\"\n", True),
-    ("chu_ky_hai_lf", MO + Y + DONG + CHU_KY[1:], False),
+    ("dung", MO + Y + DONG + CHU_KY, True),
+    ("dung_them_lf", MO + Y + DONG + CHU_KY + "\n", True),
+    ("khong_chu_ky_rao", MO + Y + DONG, None),
+    ("khong_chu_ky_tran", Y, None),
+    ("chu_ky_hai_lf", MO + Y + DONG + CHU_KY[1:], None),
+    ("chu_ky_bon_lf", MO + Y + DONG + "\n" + CHU_KY, False),
+    ("chu_ky_them_lf_doi", MO + Y + DONG + CHU_KY + "\n\n", None),
+    ("tran_kem_chu_ky", Y + CHU_KY, False),
+    ("van_ban_truoc_rao", "ghi chu\n" + MO + Y + DONG + CHU_KY, False),
+    ("van_ban_sau_rao", MO + Y + DONG + "\nghi chu" + CHU_KY, False),
+    ("hai_khoi_rao", MO + Y + DONG + "\n" + MO + Y + DONG + CHU_KY, False),
+    ("khong_mapping", MO + "- 1\n" + DONG + CHU_KY, False),
+    ("yaml_hong", MO + "a: [\n" + DONG + CHU_KY, False),
+    ("rong", "", False),
+    ("crlf_toan_than", (MO + Y + DONG).replace("\n", "\r\n") + CHU_KY, False),
+    ("cr_trong_yaml", MO + "a: 1\r\nb: 2\n" + DONG + CHU_KY, False),
+    ("crlf_rao_trong_an", MO + Y + "h: |\n  ```\r\n  ngoai\n" + DONG + CHU_KY, False),
+    ("lui_0_dong_trong", MO + Y + DONG + "\n" + DONG + CHU_KY, False),
+    ("lui_1_an", an(1), False),
+    ("lui_2_an", an(2), False),
+    ("lui_3_an", an(3), False),
+    ("lui_4_noi_dung", an(4), True),
+    ("rao_trong_co_tab", MO + Y + "h: |\n  ``` \t\n  ngoai\n" + DONG + CHU_KY, False),
+    ("dong_cuoi_bon_backtick", MO + Y + "````" + CHU_KY, False),
+    ("dong_cuoi_co_dau_cach", MO + Y + "``` " + CHU_KY, False),
+    ("dong_cuoi_lui_1", MO + Y + " ```" + CHU_KY, False),
+    ("dau_nga_trong", MO + Y + "h: |\n  ~~~\n" + DONG + CHU_KY, True),
+    ("chuoi_thong_tin_trong", MO + Y + "h: |\n  ```text```\n" + DONG + CHU_KY, True),
+    ("backtick_giua_scalar", MO + Y + 'h: "a ``` b"\n' + DONG + CHU_KY, True),
+    ("mo_rao_khac", "```yml\n" + Y + DONG + CHU_KY, False),
 ]
 
 
@@ -96,10 +107,10 @@ def main(a):
     if a == ["--tu-thu"]:
         dat = 0
         for ten, than, can in CA:
-            ok, mo_ta = kiem(than)
-            dung = ok == can
+            kq, mo_ta = kiem(than)
+            dung = kq is can
             dat += dung
-            print(f"{'DAT' if dung else 'KHONG DAT'}  {ten}: kiem={ok} can={can} ({mo_ta})")
+            print(f"{'DAT' if dung else 'KHONG DAT'}  {ten}: kiem={kq} can={can} ({mo_ta})")
         print(f"TONG: {dat}/{len(CA)}")
         return 0 if dat == len(CA) else 1
     if not a:
@@ -112,9 +123,10 @@ def main(a):
         except (OSError, ValueError, KeyError, TypeError) as e:
             print(f"loi doc {p}: {type(e).__name__}", file=sys.stderr)
             return 2
-        ok, mo_ta = kiem(b)
-        tat_ca &= ok
-        print(f"{'DAT' if ok else 'KHONG DAT'}  {p}: {mo_ta}")
+        kq, mo_ta = kiem(b)
+        tat_ca &= kq is True
+        nhan = {True: "DAT", False: "KHONG DAT", None: "NGOAI"}[kq]
+        print(f"{nhan}  {p}: {mo_ta}")
     return 0 if tat_ca else 1
 
 

@@ -1,0 +1,90 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2117",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "fc0baa626ccbc77f7edb5e445ceb947def4c5fca20914707d02509c8df7ed04f",
+  "luc": "2026-12-28T17:07:08Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2117/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy m12n, h09-ref, h09-head và h10-reuc trên T: ref và REUC đọc được, nguồn giữ, z_dat dọn. don_rac.py:692–701 vẫn có thể bỏ qua gitdir chứa LF hoặc không liệt kê được. Xem F01 và H09–H10."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy m12nc, h11-wt, h11-long, wt-chet và wt-tra-loi trên T: giữ tên theo hướng tổ tiên, ghép lỗi và kiểm kê worktree có cải thiện. Chốt 714–720 còn bỏ qua tên tạm nằm trong ứng viên tổ tiên; 1110–1119 còn có thể làm mất biên nhận phục hồi. Xem F02 và H11–H12."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy m12nb, m12nc và ba đột biến tỉa junction, chỉ ghi lỗi cuối và bỏ rc unlock, đều cho kết quả đúng. don_rac_test.py:1417–1451 chưa tách OSError lúc gọi unlock và lỗi đọc absolute-git-dir trước lock. Xem F03."
+    }
+  ]
+}

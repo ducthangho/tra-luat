@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DEEPSEEK-REVIEWER-CODEX-2",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "20df3f03359a162139f0e5d4df74131f61fd6cc16fc4a27e736cea5e5b69659b",
+  "luc": "2026-12-28T14:06:15Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "muc": "P2"
+    },
+    {
+      "id": "C02",
+      "class_slug": "so-dem-dot-bien-khong-khop-pham-vi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-phep-do-thanh-dat",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-dem-dot-bien-khong-khop-pham-vi",
+      "finding_ids": [
+        "C02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

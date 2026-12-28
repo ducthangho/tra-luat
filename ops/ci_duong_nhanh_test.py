@@ -3817,15 +3817,19 @@ def t1967_nen_chay_mot_lan_va_van_chan_giet():
                 tl.hong = False
         return goc_chay_nen(ten_ca)
 
-    with mock.patch.object(tempfile, "mkdtemp", mkdtemp_theo), mock.patch.object(shutil, "copyfile", copy_hong), \
-            mock.patch.dict(globals(), {"chay_nen": chay_nen_boc, "chay_con": lambda t, g: (3, f"DO:{t}:x\n", []) if (Path(g) / MA).read_text(encoding="utf-8").endswith("# wp1967:ok\n") else (0, "", [])}):
-        try:
-            g3, x3 = chay_tap_dot_bien([("ok", sua("ok"), (a,)), ("cay_loi", sua("cay_loi"), (b_,))])
-        except SuDoGia as e:
-            bang(False, f"loi dung cay nen thoat khoi chay_tap_dot_bien: {e}")
-    bang(g3 == 1 and len(x3) == 1 and x3[0].startswith("cay_loi: HONG ") and "SuDoGia" in x3[0],
-         f"loi dung cay nen phai HONG dot bien lien quan, dot bien doc lap van GIET: giet={g3} xau={x3}")
-    bang(len(cay_do) == 1 and not cay_do[0].exists(), f"cay dung do khi dung_cay_tam loi phai duoc don: {cay_do}")
+    try:
+        with mock.patch.object(tempfile, "mkdtemp", mkdtemp_theo), mock.patch.object(shutil, "copyfile", copy_hong), \
+                mock.patch.dict(globals(), {"chay_nen": chay_nen_boc, "chay_con": lambda t, g: (3, f"DO:{t}:x\n", []) if (Path(g) / MA).read_text(encoding="utf-8").endswith("# wp1967:ok\n") else (0, "", [])}):
+            try:
+                g3, x3 = chay_tap_dot_bien([("ok", sua("ok"), (a,)), ("cay_loi", sua("cay_loi"), (b_,))])
+            except SuDoGia as e:
+                bang(False, f"loi dung cay nen thoat khoi chay_tap_dot_bien: {e}")
+        bang(g3 == 1 and len(x3) == 1 and x3[0].startswith("cay_loi: HONG ") and "SuDoGia" in x3[0],
+             f"loi dung cay nen phai HONG dot bien lien quan, dot bien doc lap van GIET: giet={g3} xau={x3}")
+        bang(len(cay_do) == 1 and not cay_do[0].exists(), f"cay dung do khi dung_cay_tam loi phai duoc don: {cay_do}")
+    finally:
+        for p in cay_do:
+            shutil.rmtree(p, ignore_errors=True)
 
     # Callee goi truc tiep mac dinh van chay nen tren ban goc (phan biet voi test_go_kiem_chung_ban_goc)
     luot_tt = []

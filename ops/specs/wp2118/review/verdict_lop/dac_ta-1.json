@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2118",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "97ea705a3f154949efea2a9db3ca25982f3332c69842156e4bcfea910f06f61e",
+  "luc": "2026-12-28T16:53:09Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2118/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "muc": "P2",
+      "class_slug": "spec-agy-route-whitespace-ambiguity"
+    },
+    {
+      "id": "F2",
+      "muc": "P3",
+      "class_slug": "spec-json-and-line-boundary-precision"
+    },
+    {
+      "id": "F3",
+      "muc": "P3",
+      "class_slug": "spec-signed-output-diff-wording"
+    },
+    {
+      "id": "F4",
+      "muc": "P3",
+      "class_slug": "spec-waiver-line-coverage"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-agy-route-whitespace-ambiguity",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-json-and-line-boundary-precision",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-signed-output-diff-wording",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-waiver-line-coverage",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

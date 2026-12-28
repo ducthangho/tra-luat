@@ -1,5 +1,5 @@
 diff --git a/ops/ci_duong_nhanh_test.py b/ops/ci_duong_nhanh_test.py
-index f6cdcdd..8d68574 100644
+index f6cdcdd..b2ee1ad 100644
 --- a/ops/ci_duong_nhanh_test.py
 +++ b/ops/ci_duong_nhanh_test.py
 @@ -1574,6 +1574,61 @@ def phan_dong(loi):
@@ -76,7 +76,7 @@ index f6cdcdd..8d68574 100644
  
  
 +def _anh_loi(e):
-+    """Moi truong du lieu cua mot ngoai le, chup truoc khi ai kip sua no; dung `repr` de so nguyen khac so thuc cung gia tri."""
++    """Kieu, `args`, `errno`, `strerror`, `filename`, `filename2` cua mot ngoai le, de so truoc va sau; dung `repr` de so nguyen khac so thuc cung gia tri."""
 +    return type(e), repr([e.args, *(getattr(e, x, None) for x in ("errno", "strerror", "filename", "filename2"))])
 +
 +
@@ -96,9 +96,9 @@ index f6cdcdd..8d68574 100644
 +
 +@ca
 +def t2030a_boc_os_goi_lai_dung_tren_ca_luoi():
-+    """`boc_os` va `goi_lai_khi_eloop_oan` (#2030), do qua chinh `os.*`. Luoi: moi noi goi (bon noi duoc goi lai; doc muc dau, cac muc sau va dong
-+    thi KHONG) x moi ten thu muc fixture cua `t20zn` sinh ra x moi so mat x moi chuoi loi; roi moi errno cua may o moi vi tri. O nao cung so so lan
-+    goi that, duong ma loi goi that nhan, gia tri tra ve tra ve hay nem, va CHINH doi tuong ngoai le voi moi truong con nguyen; loi co va khong co `filename`. Mot khoi `with` cho ca luoi."""
++    """`boc_os` va `goi_lai_khi_eloop_oan` (#2030), do qua `os.*` voi loi goi that la do gia nem chuoi loi cho truoc. Luoi: noi goi (bon noi duoc goi
++    lai; doc muc dau, cac muc sau va dong thi khong) x ten thu muc fixture cua `t20zn` x so mat x chuoi loi; roi cac errno khac cua may. Moi o so so lan goi that,
++    duong loi goi that nhan, tra ve hay nem, dung doi tuong ngoai le, va nhung gi `_anh_loi` chup. Ca chi hua giet cac dot bien `eloop_*` ghi dich la ca nay."""
 +    lo, tran, kq, goc, con_lai, dem = errno.ELOOP, 5, object(), "/kho/ops/specs/c/", [], []
 +
 +    def that(p):
@@ -148,8 +148,9 @@ index f6cdcdd..8d68574 100644
 +
 +@ca
 +def t2030b_boc_os_khong_doi_loi_goi_cua_chot():
-+    """`boc_os` (#2030): chot chay trong vo boc phai goi he dieu hanh Y HET khi khong boc (noi goi, duong, thu tu, doc tung muc, dong); loi
-+    tiem vao TUNG loi goi trong nhat ky (ke ca doc het va dong) chi doi ket qua khi no la ELOOP oan. Fixture la chuoi THU MUC THAT ten `l`, khong symlink nao tren duong, nen nhan khong the ra ELOOP oan."""
++    """`boc_os` (#2030): chay chot that co va khong co vo boc, so nhat ky loi goi qua `os.stat`, `os.lstat`, `os.scandir`, `DirEntry.is_dir`, doc muc va
++    dong; roi tiem loi vao tung vi tri cua nhat ky ay. Fixture la chuoi THU MUC THAT ten `l`, khong symlink nao tren duong, nen nhan khong the ra ELOOP oan.
++    Ca chi hua giet cac dot bien `eloop_*` ghi dich la ca nay."""
 +    m = nap_module()
 +    that = {ten: getattr(os, ten) for ten in ("stat", "lstat", "scandir")}
 +
@@ -216,10 +217,9 @@ index f6cdcdd..8d68574 100644
 +
 +@ca
 +def t2030c_t20zn_goi_chot_mot_lan_va_giu_dieu_kien():
-+    """`t20zn` voi chot GIA (#2030). Moi thu `t20zn` lam ghi vao MOT nhat ky theo thu tu: nap module, kiem fixture, vao `boc_os`, goi chot, ra khoi `boc_os`;
-+    kiem fixture va goi chot kem anh chup CAY that nhan duoc, khong suy huong chuoi tu so lan goi.
-+    Ghi TRUOC roi moi quan sat, va quan sat hong thi thanh du lieu: `t20zn` khong the bat loi ma giau mot lan goi. Nhat ky phai bang nhat ky viet san cho hai cay
-+    mong doi, va ket cuc (dat, do, hay chinh ngoai le cua chot) phai dung cho tung ket qua gia."""
++    """`t20zn` voi chot GIA (#2030). Nhat ky chi co nam viec: nap module, kiem fixture, vao `boc_os`, goi ham cua module, ra khoi `boc_os`; hai viec kiem
++    fixture va goi chot kem anh chup cay that nhan duoc. Do gia ghi truoc roi moi quan sat, quan sat hong thi ghi loi thanh du lieu. So nhat ky va ket cuc (dat, do,
++    hay ngoai le) voi ban viet san cho tung ket qua gia. Viec khac cua `t20zn`, vd goi thang `os`, khong duoc ghi. Ca chi hua giet cac dot bien `eloop_*` ghi dich la ca nay."""
 +    def chup(kho):   # moi muc cua cay, ke ca goc: loai lay tu `lstat`, noi dung tep, dich symlink nguyen van; khong di qua symlink
 +        def loi_duyet(e):
 +            raise e

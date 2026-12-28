@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2117"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T17:10:15Z"
+sha: "6050a42d80108ffc4255c20b8d064c614f4d4d6f"
+spec_sha256: "fc0baa626ccbc77f7edb5e445ceb947def4c5fca20914707d02509c8df7ed04f"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2117#issuecomment-8158040103"}]
+phep_do: [{"lenh": "review/dac-ta-2/san_wp2117.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=kho-muon-doi-tuong-khong-duoc-giu loai=dac_ta luot=2 — phép xét liên kết im lặng khi không tới được gitdir; quyết: hỏi từng đường riêng, chỉ bỏ dấu kết dòng, lỗi liệt kê thành không đo được; i09-lf, i09-lf-common, i10-gitdir, i10-hooks không còn mất dữ liệu"}, {"lenh": "review/dac-ta-2/san_wp2117.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — nhánh khôi phục nhiều tổ hợp; quyết: bớt tổ hợp bằng cách kết thúc lượt ngay khi còn tên hay khoá chưa trả, mỗi nhánh còn lại một ca và một đột biến"}, {"lenh": "review/dac-ta-2/san_wp2117.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — dấu hiệu tệp bị coi là kho; quyết: chỉ kho git xác nhận mới xét liên kết; i13-git-gia, i13-bare-gia da_lam"}]
+hoan_tac: "quay về đặc tả r2"

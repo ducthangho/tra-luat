@@ -1,0 +1,106 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2072",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "6e848f80bb181080c68e82ee41bab1c32505ca523b7081bdf16ea78c3e531ba2",
+  "luc": "2026-12-28T00:10:33Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2072/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F12",
+      "class_slug": "dinh-danh-provider-executor",
+      "muc": "P2"
+    },
+    {
+      "id": "F13",
+      "class_slug": "sao-chep-nguong-lop-lap",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ranh-gioi-bo-nang",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "luat-cu-truoc-review",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "chuyen-tiep-trang-thai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "can-cu-so-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-vai-worker-va-phat-hanh",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dinh-danh-provider-executor",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "sao-chep-nguong-lop-lap",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "ranh-gioi-bo-nang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Import packet_loop_test_manh chia 16 mảnh ra 2.047/2.049 ID, đúng 2 ca dài bị loại; ca.py đạt 157/157 gồm 2 ca r1187_*."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "luat-cu-truoc-review",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đọc gate-targeted.md:12–16,24,29 và gate.md:44–82 xác nhận đã tách chạy đủ, chạy riêng cổng thiếu và chạy lại evidence sai identity."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "chuyen-tiep-trang-thai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "PROTOCOL §10.2.3:1200–1203 đã tách lỗi local trước push đầu khỏi CI sau push; _inv_kiem_protocol() trả [] trên đủ 7 đơn vị khóa."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "can-cu-so-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "CSV reader đếm 104 nhánh riêng, 9 đỏ, loại đúng #1787 và #1799; quy tắc mẫu tương lai đã đồng nhất."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "phan-vai-worker-va-phat-hanh",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "CLAUDE.md:37–39 khớp §9; release-manifest, release-verify --strict và đối chiếu git ls-files -z cả ba rc 0 (190 tệp), hai tệp canonical không đổi."
+    }
+  ]
+}

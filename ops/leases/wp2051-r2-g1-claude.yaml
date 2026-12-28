@@ -43,8 +43,11 @@ granted_on_instruction_note: 'không cấp: merge/land, deploy, LIVE, ghi Drive/
 leased_at_utc: '2026-12-27T12:59:57Z'
 heartbeat_at: '2026-12-27T12:59:57Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-28T08:59:57Z'
-lease_expires_at_utc: '2026-12-28T08:59:57Z'
+lease_until: '2026-12-28T00:54:27Z'
+lease_expires_at_utc: '2026-12-28T00:54:27Z'
+withdrawn_at_utc: '2026-12-28T00:50:27Z'
+withdrawn_by: 'phien dieu phoi session_015GtxrZLX6kapqVuph5gZeM (thay the g1 bang g2 cho #2051)'
+withdrawn_reason: 'Lease da bi thay the boi wp2051-r2-g2-antigravity; packet da LAND (PR #2074 merge 8aec4bc, M8 #2051 issuecomment-8134264095). Chu kho yeu cau thu hoi ngay de don nhanh.'
 max_run_minutes: 1200
 packet_attempt: 1
 depends_on: []
@@ -92,3 +95,8 @@ da_bi_thay_the_ly_do: >-
   Chu kho doi executor wp2051 sang Antigravity va giao phien session_015GtxrZLX6kapqVuph5gZeM thi cong (#2051
   issuecomment-8121321679). Phien giu lease nay (session_015Gtxrc81NPbVKkL5rgy99i) xac nhan da dung luc 13:21Z;
   nhanh agent/wp2051-r2-g1-claude chua push, commit cuc bo 229408b khong dung tiep.
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-28T08:59:57Z'
+  han_moi_utc: '2026-12-28T00:54:27Z'
+  chi_thi: 'chu kho 28-12: "Thu hoi lease ngay va don"'
+  ly_do: 'Lease g1 da bi thay the (da_bi_thay_the: wp2051-r2-g2-antigravity) va packet #2051 da LAND (merge 8aec4bc87e43cac11123010365650a0eeca369c4).'

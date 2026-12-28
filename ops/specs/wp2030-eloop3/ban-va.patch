@@ -1,5 +1,5 @@
 diff --git a/ops/ci_duong_nhanh_test.py b/ops/ci_duong_nhanh_test.py
-index f6cdcdd..bbc9f03 100644
+index f6cdcdd..06c0854 100644
 --- a/ops/ci_duong_nhanh_test.py
 +++ b/ops/ci_duong_nhanh_test.py
 @@ -1574,6 +1574,61 @@ def phan_dong(loi):
@@ -64,7 +64,7 @@ index f6cdcdd..bbc9f03 100644
  NEN_DIA = {"README.md": "x\n", "ops/specs/E.md": "# e\n", "ops/land/x.yaml": "a: 1\n"}
  
  
-@@ -1745,11 +1800,240 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
+@@ -1745,11 +1800,243 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
              for a, b in zip(ten, ten[1:]):
                  _symlink(c / a / "l", f"../{b}", target_is_directory=True)
              bang(chep_nhu_t82(kho) == "VAP", f"fixture vo hieu ({nhan}): chuoi phai qua gioi han phan giai, t82 phai vap")
@@ -219,11 +219,14 @@ index f6cdcdd..bbc9f03 100644
 +    """`t20zn` voi chot GIA (#2030). Moi thu `t20zn` lam ghi vao MOT nhat ky theo thu tu: nap module, kiem fixture, vao `boc_os`, goi chot, ra khoi `boc_os`;
 +    kiem fixture va goi chot kem anh chup CAY that nhan duoc, khong suy huong chuoi tu so lan goi. Nhat ky phai bang nhat ky viet san cho hai cay
 +    mong doi, va ket cuc (dat, do, hay chinh ngoai le cua chot) phai dung cho tung ket qua gia."""
-+    def chup(kho):   # moi thu muc, tep va symlink cua cay, khong di qua symlink
++    def chup(kho):   # moi muc cua cay, ke ca goc: loai lay tu `lstat`, noi dung tep, dich symlink nguyen van; khong di qua symlink
++        def loi_duyet(e):
++            raise e
 +        ra = {}
-+        for goc, thu_muc, tep in os.walk(kho):
-+            for x in (Path(goc, y) for y in (*thu_muc, *tep)):
-+                ra[x.relative_to(kho).as_posix()] = Path(os.readlink(x)).as_posix() if x.is_symlink() else "thu muc" if x.is_dir() else x.read_bytes()
++        for goc, thu_muc, tep in os.walk(kho, onerror=loi_duyet):
++            for x in (Path(goc), *(Path(goc, y) for y in (*thu_muc, *tep))):
++                loai = stat.S_IFMT(x.lstat().st_mode)
++                ra[x.relative_to(kho).as_posix()] = (loai, os.readlink(x).replace(os.sep, "/") if loai == stat.S_IFLNK else x.read_bytes() if loai == stat.S_IFREG else None)
 +        return ra
 +
 +    def treo(ten, duoi="/l/l"):
@@ -231,8 +234,8 @@ index f6cdcdd..bbc9f03 100644
 +    so_pt = 65 if sys.platform == "win32" else 42
 +    ten = [f"d{i:02d}" for i in range(so_pt)]
 +    with _cay_tam(NEN_DIA) as kho:
-+        nen = {**chup(kho), "ops/specs/c": "thu muc", **{f"ops/specs/c/{t}": "thu muc" for t in ten}}
-+    cay = [{**nen, **{f"ops/specs/c/{a}/l": f"../{b}" for a, b in zip(day, day[1:])}} for day in (ten, ten[::-1])]
++        nen = {**chup(kho), **{f"ops/specs/c{t}": (stat.S_IFDIR, None) for t in ("", *(f"/{x}" for x in ten))}}
++    cay = [{**nen, **{f"ops/specs/c/{a}/l": (stat.S_IFLNK, f"../{b}") for a, b in zip(day, day[1:])}} for day in (ten, ten[::-1])]
 +    m, hong = nap_module(), set()   # cac dong loi THAT cua chot, lay bang cach cho lan luot tung loi goi qua vo boc nem loi
 +    with _cay_tam({"a/b/x.md": "x\n"}) as kho:
 +        _symlink(kho / "a/l", "b", target_is_directory=True)
@@ -306,7 +309,7 @@ index f6cdcdd..bbc9f03 100644
  @ca
  def t144_loi_duyet_cay_in_errno_va_noi_goi():
      """`OSError` tran gom nhieu ma loi: dong KHONG DO DUOC phai in ten va so errno cung NOI GOI (`os.walk` hay `os.stat`), kem dung
-@@ -6045,6 +6329,58 @@ def _lat_o(tt, mode):
+@@ -6045,6 +6332,61 @@ def _lat_o(tt, mode):
      return _ma(_NEO_O_BANG, _NEO_O_BANG + f'            if (trang_thai, mode) == ("{tt}", "{mode}"):\n' + than)
  
  
@@ -355,6 +358,9 @@ index f6cdcdd..bbc9f03 100644
 +    ("eloop_t20zn_dung_sai_cay", _test('for a, b in zip(ten, ten[1:]):' + '\n                _symlink(c / ' + 'a / "l"', 'for a, b in zip(sorted(ten), s' + 'orted(ten)[1:]):\n             ' + '   _symlink(c / a / "l"'), _T2030c),
 +    ("eloop_t20zn_nhan_dau_bat_ky", _test('re.fullmatch(rf"ops/specs/c/{t' + 'en[0]}(?:/l)+", pd[0][1])', 're.fullmatch(r"ops/specs/c/d\\d' + '\\d(?:/l)+", pd[0][1])'), _T2030c),
 +    ("eloop_t20zn_bo_kiem_fixture", _test('bang(chep_nhu_t82(kho) == "VAP' + '", f"fixture vo hieu ({nhan}):' + ' chuoi phai qua', 'bang(chep_nhu_t82(kho), f"fixt' + 'ure vo hieu ({nhan}): chuoi ph' + 'ai qua'), _T2030c),
++    ("eloop_t20zn_doi_loai_luc_kiem_fixture", _test('            bang(chep_nhu_t82(' + 'kho) == "VAP", f"fixture vo hi' + 'eu ({nhan}): chuoi phai qua gi' + 'oi han phan giai, t82 phai vap' + '")\n', '            (c / ten[-1]).rmdi' + 'r()\n            _symlink(c / t' + 'en[-1], "thu muc", target_is_d' + 'irectory=True)\n            ban' + 'g(chep_nhu_t82(kho) == "VAP", ' + 'f"fixture vo hieu ({nhan}): ch' + 'uoi phai qua gioi han phan gia' + 'i, t82 phai vap")\n            ' + '(c / ten[-1]).unlink()\n       ' + '     (c / ten[-1]).mkdir()\n'), _T2030c),
++    ("eloop_t20zn_doi_loai_luc_goi_chot", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                (c / ten[-1]).' + 'rmdir()\n                _symli' + 'nk(c / ten[-1], "thu muc", tar' + 'get_is_directory=True)\n       ' + '         pd = phan_dong(m.kiem' + '_symlink_treo_ca_cay(kho))\n   ' + '             (c / ten[-1]).unl' + 'ink()\n                (c / ten' + '[-1]).mkdir()\n            bang' + '(len(pd) == 1'), _T2030c),
++    ("eloop_t20zn_doi_dich_tuong_duong", _test('_symlink(c / a / "l", f"../{b}' + '", target_is_directory=True)', '_symlink(c / a / "l", f"../../' + 'c/{b}", target_is_directory=Tr' + 'ue)'), _T2030c),
 +    ("eloop_t20zn_khong_boc", _test('with boc_os():\n               ' + ' pd = ', 'if True:\n      ' + '          pd = '), _T2030c),
 +    ("eloop_t20zn_boc_mot_nhanh", _test('with boc_os():\n               ' + ' pd = ', 'with contextlib.nullcontext() ' + 'if nguoc else boc_os():\n      ' + '          pd = '), _T2030c),
 +    ("eloop_t20zn_goi_chot_hai_lan", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                m.kiem_symlink' + '_treo_ca_cay(kho)\n            ' + '    pd = phan_dong(m.kiem_syml' + 'ink_treo_ca_cay(kho))\n        ' + '    bang(len(pd) == 1'), _T2030c),

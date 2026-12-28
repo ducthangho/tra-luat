@@ -1,0 +1,38 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-eloop3",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "b2cdff3d8db7960ce26f6a2b4fcf1d4dd07e31f01fc775632dffbf03bc450f46",
+ "luc": "2026-12-28T10:39:36Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "ops/specs/wp2030-eloop3/review/dac-ta-luot-1.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f05",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  },
+  {
+   "id": "f06",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05",
+    "f06"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": []
+}

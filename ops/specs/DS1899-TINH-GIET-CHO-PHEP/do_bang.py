@@ -5,9 +5,9 @@ import os,sys,tempfile,json
 from pathlib import Path
 kho,mn,ra=sys.argv[1:]; kho=str(Path(kho).resolve()); ra=str(Path(ra).resolve()); os.chdir(kho); sys.path.insert(0,kho+"/.claude/dev"); sys.argv=["x"]
 import packet_loop_test as T
-that=T._ds_kiem_bang; R=set()
+that=T._ds_ngoai_bang; R=set()
 def ghi(l,rc,o,e): R.add((l,rc,*(x.decode("utf-8","backslashreplace").replace("\r\n","\n") for x in (o,e)))); return that(l,rc,o,e)
-T._ds_kiem_bang=ghi; goc=T.CANONICAL.read_text(encoding="utf-8"); i,n=map(int,mn.split("/")); xau=0
+T._ds_ngoai_bang=ghi; goc=T.CANONICAL.read_text(encoding="utf-8"); i,n=map(int,mn.split("/")); xau=0
 viec=[("nen",[],[t for t in dict.fromkeys(t for t,_ in T.CASES) if t.startswith("ds1899_") and t!="ds1899_tu_kiem"])]+[(m,T._cap_thay_the(*T.MUTANTS[m][:2]),[x for x in T.MUTANTS[m][2] if x.startswith("ds1899_")]) for m in T.MUTANTS if m.startswith("ds_") or m=="r812_bo_h_check"]
 with tempfile.TemporaryDirectory(prefix="gom_") as d:
     for j,(m,cap,dich) in enumerate(viec[i::n]):

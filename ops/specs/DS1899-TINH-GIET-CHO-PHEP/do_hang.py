@@ -14,7 +14,7 @@ for lenh, rc, o, e in sorted(R):
         assert len(h) == 1, (rc, e, h)
         dung.add((rc, h[0]))
         if o:
-            assert re.fullmatch(T._DS_RA_GATE + r"\n", o), o
+            assert re.fullmatch(T._DS_GATE + r"\n", o), o
             dung.add(("gate", ""))
 tat = {("ma0", x) for x in (*T._DS_RA, "status")} | {(rc, i) for rc, v in T._DS_TU_CHOI.items() for i in range(len(v))} | {("gate", "")}
 print(f"lời gọi khác nhau sau khử trùng {len(R)}, hàng {len(tat)}, hàng thừa {sorted(map(str, tat - dung))}")

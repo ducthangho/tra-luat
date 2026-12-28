@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DS1899-TINH-GIET-CHO-PHEP",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "261d5a42c72444249d4b421aeea06542d481252c0d315e995776656d05a7888f",
+  "luc": "2026-12-28T20:02:34Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "muc": "P2"
+    },
+    {
+      "id": "C02",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-phep-do-thanh-dat",
+      "finding_ids": [
+        "C01",
+        "C02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-do-khong-khop-don-vi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đo trên bản thử r2: 24/24 t2114 và hai biến thể vô hiệu kiểm chuỗi/nhận lớp con của lượt trước làm ca tự kiểm đỏ bằng ChotDs; ca gom ValueError thật ở _bieu_dien_duong nay thành TIN_DUNG_GIA. Nhưng OSError thật do cạn file descriptor ở bước dựng doctor hoặc tạo tiến trình, cũng như TimeoutExpired thật, vẫn thành GIET khi ca bọc/gom rồi ném ChotDs, hoặc SONG khi nuốt lỗi. Ca tự kiểm hiện hành vẫn xanh cả trước và sau khi thêm rồi gỡ dấu cho lời gọi chưa hoàn tất. probe_no_result.py và probe_boundary_fix.py rc=0, bằng chứng /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-3ac71f61/no-result.json, /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-3ac71f61/boundary-fix.json, /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-3ac71f61/meta.json và /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-3ac71f61/edges.json."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "probe_edges.py rc=0: byte UTF-8 hỏng, JSON sai cú pháp và kênh phụ chứa khoảng trắng nay bị chặn. Tuy nhiên status vẫn nhận thiếu/thừa newline, khoảng trắng đầu/cuối và NaN/Infinity; accept mã 0 và 11 vẫn nhận khoảng trắng thừa cuối stdout. Quét 355 đầu ra thật và 1420 biến thể hình dạng: 430 biến thể sai vẫn được nhận (404 status, 26 accept). Bằng chứng /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-3ac71f61/edges.json và /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-3ac71f61/raw-shape.json. B1 đã quy định đúng nên giữ P3 cho bản thử."
+    },
+    {
+      "finding_id_truoc": "C03",
+      "class_slug": "so-do-khong-khop-don-vi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy đủ bốn mảnh do_bang.py, mỗi mảnh rc=0 và tong 12 / 12. do_hang.py rc=0: 390 phần tử đầu vào được khử trùng còn 355 lời gọi khác nhau, 28 hàng và không hàng thừa. Truyền lặp cùng bốn tệp hai lần vẫn cho 355 và cùng đầu ra. Đặc tả r2 dòng 28 đã sửa thành năm mã 2,4,7,8,11; T5 khai đúng đơn vị, giờ đo và tính biến thiên của nonce/SHA. Bằng chứng /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-3ac71f61/counts.json và /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-3ac71f61/bang-runs.json."
+    }
+  ]
+}

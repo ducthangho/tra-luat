@@ -1,0 +1,153 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2124",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "2c16d45ddf4f16881d3b113b30c30bd9ba74a932f42e16efde5fec003dc16770",
+  "luc": "2026-12-28T18:43:43Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "90e3cdbf4364494885d22b05393fbb60",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "muc": "P1"
+    },
+    {
+      "id": "D1-F2",
+      "class_slug": "thieu-chot-tham-quyen-e5",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F3",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F4",
+      "class_slug": "delta-doc-claims-sai-truong",
+      "muc": "P2"
+    },
+    {
+      "id": "D2-F1",
+      "class_slug": "hoi-e2-khong-thieu-nguon-luc",
+      "muc": "P2"
+    },
+    {
+      "id": "D3-F1",
+      "class_slug": "n4-gom-nham-readback-mission",
+      "muc": "P2"
+    },
+    {
+      "id": "D3-F2",
+      "class_slug": "kich-hoat-mission-thieu-quyet-dinh-start",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "thieu-chot-tham-quyen-e5",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-than-sai-bien-rao",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "delta-doc-claims-sai-truong",
+      "finding_ids": [
+        "D1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "hop-dong-packet-thieu-truong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hoi-e2-khong-thieu-nguon-luc",
+      "finding_ids": [
+        "D2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "n4-gom-nham-readback-mission",
+      "finding_ids": [
+        "D3-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kich-hoat-mission-thieu-quyet-dinh-start",
+      "finding_ids": [
+        "D3-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "N7 đã tách kiểm đóng WP. Với D5 có hiệu lực và D2b ĐẠT, năm ca trước nhả, sau đợt 1 và đủ D10 trả 12/12/12/12/0. Nhưng dòng 158–166 đòi đo landed=true trước M8 trong khi §10.2.4 đòi đã kiểm từng mục, bao gồm N7. _d2b_kiem vẫn đạt khi bỏ landed và nghiem_thu. Sau D10, bỏ N7 vẫn rc 0, đổi riêng landed thành false thì rc 12 D2. Cờ tự khai không chứng minh hoàn tất sổ sách."
+    },
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "thieu-chot-tham-quyen-e5",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Tách audit E5 khỏi K4 đã giải biên thời gian. Với run đầu 17:01:00Z, audit trước/bằng/sau một giây cho 0/12/12. Cùng fixture H 1798b215cc06dc51bcd2fda1dccb7bb68318dab7, cặp --model-run --model-stdout ở dòng 198 trả rc 2 unrecognized arguments, cặp --offline-run-json --offline-stdout rc 0. Thiếu cả hai đường rc 12."
+    },
+    {
+      "finding_id_truoc": "D1-F3",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Thân 8158395939 thụt 1–3 với LF, CRLF và CR bị bác rc 1, thụt 4 LF rc 0. Bỏ nhận diện thụt 2 hoặc 3 bị bắt 28/30 và 29/30. Nhưng ca lui_0_dong_trong gây ScannerError khi parse phần giữa, cả hai ca CR bên trong đều dùng CRLF. Ba đột biến bỏ rào giữa cột 0, bỏ rào dài và chỉ cấm CRLF đều 30/30 rc 0, đều nhận sai một mapping 12 khóa thử độc lập."
+    },
+    {
+      "finding_id_truoc": "D1-F4",
+      "class_slug": "delta-doc-claims-sai-truong",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Hai báo cáo thật 76283 byte khớp, rc gốc 1, N3 rc 0. Cắt ở 4096 byte và bỏ L8 hai phía đều bị chặn rc 1. Cùng rc 1, xóa ok cả hai phía, đặt null hoặc chuỗi, hoặc đặt files_scanned=true đều được kiem_dc.py nhận rc 0. Thay so byte bằng so tập flags và advisories vẫn đạt 13/13 nhưng bỏ lọt đổi bội số khi giữ nguyên tập."
+    },
+    {
+      "finding_id_truoc": "D1-F7",
+      "class_slug": "hop-dong-packet-thieu-truong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã parse YAML r3 có mission_issue là số nguyên 2128. parse_mission_issue nhận gh-2128 R1 proposed, băm JSON canonical 901a752d75d11d01d14851d44895bcdf77d369489c304d4c2d8dc03d70ec28cc. Seed khớp commit 2f5ce4e7f186dd0e24054b776d898a3cc9a660c7, tree, blob, băm r3, base, hai đường dẫn, dependency và provider. init với bộ nhận dạng AG giả lập đủ trả 0, null hoặc thiếu --mission trả 2. Điều kiện cho phép start tách ở D3-F2."
+    },
+    {
+      "finding_id_truoc": "D2-F1",
+      "class_slug": "hoi-e2-khong-thieu-nguon-luc",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Sáu kết luận CI không thành công đều rc 12 D2. Dòng 170–175 đã bỏ hỏi E2 vô điều kiện và cho phép đường A. Nhưng thay bằng đường B cho lỗi do chính gói sau merge. Thử vá ADR-0067 trên M mới cho giao write set một tệp. D2b bác bằng chứng mới bằng neo_head rc 12. Đường B trong kho đòi E2 đóng/mở PR với SHA giữ nguyên và không giao write set, không thực hiện được cho push master này."
+    }
+  ]
+}

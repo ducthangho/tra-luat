@@ -19,15 +19,21 @@ model_reviewer_identity:
   surface: codex_cli
   transport: machine
   session_run_id: 5699bd563c7f408995f312b2c1d3073f
-  model_family: openai
+  model_family: gpt
   ghi_chu: Common Launch codex.cmd exec --ephemeral -s read-only
+  canonical_model: gpt-6.3-astra
+  model_evidence: do_may
+  model_evidence_ref: ops/reviews/wp2087-r2-g1-ma-review-4-codex/model.json
 model_executor_identity:
   provider: google_antigravity
   surface: antigravity
   transport: machine/local
   model_family: gemini
   session_run_id: 38865b48322145b489a6b63804f7c56b
-  ghi_chu: Common Launch agy_route sub, requested gemini-4-neon-xhigh
+  ghi_chu: Đối chiếu khai báo CLI với Common Launch. Không đo model phục vụ phía Google.
+  model_evidence: khai_co_audit
+  nguoi_audit: Codex Cloud coordinator WP2087
+  model_evidence_ref: ops/reviews/wp2087-r2-g1-ma-review-4-codex/model.json
 github_submitter_identity:
   actor: ducthangho
 anchor:

@@ -1,0 +1,18 @@
+{
+  "executor": {
+    "run_id": "38865b48322145b489a6b63804f7c56b",
+    "agy_model_khai_bao": "gemini-4-neon-xhigh",
+    "agy_ho_model_khai_bao": "gemini",
+    "agy_model_nguon": "khai_bao_cli",
+    "snapshot_ket_qua": "sach",
+    "ket_qua_sha256": "0c4bd9624949b2f78ab6d04b68dc428a797667a40671c2c01bfc3d96e7de2565"
+  },
+  "reviewer": {
+    "run_id": "5699bd563c7f408995f312b2c1d3073f",
+    "model_phuc_vu_trang_thai": "DO_DUOC",
+    "models": [
+      "gpt-6.3-astra"
+    ],
+    "responses": 11
+  }
+}

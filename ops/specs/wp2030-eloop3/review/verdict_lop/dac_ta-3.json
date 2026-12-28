@@ -1,0 +1,64 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-eloop3",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "34c8efe5368579078cfad15a032ed9e2663d75ff7d3df8e0447da62042758a92",
+ "luc": "2026-12-28T11:23:55Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "ops/specs/wp2030-eloop3/review/dac-ta-luot-3.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f05",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  },
+  {
+   "id": "f10",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  },
+  {
+   "id": "f11",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  },
+  {
+   "id": "f12",
+   "class_slug": "neo-mien-cong",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05",
+    "f10",
+    "f11"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "neo-mien-cong",
+   "finding_ids": [
+    "f12"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "f05",
+   "class_slug": "do-phu-mau",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "probe.py cho rc 3 ở cả sáu phản chứng cũ. extra.py thêm chốt với self=kho rồi bắt TypeError cho rc 0 như r2, other=kho rc 3, sửa self thành tham số chỉ vị trí thì rc 3."
+  }
+ ]
+}

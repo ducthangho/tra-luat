@@ -1,0 +1,12 @@
+dv-nen rc=0 head=70b62c38b9b7f78fd896bdbb399b8a793f141885 ban=0
+2026-12-28T17:05:36Z windows lp-uv rc=0 head=8903af15cda2d36cc9a6aab53b3e8adaeb3e50b0 ban=0
+ds-uv rc=0 head=8903af15cda2d36cc9a6aab53b3e8adaeb3e50b0 ban=0
+dv-uv rc=0 head=8903af15cda2d36cc9a6aab53b3e8adaeb3e50b0 ban=0
+lp-nen rc=0 head=70b62c38b9b7f78fd896bdbb399b8a793f141885 ban=0
+ds-nen rc=0 head=70b62c38b9b7f78fd896bdbb399b8a793f141885 ban=0
+dv-nen rc=0 head=70b62c38b9b7f78fd896bdbb399b8a793f141885 ban=0
+2026-12-28T17:05:36Z KET THUC
+lease_publish: 6/6 đạt; đã chạy=6, bỏ qua=0
+lease_publish: 5/5 đạt; đã chạy=5, bỏ qua=0
+deepseek_ban_va tests: 17/17 ca QUA · 164/164 dot bien GIET
+deepseek_ban_va tests: 17/17 ca QUA · 164/164 dot bien GIET

@@ -1,0 +1,19 @@
+Process started with PID 108108 (shell: powershell.exe)
+Initial output:
+== nen
+F:\tl-win\session_015GtxragebH5TKh1kG9v1BE\do-wt13a-nen/.claude/dev\packet_loop_test.py:3851: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+skipped r812_nguoi_giu_dau_cheo_nguoc đột biến bỏ thay dấu chéo ngược tương đương trên Windows
+skipped r812_r6_receipt_native tên tệp byte native (surrogateescape) chỉ có trên POSIX
+ca 266 chay 266 dat 264
+== uv
+F:\tl-win\session_015GtxragebH5TKh1kG9v1BE\do-wt13a-uv/.claude/dev\packet_loop_test.py:3851: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+skipped r812_nguoi_giu_dau_cheo_nguoc đột biến bỏ thay dấu chéo ngược tương đương trên Windows
+skipped r812_r6_receipt_native tên tệp byte native (surrogateescape) chỉ có trên POSIX
+ca 268 chay 268 dat 266
+== lech
+ds1899_danh_tinh nen= uv=passed
+ds1899_review_codex nen= uv=passed
+
+✅ Process 108108 has finished execution

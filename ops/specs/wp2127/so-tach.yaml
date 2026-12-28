@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2127"
+revision: 3
+loai: "khac"
+luc: "2026-12-28T23:44:36Z"
+sha: "e3e70f7426d4127f39821b684edd1aef7ca6f99c"
+spec_sha256: "b1b2cec2f503981ec697ae4cb61296ebe213e982e7c45efa28fe234d18bc9a2d"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2127#issuecomment-8166633752"}]
+phep_do: [{"lenh": "đếm lớp trong ops/specs/wp2127/review/verdict_lop", "rc": 0, "ket_qua": "pham-vi-chot-giu-thu-muc và nghiem-thu-khong-phu-tung-chot xuất hiện lần thứ năm; dừng cứng ADR-0069 Q4. Tách theo Q3 mục 2: wp2127 dừng; mã r3 cộng sửa đường gitdir quản trị sang #2134 với ranh giới nghiệm thu chủ kho duyệt; tình huống hiếm có sẵn sang #2133"}]
+hoan_tac: "mở lại wp2127"

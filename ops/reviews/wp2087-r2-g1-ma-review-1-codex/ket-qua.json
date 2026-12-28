@@ -1,0 +1,137 @@
+{
+  "verdict_lop": {
+    "schema": "verdict_lop.v1",
+    "packet_id": "wp2087",
+    "loai": "ma",
+    "luot": 1,
+    "doi_tuong": "6d1bbfe07969226d78ffc5bb6b0a9abd1aff7d7b",
+    "luc": "2026-12-28T06:00:20Z",
+    "reviewer": {
+      "provider": "codex",
+      "model_family": "openai"
+    },
+    "nguon": "ma1/ket-qua.json",
+    "ket_luan": "changes_requested",
+    "findings": [
+      {
+        "id": "F1",
+        "class_slug": "io-guard-coverage",
+        "muc": "P2"
+      },
+      {
+        "id": "F2",
+        "class_slug": "mutable-input-snapshot",
+        "muc": "P2"
+      }
+    ],
+    "bang_lop": [
+      {
+        "class_slug": "io-guard-coverage",
+        "finding_ids": ["F1"],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      },
+      {
+        "class_slug": "mutable-input-snapshot",
+        "finding_ids": ["F2"],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      }
+    ],
+    "doi_chieu": []
+  },
+  "chi_tiet": {
+    "pham_vi": {
+      "revision": 2,
+      "generation": 1,
+      "review_class": "sensitive",
+      "executor": "google_antigravity",
+      "provider": "openai_codex",
+      "execution_surface": "codex_cli",
+      "transport": "machine/local",
+      "base_sha": "2856e874792548aa388e255fc1ac7dc3dfac2d86",
+      "reviewed_sha": "6d1bbfe07969226d78ffc5bb6b0a9abd1aff7d7b",
+      "tree": "ea70dae056562c2873122ce424e919de35fc76f0",
+      "spec_sha256": "14e08df13a27c89efc348dd13d63d139ea492a5c10371a80888e19921fbe8bf9",
+      "write_set_sha256": "46909410d901b271a1f8bece5d68f8979428605e7a4b71dddc5ea7b6bb74a609",
+      "so_tep": 3,
+      "dong_them": 427,
+      "worktree": "Sạch trước và sau review.",
+      "windows_m3": "required theo bước 2 do đặc tả và diff chứa subprocess, pathlib, encoding=. Chưa đo cặp B0/H.",
+      "m12": "Review ngoại tuyến neo HEAD cục bộ trước push."
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "vi_tri": "ops/tool_manager/test_giao_dich.py:18-26,37-45,91-113,213-226",
+        "tieu_chi": "A4",
+        "van_de": "Bộ chặn I/O bỏ sót input và print. Kiểm AST cũng chấp nhận hai lời gọi này và open. Mã ứng viên được thực thi trong setUp trước khi kiểm AST, nên một số thao tác ngoài danh sách chặn có thể chạm tài nguyên thật trước khi test báo lỗi.",
+        "bang_chung": [
+          "Chèn riêng print(123) và input() tại lúc nạp, bọc try/except Exception, dùng mock bên ngoài ném OSError. Mỗi mutant gọi mock 19 lần nhưng cả 16 ca A4 đều xanh, không ERROR hoặc skip.",
+          "Chèn if ngat == 999: open(123) trước kiểm kiểu ngat. Cả 16 ca xanh, cho thấy quét tĩnh bỏ sót lời gọi đọc tệp trực tiếp ở nhánh chưa chạy.",
+          "Chèn import os as _o và _o.remove(123) lúc nạp, dùng mock ngoài ném OSError. Mock ghi nhận 17 lần gọi, chỉ test_ast_va_xuat thất bại. Bộ chặn runtime không ngăn thao tác này.",
+          "Đối chứng open(123) trên nhánh ngat is None bị phát hiện ở 15 ca."
+        ],
+        "quet_lop": "Đã đối chiếu danh sách import, tên AST, bộ chặn runtime, thứ tự nạp, các ca đối chứng và mutant I/O của A5. Lỗ hổng cùng lớp gồm I/O chuẩn, thao tác tệp ngoài danh sách chặn và lời gọi trực tiếp trên nhánh chưa chạy. Chưa phát hiện I/O thật trong giao_dich.py hiện tại.",
+        "goi_y_va": "Kiểm AST trước khi thực thi mã ứng viên, bổ sung nhận diện lời gọi I/O trực tiếp và chặn runtime cho các bề mặt tương ứng. Giữ bộ đếm độc lập với ngoại lệ bị nuốt và cập nhật tập FAIL dự kiến của A5.",
+        "kiem_dong_lop": "Dùng đối chứng giả cho input, print, open ở nhánh chưa chạy và thao tác xóa tệp lúc nạp. Mỗi mutant phải bị phát hiện đúng nguyên nhân, không gọi tài nguyên thật, nền A4 vẫn xanh."
+      },
+      {
+        "id": "F2",
+        "vi_tri": "ops/tool_manager/test_giao_dich.py:131-132,139-140,185-186",
+        "tieu_chi": "A1, A4",
+        "van_de": "Ảnh đầu vào của _goi_ap chỉ chứa sáu đối số vị trí. Đối số keyword ngat được chuyển riêng nên không được kiểm tra bất biến khi từ chối đầu vào mutable.",
+        "bang_chung": [
+          "Chèn if type(ngat) is list: ngat.append(1) ngay trước kiểm kiểu ngat. Cả 16 ca A4 xanh, không ERROR hoặc skip.",
+          "Gọi trực tiếp ap_loi với ngat=[] trên mutant. Hàm kiểm thử hoàn tất bình thường dù danh sách của bên gọi đã thành [1]."
+        ],
+        "quet_lop": "Đã rà _chup, _so_sanh_sao, _goi_ap, các nhánh thành công, ngắt, từ chối và mutant sửa đầu vào của A5. Các đối số vị trí được chụp và so sánh. ngat bị bỏ ngoài ảnh dù test_bien_ngat đã truyền danh sách mutable.",
+        "goi_y_va": "Chụp và so sánh cả ngat khi được truyền tường minh, giữ nguyên phân biệt giữa bỏ qua đối số và truyền None.",
+        "kiem_dong_lop": "Thêm mutant sửa danh sách ngat trước khi ném ValueError. Yêu cầu test_bien_ngat thất bại bằng ChotDo, giữ nguyên bốn phần xem() và xác nhận danh sách đầu vào không đổi trên nền."
+      }
+    ],
+    "tong_hop": {
+      "so_lop_mo": 2,
+      "so_finding": 2,
+      "A1_A3": "Chưa phát hiện sai lệch trong lõi hiện tại sau khi đối chiếu C2a, thứ tự nhật ký, biên ngắt, chống phát lại, phục hồi và quay lui.",
+      "A4": "Hai lớp thiếu bằng chứng hồi quy đã được phản chứng.",
+      "A5": "Đã đọc harness và danh sách mutant. Chưa chạy toàn bộ harness tiến trình con."
+    },
+    "kiem_tra": {
+      "passed": [
+        {
+          "command": "git diff --check HEAD~1..HEAD",
+          "rc": 0,
+          "bang_chung": "Không có lỗi whitespace."
+        },
+        {
+          "command": "git diff --numstat HEAD~1..HEAD",
+          "rc": 0,
+          "bang_chung": "79 + 82 + 266 = 427 dòng thêm, đúng ba tệp."
+        },
+        {
+          "command": "python -B -X utf8 -c",
+          "rc": 0,
+          "bang_chung": "Đối chiếu SHA-256 đặc tả và write set khớp lease. Đối chứng trong bộ nhớ chạy đủ 16 ca A4."
+        }
+      ],
+      "failed": [
+        {
+          "command": "python -B -X utf8 -c",
+          "rc": 0,
+          "bang_chung": "Script phản chứng hoàn tất thành công nhưng các mutant F1 và F2 sống sót. Hai tiêu chí kiểm thử tương ứng chưa đạt."
+        }
+      ],
+      "skipped": [],
+      "not_run": [
+        "A5 toàn bộ",
+        "Ruff",
+        "Unittest discover ghép cặp Linux và Windows B0/H",
+        "Windows M3",
+        "tl.py --selftest",
+        "K3, K7 và CI"
+      ]
+    },
+    "gioi_han": "Chỉ review ngoại tuyến và phản chứng nhẹ trong bộ nhớ trên Windows. Không dùng mạng, không ghi checkout, không xác minh receipt trực tuyến, không cấp approval hoặc authority merge."
+  }
+}

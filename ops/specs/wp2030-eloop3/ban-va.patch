@@ -1,5 +1,5 @@
 diff --git a/ops/ci_duong_nhanh_test.py b/ops/ci_duong_nhanh_test.py
-index f6cdcdd..06c0854 100644
+index f6cdcdd..19551dc 100644
 --- a/ops/ci_duong_nhanh_test.py
 +++ b/ops/ci_duong_nhanh_test.py
 @@ -1574,6 +1574,61 @@ def phan_dong(loi):
@@ -64,7 +64,7 @@ index f6cdcdd..06c0854 100644
  NEN_DIA = {"README.md": "x\n", "ops/specs/E.md": "# e\n", "ops/land/x.yaml": "a: 1\n"}
  
  
-@@ -1745,11 +1800,243 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
+@@ -1745,11 +1800,257 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
              for a, b in zip(ten, ten[1:]):
                  _symlink(c / a / "l", f"../{b}", target_is_directory=True)
              bang(chep_nhu_t82(kho) == "VAP", f"fixture vo hieu ({nhan}): chuoi phai qua gioi han phan giai, t82 phai vap")
@@ -217,7 +217,8 @@ index f6cdcdd..06c0854 100644
 +@ca
 +def t2030c_t20zn_goi_chot_mot_lan_va_giu_dieu_kien():
 +    """`t20zn` voi chot GIA (#2030). Moi thu `t20zn` lam ghi vao MOT nhat ky theo thu tu: nap module, kiem fixture, vao `boc_os`, goi chot, ra khoi `boc_os`;
-+    kiem fixture va goi chot kem anh chup CAY that nhan duoc, khong suy huong chuoi tu so lan goi. Nhat ky phai bang nhat ky viet san cho hai cay
++    kiem fixture va goi chot kem anh chup CAY that nhan duoc, khong suy huong chuoi tu so lan goi.
++    Ghi TRUOC roi moi quan sat, va quan sat hong thi thanh du lieu: `t20zn` khong the bat loi ma giau mot lan goi. Nhat ky phai bang nhat ky viet san cho hai cay
 +    mong doi, va ket cuc (dat, do, hay chinh ngoai le cua chot) phai dung cho tung ket qua gia."""
 +    def chup(kho):   # moi muc cua cay, ke ca goc: loai lay tu `lstat`, noi dung tep, dich symlink nguyen van; khong di qua symlink
 +        def loi_duyet(e):
@@ -256,39 +257,52 @@ index f6cdcdd..06c0854 100644
 +    dung = [treo(ten[0]), treo(ten[-1])]
 +    cac_o = [(None, "VAP", None, "dat")]   # (nhanh bi doi, ket qua kiem fixture, ket qua chot, ket cuc)
 +    for n, d in enumerate(dung):   # moi dong sai dung mot minh, them sau hay them truoc dong dung
-+        loi_gia = OSError(errno.EIO, "loi gia")
 +        dong_sai = [*(treo(ten[t]) for t in (0, 1, 5, -2, -1) if ten[t] not in d), treo("x" + ten[-n]), treo(ten[-n], ""), treo(ten[-n], "/l/x"), d.replace("'ops", "'x/ops"),
 +                    *(d.replace(LOAI_DONG_CAY[0][0], x) for x, _ in LOAI_DONG_CAY[1:]), *sorted(hong)]
-+        cac_o += [(n, "VAP", loi_gia, loi_gia), (n, "VAP", [], "do"), (n, "VAP", [d, d], "do"), (n, "CHEP_DUOC", [d], "do")]
++        for x in (OSError(errno.EIO, "loi gia"), OSError(errno.ELOOP, "loi gia", d), RuntimeError("loi gia")):
++            cac_o += [(n, "VAP", x, x), (n, x, [d], x)]
++        cac_o += [(n, "VAP", [], "do"), (n, "VAP", [d, d], "do"), (n, "CHEP_DUOC", [d], "do")]
 +        cac_o += [(n, "VAP", [treo(ten[-n], "/l" * i)], "dat") for i in (1, 20, 21, 40, so_pt - 1)]
 +        cac_o += [(n, "VAP", y, "do") for x in dong_sai for y in ([x], [d, x], [x, d])]
 +    for nhanh, fixture, ket_qua, ket_cuc in cac_o:
-+        nhat_ky = []
++        nhat_ky, anh_loi = [], isinstance(ket_cuc, Exception) and _anh_loi(ket_cuc)
 +
-+        def ghi(viec, kho):
-+            nhat_ky.append((viec, chup(kho)))
++        def ghi(viec, a, k):
++            nhat_ky.append((viec, "chua quan sat"))
++            try:
++                nhat_ky[-1] = (viec, chup(*a, **k))
++            except Exception as e:
++                nhat_ky[-1] = (viec, repr(e))
 +            return next((i for i, x in enumerate(cay) if x == nhat_ky[-1][1]), None)
 +
-+        def kiem_fixture(kho):
-+            return fixture if ghi("fixture", kho) == nhanh else "VAP"
++        def tra(x):
++            if isinstance(x, Exception):
++                raise x
++            return x
 +
-+        def chot(kho):
-+            n = ghi("chot", kho)
-+            if n == nhanh and isinstance(ket_qua, OSError):
-+                raise ket_qua
-+            return ["cay la"] if n is None else ket_qua if n == nhanh else [dung[n]]
++        def kiem_fixture(*a, **k):
++            return tra(fixture if ghi("fixture", a, k) == nhanh else "VAP")
++
++        class ModuleGia:
++            def kiem_symlink_treo_ca_cay(self, *a, **k):
++                n = ghi("chot", a, k)
++                return ["cay la"] if n is None else tra(ket_qua) if n == nhanh else [dung[n]]
++
++            def __getattr__(self, ten):
++                nhat_ky.append(("ham la", ten))
++                raise AttributeError(ten)
 +
 +        @contextlib.contextmanager
-+        def boc_gia():
-+            nhat_ky.append("vao")
++        def boc_gia(*a, **k):
++            nhat_ky.append(("vao", a, k))
 +            try:
 +                yield
 +            finally:
 +                nhat_ky.append("ra")
 +
-+        def nap_gia():
-+            nhat_ky.append("nap")
-+            return types.SimpleNamespace(kiem_symlink_treo_ca_cay=chot)
++        def nap_gia(*a, **k):
++            nhat_ky.append(("nap", a, k))
++            return ModuleGia()
 +        with mock.patch.dict(globals(), nap_module=nap_gia, boc_os=boc_gia, chep_nhu_t82=kiem_fixture):
 +            try:
 +                t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do()
@@ -297,19 +311,19 @@ index f6cdcdd..06c0854 100644
 +                ra = "do"
 +            except Exception as e:
 +                ra = e
-+        mong = ["nap"]
++        mong = [("nap", (), {})]
 +        for x in cay[:1] if nhanh == 0 and ket_cuc != "dat" else cay:
-+            mong += [("fixture", x), "vao", ("chot", x), "ra"]
++            mong += [("fixture", x), ("vao", (), {}), ("chot", x), "ra"]
 +        if fixture != "VAP":   # fixture vo hieu thi do ngay, khong toi chot
 +            del mong[-3:]
-+        gon = [x if isinstance(x, str) else (x[0], next((i for i, y in enumerate(cay) if y == x[1]), "cay la")) for x in nhat_ky]
-+        bang(ra == ket_cuc and nhat_ky == mong, f"nhanh {nhanh}, fixture {fixture}, ket qua chot {ket_qua}: ra {ra!r}, phai la {ket_cuc!r}; nhat ky {gon}")
++        gon = [(x[0], next((i for i, y in enumerate(cay) if y == x[1]), "cay la")) if isinstance(x[1], dict) else x for x in nhat_ky]
++        bang(ra == ket_cuc and (not anh_loi or _anh_loi(ket_cuc) == anh_loi) and nhat_ky == mong, f"nhanh {nhanh}, fixture {fixture}, ket qua chot {ket_qua}: ra {ra!r}, phai la {ket_cuc!r}; nhat ky {gon}")
 +
 +
  @ca
  def t144_loi_duyet_cay_in_errno_va_noi_goi():
      """`OSError` tran gom nhieu ma loi: dong KHONG DO DUOC phai in ten va so errno cung NOI GOI (`os.walk` hay `os.stat`), kem dung
-@@ -6045,6 +6332,61 @@ def _lat_o(tt, mode):
+@@ -6045,6 +6346,66 @@ def _lat_o(tt, mode):
      return _ma(_NEO_O_BANG, _NEO_O_BANG + f'            if (trang_thai, mode) == ("{tt}", "{mode}"):\n' + than)
  
  
@@ -361,6 +375,11 @@ index f6cdcdd..06c0854 100644
 +    ("eloop_t20zn_doi_loai_luc_kiem_fixture", _test('            bang(chep_nhu_t82(' + 'kho) == "VAP", f"fixture vo hi' + 'eu ({nhan}): chuoi phai qua gi' + 'oi han phan giai, t82 phai vap' + '")\n', '            (c / ten[-1]).rmdi' + 'r()\n            _symlink(c / t' + 'en[-1], "thu muc", target_is_d' + 'irectory=True)\n            ban' + 'g(chep_nhu_t82(kho) == "VAP", ' + 'f"fixture vo hieu ({nhan}): ch' + 'uoi phai qua gioi han phan gia' + 'i, t82 phai vap")\n            ' + '(c / ten[-1]).unlink()\n       ' + '     (c / ten[-1]).mkdir()\n'), _T2030c),
 +    ("eloop_t20zn_doi_loai_luc_goi_chot", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                (c / ten[-1]).' + 'rmdir()\n                _symli' + 'nk(c / ten[-1], "thu muc", tar' + 'get_is_directory=True)\n       ' + '         pd = phan_dong(m.kiem' + '_symlink_treo_ca_cay(kho))\n   ' + '             (c / ten[-1]).unl' + 'ink()\n                (c / ten' + '[-1]).mkdir()\n            bang' + '(len(pd) == 1'), _T2030c),
 +    ("eloop_t20zn_doi_dich_tuong_duong", _test('_symlink(c / a / "l", f"../{b}' + '", target_is_directory=True)', '_symlink(c / a / "l", f"../../' + 'c/{b}", target_is_directory=Tr' + 'ue)'), _T2030c),
++    ("eloop_t20zn_kiem_fixture_them_o_duong_hong", _test('            bang(chep_nhu_t82(' + 'kho) == "VAP", f"fixture vo hi' + 'eu ({nhan}): chuoi phai qua gi' + 'oi han phan giai, t82 phai vap' + '")\n', '            with contextlib.su' + 'ppress(Exception):\n           ' + '     chep_nhu_t82(c / ten[0] /' + ' "/".join(["l"] * 41))\n       ' + '     bang(chep_nhu_t82(kho) ==' + ' "VAP", f"fixture vo hieu ({nh' + 'an}): chuoi phai qua gioi han ' + 'phan giai, t82 phai vap")\n'), _T2030c),
++    ("eloop_t20zn_goi_chot_them_o_duong_hong", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                with contextli' + 'b.suppress(Exception):\n       ' + '             m.kiem_symlink_tr' + 'eo_ca_cay(c / ten[0] / "/".joi' + 'n(["l"] * 41))\n               ' + ' pd = phan_dong(m.kiem_symlink' + '_treo_ca_cay(kho))\n           ' + ' bang(len(pd) == 1'), _T2030c),
++    ("eloop_t20zn_goi_chot_them_sai_doi_so", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                with contextli' + 'b.suppress(Exception):\n       ' + '             m.kiem_symlink_tr' + 'eo_ca_cay(kho, True)\n         ' + '       pd = phan_dong(m.kiem_s' + 'ymlink_treo_ca_cay(kho))\n     ' + '       bang(len(pd) == 1'), _T2030c),
++    ("eloop_t20zn_chay_lai_khi_chot_nem_eloop", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                try:\n         ' + '           pd = phan_dong(m.ki' + 'em_symlink_treo_ca_cay(kho))\n ' + '               except OSError ' + 'as e:\n                    if e' + '.errno != errno.ELOOP:\n       ' + '                 raise\n       ' + '             pd = phan_dong(m.' + 'kiem_symlink_treo_ca_cay(kho))' + '\n            bang(len(pd) == 1'), _T2030c),
++    ("eloop_t20zn_nuot_loi_kiem_fixture", _test('            bang(chep_nhu_t82(' + 'kho) == "VAP", f"fixture vo hi' + 'eu ({nhan}): chuoi phai qua gi' + 'oi han phan giai, t82 phai vap' + '")\n', '            try:\n             ' + '   bang(chep_nhu_t82(kho) == "' + 'VAP", f"fixture vo hieu ({nhan' + '}): chuoi phai qua gioi han ph' + 'an giai, t82 phai vap")\n      ' + '      except OSError:\n        ' + '        pass\n'), _T2030c),
 +    ("eloop_t20zn_khong_boc", _test('with boc_os():\n               ' + ' pd = ', 'if True:\n      ' + '          pd = '), _T2030c),
 +    ("eloop_t20zn_boc_mot_nhanh", _test('with boc_os():\n               ' + ' pd = ', 'with contextlib.nullcontext() ' + 'if nguoc else boc_os():\n      ' + '          pd = '), _T2030c),
 +    ("eloop_t20zn_goi_chot_hai_lan", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                m.kiem_symlink' + '_treo_ca_cay(kho)\n            ' + '    pd = phan_dong(m.kiem_syml' + 'ink_treo_ca_cay(kho))\n        ' + '    bang(len(pd) == 1'), _T2030c),

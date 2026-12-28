@@ -1,0 +1,45 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-eloop3",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "d2723f0f59a7abf3e6933d3a7584107c197bc997c60f5e901c47dff47ad34d6f",
+ "luc": "2026-12-28T10:55:36Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "ops/specs/wp2030-eloop3/review/dac-ta-luot-2.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f05",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "f05",
+   "class_slug": "do-phu-mau",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "extra.py cho rc 3 ở cả ba lần đổi loại mục. hidden.py và compare.py cho rc t2030c 3 ở r1, 0 ở r2 và 3 sau sửa thử khi gọi thêm fixture hoặc chốt tại mắt 41 rồi bắt OSError. Biến thể fallback_r2 cho t20zn thật rc 3."
+  },
+  {
+   "finding_id_truoc": "f06",
+   "class_slug": "do-phu-mau",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "probe.py và more.py đo 15/28 cho mỗi errno, 4 scandir, 5 is_dir, 6 stat. Tiêm 9 next và 4 close không sinh dòng mới. A1 dòng 118 đúng phạm vi và t2030b kiểm cả đọc và đóng."
+  }
+ ]
+}

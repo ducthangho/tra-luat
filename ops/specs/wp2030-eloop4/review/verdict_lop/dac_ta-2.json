@@ -1,0 +1,37 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-eloop4",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "c0dcccc20e281d85061924a5b9dc0aed614e341d8548836a04d258356e0de2d6",
+ "luc": "2026-12-28T12:01:46Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "ops/specs/wp2030-eloop4/review/dac-ta-luot-2.md",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "f13",
+   "class_slug": "do-phu-mau",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "check.py rc 0, bảng dòng 89–101 đủ E1–E57, mỗi mã đúng một lần. run.py rc 0, 57 GIET. E29 trả PermissionError, E30 mất filename lúc đóng, E50 gọi kiem_yaml. Dòng 85 ghi rõ phạm vi ngoài A2."
+  },
+  {
+   "finding_id_truoc": "f14",
+   "class_slug": "do-phu-mau",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "check.py rc 0, AST sau bỏ docstring bằng nhau. Bản vá dòng 79, 99–101, 151–153, 220–222 giới hạn đúng ảnh ngoại lệ và nhật ký. extra.py rc 0, bốn biến thể ngoài A2 sống đúng như r2 ghi."
+  }
+ ]
+}

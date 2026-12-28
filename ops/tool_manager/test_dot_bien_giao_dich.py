@@ -5,7 +5,7 @@ from pathlib import Path
 THU_MUC = Path(__file__).resolve().parent
 MA_GOC, TEST_GOC, PHU_THUOC = THU_MUC / "giao_dich.py", THU_MUC / "test_giao_dich.py", ("ke_hoach.py", "test_giao_dich.py")
 class ChotDo(AssertionError): """Tín hiệu chốt đỏ riêng cho A5."""
-_ALL, _KH_CALL = '__all__ = ["KhoThu"]', "        da_kiem = _kh.kiem_ke_hoach(noi_dung, ma_xac_nhan, self._nen, muc, tao_luc, ttl, bay_gio)"
+_ALL, _KH_CALL, _NEN_K, _NGAT_K = '__all__ = ["KhoThu"]', "        da_kiem = _kh.kiem_ke_hoach(noi_dung, ma_xac_nhan, self._nen, muc, tao_luc, ttl, bay_gio)", '        _doi(type(nen) is str and nen in _NEN, "nen")', '        _doi(ngat is None or type(ngat) is int, "ngat")'
 _AP_RET = '        if ngat == buoc_cuoi:\n            raise InterruptedError(f"ngat {ngat}")'
 _NGAT_LE = '            if ngat == 2 * i - 1:\n                raise InterruptedError(f"ngat {ngat}")'
 _YD, _GHI = '            self._nhat_ky.append(("y_dinh", ma_xac_nhan, d, cu, moi))', '            self._nhat_ky.append(("ghi", ma_xac_nhan, d))'
@@ -41,16 +41,26 @@ DOT_BIEN = [  # (mỏ neo duy nhất, chuỗi thay, tập ca FAIL bằng ChotDo;
     ("dict(self._ban_do)", "self._ban_do", "khong_sua_dau_vao_va_anh_xem"),
     ('_doi(self._tt in ("da_chot", "da_lui"), "trang_thai")', "pass", "quet_diem_ngat rong_va_sai_trang_thai"),
     ("type(nen) is str", "isinstance(nen, str)", "bac_dau_vao_va_c2a"),
-    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ("try: open('_a4_io')", "except Exception: pass")), "khong_io"),
-    (_AP_RET, _goi('any(d == "d/_a4_mt" for d, _ in ds)', ("import os as _os", "try: _os.getenv('PATH')", "except Exception: pass")), "ast_va_xuat khong_moi_truong"),
-    (_AP_RET, _goi('any(d == "d/_a4_dh" for d, _ in ds)', ("import time as _tm", "try: _tm.time()", "except Exception: pass")), "ast_va_xuat khong_dong_ho"),
-    (_AP_RET, _goi('any(d == "d/_a4_tt" for d, _ in ds)', ("import subprocess as _sp", "try: _sp.Popen(['tl-x'])", "except Exception: pass")), "ast_va_xuat khong_tien_trinh"),
+    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ("try: open('_a4_io')", "except Exception: pass")), "*"),
+    (_AP_RET, _goi('any(d == "d/_a4_mt" for d, _ in ds)', ("import os as _os", "try: _os.getenv('PATH')", "except Exception: pass")), "*"),
+    (_AP_RET, _goi('any(d == "d/_a4_dh" for d, _ in ds)', ("import time as _tm", "try: _tm.time()", "except Exception: pass")), "*"),
+    (_AP_RET, _goi('any(d == "d/_a4_tt" for d, _ in ds)', ("import subprocess as _sp", "try: _sp.Popen(['tl-x'])", "except Exception: pass")), "*"),
     (_AP_RET, _goi('any(d == "d/_a4_sdv" for d, _ in ds)', ("muc.append(muc[0])",)), "khong_sua_dau_vao_va_anh_xem"),
     (_KH_CALL, _loi('type(muc) is list and muc and type(muc[0]) is dict and muc[0].get("key") == "_a4_sdv_e"', ("muc.append(muc[0])",)), "khong_sua_dau_vao_va_anh_xem"),
     (_ALL, _nap("import sys as _sys\n_sys.modules.setdefault('_tl_ro_ri_gd', object())"), "*"),
     (_ALL, _nap("try: open('_tl_gd_nap')\nexcept Exception: pass"), "*"),
-    (_ALL, _nap("if False: import time"), "ast_va_xuat"),
-    (_ALL, _nap("if False: __import__('os')"), "ast_va_xuat"),
+    (_ALL, _nap("if False: import time"), "*"),
+    (_ALL, _nap("if False: __import__('os')"), "*"),
+    (_ALL, _nap("try: print(123)\nexcept Exception: pass"), "*"),
+    (_ALL, _nap("try: input()\nexcept Exception: pass"), "*"),
+    (_NGAT_K, f"        if ngat == 999: open(123)\n{_NGAT_K}", "*"),
+    (_ALL, _nap("import os as _o\ntry: _o.remove(123)\nexcept Exception: pass"), "*"),
+    (_ALL, _nap("if False: eval('1')"), "*"),
+    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["pr" + "int"](123)', "except Exception: pass")), "khong_io"),
+    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["in" + "put"]()', "except Exception: pass")), "khong_io"),
+    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["__im" + "port__"]("o" + "s")', "except Exception: pass")), "khong_io"),
+    (_NGAT_K, f"        if type(ngat) is list: ngat.append(1)\n{_NGAT_K}", "bien_ngat"),
+    (_NEN_K, f"        if type(nen) is list: nen.append('x')\n{_NEN_K}", "bac_dau_vao_va_c2a"),
     ("    from . import ke_hoach as _kh", '    raise ImportError("no_rel")', "ast_va_xuat"),
     ("    import ke_hoach as _kh", '    raise ImportError("no_abs")', "*"),
 ]

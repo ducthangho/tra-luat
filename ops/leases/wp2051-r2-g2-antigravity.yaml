@@ -44,8 +44,11 @@ granted_on_instruction_note: 'không cấp: merge/land, deploy, LIVE, ghi Drive/
 leased_at_utc: '2026-12-27T13:22:50Z'
 heartbeat_at: '2026-12-27T13:22:50Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-28T09:22:50Z'
-lease_expires_at_utc: '2026-12-28T09:22:50Z'
+lease_until: '2026-12-28T00:30:39Z'
+lease_expires_at_utc: '2026-12-28T00:30:39Z'
+withdrawn_at_utc: '2026-12-28T00:25:39Z'
+withdrawn_by: 'phien dieu phoi session_015GtxrZLX6kapqVuph5gZeM (ghi lease g2 cho #2051)'
+withdrawn_reason: 'PR #2074 da merge (8aec4bc, chu kho duyet M7 neo e225a52); M8 #2051 issuecomment-8134264095. Rut som de nha write set sau land. Khong doi spec_hash, write_set hay dieu cam.'
 max_run_minutes: 1200
 packet_attempt: 1
 depends_on: []
@@ -88,3 +91,8 @@ land_obligations:
 - merge do chủ kho duyệt neo SHA (ADR-0060 M7); rút hạn lease ngay sau land.
 - Tệp lease và đặc tả không vào nhánh mã.
 pham_vi_e: Không chạm E4, E5. Mọi lời miễn và merge hỏi chủ kho riêng.
+thu_hoi_bang_rut_han:
+  han_goc_utc: '2026-12-28T09:22:50Z'
+  han_moi_utc: '2026-12-28T00:30:39Z'
+  chi_thi: 'Quy trinh hau merge ADR-0070 D1 (chu kho: "Merge PR #2074, mien CI hau merge, thuc hien cac buoc tiep theo quy trinh").'
+  ly_do: 'Packet #2051 da LAND (PR #2074 merge 8aec4bc87e43cac11123010365650a0eeca369c4; ban ghi M8 #2051 issuecomment-8134264095).'

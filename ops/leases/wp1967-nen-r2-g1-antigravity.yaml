@@ -53,8 +53,8 @@ thay_the_cho: []
 leased_at_utc: '2026-12-28T02:32:55Z'
 heartbeat_at: '2026-12-28T02:32:55Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-29T02:32:55Z'
-lease_expires_at_utc: '2026-12-29T02:32:55Z'
+lease_until: '2026-12-28T09:07:51Z'
+lease_expires_at_utc: '2026-12-28T09:07:51Z'
 packet_attempt: 1
 windows: required
 requires_live: false
@@ -82,3 +82,4 @@ land_obligations:
 - tệp lease và đặc tả không vào nhánh mã
 - 'bản ghi hoàn tất M8 và D10 đăng lên #1967; ghi nhận kết quả CI hậu merge dù đã miễn'
 pham_vi_e: 'Không chạm E4. Coi là chạm E5; chủ kho đã duyệt băm (kèm đánh đổi F01) và cho thi công tại #issuecomment-8136815768; audit và duyệt merge neo SHA vẫn do chủ kho.'
+withdrawn_at_utc: '2026-12-28T09:07:51Z'

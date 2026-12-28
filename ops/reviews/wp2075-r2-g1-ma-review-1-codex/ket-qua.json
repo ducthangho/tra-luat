@@ -1,0 +1,147 @@
+{
+  "verdict_lop": {
+    "schema": "verdict_lop.v1",
+    "packet_id": "wp2075",
+    "loai": "ma",
+    "luot": 1,
+    "doi_tuong": "60ba7f3274b26b1590cbd2c71672ff892e87ae88",
+    "luc": "2026-12-27T23:58:48Z",
+    "reviewer": {
+      "provider": "codex",
+      "model_family": "openai"
+    },
+    "nguon": "ma1/ket-qua.json",
+    "ket_luan": "changes_requested",
+    "findings": [
+      {
+        "id": "F1",
+        "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+        "muc": "P2"
+      },
+      {
+        "id": "F2",
+        "class_slug": "so-sanh-dau-vao-mat-kieu-va-thu-tu",
+        "muc": "P2"
+      }
+    ],
+    "bang_lop": [
+      {
+        "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+        "finding_ids": ["F1"],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      },
+      {
+        "class_slug": "so-sanh-dau-vao-mat-kieu-va-thu-tu",
+        "finding_ids": ["F2"],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      }
+    ],
+    "doi_chieu": []
+  },
+  "chi_tiet": {
+    "neo": {
+      "revision": 2,
+      "generation": 1,
+      "lease_id": "wp2075-r2-g1-antigravity",
+      "base_sha": "125fca1122cca342f62256484c9a2b18934fd5e0",
+      "reviewed_sha": "60ba7f3274b26b1590cbd2c71672ff892e87ae88",
+      "tree": "b814eada68a658ea2b7e4d529d4c710d68238f57",
+      "spec_sha256": "fa1daf0c49ec5482d9bba476cf2d3ed787c06a8b961910562d7a532f6877c906",
+      "review_class": "sensitive",
+      "executor": "google_antigravity",
+      "reviewer_provider": "openai_codex",
+      "execution_surface": "codex_cli",
+      "transport": "machine/local",
+      "che_do": "Review độc lập ngoại tuyến, chỉ đọc, ADR-0060 M12."
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "vi_tri": [
+          "ops/tool_manager/test_ke_hoach.py:77-87",
+          "ops/tool_manager/test_ke_hoach.py:120-139",
+          "ops/tool_manager/test_ke_hoach.py:156-168",
+          "ops/tool_manager/test_ke_hoach.py:174-179",
+          "ops/tool_manager/test_ke_hoach.py:188-201"
+        ],
+        "yeu_cau": "A4 yêu cầu chứng minh cả hai hàm từ chối dữ liệu sai hợp đồng, gồm F1 và F2 của đặc tả.",
+        "van_de": "loi_ca_hai luôn gọi kiem_ke_hoach với b\"{}\" và _H1. Hai giá trị này đã sai độc lập với dữ liệu cần kiểm. Hàm kiểm có thể bỏ qua bất biến A1 rồi vẫn trả ValueError vì nội dung hoặc mã không khớp. Các ca âm vì vậy không phân biệt được nguyên nhân từ chối.",
+        "bang_chung": "Trong bộ nhớ, thay riêng bước lập lại kế hoạch của kiem_ke_hoach bằng nhánh dự phòng khi gặp ValueError thuộc trung key, trung dich, tuong quan status, verified, watch_stale, actionlint hoặc thao_tac. Nhánh này tuần tự hóa trực tiếp muc theo A2 và tính mã tương ứng, giữ nguyên các phép so A3. Cả 24 ca A4 vẫn xanh, không skip. Gọi trực tiếp mutant với byte và mã tương ứng cho cặp key F1, phiên bản bằng nhau nhưng status update_available và verified=False đều nhận được chính bytes thay vì ValueError.",
+        "quet_lop": "Đã rà mọi nơi dùng loi_ca_hai. Cùng cơ chế che lỗi xuất hiện ở miền nền, cấu trúc mục, chuỗi, cờ, băm, thao tác, pin, trùng định danh, tương quan phiên bản và thời gian. Các phép thử thay riêng bytes, mã và trôi yêu cầu có đối chứng riêng, không thuộc lỗi này.",
+        "goi_y_va": "Dựng độc lập byte A2 và mã tương ứng cho dữ liệu sai vẫn tuần tự hóa được, rồi gọi hàm kiểm với thời gian hợp lệ. Với kiểu sai có biểu diễn JSON trùng dữ liệu hợp lệ, dùng byte và mã của biểu diễn hợp lệ tương ứng. Tách các ca không thể tuần tự hóa và các biên thời gian không thể có cửa sổ hợp lệ để kiểm theo cơ chế phù hợp.",
+        "kiem_thu_hoi_quy": "Thêm mutant chỉ làm yếu nhánh kiểm, giữ nguyên hàm lập và phép so byte/mã. Đòi các ca F1, F2, verified, watch_stale, actionlint và các miền liên quan chết đúng bằng ChotDo. Đối chứng phiên bản đúng phải xanh, không skip."
+      },
+      {
+        "id": "F2",
+        "vi_tri": [
+          "ops/tool_manager/test_ke_hoach.py:72-82",
+          "ops/tool_manager/test_ke_hoach.py:188-203",
+          "ops/tool_manager/test_dot_bien_ke_hoach.py:47-48"
+        ],
+        "yeu_cau": "A2 cấm sửa đầu vào. A4 yêu cầu kiểm sửa đầu vào bằng bản sao sâu trên cả đường thành công và đường lỗi.",
+        "van_de": "Hai helper lưu deepcopy nhưng chỉ dùng assertEqual để đối chiếu. Phép bằng của Python coi 1 bằng True, 0 bằng False và bỏ qua thứ tự chèn khóa dict. Do đó một số thay đổi quan sát được trên chính đầu vào vẫn vượt qua chốt.",
+        "bang_chung": "Hai mutant độc lập trong bộ nhớ đều vượt qua 24/24 ca A4, không skip. Mutant thứ nhất chuyển m['verified'] từ int sang bool trước khi từ chối giá trị int đã lưu trong biến ver. Mutant thứ hai dùng pop rồi update để chuyển key xuống cuối mỗi dict trước khi kiem_ke_hoach trả về thành công. Cả hai đều sửa đối tượng của bên gọi.",
+        "quet_lop": "Đã rà _goi, _loi, ca memoryview và hai mutant sửa đầu vào hiện có. Hai helper chung đều mất thông tin kiểu và thứ tự. Hai mutant A5 hiện tại chỉ làm thay đổi độ dài list nên không phát hiện khoảng trống này.",
+        "goi_y_va": "Dùng chung một phép đối chiếu đệ quy trên bản sao sâu, kiểm type chính xác tại từng nút, độ dài và thứ tự phần tử list/tuple, thứ tự và kiểu khóa dict cùng giá trị tương ứng. Áp dụng trên cả đường thành công và đường lỗi.",
+        "kiem_thu_hoi_quy": "Bổ sung đối chứng sửa int thành bool trên đường ValueError và đổi thứ tự khóa dict trên đường thành công. Cả hai phải làm đỏ đúng ca dự kiến bằng ChotDo. Giữ ca chứng minh hai dict đầu vào có thứ tự khác nhau vẫn sinh cùng byte theo A2."
+      }
+    ],
+    "quet_nghiem_thu": {
+      "A1": "Đã rà kiểu dựng sẵn, miền chuỗi, C(key), đích theo nền, pin actionlint, phiên bản, trạng thái, cờ và ba băm. Chưa phát hiện sai lệch trực tiếp trong mã sản phẩm.",
+      "A2": "Đã rà miền số, tràn, biểu diễn JSON, thứ tự mục và mã SHA-256. Vector chuẩn cho mã 9b4604a94f3613f80bc9f111f704922c147ae6956b0d03e8818075eee51ef106.",
+      "A3": "Đã rà tái lập bằng tham số hiện tại, hai biên thời gian, so byte, so mã và trả chính bytes. Chưa phát hiện sai lệch trực tiếp trong mã sản phẩm.",
+      "A4": "Có hai lớp P2 mở do phép đo không phân biệt được các phản chứng nêu trên.",
+      "A5": "Đã rà tĩnh danh sách mutant, mỏ neo, bản sao tạm, tiến trình riêng và điều kiện đếm FAIL/ChotDo. Chưa chạy harness đầy đủ.",
+      "M3": "required tại bước 2 vì đặc tả khai windows: required và diff thêm subprocess, pathlib, encoding=. Chưa xác nhận gate ghép cặp.",
+      "M12": "Neo ứng viên cục bộ đúng SHA được giao. Không push, không đăng verdict, không cấp approval."
+    },
+    "bang_chung_thuc_thi": {
+      "moi_truong": "Windows, Python 3.12.10, sandbox chỉ đọc.",
+      "passed": [
+        {
+          "command": "git --no-optional-locks status --porcelain --ignored=matching",
+          "rc": 0,
+          "ket_qua": "Không có thay đổi hoặc tệp ngoài kiểm soát được báo."
+        },
+        {
+          "command": "git diff --check HEAD^..HEAD",
+          "rc": 0,
+          "ket_qua": "Không báo lỗi whitespace."
+        },
+        {
+          "command": "git diff --stat 125fca1122cca342f62256484c9a2b18934fd5e0..HEAD",
+          "rc": 0,
+          "ket_qua": "Đúng ba tệp được cấp quyền, 413 dòng thêm, dưới trần 450."
+        },
+        {
+          "command": "python -B -X utf8 -c (đối chiếu SHA-256 snapshot, Git blob và băm danh sách đường dẫn)",
+          "rc": 0,
+          "ket_qua": "Khớp lease, blob 338e291eb02e91b195088e5501f11556345443d1 và write_set_hash 3a8dceb31e1814dc32d75edaf8086bb485997c7f12eaf3b57f4762e851f0aa3a."
+        },
+        {
+          "command": "python -B -X utf8 -c (runpy, unittest.TestResult, nạp mã gốc trong bộ nhớ)",
+          "rc": 0,
+          "ket_qua": "24 ca A4, 0 failure, 0 error, 0 skip."
+        }
+      ],
+      "failed": [
+        {
+          "command": "python -B -X utf8 -c (thay mã trong bộ nhớ và chạy lại ba lớp A1, A2, A3 bằng unittest.TestResult)",
+          "rc": 0,
+          "ket_qua": "Phản chứng sức phát hiện thất bại. Ba mutant độc lập nêu ở F1 và F2 đều sống sót với 24/24 ca xanh. rc=0 là mã thoát của chương trình đo."
+        }
+      ],
+      "skipped": [],
+      "not_run": [
+        "Harness A5 đầy đủ và discovery toàn bộ tool_manager.",
+        "Ruff, selftest, K3, K7 và CI.",
+        "Đo ghép cặp B0/H trên Linux và Windows theo M3.",
+        "Xác minh receipt từ xa và đăng kết quả lên Packet Issue."
+      ],
+      "chua_do_duoc": "Không xác nhận model phục vụ, effort hoặc receipt Common Launch từ dữ liệu runtime độc lập. Không suy diễn các gate chưa chạy là đạt."
+    },
+    "ket_luan": "Hai lớp P2 mở, không có P0, P1 hoặc P3 được phát hiện. Cần vá phép đo A4 theo lớp và chứng minh các phản chứng bị phát hiện trước lượt review tiếp theo."
+  }
+}

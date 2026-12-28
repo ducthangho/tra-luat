@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2075",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "60ba7f3274b26b1590cbd2c71672ff892e87ae88",
+  "luc": "2026-12-27T23:58:48Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ma1/ket-qua.json",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "so-sanh-dau-vao-mat-kieu-va-thu-tu",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-sanh-dau-vao-mat-kieu-va-thu-tu",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

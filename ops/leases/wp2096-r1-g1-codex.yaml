@@ -1,0 +1,86 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2096
+packet_id: wp2096
+revision: 1
+generation: 1
+lease_id: wp2096-r1-g1-codex
+role: executor
+provider: codex
+executor: codex
+model: Codex
+model_family: openai
+execution_surface: codex_service
+transport: machine
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2096
+spec_ref: refs/heads/ops/wp2096-r1-spec@1d2b4561ac9248ee524efd5fc6d63b9610070e62
+spec_path: ops/specs/wp2096-r1.md
+spec_hash: 226ccd433492458e89fdb94534f60dac9fd4a634f9e81b7db0bd9ff144cb153e
+spec_sha256_required: 226ccd433492458e89fdb94534f60dac9fd4a634f9e81b7db0bd9ff144cb153e
+write_set:
+- docs/PROTOCOL_DA_PHIEN.md
+- docs/adr/0073-lease-24-gio.md
+write_set_hash: ef7538b7cd13d923e519b0459e643ccb433909cd45c495253a7663292b01c1b5
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-28T09:12:41Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: NGƯỜI_GIỮ 0 cho cả hai đường dẫn. Chưa có policy JSON theo §19. Đối chiếu trực tiếp, không có companion phải ghi.
+branch: agent/wp2096-r1-g1-codex
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: f9b3c4846e1c22e6e4a209c28be8b9bc397676a3
+start_from_sha: f9b3c4846e1c22e6e4a209c28be8b9bc397676a3
+reviewed_sha_required: f9b3c4846e1c22e6e4a209c28be8b9bc397676a3
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2096#issuecomment-8145361043
+granted_on_instruction_readback: 'Cho phép cấp lease và thi công B #2096 wp2096 r1 theo đặc tả đã đóng băng. Codex thi công, Agy review,
+  vá theo lớp tới approve. Giữ nguyên các miễn cổng. Đủ điều kiện thì trình tôi duyệt merge neo SHA. Chưa merge, chưa cấp lease C.'
+granted_on_instruction_note: Quyền chỉ cho B. Chủ kho giữ audit E5 và duyệt merge neo SHA.
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2096#issuecomment-8145325979
+recorded_by: codex, codex-ci2096-2097-544ff432
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-28T09:13:20Z'
+heartbeat_at: '2026-12-28T09:13:20Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-29T09:13:20Z'
+lease_expires_at_utc: '2026-12-29T09:13:20Z'
+packet_attempt: 1
+windows: not_required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: A1–A4, kiểm tập trung, Agy approve theo lớp, selftest N/N sau approve trên đúng SHA.
+- id: M-2
+  dieu_kien: 'Ubuntu PR và lease PR, connector, kiem-merge, audit E5 và chủ kho duyệt merge đúng SHA. Miễn Windows, đo Windows, full
+    mutant audit và CI hậu merge theo chỉ thị tại #2096.'
+land_obligations:
+- M8, dọn hai đợt theo ADR-0070, nhả lease sau đợt 1, D10, kiem-dong-wp
+- Vẫn lưu CI hậu merge và xử lý đỏ. Không nhập nhánh đặc tả và lease vào master.
+pham_vi_e: E5, chủ kho duyệt riêng. Không E4.

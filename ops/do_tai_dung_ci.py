@@ -181,6 +181,120 @@ def evaluate(p, pin, receipt=None, receipt_pin=None):
         out["reason"] = "schema"
     return deepcopy(out)
 
+HISTORY = "r6.v1"
+RULE = "run/complete-green-pr/same-tree/all-attempts/job-seconds/sum-div60"
+TARGET = (158, 62, 40983, 19585)
+EXCLUDED = "excluded"
+INCOMPLETE = "missing not_measured pages schema hash unfinished partial".split()
+REJECTED = ("source window conflict clock no_source no_ci run_tie no_attempt attempt_tie run_identity "
+            "push_time skipped cancelled not_run owner_waived mixed id run checkout definition gate push_checkout "
+            "head_checkout parents workflow cost receipt m8 ambiguous squash rebase queue multi dispatch time "
+            "git ancestry diff plan logic environment future").split()
+
+
+def classify(mid, screens):
+    """Join pinned P6a1 results, never infer the outcome from the ledger."""
+    try:
+        matches = [s for s in screens if isinstance(s, dict) and s.get("M") == mid]
+        phases = {s["phase"]: s for s in unique(matches, "phase")}
+        need(phases.keys() <= {SOURCE, ACTUAL}, "schema")
+        for phase in (SOURCE, ACTUAL):
+            s = phases.get(phase)
+            if s is None:
+                continue
+            reason = s["reason"]
+            if reason in INCOMPLETE:
+                return NA, reason
+            if reason in REJECTED:
+                return EXCLUDED, reason
+            need(reason in (OK, "failed"), "schema")
+            if phase == ACTUAL:
+                return OK, reason
+            if reason == "failed":
+                return EXCLUDED, reason
+        return NA, "missing"
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return NA, "schema"
+
+
+def confirms(rows, red, selected):
+    return (all(r["status"] == "match" and not r["differences"] and r["original_complete"] for r in rows)
+            and len(red) == 1 and red[0]["run"] in selected and bool(red[0]["resolution"]))
+
+
+def reconcile(p, pin, screens=()):
+    """Rebuild the original R6 series before looking at any P6 decisions."""
+    rows = [dict(source=n, measured=None, delta=None, status=NA, evidence=pin, ids=[]) for n in TARGET]
+    refs = {}
+    result = dict(confirmed=False, groups={OK: [], EXCLUDED: [], NA: []}, rows=rows)
+    try:
+        need("end" in p, "end")
+        data = unpack(p, pin, HISTORY)
+        fields(data, "rule merges jobs inventory original")
+        need(isinstance(data["original"], list) and len(data["original"]) == 4
+             and all(isinstance(x, list) for x in data["original"]), "original")
+        rule, start, end, proof = data["rule"]
+        need(rule == RULE and [start, end] == [p["start"], p["end"]] and oid(proof, 64)
+             and p["observed"] >= end, "rule")
+        merges = unique(data["merges"], "M")
+        refs = {x["M"]: x for x in merges}
+        keys = "run attempt job check"
+        jobs = unique(data["jobs"], keys)
+        result["duplicates"] = len(data["jobs"]) - len(jobs)
+        need(sorted([[j[k] for k in keys.split()] for j in jobs]) == sorted(data["inventory"]), "inventory")
+        runs = unique([dict(run=j["run"], M=j["M"], created=j["created"]) for j in jobs], "run")
+        selected, red, costs = set(), [], {}
+        result.update(red=red, reruns=[], merges=len(merges), runs=len(runs),
+                      attempts=len({(j["run"], j["attempt"]) for j in jobs}))
+        for j in jobs:
+            fields(j, keys + " M created state resolution" + (" seconds" if "seconds" in j else ""))
+            need(j["M"] in refs, "M")
+            x = refs[j["M"]]
+            need(p["start"] <= j["created"] < p["end"] and type(j["created"]) is int
+                 and all(type(j[k]) is int and j[k] > 0 for k in keys.split())
+                 and oid(x["M"]) and type(x["pr"]) is int and x["pr"] > 0, "boundary")
+            costs.setdefault(j["run"], []).append(j.get("seconds"))
+            if j["attempt"] > 1:
+                result["reruns"].append(j)
+            need(j["state"] in ("success", "failed", "skipped", "cancelled", "not_run"), "state")
+            if j["state"] == "failed":
+                red.append(dict(j, pr=x["pr"]))
+        for i in (0, 2, 1, 3):
+            row = rows[i]
+            if i == 1:
+                for run in runs:
+                    x = refs[run["M"]]
+                    need(oid(x["pr_tree"]) and oid(x["tree"]) and type(x["green"]) is bool
+                         and type(x["complete"]) is bool, "subset")
+                    if x["complete"] and x["green"] and x["tree"] == x["pr_tree"]:
+                        selected.add(run["run"])
+            ids = sorted(selected if i % 2 else costs)
+            row["ids"] = ids
+            if i >= 2 and not all(type(d) is int and d >= 0 for k in ids for d in costs[k]):
+                row["missing"] = "seconds"
+                continue
+            source = {item["run"]: item["value"] for item in unique(data["original"][i], "run")}
+            measured = {rid: sum(costs[rid]) / 60 if i >= 2 else 1 for rid in ids}
+            value = sum(sum(costs[k]) for k in ids) / 60 if i >= 2 else len(ids)
+            delta = value - row["source"]
+            row["differences"] = {str(k): [source.get(k), measured.get(k)] for k in set(source) | set(measured)
+                                  if source.get(k) != measured.get(k)}
+            row["original_complete"] = sum(source.values()) == row["source"]
+            row.update(measured=value, delta=delta, status="different" if delta else "match")
+        result["confirmed"] = confirms(rows, red, selected)
+    except (KeyError, ValueError, IndexError, TypeError, AttributeError) as e:
+        for row in rows:
+            if row["status"] == NA and "missing" not in row:
+                row["missing"] = str(e).strip("'") if isinstance(e, (KeyError, Refused)) else "schema"
+    if not isinstance(screens, (list, tuple)):
+        screens = ()
+    result["unlinked_screens"] = sum(not isinstance(s, dict) or "M" not in s for s in screens)
+    for mid in refs:
+        group, reason = classify(mid, screens)
+        result["groups"][group].append([mid, reason])
+    return result
+
+
 def selftest():
     need(__debug__, "assertions required")
     b, h, sha, tree, c, d, other = [v * 40 for v in "abcdef1"]
@@ -388,6 +502,145 @@ def selftest():
         bad["jobs"][0]["definition"] = wf
         bad["jobs"][0]["evidence"]["definition"][2] = digest(wf)
         assert source(bad, dict(m, definition=wf))["reason"] == "workflow"
+    # r02_p2004. The two historical runs include one resolved failure and its rerun.
+    red = dict(M=sha, run=1, attempt=1, job=1, check=1, created=1100, state="failed", seconds=60, resolution="fixed")
+    retry = dict(red, job=2, check=2, attempt=2, seconds=120, state="success")
+    second = dict(red, M=d, job=3, check=3, run=2, seconds=180, state="success")
+    x = dict(M=sha, pr=1, tree=tree, pr_tree=tree, green=True, complete=True)
+    y = dict(x, M=d, green=False)
+    jobs = [red, retry, second]
+    def inventory(items):
+        return [[j[k] for k in "run attempt job check".split()] for j in items]
+    original = [[dict(run=i, value=v) for i in ids] for ids, v in [([1, 2], 1), ([1], 1), ([1, 2], 3), ([1], 3)]]
+    rule = [RULE, 100, 2000, digest("fixture")]
+    records = dict(rule=rule, merges=[x, y], jobs=[red, red, retry, second], inventory=inventory(jobs), original=original)
+    def history(**changes):
+        return package(HISTORY, **dict(records, **changes))
+    def ledger(obj):
+        return reconcile(obj, digest(obj))
+    p = history()
+    report = ledger(p)
+    assert [r["measured"] for r in report["rows"]] == [2, 1, 6, 3] and report["duplicates"] == 1
+    assert [r["delta"] for r in report["rows"]] == [-156, -61, -40977, -19582]
+    assert all(r["status"] == "different" and not r["original_complete"] for r in report["rows"])
+    assert [report[k] for k in ("merges", "runs", "attempts")] == [2, 2, 3]
+    assert report["red"] == [dict(red, pr=1)] and report["reruns"] == [retry]
+    assert not report["confirmed"]
+
+    def blocked(obj, why, indices=(0, 1, 2, 3), pin=None):
+        trial = reconcile(obj, pin or digest(obj))
+        assert not trial["confirmed"], why
+        for i, row in enumerate(trial["rows"]):
+            if i in indices:
+                assert row["status"] == NA and row.get("missing") == why, (i, why, row)
+                assert row["delta"] is None and row["measured"] is None
+            else:
+                assert row["status"] == "match", (i, row)
+
+    def replace_second(**changes):
+        items = [red, retry, dict(second, **changes)]
+        return history(jobs=items, inventory=inventory(items))
+    from unittest.mock import patch
+    with patch.dict(globals(), TARGET=(2, 1, 6, 3)):
+        positive = ledger(p)
+        assert positive["confirmed"]
+        assert confirms(positive["rows"], [red], {1})
+        for changes in [dict(status=NA), dict(differences={"1": [1, None]}), dict(original_complete=False)]:
+            altered = deepcopy(positive["rows"])
+            altered[2].update(changes)
+            assert not confirms(altered, [red], {1}), changes
+        assert all(r["status"] == "match" and r["delta"] == 0 for r in positive["rows"])
+        for key, value, why in [
+                ("start", 2000, "window"), ("end", 2000.0, "window"), ("observed", 1999, "rule"),
+                ("api", "", "pages"), ("reader", "", "pages"), ("access", ACTUAL, "pages"), ("pages", False, "pages"),
+                ("schema", SOURCE, "source"), ("repo", "x", "source"), ("workflow", "x", "source"),
+                ("hashes", {}, "hash"), ("extra", 1, "schema")]:
+            blocked(dict(p, **{key: value}), why)
+        blocked(p, "hash", pin="bad")
+        blocked({k: v for k, v in p.items() if k != "end"}, "end")
+        blocked(history(extra=1), "schema")
+        blocked(history(rule=["?", *rule[1:]]), "rule")
+        for i, value in [(1, 99), (2, 1999), (3, "?"), (3, "X"*64)]:
+            changed = rule.copy()
+            changed[i] = value
+            blocked(history(rule=changed), "rule")
+        for bad in [original + [[]], [*original[:3], {}], {}]:
+            blocked(history(original=bad), "original")
+        blocked(history(inventory=[]), "inventory")
+        conflict = [*original[0], dict(run=1, value=3)]
+        blocked(history(original=[conflict, *original[1:]]), "conflict")
+        blocked(history(jobs=[{k: v for k, v in red.items() if k != "resolution"}, retry, second]), "schema")
+        for key in ("inventory", "rule"):
+            blocked(package(HISTORY, **{k: v for k, v in records.items() if k != key}), "schema")
+        for change in (dict(created=1101), dict(M=d)):
+            blocked(history(jobs=[red, dict(retry, **change), second]), "conflict")
+        blocked(history(jobs=[*jobs, dict(second, seconds=4)]), "conflict")
+        blocked(history(merges=[x, y, dict(x, green=False)]), "conflict")
+        blocked(replace_second(created=2000), "boundary")
+        blocked(replace_second(created=99), "boundary")
+        blocked(replace_second(created=100.0), "boundary")
+        blocked(replace_second(state="?"), "state")
+        blocked(replace_second(M=h), "M")
+        blocked(replace_second(extra=1), "schema")
+        for k in ("run", "attempt", "job", "check"):
+            for v in (0, 4.0):
+                blocked(replace_second(**{k: v}), "boundary")
+        for key, value in [("pr", True), ("pr", 0)]:
+            blocked(history(merges=[x, dict(y, **{key: value})]), "boundary")
+        for bad in ("?", "Z"*40):
+            blocked(history(merges=[x, dict(y, M=bad)], jobs=[red, retry, dict(second, M=bad)]), "boundary")
+        for key, value in [("tree", "?"), ("pr_tree", "?"), ("green", 1), ("complete", 1)]:
+            blocked(history(merges=[dict(x, **{key: value}), y]), "subset", (1, 3))
+        for changes in (dict(complete=False), dict(green=False), dict(pr_tree=other)):
+            changed = ledger(history(merges=[dict(x, **changes), y]))
+            assert [r["measured"] for r in changed["rows"]] == [2, 0, 6, 0], changes
+            assert changed["rows"][1]["differences"] == {"1": [1, None]}
+            assert not changed["confirmed"]
+        no_seconds = {k: v for k, v in second.items() if k != "seconds"}
+        blocked(history(jobs=[red, retry, no_seconds]), "seconds", (2,))
+        for v in (-1, True):
+            blocked(replace_second(seconds=v), "seconds", (2,))
+        blocked(history(jobs=[dict(red, seconds=None), retry, second]), "seconds", (2, 3))
+        for changes in [dict(resolution=""), dict(state="success"), dict(seconds=61)]:
+            assert not ledger(history(jobs=[dict(red, **changes), retry, second]))["confirmed"]
+        assert not ledger(history(jobs=[dict(red, state="success"), retry, dict(second, state="failed")]))["confirmed"]
+        assert not ledger(replace_second(state="failed"))["confirmed"]
+        wrong_ids = [[dict(run=9, value=2)], *original[1:]]
+        assert not ledger(history(original=wrong_ids))["confirmed"]
+        assert not ledger(history(original=[[]]*4))["confirmed"]
+
+    # The oracle is independent of both the implementation and the historical result.
+    unavailable = "missing not_measured pages schema hash unfinished partial".split()
+    excluded = ("source window conflict clock no_source no_ci run_tie no_attempt attempt_tie run_identity push_time "
+                "skipped cancelled not_run owner_waived mixed id run checkout definition gate push_checkout "
+                "head_checkout parents workflow cost receipt m8 ambiguous squash rebase queue multi dispatch time git "
+                "ancestry diff plan logic environment future").split()
+    assert sorted(REJECTED) == sorted(excluded) and sorted(INCOMPLETE) == sorted(unavailable)
+    def grouping(screens, expected, reason):
+        grouped = reconcile(p, digest(p), screens)
+        assert grouped["rows"] == report["rows"] and not grouped["confirmed"]
+        groups = {"screenable": [], "excluded": [], "not_measured": []}
+        groups[expected].append([sha, reason])
+        groups["not_measured"].append([d, "missing"])
+        assert grouped["groups"] == groups, (screens, groups, grouped["groups"])
+    for reason in [*unavailable, *excluded, "failed", "screenable"]:
+        src_result = dict(M=sha, phase=SOURCE, reason=reason)
+        actual_result = dict(M=sha, phase=ACTUAL, reason=reason)
+        base_group = "not_measured" if reason in unavailable else "excluded"
+        grouping([src_result], "not_measured" if reason == OK else base_group, "missing" if reason == OK else reason)
+        grouping([receipt, actual_result], "screenable" if reason in ("screenable", "failed") else base_group, reason)
+        if reason != OK:
+            grouping([different, src_result], base_group, reason)
+    grouping([receipt, failed], OK, "failed")
+    grouping([failed], OK, "failed")
+    grouping([dict(failed, phase=SOURCE), different], "excluded", "failed")
+    grouping([dict(different, reason="no_ci")], EXCLUDED, "no_ci")
+    grouping([receipt, receipt, different, different], OK, OK)
+    for bad in [[dict(M=sha)], [dict(M=sha, phase=SOURCE)], [dict(receipt, reason="?")],
+                [dict(receipt, phase="other")], [receipt, dict(receipt, reason="failed")], [failed, different]]:
+        grouping(bad, NA, "schema")
+    for bad in (None, [], [{}], [None], [dict(M=h)]):
+        grouping(bad, NA, "missing")
     from tempfile import TemporaryDirectory
     from io import StringIO
     from unittest import TestCase
@@ -411,33 +664,64 @@ def selftest():
             invoke(package(ACTUAL), digest(None))
         path, passed = invoke(src)
         assert passed and path.name == frozen and not path.stat().st_mode & 0o222
+        # Prove exclusive creation independently of the filesystem write-protection bit.
+        path.chmod(0o600)
         with TestCase().assertRaises(FileExistsError):
             invoke(src)
+        (Path(folder) / frozen).chmod(0o400)
         assert invoke(dict(src, pages=False))[1] is False
         post, passed = invoke(package(ACTUAL, receipt=frozen, M=sha, m8=None, runs=[green]), frozen)
         assert passed and json.loads(post.read_text())["reason"] == OK
         for key, reason in [("x", "pin"), (frozen, "receipt")]:
             with TestCase().assertRaisesRegex(ValueError, "^" + reason + "$"):
                 invoke(package(ACTUAL), key, root=folder if key == "x" else other_folder)
-    print("PASS r01_p2004 r03_p2004 r04_p2004 r05_p2004 r06_xep_hang r07_thieu r08_nguon")
+        # Exercise the real entry point separately. Bad evidence must never erase R6 rows.
+        import subprocess
+        def cli(root, key, *screens):
+            cmd = [sys.executable, "-B", __file__, HISTORY, key, root, *screens]
+            proc = subprocess.run(cmd, input=json.dumps(p), text=True, capture_output=True, check=False)
+            assert proc.returncode == 1 and not proc.stderr, proc
+            out_file = Path(root, proc.stdout.strip())
+            data = json.loads(out_file.read_text("utf-8"))
+            assert out_file.name == digest(data) and not out_file.stat().st_mode & 0o222
+            return data
+        assert cli(folder, digest(p))["rows"] == report["rows"]
+        broken = cli(other_folder, digest(p), "?", frozen)
+        assert broken["rows"] == report["rows"] and broken["unlinked_screens"] == 2
+        assert all(r["missing"] == "hash" for r in cli(folder, "bad")["rows"])
+        assert cli(folder, digest(p), frozen, post.name)["groups"][OK] == [[sha, OK]]
+        hist, passed = invoke(p, frozen, post.name, "bad")
+        assert not passed and json.loads(hist.read_text())["rows"] == report["rows"]
+        with patch.dict(globals(), TARGET=(2, 1, 6, 3)):
+            assert invoke(p)[1] is True
+            assert invoke(p, "unreadable")[1] is False
+    print("PASS r01_p2004 r02_p2004 r03_p2004 r04_p2004 r05_p2004 r06_xep_hang r07_thieu r08_nguon")
 
 def offline(mode, pin, directory, *args, stream=sys.stdin):
     folder = Path(directory).resolve(strict=True)
     need(not folder.is_relative_to(Path(__file__).resolve().parents[1]), "output")
-    need(mode in (SOURCE, ACTUAL) and len(args) == int(mode == ACTUAL), "mode")
-    receipt = None
-    if args:
-        key = args[0]
+    need(mode == HISTORY or (mode in (SOURCE, ACTUAL) and len(args) == int(mode == ACTUAL)), "mode")
+    def read(key):
         need(oid(key, 64), "pin")
-        receipt = json.loads((folder / key).read_text("utf-8"))
-        need(digest(receipt) == key and isinstance(receipt, dict), "receipt")
-    p = json.load(stream)
-    report = evaluate(p, pin, receipt, *args)
+        item = json.loads((folder / key).read_text("utf-8"))
+        need(digest(item) == key and isinstance(item, dict), "receipt")
+        return item
+    if mode == HISTORY:
+        screens = []
+        for key in args:
+            try:
+                screens.append(read(key))
+            except (OSError, ValueError):
+                screens.append(None)
+        report = reconcile(json.load(stream), pin, screens)
+    else:
+        receipt = read(args[0]) if mode == ACTUAL else None
+        report = evaluate(json.load(stream), pin, receipt, *args)
     path = folder / digest(report)
     with path.open("x", encoding="utf-8") as f:
         json.dump(report, f, sort_keys=True)
     path.chmod(0o400)
-    return path, report["reason"] == OK
+    return path, report.get("confirmed", report.get("reason") == OK) and not report.get("unlinked_screens")
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
@@ -447,4 +731,4 @@ if __name__ == "__main__":
         print(path.name)
         sys.exit(int(not passed))
     else:
-        sys.exit("--selftest | SCHEMA PIN OUTSIDE_DIR [RECEIPT_PIN] < package.json")
+        sys.exit("--selftest | SCHEMA PIN OUTSIDE_DIR [RECEIPT_PIN ...] < package.json")

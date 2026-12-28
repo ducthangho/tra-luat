@@ -1,5 +1,5 @@
 diff --git a/ops/ci_duong_nhanh_test.py b/ops/ci_duong_nhanh_test.py
-index d751f36..434a488 100644
+index f6cdcdd..12c7a28 100644
 --- a/ops/ci_duong_nhanh_test.py
 +++ b/ops/ci_duong_nhanh_test.py
 @@ -1574,6 +1574,61 @@ def phan_dong(loi):
@@ -64,7 +64,7 @@ index d751f36..434a488 100644
  NEN_DIA = {"README.md": "x\n", "ops/specs/E.md": "# e\n", "ops/land/x.yaml": "a: 1\n"}
  
  
-@@ -1745,11 +1800,178 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
+@@ -1745,11 +1800,200 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
              for a, b in zip(ten, ten[1:]):
                  _symlink(c / a / "l", f"../{b}", target_is_directory=True)
              bang(chep_nhu_t82(kho) == "VAP", f"fixture vo hieu ({nhan}): chuoi phai qua gioi han phan giai, t82 phai vap")
@@ -75,6 +75,11 @@ index d751f36..434a488 100644
                   f"{nhan}: chuoi khong vong qua gioi han phan giai phai DO, dung mot dong TREO tu dau chuoi: {pd}")
  
  
++def _anh_loi(e):
++    """Moi truong du lieu cua mot ngoai le, chup truoc khi ai kip sua no."""
++    return type(e), e.args, *(getattr(e, x, None) for x in ("errno", "strerror", "filename", "filename2"))
++
++
 +class _LuotGia:
 +    """Ket qua `os.scandir` gia: cho `so_muc` muc, sau do moi lan doc hay dong deu goi `loi_goi(duong)`."""
 +    def __init__(self, duong, so_muc, loi_goi):
@@ -93,7 +98,7 @@ index d751f36..434a488 100644
 +def t2030a_boc_os_goi_lai_dung_tren_ca_luoi():
 +    """`boc_os` va `goi_lai_khi_eloop_oan` (#2030), do qua chinh `os.*`. Luoi: moi noi goi (bon noi duoc goi lai; doc muc dau, cac muc sau va dong
 +    thi KHONG) x moi ten thu muc fixture cua `t20zn` sinh ra x moi so mat x moi chuoi loi; roi moi errno cua may o moi vi tri. O nao cung so so lan
-+    goi that, duong ma loi goi that nhan, gia tri tra ve va CHINH doi tuong ngoai le; loi co va khong co `filename`. Mot khoi `with` cho ca luoi."""
++    goi that, duong ma loi goi that nhan, gia tri tra ve tra ve hay nem, va CHINH doi tuong ngoai le voi moi truong con nguyen; loi co va khong co `filename`. Mot khoi `with` cho ca luoi."""
 +    lo, tran, kq, goc, con_lai, dem = errno.ELOOP, 5, object(), "/kho/ops/specs/c/", [], []
 +
 +    def that(p):
@@ -131,13 +136,14 @@ index d751f36..434a488 100644
 +                # lan goi dau tien khong duoc goi lai: loi khac ELOOP, het tran, duong ngoai mau, hay noi khong goi lai
 +                dung = next((j for j, x in enumerate(ma) if x != lo or j == tran - 1 or not du_dai or not duoc_goi_lai), None)
 +                nem = [OSError(x, "loi gia", *[duong][:co_ten]) for x in ma]
++                anh = [_anh_loi(e) for e in nem]
 +                con_lai[:], dem[:] = nem, []
 +                try:
-+                    duoc = goi(duong)
++                    duoc, da_nem = goi(duong), False
 +                except Exception as e:
-+                    duoc = e
-+                if duoc is not (kq if dung is None else nem[dung]) or dem != [duong] * (len(ma) + 1 if dung is None else dung + 1):
-+                    bang(False, f"{noi} {duong}, chuoi loi {ma}: duoc {duoc!r} sau {len(dem)} lan goi {set(dem)}")
++                    duoc, da_nem = e, True
++                if duoc is not (kq if dung is None else nem[dung]) or da_nem is (dung is None) or da_nem and _anh_loi(duoc) != anh[dung] or dem != [duong] * (len(ma) + 1 if dung is None else dung + 1):
++                    bang(False, f"{noi} {duong}, chuoi loi {ma}: {'nem' if da_nem else 'tra ve'} {duoc!r} sau {len(dem)} lan goi {set(dem)}")
 +
 +
 +@ca
@@ -174,7 +180,7 @@ index d751f36..434a488 100644
 +                try:
 +                    return m.kiem_symlink_treo_ca_cay(kho), so
 +                except OSError as e:
-+                    return repr(e), so
++                    return _anh_loi(e), so
 +
 +    class _VoIterator:
 +        def __init__(self, g, dong):
@@ -214,23 +220,39 @@ index d751f36..434a488 100644
 +    def treo(ten):
 +        return f"{LOAI_DONG_CAY[0][0]}: {('ops/specs/c/' + ten + '/l/l')!r}"
 +    dau = {"xuoi": treo("d00"), "nguoc": treo("d64" if sys.platform == "win32" else "d41")}
-+    hong = "KHONG DO DUOC: OSError[ELOOP/40]: '/x'"
-+    for nhanh_sai, sai in [("", None)] + [(n, x) for n in dau for x in ([], [hong], [treo("d05")], [dau[n][:-1] + "/x'"], [dau[n].replace(*(x[0] for x in LOAI_DONG_CAY[:2]))],
-+                                                                       [dau[n], hong], [hong, dau[n]], [dau[n], dau[n]])]:
++    m, hong, dem, thu = nap_module(), {}, [1], 0   # noi goi -> dong loi THAT cua chot, lay bang cach cho lan luot tung loi goi qua vo boc nem ELOOP
++    with _cay_tam({"a/b/x.md": "x\n"}) as kho:
++        _symlink(kho / "a/l", "b", target_is_directory=True)
++        while len(dem) >= thu:   # luot truoc khong toi loi goi thu `thu` thi da thu het
++            dem, thu = [], thu + 1
++
++            def hong_mot_cho(duong, ham):
++                dem.append(1)
++                if len(dem) == thu:
++                    raise OSError(errno.ELOOP, os.strerror(errno.ELOOP), str(duong))
++                return ham()
++            with mock.patch.dict(globals(), goi_lai_khi_eloop_oan=hong_mot_cho), boc_os():
++                hong.update({x.split(" tai ")[1].split(":")[0]: x for x in m.kiem_symlink_treo_ca_cay(kho) if " tai " in x})
++    bang({"os.walk", "os.stat", "DirEntry.is_dir (la)"} <= set(hong), f"phai lay duoc du cac dang dong loi that: {sorted(hong)}")
++    cac_o = [("", None)]
++    for n, d in dau.items():   # moi dong sai dung mot minh, them truoc hay them sau dong dung; roi rong va lap dong dung
++        dong_sai = [treo("d05"), d[:-1] + "/x'", *(d.replace(LOAI_DONG_CAY[0][0], x) for x, _ in LOAI_DONG_CAY[1:]), *hong.values()]
++        cac_o += [(n, x) for x in ([], [d, d], *(y for x in dong_sai for y in ([x], [d, x], [x, d])))]
++    for nhanh_sai, sai in cac_o:
 +        goi, qua_boc, dang_boc = [], [], []
 +
 +        def chot(kho):
 +            nhanh = [*dau, "thua"][min(len(goi), 2)]
 +            goi.append(nhanh)
 +            qua_boc.append(dang_boc[-1:])
-+            return sai if nhanh == nhanh_sai else [dau.get(nhanh, hong)]
++            return sai if nhanh == nhanh_sai else [dau.get(nhanh, "goi thua")]
 +
 +        @contextlib.contextmanager
 +        def boc_gia():
 +            dang_boc.append("trong")
 +            yield
 +            dang_boc.clear()
-+        with mock.patch.dict(globals(), nap_module=lambda: types.SimpleNamespace(kiem_symlink_treo_ca_cay=chot), boc_os=boc_gia):
++        with mock.patch.dict(globals(), nap_module=lambda: types.SimpleNamespace(kiem_symlink_treo_ca_cay=chot), boc_os=boc_gia, chep_nhu_t82=lambda kho: "VAP"):
 +            try:
 +                t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do()
 +                ra = ""
@@ -244,7 +266,7 @@ index d751f36..434a488 100644
  @ca
  def t144_loi_duyet_cay_in_errno_va_noi_goi():
      """`OSError` tran gom nhieu ma loi: dong KHONG DO DUOC phai in ten va so errno cung NOI GOI (`os.walk` hay `os.stat`), kem dung
-@@ -5908,6 +6130,46 @@ def _lat_o(tt, mode):
+@@ -6045,6 +6289,49 @@ def _lat_o(tt, mode):
      return _ma(_NEO_O_BANG, _NEO_O_BANG + f'            if (trang_thai, mode) == ("{tt}", "{mode}"):\n' + than)
  
  
@@ -281,6 +303,9 @@ index d751f36..434a488 100644
 +    ("eloop_nuot_loi_doc_sau_muc_dau", _test('        return _Muc(next(self.' + '_luot))', '        try:\n            self.' + '_da = _Muc(next(self._luot))\n ' + '           return self._da\n   ' + '     except OSError:\n         ' + '   if not hasattr(self, "_da")' + ':\n                raise\n      ' + '      raise StopIteration from' + ' None'), _T2030a),
 +    ("eloop_nuot_loi_dong", _test('        self._l' + 'uot.close()\n', '        with contextlib.suppre' + 'ss(OSError):\n            self.' + '_luot.close()\n'), _T2030a),
 +    ("eloop_loi_khac_co_filename", _test('if e.errno != errno.ELOOP or n' + 'ot con or so_mat < 21:', 'if con == 4 and e.errno != err' + 'no.ELOOP or e.errno != errno.E' + 'LOOP and not e.filename or not' + ' con or so_mat < 21:'), _T2030a),
++    ("eloop_is_dir_tra_ve_loi", _test('return goi_lai_khi_eloop_oan(s' + 'elf._muc.path, lambda: self._m' + 'uc.is_dir())', 'try:\n            return goi_la' + 'i_khi_eloop_oan(self._muc.path' + ', lambda: self._muc.is_dir())\n' + '        except PermissionError' + ' as e:\n            return e'), _T2030a),
++    ("eloop_dong_mat_filename", _test('        self._l' + 'uot.close()\n', '        try:\n            self.' + '_luot.close()\n        except O' + 'SError as e:\n            e.fil' + 'ename = None\n            raise' + '\n'), _T2030a),
++    ("eloop_t20zn_chay_lai_khi_loi", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n                if any("EL' + 'OOP/40] tai os.walk" in str(x)' + ' for x in pd):\n               ' + '     pd = phan_dong(m.kiem_sym' + 'link_treo_ca_cay(kho))\n       ' + '     bang(len(pd) == 1'), _T2030c),
 +    ("eloop_t20zn_khong_boc", _test('with boc_os():\n               ' + ' pd = ', 'if True:\n      ' + '          pd = '), _T2030c),
 +    ("eloop_t20zn_boc_mot_nhanh", _test('with boc_os():\n               ' + ' pd = ', 'with contextlib.nullcontext() ' + 'if nguoc else boc_os():\n      ' + '          pd = '), _T2030c),
 +    ("eloop_t20zn_goi_chot_hai_lan", _test('                pd = phan_dong' + '(m.kiem_symlink_treo_ca_cay(kh' + 'o))\n            bang(len(pd) =' + '= 1', '                m.kiem_symlink' + '_treo_ca_cay(kho)\n            ' + '    pd = phan_dong(m.kiem_syml' + 'ink_treo_ca_cay(kho))\n        ' + '    bang(len(pd) == 1'), _T2030c),

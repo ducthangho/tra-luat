@@ -1,0 +1,104 @@
+[
+  {
+    "probe": "baseline",
+    "cases": {
+      "ds1899_state": {
+        "classification": "SONG",
+        "detail": "None"
+      },
+      "ds1899_begin": {
+        "classification": "SONG",
+        "detail": "None"
+      },
+      "ds1899_review_codex": {
+        "classification": "SONG",
+        "detail": "None"
+      }
+    }
+  },
+  {
+    "probe": "bd_keyerror",
+    "cases": {
+      "ds1899_state": {
+        "classification": "TIN_DUNG_GIA",
+        "detail": "CliSapDo: ds1899 CLI sập (KeyError): rc=7; stdout=''; stderr=\"I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: KeyError: 'reviewer probe'\""
+      },
+      "ds1899_begin": {
+        "classification": "TIN_DUNG_GIA",
+        "detail": "CliSapDo: ds1899 CLI sập (KeyError): rc=7; stdout=''; stderr=\"I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: KeyError: 'reviewer probe'\""
+      },
+      "ds1899_review_codex": {
+        "classification": "TIN_DUNG_GIA",
+        "detail": "CliSapDo: ds1899 CLI sập (KeyError): rc=7; stdout=''; stderr=\"I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: KeyError: 'reviewer probe'\""
+      }
+    }
+  },
+  {
+    "probe": "bd_calledprocesserror",
+    "cases": {
+      "ds1899_state": {
+        "classification": "TIN_DUNG_GIA",
+        "detail": "CliSapDo: ds1899 CLI sập (CalledProcessError): rc=7; stdout=''; stderr=\"I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: CalledProcessError: Command 'reviewer probe' returned non-zero exit status 9.\""
+      },
+      "ds1899_begin": {
+        "classification": "TIN_DUNG_GIA",
+        "detail": "CliSapDo: ds1899 CLI sập (CalledProcessError): rc=7; stdout=''; stderr=\"I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: CalledProcessError: Command 'reviewer probe' returned non-zero exit status 9.\""
+      },
+      "ds1899_review_codex": {
+        "classification": "TIN_DUNG_GIA",
+        "detail": "CliSapDo: ds1899 CLI sập (CalledProcessError): rc=7; stdout=''; stderr=\"I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: CalledProcessError: Command 'reviewer probe' returned non-zero exit status 9.\""
+      }
+    }
+  },
+  {
+    "probe": "bd_exception",
+    "cases": {
+      "ds1899_state": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: Exception: reviewer probe'"
+      },
+      "ds1899_begin": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: Exception: reviewer probe'"
+      },
+      "ds1899_review_codex": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: Exception: reviewer probe'"
+      }
+    }
+  },
+  {
+    "probe": "ds_exception",
+    "cases": {
+      "ds1899_state": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: Exception: reviewer probe'"
+      },
+      "ds1899_begin": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: Exception: reviewer probe'"
+      },
+      "ds1899_review_codex": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: Exception: reviewer probe'"
+      }
+    }
+  },
+  {
+    "probe": "bd_invalidoperation",
+    "cases": {
+      "ds1899_state": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: InvalidOperation: reviewer probe'"
+      },
+      "ds1899_begin": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: InvalidOperation: reviewer probe'"
+      },
+      "ds1899_review_codex": {
+        "classification": "GIET",
+        "detail": "ChotDs: record-lease: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: InvalidOperation: reviewer probe'"
+      }
+    }
+  }
+]

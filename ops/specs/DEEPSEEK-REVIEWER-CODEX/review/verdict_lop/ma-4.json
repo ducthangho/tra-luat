@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DEEPSEEK-REVIEWER-CODEX",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "8985d23c786a457d632b45898d039e7d41612488",
+  "luc": "2026-12-28T13:20:02Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-phep-do-thanh-dat",
+      "finding_ids": [
+        "M01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã chạy probe_m01.py trên bản sao của SHA 8985d23c786a457d632b45898d039e7d41612488, rc=0: 3 ca gốc đạt; 6 lượt KeyError/CalledProcessError được phân loại TIN_DUNG_GIA; 9 lượt Exception tại _bieu_dien_duong/_ds_duong hoặc decimal.InvalidOperation tại _bieu_dien_duong vẫn bị tính GIET qua ChotDs dù record-lease lỗi rc=7. Bằng chứng: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-44099f77/m01-probes.json. Cùng cơ chế M01 nêu trong prompt; toàn văn verdict mã lượt 3 không có trên ref đặc tả được cấp."
+    }
+  ]
+}

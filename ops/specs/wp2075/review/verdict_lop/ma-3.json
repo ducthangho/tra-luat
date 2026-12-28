@@ -9,18 +9,12 @@
     "provider": "codex",
     "model_family": "openai"
   },
-  "nguon": "ma3/ket-qua.json",
+  "nguon": "ops/reviews/wp2075-r2-g1-ma-review-3-codex/ket-qua.json",
   "ket_luan": "approve",
   "findings": [],
   "bang_lop": [
     {
       "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
-      "finding_ids": [],
-      "trang_thai": "dong",
-      "muc_cao_nhat_con_mo": null
-    },
-    {
-      "class_slug": "so-sanh-dau-vao-mat-kieu-va-thu-tu",
       "finding_ids": [],
       "trang_thai": "dong",
       "muc_cao_nhat_con_mo": null

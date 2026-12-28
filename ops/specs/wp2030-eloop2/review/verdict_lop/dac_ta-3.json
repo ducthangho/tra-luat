@@ -1,0 +1,39 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-eloop2",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "d10d5808d63b507ee8a6b4cc0ec2ec493e4ca36a39397216d49a1369345cee5c",
+ "luc": "2026-12-28T09:57:59Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "ops/specs/wp2030-eloop2/review/dac-ta-luot-3.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f05",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "f05",
+   "class_slug": "do-phu-mau",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "SHA 8eeb6b585a2f7890249498a0da553843e4b42a20, cây thử c61a30e84c38d1047073e8cc1b82e80eb2a67d48. Tại /tmp/tmp.70IfwFFQAO/b, PYTHONPATH=ops python3 -B ../old.py cho đối chứng rc 0 và walk, stat, empty, scope đều rc 3. Chạy ../branch.py và ../more.py cùng cách. t2030c vẫn ghi nhãn nhánh theo thứ tự gọi (ban-va.patch:249), trái đặc tả dòng 84,124. sorted và both dựng hai nhánh xuôi đều lọt t2030c rc 0 ở r2 và r3. both đạt cả năm ca. Đọc hướng từ symlink trong kho bắt cả hai rc 3, đối chứng rc 0."
+  }
+ ]
+}

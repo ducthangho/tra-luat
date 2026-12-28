@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2106"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T13:46:51Z"
+sha: "bc442f2366e5cfd8c781fe1befced59c9596ab20"
+spec_sha256: "5b139d44060f3669aad11b78fb3b89a17a24449b3050129ea7d4883f9ee9147d"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2106#issuecomment-8152309289"}]
+phep_do: [{"lenh": "review/dac-ta-2/san_wp2106.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=kho-muon-doi-tuong-khong-duoc-giu loai=dac_ta luot=2 — suy ra đường phụ thuộc từ tệp hay từ lời git đều sót biến thể; quyết: đo thẳng bằng đổi tên tạm ứng viên rồi hỏi lại các kho khác; h07, h08 và sáu bố trí lượt 1 đều giu/D8.muon"}, {"lenh": "review/dac-ta-2/san_wp2106.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — coi không hiểu là phụ thuộc nên giữ oan; quyết: chỉ giữ khi kết quả git của kho khác đổi thật; tệp .git là dữ liệu, hook, alternates cũ không còn giữ oan"}, {"lenh": "review/dac-ta-2/san_wp2106.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — chốt nhiều nguồn dữ liệu nên ca khó phủ; quyết: cơ chế mới ít chốt, mỗi chốt một đột biến, kiểm trạng thái riêng của z_dat"}]
+hoan_tac: "quay về đặc tả r2"

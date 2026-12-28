@@ -117,7 +117,10 @@ thẳng vì sao trong tiêu chí.
   Cưỡng chế ban đầu chỉ dẫn hai tệp, phải đo lại trên đủ sáu vị trí (commit `1182060`, P2 connector
   4302037482 trên PR #785).
 
-Trước khi đóng băng, chạy thử trên nền mọi tiêu chí ĐO ĐƯỢC lúc ấy. Tiêu chí đo hành vi MỚI phải ra
+Mỗi tiêu chí ghi nó chạy trước review hay sau approve, và có cần chạy mã nền không, theo `ADR-0072` Q1 tới Q3. Tiêu chí thuộc loại
+chạy sau approve thì không chạy thử trên nền lúc soạn; màu nền của nó đọc từ CI master.
+
+Trước khi đóng băng, chạy thử trên nền mọi tiêu chí còn lại ĐO ĐƯỢC lúc ấy. Tiêu chí đo hành vi MỚI phải ra
 đúng màu "chưa làm"; tiêu chí canh bất biến (`doctrine-scan`, selftest, `release-verify`…) xanh sẵn trên
 nền là đúng, và răng của nó đến từ đột biến. Tiêu chí chỉ đo được sau land (canary trên PR đầu tiên sau
 land, gate master, receipt LIVE) thì khai điều kiện đo, thời điểm, ai đo và bằng chứng phải đọc lại; nó ở
@@ -201,6 +204,8 @@ một buổi.
 | `pham_vi_e` | chạm E4, chạm E5 hay không chạm, theo L7; không rõ thì khai là chạm |
 | `hinh_dang_ke_thua` | chép từ biên nhận tiền nhiệm; không phải packet khắc phục thì ghi `khong_ap_dung` (L4) |
 | `chua_do_duoc` | thứ không kiểm được từ phiên này — ghi thẳng, đừng giấu sau chữ "có thể" |
+
+Review và đẩy đặc tả lúc nào: `ADR-0072` Q4.
 
 Xong thì in băm để đưa vào lease:
 

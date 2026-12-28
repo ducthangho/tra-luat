@@ -9,6 +9,7 @@ Thẻ không chép con số trần nào: số chỉ ở nguồn. Đọc lại th
 - `ADR-0068`: review theo lớp cho MỌI lượt review, kể cả review đặc tả và kế hoạch.
 - `ADR-0067`: chỉ hỏi chủ kho ở E1 tới E5; việc khác tự quyết và ghi sổ `uy_quyen_quyet_dinh.v1`.
 - `ADR-0055` (cùng `ADR-0052`): trần lời gọi Codex do dòng khai của đặc tả chọn; đếm TRƯỚC mỗi lời gọi.
+- `ADR-0072`: chạy gì trước review, chạy gì sau approve, khi nào chạy mã nền, lúc nào đẩy đặc tả.
 - `ADR-0044`, `ADR-0053`: trần kích thước; cặp số nào áp do Review Class và dòng khai của đặc tả quyết định.
 ADR khác tra theo vai ở PROTOCOL §20. Thi công và review: 0017, 0028, 0032, 0034, 0035, 0038, 0040, 0042, 0048,
 0050, 0056, 0063. Điều phối và lease: 0023, 0025, 0027, 0029, 0030, 0033. Chỉ khi chạm việc: Windows 0057 tới 0059;
@@ -31,14 +32,14 @@ hết quota 0024; hết lượt Codex hay chạm trần vòng 0037; đảo vai 0
 8. Từ lượt hai: mục `ĐỐI CHIẾU LƯỢT TRƯỚC` xếp TỪNG finding cũ vào đúng bốn nhãn của PROTOCOL §8, có bằng chứng
    reviewer tự đo, rồi mới kết luận.
 9. Vá theo lớp; vá riêng từng biểu hiện chỉ khi verdict ghi lý do cơ chế. Trong vòng vá chạy gate nhắm đích; evidence
-   đầy đủ chỉ tái dùng khi mọi identity khớp. Nguồn: `ADR-0068` Q1 mục 5, PROTOCOL §8.3, §10.1.
+   đầy đủ chỉ tái dùng khi mọi identity khớp. Nguồn: `ADR-0068` Q1 mục 5, `ADR-0072` Q1, Q2, PROTOCOL §8.3, §10.1.
 10. Tiếp tục hay dừng: xét ĐỦ các điều kiện dừng và các trần độc lập của PROTOCOL §12, trần nào chạm trước thì
     thắng. Lượt Codex sau lượt đầu phải có lý do (`ADR-0052`). Đổi revision hay cắt phạm vi không xoá lịch sử lớp.
 11. Một lớp xuất hiện ở ba lượt review khác nhau: DỪNG vá, xét lại cách làm, ghi sổ `loai: xet_lai_cach_lam`.
     Không hỏi chủ kho, trừ E1 hoặc E3. Nguồn: `ADR-0068` Q1 mục 7, PROTOCOL §12.
 
 ## D. Push, PR và merge
-12. Chỉ push khi review offline approve và bất biến (a) của PROTOCOL §12 đạt trên đúng SHA sẽ đẩy, có ghi rc và SHA.
+12. Sau approve chạy gì rồi mới push: `ADR-0072` Q1. Chỉ push khi review offline approve và bất biến (a) của PROTOCOL §12 đạt trên đúng SHA sẽ đẩy, có ghi rc và SHA.
     Push thêm theo bất biến (b) và `ADR-0060` M5.
     Hook `pre-push` đòi ghi chú tại máy cho SHA của nhánh khác `master`: dùng `ghi` với `--run-dir` hoặc `--ly-do`, cú pháp xem ở `python .githooks/duyet_truoc_push.py ghi --help`. Ghi chú chỉ chống quên: không thay K4, không miễn luật nào.
 13. PR mở ở draft; commit mới thì về draft. Bỏ draft chỉ khi đủ các điều kiện của `ADR-0060` M6. Chưa đủ thì

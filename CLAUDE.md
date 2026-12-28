@@ -30,10 +30,13 @@ Phiên dev trên máy này ≠ phiên Cowork LIVE (bootstrap từ zip Package �
    `import datetime` riêng mà vẫn NameError khi tl.py thiếu). Số hàm re-home tra từng tên: unicodedata 19 ·
    base64 9 · hashlib 3 · datetime 2 · zipfile 0. **ĐỪNG "dọn import thừa" ở dòng đó** — gate đã ĐỎ 2 lượt vì việc này.
    Ruff KHÔNG nằm trong gate ⇒ ngưỡng này do người giữ; thấy số lạ thì đo lại master TRƯỚC khi nghi bản vá của mình.
-4. `python scripts/tl.py --selftest` (phải N/N, thêm test rXX_ cho mỗi fix)
+4. Thêm test rXX_ cho mỗi fix. `python scripts/tl.py --selftest` phải N/N trên đúng SHA sẽ đẩy; chạy nó trước hay sau review,
+   khi nào chạy mã nền, và làm gì khi stop hook nhắc đẩy: theo `ADR-0072`.
 5. Output DÀI (selftest N case, audit/golden JSON, gate logs) → giao agent `tl-auditor` (read-only) tiêu hoá,
    phiên chính chỉ nhận kết luận — giữ context sạch (G5 §11 kế hoạch guard-va-boc-tl-core).
-6. `git diff` → CHANGELOG.md (mục ★ vX.Y.Z) → commit
+6. `git diff` → commit trước khi đưa ra review, để SHA được review là SHA sẽ đẩy. Phần cập nhật `CHANGELOG.md`
+   (mục ★ vX.Y.Z) và `RELEASE_MANIFEST.json` thuộc phiên phát hành/land; nhánh worker tuân thủ §9 của
+   `docs/PROTOCOL_DA_PHIEN.md` và effective write set, không sửa hai tệp này.
 7. Deploy — xem "## Quy ước deploy" bên dưới. KHÔNG tự chạy khi user chưa duyệt.
    Windows: `.\scripts\deploy-package.ps1 -Pull -Push` · Linux/Cowork: `./scripts/deploy-package.sh --push`.
    (Cả hai TRONG repo, cùng quy trình, cùng chốt. `upload-skill-to-Package.ps1/.cmd` đã bỏ từ v1.35.83.)
@@ -1146,7 +1149,7 @@ sau build từ master mới nhất và đã bao gồm việc của phiên trư�
    và xác nhận diff đúng là kiểm kê hợp lệ — kiểm bằng `git diff -- references/golden/` TRƯỚC khi commit.
 6. **`core.abbrev` phải = 7 khi chạy gate** (CI ghim `--global`; `deploy-package.sh` ghim repo-local).
    Không ghim ⇒ golden/determinism/doc-claims-check đỏ giả theo kích thước repo — xem ★ v1.35.78 (r241).
-7. **Đo nền trước khi nghi bản vá của mình:** gate đỏ ⇒ chạy lại trên `origin/master` sạch, so DELTA. Đỏ sẵn
+7. **Đo nền trước khi nghi bản vá của mình** (lúc deploy; ở nhánh packet theo `ADR-0072` Q3): gate đỏ ⇒ chạy lại trên `origin/master` sạch, so DELTA. Đỏ sẵn
    thì nói rõ "đỏ sẵn, delta = 0" chứ đừng vá lung tung (cùng doctrine với ngưỡng ruff ở §Quy trình sửa code).
 
 <important if="phát triển Claude Code artifacts">

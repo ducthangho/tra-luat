@@ -535,7 +535,7 @@ def selftest():
                 assert row["status"] == NA and row.get("missing") == why, (i, why, row)
                 assert row["delta"] is None and row["measured"] is None
             else:
-                assert row["status"] == "match", (i, row)
+                assert row["status"] == "match" and "missing" not in row, (i, row)
 
     def replace_second(**changes):
         items = [red, retry, dict(second, **changes)]
@@ -564,7 +564,7 @@ def selftest():
             changed = rule.copy()
             changed[i] = value
             blocked(history(rule=changed), "rule")
-        for bad in [original + [[]], [*original[:3], {}], {}]:
+        for bad in [original + [[]], [*original[:3], {}], {}, tuple(original)]:
             blocked(history(original=bad), "original")
         blocked(history(inventory=[]), "inventory")
         conflict = [*original[0], dict(run=1, value=3)]
@@ -598,6 +598,8 @@ def selftest():
             assert not changed["confirmed"]
         no_seconds = {k: v for k, v in second.items() if k != "seconds"}
         blocked(history(jobs=[red, retry, no_seconds]), "seconds", (2,))
+        dual = ledger(history(jobs=[red, retry, no_seconds], merges=[dict(x, tree="?"), y]))
+        assert [row.get("missing") for row in dual["rows"]] == [None, "subset", "seconds", "subset"]
         for v in (-1, True):
             blocked(replace_second(seconds=v), "seconds", (2,))
         blocked(history(jobs=[dict(red, seconds=None), retry, second]), "seconds", (2, 3))
@@ -639,6 +641,9 @@ def selftest():
     for bad in [[dict(M=sha)], [dict(M=sha, phase=SOURCE)], [dict(receipt, reason="?")],
                 [dict(receipt, phase="other")], [receipt, dict(receipt, reason="failed")], [failed, different]]:
         grouping(bad, NA, "schema")
+    for bad, count in [({"M": sha}, 0), (["M"], 1), ([{}], 1), ([None], 1), (None, 0)]:
+        grouped = reconcile(p, digest(p), bad)
+        assert grouped["unlinked_screens"] == count and grouped["rows"] == report["rows"], bad
     for bad in (None, [], [{}], [None], [dict(M=h)]):
         grouping(bad, NA, "missing")
     from tempfile import TemporaryDirectory
@@ -685,7 +690,7 @@ def selftest():
             data = json.loads(out_file.read_text("utf-8"))
             assert out_file.name == digest(data) and not out_file.stat().st_mode & 0o222
             return data
-        assert cli(folder, digest(p))["rows"] == report["rows"]
+        assert cli(folder, digest(p)).get("rows") == report["rows"]
         broken = cli(other_folder, digest(p), "?", frozen)
         assert broken["rows"] == report["rows"] and broken["unlinked_screens"] == 2
         assert all(r["missing"] == "hash" for r in cli(folder, "bad")["rows"])

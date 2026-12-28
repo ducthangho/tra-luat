@@ -18522,6 +18522,8 @@ def r2118_mien_va_uu_tien():
         _r2118_doi(m, b, **{k: v})
     for provider in ("openai_codex", "anthropic_claude"):
         _r2118_doi(m, b, provider=provider)
+    for digest in (None, 123, b"0"*64, "", "a"*63, "a"*65, "z"*64, "a"*64+"\n"):
+        _r2118_doi(m, b, stderr_sha256=digest)
     _r2118_doi(m, b, log_bam_cay_da_chet=1)
     _r2118_doi(m, b, log_bam_cay_da_chet=False)
 
@@ -18598,7 +18600,7 @@ def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault=""
     state.write_text(json.dumps(dict(attempt_open=True, hmac_key=key,
                                     attempt_anchor=dict(attempt=1, nonce="4"*32, consumed=False))))
     child = ("import sys;from pathlib import Path;sys." + ("stdout" if stdout else "stderr")
-             + ".buffer.write(Path('mau').read_bytes());sys.exit(" + str(rc) + ")")
+             + ".buffer.write(Path('mau').read_bytes());sys.exit(" + str(rc if 0 <= rc <= 255 else 7) + ")")
     args = ["run", "--workspace", str(repo), "--run-root", str(rr), "--bo-qua-probe", "fixture"]
     if signed:
         args.extend(["--attempt-state", str(state), "--void-reason", "infrastructure"])
@@ -18627,6 +18629,18 @@ def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault=""
         before.append(dict(record))
         classify(record, sample)
 
+    wait = subprocess.Popen.wait
+
+    def wait_child(proc, *a, **kw):
+        code = wait(proc, *a, **kw)
+        return rc if not 0 <= rc <= 255 and child in proc.args and code == 7 else code
+
+    def tree(*args):
+        if fault == "stop":
+            folder = rr/"1234abcd"
+            m._ghi_so(folder, dict(m._doc_so(folder), trang_thai="da_dung", ly_do_dung="stop"), None)
+        return True
+
     def fixed_id(root):
         rid = "1234abcd" * 4
         (root/rid[:8]).mkdir(parents=True)
@@ -18636,13 +18650,14 @@ def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault=""
     with patch.object(m, "_kiem_lenh_agy_run", return_value=_R2118_META), \
             patch.object(m, "_cap_id", fixed_id), \
             patch.object(m, "_bay_gio", return_value=m._bay_gio()), \
-            patch.object(m, "_cho_cay_chet_truoc_bam", return_value=True), \
+            patch.object(subprocess.Popen, "wait", wait_child), patch.object(m, "_cho_cay_chet_truoc_bam", tree), \
             patch.object(m, "_ghi_ly_do_con", capture), patch.object(Path, "open", watch), \
             contextlib.redirect_stdout(out):
         result = m.main([*args, "--", PY, "-c", child])
     so, folder = _r1252_so(rr)
     assert (folder/("stdout.log" if stdout else "stderr.log")).read_bytes() == b
-    bang(result == rc and so["ma_thoat"] == rc and so["trang_thai"] == "xong", "sai rc/state")
+    state_end = "da_dung" if fault == "stop" else "xong"
+    bang(result == (rc if 0 <= rc <= 255 else 1) and so["ma_thoat"] == rc and so["trang_thai"] == state_end, "sai rc/state")
     bang(so["ly_do_dung"] == expected, "sai nhan sau run")
     bang(len(opens) == 1, "mo lai stderr")
     if len(b) > 65536:
@@ -18654,7 +18669,7 @@ def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault=""
         bang("chu_ky" not in so, "sinh chu ky gia")
     bang(len(before) == 1, "so lan gan")
     prior = before[0]
-    bang(prior["ly_do_dung"] is None, "da gan truoc khi chot")
+    bang(prior["ly_do_dung"] == ("stop" if fault == "stop" else None), "da gan truoc khi chot")
     prior["ly_do_dung"] = expected
     if signed:
         prior["chu_ky"] = m.ky_ban_ghi_luot(prior, key)
@@ -18662,7 +18677,7 @@ def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault=""
     bang(("failure_class" not in so if not rc else so.get("failure_class") == "unknown"), "doi failure_class")
     for stream in ("stdout", "stderr"):
         raw = (folder/(stream+".log")).read_bytes()
-        failed = stream == "stderr" and fault
+        failed = stream == "stderr" and fault in ("read", "open")
         bang(so[stream+"_byte"] == (None if failed else len(raw)), "sai byte")
         bang(so[stream+"_sha256"] == (None if failed else hashlib.sha256(raw).hexdigest()), "sai digest")
     if as_json:
@@ -18687,6 +18702,23 @@ def r2118_run_ky():
         _r2118_run(s/"b", repo, _r2118_log(quota=True), "agy_bao_thieu_han_muc", rc=3)
         _r2118_run(s/"c", repo, b, None, rc=0, as_json=True)
         _r2118_run(s/"d", repo, b, _R2118_LOI, stdout=True)
+
+
+@ca
+def r2118_chot_cuoi():
+    with San() as s:
+        repo = tao_repo(s)
+        b = _r2118_log()
+        _r2118_run(s/"signal", repo, b, "con_bi_tin_hieu" if os.name == "posix" else _R2118_LOI, rc=-9)
+        _r2118_run(s/"large", repo, b, _R2118_LOI, rc=256)
+        _r2118_run(s/"stop", repo, b, "stop", fault="stop")
+    with San() as s:
+        f = _R1906San(s)
+        f.dat({"projects": {"/khac": _r1757_tr(True)}})
+        hong = ("_go_mot_trust_tam", mock.Mock(side_effect=f.m._LoiTrustTam("r2118")))
+        rc, so, *_ = f.trong("ket7", *f.co, them="raise SystemExit(7)", vao=[hong])
+        bang((rc, so["ma_thoat"], so["trang_thai"]) == (18, 7, "trust_tam_chua_go"), "trust rc")
+        bang(so["ly_do_dung"] is None, "gan nhan truoc khi go trust")
 
 
 @ca
@@ -18717,7 +18749,11 @@ DOT_BIEN = [
         ("google", 'so.get("agy_provider") == "google"', 'True', 'mien_va_uu_tien'),
         ("kenh", 'so.get("agy_kenh") == "sub"', 'True', 'mien_va_uu_tien'),
         ("do_dai", 'len(stderr) == so["stderr_byte"]', 'True', 'mien_va_uu_tien'),
-        ("hash", 'so.get("stderr_sha256") is not None', 'True', 'mien_va_uu_tien'),
+        ("hash", 'SHA256_RE.fullmatch(so["stderr_sha256"])', 'True', 'mien_va_uu_tien'),
+        ("chuan_hoa", 'ma_thoat=ma_that)', 'ma_thoat=ma)', 'chot_cuoi'),
+        ("stop", '    _ghi_ly_do_con(ban_ghi, mau_err)', '    _ghi_ly_do_con(ban_ghi, mau_err); ban_ghi["ly_do_dung"] = _LOI_CON if ban_ghi["trang_thai"] == "da_dung" else ban_ghi["ly_do_dung"]', 'chot_cuoi'),
+        ("trust", '        ban_ghi["trang_thai"], ma = "trust_tam_chua_go", MA_TRUST_TAM_CHUA_GO\n    _ghi_ly_do_con(ban_ghi, mau_err)',
+         '        _ghi_ly_do_con(ban_ghi, mau_err)\n        ban_ghi["trang_thai"], ma = "trust_tam_chua_go", MA_TRUST_TAM_CHUA_GO\n    else:\n        _ghi_ly_do_con(ban_ghi, mau_err)', 'chot_cuoi'),
         ("space", 'v == v.strip()', 'not any(c.isspace() for c in v)', 'khung_route'),
         ("trim", 'v == v.strip()', 'True', 'khung_route'),
         ("them", 'len(dieu_khien) != 3', 'len(dieu_khien) < 3', 'khung_route'),

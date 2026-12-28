@@ -3466,7 +3466,8 @@ def _ghi_ly_do_con(so: dict, stderr: bytearray | None) -> None:
           and so.get("agy_provider") == "google" and so.get("agy_kenh") == "sub"
           and so.get("log_bam_cay_da_chet") is True and stderr is not None
           and type(so.get("stderr_byte")) is int and len(stderr) == so["stderr_byte"]
-          and so.get("stderr_sha256") is not None):
+          and isinstance(so.get("stderr_sha256"), str)
+          and SHA256_RE.fullmatch(so["stderr_sha256"])):
         so["ly_do_dung"] = _doc_loi_agy(ma, stderr)
     else:
         so["ly_do_dung"] = _LOI_CON

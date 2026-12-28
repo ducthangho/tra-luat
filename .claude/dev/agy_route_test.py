@@ -10,6 +10,7 @@ import ast
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -30,6 +31,7 @@ SEN_LOI = "SENTINEL-STDERR-AGY-4c1d"     # stderr của agy giả: chỉ để p
 SEN_ALL = (SEN_TL, SEN_GEM, SEN_GOO, SEN_AC)
 SEN_ENV = "SENTINEL-ENV-MAY-8d2a"        # có sẵn trong `Ban.env()`: env không được vào argv của tiến trình con
 TRAN_CA = 40                             # giây cho MỘT lần chạy agy_route (agy giả treo ⇒ ca ĐỎ, không treo bộ test)
+MSG_CHI_DOC = "ban sao helper B1 mat quyen ghi cua chu (S_IWUSR)"
 
 AGY_GIA = r'''
 import json, os, sys, time
@@ -139,7 +141,7 @@ class Ban:
         p.write_text(usage_json(**kw), encoding="utf-8")
         return str(p)
 
-    def tao_ban(self, ten="o2", p0='"P0-TEST"', o2="O2_GIOI_HAN_DA_KHAI", tc="None", co_b1=True):
+    def tao_ban(self, ten="o2", p0='"P0-TEST"', o2="O2_GIOI_HAN_DA_KHAI", tc="None", co_b1=True, nguon_b1=None):
         goc = self.d / f"ban-{ten}"
         tep = goc / ".claude" / "dev" / "agy_route.py"
         tep.parent.mkdir(parents=True, exist_ok=True)
@@ -149,7 +151,9 @@ class Ban:
         tep.write_text(nd.replace(neo, f"{neo}P0_BIEN_BAN = {p0}\nO2_CHAP_NHAN = {o2}\nTANG_CUONG_SETTINGS = {tc}\n"), encoding="utf-8")
         if co_b1:
             (goc / "ops").mkdir(exist_ok=True)
-            shutil.copy2(GOC.parents[1] / "ops" / "cloud_agent_creds.py", goc / "ops" / "cloud_agent_creds.py")
+            if nguon_b1 is None:
+                nguon_b1 = GOC.parents[1] / "ops" / "cloud_agent_creds.py"
+            shutil.copyfile(nguon_b1, goc / "ops" / "cloud_agent_creds.py")
         return tep
 
     def chay_o2(self, args, env, dau_vao=None, cwd=None):
@@ -696,12 +700,29 @@ for co in (False, True):
     bang(t, p.returncode == 0 and p.stdout.splitlines() == mong, f"co bytecode: rc={p.returncode} {p.stdout!r} {p.stderr}")
 
 
+def ragy_tao_ban_nguon_chi_doc(b):
+    t = "ragy_tao_ban_nguon_chi_doc"
+    nguon = b.d / "nguon-chi-doc" / "cloud_agent_creds.py"
+    nguon.parent.mkdir(parents=True, exist_ok=True)
+    nguon.write_bytes((GOC.parents[1] / "ops" / "cloud_agent_creds.py").read_bytes())
+    os.chmod(nguon, 0o444)
+    try:
+        if os.stat(nguon).st_mode & stat.S_IWUSR:
+            raise RuntimeError(f"nguon tam van con quyen ghi (S_IWUSR): {oct(os.stat(nguon).st_mode)}")
+        dich = b.tao_ban("chi-doc", nguon_b1=nguon).parents[2] / "ops" / "cloud_agent_creds.py"
+        bang(t, os.stat(dich).st_mode & stat.S_IWUSR, MSG_CHI_DOC)
+        with dich.open("a", encoding="utf-8"):
+            pass
+    finally:
+        os.chmod(nguon, 0o644)
+
+
 CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_dung_rc3,
       ragy_het_han_muc_truoc, ragy_chon_nhom, ragy_usage_hong_van_sub, ragy_loi_sau_khi_chay_dung, ragy_env_khoa,
       ragy_khong_in_khoa, ragy_tu_choi_api_khong_goi_tl, ragy_it_lan_do, ragy_chua_dang_nhap_khong_treo,
       ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy, ragy_order_bien, ragy_loi_cau_hinh,
       ragy_do_kenh_dong_stdin_va_tl_mac_dinh, ragy_kiem_nguon_hop_va_kiem_sub, ragy_b1_san_phien_ban_va_bien_nhan,
-      ragy_b1_khong_ghi_bytecode, ragy_b1_tra_lai_co_bytecode]
+      ragy_b1_khong_ghi_bytecode, ragy_b1_tra_lai_co_bytecode, ragy_tao_ban_nguon_chi_doc]
 
 # (tên, chuỗi cũ — phải xuất hiện ĐÚNG MỘT lần, chuỗi mới, ca đích) — cột "đột biến" của spec mục 6.
 DB = [

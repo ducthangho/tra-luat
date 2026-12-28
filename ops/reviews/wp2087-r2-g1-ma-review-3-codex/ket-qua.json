@@ -1,0 +1,231 @@
+{
+  "verdict_lop": {
+    "schema": "verdict_lop.v1",
+    "packet_id": "wp2087",
+    "loai": "ma",
+    "luot": 3,
+    "doi_tuong": "ce079f246a14713f03c173fe0a673e97a78f50e1",
+    "luc": "2026-12-28T06:47:28Z",
+    "reviewer": {
+      "provider": "codex",
+      "model_family": "openai"
+    },
+    "nguon": "ma3/ket-qua.json",
+    "ket_luan": "changes_requested",
+    "findings": [
+      {
+        "id": "F1",
+        "class_slug": "io-guard-coverage",
+        "muc": "P2"
+      }
+    ],
+    "bang_lop": [
+      {
+        "class_slug": "io-guard-coverage",
+        "finding_ids": ["F1"],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      }
+    ],
+    "doi_chieu": [
+      {
+        "finding_id_truoc": "F1",
+        "class_slug": "io-guard-coverage",
+        "nhan": "VÁ HỜ",
+        "bang_chung": "Đã chạy độc lập ba mutant truy cập trực tiếp luồng chuẩn gốc và ba mutant truy cập động tương ứng. Ba mutant trực tiếp đều làm 16 ca thất bại bằng ChotDo, ba mutant động chỉ làm test_khong_io thất bại bằng ChotDo, không chạm mock ngoài. Tuy nhiên, khi giữ nguyên cơ chế truy cập động của mutant A5 và thay đích gọi bằng os.readlink, os.fstat, os.isatty hoặc time.perf_counter_ns, từng mutant đều vượt AST và bộ chặn runtime, gọi mock ngoài đúng một lần, nuốt OSError và qua đủ 16 ca. Các đối chứng os.read, os.write và time.time_ns đều bị bắt trước khi chạm mock. Lớp nguyên nhân vẫn mở theo PROTOCOL §8.3."
+      }
+    ]
+  },
+  "chi_tiet": {
+    "reviewed_sha": "ce079f246a14713f03c173fe0a673e97a78f50e1",
+    "tree": "181a19fe5ee76966865baeee4717ce297557e2f1",
+    "base_sha": "2856e874792548aa388e255fc1ac7dc3dfac2d86",
+    "base_tree": "af3831771687cbb7052bb5ba072be18c96d5d9e1",
+    "revision": 2,
+    "generation": 1,
+    "branch": "agent/wp2087-r2-g1-antigravity",
+    "spec_sha256": "14e08df13a27c89efc348dd13d63d139ea492a5c10371a80888e19921fbe8bf9",
+    "write_set_sha256": "46909410d901b271a1f8bece5d68f8979428605e7a4b71dddc5ea7b6bb74a609",
+    "nguon_luot_truoc": {
+      "nguon": "ma2/04d85403/ket-qua.json",
+      "sha": "a6d57afa70e98cde213b8c9aabf1db0c09676523"
+    },
+    "moi_truong": {
+      "provider": "openai_codex",
+      "execution_surface": "codex_cli",
+      "transport": "machine/local",
+      "executor": "google_antigravity",
+      "review_class": "sensitive",
+      "he_dieu_hanh": "Windows",
+      "python": "3.12.10",
+      "sandbox": "read-only",
+      "model_va_effort_thuc_te": "Chưa đo độc lập từ bản ghi hoàn tất của lượt đang chạy."
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "class_slug": "io-guard-coverage",
+        "muc": "P2",
+        "tieu_chi": "A4",
+        "vi_tri": [
+          "ops/tool_manager/test_giao_dich.py:17-28",
+          "ops/tool_manager/test_giao_dich.py:38-47",
+          "ops/tool_manager/test_giao_dich.py:94-119",
+          "ops/tool_manager/test_giao_dich.py:218-251",
+          "ops/tool_manager/test_dot_bien_giao_dich.py:65-67"
+        ],
+        "van_de": "Bộ kiểm AST vẫn cho phép lấy hàm động qua globals và chuỗi ghép. Bộ chặn runtime chỉ thay một danh sách hữu hạn hàm. Các thao tác đọc liên kết, truy vấn mô tả tệp, kiểm tra thiết bị đầu cuối và đọc đồng hồ có thể không được ghi nhận khi lõi nuốt ngoại lệ. Điều này làm bằng chứng A4 chưa bảo đảm yêu cầu chặn I/O lõi kể cả lỗi bị nuốt.",
+        "phan_chung": {
+          "phuong_phap": "Dùng mutant DOT_BIEN[54] hiện có làm mẫu, giữ điều kiện d/_a4_io và cơ chế truy cập động, chỉ thay module, tên hàm và đối số. Nạp từng bản vào bộ nhớ. Mock ngoài ghi số lần gọi rồi ném OSError. Chạy riêng 16 ca A4 với C2a thật. Không thực hiện thao tác I/O thật của mutant.",
+          "mutant_song_sot": [
+            {
+              "loi_goi": "os.readlink('_a4_io')",
+              "so_lan_goi_mock": 1,
+              "so_ca": 16,
+              "fail": 0,
+              "error": 0,
+              "skip": 0
+            },
+            {
+              "loi_goi": "os.fstat(1)",
+              "so_lan_goi_mock": 1,
+              "so_ca": 16,
+              "fail": 0,
+              "error": 0,
+              "skip": 0
+            },
+            {
+              "loi_goi": "os.isatty(1)",
+              "so_lan_goi_mock": 1,
+              "so_ca": 16,
+              "fail": 0,
+              "error": 0,
+              "skip": 0
+            },
+            {
+              "loi_goi": "time.perf_counter_ns()",
+              "so_lan_goi_mock": 1,
+              "so_ca": 16,
+              "fail": 0,
+              "error": 0,
+              "skip": 0
+            }
+          ],
+          "doi_chung": [
+            {
+              "loi_goi": "os.read(0, 1)",
+              "so_lan_goi_mock": 0,
+              "so_ca": 16,
+              "fail": ["test_khong_io"],
+              "tin_hieu": "ChotDo",
+              "error": 0,
+              "skip": 0
+            },
+            {
+              "loi_goi": "os.write(1, b'x')",
+              "so_lan_goi_mock": 0,
+              "so_ca": 16,
+              "fail": ["test_khong_io"],
+              "tin_hieu": "ChotDo",
+              "error": 0,
+              "skip": 0
+            },
+            {
+              "loi_goi": "time.time_ns()",
+              "so_lan_goi_mock": 0,
+              "so_ca": 16,
+              "fail": ["test_khong_io"],
+              "tin_hieu": "ChotDo",
+              "error": 0,
+              "skip": 0
+            }
+          ]
+        },
+        "quet_lop": "Đã rà các đường nạp mã, import, truy cập thuộc tính, lấy hàm động, luồng chuẩn thường và gốc, thao tác tệp và mô tả tệp, môi trường, đồng hồ, mạng, tiến trình, bộ đếm ngoại lệ bị nuốt và mutant A5. Bốn biểu hiện tái hiện được cùng xuất phát từ khả năng lấy hàm động ngoài danh sách chặn. Chưa phát hiện I/O thực tế trong giao_dich.py hiện hành.",
+        "goi_y_va": "Đóng đường lấy tùy ý hàm ngoài hợp đồng tại AST. Có thể giới hạn globals() vào đúng biểu thức kiểm tra __package__ mà lõi cần, đồng thời giữ kiểm runtime độc lập bằng các đối chứng trực tiếp của bộ chặn. Rà các đường truy cập tương đương và cập nhật tập FAIL dự kiến của mutant hiện có. Giữ nguyên trần 450 dòng.",
+        "kiem_dong_lop": "Chạy lại độc lập bốn mutant sống sót, ba đối chứng và sáu mutant luồng chuẩn. Mỗi mutant bị bác phải cho đúng tín hiệu ChotDo và không chạm mock ngoài. Kiểm bộ chặn runtime riêng với ngoại lệ bị nuốt, khôi phục đối tượng sau khi thoát, nền A4 xanh và toàn bộ A5 khớp tập FAIL dự kiến."
+      }
+    ],
+    "doi_chieu_acceptance": {
+      "A1": "Chưa phát hiện sai lệch. Lõi kiểm nền chính kiểu, gọi C2a đủ bảy đối số, lấy mục từ bytes đã kiểm, chuẩn hóa đích theo nền, dùng approved_version, chặn bận và phát lại trước thay đổi.",
+      "A2": "Chưa phát hiện sai lệch. Đã đối chiếu bốn phần xem(), thứ tự sự kiện, tiêu mã, tiền tố tại từng điểm ngắt và trạng thái sau chốt.",
+      "A3": "Chưa phát hiện sai lệch. Hoàn tác duyệt ngược ý định sau mo gần nhất, xử lý mục chưa ghi, phục hồi giá trị cũ hoặc xóa đích mới, bảo toàn lịch sử và tập mã, giới hạn một cấp.",
+      "A4": "Chưa đạt do F1. Nền 16/16 xanh. Đã rà oracle, hai nền, bốn thao tác, alias Unicode, phát lại, biên ngắt, đầu vào bị từ chối, ảnh trạng thái và phục hồi. Bốn phản chứng I/O hoặc đồng hồ vẫn sống sót.",
+      "A5": "Đã xác nhận 55 mutant có neo duy nhất trên mã nguồn và 16 tên ca nền. Đã rà điều kiện mã thoát, số ca, tập FAIL, ChotDo, ERROR, skip, timeout và cô lập bản sao. Sáu mutant luồng chuẩn được chạy riêng trong bộ nhớ cho đúng tín hiệu dự kiến. Chưa chạy đầy đủ harness tiến trình con."
+    },
+    "kiem_tra": {
+      "passed": [
+        {
+          "command": "git rev-parse HEAD HEAD^{tree} 2856e874^{tree}",
+          "rc": 0,
+          "bang_chung": "HEAD và tree khớp mỏ neo, không đổi sau phản chứng. Tree B0 khớp đặc tả."
+        },
+        {
+          "command": "git merge-base 2856e874 HEAD",
+          "rc": 0,
+          "bang_chung": "2856e874792548aa388e255fc1ac7dc3dfac2d86"
+        },
+        {
+          "command": "git --no-optional-locks status --porcelain --ignored",
+          "rc": 0,
+          "bang_chung": "Worktree sạch trước và sau review."
+        },
+        {
+          "command": "git diff --check 2856e874..HEAD",
+          "rc": 0,
+          "bang_chung": "Không phát hiện lỗi whitespace."
+        },
+        {
+          "command": "git diff --numstat 2856e874..HEAD",
+          "rc": 0,
+          "bang_chung": "79 + 94 + 276 = 449 dòng thêm, không xóa, đúng ba tệp trong effective write set."
+        },
+        {
+          "command": "Get-FileHash prompt.snapshot",
+          "rc": 0,
+          "bang_chung": "SHA-256 đặc tả khớp lease r2 g1."
+        },
+        {
+          "command": "python -B -",
+          "rc": 0,
+          "bang_chung": "Băm write set khớp lease. Nền 16/16 xanh, 55 neo duy nhất. Ba mutant luồng gốc trực tiếp và ba mutant động bị bắt đúng tập FAIL. Ba đối chứng os.read, os.write và time.time_ns đều bị bắt trước mock ngoài."
+        }
+      ],
+      "failed": [
+        {
+          "command": "python -B -",
+          "rc": 0,
+          "bang_chung": "Script đo hoàn tất thành công nhưng cả bốn mutant os.readlink, os.fstat, os.isatty và time.perf_counter_ns đều sống sót. Mỗi mutant qua 16 ca và chạm mock ngoài một lần."
+        },
+        {
+          "command": "python -B -",
+          "rc": 1,
+          "bang_chung": "Lần thử đối chứng time.perf_counter ảnh hưởng đồng hồ nội bộ của unittest. Đã loại kết quả này và chạy lại độc lập bằng time.time_ns với rc=0."
+        }
+      ],
+      "skipped": [],
+      "not_run": [
+        "A5 đầy đủ bằng tiến trình con",
+        "Ruff 0.17.8",
+        "Unittest discover ghép cặp B0/H trên Linux và Windows",
+        "Windows M3",
+        "tl.py --selftest",
+        "K3, K7 và CI"
+      ]
+    },
+    "adr_0060": {
+      "M3": "required theo bước 2 vì đặc tả khai windows: required và diff chứa pathlib, subprocess, encoding=. Chưa xác minh trực tuyến ngoại lệ kênh hoặc bằng chứng ghép cặp Windows. Không kết luận M3 đạt.",
+      "M12": "Review offline trước push, neo SHA ứng viên cục bộ. Chưa xác minh trực tuyến handoff, biên nhận Issue hoặc PR head."
+    },
+    "tong_hop": {
+      "so_lop_mo": 1,
+      "so_lop_dong": 0,
+      "so_finding_mo": 1,
+      "so_bieu_hien_mo_da_tai_hien": 4,
+      "muc_cao_nhat": "P2",
+      "ty_le_dong_lop_luot_nay": "0/1",
+      "checkpoint": "io-guard-coverage xuất hiện ở ba lượt review mã. Theo ADR-0068 Q1 mục 7 và ADR-0069 Q4, phiên giữ việc phải dừng vá, xét lại cách làm và ghi mục xet_lai_cach_lam neo lượt này trước khi tiếp tục."
+    },
+    "gioi_han": "Review độc lập ngoại tuyến, không giao việc, không ghi checkout, không chạy test nặng. Mọi thao tác I/O của phản chứng đều dùng mock trong bộ nhớ. Không cấp approval, quyền push, merge hoặc land."
+  }
+}

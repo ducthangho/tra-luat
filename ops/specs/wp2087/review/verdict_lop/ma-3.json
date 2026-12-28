@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2087",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "ce079f246a14713f03c173fe0a673e97a78f50e1",
+  "luc": "2026-12-28T06:47:28Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ma3/ket-qua.json",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "io-guard-coverage",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "io-guard-coverage",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "io-guard-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã chạy độc lập ba mutant truy cập trực tiếp luồng chuẩn gốc và ba mutant truy cập động tương ứng. Ba mutant trực tiếp đều làm 16 ca thất bại bằng ChotDo, ba mutant động chỉ làm test_khong_io thất bại bằng ChotDo, không chạm mock ngoài. Tuy nhiên, khi giữ nguyên cơ chế truy cập động của mutant A5 và thay đích gọi bằng os.readlink, os.fstat, os.isatty hoặc time.perf_counter_ns, từng mutant đều vượt AST và bộ chặn runtime, gọi mock ngoài đúng một lần, nuốt OSError và qua đủ 16 ca. Các đối chứng os.read, os.write và time.time_ns đều bị bắt trước khi chạm mock. Lớp nguyên nhân vẫn mở theo PROTOCOL §8.3."
+    }
+  ]
+}

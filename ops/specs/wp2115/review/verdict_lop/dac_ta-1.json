@@ -1,0 +1,38 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2115",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "0274d1dd93111f3a0eceea30d4307bbf5b11bade7fdceaa86b7d891ed7bcdcb1",
+  "luc": "2026-12-28T18:02:27Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "gpt-6"
+  },
+  "nguon": "stdout.log",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "WP2115-DT1-01",
+      "class_slug": "neo-dac-ta",
+      "muc": "P3"
+    },
+    {
+      "id": "WP2115-DT1-02",
+      "class_slug": "neo-dac-ta",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-dac-ta",
+      "finding_ids": [
+        "WP2115-DT1-01",
+        "WP2115-DT1-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2087",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "7f86746a584a78a42f6e4e8c34c7fffa7eef6dc8",
+  "luc": "2026-12-28T07:22:10Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ma4/ket-qua.json",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "io-guard-coverage",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "io-guard-coverage",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Nguồn ma3, SHA ce079f246a14713f03c173fe0a673e97a78f50e1. Đã kiểm độc lập trên HEAD 7f86746a584a78a42f6e4e8c34c7fffa7eef6dc8, tree 731a74c9ab089394f5f3027593b628ce277bee2f. Bản vá bỏ globals() khỏi lõi, giới hạn nút AST, tên, phạm vi biến, import, thuộc tính và đích gọi trước khi thực thi. Đã chạy lại trong bộ nhớ bốn phản chứng động os.readlink, os.fstat, os.isatty, time.perf_counter_ns của ma3, ba đối chứng os.read, os.write, time.time_ns và sáu phản chứng truy cập trực tiếp hoặc động ba luồng chuẩn gốc. Cả 13 trường hợp đều thất bại đúng 16/16 ca bằng ChotDo, không ERROR, không skip, không chạm mock ngoài. Đã kiểm thêm mutant động _io.open với cùng kết quả. Quét lớp theo ADR-0068 và PROTOCOL §8.3 bao gồm đường nạp mã, import tuyệt đối và tương đối, bí danh module, truy xuất hàm động, biến cục bộ và toàn cục, thuộc tính đặc biệt, lời gọi gián tiếp, tệp, mô tả tệp, sáu luồng chuẩn, môi trường, đồng hồ, mạng, tiến trình, ngoại lệ bị nuốt và khôi phục đối tượng sau khi thoát bộ chặn. Đối chứng runtime độc lập trong test_doi_chung_bo_chan đạt, gồm 60 mục _CHAN_GOI trên môi trường đo. Không phát hiện biểu hiện còn mở hoặc mới sinh cùng cơ chế. Đóng 1/1 lớp, 0 finding mở, 0 biểu hiện mở, 0 P0–P3. Checkpoint ma3 theo thông tin điều phối đã ghi. A1 đạt qua đối chiếu C2a thật, bảy đối số, kiểu và nền, chuẩn hóa đích, phiên bản duyệt, chống phát lại và từ chối trước thay đổi. A2 đạt qua đối chiếu bốn thành phần xem(), thứ tự nhật ký và mọi điểm ngắt N=3 kể cả sau chốt. A3 đạt qua đối chiếu hoàn tác ngược đến mốc mở gần nhất, ý định chưa ghi, khôi phục hoặc xóa đích, bảo toàn lịch sử và mã, giới hạn một cấp. A4 đạt qua oracle, hai nền, bốn thao tác, alias Unicode, nhiều giao dịch, đầu vào sai, ảnh trạng thái, quét AST và đối chứng runtime. A5 đã kiểm 64/64 mutant có neo duy nhất, chạy riêng trong bộ nhớ, đúng tập FAIL dự kiến và đúng kiểu ChotDo, không ERROR hoặc skip. Đã rà điều kiện rc, số ca, số tín hiệu, timeout và cô lập của harness. Preflight wp2087 r2 g1 sensitive, Executor google_antigravity, Reviewer Codex độc lập, execution_surface codex_cli, transport machine/local, Windows Python 3.12.10. SHA-256 đặc tả 14e08df13a27c89efc348dd13d63d139ea492a5c10371a80888e19921fbe8bf9 và write set 46909410d901b271a1f8bece5d68f8979428605e7a4b71dddc5ea7b6bb74a609 khớp lease. Passed: git rev-parse HEAD HEAD^{tree} 2856e874^{tree} rc=0, tree B0 af3831771687cbb7052bb5ba072be18c96d5d9e1. git merge-base HEAD 2856e874792548aa388e255fc1ac7dc3dfac2d86 trả đúng B0. git diff --check 2856e874..HEAD rc=0. git diff --numstat 2856e874..HEAD rc=0, đúng ba tệp, 70+94+282=446 dòng thêm, không xóa. python -B - rc=0 cho phép đo mutant và đối chứng với mock ngoài. python -B -m unittest ops.tool_manager.test_giao_dich rc=0, 16/16 OK. git --no-optional-locks status --porcelain --ignored rc=0, sạch, HEAD và tree không đổi sau đo. Failed: không có phép kiểm nghiệm thu thất bại. Skipped: không có ca bị bỏ qua trong phép đo. Not_run: harness A5 đầy đủ bằng tiến trình con, Ruff 0.17.8, discover ghép cặp B0/H trên Linux và Windows, M3 ghép cặp, tl.py --selftest, K3, K7 và CI. ADR-0060 M3 required theo bước 2 vì đặc tả khai windows: required và diff chứa pathlib, subprocess, encoding=. Chưa xác nhận M3 xanh hay biên nhận ngoại lệ kênh Windows. M12 review offline trước push trên exact SHA cục bộ, chưa xác minh trực tuyến handoff, biên nhận Issue hoặc PR head. Verdict chỉ kết luận review mã độc lập, không cấp quyền push, merge, land hoặc miễn các gate còn lại."
+    }
+  ]
+}

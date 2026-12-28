@@ -47,8 +47,8 @@ mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#i
 leased_at_utc: '2026-12-28T09:31:55Z'
 heartbeat_at: '2026-12-28T09:31:55Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-28T21:31:55Z'
-lease_expires_at_utc: '2026-12-28T21:31:55Z'
+lease_until: '2026-12-28T11:59:04Z'
+lease_expires_at_utc: '2026-12-28T11:59:04Z'
 max_run_minutes: 90
 packet_attempt: 1
 depends_on:

@@ -1,4 +1,4 @@
-"""Tiêu chí A3 của wp1967-nen r1 (kế nhiệm wp1967 theo ADR-0069 Q3): bảo toàn toàn bộ vùng mã ngoài danh sách cho phép, hiệu lực đột biến có neo vị trí trên T, và chạy/kiểm A3b độc lập.
+"""Tiêu chí A3 của wp1967-nen r2 (kế nhiệm wp1967 theo ADR-0069 Q3): bảo toàn toàn bộ vùng mã ngoài danh sách cho phép, hiệu lực đột biến có neo vị trí trên T, và chạy/kiểm A3b độc lập.
 
 Dùng:
   python3 -B so.py a3a <kho> <B> <T>
@@ -20,6 +20,7 @@ import ast
 import contextlib
 import hashlib
 import importlib.util
+import inspect
 import io
 import json
 import os
@@ -429,9 +430,13 @@ def kiem_rang_buoc_runtime(mt, vb_t, vb_b=None):
         if fn is None or len(ds_co) != 1:
             return False, f"{ten} khong co dung 1 dinh nghia AST"
         if _la_contextmanager_ast(fn):
-            if not callable(ham) or getattr(ham, "__code__", None) is not _CM_WRAPPER_CODE:
+            wrapper = ham
+            if not callable(wrapper) or getattr(wrapper, "__code__", None) is not _CM_WRAPPER_CODE:
                 return False, f"{ten} sai wrapper contextlib.contextmanager"
-            ham = getattr(ham, "__wrapped__", None)
+            ham = getattr(wrapper, "__wrapped__", None)
+            cv = inspect.getclosurevars(wrapper).nonlocals
+            if set(cv.keys()) != {"func"} or cv.get("func") is not ham:
+                return False, f"{ten} closure wrapper contextlib.contextmanager khong tro dung __wrapped__"
         if not callable(ham) or getattr(ham, "__name__", None) != ten or getattr(ham, "__module__", None) != mt.__name__:
             return False, f"{ten} sai ten/module"
         if getattr(ham, "__closure__", None) is not None:
@@ -595,7 +600,7 @@ def _nam_trong(con, cha):
 
 def main(argv):
     sys.dont_write_bytecode = True
-    p = argparse.ArgumentParser(description="Kiểm A3a/A3b của wp1967-nen r1")
+    p = argparse.ArgumentParser(description="Kiểm A3a/A3b của wp1967-nen r2")
     sub = p.add_subparsers(dest="lenh", required=True)
     for ten in ("a3a", "a3b"):
         sp = sub.add_parser(ten)

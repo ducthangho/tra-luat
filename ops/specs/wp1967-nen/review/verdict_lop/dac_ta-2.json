@@ -1,0 +1,76 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1967-nen",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f23dbe7ddef803f917dd2f7c7ce4c6aa4584f7e48584beadc22264078fa07197",
+  "luc": "2026-12-28T02:11:02Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1967-nen/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "so-khong-bao-toan-hieu-luc",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "a5-thieu-context-va-provenance",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "so-khong-bao-toan-hieu-luc",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mien-k2-failed-sai-ma-e",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-help-sai-packet-revision",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "a5-thieu-context-va-provenance",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "so-khong-bao-toan-hieu-luc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã kiểm 255/255 hàm cấp mô-đun và bác 5 đối chứng, nhưng chưa xác minh closure cell func của 3 wrapper @contextlib.contextmanager trỏ đúng __wrapped__."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "mien-k2-failed-sai-ma-e",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bảng 4 trạng thái trong luat_dung/pham_vi_e khớp PROTOCOL §10.2.3 dòng 1169-1175 và 1213-1222."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "so-help-sai-packet-revision",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "python -B so.py --help in đúng định danh wp1967-nen r1."
+    }
+  ]
+}

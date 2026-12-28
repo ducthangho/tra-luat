@@ -32,7 +32,7 @@ giao diện/executor có thể thay thế.
 
 Các bất biến không được hạ chuẩn:
 
-1. Mỗi work packet có đúng một executor ghi và một lease generation còn hiệu lực.
+1. Mỗi work packet khi có quyền ghi phải có đúng một Executor ghi và đúng một lease generation còn hiệu lực. Khi không còn lease hiệu lực thì cấm Executor ghi.
 2. Mỗi lần chạy có branch/worktree riêng; không có hai lease với effective write set giao nhau trên toàn repo.
 3. Worker không ghi canonical, không bump version, không deploy và không có credential LIVE.
 4. Dispatcher tuần tự là bên duy nhất chuyển state/cấp lease/merge vào mission integration branch.
@@ -56,7 +56,7 @@ Mỗi dòng là một bất biến có ID ổn định. Dòng lấy nguồn từ
 
 | INV | bất biến | nguồn | cổng |
 |---|---|---|---|
-| `INV-01` | Mỗi work packet có đúng một executor ghi và một lease generation còn hiệu lực. | §1 (1) | cổng: `.claude/dev/packet_loop.py` `record-lease --lease-ref` I2(Đ) · ca: .claude/dev/packet_loop_test.py::r812_nguoi_giu_khac · còn nợ: `CONG-TREN-DUONG-STATE-KHONG-BAT-BUOC` |
+| `INV-01` | Mỗi work packet khi có quyền ghi phải có đúng một Executor ghi và đúng một lease generation còn hiệu lực. Khi không còn lease hiệu lực thì cấm Executor ghi. | §1 (1) | cổng: `.claude/dev/packet_loop.py` `record-lease --lease-ref` I2(Đ) · ca: .claude/dev/packet_loop_test.py::r812_nguoi_giu_khac · còn nợ: `CONG-TREN-DUONG-STATE-KHONG-BAT-BUOC` |
 | `INV-02` | Mỗi lần chạy có branch/worktree riêng; không có hai lease với effective write set giao nhau trên toàn repo. | §1 (2) | cổng: `.claude/dev/packet_loop.py` `record-lease --lease-ref` I2(Đ) · ca: .claude/dev/packet_loop_test.py::r812_nguoi_giu_prefix_giao_nhau · còn nợ: `INV-02-NHANH-WORKTREE-RIENG` · còn nợ: `INV-02-TIEN-KIEM-CAP-LEASE-KHONG-CLOSURE` · còn nợ: `CONG-TREN-DUONG-STATE-KHONG-BAT-BUOC` |
 | `INV-03` | Worker không ghi canonical, không bump version, không deploy và không có credential LIVE. | §1 (3) | chưa đo |
 | `INV-04` | Canonical chỉ đổi qua operation `land apply` được người có thẩm quyền gọi cho đúng mission/head SHA; mọi skill, comment hoặc workflow chỉ là client. Deploy là cổng riêng. | §1 (5) | cổng: `.claude/dev/packet_loop.py` `kiem-merge` K0 · ca: .claude/dev/packet_loop_test.py::cong_c_k0_pr_head · còn nợ: `INV-04-UY-QUYEN-LAND-VA-DEPLOY` |
@@ -326,6 +326,26 @@ Packet đi theo:
 proposed → ready → leased → running → reviewing → accepted → integrated → landed
                  ↘ paused | blocked | cancelled | stale
 ```
+
+Sau approve, nếu kiểm bắt buộc ở bước 3 của ADR-0072 Q1 đỏ và cần sửa trong phạm vi,
+Executor mở đúng một lượt `accepted → running` bằng `begin-attempt` với các tham số cũ và
+`--sua-sau-approve H --kiem-do selftest --rc-do R` (dùng `bo-nang` cho kiểm bắt buộc khác).
+Điều phối đối chiếu H với HEAD, quyền, lease hiện hành trên đủ ref, write set và log lệnh trước khi gọi.
+R là mã thoát khác 0. Khi lệnh trả 0 nhưng sai hợp đồng, lưu cả hai kết quả và dùng mã lỗi của
+trình kiểm hợp đồng. Thiếu bằng chứng, lỗi hạ tầng, chập chờn hoặc đỏ sẵn thì chặn đẩy và xử lý
+theo Q3, §10.2.3. Cờ chỉ khai lý do, không xác thực log hay miễn kiểm. Không dùng `transition`
+để mở sửa. Giữ các trần và lịch sử, không tái dùng bằng chứng cũ. Sau sửa phải review và kiểm lại
+trên SHA mới. Điều phối kiểm cả trần ngoài state trước khi gọi và áp ADR-0069 khi thuộc phạm vi.
+
+Nếu còn post dành cho reviewing chưa tiêu, hoặc lời gọi Codex chưa dùng trên head khác H, kể cả
+sau void, lệnh trả 8 để chặn phát lại. Chưa có cửa thu hồi riêng. Ghi lại ID và head, dừng và
+bàn giao cho điều phối theo §7 và §12. Không sửa sổ để đánh dấu đã dùng, không đặt lại bộ đếm
+hoặc dùng approve cũ để đẩy. Chỉ ghi post khi đã có lượt cần nó.
+
+Từ commit land #2097, các vòng review bắt đầu sau mốc đó trên packet chạy bằng state có đường quay
+lại này áp dụng ADR-0072 Q1, Q2. Điều phối xác nhận bằng kiểm tập trung trên commit merge, ghi SHA,
+lệnh, log và rc tại M8 #2097. Đỏ thì chặn chuyển vận hành theo §10.2.3. Chỉ áp dụng cho đường
+thông thường. Giữ nguyên giới hạn WP1174, đường duyệt của người và các đường bị cấm.
 
 Code `MAY-ADR-0054` trong `.claude/dev/packet_loop.py` giữ nguyên nhưng ngủ, không còn đường kích hoạt sau ADR-0062. Nó gồm vị từ `_che_do_0054` / `luat_adr0054`, trạng thái `approved_pending` / `cho_chu_kho` và các cửa `accept`, `mo-lai`, `chu-kho-duyet`. Các phép đo remote lease, CI và connector của nhánh này chỉ còn để đọc lịch sử; packet chưa merge dùng ADR-0060.
 

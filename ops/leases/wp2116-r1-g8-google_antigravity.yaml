@@ -76,3 +76,5 @@ required_checks:
 - - .github/workflows/lease-pr.yml
   - kiem-lease-pr
 infrastructure_approval: https://github.com/ducthangho/tra-luat/issues/2116#issuecomment-8153010912
+
+da_bi_thay_the: wp2122-r1-g9-google_antigravity

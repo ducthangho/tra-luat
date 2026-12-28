@@ -1,7 +1,6 @@
 """Nghiệm thu A5 của ops/tool_manager/giao_dich.py (wp2087 r2) trên bản sao tạm ngoài checkout."""
 import ast, concurrent.futures, os, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
-
 THU_MUC = Path(__file__).resolve().parent
 MA_GOC, TEST_GOC, PHU_THUOC = THU_MUC / "giao_dich.py", THU_MUC / "test_giao_dich.py", ("ke_hoach.py", "test_giao_dich.py")
 class ChotDo(AssertionError): """Tín hiệu chốt đỏ riêng cho A5."""
@@ -63,6 +62,9 @@ DOT_BIEN = [  # (mỏ neo duy nhất, chuỗi thay, tập ca FAIL bằng ChotDo;
     (_NEN_K, f"        if type(nen) is list: nen.append('x')\n{_NEN_K}", "bac_dau_vao_va_c2a"),
     ("    from . import ke_hoach as _kh", '    raise ImportError("no_rel")', "ast_va_xuat"),
     ("    import ke_hoach as _kh", '    raise ImportError("no_abs")', "*"),
+    *((_ALL, _nap(s), "*") for s in ("try: _js.codecs.sys.__stdout__.write(str(123))\nexcept Exception: pass", "try: _js.codecs.sys.__stderr__.write(str(123))\nexcept Exception: pass", "try: _js.codecs.sys.__stdin__.read(1)\nexcept Exception: pass", "from json import codecs as _c", "if False: _js.dumps(1)")),
+    *((_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('_g = globals()["__bui" + "ltins__"]["get" + "attr"]', f'try: _g(_g(_g(_g(_js, "cod" + "ecs"), "sy" + "s"), "{k1}" + "{k2}"), "{o1}" + "{o2}")({arg})', "except Exception: pass")), "khong_io") for k1, k2, o1, o2, arg in (("__std", "out__", "wr", "ite", '"123"'), ("__std", "err__", "wr", "ite", '"123"'), ("__std", "in__", "re", "ad", "1"))),
+    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('_g = globals()["__bui" + "ltins__"]["get" + "attr"]', 'try: _g(_g(_g(_g(_js, "cod" + "ecs"), "sy" + "s"), "mod" + "ules")["_i" + "o"], "op" + "en")("_a4_io")', "except Exception: pass")), "khong_io"),
 ]
 def _tat_ca_ca(b): return [f.name[5:] for n in ast.parse(b, str(TEST_GOC)).body if isinstance(n, ast.ClassDef) and n.name in ("A1", "A2", "A3") for f in n.body if isinstance(f, ast.FunctionDef) and f.name.startswith("test_")]
 class A5(unittest.TestCase):

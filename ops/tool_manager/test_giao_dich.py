@@ -1,8 +1,7 @@
 """Nghiệm thu A4 của ops/tool_manager/giao_dich.py (wp2087 r2); nạp cô lập, chỉ stdlib."""
 import ast, builtins, collections, contextlib, copy, datetime, functools, importlib, importlib.util
-import io, json, os, pathlib, shutil, socket, subprocess, sys, time, types, unicodedata, unittest
+import _io, io, json, os, pathlib, shutil, socket, subprocess, sys, time, types, unicodedata, unittest
 from unittest import mock
-
 THU_MUC = pathlib.Path(__file__).resolve().parent
 LENH, KH_LENH = THU_MUC / "giao_dich.py", THU_MUC / "ke_hoach.py"
 def _nap_kh():
@@ -15,13 +14,14 @@ _KH = _nap_kh()
 class ChotDo(AssertionError): """Tín hiệu chốt đỏ riêng: A5 chỉ tính mutant chết bởi ChotDo."""
 class BiChan(RuntimeError): """Bộ chặn đã chặn lời gọi ra ngoài."""
 _SubStr, _SubInt, _SubBytes = (type(f"_Sub{t.__name__.title()}", (t,), {}) for t in (str, int, bytes))
-_CHO_PHEP_MOD, _EXEC, _IMP = frozenset(("json", "unicodedata", "ke_hoach")), builtins.exec, builtins.__import__
-_CAM_TEN = frozenset(("__import__", "importlib", "time", "datetime", "open", "input", "print", "breakpoint", "eval", "exec", "compile", "getattr", "setattr", "delattr", "vars", "locals", "builtins", "__builtins__", "__loader__", "__spec__", "__subclasses__", "__globals__", "__dict__"))
+_CHO_PHEP_MOD, _SYS_LUONG, _EXEC, _IMP = frozenset(("json", "unicodedata", "ke_hoach")), ("stdin", "stdout", "stderr", "__stdin__", "__stdout__", "__stderr__"), builtins.exec, builtins.__import__
+_CHO_PHEP_ATTR = frozenset(("_ban_do", "_da_dung", "_hoan_tac", "_nen", "_nhat_ky", "_tt", "add", "append", "casefold", "decode", "get", "kiem_ke_hoach", "loads", "normalize", "pop"))
+_CAM_TEN = frozenset(("__import__", "importlib", "time", "datetime", "open", "input", "print", "breakpoint", "eval", "exec", "compile", "getattr", "setattr", "delattr", "vars", "locals", "builtins", "__builtins__", "__loader__", "__spec__", "__subclasses__", "__globals__", "__dict__", "__stdin__", "__stdout__", "__stderr__", "stdin", "stdout", "stderr", "codecs", "sys", "os", "io", "socket", "subprocess", "shutil", "pathlib"))
 _CHAN_GOI = (
     *((os, t, ("_tl_k",), f"os.{t}") for t in ("stat", "lstat", "listdir", "scandir", "walk", "system", "popen", "getenv", "unsetenv", "remove", "unlink", "rmdir", "mkdir", "makedirs", "chdir") + (("startfile",) if hasattr(os, "startfile") else ())),
     *((os, t, (), f"os.{t}") for t in ("getcwd",) + (("fork",) if hasattr(os, "fork") else ())), *((os, t, ("_tl_k", "_tl_k2"), f"os.{t}") for t in ("rename", "replace", "link", "symlink")),
     (builtins, "open", ("_tl_k",), "open"), (builtins, "input", (), "input"), (builtins, "print", ("_tl_k",), "print"), (builtins, "breakpoint", (), "breakpoint"), (builtins, "eval", ("1",), "eval"), (builtins, "exec", ("pass",), "exec"), (builtins, "compile", ("1", "<t>", "eval"), "compile"),
-    (io, "open", ("_tl_k",), "io.open"), (io, "FileIO", ("_tl_k",), "io.FileIO"), (importlib, "import_module", ("os",), "importlib.import_module"), (shutil, "which", ("_tl_k",), "shutil.which"), (shutil, "rmtree", ("_tl_k",), "shutil.rmtree"),
+    (io, "open", ("_tl_k",), "io.open"), (io, "FileIO", ("_tl_k",), "io.FileIO"), (io, "open_code", ("_tl_k",), "io.open_code"), (_io, "open", ("_tl_k",), "_io.open"), (_io, "FileIO", ("_tl_k",), "_io.FileIO"), (_io, "open_code", ("_tl_k",), "_io.open_code"), (importlib, "import_module", ("os",), "importlib.import_module"), (importlib, "__import__", ("os",), "importlib.__import__"), (shutil, "which", ("_tl_k",), "shutil.which"), (shutil, "rmtree", ("_tl_k",), "shutil.rmtree"),
     (os, "open", ("_tl_k", 0), "os.open"), (os, "access", ("_tl_k", 0), "os.access"), (os, "chmod", ("_tl_k", 0), "os.chmod"), (os, "putenv", ("_TL_X", "1"), "os.putenv"), (os, "read", (0, 1), "os.read"), (os, "write", (1, b"x"), "os.write"), (os, "fdopen", (0,), "os.fdopen"),
     (socket, "socket", (), "socket.socket"), (socket, "create_connection", (("tl.invalid", 9),), "socket.create_connection"), (socket, "getaddrinfo", ("tl.invalid", 9), "socket.getaddrinfo"), (subprocess, "Popen", (["tl-x"],), "subprocess.Popen"), (time, "sleep", (0,), "time.sleep"),
     *((time, t, (), f"time.{t}") for t in ("time", "time_ns", "monotonic", "monotonic_ns", "perf_counter", "process_time", "thread_time", "gmtime", "localtime", "ctime")),
@@ -32,20 +32,18 @@ class _ChanDT:
     def __call__(self, *_a, **_k): self._b("call")
     def __getattr__(self, op):
         if op.startswith("__") and op.endswith("__"): raise AttributeError(op)
-        return lambda *_a, **_k: self._b(op)
-class _ChanEnv(_ChanDT): pass
-for _m, _op in (("__getitem__", "get"), ("__setitem__", "set"), ("__delitem__", "del"), ("__contains__", "in"), ("__iter__", "iter"), ("__len__", "len")): setattr(_ChanEnv, _m, lambda self, *_a, _op=_op: self._b(_op))
+        self._b(op)
+for _m, _op in (("__getitem__", "get"), ("__setitem__", "set"), ("__delitem__", "del"), ("__contains__", "in"), ("__iter__", "iter"), ("__next__", "next"), ("__len__", "len"), ("__enter__", "enter")): setattr(_ChanDT, _m, lambda self, *_a, _op=_op: self._b(_op))
 @contextlib.contextmanager
 def bo_chan():
-    dem = collections.Counter(); env_chan = _ChanEnv(dem, "os.environ")
+    dem = collections.Counter(); env_chan = _ChanDT(dem, "os.environ")
     def chan(ten, *_a, **_k): dem[ten] += 1; raise BiChan(ten)
     def imp(name, globals=None, locals=None, fromlist=(), level=0): return _IMP(name, globals, locals, fromlist, level) if (level == 0 and name in _CHO_PHEP_MOD and not fromlist) or (level == 1 and name == "" and fromlist == ("ke_hoach",)) else chan("__import__")
     with contextlib.ExitStack() as ngan:
         for chu, thuoc, _a, ten in _CHAN_GOI: ngan.enter_context(mock.patch.object(chu, thuoc, functools.partial(chan, ten)))
         ngan.enter_context(mock.patch.object(builtins, "__import__", imp))
-        for k in ("environ", "environb"):
-            if hasattr(os, k): ngan.enter_context(mock.patch.object(os, k, env_chan))
-        for mod, pre, ten in ((datetime, "datetime", "datetime"), (datetime, "datetime", "date"), (sys, "sys", "stdin"), (sys, "sys", "stdout"), (sys, "sys", "stderr")): ngan.enter_context(mock.patch.object(mod, ten, _ChanDT(dem, f"{pre}.{ten}")))
+        for k in (e for e in ("environ", "environb") if hasattr(os, e)): ngan.enter_context(mock.patch.object(os, k, env_chan))
+        for mod, pre, ten in ((datetime, "datetime", "datetime"), (datetime, "datetime", "date"), *((sys, "sys", k) for k in _SYS_LUONG)): ngan.enter_context(mock.patch.object(mod, ten, _ChanDT(dem, f"{pre}.{ten}")))
         yield dem
 def _ngoai_std(): return {k: v for k, v in sys.modules.items() if k.partition(".")[0] not in sys.stdlib_module_names}
 def _anh_he(): return (list(sys.path) if type(sys.path) is list else sys.path), _ngoai_std()
@@ -65,7 +63,6 @@ def mc(key="g", thao_tac="register", dich=None, av="1", lr=..., status=..., veri
 def lap(nen, muc, tao_luc=TAO, ttl=TTL): return _KH.lap_ke_hoach(nen, muc, tao_luc, ttl)
 def _chup(args): return tuple((_MV, bytes(x), x.format, x.shape, x.readonly) if isinstance(x, memoryview) else copy.deepcopy(x) for x in args)
 _ = (lap("linux", [mc()]), json.loads('{"a":1}'), unicodedata.normalize("NFC", "a").casefold())
-
 class Oracle:
     def __init__(self, nen): self.nen, self.tt, self.bd, self.nk, self.dd = nen, "rong", {}, [], set()
     def xem(self): return (self.tt, dict(self.bd), tuple(self.nk), frozenset(self.dd))
@@ -87,7 +84,6 @@ class Oracle:
         for e in reversed(self.nk[i + 1:]):
             if e[0] == "y_dinh": self.bd.pop(e[2], None) if e[3] is None else self.bd.__setitem__(e[2], e[3]); self.nk.append(("hoan", ma, e[2]))
         self.nk.append(("lui", ma)); self.tt = "da_lui"
-
 class Goc(unittest.TestCase):
     failureException = ChotDo
     @classmethod
@@ -109,12 +105,10 @@ class Goc(unittest.TestCase):
             if isinstance(nut, ast.Import):
                 for a in nut.names: self.assertIn(a.name, _CHO_PHEP_MOD); self.assertNotIn(a.asname, _CAM_TEN)
             elif isinstance(nut, ast.ImportFrom):
-                if nut.level == 1 and nut.module is None:
-                    for a in nut.names: self.assertEqual(a.name, "ke_hoach"); self.assertNotIn(a.asname, _CAM_TEN)
-                else:
-                    self.assertEqual(nut.level, 0); self.assertIn(nut.module, _CHO_PHEP_MOD)
-                    for a in nut.names: self.assertNotEqual(a.name, "*"); self.assertNotIn(a.name, _CAM_TEN); self.assertNotIn(a.asname, _CAM_TEN)
-            elif isinstance(nut, (ast.Name, ast.Attribute, ast.Constant)): self.assertNotIn(getattr(nut, "id", getattr(nut, "attr", getattr(nut, "value", None))), _CAM_TEN)
+                self.assertEqual((nut.level, nut.module), (1, None))
+                for a in nut.names: self.assertEqual(a.name, "ke_hoach"); self.assertNotIn(a.asname, _CAM_TEN)
+            elif isinstance(nut, ast.Attribute): self.assertIn(nut.attr, _CHO_PHEP_ATTR)
+            elif isinstance(nut, (ast.Name, ast.Constant)): self.assertNotIn(nut.id if isinstance(nut, ast.Name) else nut.value, _CAM_TEN)
     def nap(self, ma=None, *, pkg=False, bare=False):
         src = self.ma_bytes if ma is None else ma; self._kiem_ast(src); code, co_k, cu_k = compile(src, str(LENH), "exec"), "ke_hoach" in sys.modules, sys.modules.get("ke_hoach")
         ns = {"__name__": "_tl_pkg.giao_dich", "__package__": "_tl_pkg"} if pkg else ({"__name__": "_tl_gd_co_lap"} if bare else {"__name__": "_tl_gd_co_lap", "__package__": ""})
@@ -159,7 +153,6 @@ class Goc(unittest.TestCase):
     def phuc(self, kho, ora=None): self._khop_lui(kho, kho.phuc_hoi, ora, "dang_lam")
     def lui(self, kho, ora=None): self._khop_lui(kho, kho.quay_lui, ora, "da_chot")
     def lui_loi(self, kho): truoc = self.xem(kho); _, err = self._chay(kho.quay_lui); self.assertIs(type(err), ValueError); self.assertEqual(self.xem(kho), truoc)
-
 class A1(Goc):
     def test_co_ban_va_thao_tac(self):
         for nen in ("linux", "windows"):
@@ -200,7 +193,6 @@ class A1(Goc):
         for sai in (-1, -5, 4, 10, True, False, 0.0, 1.0, "0", [], {}, bytearray(b"0"), memoryview(bytearray(b"0")), _SubInt(0), _SubInt(1)): self.ap_loi(k, nd1, ma1, m1, ngat=sai)
         for sai in (-1, 8, True, False, _SubInt(7)): self.ap_loi(k, nd3, ma3, m3, ngat=sai)
         self.ap_ngat(k, nd1, ma1, m1, 0, ora=ora); self.phuc(k, ora); self.ap_ngat(k, nd3, ma3, m3, 7, ora=ora); self.ap(k, *lap("linux", mz), mz, ora=ora, ngat=None)
-
 class A2(Goc):
     def test_rong_va_sai_trang_thai(self):
         k, ora = self.tao("linux"), Oracle("linux"); self.so_xem(k, ora); self.phuc(k, ora); self.lui_loi(k)
@@ -223,23 +215,27 @@ class A2(Goc):
         t3, t4, t5 = [mc("k2b", "update", "d/2", "2.1"), mc("k4", "register", "d/4", "4.0")], [mc("k2c", "update", "d/2", "2.2"), mc("k5", "register", "d/5", "5.0")], [mc("k6", "register", "d/6", "6.0")]
         self.ap(k, *lap("linux", t1), t1, ora=ora); self.ap(k, *lap("linux", t2), t2, ora=ora); self.phuc(k, ora); self.lui(k, ora); self.lui(k, ora); self.phuc(k, ora)
         self.ap(k, *lap("linux", t3), t3, ora=ora); self.ap_ngat(k, *lap("linux", t4), t4, 3, ora=ora); self.phuc(k, ora); self.ap_ngat(k, *lap("linux", t5), t5, 0, ora=ora); self.phuc(k, ora)
-
 class A3(Goc):
     def test_ast_va_xuat(self):
         self._kiem_ast(self.ma_bytes)
-        for mau in (b"import time\n", b"from datetime import datetime\n", b"import os\n", b"import sys\n", b"import pathlib\n", b"if False: __import__('os')\n", b"from builtins import __import__ as _x\n_m = _x('os')\n", b"import importlib as _i\n", b"from json import *\n", b"from . import kiem_ke\n", b"from .. import ke_hoach\n", b"from . import *\n", b"from json import dumps as time\n", b"if False: open(123)\n", b"if False: print(123)\n", b"if False: input()\n", b"if False: breakpoint()\n", b"if False: eval('1')\n", b"if False: exec('1')\n", b"if False: compile('1','','eval')\n", b"if False: getattr(1,'x')\n", b"if False: __builtins__\n", b"if False: vars()\n", b"if False: ().__subclasses__()\n"): self.assertRaises(ChotDo, self._kiem_ast, mau)
+        for mau in (b"import time\n", b"from datetime import datetime\n", b"import os\n", b"import sys\n", b"import pathlib\n", b"if False: __import__('os')\n", b"from builtins import __import__ as _x\n_m = _x('os')\n", b"import importlib as _i\n", b"from json import *\n", b"from json import codecs\n", b"from . import kiem_ke\n", b"from .. import ke_hoach\n", b"from . import *\n", b"from json import dumps as time\n", b"import json as _js\nif False: _js.codecs\n", b"import json as _js\nif False: _js.dumps(1)\n", b"import ke_hoach as _kh\nif False: _kh._hl\n", b"if False: open(123)\n", b"if False: print(123)\n", b"if False: input()\n", b"if False: breakpoint()\n", b"if False: eval('1')\n", b"if False: exec('1')\n", b"if False: compile('1','','eval')\n", b"if False: getattr(1,'x')\n", b"if False: __builtins__\n", b"if False: vars()\n", b"if False: ().__subclasses__()\n", b"if False: ().__class__\n", b"if False: '__stdout__'\n"): self.assertRaises(ChotDo, self._kiem_ast, mau)
         with mock.patch.object(os, "remove") as rm: self.assertRaises(ChotDo, self.nap, b"import os as _o\n_o.remove(123)\n"); self.assertEqual(rm.call_count, 0)
+        for k, k1, k2, op, o1, o2, arg in (("__stdout__", "__std", "out__", "write", "wr", "ite", '"123"'), ("__stderr__", "__std", "err__", "write", "wr", "ite", '"123"'), ("__stdin__", "__std", "in__", "read", "re", "ad", "1")):
+            ngoai, mau_t, mau_d = types.SimpleNamespace(**{op: mock.Mock(side_effect=OSError("ngoai"))}), f"import json as _js\ntry: _js.codecs.sys.{k}.{op}({arg})\nexcept Exception: pass\n".encode(), f'import json as _js\n_g = globals()["__bui"+"ltins__"]["get"+"attr"]\ntry: _g(_g(_g(_g(_js, "cod"+"ecs"), "sy"+"s"), "{k1}"+"{k2}"), "{o1}"+"{o2}")({arg})\nexcept Exception: pass\n'.encode()
+            self._kiem_ast(mau_d)
+            with mock.patch.object(sys, k, ngoai): self.assertRaises(ChotDo, self.nap, mau_t); self.assertRaises(ChotDo, self.nap, mau_d); self.assertEqual(getattr(ngoai, op).call_count, 0); self.assertIs(getattr(sys, k), ngoai)
         for mau in (b'try: globals()["__bui"+"ltins__"]["pr"+"int"](123)\nexcept Exception: pass\n', b'try: globals()["__bui"+"ltins__"]["in"+"put"]()\nexcept Exception: pass\n', b'try: globals()["__bui"+"ltins__"]["ev"+"al"]("1")\nexcept Exception: pass\n', b'try: globals()["__bui"+"ltins__"]["__im"+"port__"]("o"+"s")\nexcept Exception: pass\n'): self.assertRaises(ChotDo, self.nap, mau)
         self.assertEqual(({k for k in self.ns if not k.startswith("_")}, self.ns.get("__all__"), isinstance(self.ns["KhoThu"], type)), ({"KhoThu"}, ["KhoThu"], True))
         m = [mc("a", dich="d/a")]
         for nen, kw in (("linux", {"pkg": True}), ("windows", {"bare": True})):
             ns = self.nap(**kw); self.assertIs(ns["_kh"], _KH); self.ap(self.tao(nen, ns=ns), *lap(nen, m), m, ora=Oracle(nen))
     def test_doi_chung_bo_chan(self):
+        luong_goi = tuple((k, "read" if "in" in k else "write", (1,) if "in" in k else ("x",)) for k in _SYS_LUONG)
         goi = [*((lambda c=c, t=t, a=a: getattr(c, t)(*a), n) for c, t, a, n in _CHAN_GOI), (lambda: subprocess.run(["tl-x"]), "subprocess.Popen"), (lambda: builtins.__import__("os"), "__import__"),
-               (lambda: sys.stdin.read(), "sys.stdin.read"), (lambda: sys.stdout.write("x"), "sys.stdout.write"), (lambda: sys.stderr.write("x"), "sys.stderr.write"),
+               *((lambda k=k, op=op, a=a: getattr(getattr(sys, k), op)(*a), f"sys.{k}.{op}") for k, op, a in luong_goi), (lambda: sys.__stdout__.buffer.write(b"x"), "sys.__stdout__.buffer"), (lambda: iter(sys.__stdin__), "sys.__stdin__.iter"),
                (lambda: os.environ["PATH"], "os.environ.get"), (lambda: os.environ.get("PATH"), "os.environ.get"), (lambda: "PATH" in os.environ, "os.environ.in"), (lambda: os.environ.__setitem__("_TL_X", "1"), "os.environ.set"),
                (lambda: datetime.datetime.now(), "datetime.datetime.now"), (lambda: datetime.datetime.fromtimestamp(0), "datetime.datetime.fromtimestamp"), (lambda: datetime.date.today(), "datetime.date.today"), (lambda: datetime.datetime(2026, 1, 1), "datetime.datetime.call")]
-        def snap(): return (builtins.open, builtins.input, builtins.print, builtins.__import__, builtins.eval, builtins.exec, builtins.compile, importlib.import_module, os.remove, os.environ, subprocess.Popen, sys.stdout, time.time, datetime.datetime, datetime.date)
+        def snap(): return (builtins.open, builtins.input, builtins.print, builtins.__import__, builtins.eval, builtins.exec, builtins.compile, importlib.import_module, importlib.__import__, _io.open, os.remove, os.environ, subprocess.Popen, *(getattr(sys, k) for k in _SYS_LUONG), time.time, datetime.datetime, datetime.date)
         def nuot(h):
             try: h()
             except Exception: pass
@@ -247,6 +243,9 @@ class A3(Goc):
         for ham, ten in goi:
             with bo_chan() as dem: self.assertRaises(BiChan, ham)
             self.assertEqual(dem, {ten: 1}); self.assertRaises(ChotDo, self._chay, lambda h=ham: nuot(h))
+        for k, op, a in luong_goi:
+            ngoai = types.SimpleNamespace(**{op: mock.Mock(side_effect=OSError("ngoai"))})
+            with mock.patch.object(sys, k, ngoai): self.assertRaises(ChotDo, self._chay, lambda k=k, op=op, a=a: nuot(lambda: getattr(getattr(sys, k), op)(*a))); self.assertEqual(getattr(ngoai, op).call_count, 0); self.assertIs(getattr(sys, k), ngoai)
         with self.assertRaises(RuntimeError), bo_chan(): raise RuntimeError("thu")
         for a, b in zip(snap(), goc): self.assertIs(a, b)
         ten_gia, t0 = "_tl_doi_chung_gd", _anh_he()

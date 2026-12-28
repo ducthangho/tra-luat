@@ -1,0 +1,6 @@
+rc ['0', '0', '3', '0']
+cach_ly DAT gh rc=0 git rc=128 fatal: transport 'https' not allowed
+hostname stdout recorded in isolation line: False
+actual A3 literal and target predicates (True, True)
+wrong location A3 literal and target predicates (True, False)
+wrong error A3 literal and target predicates (False, True)

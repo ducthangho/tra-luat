@@ -1,0 +1,10 @@
+gitfile gone True outside du 0o444
+git-symlink gone True outside du 0o444
+submodule gone True outside du 0o444
+dem_tep with self-junction model and dangling symlink 2
+dem_tep with self-junction model 1
+/clone/ro same error True rmtree 1 helper 1 cause PermissionError
+/clone/a same error True rmtree 1 helper 1 cause FileNotFoundError
+/clone same error True rmtree 1 helper 0 cause NoneType
+\\?\/dev/shm/rv21-1/sb/tmp/tmpbi8fqm4b/clone/a same error True rmtree 1 helper 0 cause NoneType
+/clone/../ngoai/m same error True rmtree 1 helper 1 cause OSError

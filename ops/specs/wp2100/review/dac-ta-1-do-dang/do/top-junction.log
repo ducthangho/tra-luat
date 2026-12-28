@@ -1,0 +1,3 @@
+cay-B wrapper False rc 4 receipt loi None backup True junction exists True outside target/obj exists True True
+cay-T wrapper False rc 0 receipt da_lam None backup True junction exists True outside target/obj exists False False
+cay-T wrapper True rc 0 receipt giu may.lien_ket backup False junction exists True outside target/obj exists True True

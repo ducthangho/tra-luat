@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2085
+packet_id: wp2085
+revision: 1
+generation: 1
+lease_id: wp2085-r1-g1-antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model: gemini-4-neon-xhigh
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: machine/desktop-t9r33p2
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2085-r1-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 2856e874792548aa388e255fc1ac7dc3dfac2d86
+start_from_sha: 2856e874792548aa388e255fc1ac7dc3dfac2d86
+reviewed_sha_required: 2856e874792548aa388e255fc1ac7dc3dfac2d86
+reviewed_sha_required_nghia: 'Chưa có head ứng viên; verdict review mã neo exact SHA ứng viên cục bộ (ADR-0060 M12), push sau approve (M5).'
+spec_ref: refs/heads/ops/wp2085-spec-r1@659196fd4688484088c0a9224e2dc6eb8f77a104
+spec_path: ops/specs/wp2085.md
+spec_hash: 121615d15521ae4ad2fb61065bfdace1db8b4e674d59c3855861d4c6e458d911
+spec_sha256_required: 121615d15521ae4ad2fb61065bfdace1db8b4e674d59c3855861d4c6e458d911
+spec_blob: d28318917cd7fde2b08a9928164e050387c260e1
+granted_by: ducthangho
+recorded_by: Claude Code, phiên session_015GtxrZLX6kapqVuph5gZeM (phiên điều phối, không phải executor)
+recorder_is_executor: false
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2085#issuecomment-8141113571
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2085#issuecomment-8140891198
+granted_on_instruction_readback: 'chủ kho 28-12 (ghi hộ): "Cấp lease wp2085 (#2085) neo đặc tả r1 sha256 121615d1…d911. Executor Antigravity trên Desktop qua agy_route.py exec --thu-tu sub …; reviewer Codex review offline qua launcher. … Không merge khi chưa có duyệt M7."'
+granted_on_instruction_note: 'không cấp: merge/land, deploy, LIVE, ghi Drive/NLM/registry. Lời miễn windows và full_mutant_audit ghi riêng neo SHA head.'
+leased_at_utc: '2026-12-28T06:09:42Z'
+heartbeat_at: '2026-12-28T06:09:42Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-29T02:09:42Z'
+lease_expires_at_utc: '2026-12-29T02:09:42Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set:
+- .claude/dev/agy_route_test.py
+write_set_hash: c5d3e14f459d27e90b8f761d42980667e6c34ee440423499c73273a4bb737180
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold,
+  sap xep
+effective_write_set:
+- .claude/dev/agy_route_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  goc_quet: 'fetch đủ refs/heads/* có --prune, origin/master 2856e874792548aa388e255fc1ac7dc3dfac2d86'
+  ket_qua: 'ai-dang-giu .claude/dev/agy_route_test.py: NGƯỜI_GIỮ 0'
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: 'packet mới; không thay lease nào.'
+windows: required
+budget:
+  codex_review_calls: {used: 0, reserved: 1}
+  codex_review_calls_ghi_chu: 'lời gọi review MÃ; trần theo dòng khai của đặc tả (ADR-0055, ADR-0069 Q2: tối đa năm lượt review mã), trần nào thấp hơn thắng. Review đặc tả đã dùng 1 lời gọi (connector, r1).'
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve review mã trên đúng head trước lần push đầu; 0 P0–P2; mỗi P3 đóng có bằng chứng hoặc chủ kho miễn neo SHA (ADR-0060 M1).
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; N6 (M9) và N7 (Windows) chỉ qua lời miễn của chủ kho neo H theo đặc tả r1.
+- id: M-3
+  dieu_kien: N1, N2, N3, N4, N5 của đặc tả r1 đạt trên H.
+requires_live: false
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7); rút hạn lease ngay sau land.
+- Tệp lease và đặc tả không vào nhánh mã.
+pham_vi_e: Không chạm E4, E5. Mọi lời miễn và merge hỏi chủ kho riêng.

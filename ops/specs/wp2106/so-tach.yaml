@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2106"
+revision: 3
+loai: "khac"
+luc: "2026-12-28T14:40:01Z"
+sha: "4986d608d8f48bba053352979f774c374a299820"
+spec_sha256: "57b6c5c79c4ad5a363247caaeb363f36cad3ee9bf56117d26c057c9500984af6"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2106#issuecomment-8153825680"}]
+phep_do: [{"lenh": "đếm lớp trong ops/specs/wp2106/review/verdict_lop", "rc": 0, "ket_qua": "ba lớp kho-muon-doi-tuong-khong-duoc-giu, phan-loai-loi-va-trang-thai-tung-ung-vien, nghiem-thu-khong-phu-tung-chot xuất hiện lần thứ năm; dừng cứng ADR-0069 Q4. Tách theo Q3 mục 2: wp2106 dừng, toàn bộ mã r3 cộng vá F01, F04 sang một packet kế nhiệm khi chủ kho cho mở Issue"}]
+hoan_tac: "mở lại wp2106"

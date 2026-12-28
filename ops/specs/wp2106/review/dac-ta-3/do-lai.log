@@ -1,0 +1,16 @@
+== K8 (8 = r3, 9 = thu va)
+alias: git=0/0; head='chi-o-nguon';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h07: git=0/0; head='chi-o-nguon';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h07-bare: git=0/128; head='chi-o-nguon';  may=0; nguon=('da_lam', None); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h07-objects: git=0/128; head='chi-o-nguon';  may=0; nguon=('da_lam', None); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h08: git=0/0; head='rieng';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h09-lan-sau: git=128/128; head='';  may=0; nguon=('da_lam', None); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+shared: git=0/0; head='chi-o-nguon';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+== K9 (8 = r3, 9 = thu va)
+alias: git=0/0; head='chi-o-nguon';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h07: git=0/0; head='chi-o-nguon';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h07-bare: git=0/0; head='chi-o-nguon';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h07-objects: git=0/0; head='chi-o-nguon';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h08: git=0/0; head='rieng';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+h09-lan-sau: git=128/128; head='';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''
+shared: git=0/0; head='chi-o-nguon';  may=0; nguon=('giu', 'D8.muon'); z_dat=('da_lam', None); bien_nhan=True; stderr=''

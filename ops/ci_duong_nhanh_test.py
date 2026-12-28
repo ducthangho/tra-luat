@@ -3720,6 +3720,126 @@ def t97_harness_khong_cap_giet_khi_khong_co_bang_chung_duong():
 
 
 @ca_tu_kiem
+def t1967_nen_chay_mot_lan_va_van_chan_giet():
+    """wp1967: chay moi ca dich tren ban goc mot lan trong cay rieng; nen hong, thieu, loi dung cay hay future deu ra HONG."""
+    a, a2, b_, c, d = list(CA)[:5]
+    sua = lambda ten: (MA, lambda vb, ten=ten: vb + f"# wp1967:{ten}\n")   # noqa: E731
+    goi, khoa = [], threading.Lock()
+
+    def gia(ten_ca, cay):
+        cuoi = (Path(cay) / MA).read_text(encoding="utf-8").splitlines()[-1]
+        ten_db = cuoi.removeprefix("# wp1967:") if cuoi.startswith("# wp1967:") else None
+        with khoa:
+            goi.append((ten_ca, ten_db, str(cay)))
+        if ten_db is not None:
+            if ten_db == "a_song":
+                return 0, "", []
+            if ten_db == "a_het":
+                return (0, "", []) if ten_ca == a else (3, f"DO:{ten_ca}:x\n", [f"{DAU_HET_HAN} x 1"])
+            return 3, f"DO:{ten_ca}:x\n", []
+        if ten_ca == d:
+            raise OSError("nen hong")
+        return {a: (0, "", []), a2: (0, "", []), b_: (3, f"DO:{b_}:do san\n", []),
+                c: (0, "", [f"{DAU_HET_HAN} x 1"])}[ten_ca]
+
+    tap = [
+        ("a1", sua("a1"), (a,)), ("a2", sua("a2"), (a,)), ("a3", sua("a3"), (a, a)),
+        ("a_song", sua("a_song"), (a,)), ("a_het", sua("a_het"), (a, a2)),
+        ("ab", sua("ab"), (a, b_)), ("b", sua("b"), (b_,)), ("c", sua("c"), (c,)), ("d", sua("d"), (d,)),
+    ]
+    with mock.patch.dict(globals(), {"chay_con": gia}):
+        giet, xau = chay_tap_dot_bien(tap)
+    bang_xau = {x.split(":", 1)[0]: x for x in xau}
+    bang(giet == 3 and set(bang_xau) == {"a_song", "a_het", "ab", "b", "c", "d"},
+         f"ket qua tap lech: giet={giet} xau={xau}")
+    bang(": SONG_SOT " in bang_xau["a_song"] and ": HET_HAN " in bang_xau["a_het"],
+         f"hang tong ban sua lech: {bang_xau}")
+    bang(all(": HONG " in bang_xau[k] for k in ("ab", "b", "c", "d"))
+         and b_ in bang_xau["ab"] and DAU_HET_HAN in bang_xau["c"] and "OSError" in bang_xau["d"],
+         f"ly do nen hong lech: {bang_xau}")
+    nen = [g for g in goi if g[1] is None]
+    bang(sorted(g[0] for g in nen) == sorted((a, a2, b_, c, d)), f"moi ca dich chay nen dung mot lan: {nen}")
+    cay_nen = {g[2] for g in nen}
+    cay_sua = {g[2] for g in goi if g[1] is not None}
+    bang(len(cay_nen) == 5 and not (cay_nen & cay_sua), "nen phai co cay rieng khong chung voi cay dot bien")
+    theo_db = {}
+    for ten_ca, ten_db, cay in goi:
+        if ten_db is not None:
+            theo_db.setdefault(ten_db, []).append((ten_ca, cay))
+    mong_chuoi = {"a1": [a], "a2": [a], "a3": [a, a], "a_song": [a], "a_het": [a, a2],
+                  "ab": [a, b_], "b": [b_], "c": [c], "d": [d]}
+    bang({k: [x[0] for x in v] for k, v in theo_db.items()} == mong_chuoi,
+         f"chuoi dich va boi so tren ban sua lech: {theo_db}")
+    bang(all(len({x[1] for x in v}) == 1 for v in theo_db.values()) and len(cay_sua) == len(mong_chuoi),
+         "moi dot bien phai chay tren cay rieng cua no")
+    bang(not any(Path(g[2]).exists() for g in goi), "cay tam phai duoc xoa")
+
+    # Duong goi that: thieu ket qua nen (None) va ngoai le Future o chay_tap_dot_bien
+    def nen_gia(ten_ca):
+        if ten_ca == b_:
+            return None
+        if ten_ca == c:
+            raise SuDoGia("future hong")
+        return 0, "", []
+    with mock.patch.dict(globals(), {"chay_nen": nen_gia, "chay_con": lambda t, g: (3, f"DO:{t}:x\n", [])}):
+        try:
+            g2, x2 = chay_tap_dot_bien([("ok", sua("ok"), (a,)), ("thieu", sua("thieu"), (b_,)), ("fut", sua("fut"), (c,))])
+        except SuDoGia as e:
+            bang(False, f"ngoai le Future thoat khoi chay_tap_dot_bien: {e}")
+    bx2 = {x.split(":", 1)[0]: x for x in x2}
+    bang(g2 == 1 and set(bx2) == {"thieu", "fut"} and ": HONG " in bx2["thieu"] and "khong co ket qua" in bx2["thieu"]
+         and ": HONG " in bx2["fut"] and "SuDoGia" in bx2["fut"],
+         f"thieu ket qua nen hoac loi Future qua caller phai HONG va khong dung tap: giet={g2} xau={x2}")
+    bang(ly_do_nen_hong(a, None) != "", "thieu ket qua nen phai la hong")
+
+    # Loi dung cay mot phan: dung_cay_tam phai don cay da tao va chay_tap_dot_bien tra HONG cho dot bien lien quan
+    tl = threading.local()
+    cay_do = []
+    goc_mkdtemp, goc_copy, goc_chay_nen = tempfile.mkdtemp, shutil.copyfile, chay_nen
+
+    def mkdtemp_theo(*ar, **kw):
+        p = goc_mkdtemp(*ar, **kw)
+        if getattr(tl, "hong", False):
+            cay_do.append(Path(p))
+        return p
+
+    def copy_hong(*ar, **kw):
+        if getattr(tl, "hong", False):
+            raise SuDoGia("dung cay hong")
+        return goc_copy(*ar, **kw)
+
+    def chay_nen_boc(ten_ca):
+        if ten_ca == b_:
+            tl.hong = True
+            try:
+                return goc_chay_nen(ten_ca)
+            finally:
+                tl.hong = False
+        return goc_chay_nen(ten_ca)
+
+    with mock.patch.object(tempfile, "mkdtemp", mkdtemp_theo), mock.patch.object(shutil, "copyfile", copy_hong), \
+            mock.patch.dict(globals(), {"chay_nen": chay_nen_boc, "chay_con": lambda t, g: (3, f"DO:{t}:x\n", []) if (Path(g) / MA).read_text(encoding="utf-8").endswith("# wp1967:ok\n") else (0, "", [])}):
+        try:
+            g3, x3 = chay_tap_dot_bien([("ok", sua("ok"), (a,)), ("cay_loi", sua("cay_loi"), (b_,))])
+        except SuDoGia as e:
+            bang(False, f"loi dung cay nen thoat khoi chay_tap_dot_bien: {e}")
+    bang(g3 == 1 and len(x3) == 1 and x3[0].startswith("cay_loi: HONG ") and "SuDoGia" in x3[0],
+         f"loi dung cay nen phai HONG dot bien lien quan, dot bien doc lap van GIET: giet={g3} xau={x3}")
+    bang(len(cay_do) == 1 and not cay_do[0].exists(), f"cay dung do khi dung_cay_tam loi phai duoc don: {cay_do}")
+
+    # Callee goi truc tiep mac dinh van chay nen tren ban goc (phan biet voi test_go_kiem_chung_ban_goc)
+    luot_tt = []
+
+    def gia_tt(ten_ca, cay):
+        da_sua = (Path(cay) / MA).read_text(encoding="utf-8").endswith("# wp1967:tt\n")
+        luot_tt.append(da_sua)
+        return (3, f"DO:{ten_ca}:do san\n", []) if not da_sua else (3, f"DO:{ten_ca}:x\n", [])
+    hang_tt, _ = chay_mot_dot_bien("tt", sua("tt"), (a,), chay=gia_tt)
+    bang(hang_tt == "HONG" and luot_tt == [False],
+         f"callee goi truc tiep mac dinh phai tu chay nen tren ban goc truoc khi sua: hang={hang_tt} luot={luot_tt}")
+
+
+@ca_tu_kiem
 def t98_docstring_khong_ghim_so_ca_va_khoang_ten():
     """Bang giao/docstring troi so HAI luot lien (P3 luot 1 va luot 2): so ca, so dot bien va khoang `tNN..tMM` chi nguon
     duy nhat la `CA`/`DOT_BIEN`. Docstring cua module va cua `ops/ci_duong_nhanh.py` khong duoc ghim chung."""
@@ -5358,22 +5478,26 @@ def t1975c_ci_co_hai_buoc_python_311():
 def dung_cay_tam(thay):
     """Bản sao TỐI THIỂU của cây: chỉ những tệp mà các ca đọc. `thay` = {đường dẫn: văn bản mới}."""
     goc = Path(tempfile.mkdtemp(prefix="cdn_cay_"))
-    for dp in ("ops/ci_duong_nhanh.py", "ops/ci_duong_nhanh_test.py", ".claude/dev/ci_dang_ky_test.py", "ops/lease_publish.py", DUONG_MANH,
-               TEP_THU_THAP, BD):
-        (goc / dp).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT_THAT / dp, goc / dp)
-    (goc / ".github/workflows").mkdir(parents=True, exist_ok=True)
-    for tep in (ROOT_THAT / ".github/workflows").glob("*.yml"):
-        shutil.copyfile(tep, goc / ".github/workflows" / tep.name)
-    m = nap_so_dang_ky_tu(ROOT_THAT)
-    song, _, _ = m["tim"](ROOT_THAT)
-    for dp in song | {DA_NOI_MUC}:
-        if not (goc / dp).exists():
+    try:
+        for dp in ("ops/ci_duong_nhanh.py", "ops/ci_duong_nhanh_test.py", ".claude/dev/ci_dang_ky_test.py", "ops/lease_publish.py", DUONG_MANH,
+                   TEP_THU_THAP, BD):
             (goc / dp).parent.mkdir(parents=True, exist_ok=True)
-            (goc / dp).write_text("# cho\n", encoding="utf-8")
-    for dp, vb in thay.items():
-        (goc / dp).write_text(vb, encoding="utf-8")
-    return goc
+            shutil.copyfile(ROOT_THAT / dp, goc / dp)
+        (goc / ".github/workflows").mkdir(parents=True, exist_ok=True)
+        for tep in (ROOT_THAT / ".github/workflows").glob("*.yml"):
+            shutil.copyfile(tep, goc / ".github/workflows" / tep.name)
+        m = nap_so_dang_ky_tu(ROOT_THAT)
+        song, _, _ = m["tim"](ROOT_THAT)
+        for dp in song | {DA_NOI_MUC}:
+            if not (goc / dp).exists():
+                (goc / dp).parent.mkdir(parents=True, exist_ok=True)
+                (goc / dp).write_text("# cho\n", encoding="utf-8")
+        for dp, vb in thay.items():
+            (goc / dp).write_text(vb, encoding="utf-8")
+        return goc
+    except Exception:
+        shutil.rmtree(goc, ignore_errors=True)
+        raise
 
 
 def nap_so_dang_ky_tu(goc):
@@ -5444,6 +5568,7 @@ def _lw(cu, moi):
 _NEO_TREN = "        tren = frozenset({danh_tinh(goc)}) if goc == goc_cay else to_tien.pop(goc)\n"
 IF_XOA = "        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}\n"
 TAT_CA_BUOC_GOLDEN = "      - name: golden-test\n" + IF_XOA
+_T1967 = ("t1967_nen_chay_mot_lan_va_van_chan_giet",)
 DOT_BIEN = [
     # (tên, (tệp, hàm biến đổi), (ca đích phải ĐỎ ...))
     ("noi_allowlist_them_scripts", _ma('"ops/reviews/", "ops/specs/")\nMAU_SHA', '"ops/reviews/", "ops/specs/", "scripts/")\nMAU_SHA'), ("t02_co_tep_ma_day_du",)),
@@ -5586,7 +5711,15 @@ DOT_BIEN = [
     ("yml_doi_if_co_san_thanh_always", _yml("        if: ${{ runner.os != 'Windows' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}\n        run: python .github/checks/ci_phamvi_test.py\n", "        if: always()\n        run: python .github/checks/ci_phamvi_test.py\n"), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep",)),
     ("yml_bo_if_co_san", _yml("        if: ${{ runner.os != 'Windows' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}\n        run: python .github/checks/ci_phamvi_test.py\n", "        run: python .github/checks/ci_phamvi_test.py\n"), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep",)),
     ("yml_them_if_false_vao_buoc_gate_registry", _yml("      - name: test registry (phạm vi + các bộ chưa được nối)\n", "      - name: test registry (phạm vi + các bộ chưa được nối)\n        if: false\n"), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep",)),
-    ("test_go_kiem_chung_ban_goc", _test('            if rc != 0 or ' + 'het:   # wp1599: ban goc co het han thi luot do khong quy duoc cho dot bien\n                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc', '            if False:\n                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc'), ("t97_harness_khong_cap_giet_khi_khong_co_bang_chung_duong",)),
+    ("test_go_kiem_chung_ban_goc", _test("    if rc != 0 or " + "het:   # wp1599: ban goc", "    if False:   # wp1599: ban goc"), ("t97_harness_khong_cap_giet_khi_khong_co_bang_chung_duong",)),
+    ("test_nen_het_han_van_coi_la_xanh", _test("    if rc != 0 or " + "het:   # wp1599: ban goc", "    if rc != 0:   # wp1599: ban goc"), _T1967),
+    ("test_nen_thieu_ket_qua_coi_la_xanh", _test('        return f"ca dich {ten_ca} khong co ket qua ' + 'tren ban goc"\n', '        return ""\n'), _T1967),
+    ("test_nen_ngoai_le_coi_la_xanh", _test('        return None, f"nen:{type(e).' + '__name__}: {e}", []\n', '        return 0, "", []\n'), _T1967),
+    ("test_dung_cay_nen_loi_khong_don", _test("    except Exception:\n        shutil.rmtree(goc, ignore_errors=True)\n        " + "raise\n", "    except ZeroDivisionError:\n        raise\n"), _T1967),
+    ("test_lay_nen_bo_bat_ngoai_le_future", _test('        except Exception as e:\n            return None, f"future:{type(e).' + '__name__}: {e}", []\n', '        except ZeroDivisionError as e:\n            return None, str(e), []\n'), _T1967),
+    ("test_caller_bo_doi_chieu_nen", _test("        if nen_" + "hong:\n", "        if False:\n"), _T1967),
+    ("test_caller_van_lap_nen", _test("m[2], nen_o_" + "ngoai=True)", "m[2])"), _T1967),
+    ("test_callee_mac_dinh_bo_nen", _test("chay=None, nen_o_" + "ngoai=False):", "chay=None, nen_o_ngoai=True):"), _T1967),
     # ---- y13: topology/dinh tuyen — moi khoa khac ngoai than run
     ("yml_gate_ops_runs_on_windows", (YML, lambda vb: thay_regex(vb, r"(\n  gate-ops:\n.*?\n    runs-on: )\$\{\{ matrix\.os \}\}", r"\1windows-latest")), ("y13_khoa_topology_cua_ci_yml_ngoai_than_run",)),
     ("yml_gate_ops_matrix_chi_windows", (YML, lambda vb: thay_regex(vb, r"(\n  gate-ops:\n.*?\n        os: )\$\{\{ fromJson\(needs\.chuan-bi\.outputs\.os\) \}\}", r"\1[windows-latest]")), ("y13_khoa_topology_cua_ci_yml_ngoai_than_run",)),
@@ -6221,7 +6354,31 @@ DOT_BIEN += [   # wp1343: N1 (phan loai), N2/M7 (phan hoach), N3 (gom), M6 (chot
 TEN_DOT_BIEN = [d[0] for d in DOT_BIEN]
 
 
-def chay_mot_dot_bien(ten, tep_va_ham, dich, chay=None):
+def ly_do_nen_hong(ten_ca, kq):
+    """Chuoi rong khi ca dich XANH tren ban goc; nguoc lai la ly do. `kq` la ket qua cua `chay_con`; thieu (None) cung la hong."""
+    if kq is None:
+        return f"ca dich {ten_ca} khong co ket qua tren ban goc"
+    rc, ra, het = kq[0], kq[1], list(kq[2]) if len(kq) > 2 else []
+    if rc != 0 or het:   # wp1599: ban goc co het han thi luot do khong quy duoc cho dot bien
+        return f"ca dich {ten_ca} khong xanh tren ban goc (rc={rc}): {tom_tat_dau_ra(ra, het)[0]} {ra[-300:]}"
+    return ""
+
+
+def chay_nen(ten_ca):
+    """Ca dich tren ban goc, trong cay tam RIENG va moi (wp1967): bao toan bo vong doi dung cay, chay va don."""
+    goc = None
+    try:
+        goc = dung_cay_tam({})
+        return chay_con(ten_ca, goc)
+    except Exception as e:
+        return None, f"nen:{type(e).__name__}: {e}", []
+    finally:
+        if goc is not None:
+            shutil.rmtree(goc, ignore_errors=True)
+
+
+def chay_mot_dot_bien(ten, tep_va_ham, dich, chay=None, nen_o_ngoai=False):
+    """`nen_o_ngoai`: CHI `chay_tap_dot_bien` dat, vi no tu doi chieu nen cua tung ca dich truoc khi cap GIET."""
     chay = chay or chay_con
     dich = tuple(dich)   # vat hoa TRUOC lan doc dau: iterator/generator bi vong baseline tieu thu thi `all([])` ra GIET gia
     if not dich:
@@ -6230,11 +6387,10 @@ def chay_mot_dot_bien(ten, tep_va_ham, dich, chay=None):
     goc = dung_cay_tam({})
     try:
         # điều kiện tiên quyết: ca đích XANH trên bản gốc (không thì lượt giết không quy được cho đột biến)
-        for ten_ca in dich:
-            kq = chay(ten_ca, goc)
-            rc, ra, het = kq[0], kq[1], list(kq[2]) if len(kq) > 2 else []
-            if rc != 0 or het:   # wp1599: ban goc co het han thi luot do khong quy duoc cho dot bien
-                return "HONG", f"ca dich {ten_ca} khong xanh tren ban goc (rc={rc}): {tom_tat_dau_ra(ra, het)[0]} {ra[-300:]}"
+        for ten_ca in () if nen_o_ngoai else dich:
+            ly_do = ly_do_nen_hong(ten_ca, chay(ten_ca, goc))
+            if ly_do:
+                return "HONG", ly_do
         vb = (goc / tep).read_text(encoding="utf-8")
         moi = ham(vb)
         (goc / tep).write_text(moi, encoding="utf-8")
@@ -6265,13 +6421,25 @@ def chay_tap_dot_bien(tap):
 
     def mot(m):
         try:
-            return chay_mot_dot_bien(m[0], m[1], m[2])
+            return chay_mot_dot_bien(m[0], m[1], m[2], nen_o_ngoai=True)
         except Exception as e:
             return "HONG", f"{type(e).__name__}: {e}"
+
+    def lay_nen(fut):
+        try:
+            return fut.result()
+        except Exception as e:
+            return None, f"future:{type(e).__name__}: {e}", []
     # Moi dot bien dung cay tam RIENG + tien trinh con RIENG => song song an toan; ket qua doc theo THU TU khai bao.
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(4, os.cpu_count() or 1))) as pool:
+        # wp1967: moi ca dich chay tren ban goc DUNG MOT lan; doi chieu o duoi, truoc khi cap GIET.
+        nen_fut = {d: pool.submit(chay_nen, d) for d in dict.fromkeys(d for m in muc for d in m[2]) if d in CA}
         kq = list(pool.map(mot, muc))
-    for (ten, _, _), (hang, chi_tiet) in zip(muc, kq):
+    nen = {d: lay_nen(f) for d, f in nen_fut.items()}
+    for (ten, _, dich), (hang, chi_tiet) in zip(muc, kq):
+        nen_hong = [x for x in (ly_do_nen_hong(d, nen.get(d)) for d in dich) if x]
+        if nen_hong:
+            hang, chi_tiet = "HONG", "; ".join(nen_hong)
         if hang == "GIET":
             giet += 1
         else:

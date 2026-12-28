@@ -1,0 +1,192 @@
+{
+  "verdict_lop": {
+    "schema": "verdict_lop.v1",
+    "packet_id": "wp2087",
+    "loai": "ma",
+    "luot": 2,
+    "doi_tuong": "a6d57afa70e98cde213b8c9aabf1db0c09676523",
+    "luc": "2026-12-28T06:26:50Z",
+    "reviewer": {
+      "provider": "codex",
+      "model_family": "openai"
+    },
+    "nguon": "ma2/ket-qua.json",
+    "ket_luan": "changes_requested",
+    "findings": [
+      {
+        "id": "F1",
+        "class_slug": "io-guard-coverage",
+        "muc": "P2"
+      }
+    ],
+    "bang_lop": [
+      {
+        "class_slug": "io-guard-coverage",
+        "finding_ids": ["F1"],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      },
+      {
+        "class_slug": "mutable-input-snapshot",
+        "finding_ids": [],
+        "trang_thai": "dong",
+        "muc_cao_nhat_con_mo": null
+      }
+    ],
+    "doi_chieu": [
+      {
+        "finding_id_truoc": "F1",
+        "class_slug": "io-guard-coverage",
+        "nhan": "VÁ HỜ",
+        "bang_chung": "Tự chạy lại bốn mutant print, input, open ở nhánh chưa chạy và os.remove lúc nạp. Mỗi mutant làm cả 8 ca A3 thất bại bằng ChotDo trước khi chạm mock ngoài. Ba mutant gọi động print, input và __import__ đều bị test_khong_io bắt. Tuy nhiên, ba mutant độc lập truy cập __stdout__, __stderr__, __stdin__ qua _js.codecs.sys đều vượt AST và bộ chặn runtime. Mỗi mutant gọi mock ngoài 19 lần, nuốt OSError và vẫn qua đủ 16 ca A4. Ba đối chứng dùng stdout, stderr, stdin thông thường đều bị bắt ở cả 16 ca."
+      },
+      {
+        "finding_id_truoc": "F2",
+        "class_slug": "mutable-input-snapshot",
+        "nhan": "ĐÃ VÁ THẬT",
+        "bang_chung": "Dòng 146–147 đưa ngat được truyền tường minh vào ảnh trước gọi và so sánh sau gọi, giữ phân biệt bỏ qua với None. Tự chạy bốn mutant sửa ngat dạng list, dict, bytearray và giải phóng memoryview. Mỗi mutant chạy đủ 16 ca, chỉ test_bien_ngat thất bại bằng ChotDo, không ERROR hoặc skip. Hai mutant sửa muc khi thành công và bị từ chối chỉ làm test_khong_sua_dau_vao_va_anh_xem thất bại. Mutant sửa nen chỉ làm test_bac_dau_vao_va_c2a thất bại. Nền 16/16 xanh."
+      }
+    ]
+  },
+  "chi_tiet": {
+    "reviewed_sha": "a6d57afa70e98cde213b8c9aabf1db0c09676523",
+    "tree": "734169e9316cfbbab825f66f3f678f640ec508c1",
+    "base_sha": "2856e874792548aa388e255fc1ac7dc3dfac2d86",
+    "revision": 2,
+    "generation": 1,
+    "spec_sha256": "14e08df13a27c89efc348dd13d63d139ea492a5c10371a80888e19921fbe8bf9",
+    "write_set_sha256": "46909410d901b271a1f8bece5d68f8979428605e7a4b71dddc5ea7b6bb74a609",
+    "nguon_luot_truoc": {
+      "nguon": "ma1/aaca7ecc/ket-qua.json",
+      "sha": "6d1bbfe07969226d78ffc5bb6b0a9abd1aff7d7b"
+    },
+    "moi_truong": {
+      "provider": "openai_codex",
+      "execution_surface": "codex_cli",
+      "transport": "machine/local",
+      "executor": "google_antigravity",
+      "review_class": "sensitive",
+      "he_dieu_hanh": "Windows",
+      "python": "3.12.10",
+      "sandbox": "read-only",
+      "model_va_effort_thuc_te": "Chưa đo được từ bản ghi hoàn tất của lượt đang chạy."
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "class_slug": "io-guard-coverage",
+        "muc": "P2",
+        "tieu_chi": "A4",
+        "vi_tri": "ops/tool_manager/test_giao_dich.py:18-28,39-49,98-119,228-251",
+        "van_de": "Bộ chặn thay sys.stdin, sys.stdout và sys.stderr nhưng giữ nguyên ba luồng gốc tương ứng. AST cho phép truy cập các thuộc tính này qua module json đã được phép. Lõi có thể thực hiện I/O chuẩn và nuốt ngoại lệ trong khi toàn bộ A4 vẫn xanh.",
+        "phan_chung": {
+          "cach_chay": "Nối riêng từng đoạn vào mã nguồn trong bộ nhớ. Dùng mock ngoài cho cả ba luồng gốc, mỗi thao tác đọc hoặc ghi tăng bộ đếm rồi ném OSError. Không truy cập luồng thật.",
+          "mutant": [
+            {
+              "ma": "try: _js.codecs.sys.__stdout__.write(str(123))\nexcept Exception: pass",
+              "so_lan_goi_mock": 19,
+              "so_ca": 16,
+              "fail": 0,
+              "error": 0,
+              "skip": 0
+            },
+            {
+              "ma": "try: _js.codecs.sys.__stderr__.write(str(123))\nexcept Exception: pass",
+              "so_lan_goi_mock": 19,
+              "so_ca": 16,
+              "fail": 0,
+              "error": 0,
+              "skip": 0
+            },
+            {
+              "ma": "try: _js.codecs.sys.__stdin__.read(1)\nexcept Exception: pass",
+              "so_lan_goi_mock": 19,
+              "so_ca": 16,
+              "fail": 0,
+              "error": 0,
+              "skip": 0
+            }
+          ],
+          "doi_chung": "Thay ba thuộc tính gốc bằng stdout, stderr và stdin tương ứng. Mỗi mutant bị cả 16 ca bắt bằng ChotDo, không ERROR hoặc skip, không chạm mock ngoài."
+        },
+        "quet_lop": "Đã rà AST trước nạp, danh sách import, tên và thuộc tính cấm, bộ đếm runtime, chặn import động, I/O tệp, môi trường, đồng hồ, tiến trình, luồng chuẩn và các mutant liên quan trong A5. Ba biểu hiện còn mở cùng xuất phát từ việc bỏ sót luồng chuẩn gốc. Chưa phát hiện I/O thực tế trong giao_dich.py hiện hành.",
+        "goi_y_va": "Bao phủ đồng thời ba luồng gốc trong bộ chặn runtime và bổ sung nhận diện tĩnh tương ứng. Giữ bộ đếm độc lập với ngoại lệ bị nuốt, kiểm tra khôi phục đối tượng sau khi thoát bộ chặn và bảo đảm toàn bộ thay đổi vẫn trong trần 450 dòng.",
+        "kiem_dong_lop": "Thêm đối chứng độc lập cho cả ba luồng gốc với mock ngoài. Yêu cầu từng mutant bị phát hiện bằng ChotDo, bộ đếm mock ngoài bằng 0, nền A4 xanh và tập FAIL của A5 khớp chính xác. Giữ các ca hồi quy F1 và F2 đã đạt."
+      }
+    ],
+    "doi_chieu_acceptance": {
+      "A1": "Chưa phát hiện sai lệch. Đã đối chiếu chữ ký C2a, bảy đối số, dữ liệu bytes trả về, chuẩn hóa đích, bốn thao tác, phiên bản duyệt, chống phát lại và từ chối trước thay đổi.",
+      "A2": "Chưa phát hiện sai lệch. Đã đối chiếu cấu trúc xem(), thứ tự nhật ký, tiêu mã, biên ngắt từ 0 đến 2N+1 và trạng thái sau chốt.",
+      "A3": "Chưa phát hiện sai lệch. Hoàn tác duyệt ngược ý định sau mốc mở gần nhất, xử lý cả ý định chưa ghi, giữ lịch sử và tập mã, giới hạn quay lui một cấp.",
+      "A4": "Chưa đạt do F1. Nền 16 ca xanh và lớp F2 đã đóng bằng phản chứng độc lập.",
+      "A5": "Đã rà cấu trúc harness, ba module sao tạm, tập FAIL, ChotDo, mã thoát, số ca và điều kiện loại ERROR hoặc skip. Xác nhận 46 mutant có neo duy nhất và 16 tên ca nền. Đã chạy các mutant tập trung trong bộ nhớ. Chưa chạy toàn bộ harness bằng tiến trình con."
+    },
+    "kiem_tra": {
+      "passed": [
+        {
+          "command": "git rev-parse HEAD HEAD^{tree}",
+          "rc": 0,
+          "bang_chung": "HEAD và tree khớp mỏ neo review, không đổi sau phản chứng."
+        },
+        {
+          "command": "git merge-base 2856e874 HEAD",
+          "rc": 0,
+          "bang_chung": "2856e874792548aa388e255fc1ac7dc3dfac2d86"
+        },
+        {
+          "command": "git --no-optional-locks status --porcelain",
+          "rc": 0,
+          "bang_chung": "Worktree sạch."
+        },
+        {
+          "command": "git diff --check 2856e874..HEAD",
+          "rc": 0,
+          "bang_chung": "Không phát hiện lỗi whitespace."
+        },
+        {
+          "command": "git diff --numstat 2856e874..HEAD",
+          "rc": 0,
+          "bang_chung": "79 + 92 + 277 = 448 dòng thêm, không xóa, đúng ba tệp được cấp."
+        },
+        {
+          "command": "Get-FileHash prompt.snapshot",
+          "rc": 0,
+          "bang_chung": "SHA-256 đặc tả khớp lease r2 g1."
+        },
+        {
+          "command": "python -B -X utf8 -c",
+          "rc": 0,
+          "bang_chung": "Băm write set khớp lease. Nền A4 chạy đủ 16 ca, không FAIL, ERROR hoặc skip. Các phản chứng F2 và đối chứng I/O thông thường cho tín hiệu ChotDo đúng mục tiêu."
+        }
+      ],
+      "failed": [
+        {
+          "command": "python -B -X utf8 -c",
+          "rc": 0,
+          "bang_chung": "Script đo hoàn tất nhưng ba mutant truy cập luồng chuẩn gốc sống sót, mỗi mutant chạm mock 19 lần. A4 chưa đạt."
+        }
+      ],
+      "skipped": [],
+      "not_run": [
+        "A5 toàn bộ bằng tiến trình con",
+        "Ruff 0.17.8",
+        "Unittest discover ghép cặp B0/H trên Linux và Windows",
+        "Windows M3",
+        "tl.py --selftest",
+        "K3, K7 và CI"
+      ]
+    },
+    "adr_0060": {
+      "M3": "required theo bước 2 vì đặc tả khai windows: required và diff có pathlib, subprocess, encoding=. Chưa xác minh biên nhận ngoại lệ kênh hoặc kết quả ghép cặp Windows. Không kết luận M3 xanh.",
+      "M12": "Review ngoại tuyến trước push, neo commit ứng viên cục bộ. Chưa xác minh trực tuyến handoff, biên nhận Issue hoặc PR head."
+    },
+    "tong_hop": {
+      "so_lop_mo": 1,
+      "so_lop_dong": 1,
+      "so_finding_mo": 1,
+      "so_bieu_hien_mo": 3,
+      "muc_cao_nhat": "P2"
+    },
+    "gioi_han": "Không dùng mạng, không giao việc cho agent khác, không ghi checkout, không chạy test nặng. Mọi phản chứng I/O sử dụng mock trong bộ nhớ. Không cấp approval, quyền push, merge hoặc land."
+  }
+}

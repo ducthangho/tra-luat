@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2087",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "a6d57afa70e98cde213b8c9aabf1db0c09676523",
+  "luc": "2026-12-28T06:26:50Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ma2/ket-qua.json",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "io-guard-coverage",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "io-guard-coverage",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mutable-input-snapshot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "io-guard-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy lại bốn mutant print, input, open ở nhánh chưa chạy và os.remove lúc nạp. Mỗi mutant làm cả 8 ca A3 thất bại bằng ChotDo trước khi chạm mock ngoài. Ba mutant gọi động print, input và __import__ đều bị test_khong_io bắt. Tuy nhiên, ba mutant độc lập truy cập __stdout__, __stderr__, __stdin__ qua _js.codecs.sys đều vượt AST và bộ chặn runtime. Mỗi mutant gọi mock ngoài 19 lần, nuốt OSError và vẫn qua đủ 16 ca A4. Ba đối chứng dùng stdout, stderr, stdin thông thường đều bị bắt ở cả 16 ca."
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "mutable-input-snapshot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 146–147 đưa ngat được truyền tường minh vào ảnh trước gọi và so sánh sau gọi, giữ phân biệt bỏ qua với None. Tự chạy bốn mutant sửa ngat dạng list, dict, bytearray và giải phóng memoryview. Mỗi mutant chạy đủ 16 ca, chỉ test_bien_ngat thất bại bằng ChotDo, không ERROR hoặc skip. Hai mutant sửa muc khi thành công và bị từ chối chỉ làm test_khong_sua_dau_vao_va_anh_xem thất bại. Mutant sửa nen chỉ làm test_bac_dau_vao_va_c2a thất bại. Nền 16/16 xanh."
+    }
+  ]
+}

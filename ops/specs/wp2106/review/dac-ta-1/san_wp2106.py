@@ -1,0 +1,228 @@
+import importlib.util
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "cay-T/ops"))
+import don_rac as m
+import don_rac_test as t
+
+g = t.g
+
+
+def fixture(directory):
+    k = t.Kho.__new__(t.Kho)
+    k.t = directory
+    k.w, k.mc = directory / "w", directory / "may_chu.git"
+    g(directory, "init", "-q", "-b", "master", k.w)
+    (k.w / "a").write_text("a\n")
+    g(k.w, "add", "-A")
+    g(k.w, "commit", "-qm", "goc", luc=t.NGAY_CU)
+    g(directory, "clone", "-q", "--shared", "--bare", k.w, k.mc)
+    k.bin = directory / "bin"
+    k.bin.mkdir()
+    for name, body in (("gh", t.GH_GIA), ("git", t.GIT_GIA)):
+        path = k.bin / name
+        path.write_text(body)
+        path.chmod(0o755)
+    k.st_p = directory / "gh.json"
+    k.st = {"repo": t.REPO, "default_branch": "master", "pulls": {}, "issues": {}, "loi": [], "log": []}
+    k.luu()
+    k.env_them = {}
+    main = directory / "kho_chinh"
+    g(directory, "clone", "-q", "--shared", k.mc, main)
+    (main / "work").mkdir()
+    source = main / "work/nguon"
+    g(directory, "clone", "-q", "--shared", k.mc, source)
+    return k, main, source
+
+
+def git(directory, *args):
+    env = dict(os.environ, **t.ENV_GIT, GIT_ALLOW_PROTOCOL="file")
+    return subprocess.run([t.GIT_THAT, "-C", str(directory), *map(str, args)], env=env, capture_output=True)
+
+
+def clone(directory, source, target, *options):
+    g(directory, "clone", "-q", "--shared", *options, source, target)
+
+
+def alternates(repo):
+    return repo / ".git/objects/info/alternates"
+
+
+def main(kind, folder):
+    k, main, source = fixture(folder)
+    work = main / "work"
+    user = work / "muon"
+    obj = source / ".git/objects"
+    expected_source = source
+    probe = None
+    cmd = ("log", "-1", "--format=%s")
+    args = []
+    extra_roots = []
+    wrapped = kind.startswith("boc-")
+    chen = None
+    if wrapped:
+        args += ["--goc-clone", work]
+        chen = (
+            "sb = u.spec_from_file_location('boc', " + repr(str(root / "boc.py")) + ")\n"
+            "boc = u.module_from_spec(sb)\n"
+            "sb.loader.exec_module(boc)\n"
+            "m = boc.nap(sys.argv[1])"
+        )
+    if kind in {"boc-chuyen-tiep", "boc-phan-sot", "thang-phan-sot", "boc-thuong"}:
+        user = work / "du-an" / "muon"
+        user.parent.mkdir()
+        g(source, "commit", "-q", "--allow-empty", "-m", "chi-o-nguon")
+        if kind.endswith("phan-sot"):
+            expected_source = work / ".dang-xoa-nguon"
+            source.rename(expected_source)
+            source = expected_source
+        elif kind == "boc-thuong":
+            expected_source = work / "thuong"
+            expected_source.mkdir()
+            (expected_source / ".don-rac.json").write_text('{"packet_issue": 9}\n')
+            k.st["issues"]["9"] = {"state": "closed", "body": "", "comments": []}
+            k.luu()
+            old = source
+            source = expected_source / "kho.git"
+            g(folder, "clone", "-q", "--shared", "--bare", old, source)
+            g(old, "reset", "--hard", "origin/master")
+        clone(folder, source, user)
+        if kind != "boc-thuong":
+            g(source, "reset", "--hard", "origin/master")
+    elif kind in {"shared", "alias", "part-pack", "literal-cr", "valid-gitfile-suffix", "quoted"}:
+        g(source, "commit", "-q", "--allow-empty", "-m", "chi-o-nguon")
+        if kind == "part-pack":
+            g(source, "repack", "-a", "-d")
+        clone(folder, source, user)
+        g(source, "reset", "--hard", "origin/master")
+        alt = alternates(user)
+        if kind == "alias":
+            link = source / ".git/cau-noi"
+            link.symlink_to(folder / "du-lieu-that", target_is_directory=True)
+            os.rename(obj, folder / "du-lieu-that")
+            obj.symlink_to(folder / "du-lieu-that", target_is_directory=True)
+            alt.write_text(f"{link}\n")
+        elif kind == "part-pack":
+            alt.unlink()
+            pack = user / ".git/objects/pack"
+            pack.rmdir()
+            pack.symlink_to(obj / "pack", target_is_directory=True)
+        elif kind == "literal-cr":
+            expected_source = source.with_name("nguon\rclone")
+            source.rename(expected_source)
+            source = expected_source
+            alt.write_bytes(os.fsencode(source / ".git/objects") + b"\n")
+        elif kind == "valid-gitfile-suffix":
+            gitdir = folder / "gitdir"
+            (user / ".git").rename(gitdir)
+            (user / ".git").write_text(f"gitdir: {gitdir}\n\n")
+        elif kind == "quoted":
+            alt.write_text(f'"{obj}"\n')
+    elif kind == "separate-objects":
+        g(source, "commit", "-q", "--allow-empty", "-m", "chi-o-nguon")
+        gd = folder / "gitdir-ben-ngoai"
+        clone(folder, source, user, "--separate-git-dir", gd)
+        shutil.rmtree(gd / "objects")
+        (gd / "objects").symlink_to(obj, target_is_directory=True)
+        g(source, "reset", "--hard", "origin/master")
+    elif kind == "worktree-admin":
+        user = work / "du-an" / "muon"
+        user.mkdir(parents=True)
+        expected_source = folder / "wt_cu"
+        g(main, "worktree", "add", "-q", "--detach", expected_source)
+        gitfile = expected_source / ".git"
+        (user / ".git").write_bytes(gitfile.read_bytes())
+        t.lam_cu(expected_source)
+    elif kind in {"worktree-borrower", "valid-commondir-suffix"}:
+        g(source, "commit", "-q", "--allow-empty", "-m", "chi-o-nguon")
+        primary = folder / "master-cua-wt"
+        clone(folder, source, primary)
+        g(primary, "worktree", "add", "-q", "--detach", user)
+        if kind == "valid-commondir-suffix":
+            common = primary / ".git/worktrees/muon/commondir"
+            common.write_bytes(common.read_bytes() + b"\n")
+        g(source, "reset", "--hard", "origin/master")
+    elif kind == "submodule":
+        clone(folder, k.mc, user)
+        g(source, "commit", "-q", "--allow-empty", "-m", "chi-o-nguon")
+        result = git(user, "-c", "protocol.file.allow=always", "submodule", "add", "--reference", source, k.mc, "module")
+        if result.returncode:
+            raise RuntimeError(result.stderr.decode())
+        g(user, "commit", "-qm", "them module")
+        # The submodule starts with only locally fetched objects from the shared server.
+        # Point its detached HEAD to an otherwise unreferenced object from the reference clone.
+        g(user / "module", "checkout", "--detach", g(source, "rev-parse", "HEAD"))
+        g(source, "reset", "--hard", "origin/master")
+        probe = user / "module"
+    elif kind == "explicit-object-root":
+        directory = main / ".git/objects/goi-quet"
+        directory.mkdir()
+        user = directory / "muon"
+        g(source, "commit", "-q", "--allow-empty", "-m", "chi-o-nguon")
+        clone(folder, source, user)
+        g(source, "reset", "--hard", "origin/master")
+        args += ["--goc-clone", work, "--goc-clone", directory]
+        extra_roots = [directory]
+    elif kind == "ordinary-signature":
+        clone(folder, k.mc, user)
+        docs = work / "tai-lieu"
+        (docs / "refs").mkdir(parents=True)
+        (docs / "objects/info").mkdir(parents=True)
+        (docs / "HEAD").write_text("build heading\n")
+        (docs / "objects/info/alternates").write_text(f"{obj}\n")
+        extra = git(docs, "rev-parse", "--resolve-git-dir", ".")
+        print(f"ordinary-signature git --resolve-git-dir rc={extra.returncode}")
+    elif kind in {"nul-alt", "nul-gitfile", "nul-commondir", "ordinary-dotgit"}:
+        clone(folder, k.mc, user)
+        if kind == "nul-alt":
+            alternates(user).write_bytes(b"path\0suffix\n")
+        elif kind == "nul-gitfile":
+            data = work / "tai-lieu"
+            data.mkdir()
+            (data / ".git").write_bytes(b"gitdir: path\0suffix\n")
+        elif kind == "nul-commondir":
+            data = work / "tai-lieu"
+            data.mkdir()
+            real = folder / "gitdir-thu"
+            real.mkdir()
+            (data / ".git").write_text(f"gitdir: {real}\n")
+            (real / "commondir").write_bytes(b"path\0suffix\n")
+        else:
+            docs = work / "tai-lieu" / "tep"
+            docs.mkdir(parents=True)
+            (docs / ".git").write_text("noi dung luu trong tep cua du an\n")
+    else:
+        raise ValueError(kind)
+    probe = probe or user
+    t.lam_cu(expected_source)
+    z = work / "z_dat"
+    clone(folder, k.mc, z)
+    t.lam_cu(z)
+    keep = folder / "keep.txt"
+    keep.write_text(f"{user}\n")
+    args += ["--kho", main, "--sao-luu", folder / "sao_luu", "--giu", keep]
+    pre = git(probe, *cmd)
+    try:
+        deps = m.kho_phu_thuoc([main, work, expected_source] if kind == "worktree-admin" else [main, work, *extra_roots])
+        scan = m._giu_vi_muon(expected_source, deps)
+        detail = "no-edge" if scan is None else f"giu:{Path(scan).relative_to(folder)}"
+    except Exception as e:
+        detail = f"{type(e).__name__}:{str(e).splitlines()[0]}"
+    rc, bn, err = k.chay("may", ap=True, rc_mong=None, cho_sap=True, them=args, chen=chen)
+    post = git(probe, *cmd)
+    status = t.tt(bn, "thu_muc", expected_source) if bn else None
+    second = t.tt(bn, "thu_muc", z) if bn else None
+    why = err.strip().splitlines()[-1] if err.strip() else ""
+    print(f"{kind}: git={pre.returncode}/{post.returncode}; head={pre.stdout.decode().strip()!r}; "
+          f"scan={detail}; may={rc}; nguon={status}; z_dat={second}; bien_nhan={bool(bn)}; stderr={why!r}")
+
+
+for kind in sys.argv[1:]:
+    with tempfile.TemporaryDirectory(prefix="san_wp2106_") as temp:
+        main(kind, Path(temp))

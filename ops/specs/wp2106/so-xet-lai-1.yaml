@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2106"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T12:35:15Z"
+sha: "071f72ed813ae3f77f69a08a73f3a2284c1b6ef8"
+spec_sha256: "c65092608b0d154869fa6688b986377abcd8b64b1486f35234e78e4c4fafbaa1"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2106#issuecomment-8150404263"}]
+phep_do: [{"lenh": "san_wp2106.py của verdict lượt 1 chạy trên bản mẫu r2", "rc": 0, "ket_qua": "lop=kho-muon-doi-tuong-khong-duoc-giu loai=dac_ta luot=1 — tự phân tích tệp git luôn thiếu biến thể; quyết: hỏi git (rev-parse, count-objects -v) và thêm mọi chặng liên kết; cả sáu bố trí nay D8.muon"}, {"lenh": "san_wp2106.py của verdict lượt 1 chạy trên bản mẫu r2", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — lỗi định dạng ném ngoài OSError; quyết: để git đọc định dạng, mọi lỗi của bước quét thành D8.muon có biên nhận; thư mục trùng dấu hiệu mà git không nhận thì bỏ qua"}, {"lenh": "san_wp2106.py của verdict lượt 1 chạy trên bản mẫu r2", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — ca cũ không có commondir và các đường liên kết; quyết: ca chạy đủ bố trí của verdict, mỗi nguồn dữ liệu của _kho_can một đột biến"}, {"lenh": "san_wp2106.py của verdict lượt 1 chạy trên bản mẫu r2", "rc": 0, "ket_qua": "lop=mo-ta-ngoai-le-bo-boc loai=dac_ta luot=1 — bộ bọc có nhánh giữ sớm và dọn phần sót trước hàm gốc; quyết: chỉ khai chốt cho đường gọi thẳng, nêu rõ các nhánh ấy"}]
+hoan_tac: "quay về đặc tả r1"

@@ -1,0 +1,21 @@
+DAT  tot_ci_do_co_no: rc=0 can=0 cuoi='KIEM_M8: DAT'
+DAT  tot_ci_success_khong_can_no: rc=0 can=0 cuoi='KIEM_M8: DAT'
+DAT  tot_landed_true_du_dieu_kien: rc=0 can=0 cuoi='KIEM_M8: DAT'
+DAT  N1_failed: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  N5_not_measured: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  N6_passed_thay_owner_waived: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  thua_khoa_N8_failed: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  thua_khoa_other_not_measured: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  thieu_khoa_N3: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  gate_output_failed: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  moc_thua_khoa: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  landed_true_ma_ci_do: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  landed_true_ma_moc_chua_do: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  ci_do_khong_no: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  ci_do_no_khac_run: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  run_id_bool: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  landed_chuoi: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  thieu_ci_pr: rc=1 can=1 cuoi='KIEM_M8: KHONG DAT'
+DAT  yaml_hong: rc=2 can=2
+DAT  khong_phai_mapping: rc=2 can=2
+TONG: 20/20

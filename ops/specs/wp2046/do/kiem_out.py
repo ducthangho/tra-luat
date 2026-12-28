@@ -7,6 +7,8 @@ Dùng: python3 kiem_out.py OUT RC_THUC RC_KY_VONG [--co X] [--khong X] [--dau P 
   --dau P K   : sum(l.startswith(P) for l in L) == K
   --mau A B K : số dòng l có l.startswith(A) and l.endswith(B) and len(l) > len(A)+len(B) bằng K
   --chi-lf    : toàn bộ tệp đúng một ký tự LF (output đạt của `--mot-ca`)
+  --mot-dong A B : toàn bộ tệp là đúng MỘT dòng kết thúc bằng một LF: T kết thúc '\n', T[:-1] không chứa '\n' hay '\r',
+                   và T[:-1] khớp mẫu A…B (output đỏ của `--mot-ca`)
 In từng phép, dòng cuối `KIEM: DAT` hay `KIEM: KHONG DAT`; rc 0 hay 1. Sai cú pháp: rc 2.
 """
 import sys
@@ -30,6 +32,12 @@ def main(a):
             if c == "--chi-lf":
                 i += 1
                 ok.append((c, T == "\n", f"do_dai={len(T)} noi_dung={T[:40]!r}"))
+            elif c == "--mot-dong":
+                A, B, i = a[i + 1], a[i + 2], i + 3
+                d = T[:-1]
+                dat = (T.endswith("\n") and "\n" not in d and "\r" not in d
+                       and d.startswith(A) and d.endswith(B) and len(d) > len(A) + len(B))
+                ok.append((c, dat, f"{A!r}…{B!r} do_dai={len(T)}"))
             elif c in ("--co", "--co2", "--khong"):
                 x, i = a[i + 1], i + 2
                 n = {"--co": 1, "--co2": 2, "--khong": 0}[c]

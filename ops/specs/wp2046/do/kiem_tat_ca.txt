@@ -3,14 +3,6 @@ DAT  rc thuc=0 ky_vong=0
 DAT  --co 'nền: 7/7 đạt · BỎ QUA: 0' dem=1 can=1
 DAT  --co 'TỔNG: ĐẠT' dem=1 can=1
 KIEM: DAT
-CA thu-rw launcher
-DAT  rc thuc=0 ky_vong=0
-DAT  --co '498/498 ca DA CHAY QUA (tong 500, bo qua 2, hong 0) - KHONG DU: 2 ca BO QUA, chua do gi' dem=1 can=1
-DAT  --dau '  BO QUA ' dem=2 can=2
-DAT  --dau '  BO QUA t62_qua_han_ma_khong_giet_het_cay_phai_tra_125:' dem=1 can=1
-DAT  --dau '  BO QUA r484_g4_windows_sid_alias_identity:' dem=1 can=1
-DAT  --dau '  HONG ' dem=0 can=0
-KIEM: DAT
 CA thu-rw gate
 DAT  rc thuc=0 ky_vong=0
 DAT  --co 'CA: 85/85 dat' dem=1 can=1
@@ -24,15 +16,11 @@ DAT  --co 'CA: 55/55 dat' dem=1 can=1
 DAT  --co 'DOT BIEN: 122/122 bi giet dung ly do' dem=1 can=1
 DAT  --co 'TONG: DAT' dem=1 can=1
 KIEM: DAT
-CA thu-rw l886
-DAT  rc thuc=0 ky_vong=0
-DAT  --co 'LAP r886_n3_chi_python3_DAT_va_do_dung_interpreter: 1/1 qua, 0 bo qua, 0 hong' dem=1 can=1
-KIEM: DAT
-CA thu-rw a123_thu_tu_va_dinh_dang
+CA thu-rw a123
 DAT  rc thuc=0 ky_vong=0
 DAT  --chi-lf do_dai=1 noi_dung='\n'
 KIEM: DAT
-CA thu-rw w14_dung_muc_kiem_ho_so_thu_muc
+CA thu-rw w14
 DAT  rc thuc=0 ky_vong=0
 DAT  --chi-lf do_dai=1 noi_dung='\n'
 KIEM: DAT
@@ -40,14 +28,6 @@ CA thu-ro idiom
 DAT  rc thuc=0 ky_vong=0
 DAT  --co 'nền: 7/7 đạt · BỎ QUA: 0' dem=1 can=1
 DAT  --co 'TỔNG: ĐẠT' dem=1 can=1
-KIEM: DAT
-CA thu-ro launcher
-DAT  rc thuc=0 ky_vong=0
-DAT  --co '498/498 ca DA CHAY QUA (tong 500, bo qua 2, hong 0) - KHONG DU: 2 ca BO QUA, chua do gi' dem=1 can=1
-DAT  --dau '  BO QUA ' dem=2 can=2
-DAT  --dau '  BO QUA t62_qua_han_ma_khong_giet_het_cay_phai_tra_125:' dem=1 can=1
-DAT  --dau '  BO QUA r484_g4_windows_sid_alias_identity:' dem=1 can=1
-DAT  --dau '  HONG ' dem=0 can=0
 KIEM: DAT
 CA thu-ro gate
 DAT  rc thuc=0 ky_vong=0
@@ -62,44 +42,52 @@ DAT  --co 'CA: 55/55 dat' dem=1 can=1
 DAT  --co 'DOT BIEN: 122/122 bi giet dung ly do' dem=1 can=1
 DAT  --co 'TONG: DAT' dem=1 can=1
 KIEM: DAT
-CA thu-ro l886
-DAT  rc thuc=0 ky_vong=0
-DAT  --co 'LAP r886_n3_chi_python3_DAT_va_do_dung_interpreter: 1/1 qua, 0 bo qua, 0 hong' dem=1 can=1
-KIEM: DAT
-CA thu-ro a123_thu_tu_va_dinh_dang
+CA thu-ro a123
 DAT  rc thuc=0 ky_vong=0
 DAT  --chi-lf do_dai=1 noi_dung='\n'
 KIEM: DAT
-CA thu-ro w14_dung_muc_kiem_ho_so_thu_muc
+CA thu-ro w14
 DAT  rc thuc=0 ky_vong=0
 DAT  --chi-lf do_dai=1 noi_dung='\n'
 KIEM: DAT
-CA ro idiom
+CA base-rw idiom
+DAT  rc thuc=0 ky_vong=0
+DAT  --co 'nền: 7/7 đạt · BỎ QUA: 0' dem=1 can=1
+DAT  --co 'TỔNG: ĐẠT' dem=1 can=1
+KIEM: DAT
+CA base-rw canh_do
+DAT  rc thuc=0 ky_vong=0
+DAT  --co 'CA: 55/55 dat' dem=1 can=1
+DAT  --co 'DOT BIEN: 122/122 bi giet dung ly do' dem=1 can=1
+DAT  --co 'TONG: DAT' dem=1 can=1
+KIEM: DAT
+CA base-rw a123
+DAT  rc thuc=0 ky_vong=0
+DAT  --chi-lf do_dai=1 noi_dung='\n'
+KIEM: DAT
+CA base-rw w14
+DAT  rc thuc=0 ky_vong=0
+DAT  --chi-lf do_dai=1 noi_dung='\n'
+KIEM: DAT
+CA base-ro idiom
 DAT  rc thuc=1 ky_vong=1
 DAT  --dau 'PermissionError:' dem=1 can=1
 DAT  --mau "PermissionError: [Errno 13] Permission denied: '"…"/.claude/skills/cross-review/SKILL.md'" dem=1 can=1
 DAT  --khong 'TỔNG: ĐẠT' dem=0 can=0
 KIEM: DAT
-CA ro launcher
-DAT  rc thuc=1 ky_vong=1
-DAT  --co '497/498 ca DA CHAY QUA (tong 500, bo qua 2, hong 1) - KHONG DU: 2 ca BO QUA, chua do gi' dem=1 can=1
-DAT  --dau '  HONG ' dem=1 can=1
-DAT  --mau "  HONG r886_n3_chi_python3_DAT_va_do_dung_interpreter: PermissionError: [Errno 13] Permission denied: '"…"/kho/ops/cong_cu.py'" dem=1 can=1
-KIEM: DAT
-CA ro gate
-DAT  rc thuc=1 ky_vong=1
-DAT  --dau '[HONG:' dem=2 can=2
-DAT  --mau "[HONG:a123_thu_tu_va_dinh_dang:PermissionError: [Errno 13] Permission denied: '"…"/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt']" dem=1 can=1
-DAT  --mau "[HONG:w14_dung_muc_kiem_ho_so_thu_muc:PermissionError: [Errno 13] Permission denied: '"…"/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt']" dem=1 can=1
-DAT  --co 'CA: 83/85 dat' dem=1 can=1
-DAT  --co 'DOT BIEN: 239/247 bi giet dung ly do' dem=1 can=1
-DAT  --co 'TONG: DO' dem=1 can=1
-KIEM: DAT
-CA ro canh_do
+CA base-ro canh_do
 DAT  rc thuc=1 ky_vong=1
 DAT  --dau 'PermissionError:' dem=1 can=1
 DAT  --mau "PermissionError: [Errno 13] Permission denied: '"…"/.github/workflows/canh-do-lien-tiep.yml'" dem=1 can=1
 DAT  --khong 'TONG: DAT' dem=0 can=0
+KIEM: DAT
+CA base-ro a123
+DAT  rc thuc=4 ky_vong=4
+DAT  --mot-dong "HONG:a123_thu_tu_va_dinh_dang:PermissionError: [Errno 13] Permission denied: '"…"/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt'" do_dai=178
+KIEM: DAT
+CA base-ro w14
+DAT  rc thuc=4 ky_vong=4
+DAT  --mot-dong "HONG:w14_dung_muc_kiem_ho_so_thu_muc:PermissionError: [Errno 13] Permission denied: '"…"/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt'" do_dai=185
 KIEM: DAT
 CA M_S1
 DAT  rc thuc=1 ky_vong=1
@@ -107,23 +95,13 @@ DAT  --dau 'PermissionError:' dem=1 can=1
 DAT  --mau "PermissionError: [Errno 13] Permission denied: '"…"/.claude/skills/cross-review/SKILL.md'" dem=1 can=1
 DAT  --khong 'TỔNG: ĐẠT' dem=0 can=0
 KIEM: DAT
-CA M_S2
-DAT  rc thuc=1 ky_vong=1
-DAT  --co 'LAP r886_n3_chi_python3_DAT_va_do_dung_interpreter: 0/1 qua, 0 bo qua, 1 hong' dem=1 can=1
-DAT  --dau '  HONG ' dem=1 can=1
-DAT  --mau "  HONG r886_n3_chi_python3_DAT_va_do_dung_interpreter: PermissionError: [Errno 13] Permission denied: '"…"/kho/ops/cong_cu.py'" dem=1 can=1
-KIEM: DAT
-CA M_S3 a123_thu_tu_va_dinh_dang
+CA M_S3 a123
 DAT  rc thuc=4 ky_vong=4
-DAT  --mau "HONG:a123_thu_tu_va_dinh_dang:PermissionError: [Errno 13] Permission denied: '"…"/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt'" dem=1 can=1
-DAT  --dau 'HONG:' dem=1 can=1
-DAT  --dau 'DO:' dem=0 can=0
+DAT  --mot-dong "HONG:a123_thu_tu_va_dinh_dang:PermissionError: [Errno 13] Permission denied: '"…"/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt'" do_dai=178
 KIEM: DAT
-CA M_S3 w14_dung_muc_kiem_ho_so_thu_muc
+CA M_S3 w14
 DAT  rc thuc=4 ky_vong=4
-DAT  --mau "HONG:w14_dung_muc_kiem_ho_so_thu_muc:PermissionError: [Errno 13] Permission denied: '"…"/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt'" dem=1 can=1
-DAT  --dau 'HONG:' dem=1 can=1
-DAT  --dau 'DO:' dem=0 can=0
+DAT  --mot-dong "HONG:w14_dung_muc_kiem_ho_so_thu_muc:PermissionError: [Errno 13] Permission denied: '"…"/pr9001-thu-provenance/danh-gia-gate-output-44669622916.txt'" do_dai=185
 KIEM: DAT
 CA M_S4
 DAT  rc thuc=1 ky_vong=1
@@ -131,4 +109,4 @@ DAT  --dau 'PermissionError:' dem=1 can=1
 DAT  --mau "PermissionError: [Errno 13] Permission denied: '"…"/.github/workflows/canh-do-lien-tiep.yml'" dem=1 can=1
 DAT  --khong 'TONG: DAT' dem=0 can=0
 KIEM: DAT
-TONG: 23/23
+TONG: 22/22

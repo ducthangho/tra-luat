@@ -1,0 +1,22 @@
+thu-rw idiom .claude/dev/idiom_py_test.py
+thu-ro idiom .claude/dev/idiom_py_test.py
+thu-rw canh_do ops/canh_do_lien_tiep_test.py
+thu-ro canh_do ops/canh_do_lien_tiep_test.py
+thu-rw gate ops/gate_output_doi_chieu_test.py
+thu-ro gate ops/gate_output_doi_chieu_test.py
+thu-rw a123 ops/gate_output_doi_chieu_test.py --mot-ca a123_thu_tu_va_dinh_dang
+thu-ro a123 ops/gate_output_doi_chieu_test.py --mot-ca a123_thu_tu_va_dinh_dang
+thu-rw w14 ops/gate_output_doi_chieu_test.py --mot-ca w14_dung_muc_kiem_ho_so_thu_muc
+thu-ro w14 ops/gate_output_doi_chieu_test.py --mot-ca w14_dung_muc_kiem_ho_so_thu_muc
+base-rw idiom .claude/dev/idiom_py_test.py
+base-ro idiom .claude/dev/idiom_py_test.py
+base-rw canh_do ops/canh_do_lien_tiep_test.py
+base-ro canh_do ops/canh_do_lien_tiep_test.py
+base-rw a123 ops/gate_output_doi_chieu_test.py --mot-ca a123_thu_tu_va_dinh_dang
+base-ro a123 ops/gate_output_doi_chieu_test.py --mot-ca a123_thu_tu_va_dinh_dang
+base-rw w14 ops/gate_output_doi_chieu_test.py --mot-ca w14_dung_muc_kiem_ho_so_thu_muc
+base-ro w14 ops/gate_output_doi_chieu_test.py --mot-ca w14_dung_muc_kiem_ho_so_thu_muc
+m_idiom idiom .claude/dev/idiom_py_test.py
+m_canh_do canh_do ops/canh_do_lien_tiep_test.py
+m_gate a123 ops/gate_output_doi_chieu_test.py --mot-ca a123_thu_tu_va_dinh_dang
+m_gate w14 ops/gate_output_doi_chieu_test.py --mot-ca w14_dung_muc_kiem_ho_so_thu_muc

@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2056"
+revision: 4
+loai: "khac"
+luc: "2026-12-28T08:42:16Z"
+sha: "86bdc4ccb659ffa5a35f5dd82799a5908555adfe"
+spec_sha256: "5386049ed5a0f2535afe56c2b1c19d2413a1c89ff9bf435871bbf90ffb93f18a"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2056#issuecomment-8144563275"}]
+phep_do: [{"lenh": "đếm lần xuất hiện theo ADR-0069 Q4 trên dac_ta-1..3.json, cộng hai lần kế thừa", "rc": 0, "ket_qua": "phan-loai-loi-va-trang-thai-tung-ung-vien = 5, phan-giai-lenh-gia = 5: dừng cứng. Tách theo Q3 mục 2: #2100 (ops/don_rac.py, m14d, m14e) rồi #2101 (phần còn lại của bộ kiểm, x20 chỉ hứa mất bản giả thì dừng). Chủ kho đồng ý trong phiên ngày 28-12-2026, kèm cho đo Windows trên DESKTOP khi ASUS tắt"}]
+hoan_tac: "mở lại #2056 và đóng #2100, #2101"

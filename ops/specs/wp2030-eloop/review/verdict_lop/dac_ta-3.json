@@ -1,0 +1,39 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-eloop",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "a1bf89701a201fd765825057b38a2e7407e4eab30be7778fc976c972f1266431",
+ "luc": "2026-12-28T08:38:19Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "GPT-6"
+ },
+ "nguon": "ops/specs/wp2030-eloop/review/dac-ta-luot-3.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f05",
+   "muc": "P2",
+   "class_slug": "do-phu-mau"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "f05",
+   "class_slug": "do-phu-mau",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "oldsig.py và measure.py rc 0, t2030a giết 4/4 đột biến cũ, EIO phủ 123/123 cặp nhưng chỉ 30/60 lần next đủ dài. strong.py rc 0 trên fixture t20zn d07 mắt 25, nuốt lỗi next thứ hai hoặc gọi lại EIO có filename sau ELOOP làm đỏ thành đạt. Bản kết hợp vẫn qua năm ca và giết 31/31 đột biến ghim. closing.py còn cho thấy bỏ qua lỗi close cũng lọt năm ca."
+  }
+ ]
+}

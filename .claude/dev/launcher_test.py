@@ -18463,7 +18463,263 @@ def r1695_chup_workspace():
              == ["xong", "sach", "co", hashlib.sha256(b"ok").hexdigest()], f"chup: {kq!r} {so.get('trang_thai')} {so.get('snapshot_ket_qua')}")
 
 
+# #2118 — dữ liệu tổng hợp, không gọi provider thật.
+_R2118_DNS = "dial tcp: lookup oauth2.googleapis.com: no such host"
+_R2118_META = dict(launcher_trung_gian=".claude/dev/agy_route.py", agy_provider="google", agy_kenh="sub")
+_R2118_ERR = dict(short_error="test " + _R2118_DNS, status="UNKNOWN", code_kind="grpc", error_code=2, retryable=True)
+_R2118_LOI = "con_thoat_loi"
+
+
+def _r2118_log(nguon="mac dinh", quota=False, noi="", err=None):
+    if quota:
+        return ("agy_route: bo qua sub truoc khi chay — het han muc: Gemini Models con 0 <= san 0\r\n"
+                f"agy_route: khong duong nao dung duoc truoc khi chay (thu tu sub, nguon: {nguon})\n").encode()
+    return (f"agy_route: duong=sub nhom=Gemini Models han_muc=0.0571802 nguon_thu_tu={nguon}\r\n"
+            f"{noi}AGY_ERROR: {json.dumps(_R2118_ERR if err is None else err)}\n"
+            "agy_route: luot sub da chay va rc=3 — dung, khong chuyen duong\r\n").encode()
+
+
+def _r2118_so(b):
+    return dict(_R2118_META, provider="google_antigravity", trang_thai="xong", ma_thoat=4, ly_do_dung=None,
+                log_bam_cay_da_chet=True, stderr_byte=len(b), stderr_sha256=hashlib.sha256(b).hexdigest())
+
+
+def _r2118_doi(m, b, mong=_R2118_LOI, **doi):
+    so = dict(_r2118_so(b), **doi)
+    expected = dict(so, ly_do_dung=mong)
+    m._ghi_ly_do_con(so, bytearray(b))
+    bang(so == expected, f"sai nhan hoac doi so: {mong!r} / {so.get('ly_do_dung')!r}")
+
+
+@ca
+def r2118_mien_va_uu_tien():
+    from unittest.mock import patch
+    m, b = _tai_launcher_thu(), _r2118_log()
+    for provider in ("openai_codex", "anthropic_claude", "google_antigravity"):
+        for code in (1, 3, 124, 125, 130, 256, 0xffffffff):
+            _r2118_doi(m, b, ma_thoat=code, provider=provider)
+        for code in (0, True, False, "4", None, 4.0):
+            _r2118_doi(m, b, None, ma_thoat=code, provider=provider)
+    for provider in ("local_process", "other", None):
+        _r2118_doi(m, b, None, provider=provider)
+    for status in ("dang_chay", "hong", "da_dung", "qua_han", "bi_ngat", "ghi_workspace",
+                   "khong_do_duoc_workspace", "trust_tam_chua_go", None):
+        _r2118_doi(m, b, None, trang_thai=status)
+    for reason in ("", "stop", "qua han"):
+        _r2118_doi(m, b, reason, ly_do_dung=reason)
+    for key in ("ly_do_dung", "ma_thoat", "trang_thai", "provider"):
+        so = _r2118_so(b)
+        del so[key]
+        cu = so.copy()
+        m._ghi_ly_do_con(so, bytearray(b))
+        bang(so == cu, "so thieu khoa bi sua")
+    for name, reason in (("posix", "con_bi_tin_hieu"), ("nt", _R2118_LOI)):
+        with patch.object(m, "os", name=name) as fake:
+            fake.name = name
+            _r2118_doi(m, b, reason, ma_thoat=-9, ma_thoat_that=-9)
+    for k, v in {**dict.fromkeys(_R2118_META, "sai"), "log_bam_cay_da_chet": 1, "stderr_byte": len(b)+1,
+                 "stderr_sha256": None}.items():
+        _r2118_doi(m, b, **{k: v})
+    _r2118_doi(m, b, log_bam_cay_da_chet=False)
+
+
+@ca
+def r2118_khung_route():
+    m = _tai_launcher_thu()
+    for source in ("mac dinh", "co --thu-tu", "bien TL_AGY_ORDER", "tep thu muc gia/order.json"):
+        for quota, code, reason in ((False, 4, "agy_bao_loi_dns"), (True, 3, "agy_bao_thieu_han_muc")):
+            b = _r2118_log(source, quota)
+            lf = b.replace(b"\r\n", b"\n")
+            for raw in (b, lf, lf.replace(b"\n", b"\r\n")):
+                _r2118_doi(m, raw, reason, ma_thoat=code)
+            _r2118_doi(m, b, ma_thoat=7-code)
+            parts = lf.splitlines(keepends=True)
+            for i, line in enumerate(parts):
+                _r2118_doi(m, lf.replace(line, b""), ma_thoat=code)
+                _r2118_doi(m, lf.replace(line, line*2), ma_thoat=code)
+                _r2118_doi(m, lf.replace(line, b" "+line), ma_thoat=code)
+            for bad in (lf[:-1], b"extra\n"+lf, lf+b"extra\n", b"".join(reversed(parts)),
+                        lf.replace(b"\n", b"\r\r\n"), lf.replace(b"\n", b"\r"), lf.replace(b"agy_route:", b"AGY_ROUTE:")):
+                _r2118_doi(m, bad, ma_thoat=code)
+            for val in (source.encode(), b"Gemini Models con 0 <= san 0" if quota else b"Gemini Models"):
+                for other in (b"", b" ", b" "+val, val+b" ", b"a\tb", b"a han_muc=b", b"a nguon_thu_tu=b"):
+                    _r2118_doi(m, lf.replace(val, other), ma_thoat=code)
+    b = _r2118_log()
+    for bad in (b"0 1", b"", b"\t", b"1 ", b" 1"):
+        _r2118_doi(m, b.replace(b"0.0571802", bad))
+    for rc in ("0", "-0", "+3", "03", "٣", "3 "):
+        _r2118_doi(m, b.replace(b"rc=3", ("rc="+rc).encode()))
+    _r2118_doi(m, b.replace(b"rc=3", b"rc=-9"), "agy_bao_loi_dns")
+    for extra in ("\x00", "\r", "\x85", "\u2028", "AGY_ERROR: {}", "agy_route: bad"):
+        _r2118_doi(m, _r2118_log(noi=extra+"\n"))
+    _r2118_doi(m, _r2118_log(noi="\nwarning\n"), "agy_bao_loi_dns")
+    _r2118_doi(m, b.replace(b"Gemini", b"\xff"))
+    _r2118_doi(m, _r2118_log(quota=True).replace(b"het han muc", b"quota"), ma_thoat=3)
+
+
+@ca
+def r2118_json():
+    m = _tai_launcher_thu()
+    b = _r2118_log()
+    for key, value in dict(short_error=3, status="OK", code_kind="other", error_code=2.0, retryable=1).items():
+        _r2118_doi(m, _r2118_log(err=dict(_R2118_ERR, **{key:value})))
+        _r2118_doi(m, _r2118_log(err={k:v for k,v in _R2118_ERR.items() if k != key}))
+    for v in (_R2118_DNS, "x\t"+_R2118_DNS, "x "+_R2118_DNS):
+        _r2118_doi(m, _r2118_log(err=dict(_R2118_ERR, short_error=v)), "agy_bao_loi_dns")
+    for v in ("x"+_R2118_DNS, _R2118_DNS+" ", _R2118_DNS.replace(".com", ".com.example"),
+              *("a"+c+" "+_R2118_DNS for c in "\x00\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029")):
+        _r2118_doi(m, _r2118_log(err=dict(_R2118_ERR, short_error=v)))
+    for val in (b'NaN', b'Infinity', b'1e9999', b'{"a":0,"a":1}', b'['*2000+b']'*2000, b'1'*5000):
+        _r2118_doi(m, b.replace(b'{', b'{"other":'+val+b','))
+    for bad in (b.replace(b'{', b' {'), b.replace(b'}', b'} '), b.replace(b'{', b'{"status":"UNKNOWN",'),
+                b.replace(b'}', b'}{}'), b.replace(b'AGY_ERROR: ', b'AGY_ERROR:'), b.replace(b'2,', b'true,')):
+        _r2118_doi(m, bad)
+    _r2118_doi(m, b.replace(b'{', b'{  '), "agy_bao_loi_dns")
+
+
+def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault="", stdout=False):
+    from unittest.mock import patch
+    m = _tai_launcher_thu()
+    rr = s / "runs"
+    rr.mkdir(parents=True)
+    (repo/"mau").write_bytes(b)
+    key = "3"*64
+    state = s/"state"
+    state.write_text(json.dumps(dict(attempt_open=True, hmac_key=key,
+                                    attempt_anchor=dict(attempt=1, nonce="4"*32, consumed=False))))
+    child = ("import sys;from pathlib import Path;sys." + ("stdout" if stdout else "stderr")
+             + ".buffer.write(Path('mau').read_bytes());sys.exit(" + str(rc) + ")")
+    args = ["run", "--workspace", str(repo), "--run-root", str(rr), "--bo-qua-probe", "fixture"]
+    if signed:
+        args.extend(["--attempt-state", str(state), "--void-reason", "infrastructure"])
+    if as_json:
+        args.append("--json")
+    opens, samples, before = [], [], []
+    original, classify = Path.open, m._ghi_ly_do_con
+
+    class ReadError(io.BytesIO):
+        def read(self, size=-1):
+            if self.tell():
+                raise OSError("TEST_MARKER")
+            return super().read(10)
+
+    def watch(p, *a, **kw):
+        if p.name == "stderr.log" and (a[0] if a else kw.get("mode")) == "rb":
+            opens.append(p)
+            if fault == "open":
+                raise OSError("TEST_MARKER")
+            if fault == "read":
+                return ReadError(b)
+        return original(p, *a, **kw)
+
+    def capture(record, sample):
+        samples.append(None if sample is None else len(sample))
+        before.append(dict(record))
+        classify(record, sample)
+
+    out = io.StringIO()
+    with patch.object(m, "_kiem_lenh_agy_run", return_value=_R2118_META), \
+            patch.object(m, "_cho_cay_chet_truoc_bam", return_value=True), \
+            patch.object(m, "_ghi_ly_do_con", capture), patch.object(Path, "open", watch), \
+            contextlib.redirect_stdout(out):
+        result = m.main([*args, "--", PY, "-c", child])
+    so, folder = _r1252_so(rr)
+    assert (folder/("stdout.log" if stdout else "stderr.log")).read_bytes() == b
+    bang(result == rc and so["ma_thoat"] == rc and so["trang_thai"] == "xong", "sai rc/state")
+    bang(so["ly_do_dung"] == expected, "sai nhan sau run")
+    bang(len(opens) == 1, "mo lai stderr")
+    if len(b) > 65536:
+        bang(samples == [None], "giu mau qua tran")
+    if signed:
+        bang(so["chu_ky"] == m.ky_ban_ghi_luot(so, key), "chu ky cuoi")
+        bang(so["chu_ky"] != m.ky_ban_ghi_luot(dict(so, ly_do_dung=None), key), "ly do ngoai chu ky")
+    else:
+        bang("chu_ky" not in so, "sinh chu ky gia")
+    bang(len(before) == 1, "so lan gan")
+    prior = before[0]
+    bang(prior["ly_do_dung"] is None, "da gan truoc khi chot")
+    prior["ly_do_dung"] = expected
+    if signed:
+        prior["chu_ky"] = m.ky_ban_ghi_luot(prior, key)
+    bang(so == prior, "delta ngoai ly do va chu ky")
+    bang(("failure_class" not in so if not rc else so.get("failure_class") == "unknown"), "doi failure_class")
+    for stream in ("stdout", "stderr"):
+        raw = (folder/(stream+".log")).read_bytes()
+        failed = stream == "stderr" and fault
+        bang(so[stream+"_byte"] == (None if failed else len(raw)), "sai byte")
+        bang(so[stream+"_sha256"] == (None if failed else hashlib.sha256(raw).hexdigest()), "sai digest")
+    if as_json:
+        bang(json.loads(out.getvalue()) == so, "JSON run lech")
+    elif expected:
+        bang("ly do     : "+expected in out.getvalue(), "thieu ly do CLI")
+    status = io.StringIO()
+    with contextlib.redirect_stdout(status):
+        assert m.main(["status", "--run-root", str(rr), "--id", so["short_id"]]) == 0
+    bang(so == json.loads(status.getvalue()), "status lech")
+    for text in (out.getvalue(), status.getvalue(), (folder/"run.json").read_text(encoding="utf-8")):
+        bang("TEST_MARKER" not in text, "lo noi dung rieng")
+
+
+@ca
+def r2118_run_ky():
+    with San() as s:
+        repo = tao_repo(s)
+        b = _r2118_log(noi="TEST_MARKER /private/path https://example.invalid/TEST_MARKER\n",
+                       err=dict(_R2118_ERR, other=dict(value="TEST_MARKER\n\t")))
+        _r2118_run(s/"a", repo, b, "agy_bao_loi_dns", signed=True, as_json=True)
+        _r2118_run(s/"b", repo, _r2118_log(quota=True), "agy_bao_thieu_han_muc", rc=3)
+        _r2118_run(s/"c", repo, b, None, rc=0, as_json=True)
+        _r2118_run(s/"d", repo, b, _R2118_LOI, stdout=True)
+
+
+@ca
+def r2118_run_bam():
+    with San() as s:
+        repo = tao_repo(s)
+        for size in (65536, 65537, 1049000):
+            b = _r2118_log(noi="x"*(size-len(_r2118_log())-1)+"\n")
+            assert len(b) == size
+            _r2118_run(s/str(size), repo, b, "agy_bao_loi_dns" if size == 65536 else _R2118_LOI)
+        for bad in ("open", "read"):
+            _r2118_run(s/bad, repo, _r2118_log(), _R2118_LOI, fault=bad)
+
+
 DOT_BIEN = [
+    *[("r2118_"+ten, (cu, moi), ["r2118_"+dich]) for ten, cu, moi, dich in [
+        ("provider", 'so.get("provider") not in ("google_antigravity", "openai_codex", "anthropic_claude")', 'False', 'mien_va_uu_tien'),
+        ("state", 'so.get("trang_thai") != "xong" or type(ma)', 'False or type(ma)', 'mien_va_uu_tien'),
+        ("bool", 'type(ma) is not int or ma == 0', 'not isinstance(ma, int) or ma == 0', 'mien_va_uu_tien'),
+        ("zero", 'type(ma) is not int or ma == 0', 'type(ma) is not int', 'mien_va_uu_tien'),
+        ("ghi_de", 'so.get("ly_do_dung", False) is not None', 'False', 'mien_va_uu_tien'),
+        ("signal", 'os.name == "posix" and ma < 0', 'ma < 0', 'mien_va_uu_tien'),
+        ("cay", 'so.get("log_bam_cay_da_chet") is True', 'True', 'mien_va_uu_tien'),
+        ("route", 'so.get("launcher_trung_gian") == ".claude/dev/agy_route.py"', 'True', 'mien_va_uu_tien'),
+        ("google", 'so.get("agy_provider") == "google"', 'True', 'mien_va_uu_tien'),
+        ("kenh", 'so.get("agy_kenh") == "sub"', 'True', 'mien_va_uu_tien'),
+        ("do_dai", 'len(stderr) == so["stderr_byte"]', 'True', 'mien_va_uu_tien'),
+        ("hash", 'so.get("stderr_sha256") is not None', 'True', 'mien_va_uu_tien'),
+        ("space", 'v == v.strip()', 'not any(c.isspace() for c in v)', 'khung_route'),
+        ("trim", 'v == v.strip()', 'True', 'khung_route'),
+        ("them", 'len(dieu_khien) != 3', 'len(dieu_khien) < 3', 'khung_route'),
+        ("quota", 'len(dong) == 2 and dau.startswith(a)', 'dau.startswith(a)', 'khung_route'),
+        ("ma_con", 'rc=-?[1-9][0-9]* — dung', 'rc=-?[0-9]+ — dung', 'khung_route'),
+        ("json", 'not raw.startswith("{") or not raw.endswith("}")', 'False', 'json'),
+        ("trung", 'if len(obj) != len(pairs):', 'if False:', 'json'),
+        ("float", 'type(loi.get("error_code")) is int', 'isinstance(loi.get("error_code"), (int, float))', 'json'),
+        ("retry", 'loi.get("retryable") is True', 'loi.get("retryable") == True', 'json'),
+        ("dns", 'tin == dns or tin.endswith((" " + dns, "\\t" + dns))', 'dns in tin', 'json'),
+        ("dong", 'not any(c in tin for c in _NGAT_DONG)', 'True', 'json'),
+        ("tran", 'len(mau_err) + len(khoi) > _GIOI_HAN_CHAN_DOAN', 'False', 'run_bam'),
+        ("bien", 'len(mau_err) + len(khoi) > _GIOI_HAN_CHAN_DOAN', 'len(mau_err) + len(khoi) >= _GIOI_HAN_CHAN_DOAN', 'run_bam'),
+        ("dung_bam", 'mau_err = None\n                        else:', 'mau_err = None\n                            break\n                        else:', 'run_bam'),
+        ("doc_lai", 'mau_err.extend(khoi)', 'mau_err.extend(khoi); duong.read_bytes()', 'run_bam'),
+        ("bo_ghi", '    _ghi_ly_do_con(ban_ghi, mau_err)', '    pass', 'run_ky'),
+        ("lo", 'return "agy_bao_loi_dns"', 'return van', 'run_ky'),
+        ("ma", '    _ghi_ly_do_con(ban_ghi, mau_err)', '    _ghi_ly_do_con(ban_ghi, mau_err); ma = 0', 'run_ky'),
+        ("lop", '    _ghi_ly_do_con(ban_ghi, mau_err)', '    _ghi_ly_do_con(ban_ghi, mau_err); ban_ghi["failure_class"] = "network"', 'run_ky'),
+        ("ky", '    _ghi_ly_do_con(ban_ghi, mau_err)\n    _ghi_so(thu_muc, ban_ghi, khoa_ky)',
+         '    _ghi_so(thu_muc, ban_ghi, khoa_ky)\n    _ghi_ly_do_con(ban_ghi, mau_err)', 'run_ky'),
+    ]],
     ("r1813_bo_con_moi", ("cha in cay and (c not in cay", "False and (c not in cay"),
      ["r1813_anh_windows_mat_khoa_va_tai_dung"]),
     ("r1813_bo_ghim", ("if _khoa_danh_tinh(pid, handle=h) != khoa:", "if False:"),

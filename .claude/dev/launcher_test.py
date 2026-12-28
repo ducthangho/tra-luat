@@ -18520,6 +18520,9 @@ def r2118_mien_va_uu_tien():
     for k, v in {**dict.fromkeys(_R2118_META, "sai"), "log_bam_cay_da_chet": 1, "stderr_byte": len(b)+1,
                  "stderr_sha256": None}.items():
         _r2118_doi(m, b, **{k: v})
+    for provider in ("openai_codex", "anthropic_claude"):
+        _r2118_doi(m, b, provider=provider)
+    _r2118_doi(m, b, log_bam_cay_da_chet=1)
     _r2118_doi(m, b, log_bam_cay_da_chet=False)
 
 
@@ -18547,6 +18550,10 @@ def r2118_khung_route():
     b = _r2118_log()
     for bad in (b"0 1", b"", b"\t", b"1 ", b" 1"):
         _r2118_doi(m, b.replace(b"0.0571802", bad))
+    for token in (b"duong", b"nhom", b"han_muc", b"nguon_thu_tu", b"rc"):
+        for sep in (b" =", b"= "):
+            _r2118_doi(m, b.replace(token+b"=", token+sep))
+    _r2118_doi(m, b.replace(b"han_muc=", b"TMP=").replace(b"nguon_thu_tu=", b"han_muc=").replace(b"TMP=", b"nguon_thu_tu="))
     for rc in ("0", "-0", "+3", "03", "٣", "3 "):
         _r2118_doi(m, b.replace(b"rc=3", ("rc="+rc).encode()))
     _r2118_doi(m, b.replace(b"rc=3", b"rc=-9"), "agy_bao_loi_dns")
@@ -18620,8 +18627,15 @@ def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault=""
         before.append(dict(record))
         classify(record, sample)
 
+    def fixed_id(root):
+        rid = "1234abcd" * 4
+        (root/rid[:8]).mkdir(parents=True)
+        return rid, rid[:8]
+
     out = io.StringIO()
     with patch.object(m, "_kiem_lenh_agy_run", return_value=_R2118_META), \
+            patch.object(m, "_cap_id", fixed_id), \
+            patch.object(m, "_bay_gio", return_value=m._bay_gio()), \
             patch.object(m, "_cho_cay_chet_truoc_bam", return_value=True), \
             patch.object(m, "_ghi_ly_do_con", capture), patch.object(Path, "open", watch), \
             contextlib.redirect_stdout(out):
@@ -18689,6 +18703,9 @@ def r2118_run_bam():
 
 DOT_BIEN = [
     *[("r2118_"+ten, (cu, moi), ["r2118_"+dich]) for ten, cu, moi, dich in [
+        ("agy", 'so["provider"] == "google_antigravity" and ma in (3, 4)', 'ma in (3, 4)', 'mien_va_uu_tien'),
+        ("them_khoa", '    _ghi_ly_do_con(ban_ghi, mau_err)', '    _ghi_ly_do_con(ban_ghi, mau_err); ban_ghi["extra"] = 1', 'run_ky'),
+        ("ky_gia", '    _ghi_ly_do_con(ban_ghi, mau_err)', '    _ghi_ly_do_con(ban_ghi, mau_err); ban_ghi["chu_ky"] = "fake"', 'run_ky'),
         ("provider", 'so.get("provider") not in ("google_antigravity", "openai_codex", "anthropic_claude")', 'False', 'mien_va_uu_tien'),
         ("state", 'so.get("trang_thai") != "xong" or type(ma)', 'False or type(ma)', 'mien_va_uu_tien'),
         ("bool", 'type(ma) is not int or ma == 0', 'not isinstance(ma, int) or ma == 0', 'mien_va_uu_tien'),

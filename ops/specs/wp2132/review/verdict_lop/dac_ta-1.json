@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2132",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "0ae2550abbac62e7d79ee8e8ffe228244d831010f97e8dc40cb7ca8a38b00f60",
+  "luc": "2026-12-28T23:47:48Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "runsC32-1/6e1ffaac/ket-qua.json sha256=fc100f903d8a6c81c6b5130a9a3236bb13271d31802bb59a9612ffd7233ceb7d",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

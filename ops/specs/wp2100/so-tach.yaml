@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2100"
+revision: 5
+loai: "khac"
+luc: "2026-12-28T11:39:55Z"
+sha: "3b7c467ae1b98f3e0abcff59435b0dfdee537f58"
+spec_sha256: "6edcc7016cad6b7c7ab12dc1185a4c0417ac1f7c59e60cef8a32db03779a4d55"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2100#issuecomment-8149020787"}]
+phep_do: [{"lenh": "đếm revision đã qua review trong ops/specs/wp2100/review/verdict_lop", "rc": 0, "ket_qua": "F03 cần đổi mã đã đóng băng theo blob; trục revision của ADR-0069 Q2 đã hết (r2, r3, r4 và r5 thu hẹp). Tách theo Q3 mục 2: wp2100 dừng, toàn bộ mã r5 cộng chốt giữ kho nguồn sang packet kế nhiệm; F02 sang Issue 1997"}]
+hoan_tac: "mở lại wp2100"

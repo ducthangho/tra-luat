@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2100"
+revision: 5
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T11:39:55Z"
+sha: "3b7c467ae1b98f3e0abcff59435b0dfdee537f58"
+spec_sha256: "6edcc7016cad6b7c7ab12dc1185a4c0417ac1f7c59e60cef8a32db03779a4d55"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2100#issuecomment-8149020787"}]
+phep_do: [{"lenh": "python3 -B ops/specs/wp2100/review/ma-1/tai-hien-f03.py <cây T>, <cây B>", "rc": 0, "ket_qua": "lop=kho-muon-doi-tuong-khong-duoc-giu loai=ma luot=1 — git log của clone mượn rc 0 trước, 128 sau, ở cả B và T; quyết: thôi dựa vào chốt của bộ bọc ngoài kho, đưa chốt giữ kho nguồn vào chính lệnh may, xét trước mọi bước gỡ và giữ khi không đọc được phụ thuộc"}]
+hoan_tac: "bỏ chốt giữ kho nguồn, quay về mã r5"

@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2100"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T09:52:58Z"
+sha: "4307dfa1a12ef3a722dfec074f6f5443e9dd0d8b"
+spec_sha256: "3a658f61bb07a5e0c217dd55568067587b7fef08456a62df79b1d5a32882dd9b"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2100#issuecomment-8146379373"}]
+phep_do: [{"lenh": "m12m với lỗi quyền ở os.lstat và os.stat của ứng viên, Path.is_symlink thật (verdict lượt 1, F01)", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — vòng quét đọc mỗi mục bằng nhiều lời gọi (is_symlink, lstat, is_dir, resolve, exists), lời gọi nào ném lỗi quyền cũng làm cả lượt dừng, không có biên nhận; quyết: thôi vá từng lời gọi, phân loại liên kết bằng đúng một lstat và bọc trọn bước nhận một ứng viên, lỗi đọc thì ghi khong_do_duoc cho riêng mục ấy rồi xử mục kế tiếp; ca kiểm có thêm một clone đủ điều kiện phải vẫn được dọn. Lỗi ở bước xử lý sau khi đã nhận ứng viên giữ như B, thuộc #1997"}]
+hoan_tac: "quay về vòng quét của r2"

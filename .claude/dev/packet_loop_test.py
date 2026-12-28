@@ -13049,7 +13049,7 @@ def _runtime1174(c, command, current_policy=False, service=False):
     return m,admission,state,argv,invoke,target,witness,pair
 
 
-def _current_policy1174(c, service=False, workflow_case=None):
+def _current_policy1174(c, service=False, workflow_case=None, sua=False):
     """Actual inactive canonical policy/I2 lease, sequential ordinary writers.
 
     Resolver/runtime/filesystem transport seams are fixture-only; reducers, native
@@ -13103,6 +13103,8 @@ def _current_policy1174(c, service=False, workflow_case=None):
     # Reuse this exact pending journal/head for the real human accept reducer.
     accepted=_accept_entry1174(Ctx(c.script,c.tmp/"human-chain"),chain=(m,a,pending,target,witness,pair,w),workflow_case=workflow_case)
     if workflow_case and accepted["state"]!="accepted":return
+    if sua:
+        _scoped2097(m, target, witness, pair, invoke, command, pending, accepted)
     trace.append(dict(command="accept",state=accepted["state"],flag=accepted["luat_adr0054"],revision=accepted["state_revision"],head=accepted["accepted_sha"],assurance=accepted["human_acceptance"]["assurance"],dispatch_allowed=False))
     (c.tmp/"current-policy-chain.json").write_text(json.dumps(dict(lane="service" if service else "native",canonical_policy=False,reviewer=pending["ngu_canh_lease"]["reviewer"],steps=trace),indent=2)+"\n")
 
@@ -22005,6 +22007,319 @@ MUTANTS.update({
     "ds_accept_chan_lai": ('    con_mo = {("offline", s)', _DS_CHOT + '    con_mo = {("offline", s)', ["ds1899_accept", "ds1899_accept_connector"]),
     "ds_duong_cu_mo": ('    if st["executor"] == "deepseek":\n        _die(RC_GUARD', "    if False:\n        _die(RC_GUARD", ["ds1899_lease_sai"]),
 })
+
+
+# #2097: chỉ sai hợp đồng mới được tính là giết đột biến.
+class Chot2097(AssertionError):
+    pass
+
+
+def _doi2097(ok, nhan):
+    if not ok:
+        raise Chot2097(nhan)
+
+
+def _nen2097(c):
+    sd = c.sd()
+    assert c.init(sd)[0] == 0
+    c.den_reviewing(sd, 55, 1)
+    assert c.review(sd, 55, ["loi-cu"])[0] == 0
+    c.den_reviewing(sd, 55, 2)
+    assert c.review(sd, 55, [], verdict="approve", luot=2)[0] == 0
+    return sd, _st(sd)
+
+
+def _co2097(h):
+    return ["--sua-sau-approve", h, "--kiem-do", "selftest", "--rc-do", "1"]
+
+
+def _mo2097(c):
+    sd, old = _nen2097(c)
+    path = sd / "wp55.json"
+    _doi2097(all(set(e) == {"event", "attempt", "nen"} for e in old["history"]
+                 if e["event"] == "begin_attempt"), "event cũ")
+    begin = ["begin-attempt", "--packet", 55, "--provider", EXECUTOR]
+    opts = _co2097(c.head(2))
+    for kind, code in (("bo-nang", -4294967295), ("selftest", 1)):
+        path.write_text(json.dumps(old))
+        args = begin + (opts if code == 1 else [f"--sua-sau-approve={c.head(2)}", "--kiem-do=bo-nang", f"--rc-do={code}"])
+        rc, _, err = run(c.script, args, sd)
+        _doi(0, rc, err, "mở sửa")
+        new = _st(sd)
+        anchor = new["attempt_anchor"]
+        _doi2097(anchor["attempt"] == 3 and anchor["consumed"] is False and
+                 anchor["nonce"] != old["attempt_anchor"]["nonce"] and len(anchor["nonce"]) == 32, "anchor mới")
+        event = dict(event="begin_attempt", attempt=3, nen=platform.system(), attempt_truoc=2,
+                     sha_da_duyet=c.head(2), kiem_do=kind, rc_do=code)
+        expected = dict(old, state="running", attempts_used=3, attempt_open=True, attempt_anchor=anchor,
+                        accepted_sha=None, reviewing_head_sha=None, history=old["history"]+[event])
+        _doi2097(json.dumps(new, sort_keys=True) == json.dumps(expected, sort_keys=True), "delta lượt sửa")
+        saved = path.read_bytes()
+        for bad in (args, begin, ["transition", "--packet", 55, "--to", "accepted", "--comment-id", "9000055004"]):
+            rc, _, err = run(c.script, bad, sd)
+            _doi(8, rc, err, "lặp hoặc đi tắt")
+            _doi2097(path.read_bytes() == saved, "lặp ghi state")
+        if code < 0:
+            assert run(c.script, ["void-attempt", "--packet", 55, "--reason", "quota", *VOID_DUYET], sd)[0] == 0
+            after = _st(sd)
+            _doi2097(after["state"] == "running" and after["accepted_sha"] is None and
+                     not after["attempt_open"] and after["review_rounds_used"] == 2, "void không hồi sinh")
+    def transition(cid, h):
+        return run(c.script, ["transition", "--packet", 55, "--to", "reviewing",
+                              "--comment-id", cid, "--head-sha", h], sd)[0]
+    _doi2097(transition("9000055004", c.head(3)) == 5, "post cũ")
+    assert run(c.script, ["record-post", "--packet", 55, "--for", "reviewing", "--comment-id", "9000055006"], sd)[0] == 0
+    _doi2097(transition("9000055006", c.head(2)) == 5, "review lại H cũ")
+    assert transition("9000055006", c.head(3)) == 0
+    assert c.review(sd, 55, [], "approve", luot=3, goi="g2")[0] == 5
+    assert c.review(sd, 55, [], "approve", luot=3, sha=c.head(2))[0] == 5
+    assert c.review(sd, 55, [], "approve", luot=3, goi="g3")[0] == 0
+    _doi2097(_st(sd)["accepted_sha"] == c.head(3) and _st(sd)["state"] == "accepted", "approve H mới")
+
+
+def _lenh2097(m, sd, args, expected):
+    import contextlib, io
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            rc = m.main(["--state-dir", str(sd), *args])
+        except SystemExit as e:
+            rc = e.code
+    if rc not in (0, 2, 3, 4, 5, 8, 10) or "Traceback" in err.getvalue():
+        raise CliSapDo(str(rc))
+    _doi2097(rc == expected, (args[:9], rc, expected, err.getvalue()[-140:]))
+    return out.getvalue(), err.getvalue()
+
+
+def _cli2097(c):
+    m = _module1174(c)
+    sd = c.sd()
+    base = ["begin-attempt", "--packet", "55", "--provider", EXECUTOR]
+    opts = _co2097(c.head(2))
+    for i in (0, 2, 4):
+        for bad in (opts[:i]+opts[i+2:], opts+[opts[i]+"="+opts[i+1]], opts[:i]+[opts[i][:-1]]+opts[i+1:]):
+            _lenh2097(m, sd, base+bad, 2)
+    for i, values in [(1, ["a"*39, "0"*40, "A"*40, "a"*41, "a"*40+"\n"]),
+                      (3, ["other", "SELFTEST"]), (5, ["0", "-0", "+1", "01", "-01", "1_0", "١", "1 ",
+                       " 1", "4294967296", "-4294967296", "1"*5000, "", "1\n"])]:
+        for value in values:
+            _lenh2097(m, sd, base+opts[:i]+[value]+opts[i+1:], 2)
+    _lenh2097(m, sd, base+["--"]+opts, 2)
+    _lenh2097(m, sd, base+opts+["--kiem-do", "selftest"], 2)
+    _lenh2097(m, sd, base+opts[:2]+["--"]+opts[2:], 2)
+    _lenh2097(m, sd, base[:1]+["--pack","55"]+base[3:]+opts, 2)
+    _lenh2097(m, sd, base[:1]+["--pack","55"]+base[3:], 8)
+    _lenh2097(m, sd, base[:-2]+["--provider=--kiem-do"], 8)
+    out, _ = _lenh2097(m, sd, base+opts[:-2]+["--admission", "fixture"], 2)
+    _doi2097(json.loads(out)["status"] == "input_rejected", "scoped syntax")
+
+
+def _chan2097(c):
+    from unittest.mock import patch
+    m = _module1174(c)
+    sd, old = _nen2097(c)
+    path = sd / "wp55.json"
+    flags = _co2097(c.head(2))
+    base = ["begin-attempt", "--packet", "55", "--provider", EXECUTOR]
+
+    def check(st, rc=8, args=None, env=None, blocked=None):
+        path.write_text(json.dumps(st))
+        before = path.read_bytes()
+        with patch.dict(os.environ, {BIEN_BC: env or anh_doctor()}):
+            _, error = _lenh2097(m, sd, args or base+flags, rc)
+        if blocked:
+            now = _st(sd)
+            _doi2097(now["history"][-1] == blocked and now == dict(st, state="blocked",
+                     history=st["history"]+[blocked]), "sai delta khi dừng")
+        elif rc:
+            _doi2097(path.read_bytes() == before, "ghi trước khi kiểm")
+        else:
+            _doi2097(_st(sd)["attempts_used"] == 3, "không mở lượt")
+        return error
+
+    check(old, args=base)
+    for missing in (None, ""):
+        # Hai sổ cùng thiếu hoặc cùng sai kiểu vẫn không phải là bằng chứng khớp.
+        def faulty(record):
+            if missing is None:
+                return {k:v for k,v in record.items() if k != "finding_ids"}
+            return dict(record, finding_ids=missing)
+        check(dict(old, history=old["history"][:-1]+[faulty(old["history"][-1])],
+                   reviews=old["reviews"][:-1]+[faulty(old["reviews"][-1])]))
+    check(dict(old, mo_lai_tu=dict(nguyen_nhan="connector", generation=1, sha=c.head(2))))
+    check(dict(old, checkpoint_day=dict(sha256="b"*64, generation=1, sha=c.head(2))))
+    check(old, args=base+_co2097(c.head(3)))
+    check(dict(old, attempt_anchor=None))
+    check(dict(old, attempt_anchor=dict(old["attempt_anchor"], consumed=True)))
+    check(dict(old, attempt_anchor=dict(old["attempt_anchor"], attempt=3)))
+    check(dict(old, attempts_used=0, attempt_anchor=dict(old["attempt_anchor"], attempt=0),
+               reviews=old["reviews"][:-1]+[dict(old["reviews"][-1], attempt=0)]))
+    for delta in (dict(event="void_attempt"), dict(reviewed_sha=c.head(3)), dict(verdict="blocked"),
+                  dict(finding_ids=["ghost"])):
+        check(dict(old, history=old["history"][:-1]+[dict(old["history"][-1], **delta)]))
+    check(dict(old, reviews=[], review_rounds_used=0, finding_counts={}))
+    check(dict(old, attempts_limit=2, accepted_sha=None))
+    check(dict(old, attempts_limit=2), 4, base[:-1]+["codex"]+flags)
+    import contextlib, io
+    with patch.object(m, "_1174_TRANSACTION", {}, create=True), contextlib.redirect_stderr(io.StringIO()):
+        try:
+            m._kiem_sua_sau_approve(old, c.head(2))
+        except SystemExit as e:
+            _doi2097(e.code == 8, "sai rc scoped")
+        else:
+            raise Chot2097("lọt hàng rào scoped")
+    check(old, args=["transition", "--packet", "55", "--to", "running", "--comment-id", "9000055004"])
+    for state in m.CHUYEN_HOP_LE:
+        if state != "accepted":
+            check(dict(old, state=state))
+    for field in ("accepted_sha", "reviewing_head_sha"):
+        check(dict(old, **{field:c.head(1)}))
+        check({k:v for k,v in old.items() if k != field})
+    for field in ("moc_connector", "quyet_dinh_p3", "pending_sha", "bien_nhan_approve", "human_acceptance",
+                  "scoped_review", "enrollment_id", "binding_sha256", "state_revision", "adoption", "luat_adr0054"):
+        check(dict(old, **{field:True}))
+    for change in [dict(attempt=True), dict(attempt=1), dict(provider="other"), dict(verdict="blocked"),
+                   dict(reviewed_sha=c.head(1))]:
+        check(dict(old, reviews=old["reviews"][:-1]+[dict(old["reviews"][-1], **change)]))
+    for change in [dict(attempt_open=True), dict(attempts_used=True), dict(attempts_used=0),
+                   dict(history=[dict(event="accept")]+old["history"]),
+                   dict(history=old["history"][:-1]), dict(hmac_key="x"),
+                   dict(posts={"1234567":{"for":"reviewing","consumed_by":None}}),
+                   dict(lease=dict(old["lease"], expires_utc="2000-01-01T00:00:00Z"))]:
+        check(dict(old, **change))
+    check(dict(old, codex_calls=old["codex_calls"]+[dict(head=c.head(3), da_dung=False, run_id="old")],
+               codex_review_calls_used=3))
+    check(old, 4, base[:-1]+["codex"]+flags)
+    check(old, 4, base+flags+["--transport", "bad"])
+    check(old, 4, base+flags+["--execution-surface", "codex_cli"])
+    check(dict(old, attempts_limit=2, lease=None))
+    check(old, 4, base+flags+["--model-family", "openai"])
+    dirty = anh_doctor(thieu_bat_buoc=["git"])
+    check(dict(old, attempts_limit=2), 10, env=dirty)
+    for ag in (False, True):
+        st = dict(old, attempts_limit=3, same_failure_limit=2, review_rounds_limit=3, codex_review_calls_limit=3)
+        if ag:
+            st.update(reviewer="google_antigravity", reviewer_identity=dict(provider="google_antigravity",
+                      model_family="gemini", execution_surface="antigravity", transport="machine/local"),
+                      reviews=[dict(r, provider="google_antigravity") for r in old["reviews"]])
+        check(st, 0)
+        for limit in (2, 1):
+            low = dict(st, codex_review_calls_limit=limit)
+            check(low, 0 if ag else 3)
+            rounds = dict(low, review_rounds_limit=limit)
+            _doi2097("vòng review" in check(rounds, 3), "ưu tiên vòng")
+            check(dict(st, review_rounds_limit=limit), 3)
+            same = dict(rounds, same_failure_limit=1)
+            check(same, 3, blocked=dict(event="blocked_same_failure", finding_ids=["loi-cu"]))
+            check(dict(same, attempts_limit=limit), 3, blocked=dict(event="blocked_attempts_exhausted", at_attempt=2))
+
+
+def _scoped2097(m, target, witness, pair, invoke, command, pending, accepted):
+    _doi2097(m._1174_CORE_WRITES["begin-attempt"] == set(
+        "attempts_used state attempt_open reviewing_head_sha attempt_anchor history".split()), "quyền ghi scoped")
+    args = ["--provider", "claude", "--execution-surface", "claude_code", "--transport", "machine/local",
+            "--bang-chung-moi-truong", anh_doctor(), *_co2097(accepted["accepted_sha"])]
+    fake = dict(accepted, human_acceptance=None)
+    bare = {k:v for k,v in fake.items() if k not in ("pending_sha", "bien_nhan_approve", "moc_connector", "quyet_dinh_p3")}
+    bare.update(scoped_review=None, history=[e for e in bare["history"] if e["event"]!="accept"])
+    for state in (pending, accepted, fake, bare):
+        for bad in ("", "witness", "revision", "generation", "lease"):
+            pair(state)
+            a = command("begin-attempt", *args)
+            if bad == "witness":
+                witness.write_bytes(b"{}")
+            elif bad == "lease":
+                pair(dict(state, lease=None))
+            elif bad:
+                a[a.index("--"+("expected-revision" if bad=="revision" else bad))+1] = "99"
+            before = target.read_bytes(), witness.read_bytes()
+            rc, result, err = invoke(a)
+            _doi2097(rc == 8 and result["dispatch_allowed"] is False and
+                     before == (target.read_bytes(), witness.read_bytes()), (bad, rc, result, err))
+
+
+def _source2097(c):
+    # Cô lập I/O của resolver, còn lại chạy parser, source command và reducer thật.
+    from unittest.mock import patch
+    m = _module1174(c)
+    sd, old = _nen2097(c)
+    image = dict(old, packet=1174, mission=1174, ngu_canh_lease={})
+    target = sd / "wp1174.json"
+    raw = m._1174_bytes(image)
+    target.write_bytes(raw)
+    (sd / "source-policy.lock").touch()
+    limits = {k: old[k] for k in ("attempts_limit", "review_rounds_limit", "codex_review_calls_limit")}
+    authority = dict(verified=dict(lease=old["lease"], context={}), authority=dict(policy=dict(limits=limits)))
+    args = ["begin-attempt", "--packet", "1174", "--provider", EXECUTOR, "--revision", "22",
+            "--generation", "19", "--source-lease-ref", "origin/ops/test", "--source-lease-path", "test.yaml",
+            "--bang-chung-moi-truong", anh_doctor(), *_co2097(c.head(2))]
+    with patch.object(m, "_1174_source_resolve", return_value=authority) as resolve, \
+            patch.object(m, "_kiem_sua_sau_approve", wraps=m._kiem_sua_sau_approve) as guard:
+        out, err = _lenh2097(m, sd, args, 8)
+        result = json.loads(out)
+        assert resolve.call_count == 2 and guard.call_count == 1, (out, err)
+        _doi2097(result["status"] == "UNKNOWN" and result["dispatch_allowed"] is False
+                 and target.read_bytes() == raw and "scoped" in err, "source mở sửa")
+
+
+def _case2097(fn):
+    def case(c):
+        try:
+            fn(c)
+        except Chot2097:
+            raise
+        except Exception as e:
+            raise CliSapDo(str(e)) from e
+    return case
+
+
+for _ten2097, _fn2097 in (("cli", _cli2097), ("mo", _mo2097), ("chan", _chan2097), ("source", _source2097),
+                          ("scoped", lambda c: _current_policy1174(c, sua=True))):
+    CASES.append(("sua2097_"+_ten2097, _case2097(_fn2097)))
+
+for _id2097, _tim2097, _thay2097, _ca2097 in [
+    ("co", "keys.count(f) != 1", "not keys.count(f)", "cli"),
+    ("tat", "self.allow_abbrev = False", "self.allow_abbrev = True", "cli"),
+    ("hex", "not SHA_RE.fullmatch(ns.sua_sau_approve)", "False", "cli"),
+    ("zero", 'ns.sua_sau_approve == "0" * 40', 'False', 'cli'),
+    ("so", 'r"-?[1-9][0-9]{0,9}"', 'r"-?[0-9]{1,10}"', 'cli'),
+    ("lon", 'abs(int(ns.rc_do)) > 4294967295', 'False', 'cli'),
+    ("state", 'st["state"] != "accepted" or n <= 0', 'n <= 0', 'chan'),
+    ("verdict", 'r.get("verdict") != "approve"\n            or last', 'False\n            or last', 'chan'),
+    ("luot", 'r.get("attempt") != n', 'False', 'chan'),
+    ("event", 'any(e.get("event") == "accept" for e in st["history"])', 'False', 'chan'),
+    ("tx", 'globals().get("_1174_TRANSACTION") is not None or _pending_human_lane(st)', '_pending_human_lane(st)', 'chan'),
+    ("attempt_zero", 'or n <= 0 or r.get("attempt")', 'or r.get("attempt")', 'chan'),
+    ("anchor", 'anchor["attempt"] != n or anchor["consumed"]', 'False', 'chan'),
+    ("last", 'last.get("event") != "record_review"', 'False', 'chan'),
+    ("last_sha", 'last.get("reviewed_sha") != head', 'False', 'chan'),
+    ("last_verdict", 'last.get("verdict") != "approve"', 'False', 'chan'),
+    ("stop", '_xet_dung(state_dir, st, "begin-attempt")  # I4', 'pass  # I4', 'chan'),
+    ("bo_dem", 'st["attempts_used"] += 1', 'st["attempts_used"] += 2 if sua else 1', 'mo'),
+    ("quen_head", 'st["reviewing_head_sha"] = None\n    st["attempt_anchor"]', 'st["reviewing_head_sha"] = sua\n    st["attempt_anchor"]', 'mo'),
+    ("quen_event", '"nen": anh["he_dieu_hanh"], **extra', '"nen": anh["he_dieu_hanh"]', 'mo'),
+    ("thieu_finding_ids", 'or type(r.get("finding_ids")) is not list', '', 'chan'),
+    ("trung_lich_su", 'last.get("finding_ids") != r.get("finding_ids")', 'False', 'chan'),
+    ("bo_dung_som", 'if sua and ex.code == RC_ARG:', 'if False:', 'chan'),
+    ("dang_do", 'any(not call["da_dung"] and call["head"] != head for call in st["codex_calls"])', 'False', 'chan'),
+    ("post", 'p["for"] == "reviewing" and p["consumed_by"] is None', 'False', 'chan'),
+    ("vong", 'if st["review_rounds_used"] >= st["review_rounds_limit"]:\n            _die', 'if False:\n            _die', 'chan'),
+    ("goi", 'if _la_codex(st) and st["codex_review_calls_used"] >= st["codex_review_calls_limit"]:', 'if False:', 'chan'),
+    ("ag", 'if _la_codex(st) and st["codex_review_calls_used"] >=', 'if st["codex_review_calls_used"] >=', 'chan'),
+    ("ghi", '_die(RC_TRAN, "mở sửa cần thêm vòng review")', '_save(state_dir, st); _die(RC_TRAN, "mở sửa cần thêm vòng review")', 'chan'),
+    ("sha", 'st["accepted_sha"] = None\n    st["attempts_used"]', 'pass\n    st["attempts_used"]', 'mo'),
+    ("rc", 'rc_do=a.rc_do)', 'rc_do=str(a.rc_do))', 'mo'),
+    ("them", 'extra = {}\n    if sua:', 'extra = {"rc_do": None}\n    if sua:', 'mo'),
+    ("lich_su", 'st["accepted_sha"] = None\n    st["attempts_used"]', 'st["history"].clear()\n        st["accepted_sha"] = None\n    st["attempts_used"]', 'mo'),
+    ("nonce", '"nonce": secrets.token_hex(16),\n                            "consumed"', '"nonce": st["attempt_anchor"]["nonce"] if sua else secrets.token_hex(16),\n                            "consumed"', 'mo'),
+    ("lap", 'e.get("sha_da_duyet") == a.head_sha', 'False', 'mo'),
+    *[(k, 'or head != '+v, 'or False', 'chan') for k,v in (("accepted",'st.get("accepted_sha")'), ("reviewing",'st["reviewing_head_sha"]'), ("reviewed",'r.get("reviewed_sha")'))],
+    *[(k, 'st.get(k) is not None for k in cam', f'st.get(k) is not None for k in cam if k != "{k}"', 'chan')
+      for k in ("moc_connector", "quyet_dinh_p3", "pending_sha", "bien_nhan_approve", "human_acceptance", "scoped_review", "mo_lai_tu", "checkpoint_day")],
+    *[("quyen_"+k, '"begin-attempt": {"attempts_used",', f'"begin-attempt": {{"{k}", "attempts_used",', 'scoped')
+      for k in ("accepted_sha", "scoped_review")],
+]:
+    MUTANTS["sua2097_"+_id2097] = (_tim2097, _thay2097, ["sua2097_"+_ca2097])
 
 
 if __name__ == "__main__":

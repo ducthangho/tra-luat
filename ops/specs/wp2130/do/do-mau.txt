@@ -1,0 +1,14 @@
+8102492564 issue=1995 cat_chu_ky=True lf_truoc_chu_ky=0 dang=rao mapping=True cr=False
+8102790262 issue=1995 cat_chu_ky=True lf_truoc_chu_ky=0 dang=rao mapping=True cr=False
+8103114489 issue=1995 cat_chu_ky=True lf_truoc_chu_ky=0 dang=rao mapping=True cr=False
+8120469704 issue=2051 cat_chu_ky=True lf_truoc_chu_ky=1 dang=rao mapping=True cr=False
+8158395939 issue=2046 cat_chu_ky=True lf_truoc_chu_ky=1 dang=rao mapping=True cr=False
+8158396479 issue=2046 cat_chu_ky=True lf_truoc_chu_ky=1 dang=rao mapping=True cr=False
+8158396979 issue=2046 cat_chu_ky=True lf_truoc_chu_ky=1 dang=rao mapping=True cr=False
+8158901876 issue=2046 cat_chu_ky=True lf_truoc_chu_ky=1 dang=rao mapping=True cr=False
+8158902559 issue=2046 cat_chu_ky=True lf_truoc_chu_ky=1 dang=rao mapping=True cr=False
+8160796940 issue=2124 cat_chu_ky=True lf_truoc_chu_ky=0 dang=rao mapping=True cr=False
+8160797378 issue=2124 cat_chu_ky=True lf_truoc_chu_ky=0 dang=rao mapping=True cr=False
+8160797880 issue=2124 cat_chu_ky=True lf_truoc_chu_ky=0 dang=rao mapping=True cr=False
+8160798363 issue=2124 cat_chu_ky=True lf_truoc_chu_ky=0 dang=rao mapping=True cr=False
+8160798925 issue=2124 cat_chu_ky=True lf_truoc_chu_ky=0 dang=rao mapping=True cr=False

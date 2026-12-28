@@ -1,0 +1,30 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DEEPSEEK-REVIEWER-CODEX-2",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f48eec4a75b94e0e302548b896605807769e14868285c661c205579dea04f3af",
+  "luc": "2026-12-28T14:26:03Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy do_t9.py trên bản sao áp ban-thu-r2.patch: bốn mảnh rc=0, tổng 47/47 đúng registry (46 ds_* + r812_bo_h_check), 62 ca đích; SHA256 packet_loop_test.py b9681777efa1c3c9521ab081a534fc840fdb1cd351884f4d175cf7e71587a39c. --tu-kiem rc=0, 6/6: bác đột biến r1 gây KeyError và bốn lỗi M01; nhận đột biến sai ngữ nghĩa r2. --tat-chot rc=1, 1/6. do_lease.py rc=0, 63 đột biến, 4515 lần kiem(), 0 sập; --gay-sap rc=1. Bằng chứng: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-19d8a4e3/evidence.json. M01 tổng quát vẫn ngoài phạm vi theo §4; không tuyên bố đã sửa M01."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "so-dem-dot-bien-khong-khop-pham-vi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy probe_m01.py trên nền và bản thử r2, mỗi lệnh rc=0. Đối chứng nền 10/10 và ứng viên 12/12 đạt; chèn KeyError lần lượt tại _bieu_dien_duong và _ds_duong cho đúng 8 GIET giả mỗi hàm trên nền, 9 trên bản thử, gồm ds1899_review_0054 và thêm ds1899_review_codex ở bản thử. Khớp đặc tả r2 dòng 31–32. Kết quả: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-19d8a4e3/m01-base/results.json; /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-19d8a4e3/m01-candidate/results.json."
+    }
+  ]
+}

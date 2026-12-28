@@ -1,0 +1,100 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2072
+packet_id: wp2072
+revision: 3
+generation: 1
+lease_id: wp2072-r3-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: gemini-4-neon
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+spec_ref: refs/heads/ops/wp2072-r3-spec@f7b94c1d52250b39f5d3c901ac41bbe727cefa6e
+spec_path: ops/specs/wp2072-r3.md
+spec_hash: d8e8d48817beebca0e81474b02c3ec00b646be641277c53e8b6d58ab922c7a37
+spec_sha256_required: d8e8d48817beebca0e81474b02c3ec00b646be641277c53e8b6d58ab922c7a37
+write_set:
+- .claude/commands/gate-targeted.md
+- .claude/skills/soan-spec/SKILL.md
+- CLAUDE.md
+- docs/PROTOCOL_DA_PHIEN.md
+- docs/THE_VONG_VA_REVIEW.md
+- docs/adr/0072-review-truoc-selftest-va-do-ma-nen-cho-ca-do.md
+write_set_hash: f0e3cffb8f26680db46fd7d6140f26b153ab47d3d0d76094e0ac7fc8eaf1dd62
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-28T00:59:52Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: NGƯỜI_GIỮ 0 cho cả sáu đường dẫn
+branch: agent/wp2072-r3-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 8aec4bc87e43cac11123010365650a0eeca369c4
+start_from_sha: 8aec4bc87e43cac11123010365650a0eeca369c4
+reviewed_sha_required: 8aec4bc87e43cac11123010365650a0eeca369c4
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2072#issuecomment-8134952720
+granted_on_instruction_readback: 'chủ kho 28-12-2026 (07:55 giờ Việt Nam): "2072:
+  miễn CI Windows, full mutant audit, CI hậu merge (chỉ ghi nhận kết qiar, xử lý nếu
+  đỏ). Chỉ chạy test tập trung. Xử lý tiếp theo quy trình"'
+granted_on_instruction_note: không cấp tự merge, tự land, deploy hay LIVE; chạm E5
+  nên vẫn cần chủ kho audit và duyệt merge neo SHA (M7)
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2072#issuecomment-8134952720
+recorded_by: google_antigravity, phiên b8ca87ce-6b84-4e96-a46a-3a3a525c80b8
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-28T00:59:52Z'
+heartbeat_at: '2026-12-28T00:59:52Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-29T00:59:52Z'
+lease_expires_at_utc: '2026-12-29T00:59:52Z'
+packet_attempt: 1
+windows: not_required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: A1 (kiem.py rc 0, 5/5 ĐẠT), A2 (test tập trung tại máy), Codex review
+    mã độc lập approve đúng T trước lần push, A3 (tl.py --selftest sau approve, trước
+    push).
+- id: M-2
+  dieu_kien: 'A4: 5 required check Ubuntu và kiem-lease-pr xanh trên exact T với đủ
+    4 mốc provenance §10.2.2; chủ kho đã miễn CI Windows, full mutant audit, CI hậu
+    merge (vẫn ghi nhận kết quả CI hậu merge, xử lý nếu đỏ); chủ kho audit và duyệt
+    merge neo SHA (E5, M7).'
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+- 'bản ghi hoàn tất M8 và D10 đăng lên #2072; ghi nhận kết quả CI hậu merge dù đã
+  miễn'
+pham_vi_e: 'Không chạm E4. Coi là chạm E5; chủ kho đã duyệt băm và cho xử lý tiếp
+  theo quy trình tại #issuecomment-8134952720; audit và duyệt merge neo SHA vẫn do
+  chủ kho.'

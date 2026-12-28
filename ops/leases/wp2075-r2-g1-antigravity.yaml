@@ -47,8 +47,8 @@ mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#i
 leased_at_utc: '2026-12-27T18:44:13Z'
 heartbeat_at: '2026-12-27T18:44:13Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-28T06:44:13Z'
-lease_expires_at_utc: '2026-12-28T06:44:13Z'
+lease_until: '2026-12-28T03:04:20Z'
+lease_expires_at_utc: '2026-12-28T03:04:20Z'
 max_run_minutes: 90
 packet_attempt: 1
 depends_on:
@@ -93,3 +93,7 @@ land_obligations:
 mission_revision: 1
 plan_hash: de906e5fdcf60344a8dbfcb271b66b0fc990d8cdbd525a8e2df494dde2085993
 requires_live: false
+status: withdrawn
+withdrawn_at_utc: '2026-12-28T03:04:20Z'
+withdrawn_reason: 'M8 PR #2083 merged 2856e874792548aa388e255fc1ac7dc3dfac2d86, focused
+  test 108/108. https://github.com/ducthangho/tra-luat/issues/2075#issuecomment-8137432614'

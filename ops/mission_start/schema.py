@@ -99,10 +99,11 @@ E4_ACTIVATION = _spec("repo:repo mission_id:text revision:int1 plan_hash:hex64 c
 MISSION_CANCELLED = _spec("repo:repo mission_id:text reason:text", "mission_cancelled.v1")
 MCR_APPROVED = _spec("repo:repo mission_id:text supersedes_revision:int1", "mcr_approved.v1", decision=_one_of("approved"),
                      change_request_id=lambda v: _matches(r"mcr-[A-Za-z0-9_.-]+-[1-9][0-9]*")(v) or v in MCR_LITERAL_IDS)
-# v1.wp2038 (E5 #2038, MCR-2009-001), #2053 (MCR-2009-002), MCR-2009-003, MCR-2009-004, MCR-2009-005 & MCR-2009-006 — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
+# v1.wp2038 (E5 #2038, MCR-2009-001), #2053 (MCR-2009-002), MCR-2009-003, MCR-2009-004, MCR-2009-005, MCR-2009-006 & MCR-2009-007 — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
 MCR_LITERAL_IDS = {"mcr-2009-001": ("ducthangho/tra-luat", "gh-2009", 2), "mcr-2009-002": ("ducthangho/tra-luat", "gh-2009", 3),
                    "mcr-2009-003": ("ducthangho/tra-luat", "gh-2009", 4), "mcr-2009-004": ("ducthangho/tra-luat", "gh-2009", 5),
-                   "mcr-2009-005": ("ducthangho/tra-luat", "gh-2009", 6), "mcr-2009-006": ("ducthangho/tra-luat", "gh-2009", 7)}
+                   "mcr-2009-005": ("ducthangho/tra-luat", "gh-2009", 6), "mcr-2009-006": ("ducthangho/tra-luat", "gh-2009", 7),
+                   "mcr-2009-007": ("ducthangho/tra-luat", "gh-2009", 8)}
 TRANSITION_KEYS = ("change_request_id", "from_revision", "from_plan_hash", "to_revision", "to_plan_hash")
 TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
     "change_request_id": "mcr-2009-001", "from_revision": 2, "from_plan_hash": "56fe1b2cbabf5dba7dbbe44ef12aba6a21c5e827858291d1444af9e11407b440",
@@ -181,9 +182,22 @@ R8_TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
     "r2_decision": [8113469181, "ee9cd8a1b2ba4e306f133f94ce7ecab14ece45c6713a375879087e673417e71b"],
     "sources": {"approval": [8145451398, "fa450acbf9f1f89e44fdc4be33833b8d92a8ed4bebf23b1f0545ff5c4a41c616"],
                 "dossier": [8145452105, "e09dc0d15ef439e9552ed7efff94cb94b84d8ba3b229be0f1a44a590733ada62"]}}}
+# MCR-2009-007: đúng một bước R8 -> R9; thay wp2033 bằng wp2110 G1; giữ wp2098 G1, wp2032 G4 và wp2068 G5 đã tích hợp, ba seed còn lại G2; không vô hiệu lease trong transition.
+R9_TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
+    "change_request_id": "mcr-2009-007", "from_revision": 8, "from_plan_hash": "c2e80dda361e71fa639a1c2e77bbafa509d6131ccfa79da9af29887e8457457d",
+    "to_revision": 9, "to_plan_hash": "44805f39c73f3996fbd8b26bbccada6d8b0e52d7473fad13b522c949b7b2bbe9", "cancelled": ["wp2004", "wp2008", "wp2031", "wp2033", "wp2034"],
+    "eligible": ["wp2032", "wp2068"], "seed_generation": {"wp2068": 5, "wp2032": 4, "wp2110": 1, "wp2098": 1, "wp2035": 2, "wp2006": 2, "wp2007": 2},
+    "leases": [],
+    "lease_heads": {},
+    "r8_event": [8147937991, "e6025372314ac667a125e3b0d535d51919764af61e7271834de448363e29e0f9"],
+    "r8_projection": [8113489289, "e79932a66f436547ba86453811c5fe5c673025a96890d11c8c846335e6406121"],
+    "r8_decision": [8147928445, "4831e1736d9411b063a6c96f89494305cdb52e5eea4e0ad413c399e154796d14"],
+    "r2_decision": [8113469181, "ee9cd8a1b2ba4e306f133f94ce7ecab14ece45c6713a375879087e673417e71b"],
+    "sources": {"approval": [8150391310, "e9d671985031fcac191f21a234980ee48097248b97c3adb1c590786d8f256131"],
+                "dossier": [8150391940, "1c65ae98a4eb922da77f25107d080e332495318970e0c54cb6106464e1784b01"]}}}
 def transition_chain(repo, mission_id):
     chain = ()
-    for table in (TRANSITIONS, FOLLOWUP_TRANSITIONS, R5_TRANSITIONS, R6_TRANSITIONS, R7_TRANSITIONS, R8_TRANSITIONS):
+    for table in (TRANSITIONS, FOLLOWUP_TRANSITIONS, R5_TRANSITIONS, R6_TRANSITIONS, R7_TRANSITIONS, R8_TRANSITIONS, R9_TRANSITIONS):
         step = table.get((repo, mission_id))
         if step is None: break
         if chain and (step["from_revision"], step["from_plan_hash"]) != (chain[-1]["to_revision"], chain[-1]["to_plan_hash"]): break

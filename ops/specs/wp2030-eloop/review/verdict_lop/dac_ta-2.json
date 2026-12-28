@@ -1,0 +1,63 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-eloop",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "ab009d197c7b641527d9f0f0ee0303f6ceb9d1bb8069dcf684a2f863de010346",
+ "luc": "2026-12-28T08:19:12Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "GPT-6"
+ },
+ "nguon": "ops/specs/wp2030-eloop/review/dac-ta-luot-2.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f05",
+   "muc": "P2",
+   "class_slug": "do-phu-mau"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "chung-cu-tai-hien",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "giao-dien-bo-bao",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "f05",
+   "class_slug": "do-phu-mau",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "old.py và more.py: 4/5 bị giết. Giới hạn d02/d39 vẫn sống, một ELOOP d07 mắt 25 làm đỏ. measure.py và deep.py: EIO scandir chỉ chạm 2/30 đường, đột biến gọi lại EIO sâu làm xanh giả."
+  },
+  {
+   "finding_id_truoc": "f06",
+   "class_slug": "chung-cu-tai-hien",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "data.py xác minh 6 lượt ELOOP, 4 chỉ is_dir, 30 đạt, mount tối thiểu 191/314. replay.py tiêm 16 vị trí trên 10 lượt, EIO đỏ cả hai chế độ, ELOOP chỉ đạt khi bọc. Đối chiếu cây ghim trên hai nền khớp."
+  },
+  {
+   "finding_id_truoc": "f09",
+   "class_slug": "giao-dien-bo-bao",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "old.py tiêm EIO và ELOOP tại next thứ hai ở d02 mắt 25, cả hai chế độ đều đỏ, mở và đóng đúng một lần. measure.py xác nhận lỗi đóng vẫn thoát ra."
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2100"
+revision: 3
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T10:47:17Z"
+sha: "ca9e3adde9c3f5e1933c320cc6829adfb750a055"
+spec_sha256: "17e17dc93c5bb9c535e62d266ef97a80e1e2e53e9e964c04da2ddc1d91fa002e"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2100#issuecomment-8147689405"}]
+phep_do: [{"lenh": "m12m qua boc.nap, phép is_dir ném PermissionError (verdict lượt 2, F01)", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — gọi thẳng công cụ thì cả ba phép đạt; qua bộ bọc ngoài kho, lần quét nguon_chung đọc lại mục lỗi và dừng cả lượt (rc 1, không biên nhận, không gỡ gì); quyết: không đổi mã, không sửa bộ bọc trong packet này vì ngoài write set, thu hẹp lời hứa của đặc tả về đường gọi thẳng, ghi giới hạn, chuyển phần chữa sang #1997"}]
+hoan_tac: "quay về câu chữ của r3"

@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2100",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "17e17dc93c5bb9c535e62d266ef97a80e1e2e53e9e964c04da2ddc1d91fa002e",
+  "luc": "2026-12-28T10:45:14Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2100/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "mo-ta-pham-vi-bo-kiem-trong-issue",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mo-ta-ngoai-le-bo-boc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-pham-vi-bo-kiem-trong-issue",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "m12m trực tiếp đạt rc 0, giữ ghi_chu [Errno 13] gia và dọn z_dat. Qua boc.nap, nguon_chung gọi lại Path.is_dir và ném PermissionError: lệnh con rc 1, không có biên nhận, z_dat còn, ca rc 3."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "mo-ta-ngoai-le-bo-boc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "m14 qua boc.nap đạt rc 0. G4 khớp dai/xoa_cay. Mô phỏng ba dạng tên với mock sẵn của m14d đều loi_goc=True, goi_xoa=0, ca rc 0."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "mo-ta-pham-vi-bo-kiem-trong-issue",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Bản chụp Issue thêm m12m và theo_* nhưng còn thiếu quet_dung_ca_luot và quet_chi_boc_lstat. Hai đột biến mới đều GIET khi chạy lại."
+    }
+  ]
+}

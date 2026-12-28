@@ -145,6 +145,31 @@ def r7_payload():
               "spec_sha256": s["spec_hash"], "depends_on": s["dependencies"]} for s in plan["seeds"]]
     return {"schema": "mcr_install_payload.v1", "plan_line": R7_PLAN_LINE, "cancelled": ["wp2004", "wp2008", "wp2031"], "eligible": ["wp2032", "wp2068"], "seeds": seeds,
             "invalidated_leases": [{"lease_id": "wp2032-r3-g3-codex", "packet_id": "wp2032", "generation": 3}]}
+# MCR-2009-006: dòng plan R8 nguyên văn từ payload.json (băm c2e80dda…); thay wp2034 bằng wp2098 G1, wp2033 G3; giữ wp2032 G4 và wp2068 G5, ba seed còn lại G2; không vô hiệu lease trong transition.
+R8_PLAN_LINE = (R6_PLAN_LINE
+                .replace("implementation only, wp2068 wp2032 wp2033 wp2034 wp2035 share", "implementation only, wp2068 wp2032 wp2033 wp2098 wp2035 share", 1)
+                .replace('"change_request_id":"mcr-2009-004"', '"change_request_id":"mcr-2009-006"', 1)
+                .replace("wp2032 → wp2034.", "wp2032 → wp2098.", 1)
+                .replace("Chủ kho đã chỉ định Codex thực hiện wp2032 và wp2034 theo ADR-0045. Ghi trong từng lease, Google Antigravity (Gemini Helium High) review độc lập wp2032, Claude Code Opus review độc lập wp2034, human_audited và human readback đúng SHA trước land. wp2007 vẫn hoãn.",
+                         "Giữ lịch sử ADR-0045 của wp2032. wp2098 cần chủ kho chỉ định riêng Codex theo ADR-0045 trước khi kích hoạt, Antigravity Gemini Helium High review độc lập, human_audited và human readback đúng SHA trước land. wp2007 vẫn hoãn.", 1)
+                .replace("wp2033 bị chặn. Đặc tả R2 của wp2033 chỉ để tham chiếu, chưa cấp quyền. Chỉ soạn và review revision mới sau khi wp2068 đã tích hợp và nhả lease. Ghim đúng SHA tích hợp và phụ thuộc wp2068 trước khi cập nhật hồ sơ và xét cấp việc. Giữ nguyên G3 của wp2032, không tái cấp hoặc thi công lại.",
+                         'wp2068 và wp2032 đã tích hợp, không cấp lại. wp2033 R3 phụ thuộc wp2068 và wp2098 R2 kế nhiệm wp2034 phụ thuộc wp2032, cùng ghim nền 83e45c5914ae6f122a21261b12dc49787f27bc03. Trước cấp từng lease phải có phê duyệt, xác minh nhả quyền cũ, drift và loại trừ toàn kho. Claude Code Opus chỉ dự phòng khi có quyết định chuyển vai. Giữ lịch sử, không tự chuyển miễn riêng SHA. Áp ADR-0072 theo phạm vi hiệu lực. Không giao wp2035 hoặc phần b trong lượt này.","wp2007 chỉ đổi liên kết phụ thuộc dự kiến sang wp2098. R2 của wp2007 chỉ để tham chiếu, tiếp tục hoãn, phải duyệt revision và generation mới trước khi cấp việc. Không tự áp ngoại lệ ADR-0045 sang ID mới. Giữ nguyên quyền và giới hạn các phần còn lại.', 1)
+                .replace('{"dependencies":["wp2068"],"estimated_added_lines":[276,330],"exception":null,"executor":"Claude Code Opus","packet_id":"wp2033","packet_issue":2033,"phase":"P5a2","review_class":"sensitive","reviewer":"Codex","revision":2,"source":"ops/specs/wp2033-r2.md","spec_base":"e287652d1c4f75a5b5bb40cefb6ddf544819c679","spec_commit":"a3e333d90942150a57cf2039f34d447bbcd2c141","spec_hash":"70bcedb1746f2bacfe0f80225db608c99ac55a6fe551121d272bb2fcaccae164","spec_ref":"refs/heads/ops/wp2033-p5a2-spec-r2-mcr1","spec_tree":"d2ab3c6604a0c3f38ac5a75bccfc78de2c922150","write_set":["ops/do_chon_ca_g5.py"]}',
+                         '{"dependencies":["wp2068"],"estimated_added_lines":[276,330],"exception":null,"executor":"Google Antigravity (Gemini Helium High)","packet_id":"wp2033","packet_issue":2033,"phase":"P5a2","review_class":"sensitive","reviewer":"Codex","revision":3,"source":"ops/specs/wp2033-r3.md","spec_base":"83e45c5914ae6f122a21261b12dc49787f27bc03","spec_commit":"d147afd4db4fc33fff37aca4e2e0b3751ba3292d","spec_hash":"c8676796f749fe5a61bbef4f1acbfbb67c5fec2897a61b182ec5119a237b1f2c","spec_ref":"refs/heads/ops/wp2033-p5a2-spec-r3-mcr6","spec_tree":"d5cbf507d822ed083b0965cae2d4d28d4506dd88","write_set":["ops/do_chon_ca_g5.py"]}', 1)
+                .replace('{"decision_url":"https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8114333615","dependencies":["wp2032"],"estimated_added_lines":[150,251],"exception":"ADR-0045 owner designation","executor":"Codex","human_audit_required":true,"packet_id":"wp2034","packet_issue":2034,"phase":"P6a2","review_class":"sensitive","reviewer":"Claude Code Opus","revision":3,"source":"ops/specs/wp2034-r3.md","spec_base":"e287652d1c4f75a5b5bb40cefb6ddf544819c679","spec_commit":"0ee58f4326d7ff78ac61a1e8351de84ff5a9fbf9","spec_hash":"8b3324a73b5e872bde331bbb5a995921db306506371d07812bd358a2b2e01107","spec_ref":"refs/heads/ops/wp2034-p6a2-spec-r3-mcr1","spec_tree":"a91d4cdecf2318058ac0131d3d3a4cb0909c7a50","write_set":["ops/do_tai_dung_ci.py"]}',
+                         '{"dependencies":["wp2032"],"estimated_added_lines":[150,251],"exception":"ADR-0045 owner designation required for wp2098 before activation. Preserve wp2034 history, F3 and F5 per ADR-0069 Q3.","executor":"Codex","human_audit_required":true,"packet_id":"wp2098","packet_issue":2098,"phase":"P6a2","review_class":"sensitive","reviewer":"Google Antigravity (Gemini Helium High)","revision":2,"source":"ops/specs/wp2098-r2.md","spec_base":"83e45c5914ae6f122a21261b12dc49787f27bc03","spec_commit":"3d4cf944844c074eba75450fb5cdeea01c521584","spec_hash":"5354f27c3560648c03e12e5c6b7f868dc704897afc341b5095338591f71b48e4","spec_ref":"refs/heads/ops/wp2098-p6a2-spec-r2-mcr6","spec_tree":"5b47f87214f1be33a2d8104d96db7bb1e74b9b75","write_set":["ops/do_tai_dung_ci.py"]}', 1)
+                .replace('"dependencies":["wp2034"]', '"dependencies":["wp2098"]', 1)
+                .replace('"superseded":["wp2008","wp2004","wp2031"]', '"superseded":["wp2008","wp2004","wp2031","wp2034"]', 1)
+                .replace('"wave_1":["wp2068","wp2032","wp2033","wp2034","wp2035"]', '"wave_1":["wp2068","wp2032","wp2033","wp2098","wp2035"]', 1))
+R8_FACTS = [("wp2068", 1, 5, [], "d2306528"), ("wp2032", 3, 4, [], "4595f549"), ("wp2033", 3, 3, ["wp2068"], "c8676796"), ("wp2098", 2, 1, ["wp2032"], "5354f27c"),
+            ("wp2035", 2, 2, ["wp2033"], "7cfca5f1"), ("wp2006", 2, 2, ["wp2035"], "f424a5a0"), ("wp2007", 2, 2, ["wp2098"], "97656a32")]
+R8_GEN = {"wp2068": 5, "wp2032": 4, "wp2033": 3, "wp2098": 1, "wp2035": 2, "wp2006": 2, "wp2007": 2}
+def r8_payload():
+    plan = json.loads(R8_PLAN_LINE)["packet_plan"]
+    seeds = [{"packet_id": s["packet_id"], "revision": s["revision"], "generation": R8_GEN[s["packet_id"]], "spec_ref": s["spec_ref"], "spec_commit": s["spec_commit"], "spec_path": s["source"],
+              "spec_sha256": s["spec_hash"], "depends_on": s["dependencies"]} for s in plan["seeds"]]
+    return {"schema": "mcr_install_payload.v1", "plan_line": R8_PLAN_LINE, "cancelled": ["wp2004", "wp2008", "wp2031", "wp2034"], "eligible": ["wp2032", "wp2068"], "seeds": seeds,
+            "invalidated_leases": []}
 
 class MissionStartTest(unittest.TestCase):
     m = load_stack()
@@ -823,7 +848,7 @@ class MissionStartTest(unittest.TestCase):
                  and found["sources"] == {"approval": [8123157825, "6de140d99904283559520a295c53f2f8e751b8f6d59cb80d31c6996e562c4170"],
                                           "dossier": [8123158254, "df9862abf6cdd1fba4da4140eebf52c4d02e8af0fe16bce02551febbd1094cf8"]}
                  and found["lease_heads"] == {"wp2031-r3-g3-google_antigravity": "370f9df3e9e288c004360ae6c1bafbf681b46b7f"}, "mcr_r5_sources")
-        self.chk([step["change_request_id"] for step in S.transition_chain(REPO, "gh-2009")] == ["mcr-2009-001", "mcr-2009-002", "mcr-2009-003", "mcr-2009-004", "mcr-2009-005"], "mcr_r5_chain_len")
+        self.chk([step["change_request_id"] for step in S.transition_chain(REPO, "gh-2009")] == ["mcr-2009-001", "mcr-2009-002", "mcr-2009-003", "mcr-2009-004", "mcr-2009-005", "mcr-2009-006"], "mcr_r5_chain_len")
         bad = [lambda p: p["seeds"][0].update(generation=3), lambda p: p["seeds"][1].update(generation=4), lambda p: p["seeds"][2].update(generation=3),
                lambda p: p["seeds"][0].update(spec_sha256="f" * 64), lambda p: p["invalidated_leases"][0].update(lease_id="wp2031-r2-g2-claude"),
                lambda p: p["invalidated_leases"][0].update(generation=2), lambda p: p["invalidated_leases"].append({"lease_id": "wp2032-r3-g3-codex", "packet_id": "wp2032", "generation": 3}),
@@ -1027,7 +1052,7 @@ class MissionStartTest(unittest.TestCase):
                  and found["sources"] == {"approval": [8125565172, "ac3c5ebd4957ab3b507a7bb741cf5bf838844cc12b6f85eae76f1baa47438e05"],
                                           "dossier": [8125565567, "400317f554ed808d52b549e3af1e461fe52c53abae31dda2dd8e9c714c75be87"]}
                  and found["lease_heads"] == {"wp2031-r3-g4-google_antigravity": "d70b7cf0289de2411d1d22664cd7e0b8e0cefb09"}, "mcr_r6_sources")
-        self.chk([step["change_request_id"] for step in S.transition_chain(REPO, "gh-2009")] == ["mcr-2009-001", "mcr-2009-002", "mcr-2009-003", "mcr-2009-004", "mcr-2009-005"], "mcr_r6_chain_len")
+        self.chk([step["change_request_id"] for step in S.transition_chain(REPO, "gh-2009")] == ["mcr-2009-001", "mcr-2009-002", "mcr-2009-003", "mcr-2009-004", "mcr-2009-005", "mcr-2009-006"], "mcr_r6_chain_len")
         bad = [lambda p: p["seeds"][0].update(generation=4), lambda p: p["seeds"][1].update(generation=4), lambda p: p["seeds"][2].update(generation=3),
                lambda p: p["seeds"][2].update(depends_on=[]), lambda p: p["seeds"][0].update(spec_sha256="f" * 64),
                lambda p: p["invalidated_leases"][0].update(lease_id="wp2031-r3-g3-google_antigravity"), lambda p: p["invalidated_leases"][0].update(generation=3),
@@ -1243,7 +1268,7 @@ class MissionStartTest(unittest.TestCase):
                  and found["sources"] == {"approval": [8138564963, "c29f06775c33db11e0465b732486648893b82344d5d0b6422cc859fd75c9e97b"],
                                           "dossier": [8138565428, "68c13eaa8ef605c68b6f59b1067164142df3aea22b1686c07d841ee9a861ac78"]}
                  and found["lease_heads"] == {"wp2032-r3-g3-codex": "062a6f0e12619ed4e832a4193a61521827fd9a99"}, "mcr_r7_sources")
-        self.chk([step["change_request_id"] for step in S.transition_chain(REPO, "gh-2009")] == ["mcr-2009-001", "mcr-2009-002", "mcr-2009-003", "mcr-2009-004", "mcr-2009-005"], "mcr_r7_chain_len")
+        self.chk([step["change_request_id"] for step in S.transition_chain(REPO, "gh-2009")] == ["mcr-2009-001", "mcr-2009-002", "mcr-2009-003", "mcr-2009-004", "mcr-2009-005", "mcr-2009-006"], "mcr_r7_chain_len")
         bad = [lambda p: p["seeds"][0].update(generation=6), lambda p: p["seeds"][1].update(generation=3), lambda p: p["seeds"][2].update(generation=3),
                lambda p: p["seeds"][2].update(depends_on=[]), lambda p: p["seeds"][1].update(spec_sha256="f" * 64),
                lambda p: p["invalidated_leases"][0].update(lease_id="wp2031-r3-g4-google_antigravity"), lambda p: p["invalidated_leases"][0].update(generation=2),
@@ -1421,6 +1446,227 @@ class MissionStartTest(unittest.TestCase):
         hook = lambda boundary: swap_projection(w.channel, d["projection"], True) if boundary == "after_projection_before_readback" else None
         self.chk(w.run(transition=tr, test_hook=hook) == ("AMBIGUOUS", False)
                  and w.worker("doc", transition=tr).readback(self.pair(w))[0] is False, "mcr_r7_proj_swapped_after_patch")
+        self.doCleanups()
+    # --- MCR-2009-006: chuyển tiếp R7 -> R8 trên chuỗi bất biến R2 -> R3 -> R4 -> R5 -> R6 -> R7 -> R8 ---
+    def mcr_r8_world(self, tweak=None, **changes):
+        world, r7_tr, r6_tr, r5_tr, r4_tr, r3_tr, r7_ids = self.mcr_r7_world()
+        S, ch = self.m.schema, world.channel
+        self.chk(world.run(transition=r7_tr) == ("INSTALLED", False), "mcr_r8_setup_r7")
+        r7_event_id = ch.comments[[i for i, item in enumerate(ch.comments) if '"event_type":"install"' in item["body"]][-1]]["id"]
+        r7_proj_id, r7_dec_id = r7_ids["projection"], r7_ids["decision"]
+        payload = r8_payload()
+        if tweak: tweak(payload)
+        for oid, body in ((8145451398, "#2009 duyệt kế hoạch R8"), (8145452105, "#2009 hồ sơ MCR R8")): ch.add(body, oid=oid)
+        raw = lambda oid: S.raw_utf8_sha256(ch.get(oid)["body"])
+        r8_found = {**S.R8_TRANSITIONS[(REPO, "gh-2009")], "r7_event": [r7_event_id, raw(r7_event_id)], "r7_projection": [r7_proj_id, raw(r7_proj_id)],
+                    "r7_decision": [r7_dec_id, raw(r7_dec_id)], "r2_decision": [r7_ids["r2_decision"], raw(r7_ids["r2_decision"])],
+                    "sources": {"approval": [8145451398, raw(8145451398)], "dossier": [8145452105, raw(8145452105)]}}
+        for patcher in (mock.patch.dict(S.R8_TRANSITIONS, {(REPO, "gh-77"): r8_found}), mock.patch.dict(S.MCR_LITERAL_IDS, {"mcr-2009-006": (REPO, "gh-77", 7)})):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        def decide(command_id="i8", approved_block=None, **over):
+            record = {"schema": "mcr_install.v1", "repo": REPO, "mission_id": "gh-77", **{key: r8_found[key] for key in S.TRANSITION_KEYS}, "command_id": command_id,
+                      "payload_sha256": S.canonical_sha256(payload), "master_sha": "c" * 40, "code_commit_sha": "c" * 40, "code_tree_sha": "d" * 40,
+                      "expires_at_utc": L2.CLOSE, "decision": "approved", **over}
+            mcr = approved_block if approved_block is not None else f"schema: mcr_approved.v1\nrepo: {REPO}\nmission_id: gh-77\nchange_request_id: mcr-2009-006\nsupersedes_revision: 7\ndecision: approved"
+            yaml = "\n".join(f"{key}: {value}" for key, value in record.items())
+            head = f"Duyệt E4/E5 R8 install\n```yaml\n{mcr}\n```\n" if mcr else "Duyệt E4/E5 R8 install\n"
+            decision = ch.add(f"{head}```yaml\n{yaml}\n```")
+            return decision, {"decision_url": ch.get(decision)["html_url"], "payload": payload, "verify_world": lambda *args: None, "identity": ("c" * 40, "d" * 40)}
+        decision, transition = decide(**changes)
+        return world, transition, r7_tr, r6_tr, r5_tr, r4_tr, r3_tr, {**r7_ids, "decision": decision, "r7_event": r7_event_id, "r7_decision": r7_dec_id,
+                                                                     "approval": 8145451398, "dossier": 8145452105, "decide": decide}
+    def test_MCR_r8_real_pins(self):
+        S = self.m.schema
+        found, payload = S.R8_TRANSITIONS[(REPO, "gh-2009")], r8_payload()
+        self.chk(S.raw_utf8_sha256(R8_PLAN_LINE) == found["to_plan_hash"] and S.check_install_payload(payload, found) == payload, "mcr_r8_plan")
+        self.chk([(s["packet_id"], s["revision"], s["generation"], s["depends_on"], s["spec_sha256"][:8]) for s in payload["seeds"]] == R8_FACTS, "mcr_r8_seeds")
+        self.chk(payload["eligible"] == ["wp2032", "wp2068"] and payload["cancelled"] == ["wp2004", "wp2008", "wp2031", "wp2034"]
+                 and payload["invalidated_leases"] == [] and found["leases"] == [] and found["lease_heads"] == {}, "mcr_r8_scope")
+        self.chk(found["r7_event"] == [8139093055, "2f9838129096a120cf921d885df6da002f4df39bc94f07ff932c1982961fd596"]
+                 and found["r7_projection"] == [8113489289, "6be8c781d5bc3cc8adcbe316e9b1f8f2a8cd52c697009308b74ee13fc9ba3f3b"]
+                 and found["r7_decision"] == [8139088634, "15c8671c7c4702b657c2d025123e5ddd218c4b4e811883b67852ffcc26b561c7"]
+                 and found["r2_decision"] == [8113469181, "ee9cd8a1b2ba4e306f133f94ce7ecab14ece45c6713a375879087e673417e71b"]
+                 and found["sources"] == {"approval": [8145451398, "fa450acbf9f1f89e44fdc4be33833b8d92a8ed4bebf23b1f0545ff5c4a41c616"],
+                                          "dossier": [8145452105, "e09dc0d15ef439e9552ed7efff94cb94b84d8ba3b229be0f1a44a590733ada62"]}, "mcr_r8_sources")
+        self.chk([step["change_request_id"] for step in S.transition_chain(REPO, "gh-2009")] == ["mcr-2009-001", "mcr-2009-002", "mcr-2009-003", "mcr-2009-004", "mcr-2009-005", "mcr-2009-006"], "mcr_r8_chain_len")
+        bad = [lambda p: p["seeds"][0].update(generation=6), lambda p: p["seeds"][1].update(generation=3), lambda p: p["seeds"][2].update(generation=2),
+               lambda p: p["seeds"][3].update(generation=2), lambda p: p["seeds"][4].update(generation=3), lambda p: p["seeds"][2].update(depends_on=[]),
+               lambda p: p["seeds"][6].update(depends_on=["wp2034"]), lambda p: p["seeds"][3].update(spec_sha256="f" * 64),
+               lambda p: p["seeds"][2].update(spec_ref="refs/heads/ops/wp2033-p5a2-spec-r2-mcr1"),
+               lambda p: p["invalidated_leases"].append({"lease_id": "wp2032-r3-g3-codex", "packet_id": "wp2032", "generation": 3}),
+               lambda p: p["invalidated_leases"].append({"lease_id": "wp2034-r3-g2-codex", "packet_id": "wp2034", "generation": 2}),
+               lambda p: p.update(eligible=["wp2032"]), lambda p: p.update(cancelled=["wp2004", "wp2008", "wp2031"]), lambda p: p.update(plan_line=R7_PLAN_LINE)]
+        for change in bad:
+            p = r8_payload()
+            change(p)
+            self.refuses(S.SchemaError, lambda: S.check_install_payload(p, found), "mcr_r8_closure")
+    def test_MCR_r8_git_world_and_literal_id(self):
+        S, found, payload = self.m.schema, self.m.schema.R8_TRANSITIONS[(REPO, "gh-2009")], r8_payload()
+        for seed in payload["seeds"]: seed["spec_sha256"] = sha256(b"spec").hexdigest()
+        def world(heads=None, blob=0, listing=0):
+            # Không có lease ref trong R8; chỉ kiểm master và bảy đặc tả trên một snapshot origin.
+            refs = {"refs/heads/master": "c" * 40, **{s["spec_ref"]: s["spec_commit"] for s in payload["seeds"]}, **(heads or {})}
+            calls = []
+            def run(command, **options):
+                calls.append(command[3])
+                if command[3] == "ls-remote": return types.SimpleNamespace(returncode=listing, stdout="\n".join(f"{v}\t{k}" for k, v in refs.items()).encode())
+                return types.SimpleNamespace(returncode=blob, stdout=b"spec")
+            return self.m.cli.git_world(payload, {"master_sha": "c" * 40}, found, run), calls.count("ls-remote")
+        self.chk(world() == (None, 1), "mcr_r8_git_ok_without_lease_refs")
+        for bad in ({"heads": {"refs/heads/master": "0" * 40}}, {"heads": {payload["seeds"][2]["spec_ref"]: "0" * 40}},
+                    {"heads": {payload["seeds"][3]["spec_ref"]: "0" * 40}}, {"blob": 128}, {"listing": 128}):
+            self.chk(world(**bad)[0] is not None, "mcr_r8_git_refuse", str(bad))
+        url = f"https://github.com/{REPO}/issues/2009#issuecomment-1"
+        def verdict(cid, repo=REPO, mission="gh-2009", rev=7):
+            body = f"```yaml\nschema: mcr_approved.v1\nrepo: {repo}\nmission_id: {mission}\nchange_request_id: {cid}\nsupersedes_revision: {rev}\ndecision: approved\n```"
+            try: S.scan_revocations([{"id": 1, "body": body, "created_at": NOW, "updated_at": NOW, "user": {"login": OWNER, "type": "User"}}], url, REPO, mission, 7)
+            except S.Reject as exc: return exc.code
+            except S.Hold: return "hold"
+        self.chk(verdict("mcr-2009-006") == "revoked", "mcr_r8_literal_ok")
+        for cid, extra in (("mcr-2009-007", {}), ("mcr-2009-006", {"rev": 6}), ("mcr-2009-006", {"mission": "gh-2010"}), ("mcr-2009-006", {"repo": "khac/repo"})):
+            self.chk(verdict(cid, **extra) == "hold", "mcr_r8_literal_closed", f"{cid} {extra}")
+    def test_MCR_r8_install_and_refusals(self):
+        world, r8_tr, r7_tr, r6_tr, r5_tr, r4_tr, r3_tr, ids = self.mcr_r8_world()
+        ch, S = world.channel, self.m.schema
+        r7_pair = self.pair(world)
+        readers = [world.worker(f"doc{n}", transition=tr) for n, tr in ((3, r3_tr), (4, r4_tr), (5, r5_tr), (6, r6_tr), (7, r7_tr), (8, r8_tr))]
+        self.chk(readers[4].readback(r7_pair) == (True, "ok") and readers[5].readback(r7_pair)[0] is False, "mcr_r8_before_readback")
+        worker = world.worker(transition=r8_tr)
+        self.chk(worker.run() == ("INSTALLED", False) and worker.lease_readback == (True, "ok"), "mcr_r8_install", f"{worker.lease_readback} {worker.observations}")
+        r8_pair = self.pair(world)
+        event, proj = r8_pair
+        pt = event["checkpoint"]
+        self.chk(len(ch.objects("state_event")) == 7 and len(ch.objects("state_projection")) == 1 and proj["checkpoint"] == pt
+                 and (pt["revision"], pt["state_revision"], pt["activated_at_utc"], pt["budget_used"], pt["plan_hash"]) == (8, 7, r7_pair[0]["activated_at_utc"], USED, S.raw_utf8_sha256(R8_PLAN_LINE))
+                 and event["prev_event_hash"] == r7_pair[0]["event_hash"] and proj["command_id"] == "i8" and world.state("fence.json")["dispatch_locked"] is False, "mcr_r8_chain")
+        self.chk([(a["role"], a["object_id"]) for a in event["anchors"]] == [("decision", str(ids["decision"])), ("approval", "8145451398"), ("dossier", "8145452105")], "mcr_r8_anchors")
+        writes = len(ch.writes())
+        self.chk(world.run("w2", transition=r8_tr) == ("IDLE", False) and len(ch.writes()) == writes, "mcr_r8_idempotent")
+        self.chk(readers[5].readback(r8_pair) == (True, "ok") and readers[5].readback(r7_pair)[0] is False
+                 and all(r.readback(r8_pair)[0] is False for r in readers[:5])
+                 and all(world.run("w3", transition=tr) == ("HOLD", False) for tr in (r7_tr, r6_tr, r5_tr, r4_tr, r3_tr)) and len(ch.writes()) == writes, "mcr_r8_no_replay")
+        for lease in (["wp2004-r1-g1-codex", 1], ["wp2008-r1-g1-claude", 1], ["wp2031-r2-g2-claude", 2], ["wp2032-r3-g2-codex", 2],
+                      ["wp2031-r3-g3-google_antigravity", 3], ["wp2031-r3-g4-google_antigravity", 4], ["wp2032-r3-g3-codex", 3]):
+            self.chk(readers[5].readback(r8_pair, lease=lease)[0] is False, "mcr_r8_voided_lease", str(lease))
+        for lease in (["wp2068-r1-g5-google_antigravity", 5], ["wp2032-r3-g4-codex", 4], ["wp2033-r3-g3-google_antigravity", 3], ["wp2098-r2-g1-codex", 1], ["wp2035-r2-g2", 2]):
+            self.chk(readers[5].readback(r8_pair, lease=lease) == (True, "ok"), "mcr_r8_retained_and_new_lease", str(lease))
+        self.doCleanups()
+        controls = ("skip", "r9", "r5_decision", "r6_decision", "r7_decision", "r7_event", "approval", "dossier",
+                    "use_approval", "use_dossier", "no_approval", "replay_r7", "bad_e5", "expired", "artifact", "perm", "bac", "bac_r7", "cancel", "drift", "world")
+        for change in controls:
+            if change == "skip":
+                w, r7, _, _, _, _, _ = self.mcr_r7_world()
+                with mock.patch.dict(S.R8_TRANSITIONS, {(REPO, "gh-77"): S.R8_TRANSITIONS[(REPO, "gh-2009")]}):
+                    self.chk(w.run(transition={**r7, "payload": r8_payload()}) == ("HOLD", False) and len(w.channel.objects("state_event")) == 5, "mcr_r8_skip_r7")
+                self.doCleanups()
+                continue
+            w, tr, r7, _, _, _, _, d = self.mcr_r8_world()
+            if change == "r9": tr = {**tr, "payload": {**r8_payload(), "plan_line": R8_PLAN_LINE.replace('"mcr-2009-006"', '"mcr-2009-007"', 1)}}
+            elif change in ("r5_decision", "r6_decision", "r7_decision", "r7_event", "approval", "dossier"):
+                w.channel.get(d[change])["body"] += "x"
+            elif change in ("use_approval", "use_dossier"): tr = {**tr, "decision_url": w.channel.get(d[change[4:]])["html_url"]}
+            elif change == "no_approval": tr = d["decide"]("i9", approved_block="")[1]
+            elif change == "replay_r7": tr = {**tr, "decision_url": r7["decision_url"]}
+            elif change == "bad_e5": tr = d["decide"]("i9", payload_sha256="0" * 64)[1]
+            elif change == "expired": tr = d["decide"]("i9", expires_at_utc=NOW)[1]
+            elif change == "artifact": tr = d["decide"]("i9", code_tree_sha="f" * 40)[1]
+            elif change == "perm": w.channel.permissions[OWNER] = (200, "read")
+            elif change == "bac": w.channel.add(f"bac: {tr['decision_url']}")
+            elif change == "bac_r7": w.channel.add(f"bac: {r7['decision_url']}")
+            elif change == "cancel": w.channel.add(f"```yaml\nschema: mission_cancelled.v1\nrepo: {REPO}\nmission_id: gh-77\nreason: dừng\n```")
+            elif change == "world": tr["verify_world"] = lambda *args: "spec lệch"
+            elif change == "drift":
+                item, obj = w.channel.get(d["projection"]), w.channel.objects("state_projection")[0]
+                pt = {**obj["checkpoint"], "state_revision": 99}
+                item["body"] = S.render_marker("state_projection", {**obj, "checkpoint": pt, "state_hash": S.canonical_sha256(pt)})
+            before = list(w.channel.writes())
+            self.chk(w.run(transition=tr) == ("HOLD", False) and w.channel.writes() == before, f"mcr_r8_{change}")
+            self.doCleanups()
+        w, tr, _, _, _, _, _, d = self.mcr_r8_world()
+        off_issue = {oid: w.channel.get(oid) for oid in (8145451398, 8145452105)}
+        for item in off_issue.values(): w.channel.comments.remove(item)
+        orig_send = w.transport._send
+        def send(method, path, payload=None, fence_epoch=None):
+            if method == "GET":
+                for oid, item in off_issue.items():
+                    if path == f"repos/{REPO}/issues/comments/{oid}": return 200, item
+            return orig_send(method, path, payload, fence_epoch)
+        with mock.patch.object(w.transport, "_send", send):
+            self.chk(w.run(transition=tr) == ("INSTALLED", False) and w.worker("doc", transition=tr).readback(self.pair(w)) == (True, "ok"), "mcr_r8_off_issue_fact")
+            off_issue.pop(8145451398)
+            self.chk(w.worker("doc", transition=tr).readback(self.pair(w))[0] is False and w.run("w2", transition=tr) == ("PAUSED", False), "mcr_r8_off_issue_404")
+        self.doCleanups()
+        for role in ("r6_decision", "r7_decision", "approval", "dossier"):
+            w, tr, _, _, _, _, _, d = self.mcr_r8_world()
+            self.chk(w.run(transition=tr) == ("INSTALLED", False), "mcr_r8_tamper_setup", role)
+            w.channel.get(d[role])["body"] += " "
+            self.chk(w.worker("doc", transition=tr).readback(self.pair(w))[0] is False, "mcr_r8_tamper_readback", role)
+            self.chk(w.run("w2", transition=tr) == ("PAUSED", False) and w.channel.objects("state_projection")[0]["checkpoint"]["revision"] == 8
+                     and w.state("fence.json")["writes_closed"], "mcr_r8_tamper_f06", role)
+            self.doCleanups()
+    def test_MCR_r8_crash_recovery_and_pins(self):
+        world, r8_tr, r7_tr, _, _, _, _, ids = self.mcr_r8_world()
+        r7_pair, reader = self.pair(world), world.worker("doc", transition=r8_tr)
+        world.crash("after_response_before_projection", transition=r8_tr)
+        self.chk(reader.readback(self.pair(world))[0] is False and reader.readback(r7_pair)[0] is False, "mcr_r8_inflight")
+        self.chk(world.run("w2", transition=r7_tr) == ("HOLD", False) and world.run("w2", transition=ids["decide"]("i9")[1]) == ("HOLD", False), "mcr_r8_recover_wrong_tr")
+        self.chk(world.run("w2", transition=r8_tr) == ("RECOVERED", False) and len(world.channel.objects("state_event")) == 7
+                 and len(world.channel.objects("state_projection")) == 1, "mcr_r8_recover_ok")
+        self.chk(reader.readback(self.pair(world)) == (True, "ok") and world.run("w3", transition=r8_tr) == ("IDLE", False), "mcr_r8_recover_settled")
+        self.doCleanups()
+        for role in ("r6_decision", "dossier"):
+            world, r8_tr, _, _, _, _, _, ids = self.mcr_r8_world()
+            world.crash("after_response_before_projection", transition=r8_tr)
+            world.channel.get(ids[role])["body"] += " sửa"
+            if role == "r6_decision":
+                before = list(world.channel.writes())
+                self.chk(world.run("w2", transition=r8_tr) == ("HOLD", False) and world.channel.writes() == before
+                         and world.worker("doc", transition=r8_tr).readback(self.pair(world))[0] is False, "mcr_r8_recover_tamper", role)
+                self.chk(world.run("w3", transition=r8_tr) == ("HOLD", False) and world.channel.writes() == before
+                         and world.channel.counts() == (7, 0, 0), "mcr_r8_recover_hold", role)
+            else:
+                self.chk(world.run("w2", transition=r8_tr)[0] == "RECOVERED" and world.worker("doc", transition=r8_tr).readback(self.pair(world))[0] is False, "mcr_r8_recover_tamper", role)
+                self.chk(world.run("w3", transition=r8_tr) == ("PAUSED", False) and world.channel.counts() == (7, 1, 1), "mcr_r8_recover_f06", role)
+            self.doCleanups()
+        world, r8_tr, _, _, _, _, _, _ = self.mcr_r8_world()
+        world.crash("after_dispatched_before_append", transition=r8_tr)
+        self.chk(world.run("w2", transition=r8_tr) == ("AMBIGUOUS", False) and len(world.channel.objects("state_event")) == 6
+                 and world.worker("doc", transition=r8_tr).readback(self.pair(world))[0] is False, "mcr_r8_ambiguous")
+        self.doCleanups()
+        def swap_projection(ch, old_id, replace):
+            item = ch.get(old_id)
+            ch.comments.remove(item)
+            if replace: ch.add(item["body"], oid=max(c["id"] for c in ch.comments if c["id"] < 100000) + 100)
+        for kind in ("bac", "delete", "body", "perm"):
+            for stage in ("before_install", "recovery", "after_install"):
+                w, tr, _, _, _, _, _, d = self.mcr_r8_world()
+                if stage == "recovery": w.crash("after_response_before_projection", transition=tr)
+                elif stage == "after_install": self.chk(w.run(transition=tr) == ("INSTALLED", False), "mcr_r8_r2_setup", f"{kind}:{stage}")
+                pair = self.pair(w)
+                if kind == "bac": w.channel.add(f"bac: {d['r2_decision_url']}")
+                elif kind == "delete": w.channel.comments.remove(w.channel.get(d["r2_decision"]))
+                elif kind == "body": w.channel.get(d["r2_decision"])["body"] += " "
+                elif kind == "perm": w.channel.permissions[OWNER] = (200, "read")
+                before = list(w.channel.writes())
+                self.chk(w.run("w2", transition=tr) == ("HOLD", False) and w.channel.writes() == before, "mcr_r8_r2_hold", f"{kind}:{stage}")
+                if stage != "before_install": self.chk(w.worker("doc", transition=tr).readback(pair)[0] is False, "mcr_r8_r2_readback", f"{kind}:{stage}")
+                self.doCleanups()
+        for replace in (False, True):
+            for stage in ("before_install", "recovery", "after_install"):
+                w, tr, _, _, _, _, _, d = self.mcr_r8_world()
+                if stage == "recovery": w.crash("after_response_before_projection", transition=tr)
+                elif stage == "after_install": self.chk(w.run(transition=tr) == ("INSTALLED", False), "mcr_r8_proj_setup", f"{replace}:{stage}")
+                pair = self.pair(w)
+                swap_projection(w.channel, d["projection"], replace)
+                before = list(w.channel.writes())
+                self.chk(w.run("w2", transition=tr) == ("HOLD", False) and w.channel.writes() == before, "mcr_r8_proj_hold", f"{replace}:{stage}")
+                if stage != "before_install": self.chk(w.worker("doc", transition=tr).readback(pair)[0] is False, "mcr_r8_proj_readback", f"{replace}:{stage}")
+                self.doCleanups()
+        w, tr, _, _, _, _, _, d = self.mcr_r8_world()
+        hook = lambda boundary: swap_projection(w.channel, d["projection"], True) if boundary == "after_projection_before_readback" else None
+        self.chk(w.run(transition=tr, test_hook=hook) == ("AMBIGUOUS", False)
+                 and w.worker("doc", transition=tr).readback(self.pair(w))[0] is False, "mcr_r8_proj_swapped_after_patch")
         self.doCleanups()
     def test_mutants(self):
         records = [run_mutant(row) for row in MUTANTS]

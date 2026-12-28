@@ -1,0 +1,84 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1967
+packet_id: wp1967-nen
+revision: 2
+generation: 1
+lease_id: wp1967-nen-r2-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: gemini-4-neon
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+spec_ref: refs/heads/ops/wp1967-nen-r2-spec@effaa1a5977b129f1f0cbee458026e3a634e77f3
+spec_path: ops/specs/wp1967-nen-r2.md
+spec_hash: 67d4d26921e7ebbc3a9d3b3abbdaeb560fd1464991906126d8ed188d53680659
+spec_sha256_required: 67d4d26921e7ebbc3a9d3b3abbdaeb560fd1464991906126d8ed188d53680659
+write_set:
+- ops/ci_duong_nhanh_test.py
+write_set_hash: 50c169d38bdc97fb621bd5774725c300f22ba6f0c72e884048c51604b267a307
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-28T02:32:55Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: NGƯỜI_GIỮ 0 cho ops/ci_duong_nhanh_test.py
+branch: agent/wp1967-nen-r2-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 6030fdbb8e8f42bc65c3e845b275004c68c7be01
+start_from_sha: 6030fdbb8e8f42bc65c3e845b275004c68c7be01
+reviewed_sha_required: 6030fdbb8e8f42bc65c3e845b275004c68c7be01
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1967#issuecomment-8136815768
+granted_on_instruction_readback: 'chủ kho 28-12-2026 (09:30 giờ Việt Nam): "Đồng ý cả 2. Miễn Ci windows, full mutant audit, CI hậu merge"'
+granted_on_instruction_note: không cấp tự merge, tự land, deploy hay LIVE; chạm E5 nên vẫn cần chủ kho audit và duyệt merge neo SHA (M7)
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1967#issuecomment-8136815768
+recorded_by: google_antigravity, phiên b8ca87ce-6b84-4e96-a46a-3a3a525c80b8
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-28T02:32:55Z'
+heartbeat_at: '2026-12-28T02:32:55Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-29T02:32:55Z'
+lease_expires_at_utc: '2026-12-29T02:32:55Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: A1 (t1967 + ca tự kiểm sẵn có), A2 (9/9 đột biến + biên nhận hai chiều), A3a (so.py a3a rc 0), A4 (phạm vi, ruff, do_cay.py trên B), Codex review mã độc lập approve đúng T trước lần push, A3b (so.py a3b rc 0 + receipt) và tl.py --selftest N/N sau approve trước push.
+- id: M-2
+  dieu_kien: 'A5: 5 required check Ubuntu và kiem-lease-pr xanh trên exact T với đủ 4 mốc provenance §10.2.2; chủ kho đã miễn CI Windows, full mutant audit (M9), CI hậu merge (ghi owner_waived/MIỄN, không ghi passed); chủ kho audit và duyệt merge neo SHA (E5, M7).'
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+- 'bản ghi hoàn tất M8 và D10 đăng lên #1967; ghi nhận kết quả CI hậu merge dù đã miễn'
+pham_vi_e: 'Không chạm E4. Coi là chạm E5; chủ kho đã duyệt băm (kèm đánh đổi F01) và cho thi công tại #issuecomment-8136815768; audit và duyệt merge neo SHA vẫn do chủ kho.'

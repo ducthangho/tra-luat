@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2130",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "8af5aeba7df0907d99f659fb1cea4c62aed759a3d4be12deeb968366fecd70f3",
+  "luc": "2026-12-28T19:05:53Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2be02-4096-7b10-a7ee-bfb7d88cd8b3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "W2130-D1-F1",
+      "class_slug": "lich-su-lop",
+      "muc": "P2"
+    },
+    {
+      "id": "W2130-D1-F2",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "muc": "P2"
+    },
+    {
+      "id": "W2130-D1-F3",
+      "class_slug": "nghiem-thu-thieu-phan-chung",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lich-su-lop",
+      "finding_ids": [
+        "W2130-D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-than-sai-bien-rao",
+      "finding_ids": [
+        "W2130-D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-phan-chung",
+      "finding_ids": [
+        "W2130-D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

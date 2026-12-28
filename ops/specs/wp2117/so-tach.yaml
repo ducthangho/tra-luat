@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2117"
+revision: 3
+loai: "khac"
+luc: "2026-12-28T18:04:54Z"
+sha: "94c40b69da4a8a41b4abf9a1ee0057dc451f1581"
+spec_sha256: "a56cc7f3bfcf619cad0a06fed0b4e8c073369be09cd4cb4a57aca6977fad6eeb"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2117#issuecomment-8159523290"}]
+phep_do: [{"lenh": "đếm lớp trong ops/specs/wp2117/review/verdict_lop", "rc": 0, "ket_qua": "kho-muon-doi-tuong-khong-duoc-giu và nghiem-thu-khong-phu-tung-chot xuất hiện lần thứ năm; dừng cứng ADR-0069 Q4. Tách theo Q3 mục 2: wp2117 dừng, mã r3 cộng luật phạm vi gỡ (thu-ke-nhiem.patch) sang một packet kế nhiệm khi chủ kho cho mở Issue"}]
+hoan_tac: "mở lại wp2117"

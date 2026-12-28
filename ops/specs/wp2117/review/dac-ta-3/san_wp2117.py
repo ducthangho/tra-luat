@@ -310,6 +310,31 @@ def main(kind, folder):
             (cho / "x").write_text("x")
             gia = work / "tai-lieu/con" / (".git" if kind == "i13-git-gia" else "bare"); (gia / "objects").mkdir(parents=True)
             (gia / "HEAD").write_text("van ban\n"); (gia / "lien").symlink_to(cho / "x")
+    elif kind in {"j15", "j16", "j17", "j17-that", "j18"}:
+        user = work / "muon"
+        if kind == "j15":
+            cha = expected_source = work / "cha"; g(folder, "clone", "-q", "--no-local", k.mc, cha)
+            user = cha / ".git/kho-con"; clone(folder, cha, user); g(user, "commit", "-q", "--allow-empty", "-m", "chi-o-con")
+            args += ["--goc-clone", work, "--goc-clone", cha / ".git"]
+        elif kind == "j16":
+            main2, adm = folder / "kho2", folder / "ngoai/admin"; adm.parent.mkdir()
+            g(folder, "clone", "-q", "--no-local", "--separate-git-dir", adm, k.mc, main2)
+            expected_source = folder / "wt_cu"; g(main2, "worktree", "add", "-q", "--detach", expected_source)
+            con = adm / "worktrees/wt_cu/con"; g(folder, "clone", "-q", "--no-local", k.mc, con)
+            g(con, "commit", "-q", "--allow-empty", "-m", "chi-o-con"); clone(folder, con, user); g(con, "reset", "-q", "--hard", "origin/master")
+            con.rename(str(con) + ".don-rac-thu"); args += ["--goc-clone", work]; main = main2
+        elif kind.startswith("j17"):
+            g(folder, "clone", "-q", "--no-local", k.mc, user)
+            nhap = main / ".git/nhap"; nhap.mkdir(); expected_source = nhap / "nguon2"
+            g(folder, "clone", "-q", "--no-local", k.mc, expected_source)
+            if kind == "j17": (folder / "ngoai.txt").write_text("x"); (expected_source / ".git/lien").symlink_to(folder / "ngoai.txt")
+            else: (user / ".git/index").rename(expected_source / ".git/index2"); (user / ".git/index").symlink_to(expected_source / ".git/index2")
+            args += ["--goc-clone", work, "--goc-clone", nhap]
+        else:
+            g(folder, "clone", "-q", "--no-local", k.mc, user)
+            expected_source = folder / "wt_cu"; g(main, "worktree", "add", "-q", "--detach", expected_source)
+            (expected_source / "a").write_text("sua\n"); (expected_source / "moi").write_text("moi\n")
+            sl = main / ".git/worktrees/wt_cu/ban-sao"
     elif kind == "ordinary-signature":
         clone(folder, k.mc, user)
         docs = work / "tai-lieu"
@@ -355,7 +380,11 @@ def main(kind, folder):
         detail = "no-edge" if scan is None else f"giu:{Path(scan).relative_to(folder)}"
     except Exception as e:
         detail = f"{type(e).__name__}:{str(e).splitlines()[0]}"
+    if kind == "j18": args += ["--sao-luu", sl]
     rc, bn, err = k.chay("may", ap=True, rc_mong=None, cho_sap=True, them=args, chen=chen)
+    if kind == "j15": print(kind, "kho con (duoc giu theo --giu) con:", user.exists(), "rc", rc, err.strip()[-90:])
+    if kind == "j16": print(kind, "ten tam con:", Path(str(con) + ".don-rac-thu").exists())
+    if kind == "j18": print(kind, "ban sao luu con:", sl.exists(), [m.get("ban_va") for m in (bn or {"muc": []})["muc"] if m["dich"] == str(expected_source)])
     post = git(probe, *cmd)
     if kind.startswith("wt-"):
         import json as _j

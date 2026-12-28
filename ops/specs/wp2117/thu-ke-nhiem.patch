@@ -1,0 +1,36 @@
+--- /dev/shm/q/K20/ops/don_rac.py	2026-12-28 17:34:52.231017819 +0000
++++ /dev/shm/q/K21/ops/don_rac.py	2026-12-28 18:02:46.582343042 +0000
+@@ -750,15 +750,19 @@
+                 loi.append(f"{moi} -> {cu}: {ex}")
+         if loi:
+             raise ChuaTraTen("; ".join(loi))
+-    return next((g for g, x, y in zip(ds, giau, _do_khoe(ds)) if x != y), None)
++    def loc(kq):                                # liên kết nằm trong chính thứ đang đổi tên không phải của kho kia
++        return [x for x in kq if not (isinstance(x[0], str) and any(_duoi(x[0], y) for cap in doi for y in cap))]
++    return next((g for g, x, y in zip(ds, giau, _do_khoe(ds)) if loc(x) != loc(y)), None)
+ 
+ 
+-def _chot_muon(bn, p, lay_kho, sha=None, la_wt=False) -> bool:
++def _chot_muon(bn, p, lay_kho, sha=None, la_wt=False, giu_lai=()) -> bool:
+     try:
+-        (ds, tam), muon, loi = lay_kho(), None, None
++        (ds, _), muon, loi = lay_kho(), None, None
+         gd = (os.path.realpath(git_ra(p, "rev-parse", "--absolute-git-dir").removesuffix("\n").removesuffix("\r" if os.name == "nt" else "")),) if la_wt else ()
+-        if tam := next((x for x in tam if any(_duoi(x, d) for d in (p, *gd))), None):
+-            bn.them("thu_muc", p, "giu", sha, "D8.muon", ghi_chu=f"chứa tên tạm {tam}")
++        rieng, tam = kho_git([p, *gd])          # mọi thứ sẽ mất cùng `p`: kho khác, tên tạm, nơi sao lưu
++        rieng = [x for x in rieng if os.path.realpath(x) not in {os.path.realpath(os.path.join(p, ".git")), *gd}]
++        if trong := next((x for x in (*tam, *rieng, *(y for y in giu_lai if any(_duoi(y, d) for d in gd)))), None):
++            bn.them("thu_muc", p, "giu", sha, "D8.muon", ghi_chu=f"chứa {trong}")
+             return True
+         if la_wt:           # khoá để không lượt `prune` nào dọn gitdir khi thư mục đang mang tên tạm, kể cả sau khi lượt này chết
+             git_ra(p, "worktree", "lock", "--reason", DUOI_THU, p)
+@@ -941,7 +945,7 @@
+     if not a.ap_dung:
+         bn.them("thu_muc", p, "se_lam", head, ghi_chu="sao lưu và D8.muon chưa thử" if ban else "D8.muon chưa thử")
+         return
+-    if _chot_muon(bn, p, lay_kho, head, loai == "worktree"):
++    if _chot_muon(bn, p, lay_kho, head, loai == "worktree", (os.path.realpath(a.sao_luu),)):
+         return
+     ban_va = None
+     try:

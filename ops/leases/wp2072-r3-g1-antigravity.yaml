@@ -61,8 +61,8 @@ thay_the_cho: []
 leased_at_utc: '2026-12-28T00:59:52Z'
 heartbeat_at: '2026-12-28T00:59:52Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-29T00:59:52Z'
-lease_expires_at_utc: '2026-12-29T00:59:52Z'
+lease_until: '2026-12-28T07:19:42Z'
+lease_expires_at_utc: '2026-12-28T07:19:42Z'
 packet_attempt: 1
 windows: not_required
 requires_live: false
@@ -98,3 +98,4 @@ land_obligations:
 pham_vi_e: 'Không chạm E4. Coi là chạm E5; chủ kho đã duyệt băm và cho xử lý tiếp
   theo quy trình tại #issuecomment-8134952720; audit và duyệt merge neo SHA vẫn do
   chủ kho.'
+withdrawn_at_utc: '2026-12-28T07:19:42Z'

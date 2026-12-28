@@ -1,21 +1,14 @@
 """Nghiệm thu A4, F1, F2 của ops/tool_manager/ke_hoach.py (wp2075 r2); nạp cô lập, chỉ stdlib."""
-import ast, builtins, contextlib, copy, datetime, functools, hashlib, importlib.util, json, os
-import pathlib, socket, subprocess, sys, time, types, unicodedata, unittest
-from unittest import mock
-
-THU_MUC = pathlib.Path(__file__).resolve().parent
-LENH, C1_LENH, C1_TEST = THU_MUC / "ke_hoach.py", THU_MUC / "kiem_ke.py", THU_MUC / "test_kiem_ke.py"
-def _nap_mod(ten, tep):
-    s = importlib.util.spec_from_file_location(ten, tep); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
-_C1T = _nap_mod("_tl_c1_test_guard", C1_TEST)
+import ast, builtins, contextlib, copy, datetime, functools, hashlib, importlib.util, json, math, os
+import pathlib, socket, subprocess, sys, time, types, unicodedata, unittest.mock
+LENH, C1_LENH, C1_TEST = (pathlib.Path(__file__).resolve().with_name(t) for t in ("ke_hoach.py", "kiem_ke.py", "test_kiem_ke.py"))
+_S1 = importlib.util.spec_from_file_location("_tl_c1_test_guard", C1_TEST)
+_C1T = importlib.util.module_from_spec(_S1); _S1.loader.exec_module(_C1T)
 BiChan, _anh_he, _khoi_phuc_he, qs, dm = _C1T.BiChan, _C1T._anh_he, _C1T._khoi_phuc_he, _C1T.qs, _C1T.dm
-_ = (hashlib.sha256(b"").hexdigest(), json.dumps({"a": 1}, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False), unicodedata.normalize("NFC", "a"))
-
 class ChotDo(AssertionError): """Tín hiệu chốt đỏ riêng: A5 chỉ tính mutant chết bởi ChotDo."""
 _SubStr, _SubInt, _SubList, _SubDict, _SubBytes = (type(f"_Sub{t.__name__.title()}", (t,), {}) for t in (str, int, list, dict, bytes))
 _CHO_PHEP_MOD, _CAM_TEN = frozenset(("hashlib", "json", "unicodedata")), frozenset(("__import__", "importlib", "time", "datetime"))
 _CHAN_GIO = tuple((time, t, f"time.{t}") for t in ("time", "time_ns", "monotonic", "monotonic_ns", "perf_counter", "gmtime", "localtime"))
-
 class _ChanDT:
     def __init__(self, dem, goc): self._d, self._g = dem, goc
     def _b(self, op): n = f"{self._g}.{op}"; self._d[n] += 1; raise BiChan(n)
@@ -23,18 +16,17 @@ class _ChanDT:
     def __getattr__(self, op):
         if op.startswith("__") and op.endswith("__"): raise AttributeError(op)
         return lambda *_a, **_k: self._b(op)
-
 @contextlib.contextmanager
 def bo_chan():
     with _C1T.bo_chan() as dem, contextlib.ExitStack() as ngan:
         def chan(ten, *_a, **_k): dem[ten] += 1; raise BiChan(ten)
-        for chu, thuoc, ten in _CHAN_GIO: ngan.enter_context(mock.patch.object(chu, thuoc, functools.partial(chan, ten)))
-        for ten in ("datetime", "date"): ngan.enter_context(mock.patch.object(datetime, ten, _ChanDT(dem, f"datetime.{ten}")))
+        for chu, thuoc, ten in _CHAN_GIO: ngan.enter_context(unittest.mock.patch.object(chu, thuoc, functools.partial(chan, ten)))
+        for ten in ("datetime", "date"): ngan.enter_context(unittest.mock.patch.object(datetime, ten, _ChanDT(dem, f"datetime.{ten}")))
         yield dem
-
+def _cb(x): return json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
 def _hb(b): return hashlib.sha256(b).hexdigest()
-def _hj(x): return _hb(json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8"))
-TAO, TTL, BAY = 1700000000, 600, 1700000001
+_ = (_hb(b""), _cb({"a": 1}), unicodedata.normalize("NFC", "a"))
+TAO, TTL, BAY, _MAX64, _RONG_ND, _RONG_MA, _MV = 1700000000, 600, 1700000001, (1 << 63) - 1, b"{}", _hb(b"{}"), object()
 _H1 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 _H2 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 _H3 = "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
@@ -49,6 +41,17 @@ def mc(key="g", thao_tac="register", dich=None, av="1", lr=..., status=..., veri
     lr = av if lr is ... else lr; st = ("ok" if av == lr else "update_available") if status is ... else status
     return {"key": key, "thao_tac": thao_tac, "dich": f"d/{key}" if dich is None else dich, "approved_version": av, "latest_released": lr,
             "status": st, "verified": verified, "watch_stale": watch_stale, "kiem_ke_sha256": kk, "nguon_sha256": ng, "goi_sha256": goi, **them}
+def _chup(args): return tuple((_MV, bytes(x), x.format, x.shape, x.readonly) if isinstance(x, memoryview) else copy.deepcopy(x) for x in args)
+def _mau_kiem(nen, muc, tao_luc, ttl, bay_gio=None):
+    nd, ma, bg = _RONG_ND, _RONG_MA, BAY if bay_gio is None else bay_gio
+    if all(isinstance(v, int) or (isinstance(v, float) and math.isfinite(v)) for v in (tao_luc, ttl)):
+        hh = tao_luc + ttl
+        if bay_gio is None:
+            lo = max(0, int(tao_luc) if isinstance(tao_luc, int) else math.ceil(tao_luc))
+            bg = lo + 1 if lo + 1 <= _MAX64 and lo + 1 < hh else min(_MAX64, lo)
+        try: nd = _cb({"schema": "ke_hoach.v1", "nen": nen, "muc": muc, "tao_luc": tao_luc, "het_han": hh}); ma = _hb(nd)
+        except (TypeError, ValueError, UnicodeEncodeError): pass
+    return nd, ma, nen, muc, tao_luc, ttl, bg
 
 class Goc(unittest.TestCase):
     failureException = ChotDo
@@ -69,22 +72,37 @@ class Goc(unittest.TestCase):
     def nap(self, ma=None):
         code, ns = compile(self.ma_bytes if ma is None else ma, str(LENH), "exec"), {"__name__": "_tl_ke_hoach_co_lap"}
         self._chay_chan(lambda: exec(code, ns)); return ns
+    def _so_sanh_sao(self, a, b):
+        if type(b) is tuple and b and b[0] is _MV:
+            self.assertIs(type(a), memoryview)
+            try: self.assertEqual((_MV, bytes(a), a.format, a.shape, a.readonly), b); return
+            except ValueError as e: self.fail(f"memoryview bi thay doi: {e}")
+        self.assertIs(type(a), type(b))
+        if isinstance(a, dict): self._so_sanh_sao(tuple(a.items()), tuple(b.items()))
+        elif isinstance(a, (list, tuple)):
+            self.assertEqual(len(a), len(b))
+            for x, y in zip(a, b): self._so_sanh_sao(x, y)
+        elif isinstance(a, float):
+            self.assertTrue(math.isnan(b)) if math.isnan(a) else self.assertEqual((a, math.copysign(1.0, a)), (b, math.copysign(1.0, b)))
+        else: self.assertEqual(a, b)
     def _goi(self, ten, *args):
-        sao = copy.deepcopy(args)
+        sao = _chup(args)
         try: kq = self._chay_chan(lambda: self.ns[ten](*args))
         except ValueError as e: self.fail(f"{ten} raised ValueError: {e}")
-        self.assertEqual(args, sao); return kq
+        self._so_sanh_sao(args, sao); return kq
     def _loi(self, ten, *args):
-        sao, thay = copy.deepcopy(args), [False]
+        fn, sao, bat = self.ns[ten], _chup(args), [None]
         def _g():
-            try: self.ns[ten](*args)
-            except ValueError as e: thay[0] = type(e) is ValueError
-        self._chay_chan(_g); self.assertEqual(args, sao); self.assertTrue(thay[0], f"{ten} ValueError not raised")
+            try: fn(*args)
+            except BiChan: raise
+            except Exception as e: bat[0] = e
+        self._chay_chan(_g); self._so_sanh_sao(args, sao); self.assertIs(type(bat[0]), ValueError, f"{ten}: {bat[0]!r}")
     def lap(self, nen, muc, tao_luc=TAO, ttl=TTL): return self._goi("lap_ke_hoach", nen, muc, tao_luc, ttl)
     def kiem(self, nd, ma, nen, muc, tao_luc=TAO, ttl=TTL, bay_gio=BAY): return self._goi("kiem_ke_hoach", nd, ma, nen, muc, tao_luc, ttl, bay_gio)
     def loi_lap(self, *args): self._loi("lap_ke_hoach", *args)
     def loi_kiem(self, *args): self._loi("kiem_ke_hoach", *args)
-    def loi_ca_hai(self, nen, muc, tao_luc=TAO, ttl=TTL, bay_gio=BAY): self.loi_lap(nen, muc, tao_luc, ttl); self.loi_kiem(b"{}", _H1, nen, muc, tao_luc, ttl, bay_gio)
+    def loi_ca_hai(self, nen, muc, tao_luc=TAO, ttl=TTL, bay_gio=None):
+        self.loi_lap(nen, muc, tao_luc, ttl); self.loi_kiem(*_mau_kiem(nen, muc, tao_luc, ttl, bay_gio))
 
 class A1(Goc):
     def test_co_ban(self):
@@ -106,7 +124,7 @@ class A1(Goc):
         r1, r2 = self._chay_chan(lambda: kk("linux", ["/d1", "/d2"], cc, q, [al, py])), self._chay_chan(lambda: kk("linux", ["/d2", "/d1"], cc, q, [al, py]))
         self.assertEqual(([r["key"] for r in r1], r1[1]["selected"]["path"], r2[1]["selected"]["path"]), (["PyYAML", "actionlint"], "/d1/actionlint", "/d2/actionlint"))
         def dung(rows): return [mc(r["key"], "update" if b["status"] == "update_available" else "register", f"bin/{r['key']}", b["approved_version"], b["latest_released"],
-                                   b["status"], b["verified"], b["watch_stale"], kk=_hj(r), ng=_hj({"id": r["key"], "ev": "run-1"}), goi=_hb(f"pkg-{r['key']}".encode())) for r, b in zip(rows, (py, al))]
+                                   b["status"], b["verified"], b["watch_stale"], kk=_hb(_cb(r)), ng=_hb(_cb({"id": r["key"], "ev": "run-1"})), goi=_hb(f"pkg-{r['key']}".encode())) for r, b in zip(rows, (py, al))]
         m1, m2 = dung(r1), dung(r2); self.assertNotEqual(m1[1]["kiem_ke_sha256"], m2[1]["kiem_ke_sha256"])
         nd, ma = self.lap("linux", m1); self.assertEqual(self.kiem(nd, ma, "linux", m1), nd)
         self.loi_kiem(nd, ma, "linux", m2, TAO, TTL, BAY); self.assertNotEqual(self.lap("linux", m2), (nd, ma))
@@ -154,7 +172,7 @@ class A2(Goc):
         for bg in (-1, 1, True, False): self.loi_kiem(nd0, ma0, "linux", m, 0, 1, bg)
         for bg in (True, False): self.loi_kiem(nd10, ma10, "linux", m, 0, 10, bg)
     def test_ttl_va_tran(self):
-        m, mx = [mc("a", dich="da")], (1 << 63) - 1
+        m, mx = [mc("a", dich="da")], _MAX64
         self.lap("linux", m, TAO, 1); nd, ma = self.lap("linux", m, TAO, 3600); self.assertEqual(self.kiem(nd, ma, "linux", m, TAO, 3600, BAY), nd)
         for t, d in ((0, 1), (mx - 1, 1), (mx - 3600, 3600)): self.lap("linux", m, t, d)
         for sai in (0, -1, 3601, 1.0, True, False, "60", None, _SubInt(60)): self.loi_ca_hai("linux", m, TAO, sai)
@@ -196,11 +214,10 @@ class A2(Goc):
         for sai in ("install", "REGISTER", "", None, 1, [], _SubStr("register")): self.loi_ca_hai("linux", [{**m, "thao_tac": sai}])
         for sai in ("stale", "policy_violation", "unexplained", "unpinned_explained", "OK", "", None, 1, [], _SubStr("ok")): self.loi_ca_hai("linux", [{**m, "status": sai}])
         for sai in (1, 0, "true", None, []): self.loi_ca_hai("linux", [{**m, "verified": sai}]); self.loi_ca_hai("linux", [{**m, "watch_stale": sai}])
-        for sai in ("a" * 63, "a" * 65, "A" * 64, "g" * 64, "\u0660" * 64, " " + "a" * 63, "a" * 63 + "\n", "", None, 1, b"a" * 64, _SubStr(_H1)):
+        for sai in ("a" * 63, "a" * 65, "A" * 64, "g" * 64, "\u0660" * 64, " " + "a" * 63, "a" * 63 + "\n", "", None, 1, b"a" * 64, _SubStr(ma), *((ma.upper(),) if ma != ma.upper() else ())):
             for tr in ("kiem_ke_sha256", "nguon_sha256", "goi_sha256"): self.loi_ca_hai("linux", [{**m, tr: sai}])
             self.loi_kiem(nd, sai, "linux", [m], TAO, TTL, BAY)
-        for sai in (bytearray(nd), nd.decode(), None, 1, _SubBytes(nd)): self.loi_kiem(sai, ma, "linux", [m], TAO, TTL, BAY)
-        mv = memoryview(nd); self._chay_chan(lambda: self.assertRaises(ValueError, self.ns["kiem_ke_hoach"], mv, ma, "linux", [m], TAO, TTL, BAY)); self.assertEqual(bytes(mv), nd)
+        for sai in (bytearray(nd), nd.decode(), None, 1, _SubBytes(nd), memoryview(nd), memoryview(bytearray(nd))): self.loi_kiem(sai, ma, "linux", [m], TAO, TTL, BAY)
 
 class A3(Goc):
     def _kiem_ast(self, ma):
@@ -234,8 +251,7 @@ class A3(Goc):
         for ham, ten in goi:
             with bo_chan() as dem: self.assertRaises(BiChan, ham)
             self.assertEqual(dem, {ten: 1})
-        with self.assertRaises(RuntimeError):
-            with bo_chan(): raise RuntimeError("thu")
+        with self.assertRaises(RuntimeError), bo_chan(): raise RuntimeError("thu")
         for a, b in zip((builtins.open, os.environ, subprocess.Popen, time.time, datetime.datetime, datetime.date), goc): self.assertIs(a, b)
         ten_gia, truoc_goc = "_tl_doi_chung_kh", _anh_he()
         try:
@@ -248,7 +264,10 @@ class A3(Goc):
         nen = "windows" if w else "linux"
         if err: self.loi_ca_hai(nen, [mc(k, dich=f"d/{k}", thao_tac="sai")])
         else: m = [mc(k, dich=f"d/{k}")]; nd, ma = self.lap(nen, m); self.assertEqual(self.kiem(nd, ma, nen, m), nd)
-    def test_khong_sua_dau_vao(self): self._a3("_a4_sdv"); self._a3("_a4_sdv_w", w=True); self._a3("_a4_sdv_e", err=True)
+    def test_khong_sua_dau_vao(self):
+        self._a3("_a4_sdv"); self._a3("_a4_sdv_w", w=True); self._a3("_a4_sdv_e", err=True)
+        mv = memoryview(bytearray(b"ab")); anh = _chup((mv,)); mv.release()
+        for a, b in (([{"v": True}], [{"v": 1}]), ({"b": 2, "a": 1}, {"a": 1, "b": 2}), ((mv,), anh)): self.assertRaises(ChotDo, self._so_sanh_sao, a, b)
     def test_khong_moi_truong(self): self._a3("_a4_mt"); self._a3("_a4_mt_w", w=True); self._a3("_a4_mt_e", err=True)
     def test_khong_dong_ho(self): self._a3("_a4_dh"); self._a3("_a4_dh_w", w=True); self._a3("_a4_dh_e", err=True)
     def test_khong_io(self): self._a3("_a4_io"); self._a3("_a4_io_w", w=True); self._a3("_a4_io_e", err=True)

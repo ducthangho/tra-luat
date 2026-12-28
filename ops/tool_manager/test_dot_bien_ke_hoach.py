@@ -1,17 +1,21 @@
 """Nghiệm thu A5 của ops/tool_manager/ke_hoach.py (wp2075 r2) trên bản sao tạm ngoài checkout."""
 import ast, concurrent.futures, os, re, subprocess, sys, tempfile, unittest
 from pathlib import Path
-
 THU_MUC = Path(__file__).resolve().parent
 MA_GOC, TEST_GOC = THU_MUC / "ke_hoach.py", THU_MUC / "test_ke_hoach.py"
 PHU_THUOC = ("kiem_ke.py", "test_kiem_ke.py", "test_ke_hoach.py")
 class ChotDo(AssertionError): """Tín hiệu chốt đỏ riêng cho A5."""
-
 _LAP_RET, _KIEM_RET = "    return (noi_dung, ma)", "    return noi_dung"
 _KM, _ALL = "    sach = _kiem_muc(nen, muc)", '__all__ = ["lap_ke_hoach", "kiem_ke_hoach"]'
+_KL, _KN = "    du_kien, ma_du_kien = lap_ke_hoach(nen, muc, tao_luc, ttl)", '    _doi(type(noi_dung) is bytes, "noi_dung")'
 def _goi(neo, dk, than): return f"    if {dk}:\n" + "\n".join(f"        {d}" for d in than) + f"\n{neo}"
 def _loi(neo, dk, than): return f"    try:\n    {neo}\n    except ValueError:\n        if {dk}:\n" + "\n".join(f"            {d}" for d in than) + "\n        raise"
 def _nap(s): return f"{_ALL}\n{s}"
+def _bo_kiem(dk=None):
+    th = '        du_kien = _chuan_byte({"schema": _SCHEMA, "nen": nen, "muc": muc, "tao_luc": tao_luc, "het_han": tao_luc + ttl})\n        ma_du_kien = _hl.sha256(du_kien).hexdigest()'
+    return f"    if {dk}:\n{th}\n    else:\n    {_KL}" if dk else f"    try:\n{th}\n    except (TypeError, ValueError, UnicodeEncodeError):\n    {_KL}"
+_F1_FAILS = ("actionlint cau_truc_va_mien f1_chuan_hoa f2_trang_thai khong_dong_ho khong_io khong_moi_truong "
+             "khong_ro_ri_khi_nap khong_sua_dau_vao khong_tien_trinh nguon_cu trung_key_va_dich ttl_va_tran verified")
 DOT_BIEN = [  # (mỏ neo duy nhất, chuỗi thay, tập ca FAIL bằng ChotDo; "*" = mọi ca A1–A3)
     ('_doi(ma_xac_nhan == ma_du_kien, "ma lech")', "pass", "kiem_ma"),
     ('_doi(noi_dung == du_kien, "noi_dung lech")', "pass", "so_bytes"),
@@ -52,6 +56,14 @@ DOT_BIEN = [  # (mỏ neo duy nhất, chuỗi thay, tập ca FAIL bằng ChotDo;
     (_ALL, _nap("if False: import time"), "ast_va_xuat"),
     (_ALL, _nap("if False:\n    from datetime import datetime"), "ast_va_xuat"),
     (_ALL, _nap("if False: __import__('os')"), "ast_va_xuat"),
+    (_KL, _bo_kiem(), _F1_FAILS),
+    (_KL, _bo_kiem("type(tao_luc) is int and type(ttl) is int and tao_luc + ttl > _MAX_INT64"), "ttl_va_tran"),
+    (_KM, _loi(_KM, 'type(muc) is list and muc and type(muc[0]) is dict and type(muc[0].get("verified")) is int and muc[0]["verified"] == 1', ('muc[0]["verified"] = True',)), "cau_truc_va_mien"),
+    (_LAP_RET, _goi(_LAP_RET, 'sach[0]["key"] == "_a4_sdv"', ('muc[0]["verified"] = 1',)), "khong_sua_dau_vao"),
+    (_LAP_RET, _goi(_LAP_RET, 'sach[0]["key"] == "_a4_sdv"', ('muc[0]["key"] = muc[0].pop("key")',)), "khong_sua_dau_vao"),
+    (_KM, _loi(_KM, 'type(muc) is list and muc and type(muc[0]) is dict and muc[0].get("key") == "_a4_sdv_e"', ('muc[0]["key"] = muc[0].pop("key")',)), "khong_sua_dau_vao"),
+    (_KN, _goi(_KN, 'type(noi_dung) is memoryview and type(muc) is list and muc and type(muc[0]) is dict', ('muc[0]["key"] = muc[0].pop("key")',)), "cau_truc_va_mien"),
+    (_KN, _goi(_KN, 'type(noi_dung) is memoryview and not noi_dung.readonly', ('noi_dung[0] ^= 1',)), "cau_truc_va_mien"),
 ]
 def _tat_ca_ca(b):
     return [f.name[5:] for n in ast.parse(b, str(TEST_GOC)).body if isinstance(n, ast.ClassDef) and n.name in ("A1", "A2", "A3") for f in n.body if isinstance(f, ast.FunctionDef) and f.name.startswith("test_")]

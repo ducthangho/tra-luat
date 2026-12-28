@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DS1899-TINH-GIET-CHO-PHEP",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "ecea86f26a6002a90cb80d153af5f14db10d9f392e9e69983b9f66be4adade43",
+  "luc": "2026-12-28T21:22:04Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "muc": "P3"
+    },
+    {
+      "id": "C04",
+      "class_slug": "bang-cho-phep-tu-choi-duong-hop-le",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-phep-do-thanh-dat",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "bang-cho-phep-tu-choi-duong-hop-le",
+      "finding_ids": [
+        "C04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đo độc lập trên bản thử r3: probe_no_result.py rc=0 và probe_edges.py rc=0 xác nhận các lỗi trước khi lời gọi hoàn tất của lượt 2 nay thành TIN_DUNG_GIA khi dừng sau lỗi; 35/35 t2114 bị giết bằng ChotDs. Tuy nhiên run dùng cùng chuỗi _DS_MO và xoá mọi dấu bằng nhau: sau lỗi dựng đối số, cạn file descriptor ở doctor hoặc spawn, hoặc timeout thật, một lời gọi hợp lệ tiếp theo xoá dấu cũ. probe_sequences.py rc=0: 8/18 đối chứng chuỗi sai trên r3, 0/18 khi mỗi lời gọi có dấu riêng, trở lại 8/18 khi hoàn nguyên; ca tự kiểm hiện có vẫn SONG ở cả ba biến thể. B2 đã quy định phải giữ dấu nên lỗi còn lại thuộc bản thử, P3. Bằng chứng: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-6803a46e/sequences.json; /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-6803a46e/no-result.json; /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-6803a46e/edges.json; /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-6803a46e/meta.json."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "loi-phep-do-thanh-dat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "probe_edges.py rc=0: 41/41 đối chứng khớp kỳ vọng và khôi phục sổ, gồm status thiếu/thừa newline, khoảng trắng đầu/cuối, NaN/Infinity, byte UTF-8 hỏng, và đuôi accept mã 0/11; các lỗi hình dạng cũ đều TIN_DUNG_GIA. do_nhieu.py trên bốn mảnh T2 rc=0: 215 dạng, 181462 biến thể, LỌT 0; 10164 biến thể được nhận thuộc hai loại đã khai ở §10. Bằng chứng: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-6803a46e/edges.json; /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-6803a46e/probe-4.log."
+    }
+  ]
+}

@@ -76,3 +76,5 @@ chi_dinh_executor: codex@ADR-0045
 adr_0045: 'Chủ kho chỉ định riêng #2032, Antigravity Gemini Helium High review độc lập. human_audited và human readback trên exact SHA trước land.'
 decision_url: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8114333615
 immutable_acceptance_baseline: 00e522e5defaf43051eb945a68da48f20251bb0f
+
+da_bi_thay_the: wp2098-r2-g1-codex

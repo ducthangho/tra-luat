@@ -1,7 +1,6 @@
 """Nghiệm thu A4–A5 cho ops/tool_manager/ho_tro_test_co_lap.py (wp2107 r1)."""
 import _io, builtins, contextlib, datetime, importlib, io, os, pathlib
-import shutil, socket, subprocess, sys, tempfile, time, types, unittest
-from unittest import mock
+import shutil, socket, subprocess, sys, tempfile, time, types, unittest.mock
 
 if __package__: from . import ho_tro_test_co_lap as _ht
 else: import ho_tro_test_co_lap as _ht
@@ -84,10 +83,17 @@ _AST_DUONG = (
 def _tra_slot(ten, co, cu):
     if co: sys.modules[ten] = cu
     else: sys.modules.pop(ten, None)
-def _dat_nhieu(test, bang):
-    for ten, gt in bang.items():
-        test.addCleanup(_tra_slot, ten, ten in sys.modules, sys.modules.get(ten))
-        _tra_slot(ten, gt is not _VANG, gt)
+@contextlib.contextmanager
+def _giu_slots(bang):
+    cu, p0 = {ten: (ten in sys.modules, sys.modules.get(ten)) for ten in bang}, list(sys.path)
+    for ten, gt in bang.items(): _tra_slot(ten, gt is not _VANG, gt)
+    n0 = _ngoai_std()
+    try: yield n0
+    finally:
+        sys.path[:] = p0
+        for k in _ngoai_std().keys() - n0.keys(): sys.modules.pop(k, None)
+        sys.modules.update(n0)
+        for ten, (co, obj) in cu.items(): _tra_slot(ten, co, obj)
 def _kiem_nhieu(test, bang):
     for ten, gt in bang.items():
         if gt is _VANG: test.assertNotIn(ten, sys.modules)
@@ -96,24 +102,31 @@ def _ngoai_std(): return {k: v for k, v in sys.modules.items() if k.partition(".
 def _nuot(goi):
     try: goi()
     except Exception: pass
-def _chup_patch(): return tuple((c, t, getattr(c, t)) for c, t in _DIEM_PATCH)
-def _tra_patch(goc):
-    for c, t, obj in goc:
-        if getattr(c, t) is not obj: setattr(c, t, obj)
 def _kiem_patch(test, goc, *, dang_chan=False):
-    fn = test.assertIsNot if dang_chan else test.assertIs
-    for c, t, obj in goc: fn(getattr(c, t), obj, f"{c.__name__}.{t}")
+    lech = [f"{c.__name__}.{t}" for c, t, obj in goc if (getattr(c, t) is obj) == dang_chan]
+    if lech: test.fail(f"patch sai trang thai (dang_chan={dang_chan}): {', '.join(lech)}")
+@contextlib.contextmanager
+def _giu_va_kiem_patch(test, moc=()):
+    goc = tuple((c, t, getattr(c, t)) for c, t in _DIEM_PATCH)
+    try:
+        with contextlib.ExitStack() as ngan:
+            for chu, thuoc, gia in moc: ngan.enter_context(unittest.mock.patch.object(chu, thuoc, gia))
+            yield goc
+            if moc: _kiem_patch(test, moc)
+        _kiem_patch(test, goc)
+    finally:
+        for c, t, obj in goc:
+            if getattr(c, t) is not obj: setattr(c, t, obj)
 
 class TestTamModules(unittest.TestCase):
     def test_f2_ma_tran_dong_thoi_7_ten(self):
         long_cap, long_xoa = {"_tl_pkg.ke_hoach": object(), "giao_dich": None}, ("_tl_pkg", "kiem_ke")
+        che_do = (({k: (None if i % 2 else object()) for i, k in enumerate(_F2_TEN)}, ()),
+                  ({k: object() for k in _F2_TEN[:4]}, _F2_TEN[4:]),
+                  ({k: None for k in _F2_TEN[4:]}, _F2_TEN[:4]), ({}, _F2_TEN))
         for lech in range(3):
             dau = {ten: (object(), None, _VANG)[(i + lech) % 3] for i, ten in enumerate(_F2_TEN)}
-            with self.subTest(lech=lech):
-                _dat_nhieu(self, dau)
-                che_do = (({k: (None if i % 2 else object()) for i, k in enumerate(_F2_TEN)}, ()),
-                          ({k: object() for k in _F2_TEN[:4]}, _F2_TEN[4:]),
-                          ({k: None for k in _F2_TEN[4:]}, _F2_TEN[:4]), ({}, _F2_TEN))
+            with self.subTest(lech=lech), _giu_slots(dau):
                 for cap, xoa in che_do:
                     trong = {ten: cap.get(ten, _VANG) for ten in _F2_TEN}
                     for nem in (False, True):
@@ -121,7 +134,7 @@ class TestTamModules(unittest.TestCase):
                         with ctx, _ht.tam_modules(cap, xoa):
                             _kiem_nhieu(self, trong)
                             with self.assertRaises(RuntimeError), _ht.tam_modules(long_cap, long_xoa):
-                                _kiem_nhieu(self, {"_tl_pkg": _VANG, "kiem_ke": _VANG, "giao_dich": None})
+                                _kiem_nhieu(self, {**trong, **long_cap, **{k: _VANG for k in long_xoa}})
                                 raise RuntimeError("loi_long")
                             _kiem_nhieu(self, trong)
                             for i, k in enumerate(_F2_TEN): _tra_slot(k, i % 3 != 0, None if i % 3 == 1 else object())
@@ -130,16 +143,15 @@ class TestTamModules(unittest.TestCase):
     def test_long_giao_ngoai_tap_va_dau_vao_sai(self):
         ten, ngoai = "_tl_pkg.ke_hoach", "_tl_ngoai_tap_wp2107"
         goc, v1, v2, v_ngoai = object(), object(), object(), object()
-        _dat_nhieu(self, {ten: goc, ngoai: _VANG, "_tl_pkg": None})
-        cap = {ten: v1}
-        with _ht.tam_modules(cap):
-            cap.clear()
-            sys.modules[ngoai] = v_ngoai
-            with _ht.tam_modules({ten: v2}, xoa=("_tl_pkg",)): _kiem_nhieu(self, {ten: v2, "_tl_pkg": _VANG})
-            _kiem_nhieu(self, {ten: v1, "_tl_pkg": None})
-        _kiem_nhieu(self, {ten: goc, ngoai: v_ngoai, "_tl_pkg": None})
-        with self.assertRaises(ValueError), _ht.tam_modules({ten: v1, "_tl_pkg": v2}, xoa=("_tl_pkg",)): pass
-        _kiem_nhieu(self, {ten: goc, "_tl_pkg": None})
+        with _giu_slots({ten: goc, ngoai: _VANG, "_tl_pkg": None}):
+            with _ht.tam_modules(cap := {ten: v1}):
+                cap.clear()
+                sys.modules[ngoai] = v_ngoai
+                with _ht.tam_modules({ten: v2}, xoa=("_tl_pkg",)): _kiem_nhieu(self, {ten: v2, "_tl_pkg": _VANG})
+                _kiem_nhieu(self, {ten: v1, "_tl_pkg": None})
+            _kiem_nhieu(self, {ten: goc, ngoai: v_ngoai, "_tl_pkg": None})
+            with self.assertRaises(ValueError), _ht.tam_modules({ten: v1, "_tl_pkg": v2}, xoa=("_tl_pkg",)): pass
+            _kiem_nhieu(self, {ten: goc, "_tl_pkg": None})
         for cap_s, xoa_s in (({"": v1}, ()), ({1: v1}, ()), ({}, ("",)), ({}, (None,)), ([], ()), ({}, [ten])):
             with self.subTest(cap=cap_s, xoa=xoa_s), self.assertRaises(ValueError), _ht.tam_modules(cap_s, xoa_s): pass
 
@@ -156,34 +168,31 @@ class TestNapTep(unittest.TestCase):
                       ("sub.py", "from . import dep\nKQ = dep.GIA_TRI\n")): (goc / n).write_text(nd, encoding="utf-8")
         ten, path_goc = "_tl_nap_trung_wp2107", list(sys.path)
         for ban_dau in (object(), None, _VANG):
-            _dat_nhieu(self, {ten: ban_dau})
-            mod = _ht.nap_tep(ten, goc / "ok.py")
-            self.assertTrue((sys.path, mod.TEN) == (path_goc, ten) and mod.TU_THAY is mod and mod is not ban_dau)
-            _kiem_nhieu(self, {ten: ban_dau})
-            with self.assertRaises(RuntimeError): _ht.nap_tep(ten, goc / "loi.py")
-            _kiem_nhieu(self, {ten: ban_dau})
+            with _giu_slots({ten: ban_dau}):
+                mod = _ht.nap_tep(ten, goc / "ok.py")
+                self.assertTrue((sys.path, mod.TEN) == (path_goc, ten) and mod.TU_THAY is mod and mod is not ban_dau)
+                _kiem_nhieu(self, {ten: ban_dau})
+                with self.assertRaises(RuntimeError): _ht.nap_tep(ten, goc / "loi.py")
+                _kiem_nhieu(self, {ten: ban_dau})
         for dep_cu in (_VANG, object()):
             dau = {"_tl_pkg": _VANG, "_tl_pkg.dep": dep_cu, "_tl_pkg.sub": _VANG}
-            _dat_nhieu(self, dau)
-            pkg, dep = types.ModuleType("_tl_pkg"), types.ModuleType("_tl_pkg.dep")
-            pkg.__path__, dep.GIA_TRI, pkg.dep = [], 42, dep
-            with _ht.tam_modules({"_tl_pkg": pkg, "_tl_pkg.dep": dep}):
-                self.assertEqual(_ht.nap_tep("_tl_pkg.sub", goc / "sub.py").KQ, 42)
-                _kiem_nhieu(self, {"_tl_pkg.sub": _VANG})
-            _kiem_nhieu(self, dau)
+            with _giu_slots(dau):
+                pkg, dep = types.ModuleType("_tl_pkg"), types.ModuleType("_tl_pkg.dep")
+                pkg.__path__, dep.GIA_TRI, pkg.dep = [], 42, dep
+                with _ht.tam_modules({"_tl_pkg": pkg, "_tl_pkg.dep": dep}):
+                    self.assertEqual(_ht.nap_tep("_tl_pkg.sub", goc / "sub.py").KQ, 42)
+                    _kiem_nhieu(self, {"_tl_pkg.sub": _VANG})
+                _kiem_nhieu(self, dau)
     def test_dau_vao_sai_va_co_lap_import(self):
-        goc, patch_goc = self._tao_tam(), _chup_patch()
-        self.addCleanup(_tra_patch, patch_goc)
+        goc = self._tao_tam()
         (tep_txt := goc / "k.txt").write_text("x = 1\n", encoding="utf-8")
         for ten_s, duong_s in (("", goc / "a.py"), (1, goc / "a.py"), ("m", "rel.py"), ("m", tep_txt), ("m", 123)):
             with self.subTest(ten=ten_s, duong=duong_s), self.assertRaises(ValueError): _ht.nap_tep(ten_s, duong_s)
         for ban_dau in (object(), None, _VANG):
-            _dat_nhieu(self, {"ke_hoach": ban_dau})
-            n0 = _ngoai_std()
-            _ht.nap_tep("_tl_ht_kiem_nhap", THU_MUC / "ho_tro_test_co_lap.py")
-            _kiem_nhieu(self, {"ke_hoach": ban_dau})
-            self.assertTrue(set(n1 := _ngoai_std()) == set(n0) and all(n1[k] is v for k, v in n0.items()))
-        _kiem_patch(self, patch_goc)
+            with _giu_va_kiem_patch(self), _giu_slots({"ke_hoach": ban_dau}) as n0:
+                _ht.nap_tep("_tl_ht_kiem_nhap", THU_MUC / "ho_tro_test_co_lap.py")
+                _kiem_nhieu(self, {"ke_hoach": ban_dau})
+                self.assertTrue(set(n1 := _ngoai_std()) == set(n0) and all(n1[k] is v for k, v in n0.items()))
 
 class TestChupSoKhop(unittest.TestCase):
     def test_mau_bang_nhau_va_doc_lap(self):
@@ -192,12 +201,10 @@ class TestChupSoKhop(unittest.TestCase):
         self.assertTrue(_ht.so_khop({"b": 2, "a": 1}, _ht.chup({"a": 1, "b": 2})))
         v1, v2, a1, a2, c1, c2 = ([] for _ in range(6))
         for x, y in ((v1, v1), (v2, v2), (a1, {"n": a1, "k": 1}), (a2, {"k": 1, "n": a2})): x.append(y)
-        t1, t2 = (c1,), (c2,)
-        for c, t in ((c1, t1), (c2, t2)): c.append(t)
+        for c, t in ((c1, t1 := (c1,)), (c2, t2 := (c2,))): c.append(t)
         for mau, ban in ((v1, v2), (a1, a2), (t1, t2)): self.assertTrue(_ht.so_khop(ban, _ht.chup(mau)))
         s1, s2 = [1, {"k": b"v"}], [1, {"k": b"v"}]
-        goc = {"p": s1, "q": s1}
-        anh = _ht.chup(goc)
+        anh = _ht.chup(goc := {"p": s1, "q": s1})
         self.assertTrue(_ht.so_khop({"q": s2, "p": s2}, anh))
         s1[1]["k"] = b"doi"
         self.assertTrue(not _ht.so_khop(goc, anh) and _ht.so_khop({"q": s2, "p": s2}, anh))
@@ -224,9 +231,8 @@ class TestChupSoKhop(unittest.TestCase):
 class TestKiemAst(unittest.TestCase):
     def test_mau_am_va_duong(self):
         self.assertGreaterEqual(sum(len(ds) for ds in _AST_AM.values()), 32)
-        for nhom, ds in _AST_AM.items():
-            for nhan, ma in ds:
-                with self.subTest(nhom=nhom, nhan=nhan), self.assertRaises(ValueError): _ht.kiem_ast(ma)
+        for nhom, nhan, ma in ((g, n, m) for g, ds in _AST_AM.items() for n, m in ds):
+            with self.subTest(nhom=nhom, nhan=nhan), self.assertRaises(ValueError): _ht.kiem_ast(ma)
         for nhan, ma in _AST_DUONG:
             with self.subTest(duong=nhan): self.assertIsNone(_ht.kiem_ast(ma))
         for sai in ("def (\n", b"x = 1", 123):
@@ -234,8 +240,7 @@ class TestKiemAst(unittest.TestCase):
 
 class TestBoChan(unittest.TestCase):
     def test_chan_nhom_voi_doi_chung_vo_hai(self):
-        goc, cham = _chup_patch(), mock.Mock(side_effect=AssertionError("cham_doi_chung"))
-        self.addCleanup(_tra_patch, goc)
+        cham = unittest.mock.Mock(side_effect=AssertionError("cham_doi_chung"))
         dt_gia, env_gia = types.SimpleNamespace(now=cham, today=cham), _MoiTruongGia(cham)
         ca_moc = (
             ("tep_open", builtins, "open", ("_tl_k",)), ("tep_io", io, "open", ("_tl_k",)),
@@ -266,32 +271,28 @@ class TestBoChan(unittest.TestCase):
             *((f"luong_{k}", (lambda k=k: getattr(sys, k).read(1) if "in" in k else getattr(sys, k).write("x")),
                f"sys.{k}.{'read' if 'in' in k else 'write'}") for k in _SYS_LUONG),
         )
-        with contextlib.ExitStack() as ngan:
-            for chu, thuoc, gia in diem_moc: ngan.enter_context(mock.patch.object(chu, thuoc, gia))
-            for nhan, goi, khoa in ca_chan:
-                with self.subTest(nhan=nhan):
-                    with _ht.bo_chan() as dem:
-                        with self.assertRaises(_ht.BiChan): goi()
-                        _nuot(goi)
-                    self.assertTrue(dict(dem) == {khoa: 2} and all(getattr(c, t) is g for c, t, g in diem_moc))
+        for nhan, goi, khoa in ca_chan:
+            with self.subTest(nhan=nhan), _giu_va_kiem_patch(self, diem_moc):
+                with _ht.bo_chan() as dem:
+                    with self.assertRaises(_ht.BiChan): goi()
+                    _nuot(goi)
+                self.assertEqual(dict(dem), {khoa: 2})
+        with _giu_va_kiem_patch(self, diem_moc):
             with _ht.bo_chan() as dem_ok: self.assertEqual(builtins.__import__("json").__name__, "json")
             self.assertEqual(dict(dem_ok), {})
         self.assertEqual(cham.call_count, 0)
-        _kiem_patch(self, goc)
     def test_tach_bo_dem_va_phuc_hoi_khi_loi(self):
         self.assertEqual(len(set(_DIEM_PATCH)), len(_DIEM_PATCH))
-        goc = _chup_patch()
-        self.addCleanup(_tra_patch, goc)
-        with _ht.bo_chan() as dem1:
-            _kiem_patch(self, goc, dang_chan=True)
-            with self.assertRaises(_ht.BiChan): time.time()
-        _kiem_patch(self, goc)
-        with _ht.bo_chan() as dem2: _kiem_patch(self, goc, dang_chan=True)
-        _kiem_patch(self, goc)
-        self.assertTrue(dem1 is not dem2 and (dict(dem1), dict(dem2)) == ({"time.time": 1}, {}))
-        with self.assertRaises(RuntimeError), _ht.bo_chan() as dem3:
-            _kiem_patch(self, goc, dang_chan=True)
-            _nuot(time.time)
-            raise RuntimeError("loi_bo_chan")
-        self.assertEqual(dict(dem3), {"time.time": 1})
-        _kiem_patch(self, goc)
+        with _giu_va_kiem_patch(self) as goc:
+            with _ht.bo_chan() as dem1:
+                _kiem_patch(self, goc, dang_chan=True)
+                with self.assertRaises(_ht.BiChan): time.time()
+            _kiem_patch(self, goc)
+            with _ht.bo_chan() as dem2: _kiem_patch(self, goc, dang_chan=True)
+            _kiem_patch(self, goc)
+            self.assertTrue(dem1 is not dem2 and (dict(dem1), dict(dem2)) == ({"time.time": 1}, {}))
+            with self.assertRaises(RuntimeError), _ht.bo_chan() as dem3:
+                _kiem_patch(self, goc, dang_chan=True)
+                _nuot(time.time)
+                raise RuntimeError("loi_bo_chan")
+            self.assertEqual(dict(dem3), {"time.time": 1})

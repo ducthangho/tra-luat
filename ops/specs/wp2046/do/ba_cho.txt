@@ -1,0 +1,12 @@
+rw	copy2	idiom _cay_tam	0o644	GHI_DUOC
+rw	copy2	launcher _r886_kiem	0o644	GHI_DUOC
+rw	copy2	gate_output ho_so_tam	0o644	GHI_DUOC
+rw	copyfile	idiom _cay_tam	0o644	GHI_DUOC
+rw	copyfile	launcher _r886_kiem	0o644	GHI_DUOC
+rw	copyfile	gate_output ho_so_tam	0o644	GHI_DUOC
+ro	copy2	idiom _cay_tam	0o444	PermissionError
+ro	copy2	launcher _r886_kiem	0o444	PermissionError
+ro	copy2	gate_output ho_so_tam	0o444	PermissionError
+ro	copyfile	idiom _cay_tam	0o644	GHI_DUOC
+ro	copyfile	launcher _r886_kiem	0o644	GHI_DUOC
+ro	copyfile	gate_output ho_so_tam	0o644	GHI_DUOC

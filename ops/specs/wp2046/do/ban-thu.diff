@@ -1,0 +1,57 @@
+diff --git a/.claude/dev/idiom_py_test.py b/.claude/dev/idiom_py_test.py
+index b65c6d5..b18ca61 100644
+--- a/.claude/dev/idiom_py_test.py
++++ b/.claude/dev/idiom_py_test.py
+@@ -337,7 +337,7 @@ def _cay_tam(goc: Path) -> Path:
+     for p in pham_vi(goc):
+         dich = d / p.relative_to(goc)
+         dich.parent.mkdir(parents=True, exist_ok=True)
+-        shutil.copy2(p, dich)
++        shutil.copyfile(p, dich)
+     return d
+ 
+ 
+diff --git a/.claude/dev/launcher_test.py b/.claude/dev/launcher_test.py
+index dee33d9..4c077e7 100644
+--- a/.claude/dev/launcher_test.py
++++ b/.claude/dev/launcher_test.py
+@@ -13743,8 +13743,8 @@ def _r886_kiem(s, chi, path, env_them=None):
+     """`kiem-tra --chi <chi> --json` của bản sao `cong_cu.py` với PATH đúng `path`; trả (rc, mục công cụ)."""
+     ops = s / "kho" / "ops"
+     ops.mkdir(parents=True, exist_ok=True)
+-    shutil.copy2(CONG_CU_DANG_DUNG, ops / "cong_cu.py")
+-    shutil.copy2(LAUNCHER.parents[2] / "ops" / "bash_nen.py", ops / "bash_nen.py")
++    shutil.copyfile(CONG_CU_DANG_DUNG, ops / "cong_cu.py")
++    shutil.copyfile(LAUNCHER.parents[2] / "ops" / "bash_nen.py", ops / "bash_nen.py")
+     env = dict(os.environ, PATH=os.pathsep.join(str(x) for x in path), **(env_them or {}))
+     p = subprocess.run([PY, str(ops / "cong_cu.py"), "kiem-tra", "--chi", chi, "--json", "--ban-ke", str(YAML_DANG_DUNG)],
+                        env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+diff --git a/ops/canh_do_lien_tiep_test.py b/ops/canh_do_lien_tiep_test.py
+index 9f0ab51..437f292 100644
+--- a/ops/canh_do_lien_tiep_test.py
++++ b/ops/canh_do_lien_tiep_test.py
+@@ -682,9 +682,9 @@ def chay_dot_bien(ca, sua):
+         g = pathlib.Path(td)
+         for r in (P, Y, T, ".claude/dev/ci_dang_ky_test.py"):
+             (g / r).parent.mkdir(parents=True, exist_ok=True)
+-            shutil.copy(ROOT / r, g / r)
++            shutil.copyfile(ROOT / r, g / r)
+         for p in (ROOT / ".github/workflows").glob("*.yml"):
+-            shutil.copy(p, g / ".github/workflows" / p.name)
++            shutil.copyfile(p, g / ".github/workflows" / p.name)
+         if any(tep == Y for tep, _, _ in sua):  # đột biến YAML sửa văn bản CỐ ĐỊNH `_chuan()`, không sửa tệp thật
+             (g / Y).write_text(_chuan(), encoding="utf-8")
+         for tep, cu, moi in sua:
+diff --git a/ops/gate_output_doi_chieu_test.py b/ops/gate_output_doi_chieu_test.py
+index 0372333..d7fc975 100644
+--- a/ops/gate_output_doi_chieu_test.py
++++ b/ops/gate_output_doi_chieu_test.py
+@@ -482,7 +482,7 @@ def ho_so_tam(ten="T-v3-pass"):
+     """Thư mục provenance tạm = bản sao thư mục thật của fixture (để trích tên tệp thật)."""
+     with tempfile.TemporaryDirectory(prefix="godc_hs_") as thu:
+         dich = Path(thu) / "pr9001-thu-provenance"
+-        shutil.copytree(ROOT / L / THU_MUC_THAT[ten], dich, symlinks=True)
++        shutil.copytree(ROOT / L / THU_MUC_THAT[ten], dich, symlinks=True, copy_function=shutil.copyfile)
+         yield dich
+ 
+ 

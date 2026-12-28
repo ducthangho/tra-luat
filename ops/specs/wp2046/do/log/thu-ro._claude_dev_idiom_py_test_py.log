@@ -1,0 +1,20 @@
+nền: 7/7 đạt · BỎ QUA: 0
+CHẨN ĐOÁN (không phải cổng): 1287 lời gọi trần NGOÀI phạm vi — nợ `no-idiom-ba-ten-tai-lieu-song`
+
+tự chứng minh KHÔNG RỖNG (ca đích ĐỎ · nền vẫn phải xanh trước đó):
+  ok  drop-name → giết ['ba_nen_path', 'hop_dong_khoi']
+  ok  drop-py-assign → giết ['hop_dong_khoi']
+  ok  late-py-assign → giết ['hop_dong_khoi']
+  ok  restore-one-bare-python → giết ['khong_con_goi_tran']
+  ok  hop_dong_bo_kiem_dang → giết ['vi_tu_hop_dong_co_rang']
+  ok  hop_dong_bo_kiem_thu_tu → giết ['vi_tu_hop_dong_co_rang']
+  ok  pham_vi_thu_hep_ve_rong → giết ['pham_vi_khong_rong']
+  ok  vi_tu_goi_tran_luon_rong → giết ['vi_tu_goi_tran_co_rang']
+  ok  vi_tu_goi_tran_luon_to → giết ['vi_tu_goi_tran_co_rang']
+
+SỐ LIỆU (đếm bằng máy):
+  ca              : 7
+  bỏ qua          : 0
+  đột biến        : 9
+  tệp trong phạm vi: 8
+TỔNG: ĐẠT

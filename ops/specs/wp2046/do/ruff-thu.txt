@@ -1,0 +1,7 @@
+.claude/dev/launcher_test.py:2798:5: F841 Local variable `goc_open` is assigned to but never used
+.claude/dev/launcher_test.py:3726:9: F841 Local variable `rc` is assigned to but never used
+.claude/dev/launcher_test.py:3968:5: F841 Local variable `PENDING` is assigned to but never used
+.claude/dev/launcher_test.py:4452:5: F841 Local variable `goc_run` is assigned to but never used
+.claude/dev/launcher_test.py:6585:9: F841 Local variable `p` is assigned to but never used
+Found 5 errors.
+5 unsafe fixes available with `--fix --unsafe-fixes`.

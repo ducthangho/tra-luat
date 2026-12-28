@@ -1,0 +1,4 @@
+rw	copy2	mode=0o644	GHI_DUOC
+rw	copyfile	mode=0o644	GHI_DUOC
+ro	copy2	mode=0o444	PermissionError
+ro	copyfile	mode=0o644	GHI_DUOC

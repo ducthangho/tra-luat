@@ -58,9 +58,11 @@ bằng CLI là phần triển khai riêng.
 Gateway bọc bởi WinSW 2.12.0 (**đã đo** 27–28-12-2026 một máy): `PathName` trỏ bộ bọc ở `<BasePath>`; XML
 chứa `--headless`, proxy, `PROXIMA_DATA_DIR`, `PROXIMA_REST_PORT`; có thể kèm dịch vụ trung gian named pipe
 cùng `<ServiceAccount>` gọi `px` riêng (**đã đo**). `Assert-PxcService` ở [module](scripts/ProximaControl.psm1)
-chỉ nhận `ProximaGateway` và `<BasePath>\runtime\Proxima.exe` không tham số, nên `px start|stop|restart` chặn
-`ServiceIdentityUnverified` (**đọc từ mã**). Dùng `Stop-Service`/`Start-Service` quản trị (**chưa thử**) khi
-hết gọi model (không kiểm chờ như `px stop`); dừng trung gian trước, bật sau gateway, chỉ bật lại dịch vụ vốn đang chạy:
+chỉ nhận `ProximaGateway` và `<BasePath>\runtime\Proxima.exe` không tham số, nên `px start|stop|restart`
+bị từ chối với `ServiceIdentityUnverified` (**đọc từ mã**). Điều khiển bằng `Stop-Service`,
+`Start-Service` trong PowerShell có quyền quản trị (**chưa thử**), chỉ khi không còn ai đang gọi model,
+vì hai lệnh này không kiểm yêu cầu đang chờ như `px stop`. Dừng dịch vụ trung gian trước gateway, bật nó
+sau gateway, và chỉ bật lại dịch vụ vốn đang chạy trước khi dừng. Lệnh nhận biết, chỉ đọc:
 
 ```powershell
 Get-CimInstance Win32_Service -Filter "Name='<ServiceName>'" | Select-Object Name, State, StartName, PathName
@@ -69,10 +71,11 @@ Get-CimInstance Win32_Service -Filter "Name='<ServiceName>'" | Select-Object Nam
 ## Duyệt UAC từ xa
 
 Duyệt UAC từ xa (**chưa thử**): chủ máy tự bấm, AI không bấm hộ hay gõ mật khẩu/PIN; kiểm tên chương trình,
-nhà phát hành, đường dẫn đúng việc nêu, lạ chọn No. Hộp UAC có thể hiện trên màn hình bảo mật và công cụ
-từ xa chưa chắc thấy, nên thử việc vô hại trước; đen hay đứng thì thao tác tại máy. **Cấm** hạ `EnableLUA`,
-`PromptOnSecureDesktop`, `ConsentPromptBehaviorAdmin`; gom việc quản trị vào một lượt, nêu trước danh sách
-lệnh. Đọc không cần quyền quản trị (**đã đo** 28-12-2026 một máy; máy kia **chưa thử**):
+nhà phát hành, đường dẫn đúng việc nêu, lạ chọn No. Hộp UAC có thể hiện trên màn hình bảo mật.
+Khả năng nhìn thấy hộp này từ xa tuỳ sản phẩm và chế độ chạy, nên thử trước bằng một việc vô hại. Nếu
+màn hình đen hoặc đứng thì thao tác tại máy. **Cấm** hạ `EnableLUA`, `PromptOnSecureDesktop`,
+`ConsentPromptBehaviorAdmin`; gom việc quản trị vào một lượt, nêu trước danh sách lệnh. Đọc không cần
+quyền quản trị (**đã đo** 28-12-2026 một máy; máy kia **chưa thử**):
 
 ```powershell
 Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' |

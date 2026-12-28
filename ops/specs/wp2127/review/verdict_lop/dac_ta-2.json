@@ -1,0 +1,108 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2127",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "7fdcbe2de105b9387488e506101152d38bcd1ea9b7f2a0d5f6a536b0bf5d2709",
+  "luc": "2026-12-28T21:10:01Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2127/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "don_rac.py:774–793, san.log:k19-mount và m12n:diem_gan giữ điểm gắn trong nguồn. Bind mount từ nguồn ra kho mượn còn truy cập được lúc đổi tên, nhưng mất nội dung khi gỡ nguồn. Xem H23, chờ điều phối đo."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "don_rac.py:734–771, san.log:k20-* và m12n/m12nb xác nhận các bố trí cũ. Path đọc/ghi theo tên đã bỏ hậu tố / hoặc /. trong khi bộ dò dùng tên nguyên văn. Phép đọc /proc/self/exe xác nhận khác biệt; ca kho H24 chờ điều phối đo."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "don_rac.py:72–76,937–941,979–991, san.log:k21-* và m14f xác nhận giữ các tên UTF-8 thông thường. Tên ngoài UTF-8 mất byte trước lexists, nên cờ index có thể che tệp duy nhất. Xem H25, chờ điều phối đo."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "don_rac.py:760–771,797–815,986,1037 đưa phép tính vào bộ bắt và bỏ realpath trên dòng giữ. san.log:k22-nul có rc 0 và biên nhận, cả hai clone đối chứng được dọn. Chạy lại m12nb với giu_nul và bien_nhan_ngoai, mã 0."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "97 ID A2 khớp log và đăng ký, toàn bộ ca A2 chạy lại đạt. A2 chưa phân biệt được H23 về chiều bind mount, H24 về cú pháp tên đọc/ghi và H25 về tên byte dưới cờ index."
+    }
+  ]
+}

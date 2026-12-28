@@ -350,6 +350,22 @@ def main(kind, folder):
             else: user = ngoai / "loi-vao"; probe = main
         elif kind == "k20-cham": kbn = f"{source}/../bn.json"
         elif kind == "k20-tep-giu": pass
+        elif kind == "k23-ra":
+            shutil.rmtree(user / ".git/objects") if False else None
+            (user / ".git/objects").rename(user / ".git/objects-cu"); (user / ".git/objects").mkdir()
+            subprocess.run(["mount", "--bind", str(source / ".git/objects"), str(user / ".git/objects")], check=True)
+            g(user, "commit", "-q", "--allow-empty", "-m", "chi-o-muon")
+        elif kind in {"k24-gach", "k24-cham", "k24-thuong"}:
+            (source / ".git/bn.json").write_text("{}"); (ngoai / "lien").symlink_to(source / ".git/bn.json"); kbn = f"{ngoai / 'lien'}" + {"k24-gach": "/", "k24-cham": "/.", "k24-thuong": ""}[kind]
+        elif kind == "k24-nhanh": os.chdir(source)
+        elif kind in {"k25-assume", "k25-skip", "k25-chua-theo-doi"}:
+            la = os.fsdecode(b"du-lieu-\xff")
+            if kind != "k25-chua-theo-doi": (source / la).write_text("x\n"); g(source, "add", "."); g(source, "commit", "-q", "-m", "byte"); g(source, "push", "-q", "origin", "HEAD:x"); g(source, "update-index", "--assume-unchanged" if kind == "k25-assume" else "--skip-worktree", la)
+            (source / la).write_text("duy nhat\n")
+        elif kind == "k25-worktree": g(source, "config", "core.worktree", str(user)); (source / "a").write_text("duy nhat\n")
+        elif kind == "k20-treo-cham": (folder / "treo").symlink_to(f"{source}/../bn-moi.json"); kbn = folder / "treo"
+        elif kind == "k20-vong": (folder / "v1").symlink_to(folder / "v2"); (folder / "v2").symlink_to(folder / "v1")
+        elif kind == "k20-cwd": os.chdir(source)
         elif kind == "k20-treo": (folder / "treo").symlink_to(source / ".git/bn.json"); kbn = folder / "treo"
         elif kind == "k20-treo2": cau.symlink_to(ngoai / "dich/bn.json"); (folder / "treo").symlink_to(cau); kbn = folder / "treo"
         elif kind == "k20-ngoai": kbn = f"{ngoai}/../bn-moi.json"
@@ -397,6 +413,8 @@ def main(kind, folder):
     keep = folder / "keep.txt"
     keep.write_text(f"{user}\n")
     args += ["--kho", main, "--sao-luu", folder / "sao_luu", "--giu", keep]
+    if kind == "k24-nhanh": keep.write_text(f"{user}\ngiu/rieng\n")
+    if kind == "k20-vong": keep.write_text(f"{user}\n{folder / 'v1'}\n")
     if kind == "k22-nul": keep.write_text(f"{user}\n/a/b\0c\n")
     if kind == "k20-tep-giu": keep = source / ".git/giu.txt"; keep.write_text(f"{user}\n"); args += ["--giu", keep]; t.lam_cu(source)
     if kind.startswith("k"):
@@ -413,6 +431,7 @@ def main(kind, folder):
     if kind == "j20-bien-nhan": args += ["--bien-nhan", main / ".git/worktrees/wt_cu/bn.json"]
     rc, bn, err = k.chay("may", ap=True, rc_mong=None, cho_sap=True, them=args, chen=chen)
     if kind.startswith("k"):
+        if kind == "k23-ra": print(kind, "commit:", git(user, "cat-file", "-t", "HEAD")); subprocess.run(["umount", str(user / ".git/objects")])
         if kind == "k19-mount":
             for x in (source, Path(str(source) + ".don-rac-thu")):
                 subprocess.run(["umount", str(x / ".git/du-lieu")], capture_output=True)

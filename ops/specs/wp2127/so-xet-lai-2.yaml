@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2127"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T21:14:19Z"
+sha: "f6355ee1cc8ca4ffd3203b4063f33c345644532a"
+spec_sha256: "7fdcbe2de105b9387488e506101152d38bcd1ea9b7f2a0d5f6a536b0bf5d2709"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2127#issuecomment-8164509105"}]
+phep_do: [{"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=2 — chỉ xét điểm gắn nằm trong ứng viên; quyết: thôi suy từ tên điểm gắn, so nguyên bảng mountinfo khi ứng viên mang tên tạm và sau khi trả tên, đổi thì giữ; k19-mount, k23-ra giữ, commit còn đọc được"}, {"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=2 — tên dò khác tên mà Path mở; quyết: chuẩn hoá đường bằng chính Path như lúc mở, dòng danh sách giữ chỉ tính khi là đường tuyệt đối; k24-gach, k24-cham giữ, k24-nhanh dọn"}, {"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=2 — tên tệp mất byte khi giải mã; quyết: mọi tên từ ls-files đi qua một hàm giữ nguyên byte, thêm chốt cây làm việc của git phải là chính ứng viên; k25-assume, k25-skip, k25-worktree giữ, k25-chua-theo-doi sao lưu đủ"}, {"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — ca khoá chỉ thử một chiều và tên thường; quyết: mỗi bố trí k23 tới k25 một ca, mỗi nhánh mã mới một đột biến"}]
+hoan_tac: "quay về đặc tả r2"

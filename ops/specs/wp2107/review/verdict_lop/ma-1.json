@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2107",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "af9488cb546a030aa23ff4117f0d20071fbb3ab0",
+  "luc": "2026-12-28T14:02:00Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ma7-1/ket-qua.json",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F4",
+      "class_slug": "nhan-dien-phuong-thuc-theo-nut-cha-truc-tiep",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "doi-chieu-thieu-diem-patch-bo-chan",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "khoi-phuc-module-gia-khong-day-du",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nhan-dien-phuong-thuc-theo-nut-cha-truc-tiep",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chieu-thieu-diem-patch-bo-chan",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "khoi-phuc-module-gia-khong-day-du",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

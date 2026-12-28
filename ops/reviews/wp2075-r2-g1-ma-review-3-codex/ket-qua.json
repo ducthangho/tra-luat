@@ -1,0 +1,37 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2075",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "ea9a619ce00aa9563a77fcb9318d5e64e2689d3c",
+  "luc": "2026-12-28T01:28:22Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ma3/ket-qua.json",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "so-sanh-dau-vao-mat-kieu-va-thu-tu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu ma-2 tại 9ee4af91e7a91d689b64883476b6d1d28adf7326 với ma-3 tại ea9a619ce00aa9563a77fcb9318d5e64e2689d3c, tree a46b6904dac575d330840b391e98c80f05efe452. Lý do lượt ba là kiểm bản vá F1 sau ma-2. Đã tái hiện độc lập bằng python -B -X utf8 -c trong bộ nhớ trên Windows Python 3.12.10, rc=0. Năm mutant riêng biệt ép ttl thành int, ép tao_luc thành int, đặt verified=True, đặt watch_stale=False và tính lại status kiểu str theo hai phiên bản đều vượt 24/24 ca ma-2 và nhận chính bytes khi gọi trực tiếp với xác nhận hợp lệ cũ cùng đầu vào sai. Trên ma-3, từng mutant đều làm đỏ đúng test_troi_xac_nhan bằng ChotDo, chạy đủ 24 ca, không ERROR, không skip. Nền nguyên bản đạt 24/24. Bản vá ops/tool_manager/test_ke_hoach.py dòng 195–211 giữ byte và mã hợp lệ ban đầu khi thay riêng tham số, trường, kiểu, cấu trúc, thứ tự và nền. Đã quét cả hai trạng thái phiên bản, cờ, ba băm, chuỗi, lớp con, thời gian, mã và đích Unicode. Mutant bỏ tái lập làm đỏ đúng 15 ca dự kiến. Lớp so sánh bản sao sâu vẫn đóng, mutant đổi int thành bool làm đỏ cau_truc_va_mien và troi_xac_nhan, mutant sửa memoryview làm đỏ cau_truc_va_mien. Quét toàn diff A1–A5 từ 125fca1122cca342f62256484c9a2b18934fd5e0. A1 kiểm kiểu dựng sẵn, miền, NFC kép, pin actionlint, phép chiếu và băm. A2 kiểm giới hạn, tràn, thứ tự, JSON chuẩn và vector 9b4604a94f3613f80bc9f111f704922c147ae6956b0d03e8818075eee51ef106. A3 kiểm tái lập, hai biên, byte, mã và identity. A4 kiểm fixture C1 đổi PATH, phản chứng miền, cô lập, chốt tác dụng phụ và hoàn nguyên. A5 có 47 mỏ neo duy nhất, kiểm trong bộ nhớ riêng test_troi_xac_nhan trên 47/47 mutant khớp tập FAIL dự kiến, mutant bỏ NFC cuối làm đỏ đúng f1_chuan_hoa. Không phát hiện P0–P3 còn mở. Preflight r2 g1 sensitive, branch agent/wp2075-r2-g1-antigravity, spec SHA-256 fa1daf0c49ec5482d9bba476cf2d3ed787c06a8b961910562d7a532f6877c906, blob 338e291eb02e91b195088e5501f11556345443d1, write_set_hash 3a8dceb31e1814dc32d75edaf8086bb485997c7f12eaf3b57f4762e851f0aa3a khớp lease. Executor google_antigravity, reviewer openai_codex/codex_cli/machine/local độc lập, sandbox chỉ đọc. Passed rc=0 cho git diff --check HEAD~3..HEAD, git diff --numstat HEAD~3..HEAD với đúng ba tệp thêm 69+100+280=449/450 dòng, git --no-optional-locks status --porcelain --ignored=matching sạch trước và sau, git rev-parse HEAD HEAD^{tree} khớp neo. Failed không có trên ứng viên, skipped không có trong phép đo. M3 required tại bước 2 do đặc tả khai windows: required. M12 review offline trên SHA cục bộ. Not_run gồm harness A5 đầy đủ bằng tiến trình riêng, gate Windows/Linux ghép cặp, Ruff, selftest, CI, K3 và K7 theo phạm vi review nhẹ. Chưa đo trực tuyến heartbeat, authority, receipt model và CI. Verdict chỉ kết luận review mã độc lập, không cấp quyền merge, land hay miễn gate."
+    }
+  ]
+}

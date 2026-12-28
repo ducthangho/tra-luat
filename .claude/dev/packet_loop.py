@@ -92,6 +92,7 @@ RC_GATE = 12
 PROVIDER_FAMILIES = {"claude": "claude", "codex": "openai", "google_antigravity": None, "deepseek": "deepseek"}
 PROVIDERS = tuple(PROVIDER_FAMILIES)
 MODEL_FAMILIES = ("claude", "openai", "gemini")
+REVIEWER_DEEPSEEK = {"google_antigravity": ("machine/local", "cross_approved"), "codex": ("machine", "cross_approved")}  # ADR-0071 điều f: provider → (vận chuyển, assurance_target); giống hệt `ops/lease_publish.py`
 RUNTIME_CAPABILITIES = {
     "claude": {"claude_code": ("machine/local",)},
     # machine/local là cách khai legacy của Codex CLI/Desktop; service chỉ nhận machine.
@@ -662,14 +663,15 @@ def _state_path(state_dir: Path, packet: int) -> Path:
 
 def _ds_hop_le(st: dict) -> bool:
     """#1899 (ADR-0071): MỌI trường danh tính của state được đọc, không chỉ `executor`. Có `deepseek` ở đâu thì nó phải là executor đủ bộ bốn
-    và reviewer là Antigravity; không có thì luôn đạt. Không phụ thuộc `luat_adr0054`."""
+    và mọi chỗ ghi reviewer là CÙNG một provider của `REVIEWER_DEEPSEEK`, đúng bề mặt, vận chuyển và assurance; không có thì luôn đạt. Không phụ thuộc `luat_adr0054`."""
     nc = st["ngu_canh_lease"] if type(st.get("ngu_canh_lease")) is dict else {}
     ex, rv = ([st[vai], st.get(f"{vai}_identity"), nc.get(vai)] for vai in ("executor", "reviewer"))
     co = lambda x: "deepseek" in json.dumps(x, ensure_ascii=False).casefold()  # noqa: E731
     bo_bon = {"provider": "deepseek", "model_family": "deepseek", "execution_surface": "api_ban_va", "transport": "machine"}
     chua = st.get("state") == "awaiting_lease" and not nc  # chưa ghi lease; mọi chỗ khác thiếu là hỏng
-    return not co([ex, rv]) or (ex[:2] == ["deepseek", bo_bon] and not co(rv) and (chua or ex[2] == bo_bon)
-                                and {rv[0], *((x or {}).get("provider") for x in (rv[1:2] if chua else rv[1:]))} == {"google_antigravity"})
+    return not co([ex, rv]) or (ex[:2] == ["deepseek", bo_bon] and not co(rv) and (chua or ex[2] == bo_bon) and rv[0] in REVIEWER_DEEPSEEK
+                                and (chua or nc.get("assurance_target") == REVIEWER_DEEPSEEK[rv[0]][1]) and all(type(x) is dict and x.get("provider") == rv[0]
+                                    and x.get("transport") == REVIEWER_DEEPSEEK[rv[0]][0] and x.get("execution_surface") in RUNTIME_CAPABILITIES[rv[0]] for x in (rv[1:2] if chua else rv[1:])))
 
 
 def _load(state_dir: Path, packet: int) -> dict:
@@ -815,8 +817,10 @@ def _tieu_thu_comment_id(st: dict, comment_id: str | None, cho: str) -> dict:
 def cmd_init(a, state_dir: Path) -> int:
     if min(a.review_rounds_limit, a.codex_review_calls_limit) <= 0:  # #775 M1
         _die(RC_ARG, "--review-rounds-limit/--codex-review-calls-limit phải là số nguyên DƯƠNG")
-    if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer != "google_antigravity":
-        _die(RC_PROVIDER, "deepseek chỉ giữ vai executor, và reviewer của nó phải là google_antigravity (ADR-0071)")
+    if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer not in REVIEWER_DEEPSEEK:
+        _die(RC_PROVIDER, f"deepseek chỉ giữ vai executor, và reviewer của nó phải là {' hoặc '.join(REVIEWER_DEEPSEEK)} (ADR-0071)")
+    if a.executor == "deepseek" and not (a.reviewer_execution_surface and (a.reviewer_transport or "").strip() == REVIEWER_DEEPSEEK[a.reviewer][0]):
+        _die(RC_ARG, f"reviewer {a.reviewer} của executor deepseek cần reviewer_execution_surface và reviewer_transport: {REVIEWER_DEEPSEEK[a.reviewer][0]}")
     executor_identity = _identity(a.executor, a.executor_model_family,
                                   a.executor_execution_surface, a.executor_transport)
     reviewer_identity = _identity(a.reviewer, a.reviewer_model_family,

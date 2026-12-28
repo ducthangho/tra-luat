@@ -19758,28 +19758,40 @@ exec "$bash_that" "$kich"
         bang(ket.startswith("L0 "), f"đột biến xét NEN phải chết ở L0: {ket[:300]}")
 
 def _ds1899() -> dict:
-    """#1899: các lease HỢP LỆ làm gốc cho mọi ca âm. `ds` executor deepseek · `rv`/`hu` reviewer Antigravity/người của executor deepseek ·
+    """#1899: các lease HỢP LỆ làm gốc cho mọi ca âm. `ds` executor deepseek · `rv`/`rc`/`hu` reviewer Antigravity/Codex/người của nó ·
     `ag`/`cl` executor Antigravity/Claude · `cu` lease cũ không khai provider · `vo_vai` lease claude có role rỗng."""
     sens = {"schema_version": 2, "review_class": "sensitive", "effective_review_class": "sensitive", "write_set": ["ops/lease_publish.py"]}
     ag4 = {"model_family": "gemini", "execution_surface": "antigravity", "transport": "machine/local"}
+    cx4 = {"model_family": "openai", "execution_surface": "codex_cli", "transport": "machine"}
     ds4 = {"model_family": "deepseek", "execution_surface": "api_ban_va", "transport": "machine"}
     dau = lambda d, ten: {f"{ten}_{k}": v for k, v in d.items()}  # noqa: E731
     cl = lease_mau(role="executor", provider="claude", executor="claude", assurance_target="cross_approved", **sens)
     ds = {**cl, "provider": "deepseek", "executor": "deepseek", **ds4, "reviewer": "google_antigravity", **dau(ag4, "reviewer"),
           "du_kien_dong_them": 100, "chi_dinh_executor": "deepseek@ADR-0071"}
-    hu = {**cl, "role": "reviewer", "provider": "human", "executor": "deepseek", **dau(ds4, "executor"), "assurance_target": "human_audited"}
+    hu = {**cl, "role": "reviewer", "provider": "human", "executor": "deepseek", **dau(ds4, "executor"), "execution_surface": "manual_audit", "transport": "human",
+          "assurance_target": "human_audited"}
     return {"ds": ds, "rv": {**hu, "provider": "google_antigravity", **ag4, "assurance_target": "cross_approved"}, "hu": hu, "cl": cl,
+            "ds_cx": {**ds, "reviewer": "codex", **dau(cx4, "reviewer")}, "rc": {**hu, "provider": "codex", **cx4, "assurance_target": "cross_approved"},
             "ag": {**cl, "provider": "google_antigravity", "executor": "google_antigravity", **ag4},
             "cu": {k: v for k, v in cl.items() if k not in ("provider", "executor")}, "vo_vai": {**cl, "role": "", "assurance_target": None}}
 
 
 _BO = object()      # giá trị nghĩa là "bỏ hẳn trường"
+_DT = ("role", "provider", "executor", "reviewer", "assurance_target", *(f"{d}{k}" for d in ("", "executor_", "reviewer_") for k in ("model_family", "execution_surface", "transport")))
 _DS4 = (("model_family", "deepseek"), ("execution_surface", "api_ban_va"), ("transport", "machine"))
 # (ca, lease gốc, phần đổi, mã đòi, đoạn thông báo đòi). Mỗi ca âm khác gốc đúng một trường; chỗ đổi một nhóm có ghi "nhóm".
 _CA_DS1899 = (
     ("L01 trần 100", "ds", {}, 0, ""), ("L01 sàn 1", "ds", {"du_kien_dong_them": 1}, 0, ""),
     ("L02 reviewer Antigravity", "rv", {}, 0, ""), ("L03 reviewer người", "hu", {}, 0, ""),
+    ("L18 executor khai reviewer codex", "ds_cx", {}, 0, ""), ("L19 lease reviewer codex", "rc", {}, 0, ""),   # #1992
+    ("L18 họ vắng", "ds_cx", {"reviewer_model_family": _BO}, 0, ""), ("L19 họ vắng", "rc", {"model_family": _BO}, 0, ""),
+    ("L20 reviewer codex họ gemini", "ds_cx", {"reviewer_model_family": "gemini"}, 8, "model_family không khớp provider 'codex'"),
     *((f"L14 {g} không cần trường của deepseek", g, {}, 0, "") for g in ("cl", "ag", "cu", "vo_vai")),
+    *((f"L22 ngoài deepseek, {ten}", "cl", {"reviewer": "codex", "role": "reviewer", "provider": "codex", **d}, 0, "") for ten, d in (   # vẫn đạt như trước #1992
+        ("executor", {"role": "executor", "provider": "claude"}), ("reviewer", {}),
+        *((f"target kết hợp, {x}", {**d, "assurance_target": "cross_approved_or_human_audited"}) for x, d in (
+            ("executor", {"role": "executor", "provider": "claude", "reviewer_execution_surface": "codex_cli", "reviewer_transport": "machine/local"}),
+            ("reviewer", {"execution_surface": "codex_cli", "transport": "machine/local"}), ("người", {"reviewer": _BO, "provider": "human"}))))),
     *((f"L04 thiếu {k}", "ds", {k: _BO}, 8, f"deepseek cần {k}: {v}") for k, v in _DS4),
     *((f"L05 {k}={v}", "ds", {k: v}, 8, f"deepseek cần {k}: ") for k, v in (
         ("model_family", "openai"), ("execution_surface", "claude_code"), ("transport", "machine/local"))),
@@ -19801,10 +19813,20 @@ _CA_DS1899 = (
     ("L12 reviewer claude (nhóm ba trường reviewer)", "ds", {"reviewer": "claude", "reviewer_model_family": "claude",
                                                          "reviewer_execution_surface": "claude_code"}, 10, "deepseek cần reviewer"),
     ("L13 granted_by deepseek", "cl", {"granted_by": "deepseek"}, 4, "là tên một provider"),
-    *((f"L16 reviewer {p} (nhóm danh tính)", "rv", {"provider": p, "model_family": h, "execution_surface": s}, 10, "deepseek chỉ được google_antigravity hoặc human")
-      for p, h, s in (("claude", "claude", "claude_code"), ("codex", "openai", "codex_cli"))),
+    ("L16 reviewer claude (nhóm danh tính)", "rv", {"provider": "claude", "model_family": "claude", "execution_surface": "claude_code"}, 10,
+     "deepseek cần provider: google_antigravity hoặc codex hoặc human"),
     ("L17 vắng executor", "ds", {"executor": _BO}, 8, "deepseek cần executor: "),
     ("L17 provider claude (nhóm provider + họ)", "ds", {"provider": "claude", "model_family": "claude"}, 8, "deepseek cần provider: "),
+    ("L23 lease Reviewer khai lại đúng", "rc", {"reviewer": "codex", "reviewer_execution_surface": "codex_cli", "reviewer_transport": "machine"}, 0, ""),
+    *((f"L23 {k} nói khác", "rc", {k: g}, 8, f"deepseek cần {k}: {x}, được '{g}'") for k, g, x in (
+        ("reviewer", "openai_codex", "codex"), ("reviewer_execution_surface", "codex_desktop", "codex_cli"), ("reviewer_transport", "machine/local", "machine"))),
+    ("L23 vắng execution_surface nhưng khai lại reviewer_execution_surface", "rc", {"execution_surface": _BO, "reviewer_execution_surface": "codex_cli"}, 8,
+     "deepseek cần execution_surface: codex_cli hoặc codex_desktop hoặc codex_service, được ''"),
+    # Trường danh tính đã khai: thừa khoảng trắng hay sai kiểu ⇒ từ chối; tên reviewer và role trong list đã trượt bảng trước đó (mã 10).
+    *((f"L24 {g} {k}={x!r}", g, {k: x}, 10 if type(x) is list and k in ("role", "reviewer" if g[:2] == "ds" else "provider") else 8, f"deepseek cần {k}")
+      for g in ("ds", "ds_cx", "rv", "rc", "hu") for k in _DT for v in [_ds1899()[g].get(k)] if v for x in (f" {v}", f"{v}\t", [v])),
+    *((f"L25 {g} {k}={x!r}", g, {k: x}, 8, f"deepseek cần {k}: chuỗi không rỗng") for g, k in (
+        ("ds_cx", "reviewer_model_family"), ("rc", "model_family"), ("rc", "reviewer"), ("hu", "model_family")) for x in ("", None, 0, False, [])),
 )
 
 
@@ -19823,14 +19845,29 @@ def t312_wp1899_deepseek_o_cong_lease():
     k = lambda o: f'dau + "{o[0]}": "{o[1]}"'  # noqa: E731
     bo_ve = lambda vai, dieu_kien: [(f"bỏ {o[0]} ở lease {vai}", k(o), f"**({{{k(o)}}} if {dieu_kien} else {{}})",  # noqa: E731
                                      f"L04 thiếu {o[0]}" if vai == "executor" else f"L06 rv thiếu executor_{o[0]}") for o in _DS4]
+    het, nguoi, ngoai = ', "codex": ("machine", "cross_approved")}\n', ', **({"human": ("human", "human_audited")} if dau else {})', '    if not co("provider", "executor"):\n        return\n'
     goi, tran, dong = "    _kiem_deepseek(lease)\n", "TRAN_DONG_DEEPSEEK = 100", "type(dong) is not int"
     _dot_bien_wp1846("wp1899", _kiem_ds1899, [
         ("bỏ provider", ', "deepseek": "deepseek"}\n', "}\n", "L01 "), ("bỏ surface", '"deepseek": {"api_ban_va": ("machine",)}', '"deepseek": {}', "L01 "),
         ("so họ theo MODEL_FAMILIES", "return family != co_dinh if co_dinh else family not in MODEL_FAMILIES", "return family not in MODEL_FAMILIES", "L01 "),
         ("trần 99", tran, "TRAN_DONG_DEEPSEEK = 99", "L01 trần"), ("sàn 2", "not 1 <= dong", "not 2 <= dong", "L01 sàn"),
         ("đòi điều kiện ở lease reviewer", "    if dau:\n        return\n", "", "L02 "),
-        ("chỉ nhận reviewer Antigravity", 'not in ("google_antigravity", "human"):', 'not in ("google_antigravity",):', "L03 "),
-        ("áp cho mọi provider", '    if not co("provider", "executor"):\n        return\n', "", "L14 "),
+        ("lease reviewer bỏ người", nguoi, "", "L03 "), ("gỡ codex khỏi hằng", het, "}\n", "L18 "),
+        ("thêm claude vào hằng", het, het[:-2] + ', "claude": ("machine/local", "cross_approved")}\n', "L12 reviewer claude"),
+        ("lease Executor không nhận codex", "if ten not in bang:", 'if ten not in bang or rv and ten == "codex":', "L18 "),
+        ("lease Reviewer codex bị chặn", "if ten not in bang:", 'if ten not in bang or dau and ten == "codex":', "L19 "),
+        *((f"siết {ten} ngoài deepseek", ngoai, ngoai.replace("        ret", f'        if {dk}:\n            raise Chan(RC_NOI_DUNG, "siết nhầm")\n        ret'), ca_chet) for ten, dk, ca_chet in (
+            ("vận chuyển vắng", 'v["reviewer"] == "codex" and not v["reviewer_transport"]', "L22 ngoài deepseek, executor"),
+            ("assurance", 'v["assurance_target"] not in ("", "cross_approved", "human_audited")', "L22 ngoài deepseek, target kết hợp, executor"),
+            ("machine/local", '"machine/local" in (v["reviewer_transport"], v["transport"]) and v["reviewer"] == "codex"', "L22 ngoài deepseek, target kết hợp, executor"))),
+        ("lease Reviewer nhận claude", nguoi, nguoi + ', **({"claude": ("machine/local", "cross_approved")} if dau else {})', "L16 "),
+        ("áp cho mọi provider", ngoai, "", "L14 "),
+        *((ten, "(lease[khoa] != v[khoa] or not v[khoa])", moi, ca_chet) for ten, moi, ca_chet in (
+            ("bỏ so giá trị thô", "False", "L24 ds role=' executor'"), ("rỗng được qua", "lease[khoa] != v[khoa]", "L25 ds_cx reviewer_model_family=''"),
+            ("null và số được qua", "type(lease[khoa]) in (str, list) and (lease[khoa] != v[khoa] or not v[khoa])", "L25 ds_cx reviewer_model_family=None"))),
+        ("reviewer nói khác được qua", '"reviewer": v["reviewer"] and ten, ', "", "L23 reviewer nói"),
+        ("bề mặt nói khác được qua", '"reviewer_execution_surface": v["reviewer_execution_surface"] and v[rv + "execution_surface"],', "", "L23 reviewer_execution_surface nói"),
+        ("vận chuyển nói khác được qua", '"reviewer_transport": v["reviewer_transport"] and bang[ten][0], ', "", "L23 reviewer_transport nói"),
         *bo_ve("executor", "dau"), *bo_ve("reviewer", "not dau"),
         ("bỏ vế provider giữ vai reviewer", ' or v["role"] == "reviewer" and co("provider")', "", "L07 provider"),
         ("bỏ chốt role", 'if v["role"] not in ("executor", "reviewer"):', "if False:", "L07 role 'land_operator'"),
@@ -19846,11 +19883,11 @@ def t312_wp1899_deepseek_o_cong_lease():
         ("nhận số thực", dong, "type(dong) not in (int, float)", "L10 du_kien_dong_them=50.0"),
         ("bỏ chỉ định", 'if lease.get("chi_dinh_executor") != "deepseek@ADR-0071":', "if False:", "L11 chi_dinh_executor='vắng'"),
         ("chỉ định có mặt là đủ", 'if lease.get("chi_dinh_executor") != "deepseek@ADR-0071":', 'if not lease.get("chi_dinh_executor"):', "L11 chi_dinh_executor='claude"),
-        ("bỏ đòi reviewer", 'if v["reviewer"] != "google_antigravity":', "if False:", "L12 vắng"),
-        ("vắng reviewer được qua", 'if v["reviewer"] != "google_antigravity":', 'if v["reviewer"] not in ("", "google_antigravity"):', "L12 vắng"),
+        *((ten, "    if ten not in bang:", f"    if {dk}:\n        return\n    if ten not in bang:", ca_chet) for ten, dk, ca_chet in (
+            ("bỏ đòi reviewer", "rv and ten not in bang", "L12 vắng"), ("vắng reviewer được qua", "rv and not ten", "L12 vắng"),
+            ("mọi provider review được", "dau and ten not in bang", "L16 "))),
         ("người cấp deepseek", "if nguoi_cap.lower() in PROVIDERS:", 'if nguoi_cap.lower() in PROVIDERS[:3]:', "L13 "),
         ("bỏ qua khi đã đăng", goi, "    if not bo_qua_han:\n    " + goi, "L15 đã đăng, L04"),
-        ("mọi provider review được", 'if v["role"] == "reviewer" and v["provider"] not in', 'if False and v["provider"] not in', "L16 "),
         ("executor vắng được qua", '"executor": "deepseek", dau', "dau", "L17 vắng"),
         ("provider lệch được qua", '"provider": v["provider"] if dau else "deepseek", ', "", "L17 provider"),
     ])
@@ -19883,6 +19920,78 @@ def t313_wp1920_nhom_chi_con_zombie_la_da_chet_con_chau_song_thi_khong():
             chot(_nhom_posix_da_chet(p.pid, 10.0), f"nhom-that: {ten}, giết cả nhóm rồi phải là đã chết")
         finally:      # giết TRƯỚC `wait`: cha chưa được dọn thì số nhóm chưa thể bị dùng lại
             _im_ngoai_le(os.killpg, p.pid, 9); p.wait()
+
+
+def _kiem_ds1992(mod, hop_dong=None):
+    """Bất biến của #1992: cổng lease nhận ĐÚNG các cấu hình reviewer trong bảng của ADR-0071 điều f, xét mọi tổ hợp (provider, bề mặt, vận chuyển,
+    assurance_target); bề mặt × vận chuyển bằng `PROVIDER_HOP_DONG`, và biên nhận dựng từ chính các trường ấy không bị `_thieu` bắt lỗi."""
+    import importlib.util
+    from unittest import mock
+    nap = lambda ten, tep: (lambda sp: (lambda m: (sp.loader.exec_module(m), m)[1])(importlib.util.module_from_spec(sp)))(  # noqa: E731
+        importlib.util.spec_from_file_location(ten, HERE.parent / tep))
+    with mock.patch.object(sys, "path", [str(HERE.parent / ".claude" / "dev"), *sys.path]):
+        pl, bnv = nap("pl_ds1992", ".claude/dev/packet_loop.py"), nap("bnv_ds1992", "ops/bien_nhan_v2.py")
+    chot(bnv.PROVIDER_NGUON_HONG is None and mod.REVIEWER_DEEPSEEK == pl.REVIEWER_DEEPSEEK, f"H1 hằng hai cổng lệch: {mod.REVIEWER_DEEPSEEK} {pl.REVIEWER_DEEPSEEK}")
+    hop_dong, goc, ho = hop_dong or bnv.PROVIDER_HOP_DONG, _ds1899(), {"google_antigravity": "gemini", "codex": "openai"}
+    be_mat = sorted({s for x in mod.RUNTIME_CAPABILITIES.values() for s in x} | {s for x in hop_dong.values() for s in x["be_mat"]})
+    van = sorted({t for x in mod.RUNTIME_CAPABILITIES.values() for ts in x.values() for t in ts} | {t for x in hop_dong.values() for t in x["van_chuyen"]})
+    ket_hop, muc = "cross_approved_or_human_audited", ("same_provider_approved", "advisory_review", "human_audited", "cross_approved", " cross_approved ")
+    bn = {"schema_version": 2, "receipt_id": "r", "reviewed_sha": SHA40, "verdict_path": "v.md", "verdict_sha256": "0" * 64, "evidence_url": "https://x",
+          "github_submitter_identity": None, "anchor": {"loai": "canonical_ancestry", "cuong_do": "x"},
+          "model_executor_identity": {"provider": "deepseek", "model_family": "deepseek", "model_evidence": "do_may", "model_evidence_ref": "r"}}
+    @mock.patch.dict(os.environ)      # như `_kiem_sach`, nhưng một lần cho cả vai: ma trận hàng nghìn ô
+    def mot_vai(vai, dau, lease):
+        os.environ.pop("GITHUB_ACTOR", None)
+        dich, nhan = {"google_antigravity": "cross_approved", "codex": "cross_approved", **({} if dau else {"human": "human_audited"})}, 0
+        for ten in (*dich, *sorted({"", "human", *mod.PROVIDERS, *hop_dong, *bnv.PROVIDER_BI_DANH} - {*dich})):
+            hd = hop_dong[{"codex": "openai_codex"}.get(ten, ten)] if ten in dich else {"be_mat": (), "van_chuyen": ()}
+            nen = {**goc[lease], "reviewer" if dau else "provider": ten, dau + "model_family": ho.get(ten, _BO)}
+            # Cấu hình đúng đứng đầu mỗi chiều: ô hỏng đầu tiên khác nó đúng một trường.
+            for s, t, a in ((s, t, a) for s in sorted((_BO, "", *be_mat), key=lambda x: x not in hd["be_mat"]) for t in sorted((_BO, "", *van), key=lambda x: x not in hd["van_chuyen"])
+                            for a in sorted((ket_hop, _BO, "", *muc), key=lambda x: x != dich.get(ten))):
+                sai = [(k, g) for k, g, x in ((dau + "transport", t, t in hd["van_chuyen"]), ("assurance_target", a, a == dich.get(ten)),
+                                              (dau + "execution_surface", s, s in hd["be_mat"])) if not x]
+                ma, ket = _ma_chan(mod, mod.kiem, {k: x for k, x in {**nen, dau + "execution_surface": s, dau + "transport": t, "assurance_target": a}.items() if x is not _BO}, None, None, False)
+                o, doi = f"M {vai} {' '.join('vắng' if x is _BO else x or 'rỗng' for x in (ten, s, t, a))}", 10 if ten not in dich else 8 if sai else 0
+                chot(ma == doi, f"{o}: đòi {doi}, được {ma} {ket!r:.200}")
+                if doi == 8:
+                    chot(any(f" {k}: " in ket and ket.endswith(f"được {'' if g is _BO else g!r}") for k, g in sai), f"{o}: thông báo phải nêu trường sai và giá trị nhận: {ket!r:.200}")
+                if doi == 0:
+                    nhan += 1
+                    ri = {"provider": {"codex": "openai_codex"}.get(ten, ten), "surface": s, "transport": t, "session_run_id": "s", **(
+                        {"model_family": pl.HO_CANON[ho[ten]], "model_evidence": "do_may", "model_evidence_ref": "r"} if ten in ho else {})}
+                    loi, nguoc = (bnv._thieu({**bn, "model_reviewer_identity": ri, "assurance": x}) for x in (a, *{"cross_approved", "human_audited"} - {a}))
+                    chot(not loi and nguoc, f"B {o}: biên nhận phải đạt với {a}, và không đạt với mức kia: {loi} {nguoc}")
+        chot(nhan == (4 if dau else 5), f"M {vai}: phải có {4 if dau else 5} cấu hình được nhận, đo {nhan}")
+    mot_vai("executor", "reviewer_", "ds"), mot_vai("reviewer", "", "hu")
+
+
+@ca
+def t314_wp1992_cau_hinh_reviewer_cua_deepseek_khop_bien_nhan():
+    """#1992: mỗi trường của bảng một đột biến ở mỗi vai lease; biên nhận nới một mình cũng phải đỏ."""
+    vc, dg, bm = 'rv + "transport": bang[ten][0],', '"assurance_target": bang[ten][1]}', 'not in RUNTIME_CAPABILITIES[ten]:'
+    KH, cx = "cross_approved_or_human_audited", '"codex": ("machine", "cross_approved")}'
+    _dot_bien_wp1846("wp1992", _kiem_ds1992, [
+        *((f"lease {vai} nhận lại machine/local", vc, vc.replace("bang", f'"machine/local" if {dk} and v[rv + "transport"] == "machine/local" else bang'), f"M {vai} codex codex_cli machine/local cross_approved:")
+          for vai, dk in (("executor", "rv"), ("reviewer", "dau"))),
+        ("vắng vận chuyển được qua", vc, vc.replace("bang", '"" if ten == "codex" and not v[rv + "transport"] else bang'), "M executor codex codex_cli vắng cross_approved:"),
+        *((f"{ten} vắng bề mặt được qua", bm, bm.replace("RUN", f'("" if ten == "{ten}" else None, *RUN').replace(":", "):"), f"M {o}:") for ten, o in (
+            ("codex", "executor codex vắng machine cross_approved"), ("human", "reviewer human vắng human human_audited"))),
+        *((f"bỏ chốt assurance ở lease {ten}", dg, dg.replace("bang", f'v["assurance_target"] if {dk} else bang'), f"M {o} {KH}: đòi 8, được 0") for ten, dk, o in (
+            ("Executor", "rv", "executor google_antigravity antigravity machine/local"), ("Reviewer model", 'dau and ten != "human"', "reviewer google_antigravity antigravity machine/local"),
+            ("Reviewer người", 'ten == "human"', "reviewer human manual_audit human"))),
+        ("cắt khoảng trắng assurance", "    for khoa in v:", '    for khoa in v.keys() - {"assurance_target"}:', "M executor google_antigravity antigravity machine/local  cross_approved :"),
+        ("người ở lease Executor", '"human_audited")} if dau else {})', '"human_audited")})', "M executor human "),
+        ("hằng lệch vận chuyển", cx, cx.replace("machine", "machine/local"), "H1 "), ("hằng lệch assurance", cx, cx.replace("cross_approved", "human_audited"), "H1 "),
+        ("bề mặt lạ ở cổng lease", '"codex_service": ("machine",)},', '"codex_service": ("machine",), "codex_web": ("machine",)},', "M executor codex codex_web machine cross_approved:"),
+    ])
+    try:     # biên nhận nới một mình ⇒ cũng phải đỏ
+        _kiem_ds1992(_nap_cong(), {"google_antigravity": {"be_mat": {"antigravity"}, "van_chuyen": {"machine/local"}}, "human": {"be_mat": {"manual_audit"}, "van_chuyen": {"human"}},
+                           "openai_codex": {"be_mat": {"codex_cli", "codex_desktop", "codex_service"}, "van_chuyen": {"machine", "machine/local"}}})
+        ket = "SỐNG"
+    except TinHieuChotCa as ex:
+        ket = str(ex)
+    bang(ket.startswith("M executor codex codex_cli machine/local cross_approved:"), f"biên nhận nới một mình phải đỏ: {ket[:200]}")
 
 
 def main(chon=None, nen=None, so=None) -> int:

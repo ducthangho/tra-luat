@@ -115,7 +115,7 @@ class Ca:  # một kho tạm: origin bare, clone `goc`, worktree hồ sơ `hs`, 
         l = {"packet_issue": 5, "packet_id": "P", "lease_id": "L1", "role": "executor", "provider": "deepseek", "executor": "deepseek",
              "model_family": "deepseek", "execution_surface": "api_ban_va", "transport": "machine", "reviewer": "google_antigravity",
              "reviewer_model_family": "gemini", "reviewer_execution_surface": "antigravity", "reviewer_transport": "machine/local",
-             "du_kien_dong_them": 5, "chi_dinh_executor": "deepseek@ADR-0071", "granted_by": "ducthangho", "lease_expires_at_utc": HAN,
+             "du_kien_dong_them": 5, "chi_dinh_executor": "deepseek@ADR-0071", "assurance_target": "cross_approved", "granted_by": "ducthangho", "lease_expires_at_utc": HAN,
              "review_class": "sensitive", "effective_review_class": "sensitive", "reviewed_sha_required": self.nen, "start_from_sha": self.nen,
              "write_set": ["a.txt", "planned:" + MOI], "spec_path": SPEC, "spec_hash": hashlib.sha256(spec.encode()).hexdigest(), **doi}
         l = {k: v for k, v in l.items() if v is not None}

@@ -105,6 +105,7 @@ import errno
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -798,6 +799,12 @@ def kiem_loai_tep(doi, kho=ROOT) -> list[str]:
 # mẫu (ca `t20zj` đọc lại mẫu từ chính t82 và đòi khớp, để hai bên không trôi lệch).
 BO_QUA_NHU_T82 = (".git", "__pycache__", "*.pyc")
 
+# Mã lỗi nói ĐÍCH của symlink không tới được (symlink TREO); mọi mã khác là không đo được. Có `winerror` thì CHỈ xét `winerror`:
+# Windows gộp nhiều lỗi khác nhau (kể cả lỗi đường mạng) vào một errno ENOENT. Ba mã, theo thứ tự: ERROR_FILE_NOT_FOUND,
+# ERROR_PATH_NOT_FOUND, ERROR_CANT_RESOLVE_FILENAME (chuỗi hay vòng symlink quá giới hạn, thay cho ELOOP).
+ERRNO_DICH_TREO = (errno.ENOENT, errno.ENOTDIR, errno.ELOOP)
+WINERROR_DICH_TREO = (2, 3, 1921)
+
 
 def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
     """Cây ĐĨA mà `t82` sẽ chép phải chép được: ở mọi chỗ bộ duyệt dưới đây tới được (không chỉ tệp trong diff), symlink
@@ -806,7 +813,7 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
     `kiem_loai_tep`/`kiem_mode_git` chỉ nhìn đường dẫn ĐỔI. PR hồ sơ XOÁ/đổi tên đích của một symlink HỢP LỆ có sẵn (vào
     qua PR đầy đủ, ở `docs/`, dưới allowlist hay trong thư mục chấm) — hoặc xoá hết một thư mục hồ sơ mà đường dẫn symlink
     đi XUYÊN qua — làm symlink ấy treo trong khi nó KHÔNG nằm trong diff ⇒ PR xanh, `t82` ĐỎ trên master (đo 01-10-2026).
-    Treo đo bằng `os.path.exists` (stat của nhân, theo từng thành phần), KHÔNG bằng ghép đường dẫn từ vựng: `a/b/../c` cần
+    Treo đo bằng `os.stat` (stat của nhân, theo từng thành phần), KHÔNG bằng ghép đường dẫn từ vựng: `a/b/../c` cần
     `a/b` có thật; `os.walk` xếp symlink treo vào danh sách TỆP (kể cả symlink từng trỏ thư mục).
 
     BẤT BIẾN (cross-review lượt 17 mở lại lớp; lượt 18 đóng theo lớp): bộ duyệt đi ĐÚNG những đường `t82` đi — `copytree`
@@ -827,12 +834,14 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
       tệp — FIFO ném `SpecialFileError`, socket ném `OSError` (đo trên 41508cd, kho tạm). Tệp thiết bị: theo mã `copyfile`
       (đọc, chưa đo) `t82` có khi chép được, nên ở đây CHẶT hơn `t82` — chấp nhận vì fail-close và git không lưu được loại
       tệp ấy (`t20zo`).
-    Không đọc được một thư mục, hay không lấy được danh tính của nó ⇒ KHÔNG ĐO ĐƯỢC ⇒ ĐỎ.
+    Không đọc được một thư mục, không lấy được danh tính của nó, hay không stat được một lá vì lý do khác với đích treo
+    ⇒ KHÔNG ĐO ĐƯỢC ⇒ ĐỎ.
     Giới hạn, nói thẳng: (a) bí danh KHÔNG vòng mà số đường bùng nổ (mỗi tầng nhiều bí danh xuống cùng tầng dưới) thì bộ
     duyệt bùng nổ y như `t82` (suy từ cách duyệt, chưa đo riêng) — không khử trùng là giá của bất biến trên; PR hồ sơ không
     thêm được symlink (`kiem_mode_git`), nên cấu trúc ấy phải có sẵn trên master, nơi `t82` đã treo trước. (b) tệp thường
     KHÔNG ĐỌC ĐƯỢC, hay đường dẫn ĐÍCH của `copytree` vượt giới hạn độ dài (tiền tố thư mục tạm của `t82` khác gốc kho), làm
-    `t82` vấp mà chốt này không thấy: KHÔNG ĐO ĐƯỢC ở đây (máy đo chạy quyền root; tiền tố tạm của máy chạy chưa đo). Không
+    `t82` vấp mà chốt này không thấy: KHÔNG ĐO ĐƯỢC ở đây (máy đo chạy quyền root; tiền tố tạm của máy chạy chưa đo). (c)
+    `os.walk` nuốt lỗi của `DirEntry.is_dir`: lá mà ngay sau đó stat ra tệp thường thì lần lỗi ấy mất dấu, không dòng nào. Không
     lệnh git nào: đây là cây ĐĨA mà `t82` sẽ chép."""
     bo_qua = shutil.ignore_patterns(*BO_QUA_NHU_T82)
     loi = []
@@ -855,6 +864,32 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
             return None
         return st.st_dev, st.st_ino
 
+    def loai_la(p):
+        """`thuong`, `la` hay `treo`; không đo được ⇒ None và một dòng KHÔNG ĐO ĐƯỢC. Không dùng `os.path.islink/exists/isfile`:
+        chúng đổi MỌI `OSError` thành False, nên lỗi đọc đội tên TREO hay LA và mất errno (#2030). Lá mà stat ra THƯ MỤC là
+        `os.walk` đã nuốt lỗi của `DirEntry.is_dir` rồi bỏ qua thư mục ấy: errno đã mất, vẫn là không đo được."""
+        try:
+            mode = os.stat(p).st_mode
+        except OSError as e:
+            loi_stat = e
+        else:
+            if stat.S_ISDIR(mode):
+                e = OSError("os.walk nuot loi is_dir")
+                e.filename = p
+                khong_doc_duoc(e, "DirEntry.is_dir (la)")
+                return None
+            return "thuong" if stat.S_ISREG(mode) else "la"
+        win = getattr(loi_stat, "winerror", None)
+        if loi_stat.errno in ERRNO_DICH_TREO if win is None else win in WINERROR_DICH_TREO:
+            try:
+                if stat.S_ISLNK(os.lstat(p).st_mode):
+                    return "treo"
+            except OSError as e:
+                khong_doc_duoc(e, "os.lstat (la)")
+                return None
+        khong_doc_duoc(loi_stat, "os.stat (la)")
+        return None
+
     goc_cay = os.fspath(kho)
     to_tien = {}   # thư mục sẽ vào -> danh tính MỌI thư mục trên đường từ gốc cây tới nó, kể cả chính nó
     for goc, thu_muc, tep in os.walk(kho, onerror=khong_doc_duoc, followlinks=True):
@@ -876,11 +911,12 @@ def kiem_symlink_treo_ca_cay(kho=ROOT) -> list[str]:
         thu_muc[:] = di_tiep
         for ten in sorted(t for t in tep if t not in bo):
             p = os.path.join(goc, ten)
-            if os.path.islink(p) and not os.path.exists(p):
+            loai = loai_la(p)
+            if loai == "treo":
                 loi.append("symlink TREO trong cay (t82 cua lease-publish selftest chep CA cay se DO): "
                            f"{tuong_doi(p)!r}")
-            elif not os.path.isfile(p):
-                loi.append("khong phai tep thuong (FIFO/socket/thiet bi hay khong stat duoc; copytree cua t82 mo va doc tung tep, "
+            elif loai == "la":
+                loi.append("khong phai tep thuong (FIFO/socket/thiet bi; copytree cua t82 mo va doc tung tep, "
                            f"se DO): {tuong_doi(p)!r}")
     return loi
 

@@ -1,0 +1,126 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2046",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "8ea7e610f0aa07366e0ea5b9e6d8100604aa2caa54a29f863437592395335606",
+  "luc": "2026-12-28T17:08:00Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "96e390eb6bbd4fc39b5113daac2dd40f",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "muc": "P1"
+    },
+    {
+      "id": "D1-F2",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "muc": "P2"
+    },
+    {
+      "id": "D2-F1",
+      "class_slug": "dong-ky-vong-duong",
+      "muc": "P2"
+    },
+    {
+      "id": "D3-F1",
+      "class_slug": "tra-rc-tsv-khong-khop-khoa",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "goc-tam-lam-do-gia-launcher",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dong-ky-vong-duong",
+      "finding_ids": [
+        "D2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ruff-delta",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tra-rc-tsv-khong-khop-khoa",
+      "finding_ids": [
+        "D3-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "N8 dòng 222–234, 250, 310. Đúng M giải quyết CI failure (rc 0, thiếu miễn hoặc neo H rc 12). R3 cấm rõ N1–N5 đỏ nhưng chưa kiểm đủ tập nghiệm thu. Với D5 hoạt động và đủ hai biên nhận, N8 hoặc một mục thêm failed làm rc 12 thành 0 khi miễn D2, thiếu N3 vẫn rc 0 khi CI success. gate_output=not_measured cho rc 0 không có D2b ĐẠT, thiếu nguồn khi passed trả 12. landed=false do CI đỏ không thuộc lý do GraphQL. Xem gates.log và d5.log."
+    },
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "N3/N4 dòng 179–195, 208–212, 318–323. Dựng lại đúng 158d02f, 7ddbc79, fcc0dbb, 18caff2, cả bốn bị loại vì lệch tree. Nhưng lệnh mới trong clone sạch B và H không tìm thấy ban-thu.diff (rc 128) và dung_m.py (4 lần rc 2). Chép vào clone rồi git add -A tạo cây 2043e65 và 8e10782 có thêm hiện vật. Đọc từ ngoài clone tại SHA r3 và dựng độc lập theo M1 đều khớp 5/5 OID. Xem cmd.txt, build.log và tree.log."
+    },
+    {
+      "finding_id_truoc": "D1-F4",
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 236–253 tách H trước merge và M sau merge trên first-parent, đòi xác nhận, nhãn ghi hộ, nguyên văn, ngữ cảnh, điều kiện và JSON readback. Fixture kiem-merge đủ hai dòng đúng H rc 0, thiếu một, sai H, sai tác giả hay K2 đỏ rc 12. K7 đỏ vẫn có thể rc 0 nhưng bị dòng 251–253 cấm. kiem-dong-wp sai neo, sai tác giả hoặc chỉ body rc 12, thu_mien bỏ dòng trong rào."
+    },
+    {
+      "finding_id_truoc": "D1-F10",
+      "class_slug": "goc-tam-lam-do-gia-launcher",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 132–136. Chạy lại ba r484_g7 trên H, mỗi lượt một clone. Gốc sạch 3/3 probe 0 và ca 0. Đặt .git tại chính TMPDIR, tại cha, hoặc symlink hỏng tại TMPDIR đều probe 1 và mỗi nhóm 3/3 ca chẩn đoán rc 1 cùng OSError. 18 lượt bị ảnh hưởng bởi /tmp/.git đã loại trước khi chạy và đo lại trên clone mới."
+    },
+    {
+      "finding_id_truoc": "D2-F1",
+      "class_slug": "dong-ky-vong-duong",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Dòng 139–145, 200–202 và kiem_tat_ca.sh:32–34. grep cũ lỗi rc 2, so tiền tố nguyên văn cho 2/0/2. kiem_out.py đúng ba phép. Trong bản sao, thêm dòng EXTRA hoặc traceback vào từng log đích M_S3 vẫn rc 0, 23/23, trái yêu cầu toàn bộ output đúng một dòng. Sai ID, lặp HONG hoặc thêm DO trả rc 1. Xem logs.out."
+    },
+    {
+      "finding_id_truoc": "D2-F2",
+      "class_slug": "ruff-delta",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 107–108, 213–217. Ruff 0.17.8 trên B/H cùng rc 1, Found 5 errors., cùng 5 F841, cmp 0. 18caff2 là COMMENT ở dòng 15, AST giữ nguyên nhưng 5 vị trí tăng một, cmp 1 và lệch T(H). Thiếu Ruff cho hai stdout rỗng cmp 0 nhưng version rc 1 và thiếu dấu dương nên không được nhận."
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2046",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "b103f646aa601aeba2100af44724f5ded5302811a1029e2ff63878c01e48a788",
+  "luc": "2026-12-28T16:50:20Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ca3f322921dd4af192e73d079342a94c",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "muc": "P1"
+    },
+    {
+      "id": "D1-F2",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F4",
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F10",
+      "class_slug": "goc-tam-lam-do-gia-launcher",
+      "muc": "P3"
+    },
+    {
+      "id": "D2-F1",
+      "class_slug": "dong-ky-vong-duong",
+      "muc": "P2"
+    },
+    {
+      "id": "D2-F2",
+      "class_slug": "ruff-delta",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tong-so-khong-chung-minh-ca-dich",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "finding_ids": [
+        "D1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-base-bo-sot-dau-vao",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lich-do-khong-phan-tang",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-sai-co-che-chep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khoang-trang-trong-diff-thu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "goc-tam-lam-do-gia-launcher",
+      "finding_ids": [
+        "D1-F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "dong-ky-vong-duong",
+      "finding_ids": [
+        "D2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ruff-delta",
+      "finding_ids": [
+        "D2-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "N8, dòng 206–209, 223–224, 277. CI master vẫn chạy nhưng luật chung chỉ miễn khi chưa chạy. Fixture kiem-dong-wp thật với failure, thiếu miễn hoặc neo H đều rc 12, đúng M rc 0. Đúng M vẫn rc 12 nếu gate_output=owner_waived thiếu nguồn D2b. Ngược lại miễn D2 còn che cả N1=failed, checkout=not_measured và landed=false (rc 0)."
+    },
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "M1 khớp 6/6. N3 loại b76b460 và 577fe7e, N4 loại dd40520. Nhưng 158d02f có cả S1 và CONTEXT.md lưu UTF-16, vẫn qua parent, hai dòng +/- và summary rỗng, rc 1 đúng hậu tố S1. N4 nhận 7ddbc79 đổi S2b ở 14292 thay cho 13747 và fcc0dbb thêm # trong token STRING."
+    },
+    {
+      "finding_id_truoc": "D1-F3",
+      "class_slug": "tong-so-khong-chung-minh-ca-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên f2650ba, cả hai chế độ chạy đúng 3 ca đích rc 0. M_S2 rc 1 đúng ID và cong_cu.py, M_S3 rc 4/4 đúng a123 và w14. Audit hook ghi 2 và 4 lần mở tệp đích để ghi. Tên không tồn tại rc 2. Trên 577fe7e hai ca đích rc 0/0 nên không đạt N3. Đổi ID skip giữ 498/498 vẫn trượt D(T)."
+    },
+    {
+      "finding_id_truoc": "D1-F4",
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "N6/N7 đã đòi nhãn, nguyên văn, ngữ cảnh và đọc ngược. Fixture K6/K7 đúng H rc 0, sai H hoặc K2 đỏ rc 12. Dòng 215–217 lại dùng M7 khi chưa biết M để xin ghi hộ N8. Fixture thu_mien không chọn H cho M, và kiem-dong-wp không nhận riêng chuỗi body (rc 12)."
+    },
+    {
+      "finding_id_truoc": "D1-F5",
+      "class_slug": "doi-base-bo-sot-dau-vao",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "git diff 0880408..70b62c3 cho +39/-11 ở protocol, bốn tệp không đổi. Dựng đúng 8f5b480 chỉ thêm bốn dòng tài liệu, idiom rw rc 1, 6/7. Điều kiện mọi tệp ở §7.1 bắt thay đổi. Đo B cả hai chế độ, 5 lượt mỗi bên khớp chữ ký tương ứng."
+    },
+    {
+      "finding_id_truoc": "D1-F6",
+      "class_slug": "lich-do-khong-phan-tang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§6b tách ca đích trước review và trọn bộ sau approve. TSV đo 633,3 và 369,5 giây ở hai bộ chậm rw. Tự chạy 10/10 lượt tập trung rw/ro ở f2650ba và 5/5 lượt âm ở bốn commit con, không cần hai bộ chậm trọn bộ. Áp Q3 khi có ca đỏ ở bước 3 và §10.1 khi dùng lại evidence."
+    },
+    {
+      "finding_id_truoc": "D1-F7",
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "So TSV và tệp log ở r2. Nền 30 dòng/16 bộ, 8 lượt trên 1500 giây, 4 rc 124, thiếu packet_loop ro và nhanh_don_duoc rw đúng §6a. Khớp 20 log trọn bộ và 9 log ca đích. Không suy giờ hay OID lịch sử vắng."
+    },
+    {
+      "finding_id_truoc": "D1-F8",
+      "class_slug": "mo-ta-sai-co-che-chep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Audit hook r886_n3 trên B/rw và bản thử ro thấy cùng đích, 3 lượt cho mỗi tệp. M_S4 lỗi tại 687, b76b460 lỗi tại 689. git ls-tree cho 100644 ở cai_cong_cu.sh, 100755 ở session-start.sh."
+    },
+    {
+      "finding_id_truoc": "D1-F9",
+      "class_slug": "khoang-trang-trong-diff-thu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "git diff --check base..r1 rc 2, r1..r2 và base..r2 đều rc 0. git apply --check trên base rc 0, diff -U1 dựng lại khớp byte và đúng 6 cặp."
+    },
+    {
+      "finding_id_truoc": "D1-F10",
+      "class_slug": "goc-tam-lam-do-gia-launcher",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Dòng 132–135 chỉ xét tổ tiên. Ba ca r484_g7 trên cả B và f2650ba đạt 6/6 ở gốc sạch, lỗi 6/6 nếu cha có .git và 6/6 nếu chính TMPDIR có .git. Trường hợp cuối ls -d /tmp/.git rc 2, mọi tổ tiên sạch."
+    }
+  ]
+}

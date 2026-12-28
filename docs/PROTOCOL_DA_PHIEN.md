@@ -14,7 +14,7 @@ Danh tính này không cấp lease: người cấp vẫn phải qua allowlist v�
 
 `deepseek` là provider riêng, chỉ giữ vai Executor. Bộ bốn duy nhất hợp lệ là `provider: deepseek`,
 `model_family: deepseek`, `execution_surface: api_ban_va`, `transport: machine`: gọi API, nhận văn bản, không có
-công cụ và không có quyền vào kho. Reviewer là `google_antigravity`; lease Reviewer nhận thêm `human`. Luật đầy đủ ở `ADR-0071`.
+công cụ và không có quyền vào kho. Reviewer là `google_antigravity` hoặc `codex`; lease Reviewer nhận thêm `human`. Luật đầy đủ ở `ADR-0071`.
 
 - **Trạng thái:** Thiết kế đã chốt qua grilling ngày 2026-08-03
 - **Protocol version:** 1
@@ -388,8 +388,9 @@ Reviewer human chỉ dùng với `human_audited` hoặc fallback được khai t
 không mang họ model. Lease Executor dự kiến Reviewer AG còn khai
 `reviewer_model_family`, `reviewer_execution_surface`, `reviewer_transport` khi
 đã định tuyến. Lease Executor `deepseek` khai đủ bộ bốn, `du_kien_dong_them`, `chi_dinh_executor` và
-`reviewer: google_antigravity`; lease Reviewer có `executor: deepseek` khai thêm `executor_model_family`,
-`executor_execution_surface`, `executor_transport` (`ADR-0071`). `cross_approved` nghiêm ngặt cần cả hai actor và họ model xác định.
+`reviewer: google_antigravity | codex`; lease Reviewer có `executor: deepseek` khai thêm `executor_model_family`,
+`executor_execution_surface`, `executor_transport`. Ở cả hai, bề mặt, vận chuyển của reviewer và `assurance_target` phải đúng
+bảng của `ADR-0071` điều f. `cross_approved` nghiêm ngặt cần cả hai actor và họ model xác định.
 
 Đối với lease thuộc `ADR-0073`, Dispatcher độc lập với Executor tính thời gian không tiến triển theo
 mục 3 của ADR ấy. Ngoài khoảng treo theo review bên dưới, chỉ trừ thời gian có chứng cứ khi PR chỉ chờ

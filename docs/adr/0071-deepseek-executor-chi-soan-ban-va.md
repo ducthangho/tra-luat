@@ -20,7 +20,17 @@ d. **Gửi gì.** Gửi kèm mọi ADR mà đặc tả viện dẫn. Vòng sửa
    nội dung đã có trên kho công khai và log test đã qua `scripts/pkg_secret_scan.py`; không gửi bí mật, hồ sơ dự thảo hay tài liệu nội bộ.
 e. **Cỡ việc.** Trần 100 dòng áp cho số dự kiến. Dòng thêm thật ghi vào evidence; vượt thì ghi rõ, không tự dừng.
 f. **Điều kiện lease.** Lease Executor khai `du_kien_dong_them` (số nguyên 1 tới 100), `chi_dinh_executor: deepseek@ADR-0071` và
-   `reviewer: google_antigravity`. Lease Reviewer của Executor `deepseek` chỉ nhận provider `google_antigravity` hoặc `human`.
+   `reviewer`. Reviewer của packet chỉ có các cấu hình sau, ở cả lease Executor lẫn lease Reviewer; `human` chỉ ở lease Reviewer:
+
+   | Reviewer | Bề mặt | Vận chuyển | `assurance_target` |
+   |---|---|---|---|
+   | `google_antigravity` | `antigravity` | `machine/local` | `cross_approved` |
+   | `codex` | `codex_cli`, `codex_desktop`, `codex_service` | `machine` | `cross_approved` |
+   | `human` | `manual_audit` | `human` | `human_audited` |
+
+   Trường nào vắng, rỗng hay khác bảng đều bị từ chối, kể cả bí danh như `openai_codex`. Họ của `codex` được vắng, suy ra `openai`.
+   Trường danh tính, `role` và `assurance_target` nào của lease `deepseek` đã khai thì phải là chuỗi không rỗng, không thừa khoảng trắng hai đầu.
+   Vế `codex` do chủ kho chọn ở #1992; lượt Codex ấy vẫn tính vào trần lời gọi và phần Codex như mọi packet.
    Mỗi lease `deepseek` cần chủ kho chỉ định riêng (hỏi theo mã E2 của `ADR-0067`); phiên điều phối không cấp nó theo uỷ quyền
    thường trực, không tự điền `chi_dinh_executor`; `granted_on_instruction` trỏ comment chỉ định. Ngân sách DeepSeek nằm ngoài
    mẫu số Claude cộng Codex của `ADR-0041`: tỷ lệ 70/30 của cặp ấy giữ nguyên. Claude vẫn là Executor mặc định.
@@ -33,7 +43,8 @@ h. **Khi nào dùng được.** Không cấp lease `deepseek` trước khi hai p
 i. **Xem lại.** Sau ba packet DeepSeek đã land hoặc đã dừng, chủ kho xem lại: giữ hay thu quyền của executor này (mã E5).
    Trước đó không cấp lease thứ tư.
 k. **Cổng nào đọc.** Bộ bốn, vai và điều f (trừ vế chủ kho chỉ định và vế ngân sách): `_kiem_deepseek` của `ops/lease_publish.py`;
-   `_ds_hop_le`, `init`, `record-lease` và `begin-attempt` của `.claude/dev/packet_loop.py`. Điều a, vế một vai và vế provider
+   `_ds_hop_le`, `init`, `record-lease` và `begin-attempt` của `.claude/dev/packet_loop.py`. Riêng `assurance_target`: `init` không có
+   trường ấy; `record-lease` chặn qua `lease_publish.py check`, `_ds_hop_le` đọc lại trong state. Điều a, vế một vai và vế provider
    viết đúng `deepseek`, đi cùng họ trong biên nhận: `_thieu` của `ops/bien_nhan_v2.py`, mọi mức assurance (#1991).
    Từ #1927, `ops/deepseek_ban_va.py` đọc: điều b, vế áp nguyên văn (`kiem`); điều c; điều d, vế
    gửi kèm ADR, vế nội dung lấy từ commit trên origin và vế quét log; điều e, vế đếm dòng thêm thật (`kiem` in ra, phiên chép vào

@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2097",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "411c0bf0aa0be2c1a06acf106a651d2acc9b022ca4886e7f30fb089034e583e8",
+  "luc": "2026-12-28T08:52:18Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2097/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "wp1174-scoped-reopen-unreachable-contract",
+      "muc": "P1"
+    },
+    {
+      "id": "F2",
+      "class_slug": "review-budget-exhaustion-unspecified-stop",
+      "muc": "P1"
+    },
+    {
+      "id": "F3",
+      "class_slug": "cli-flag-schema-and-event-contract-underspecified",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "connector-codex-call-count-ambiguity",
+      "muc": "P3"
+    },
+    {
+      "id": "F5",
+      "class_slug": "adr0053-line-budget-tight-headroom",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "wp1174-scoped-reopen-unreachable-contract",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "review-budget-exhaustion-unspecified-stop",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "cli-flag-schema-and-event-contract-underspecified",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "connector-codex-call-count-ambiguity",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "adr0053-line-budget-tight-headroom",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

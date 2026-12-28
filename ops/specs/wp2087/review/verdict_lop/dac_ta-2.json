@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2087",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "14e08df13a27c89efc348dd13d63d139ea492a5c10371a80888e19921fbe8bf9",
+  "luc": "2026-12-28T03:49:17Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "runs2/b51c433e/ket-qua.json sha256=9236e2a7d43a255a76b448ef5c42460825c0ec50e23a374b5abff8ac48490c53",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "windows-m3-transport-authority",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "windows-m3-transport-authority",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu độc lập prompt.snapshot r2:17,65,67,69,71 với ADR-0060 M3:43–63, ADR-0058 §1:22–25 và ADR-0059 §3–4. R2 tách điều phối khỏi M3, yêu cầu quyết định hữu hạn của chủ kho trên #2087 trước lease, neo băm r2, B0 và g1, thay rõ cả kênh điều khiển lẫn nguồn list_devices. Máy kết nối được nhưng ngoài danh sách bị loại. Thiếu quyền, hết hạn, sai máy hoặc mất kênh đều phải dừng. Không tự chuyển DC. Các điều kiện đo M3 còn lại được giữ nguyên. Phản chứng F1 lượt trước đã bị chặn ở cấp đặc tả. Biên nhận thực tế vẫn là điều kiện trước thi công."
+    }
+  ]
+}

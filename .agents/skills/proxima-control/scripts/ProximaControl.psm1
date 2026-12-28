@@ -412,8 +412,11 @@ function Test-PxcWinSwXml([string]$Base) {
             $nt -ne [Xml.XmlNodeType]::Whitespace -and $nt -ne [Xml.XmlNodeType]::Element) { return $false }
     }
     $root = $doc.psbase.DocumentElement
-    if ($null -eq $root -or $root.psbase.LocalName -cne 'service' -or -not [string]::IsNullOrEmpty($root.psbase.NamespaceURI) -or
-        -not [string]::IsNullOrEmpty($root.psbase.Prefix) -or $root.psbase.Attributes.Count -ne 0) { return $false }
+    if ($null -eq $root -or
+        -not [string]::Equals($root.psbase.LocalName, 'service', [StringComparison]::Ordinal) -or
+        -not [string]::IsNullOrEmpty($root.psbase.NamespaceURI) -or
+        -not [string]::IsNullOrEmpty($root.psbase.Prefix) -or
+        $root.psbase.Attributes.Count -ne 0) { return $false }
     $vals = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
     $envs = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($cn in $root.psbase.ChildNodes) {
@@ -424,21 +427,25 @@ function Test-PxcWinSwXml([string]$Base) {
         if (-not [string]::IsNullOrEmpty($cn.psbase.NamespaceURI) -or -not [string]::IsNullOrEmpty($cn.psbase.Prefix)) { return $false }
         if (-not $script:WinSwTags.Contains($tag)) { return $false }
         $attrs = $cn.psbase.Attributes
-        if ($tag -ceq 'env') {
+        if ([string]::Equals($tag, 'env', [StringComparison]::Ordinal)) {
             if ($cn.psbase.HasChildNodes -or $attrs.Count -ne 2 -or -not $cn.HasAttribute('name') -or -not $cn.HasAttribute('value')) { return $false }
             foreach ($a in $attrs) {
                 if (-not [string]::IsNullOrEmpty($a.psbase.NamespaceURI) -or -not [string]::IsNullOrEmpty($a.psbase.Prefix)) { return $false }
-                $an = $a.psbase.LocalName; if ($an -cne 'name' -and $an -cne 'value') { return $false }
+                $an = $a.psbase.LocalName
+                if (-not [string]::Equals($an, 'name', [StringComparison]::Ordinal) -and
+                    -not [string]::Equals($an, 'value', [StringComparison]::Ordinal)) { return $false }
             }
             $ename = $cn.GetAttribute('name'); $evalue = $cn.GetAttribute('value')
             if (-not $script:WinSwEnv.Contains($ename) -or $envs.ContainsKey($ename)) { return $false }
             $envs[$ename] = $evalue; continue
         }
-        if ($tag -ceq 'log') {
+        if ([string]::Equals($tag, 'log', [StringComparison]::Ordinal)) {
             if ($attrs.Count -gt 1) { return $false }
             if ($attrs.Count -eq 1) {
                 $a = $attrs[0]
-                if (-not [string]::IsNullOrEmpty($a.psbase.NamespaceURI) -or -not [string]::IsNullOrEmpty($a.psbase.Prefix) -or $a.psbase.LocalName -cne 'mode' -or -not $cn.HasAttribute('mode')) { return $false }
+                if (-not [string]::IsNullOrEmpty($a.psbase.NamespaceURI) -or -not [string]::IsNullOrEmpty($a.psbase.Prefix) -or
+                    -not [string]::Equals($a.psbase.LocalName, 'mode', [StringComparison]::Ordinal) -or
+                    -not $cn.HasAttribute('mode')) { return $false }
             }
         } elseif ($attrs.Count -ne 0) { return $false }
         if ($vals.ContainsKey($tag)) { return $false }

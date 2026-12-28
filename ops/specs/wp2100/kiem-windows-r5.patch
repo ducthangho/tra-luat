@@ -1,0 +1,47 @@
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 6527ac9..571e4ff 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -1359,6 +1359,42 @@
+ 
+ 
+ @ca
++def m12m_lien_ket_va_muc_khong_doc_duoc():
++    la_nt = os.name == "nt"
++    if la_nt:
++        import _winapi
++    for kieu in ("jc", "lstat", "is_dir"):
++        with kho() as k:
++            k.nhanh("x"), k.gop("x")
++            g(k.t, "clone", "-q", "-b", "x", k.mc, ngoai := k.t / "ngoai_quy")
++            lam_cu(ngoai)
++            g(k.t, "clone", "-q", k.mc, goc := k.t / "kho_chinh")
++            (goc / "work").mkdir()
++            g(k.t, "clone", "-q", "-b", "x", k.mc, z_dat := goc / "work/z_dat")
++            lam_cu(z_dat)
++            lien = goc / "work/lien"
++            if kieu == "is_dir":
++                lien.mkdir()
++            elif la_nt:
++                _winapi.CreateJunction(str(ngoai), str(lien))
++            else:
++                lien.symlink_to(ngoai)
++            chen = None if la_nt and kieu == "jc" else (
++                f"_d, _id = m.os.path.normcase({str(lien)!r}), m.Path.is_dir\n"
++                "def _dg(s, *a, **kw):\n    if m.os.path.normcase(s) == _d: raise PermissionError(13, 'gia')\n    return _id(s, *a, **kw)\nm.Path.is_dir = _dg"
++            ) if kieu == "is_dir" else (
++                f"from types import SimpleNamespace as _S\n_d, _k, _ls = m.os.path.normcase({str(lien)!r}), {kieu!r}, m.os.lstat\n"
++                "def _l(p, *a, **kw):\n    if isinstance(p, int) or m.os.path.normcase(p) != _d: return _ls(p, *a, **kw)\n"
++                f"    if _k == 'lstat': raise PermissionError(13, 'gia')\n    r = _ls({str(ngoai)!r})\n"
++                "    return _S(**{**{k: getattr(r, k) for k in dir(r) if k.startswith('st_')}, 'st_reparse_tag': 0xA0000003})\nm.os.lstat = _l")
++            _, d, _ = chay_may(k, goc, ap=True, cho_sap=True, chen=chen)
++            bang(ngoai.exists() and (ngoai / "f_x").exists() and os.path.lexists(lien), f"{kieu} đụng đích hay mất mục: {d and d['muc']}")
++            bang(tt(d, "thu_muc", lien) == (("giu", "D8.symlink") if kieu == "jc" else ("khong_do_duoc", "D8.doc")), f"{kieu}: {d['muc']}")
++            bang(kieu == "jc" or [x["ghi_chu"] for x in d["muc"] if x["dich"] == str(lien)] == ["[Errno 13] gia"], f"{kieu} mất lỗi gốc: {d['muc']}")
++            bang(tt(d, "thu_muc", z_dat) == ("da_lam", None) and not z_dat.exists(), f"{kieu} chưa dọn z_dat: {d['muc']}")
++
++
++@ca
+ def m13_app_moi_ten():
+     with kho() as k:
+         k.nhanh("x")

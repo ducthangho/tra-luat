@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2100"
+revision: 4
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T10:59:55Z"
+sha: "6a95ac33ffe2f85aa69b5a62b32ba727497d9191"
+spec_sha256: "8b622192e7a38e08697668b8f4f53b06a44ed2f440b6248e75eb17254820eca9"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2100#issuecomment-8148017815"}]
+phep_do: [{"lenh": "đối chiếu boc.py dòng 32-45 với lời hứa giữ thuộc tính (verdict lượt 3, F01)", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=3 — gọi thẳng công cụ thì giữ cờ của liên kết cứng ngoài clone, còn bộ bọc ngoài kho thay rmtree và đổi cờ khi thử lại, như ở B; quyết: thôi hứa gì dưới bộ bọc, bỏ hẳn mục tiêu G4, mọi mục tiêu còn lại chỉ nói về đường gọi thẳng"}, {"lenh": "m12m trên bản sao bỏ ghi_chu ở nhánh D8.doc (verdict lượt 3, F02)", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=3 — ca không so thông điệp lỗi trong biên nhận nên bỏ trường ấy vẫn xanh; quyết: ca so đúng thông điệp lỗi gốc ở cả hai phép lỗi, thêm đột biến quet_mat_loi_goc"}]
+hoan_tac: "quay về đặc tả r4"

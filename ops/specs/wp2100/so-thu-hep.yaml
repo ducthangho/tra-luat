@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2100"
+revision: 4
+loai: "khac"
+luc: "2026-12-28T10:59:55Z"
+sha: "6a95ac33ffe2f85aa69b5a62b32ba727497d9191"
+spec_sha256: "8b622192e7a38e08697668b8f4f53b06a44ed2f440b6248e75eb17254820eca9"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2100#issuecomment-8148017815"}]
+phep_do: [{"lenh": "đếm revision đặc tả có verdict theo ADR-0069 Q2: r2, r3, r4", "rc": 0, "ket_qua": "chạm trần revision đặc tả; đi đường thu hẹp của Q3 mục 1: r5 bỏ mục tiêu G4 (bước gỡ chạy được dưới bộ bọc), không thêm mục tiêu nào, tối đa hai lời gọi Codex, không có r6; phần bỏ ra đi sang #1997, nơi đã có việc bỏ bộ bọc"}]
+hoan_tac: "tách packet theo Q3 mục 2"

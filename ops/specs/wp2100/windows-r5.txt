@@ -1,0 +1,35 @@
+wp2100 r5 A3: mot lenh tren may ASUS, B = 34c83847, T = commit dung tu B cong noi-dung-r5.patch; `bo kiem wp2056 r4 cong m12m` = blob 6527ac9d cong kiem-windows-r5.patch. ma= la ma thoat cua `--mot-ca`. Bieu tuong <tk> thay ten tai khoan.
+BAT_DAU=2026-12-28T10:59:17.4769995Z
+khong_ngu=2147483648 pin=1
+HEAD=34c83847f1674000c1f44230870a23ccc4b1e6cf
+gh=D:\tl-win\session_015Gtxra992EfsMQe1eYdtWe\wp2100-5\la\gh.EXE
+cach_ly DAT may=ASUS-LAPTOP ten_may=khop gh rc=0 git rc=128 fatal: transport 'https' not allowed
+== T: bo kiem cua T bat dau 2026-12-28T10:59:34.3983038Z
+Python 3.13.1 git version 2.55.0.windows.5 10.0.26300.0 locale=cp1258 PYTHONUTF8=[] ma=6c70454365afde308ad4adeb42701322bc2aa1b9 test=66cf85a01bad10d1a3d7d9c33cfb25e71e644760
+add: add 'ops/don_rac.py' add 'ops/don_rac_test.py' rc=0
+cay=9e897cbd9af6ff5d2e811cb166d9b6d62abfb345
+commit=da91ff43628bc4581a2a5d54eec4d72a963753f5
+m14d_go_clone_xoa_dung_ten_dang_chan ma=0
+m14e_xoa_chi_doc_khong_doi_thuoc_tinh ma=0
+== dau cuoi, don_rac.py cua B, bo kiem wp2056 r4 cong m12m bat dau 2026-12-28T10:59:49.2314698Z
+Python 3.13.1 git version 2.55.0.windows.5 10.0.26300.0 locale=cp1258 PYTHONUTF8=[] ma=d1afb9df86cf933cf8b1c5ce617ee1744857fa1a test=571e4ffa82f54f7b22aa9b0db61247267bbdd44a
+add: add 'ops/don_rac_test.py' rc=0
+cay=fc25a1acd38f057c7513ce4f38681b8f9d0fe151
+m14_sao_luu_phuc_hoi_du ma=3
+D:\tl-win\session_015Gtxra992EfsMQe1eYdtWe\wp2100-5\c\ops\don_rac_test.py:1513: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  t.extractall(r)
+DO:m14_sao_luu_phuc_hoi_du:sao lưu đủ nhưng không gỡ được, rc=4, winerror=5, vướng tệp chỉ đọc trong .git/objects: {'loai': 'thu_muc', 'dich': 'C:\\Users\\<tk>\\AppData\\Local\\Temp\\don_rac_t_x6q6xq4e\\kho_chinh\\work\\c1', 'sha': '1ac6f490f0a968a11a0a19de0d747f5c0e83764f', 'trang_thai': 'loi', 'ma': None, 'ban_va': 'C:\\Users\\<tk>\\AppData\\Local\\Temp\\don_rac_t_x6q6xq4e\\sao_luu\\20261228T110011Z-88ad60cf', 'ghi_chu': "[WinError 5] Access is denied: 'C:\\\\Users\\\\<tk>\\\\AppData\\\\Local\\\\Temp\\\\don_rac_t_x6q6xq4e\\\\kho_chinh\\\\work\\\\c1\\\\.git\\\\objects\\\\0c\\\\2ad0902bc06bc9a7068fb8e579f4328ad8dea0'"}
+m12b_symlink_ra_ngoai ma=0
+m12m_lien_ket_va_muc_khong_doc_duoc ma=3
+DO:m12m_lien_ket_va_muc_khong_doc_duoc:rc=4 mong 0:
+== dau cuoi, don_rac.py cua T, bo kiem wp2056 r4 cong m12m bat dau 2026-12-28T11:03:41.7763488Z
+Python 3.13.1 git version 2.55.0.windows.5 10.0.26300.0 locale=cp1258 PYTHONUTF8=[] ma=6c70454365afde308ad4adeb42701322bc2aa1b9 test=571e4ffa82f54f7b22aa9b0db61247267bbdd44a
+add: add 'ops/don_rac.py' add 'ops/don_rac_test.py' rc=0
+cay=adbe1c3deeabb370fb1b0003c541854ce7685092
+m14_sao_luu_phuc_hoi_du ma=0
+D:\tl-win\session_015Gtxra992EfsMQe1eYdtWe\wp2100-5\c\ops\don_rac_test.py:1513: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  t.extractall(r)
+m12b_symlink_ra_ngoai ma=0
+m12m_lien_ket_va_muc_khong_doc_duoc ma=0
+NHA_KHOA
+XONG=2026-12-28T11:05:19.3090357Z

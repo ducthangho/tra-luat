@@ -1,0 +1,85 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2030
+packet_id: wp2030-eloop4
+revision: 2
+generation: 1
+lease_id: wp2030-eloop4-r2-g1-claude
+role: executor
+provider: claude
+executor: claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp2030-la
+- wp1967-nen
+mission_issue: null
+spec_ref: refs/heads/ops/wp2030-eloop4-spec@5a306189b20f0d587682da61771a36c09e327613
+spec_path: ops/specs/wp2030-eloop4-r2.md
+spec_hash: c0dcccc20e281d85061924a5b9dc0aed614e341d8548836a04d258356e0de2d6
+spec_sha256_required: c0dcccc20e281d85061924a5b9dc0aed614e341d8548836a04d258356e0de2d6
+write_set:
+- ops/ci_duong_nhanh_test.py
+write_set_hash: 50c169d38bdc97fb621bd5774725c300f22ba6f0c72e884048c51604b267a307
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-28T12:05:48Z'
+  goc_quet: refs/heads/* sau fetch đủ 370 nhánh trong kho gương mới
+  ket_qua: NGƯỜI_GIỮ 0
+branch: agent/wp2030-eloop4-r2-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: fdc876c4e25f2018ad2d054db950a2f674f50a1e
+start_from_sha: fdc876c4e25f2018ad2d054db950a2f674f50a1e
+reviewed_sha_required: fdc876c4e25f2018ad2d054db950a2f674f50a1e
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2030#issuecomment-8149652065
+granted_on_instruction_readback: 'chủ kho 28-12-2026 (giờ Việt Nam): "Duyệt r2 và cấp lease"'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2030#issuecomment-8149652065
+recorded_by: Claude Code, phiên session_015GtxrYj3uUHT32jLxxg6Bn
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-28T12:06:04Z'
+heartbeat_at: '2026-12-28T12:06:04Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-29T12:06:04Z'
+lease_expires_at_utc: '2026-12-29T12:06:04Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: T là một commit đặt đúng bản vá ghim lên base_sha, cây đồng nhất theo đặc tả; Codex approve đúng T trước lần push; A1 đến A4 của đặc tả r2.
+- id: M-2
+  dieu_kien: CI Ubuntu của PR xanh trên head cuối; CI Windows và full_mutant_audit chỉ được bỏ bằng lời miễn của chủ kho neo đúng head; merge do chủ kho duyệt neo SHA (M7).
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+- 'giữ #2030 mở; bản ghi hoàn tất đăng lên #2030'
+pham_vi_e: Không chạm E4. Coi là chạm E5; chủ kho đã duyệt băm.

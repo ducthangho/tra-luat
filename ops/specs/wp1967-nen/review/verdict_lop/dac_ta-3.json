@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1967-nen",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "67d4d26921e7ebbc3a9d3b3abbdaeb560fd1464991906126d8ed188d53680659",
+  "luc": "2026-12-28T02:20:01Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1967-nen/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "so-khong-bao-toan-hieu-luc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "a5-thieu-context-va-provenance",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "so-khong-bao-toan-hieu-luc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Cả 3/3 wrapper (kho_that, _cay_tam, kho_bong) đã kiểm liên kết closure (nonlocals == {'func'}, func is __wrapped__, LOAD_DEREF func, inner closure None) trước chữ ký hàm bên trong; quét 255/255 hàm P, 249/249 ngoài vùng sửa khớp B, runtime P trả True."
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "a5-thieu-context-va-provenance",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A5 phân biệt đúng nguồn thực thi Linux tại ci.yml job gate-ops (runner.os == 'Linux'), script chay-cong-windows.ps1 dòng 684 khai KHÔNG CHẠY, 5 context Ubuntu khớp CHECK_BAT_BUOC, bổ sung đối chiếu độc lập closure lease theo I7."
+    }
+  ]
+}

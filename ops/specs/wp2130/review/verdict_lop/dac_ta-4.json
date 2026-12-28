@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2130",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "679018bbccc077f0c10fbe3fa118621f7836018f636172b7ee92539cdd347efb",
+  "luc": "2026-12-28T23:54:14Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ff5210fdf7b347df81b565e67c1f0849",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "W2130-D4-F1",
+      "class_slug": "day-dac-ta-truoc-approve",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "muc-so-khong-dung-khuon",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "day-dac-ta-truoc-approve",
+      "finding_ids": [
+        "W2130-D4-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "W2130-D2-F1",
+      "class_slug": "muc-so-khong-dung-khuon",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Review 67014e021a22837b414b3d1a6410eadc757416a0, r3 giữ nguyên. Đọc lại cả #2124 và #2130 hai lần. Quyết định https://github.com/ducthangho/tra-luat/issues/2130#issuecomment-8168045626 lúc 23:40:34Z ngày 28-12-2026 khớp bản lưu, nhãn ghi hộ, câu chọn, ngữ cảnh, băm r3 và đúng 6 URL. Theo §2 và ADR-0067, chủ kho công nhận riêng các hồ sơ đã ghi đúng hạn cho Q4 trong khoảng trước land M1, gồm việc tách wp2124. Không bỏ bước hay cấp quyền. 8161325285 vẫn dư 59 byte sau rào, tạo 19:11:12Z trong [19:05:53Z, 19:22:02Z). 8161749479 chỉ neo lượt 2, tạo 19:27:23Z trong [19:22:02Z, 19:40:31Z). Cả hai đủ 12 khóa, kiểu, băm và slug, chưa sửa, không thấy bac:. Đối chứng bác sửa, đăng muộn, sai lượt và bị bác. Đóng khoảng trống căn cứ của lượt 3, không ghi hình dạng cũ đạt Q6 hay áp sớm M1."
+    }
+  ]
+}

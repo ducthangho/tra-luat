@@ -1,0 +1,38 @@
+== KB
+h26-doclap     rc=0 biennhan=True dich_con=False z_con=False truoc=[('remote', True)] sau=[('remote', True)] [('da_lam', None, '', None)] err=''
+h26-gitfile    rc=0 biennhan=True dich_con=False z_con=False truoc=[('remote', True)] sau=[('remote', False)] [('da_lam', None, '', None)] err=''
+h26-hauto      rc=0 biennhan=True dich_con=False z_con=False truoc=[('remote', True)] sau=[('remote', False)] [('da_lam', None, '', None)] err=''
+h26-link       rc=0 biennhan=True dich_con=False z_con=False truoc=[('remote', True)] sau=[('remote', False)] [('da_lam', None, '', None)] err=''
+h26b-2028      rc=0 biennhan=True dich_con=False z_con=False truoc=[('duong giu', True)] sau=[('duong giu', False)] [('da_lam', None, '', None)] err=''
+h26b-cach      rc=0 biennhan=True dich_con=False z_con=False truoc=[('duong giu', True)] sau=[('duong giu', False)] [('da_lam', None, '', None)] err=''
+h26b-thuong    rc=0 biennhan=True dich_con=False z_con=False truoc=[('duong giu', True)] sau=[('duong giu', False)] [('da_lam', None, '', None)] err=''
+h27-nhanh      rc=1 biennhan=False dich_con=False z_con=False truoc=[] sau=[] [] err='/KB/ops/don_rac.py", line 801, in xu_ly_nhanh_cuc_bo\n    ten, sha = dong.rsplit(" ", 1)\n    ^^^^^^^^\nValueError: not enough values to unpack (expected 2, got 1)'
+h27-remote     rc=1 biennhan=False dich_con=True z_con=True truoc=[] sau=[] [] err='ev/shm/q/KB/ops/don_rac.py", line 149, in dung_guong\n    sha, ref = dong.split("\\t", 1)\n    ^^^^^^^^\nValueError: not enough values to unpack (expected 2, got 1)'
+h27-tag        rc=1 biennhan=False dich_con=True z_con=True truoc=[] sau=[] [] err='/q/KB/ops/don_rac.py", line 198, in _tag_commit\n    ref, loai, sha = d.split(" ")\n    ^^^^^^^^^^^^^^\nValueError: not enough values to unpack (expected 3, got 1)'
+h27-wtff       rc=3 biennhan=False dich_con=True z_con=True truoc=[] sau=[] [] err="D\u1eeaNG [3]: git rev-parse HEAD rc=128: fatal: cannot change to 's4_3z_bkq4z/wt-\ufffd': No such file or directory"
+h27-wtlf       rc=3 biennhan=False dich_con=True z_con=True truoc=[] sau=[] [] err="D\u1eeaNG [3]: git rev-parse HEAD rc=128: fatal: cannot change to 's4_srn1lizn/wt': No such file or directory"
+h28-goi        rc=1 biennhan=False dich_con=False z_con=False truoc=[] sau=[] [] err="text\n    return f.write(data)\n           ~~~~~~~^^^^^^\nUnicodeEncodeError: 'utf-8' codec can't encode character '\\udcff' in position 432: surrogates not allowed"
+h28-goi-ascii  rc=0 biennhan=True dich_con=False z_con=False truoc=[] sau=[] [('da_lam', None, '', False)] err=''
+h28-goi-moi    rc=1 biennhan=False dich_con=False z_con=False truoc=[] sau=[] [] err="text\n    return f.write(data)\n           ~~~~~~~^^^^^^\nUnicodeEncodeError: 'utf-8' codec can't encode character '\\udcff' in position 432: surrogates not allowed"
+h28-muon       rc=3 biennhan=False dich_con=False z_con=True truoc=[('kho muon', True)] sau=[('kho muon', False)] [] err='D\u1eeaNG [3]: git rev-parse HEAD rc=128: fatal: not a git repository: s4_q_0z7i_f/kho_chinh/.git/worktrees/w\ufffd'
+h28-muon-ascii rc=3 biennhan=False dich_con=False z_con=True truoc=[('kho muon', True)] sau=[('kho muon', False)] [] err='D\u1eeaNG [3]: git rev-parse HEAD rc=128: fatal: not a git repository: s4_y84xwym3/kho_chinh/.git/worktrees/wa'
+h28-muon-moi   rc=3 biennhan=False dich_con=False z_con=True truoc=[('kho muon', True)] sau=[('kho muon', False)] [] err='D\u1eeaNG [3]: git rev-parse HEAD rc=128: fatal: not a git repository: s4_yd55tw3p/kho_chinh/.git/worktrees/w\ufffd'
+== K26
+h26-doclap     rc=0 biennhan=True dich_con=False z_con=False truoc=[('remote', True)] sau=[('remote', True)] [('da_lam', None, '', None)] err=''
+h26-gitfile    rc=0 biennhan=True dich_con=False z_con=False truoc=[('remote', True)] sau=[('remote', False)] [('da_lam', None, '', None)] err=''
+h26-hauto      rc=0 biennhan=True dich_con=False z_con=False truoc=[('remote', True)] sau=[('remote', False)] [('da_lam', None, '', None)] err=''
+h26-link       rc=0 biennhan=True dich_con=False z_con=False truoc=[('remote', True)] sau=[('remote', False)] [('da_lam', None, '', None)] err=''
+h26b-2028      rc=0 biennhan=True dich_con=False z_con=False truoc=[('duong giu', True)] sau=[('duong giu', False)] [('da_lam', None, '', None)] err=''
+h26b-cach      rc=0 biennhan=True dich_con=False z_con=False truoc=[('duong giu', True)] sau=[('duong giu', False)] [('da_lam', None, '', None)] err=''
+h26b-thuong    rc=0 biennhan=True dich_con=True z_con=False truoc=[('duong giu', True)] sau=[('duong giu', True)] [('giu', 'D8.muon', 's4_pk0p6b16/ngoai/lien', None)] err=''
+h27-nhanh      rc=1 biennhan=False dich_con=False z_con=False truoc=[] sau=[] [] err='26/ops/don_rac.py", line 1057, in xu_ly_nhanh_cuc_bo\n    ten, sha = dong.rsplit(" ", 1)\n    ^^^^^^^^\nValueError: not enough values to unpack (expected 2, got 1)'
+h27-remote     rc=1 biennhan=False dich_con=True z_con=True truoc=[] sau=[] [] err='v/shm/q/K26/ops/don_rac.py", line 153, in dung_guong\n    sha, ref = dong.split("\\t", 1)\n    ^^^^^^^^\nValueError: not enough values to unpack (expected 2, got 1)'
+h27-tag        rc=1 biennhan=False dich_con=True z_con=True truoc=[] sau=[] [] err='q/K26/ops/don_rac.py", line 202, in _tag_commit\n    ref, loai, sha = d.split(" ")\n    ^^^^^^^^^^^^^^\nValueError: not enough values to unpack (expected 3, got 1)'
+h27-wtff       rc=3 biennhan=False dich_con=True z_con=True truoc=[] sau=[] [] err="D\u1eeaNG [3]: git rev-parse HEAD rc=128: fatal: cannot change to 's4_69plpny9/wt-\ufffd': No such file or directory"
+h27-wtlf       rc=3 biennhan=False dich_con=True z_con=True truoc=[] sau=[] [] err="D\u1eeaNG [3]: git rev-parse HEAD rc=128: fatal: cannot change to 's4_u7r2wb9m/wt': No such file or directory"
+h28-goi        rc=0 biennhan=True dich_con=True z_con=False truoc=[] sau=[] [('khong_do_duoc', 'D8.muon', "an3/tmp/s4_hn5ax719/kho_chinh/.git/worktrees/w\ufffd.don-rac-thu'", None)] err=''
+h28-goi-ascii  rc=0 biennhan=True dich_con=True z_con=False truoc=[] sau=[] [('giu', 'D8.muon', 's4_0pztb9az/kho_chinh/.git/worktrees/wa', None)] err=''
+h28-goi-moi    rc=0 biennhan=True dich_con=False z_con=False truoc=[] sau=[] [('da_lam', None, '', False)] err=''
+h28-muon       rc=0 biennhan=True dich_con=True z_con=False truoc=[('kho muon', True)] sau=[('kho muon', True)] [('khong_do_duoc', 'D8.muon', "an3/tmp/s4_k2md_ff9/kho_chinh/.git/worktrees/w\ufffd.don-rac-thu'", None)] err=''
+h28-muon-ascii rc=0 biennhan=True dich_con=True z_con=False truoc=[('kho muon', True)] sau=[('kho muon', True)] [('giu', 'D8.muon', 's4_z5c1lmqz/kho_chinh/work/mk/.git', None)] err=''
+h28-muon-moi   rc=3 biennhan=False dich_con=False z_con=True truoc=[('kho muon', True)] sau=[('kho muon', False)] [] err='D\u1eeaNG [3]: git rev-parse HEAD rc=128: fatal: not a git repository: s4_762rukx4/kho_chinh/.git/worktrees/w\ufffd'

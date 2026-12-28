@@ -1,0 +1,108 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2127",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "b1b2cec2f503981ec697ae4cb61296ebe213e982e7c45efa28fe234d18bc9a2d",
+  "luc": "2026-12-28T22:36:27Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2127/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F06",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "_bang_gan so đủ các dòng byte sau đổi tên và trả tên. san.log k19-mount, k23-ra giữ nguồn và commit còn đọc được trước umount. m12n và m12nc tự chạy đạt cả hai chiều mô phỏng và lỗi đọc."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "_phai_giu chuẩn hoá Path. k24-gach/k24-cham còn đường, k24-nhanh dọn, m12n/m12nb đạt. Remote cục bộ còn có gitdir mà Git tìm dưới tên hoặc bằng hậu tố, và doc_giu có thể biến đổi tên hợp lệ. Xem H26/H26b, chờ điều phối đo."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ten_tep dùng os.fsdecode; _che_giau và sao_luu_git tra đúng tên, biên nhận/gói ghi được tên. k25 xác nhận FF với hai cờ, core.worktree và tệp mới. m14f tự chạy đạt với đọc lại gói, JSON và đối chứng U+FFFD."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã khóa các biểu hiện r2, đối chiếu tĩnh A2 và log 109/109. A2 vẫn thiếu phân giải remote/đường giữ thực, record hợp lệ của worktree/ref và gitdir quản trị byte FF. Xem H26–H28, chờ điều phối đo."
+    }
+  ]
+}

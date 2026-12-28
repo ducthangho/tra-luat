@@ -1,0 +1,123 @@
+verdict: changes_requested
+reviewed_sha: e3e70f7426d4127f39821b684edd1aef7ca6f99c
+spec_sha256: b1b2cec2f503981ec697ae4cb61296ebe213e982e7c45efa28fe234d18bc9a2d
+
+# Review đặc tả wp2127 r3 · lượt 3
+
+Đã so HEAD của `cay-kho`, băm tệp đặc tả và băm blob tại HEAD trước khi đọc bản vá. B là `0880408e1f24dc91027d0df2446ce6c5e166eb26`, T mẫu là `77ceb67b78c5e5036cb998bc6df6027be14ed40c`. Các số dòng mã dưới đây chỉ cây T.
+
+## ĐỐI CHIẾU LƯỢT TRƯỚC
+
+| Finding | Nhãn | Bằng chứng |
+|---|---|---|
+| F01 · `xoa-tac-dong-dich-lien-ket` | ĐÃ VÁ THẬT | `don_rac.py:735–758,775–780` so đủ các dòng byte, gồm cả trường root và điểm gắn. `san.log:44–45,74–76` có cả hai chiều thực, ứng viên được giữ, đối chứng `z_dat` được dọn. Với `k23-ra`, `cat-file` đọc được commit ngay sau lượt khi mount còn hoạt động. Số 128 ở dòng sau là kết quả **sau umount** trong `san_wp2127.py:434,444`. Tôi chạy lại `m12n` và `m12nc` đạt, gồm hai chiều mô phỏng và lỗi đọc mountinfo. |
+| F02 · `pham-vi-chot-giu-thu-muc` | VÁ HỜ | `761–772,1128–1129,1165–1167` thống nhất `Path` cho các đầu vào mở bằng `Path` và giữ mắt xích của remote. `san.log:77–81` xác nhận thư mục và các đường cần giữ còn mở được với `/` và `/.`; dòng tên nhánh không làm giữ oan. `m12n` và `m12nb` tự chạy đạt và có kiểm mã biên nhận. Cùng lệch cơ chế phân giải vẫn có ở `--remote`, khi Git mở `.git` bên trong tên truyền vào hoặc chọn tên kèm hậu tố. Bộ đọc danh sách cũng có thể làm mất ký tự hợp lệ. Xem F02. |
+| F03 · `ban-sao-luu-khong-phuc-hoi-du` | ĐÃ VÁ THẬT | `534–539,614–618,935–944,978–989,1167` giữ byte đến lúc tra tên, báo lại tên và đóng gói, cũng như đối chiếu cây làm việc theo đường thật. `san.log:82–89` ghi cả hai cờ với tên FF, cây làm việc bên ngoài và ca tệp mới có gói. `m14f` tự chạy đạt trong hai chế độ, kiểm lại nội dung duy nhất, tên trong JSON, byte của danh sách, tệp lấy từ tar và đối chứng sparse với U+FFFD. |
+| F05 · `nghiem-thu-khong-phu-tung-chot` | VÁ HỜ | Đã có các đối chứng H23–H25 và đủ 109 ID trong A2, đăng ký và log. Ca mount giả có kiểm kết quả giữ, ca thật kiểm commit. Chênh lệch đột biến khớp sổ. Tập đạt hiện tại còn lọt phép phân giải remote thật của F02, các bản ghi Git hợp lệ của F04 và gitdir quản trị dùng byte ngoài UTF-8 của F06. |
+
+## FINDING
+
+F01 và F03 đã đóng theo bảng đối chiếu. Các finding mở giữ ID của lớp đã xét ở lượt trước khi áp dụng được.
+
+### F02 · P2 · `pham-vi-chot-giu-thu-muc` · Chốt giữ tên remote mà bỏ sót đường Git thực sự mở
+
+`phan_tich:1128–1129` và `_phai_giu:761–772` dò tên đưa vào tùy chọn và mắt xích cuối của tên ấy. `dung_guong:140–161` giao tên cho `git fetch` và `git ls-remote`. Với remote cục bộ, Git có thể mở `<tên>/.git`, đọc một gitfile ở đó hoặc mở `<tên>.git` theo cách nhận kho cục bộ. Nếu thư mục ngoài `ngoai/remote` vẫn tồn tại còn `ngoai/remote/.git` đi vào `nguon/.git`, đổi tên `nguon` làm hỏng remote mà cặp `(lexists, exists)` của `ngoai/remote` và cha vẫn nguyên. Dấu hiệu `.git` ngoài các gốc quét không vào `ds`. `nguon/.git` gốc được trừ đúng luật nên chốt kho lồng cũng không bắt được. Tương tự với `ngoai/remote.git` khi truyền `ngoai/remote`. Lượt hiện tại đã nạp gương trước khi gỡ, nên có thể báo `da_lam` và để lại remote khiến lượt sau dừng ở nạp gương. Biến thể thư mục `ngoai/remote` đã hiện hữu và là remote cục bộ dùng được, thuộc đúng phạm vi khai ở G4.
+
+**CHỜ ĐIỀU PHỐI ĐO · H26.** Dùng `git clone --no-local` tạo clone sạch `nguon` đủ tuổi và neo. Ngoài gốc quét tạo `ngoai/remote/`, đặt `.git` là symlink vào `nguon/.git` hoặc là gitfile `gitdir: <nguon>/.git`. Truyền `--remote <đường tuyệt đối ngoai/remote>`; đặt gương, biên nhận và danh sách giữ bên ngoài đích gỡ. Đo cả `git ls-remote --heads <remote>` và mục của nguồn. Lặp với chỉ có `ngoai/remote.git` là đường vào gitdir nguồn. Đối chứng đặt gitdir remote độc lập. Dự đoán độ chắc cao cho thư mục chứa `.git`: remote dùng được trước lượt, nguồn bị gỡ, remote hỏng sau lượt. Cần đo cả lựa chọn hậu tố của Git với remote cục bộ trên nền đích.
+
+Cùng lớp, `doc_giu:511–518` tách bằng `splitlines()` rồi dùng `strip()` trên từng dòng, trước khi `_phai_giu` thấy đường. POSIX cho phép khoảng trắng cuối hoặc U+2028 trong tên. Nếu nội dung dòng là đường tuyệt đối như `<ngoai>/lien ␠` (tên thực kết thúc bằng một dấu cách), dòng đến chốt lại là tên khác. **CHỜ ĐIỀU PHỐI ĐO · H26b.** Tạo clone đã neo, đặt tệp duy nhất trong `nguon/.git/ghi-chu`, tạo symlink ngoài gốc có dấu cách cuối hoặc U+2028 trỏ vào tệp đó và ghi đúng tên vào danh sách giữ UTF-8, kết thúc bằng LF. Để remote và biên nhận độc lập. Dự đoán chắc cao clone bị gỡ và đường được yêu cầu giữ hỏng; đối chứng cùng symlink tên thông thường sẽ giữ ứng viên. Nếu muốn giới hạn cú pháp danh sách, đặc tả cần khai rõ ký tự nào dùng làm phân cách, cách biểu diễn tên hợp lệ và cách báo dòng không thể hiểu an toàn.
+
+**Vá theo lớp.** Dùng cùng phép nhận dạng kho với Git cho remote cục bộ và đưa đường hiệu dụng cùng mắt xích alias/gitfile vào tập kiểm trước khi gỡ. Giữ cách dò `Path` cho các đối số thực sự mở bằng `Path` và giữ nguyên nội dung record đường trong danh sách theo cú pháp đã chốt. Giữ ứng viên khi phụ thuộc được xác nhận hoặc ghi rõ không đo được khi Git mở được remote cục bộ mà không xác định được đường cần bảo toàn. Ca đóng lớp phải đọc lại remote bằng đúng đối số đã truyền, đồng thời dọn được đối chứng remote độc lập.
+
+### F04 · P2 · `phan-loai-loi-va-trang-thai-tung-ung-vien` · Tên hợp lệ trong bản ghi Git có thể làm dừng cả lượt và mất biên nhận
+
+`lenh_may:824–830` dùng `git_ra(... worktree list --porcelain).splitlines()` và đưa thẳng trường `worktree` vào `Path`. Định dạng không có `-z` có thể bao và escape tên đường; kết quả đi vào ứng viên như tên thật. `git rev-parse HEAD` đầu `xu_ly_git:947–949` trên đường dựng sai ném `Dung(3)`. Worktree được xếp trước các clone, nên một worktree đang lành lặn có tên phải escape có thể chặn hết clone sau nó. `main:1160–1167` trả trước khi ghi biên nhận. Các ca tên CR/LF ở `m12n` dùng clone hoặc gitdir của kho mượn và kiểm `_khoe`, nên đi qua đường đọc khác.
+
+Cùng lỗi ranh giới record nằm ở `152–157,191–205,1052–1055`. `str.splitlines()` cắt cả dấu phân cách Unicode hợp lệ giữa tên ref. Với U+2028 trong tên nhánh hoặc tag, trường có thể bị cắt đôi rồi thao tác tách cột ném `ValueError`. Nếu nhánh nằm ở remote, có thể dừng khi nạp gương. Nếu chỉ nằm ở kho chính và đến bước `xu_ly_nhanh_cuc_bo`, có thể đã gỡ ứng viên rồi mới dừng và mất biên nhận. `224–225` cũng dùng phép tách dòng, ở đường phụ đọc danh mục cây lease. Tên ref tệp dùng định dạng đã quote cần được xét theo chính format của lệnh đó.
+
+**CHỜ ĐIỀU PHỐI ĐO · H27.** Dùng `git worktree add --detach` đặt một worktree tại tên POSIX chứa LF hoặc byte FF, và một clone đối chứng đủ D8. Dùng `git -C <worktree thật> status` và đối chiếu hai kết quả `git worktree list --porcelain` và `--porcelain -z`; rồi chạy `may` và kiểm rc, biên nhận, clone đối chứng còn hay mất. Dự đoán chắc cao cho biến thể tên bị quote. Lặp riêng với `git branch <tên có U+2028>` ở kho chính rồi ở remote thử, thêm một tag cùng kiểu để đo bộ đọc gương, và đối chứng dùng tên ASCII. Dự đoán chắc cao bộ tách Unicode cắt sai record; bố trí nhánh chỉ cục bộ phân biệt được lỗi trước và sau gỡ.
+
+**Vá theo lớp.** Đọc đúng định dạng do từng lệnh xuất. Với danh sách worktree dùng `--porcelain -z`, tách NUL trước khi giải mã đường. Với output thực sự phân cách bằng LF, tách LF ở dạng byte, giữ đúng tên và kiểm đủ trường trước khi xử lý. Ghi mục lỗi riêng khi một ứng viên không thể xác định và vẫn bảo toàn biên nhận nếu phép đọc lỗi sau khi đã thay đổi trạng thái.
+
+### F05 · P3 · `nghiem-thu-khong-phu-tung-chot` · A2 có thể xanh khi tên được kiểm vẫn lệch đối tượng Git sử dụng
+
+A2 có tín hiệu đỏ đối với các lỗi r2 đã đo và cho vị trí lời gọi trong mã. `m12n:bien_nhan_gach_cham` truyền remote là symlink mà bản thân tên đưa vào đi xuyên ứng viên, nên không phân biệt được probe tên tùy chọn với probe gitdir Git tìm bên trong. `m12n:ten_cr,ten_lf,chung_lf` không kiểm danh sách worktree có đường cần escape hay trường gitdir **của worktree đang bị gỡ** chứa byte FF. `m14f:worktree_noi_khac` kiểm `--show-toplevel`; nó có thể đỏ khi làm mất byte ở đó mà vẫn xanh khi `--absolute-git-dir` chọn sai admin trong F06. Chênh lệch ID G6 đã sửa đúng. A1 có đối chứng đỏ thật và A3 có điều kiện đỏ riêng sau approve.
+
+Đưa H26–H28 vào tập nghiệm thu với các trạng thái trước và sau lượt, rồi dùng đột biến bỏ probe gitdir remote, đưa cách đọc worktree dạng text trở lại và làm mất byte admin để kiểm các ca đích. Ca tier A2 cần chứng minh kho hoặc remote còn dùng được, đích sai không bị đổi tên, clone độc lập vẫn dọn được và biên nhận phản ánh từng ứng viên.
+
+### F06 · P2 · `kho-muon-doi-tuong-khong-duoc-giu` · Phép thử có thể đổi tên sai gitdir quản trị của worktree
+
+`_chot_muon:786` lấy `rev-parse --absolute-git-dir` qua `git_ra:72–76`, vốn dùng UTF-8 `replace`. Tên byte ngoài UTF-8 biến thành U+FFFD trước `realpath`. Đường nhầm được dùng cho cả quét cây sắp mất và đổi tên trong `787–796`, trong khi `git worktree remove --force` ở `995–998` tra admin thật từ worktree. Nếu bản tên U+FFFD không tồn tại, phép đổi tên lỗi và giữ oan. Nếu nó trùng thư mục khác không mang dấu hiệu kho, phép thử đổi tên và trả thư mục khác, rồi có thể gỡ admin thật mà chưa thử tác động lên kho mượn. Điều này cũng làm phép kiểm đường cần giữ và mount bỏ qua admin thật. Nếu `--sao-luu` nằm dưới admin thật, phép cấm ở `841–843` chỉ xét checkout; bước đọc lại thành công trước khi chính `git worktree remove --force` gỡ cả gói. Biên nhận có thể báo `da_lam` với `ban_va` không còn và mất nội dung chưa commit duy nhất. Cùng một đích admin bị chọn sai gây cả hai hậu quả. So sánh trực tiếp với `_khoe:698` và `_che_giau:939–944`, hai chỗ đã giải mã đường bằng `os.fsdecode`.
+
+**CHỜ ĐIỀU PHỐI ĐO · H28.** Trong kho chính, `git worktree add --detach` với basename chứa byte FF, sau đó `git worktree move` sang tên ASCII. Kiểm đường từ `git -C <tên ASCII> rev-parse --absolute-git-dir` còn basename byte FF. Tạo thư mục mồi rỗng trùng tên sau UTF-8 `replace` trong `.git/worktrees` của kho chính. Trong gốc quét đặt kho mượn được giữ theo danh sách, dùng gitfile `.git` chỉ admin thật, xác minh `git -C <kho mượn> rev-parse --git-dir` và đọc HEAD trước lượt. Làm cũ worktree và bảo đảm detached HEAD đã neo. Đo admin bị đổi tên, admin còn sau lượt và lệnh Git của kho mượn. Dự đoán chắc cao phép dò dùng sai đường nếu lệnh `move` giữ ID admin như dự kiến. Có mồi, dự đoán nguồn ra `da_lam` và kho mượn mất gitdir; không có mồi, dự đoán `khong_do_duoc/D8.muon`. Lặp với một sửa đổi tracked chưa commit trong checkout và `--sao-luu` là thư mục con chưa có dưới admin thật, bỏ kho mượn để kiểm riêng gói. Dự đoán chắc cao bản dựng lại đạt rồi gói mất khi gỡ nếu đường admin bị đánh tráo bởi thư mục mồi. Đọc đường `ban_va` sau lượt và kiểm nội dung duy nhất. Đối chứng dùng admin ASCII, đường sao lưu dưới admin và một kho mượn độc lập.
+
+**Vá theo lớp.** Đọc đường admin bằng cùng giao thức byte với hai phép `rev-parse` kia, chỉ bỏ kết thúc bản ghi của lệnh. Dùng đúng một đường admin đã xác nhận cho phép quét, khóa, chốt phụ thuộc và đích mà Git sẽ gỡ. Đóng lớp bằng ca admin toàn phần, có đối chứng tên U+FFFD thật, admin không tìm thấy, kho mượn dùng được sau lượt và nội dung chưa commit còn đọc được.
+
+## BẢNG LỚP
+
+| Class slug | Finding và mức cao nhất còn mở | Nguồn và số lần Q4 | Phép đóng lớp |
+|---|---|---|---|
+| `xoa-tac-dong-dich-lien-ket` | Đóng F01 lượt 2 | r2 `fb918881`, 4 | Cả hai chiều mount thật, nhánh lỗi đọc và đối chứng dọn trên T. |
+| `pham-vi-chot-giu-thu-muc` | F02 · P2 | r2 F02, **5** | Cùng tên hiệu dụng với bộ mở. H26/H26b mở lại remote và đường giữ, có đối chứng độc lập. |
+| `ban-sao-luu-khong-phuc-hoi-du` | Đóng F03 lượt 2 | r2 `fb918881`, 4 | `k25-*` và `m14f` kiểm cờ, nội dung dựng lại, tên byte, U+FFFD thật, cây làm việc bên ngoài. |
+| `phan-loai-loi-va-trang-thai-tung-ung-vien` | F04 · P2, tái mở lớp lượt 1 với biểu hiện khác | r1 đã ghi lớp, r2 đóng biểu hiện dòng giữ NUL, nay **4** | H27 dùng record Git hợp lệ, đọc kết quả từng ứng viên và biên nhận qua hai điểm dừng. |
+| `nghiem-thu-khong-phu-tung-chot` | F05 · P3 | r2 F05, **5** | Ca đích và đột biến phân biệt H26–H28 cùng đối chứng. |
+| `kho-muon-doi-tuong-khong-duoc-giu` | F06 · P2 | wp2117 kế thừa 2, lỗi kho lồng đã đóng, nay **3** | H28 chứng minh đúng gitdir bị đổi tên và kho mượn giữ được admin thật. |
+| `khoi-phuc-ten-tam-khi-do-kho-muon`, `mo-ta-pham-vi-bo-kiem-trong-issue`, `mo-ta-ngoai-le-bo-boc`, `phan-giai-lenh-gia`, `nhan-dang-loi-windows-m14`, `chay-kho-khong-co-bien-ghi-ro`, `neo-commit-bi-xoa-cung-clone` | Không mở finding lượt này | wp2117 kế thừa, 2 mỗi lớp | Không tăng số đếm. |
+
+Bốn biểu hiện được ghi thành bốn lớp mở trên T `77ceb67b`. Hai lớp đóng từ lượt 2.
+
+## ĐỐI CHIẾU G1–G6 VÀ GIỚI HẠN
+
+1. **G1.** `881–896` mở handle với quyền DELETE `0x10000`, cờ OPEN_REPARSE_POINT `0x200000`, share 7 và OPEN_EXISTING. Xử lý handle lỗi trước `finally`, gọi lớp 21 với DWORD `0x13` dài 4 byte, đóng handle đã mở. Mã không đổi thuộc tính. Hành vi hardlink, symlink và từ chối thư mục/junction dựa vào Windows. `915–932` thử lại `rmtree` theo đúng nền, kiểu `str`, tiền tố, tên đã thử và giới hạn số tệp. `m14d/m14e` trên Linux xác nhận đường điều khiển và ABI mô phỏng.
+2. **G2.** `654–657` dùng một `lstat`, nhận symlink hay tag junction, chuyển nguyên lỗi. `899–912` chỉ tỉa thư mục con khi gặp liên kết hoặc lỗi `lstat`. `925–932` tính số tệp đúng một lần sau các điều kiện thử hợp lệ và nối lỗi phụ vào `PermissionError` gốc bằng `raise ex from phu`.
+3. **G3.** `831–843` bảo vệ việc nhận từng mục, gắn `D8.symlink` hoặc `D8.doc`, cắt ghi chú lỗi đọc đến 300 ký tự và giữ quy tắc đích sao lưu resolve trong ứng viên dừng 2. `716–722,854–864` xét cả gitfile thường, không NUL, cả tổ tiên và tên kề; khử trùng theo cặp và chạy chốt tên tạm trước phân loại. `loi/D8.muon` dừng trước ứng viên tiếp theo, pha nhánh và dọn gói cũ, cho `main` ghi biên nhận và trả 4 nếu đích ghi được. Lỗi liệt kê cả gốc vẫn theo giới hạn. F04 nằm ở bộ đọc danh sách Git trước bước nhận các clone và bộ đọc ref ở hai đầu lượt.
+4. **G4.** `675–709,844–853` khớp gốc realpath, khử trùng, dấu hiệu độc lập, tỉa liên kết, bỏ `FileNotFoundError` ở callback, nhớ lần quét và lỗi. Bốn lệnh Git và bốn tiền tố `count/in-pack/packs/alternate` đúng thứ tự; chỉ rc 0 của hai câu đường mới đi tới `listdir` và `walk`, không đi qua liên kết hoặc thư mục `objects` trực tiếp, đo qua tám worker. `735–758,775–780` so bảng dòng byte và `(lexists, exists)`, dùng danh sách rỗng ngoài Linux, trả tên ngược và thử tối đa 20 lần khi lỗi quyền, gộp lỗi. Thứ tự ưu tiên là mountinfo, đường cần giữ rồi kho mượn. Bộ lọc liên kết dựa trên thư mục cha thực trong cả tên cũ lẫn tên tạm. `761–772,1128–1129` khớp công thức `Path`, kiểm tuyệt đối, tối đa 41 bước và tổ tiên hiện hữu. F02 chỉ ra tên remote hiệu dụng có thể khác công thức. `783–813,989–990,1040–1041` đặt chốt sau D8.lon (và D8.index cho Git), trước sao lưu, sau kiểm cây thì khóa worktree, giữ khóa khi chưa trả tên, thử mở khóa trong các nhánh lỗi đã khai, ghi đúng mã và giữ nguyên chiều dài ghi chú. F06 chỉ ra cây admin dùng trong phép thử có thể khác cây bị gỡ. `phan_tich` là parser chung nên phép đổi tên remote đầu vào cũng có hiệu lực khi gọi `nhanh` và `pr`; bằng chứng hành vi trong đặc tả này chỉ bao đường `may`.
+5. **G5.** `534–539,978–985` lấy danh sách NUL, giải mã tên bằng `os.fsdecode`, giữ cả tệp ignored, kiểm `lexists` trước khi lấy kích thước, đọc đúng lệnh porcelain và chỉ bỏ CR/LF cuối. `935–944` kiểm hai cột, rồi `--show-toplevel` với lỗi rc/đầu ra rỗng và so thực theo `normcase`, rồi tag `S` hoặc chữ thường với đường còn trên đĩa. Chốt ở trước rẽ nhánh khô. `606–635,1165–1169` đúng `surrogateescape` cho danh sách và `backslashreplace` cho biên nhận dạng tệp. Ca Linux đọc lại được đúng octet và đúng tên. Ghi stdout vẫn theo `_utf8()` và giới hạn đã khai. G5 dùng cách đọc byte tốt cho `--show-toplevel`; nó không bao phép lấy admin riêng ở G4.
+6. **G6.** `1351–1392` xác nhận 19 kiểu đa nền, 15 POSIX, 2 Linux; `1395–1424` có 14 đa nền, 3 POSIX; `1426–1481` có 27 đa nền và `diem_gan_loi` Linux. Những kiểu lỗi trả tên/khóa kiểm cả ứng viên kế tiếp, khác các ca lỗi đo và chết mô phỏng. `1759–1778` xác nhận 7 kiểu đa nền, 2 kiểu POSIX, hai chế độ chạy, `--remote` qua liên kết được thử ở m12n, đối chứng sparse có tên U+FFFD và cây làm việc FF có alias U+FFFD. Kiểm tĩnh A2, đăng ký, đích ca, neo chuỗi và log khớp 109 ID. So với r2 thêm 13 ID, bỏ 3, đổi tuple 8, trong số đổi có 2 ID vốn ở B nay được đưa vào A2. So với B thêm 106 ID và đổi tuple 3. F05 nêu ca còn lọt.
+
+**Giới hạn và bộ bọc.** Đoạn bộ bọc giữ nguyên so với r2. Các chỗ mới quy về lệnh gọi thẳng, khớp chỗ tích hợp ở `boc.py:32–55,164–210`. Phạm vi bản sao lưu khớp `tep_trong`, `so_cay` và hai đường đóng gói, gồm nội dung tệp, đích symlink và kiểm dựng lại. Đã xét các ngoại lệ về dữ liệu quản trị thường, lọc Git, thư mục rỗng, metadata, thiết bị, sparse và gitlink theo lời khai. Đã xét phạm vi mount của tiến trình, nền khác, overlay/loop, thay đổi bảng ngoài ý muốn, `EBUSY`, đường vốn không ghi được, dọn gói cũ, chạy khô và lỗi liệt kê gốc theo lời khai. Ngoại lệ cấu hình Git, object rời dưới `objects`, partial clone, lịch sử sâu, kho ngoài/quá gốc quét và chạy đồng thời kế thừa từ r2. F02 dùng remote cục bộ do người dùng truyền trực tiếp hoặc đường tuyệt đối ghi trong danh sách giữ. F06 dùng kho mượn có gitfile dưới gốc quét, với Git đang đọc được trước lượt.
+
+## BẢNG SĂN
+
+| Hướng | Bằng chứng |
+|---|---|
+| H01 · Alternate trực tiếp, tương đối, bắc cầu và kho lỗi sẵn | `san.log` có `shared,alias,quoted,literal-cr,nul-alt,rac-count`. `m12n/m12nb` tự chạy đạt. Chốt giữ kho mượn còn dùng được và cho dọn đối chứng ổn định. |
+| H02 · Bare, gitfile, kho lồng và common dir | `san.log` có `goc-la-git,h07-bare,h07-objects,j15,separate-objects,worktree-borrower`. `675–686,787–792` xét riêng dấu hiệu kho lồng. |
+| H03 · Liên kết metadata ngoài checkout và trong chính đích | `san.log` có `h09-ref,h10-reuc,hook-lien,i09-lf,i09-lf-common,j17,j17-that`. `689–703,756–758` giữ liên kết ngoài đích cần thiết; m12nb có đối chứng liên kết thuộc chính đích. |
+| H04 · Khoá, hồi phục, ngừng khi chưa trả hết tên | `san.log` có `i10-gitdir,i10-hooks,i12-loi-sau,wt-chet,wt-tra-loi,j16`; `m12m/m12nc` tự chạy đạt. Lỗi 128 sẵn ở `j16` không dùng để suy ra hồi quy. |
+| H19/H23 · Hai chiều mount | `san.log:44–45,74–76`, mount thật; đọc `san_wp2127.py:434–444` để phân biệt phép kiểm trước và sau umount. `m12n` kiểm hai mẫu mountinfo, `m12nc` kiểm lỗi đọc. |
+| H20/H24 · Mắt xích đường, tên treo và hậu tố | `san.log` nhóm `k20-*` và `k24-*`; `m12n/m12nb` kiểm hậu tố qua biên nhận, remote trực tiếp qua symlink và dòng nhánh tương đối. Phần remote Git thực sự mở bên trong xem H26. |
+| H21/H25 · Index, tên byte và gói dựng lại | `san.log` nhóm `k21-*`, các dòng 82–89, và tự chạy `m14b/m14c/m14f`. Bao staged, cờ index, core.worktree nơi khác, tên FF mới, dựng lại và đối chứng sparse. |
+| H22 · Dòng giữ NUL và CWD trong checkout | `k22-nul,k24-nhanh` có biên nhận, đối chứng dọn. `m12nb:giu_nul,bien_nhan_ngoai` tự chạy đạt. |
+| H26 · Remote cục bộ chỉ có Git mở được qua metadata phía dưới tên hoặc hậu tố | **CHỜ ĐIỀU PHỐI ĐO.** Bố trí, đối chứng và dự đoán ở F02. `git ls-remote --heads <cay-T>` trên cây có sẵn trả ref, xác nhận lệnh nhận đường checkout. |
+| H26b · Mất ký tự hợp lệ ở dòng tuyệt đối của danh sách giữ | **CHỜ ĐIỀU PHỐI ĐO.** `doc_giu:511–518` biến đổi tên trước khi dò. Bố trí tên kết thúc bằng dấu cách hoặc chứa U+2028 và đối chứng ở F02. |
+| H27 · Record worktree và ref hợp lệ có dấu phân cách | **CHỜ ĐIỀU PHỐI ĐO.** Bố trí và các điểm quan sát ở F04. `git -C cay-T worktree list -h` xác nhận có định dạng `--porcelain -z`. |
+| H28 · Gitdir admin mang tên byte sau khi chuyển checkout sang tên ASCII | **CHỜ ĐIỀU PHỐI ĐO.** Bố trí mồi, ca không mồi và đối chứng ở F06. `git_ra:72–76` và `_chot_muon:786` cho thấy chỗ mất byte, `995–998` cho thấy đích thực do Git quyết định. |
+
+## BẢNG ĐO
+
+| Phép đo | Kết quả |
+|---|---|
+| A1 · T | Tự chạy `bash a1.sh <cay-T> <B> <T> <noi-dung-r3.patch>` với đường tuyệt đối. Rc 0, `A1 DAT e5d1cf4b575781740471bc9726d98885e7ad58af`. Mode và blob B/T khớp. Băm patch `6e3699802536e0260a5a097a9eedd45d19923d73913b67d4b6ceb9eb5dd6614b`. |
+| A1 · B âm | Tự chạy cùng lệnh, truyền B ở vị trí T. Rc 0, `A1 DO: T co cay 028e8ad33afc3cb51083195d6018aeb831ffbd6f, dung ra e5d1cf4b575781740471bc9726d98885e7ad58af`. Đọc hợp đồng A1 theo dòng DAT/DO. |
+| A2 · Bốn ca bắt buộc | Tự chạy trên T bằng `python3 -B ops/don_rac_test.py --mot-ca` cho `m12n_giu_kho_dang_cho_muon`, `m12nb_chinh_no_ten_gan_va_thuong`, `m12nc_loi_va_khoi_phuc`, `m14f_giu_noi_dung_chi_index_co`. Cả bốn mã 0. |
+| A2 · Các ca còn lại | Tự chạy `m12b,m12m,m13f,m14,m14b,m14c,m14d,m14e` đều rc 0. Tự chạy `ci1_mau_dang_ky_duong_va_am` bằng Python tuyệt đối, `PATH=/khong-co-git`, rc 0. Log điều phối có `35 dat` và `ci1=0`. |
+| A2 · Đột biến | Đối chiếu `dot-bien.log` có 109/109 GIET, 109 ID duy nhất, khớp từng ID A2. Đọc AST xác nhận đích đăng ký và một neo chuỗi gốc ở đúng tệp cho từng ID. Log ghi chạy lại `index_bien_nhan_bo_errors` sau sửa cách đọc biên nhận. |
+| A2 · Lint và diff | Tự chạy Ruff 0.17.8 `check --no-cache --select F` hai tệp, đạt. `git diff --check B T` rc 0. |
+| A3 · Tập đầy đủ | `not_run` theo ADR-0072. Đếm tĩnh 102 ca, 352 đột biến chính, 7 tự kiểm phân hạng. `TONG: DAT` và selftest `N/N` thuộc phép đo sau approve. |
+| Hiệu năng và môi trường | Git 2.43.0, Python 3.13.18 trên Linux; `TMPDIR` dưới sandbox, riêng lệnh A1 cung cấp tự dùng `env -i` và `mktemp` mặc định. Sandbox khoảng 48–50 MiB khi kiểm. Số 101 kho, 0,01 giây liệt kê và 0,78 giây mỗi ứng viên với 20 đường là số đặc tả khai trước đóng băng, chưa có phép đo lại trên T trong log giao. |
+
+## CHỐT WINDOWS
+
+1. **M3 bước 1.** Xét diff nghiệm thu B..T của hai tệp mã. Diff nằm ngoài làn lưu trữ M8.
+2. **M3 bước 2.** **required**. Đặc tả khai `windows: required`; diff có dòng mã mới/sửa chứa `os.name`, `sys.platform`, `encoding=` và `os.sep`. Phân loại dừng ở bước 2.
+3. **M3(a).** Cặp B/T trên cùng máy, cùng lệnh, kèm kết quả từng ID là `not_run`. Dừng xét xanh tại (a), chưa có tập đỏ để xét (b) và chưa có ca thuộc write set để chuyển quyết định theo (c).
+4. **Miễn.** Ghi nhận chủ kho đã miễn đo Windows ở mức kế hoạch, cùng Windows CI, `full_mutant_audit` và CI hậu merge. Khi có H được approve, theo ADR-0060 và PROTOCOL §10.2.3, ghi miễn thủ tục/cổng tương ứng trên đúng neo, gồm `windows: <H> mien` và `full_mutant_audit: <H> mien` nơi cổng đọc chúng. Biên bản ghi `owner_waived` cho mục được miễn; kết quả đo vẫn `not_run`.
+
+## GHI NHẬN
+
+- **Kích thước.** Numstat B..T là `ops/don_rac.py +279/-23` và `ops/don_rac_test.py +468/-4`, đúng hai tệp, tổng `+747/-27`. Vượt trần cũ 6 tệp/+450 của ADR-0053. Khối `nang_tran` có bốn trường, nguồn chủ kho và căn cứ tách gói. `wp2100` r5 mẫu `3b7c467ae1b98f3e0abcff59435b0dfdee537f58` cho +69 và +239 với cùng B. Trần đã cấp theo dữ kiện giao là hai tệp/+750, còn 3 dòng thêm. Hai OID ghim ADR-0053/0055 đều có trong kho. Chép khối kích thước vào lease khi có lease theo ADR-0053. Trần kích thước đứng riêng với bốn trục lượt/revision của ADR-0069.
+- **Thẩm quyền.** Hai tệp của bản vá nằm trong write set và không đổi E5. D8 của ADR-0070 yêu cầu bảo toàn thay đổi chưa commit ở ngoài đích gỡ và đọc lại trước khi xoá. F02 có thể làm gỡ remote đang dùng. F06 có thể làm mất gitdir mà kho khác đang dùng; đồng thời G1 mở đường gỡ trên các hệ Windows từng dừng do tệp chỉ đọc. Lời khai `không chạm E4` chưa đủ căn cứ theo hậu quả của ADR-0067. Duyệt băm, cấp lease, duyệt merge và neo miễn cổng theo thẩm quyền chủ kho đã ghi trong đặc tả. Đối chiếu chứng từ ở bản cục bộ và dữ kiện giao ngoại tuyến.
+- **Số đếm và điểm dừng.** Đếm từ 12 lớp có mốc 2 trong `wp2117-r3.md` cộng ba verdict JSON của wp2117, được 13 lớp đủ ngưỡng mang sang wp2127 với mốc 2 theo Q3. Sổ r2 có đủ bốn neo nội dung lớp `loai=dac_ta luot=2`, thời gian ghi trong YAML nằm sau verdict r2. Metadata đăng/sửa/bác của comment không nằm trong nguồn ngoại tuyến. Hội tụ lượt 1→2 là 1/5, lượt 2→3 là 2/4; không có hai chuyển tiếp liên tiếp dưới 50%. F02 và F05 đều xuất hiện lần thứ **5**, dừng cứng theo Q4 và tách theo Q3 mục 2. Phần việc còn lại sang packet kế nhiệm, giữ mốc lớp theo Q3. Sổ xét lại r2 không neo lượt 3, và một mục sổ mới không cho phép đi tiếp qua dừng cứng.
+- **Phạm vi bằng chứng.** H26–H28 là kết luận đọc mã kèm bố trí và dự đoán, chờ điều phối dựng và đo. Tự chạy A1 và A2 tập trung như bảng trên. Không sửa các cây, không push. Verdict có ba P2 và một P3 mở.

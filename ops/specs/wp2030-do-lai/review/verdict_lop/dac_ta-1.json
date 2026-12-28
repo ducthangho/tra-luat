@@ -1,0 +1,123 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-do-lai",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "f1a440115f48c605f8febd82548f471a4b20589405870d79389891a91ca3f39f",
+ "luc": "2026-12-28T06:24:49Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "GPT-6"
+ },
+ "nguon": "ops/specs/wp2030-do-lai/review/dac-ta-luot-1.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f01",
+   "class_slug": "ghep-ban-va",
+   "muc": "P1"
+  },
+  {
+   "id": "f02",
+   "class_slug": "mat-errno",
+   "muc": "P1"
+  },
+  {
+   "id": "f03",
+   "class_slug": "bat-bien-treo",
+   "muc": "P1"
+  },
+  {
+   "id": "f04",
+   "class_slug": "dem-lan-do",
+   "muc": "P2"
+  },
+  {
+   "id": "f05",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  },
+  {
+   "id": "f06",
+   "class_slug": "chung-cu-tai-hien",
+   "muc": "P2"
+  },
+  {
+   "id": "f07",
+   "class_slug": "dong-nhat-cay",
+   "muc": "P2"
+  },
+  {
+   "id": "f08",
+   "class_slug": "dinh-danh-packet",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "ghep-ban-va",
+   "finding_ids": [
+    "f01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "mat-errno",
+   "finding_ids": [
+    "f02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "bat-bien-treo",
+   "finding_ids": [
+    "f03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P1"
+  },
+  {
+   "class_slug": "dem-lan-do",
+   "finding_ids": [
+    "f04"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "chung-cu-tai-hien",
+   "finding_ids": [
+    "f06"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "dong-nhat-cay",
+   "finding_ids": [
+    "f07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "dinh-danh-packet",
+   "finding_ids": [
+    "f08"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": []
+}

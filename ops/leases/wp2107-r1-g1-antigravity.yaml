@@ -47,8 +47,8 @@ mission_running_projection: https://github.com/ducthangho/tra-luat/issues/1814#i
 leased_at_utc: '2026-12-28T12:34:34Z'
 heartbeat_at: '2026-12-28T12:34:34Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-29T12:34:34Z'
-lease_expires_at_utc: '2026-12-29T12:34:34Z'
+lease_until: '2026-12-28T14:56:08Z'
+lease_expires_at_utc: '2026-12-28T14:56:08Z'
 max_run_minutes: 90
 packet_attempt: 1
 depends_on:
@@ -93,3 +93,4 @@ land_obligations:
 mission_revision: 1
 plan_hash: de906e5fdcf60344a8dbfcb271b66b0fc990d8cdbd525a8e2df494dde2085993
 requires_live: false
+da_bi_thay_the: wp2107-r1-g2-antigravity

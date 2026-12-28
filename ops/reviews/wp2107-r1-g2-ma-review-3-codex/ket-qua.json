@@ -1,0 +1,276 @@
+{
+  "verdict_lop": {
+    "schema": "verdict_lop.v1",
+    "packet_id": "wp2107",
+    "loai": "ma",
+    "luot": 3,
+    "doi_tuong": "f5759320e01526c0c73bd2f9a9aa9986ef48724b",
+    "luc": "2026-12-28T17:41:43Z",
+    "reviewer": {
+      "provider": "codex",
+      "model_family": "openai"
+    },
+    "nguon": "ma7-3/ket-qua.json",
+    "ket_luan": "approve",
+    "findings": [],
+    "bang_lop": [
+      {
+        "class_slug": "don-patch-qua-muon-khi-unittest-ghi-loi",
+        "finding_ids": [],
+        "trang_thai": "dong",
+        "muc_cao_nhat_con_mo": null
+      }
+    ],
+    "doi_chieu": [
+      {
+        "finding_id_truoc": "F6",
+        "class_slug": "don-patch-qua-muon-khi-unittest-ghi-loi",
+        "nhan": "ĐÃ VÁ THẬT",
+        "bang_chung": "test_ho_tro_co_lap.py:105-119,274-298. Context manager chung kiểm identity trước khi trả patch trong finally, trước khi unittest dựng traceback. Tôi tạo độc lập 210 mutant giữ lại từng điểm trong 70 điểm patch, lần lượt sau hai lần thoát thường và một lần thoát lỗi. Cả 210 lượt TestResult ghi đúng một failure chứa tên điểm sai, không error, không để ngoại lệ thoát runner và phục hồi đủ 70 identity. TextTestRunner xác nhận thêm 6/6 trường hợp os.stat và os.listdir trên ba lần thoát. Hai test TestBoChan nguyên trạng đều đạt."
+      }
+    ]
+  },
+  "chi_tiet": {
+    "ket_luan": "Approve review mã trên exact SHA được giao. F6 đã đóng bằng phản chứng độc lập. Không còn finding P0–P3 mở trong phạm vi wp2107. Kết luận này không cấp quyền merge và không xác nhận các gate chưa chạy.",
+    "preflight": {
+      "repository": "ducthangho/tra-luat",
+      "checkout": "HEAD tách rời, sạch tại hai mốc quan sát, kể cả untracked và ignored.",
+      "reviewed_sha": "f5759320e01526c0c73bd2f9a9aa9986ef48724b",
+      "tree": "18c1436e9e001ed54b7193e9637d30e2330f4e3d",
+      "parent_sha": "7d058a50ea414d8a3bbe180b9658a9353c780564",
+      "base_sha": "fdc876c4e25f2018ad2d054db950a2f674f50a1e",
+      "base_tree": "470e735152eaa79c39e63670c4c5fc703324cd31",
+      "base_khop_HEAD_2": true,
+      "revision": 1,
+      "generation": 2,
+      "lease_id": "wp2107-r1-g2-antigravity",
+      "branch_executor_theo_lease": "agent/wp2107-r1-g2-antigravity",
+      "spec_sha256": "6d286ef36098129d54d9b9934f50cbbe230f3cf22546eddfb44c5bc97ab225d2",
+      "spec_blob": "54419aafe4e80eb160895115304187ac0305d47e",
+      "spec_khop_lease": true,
+      "review_class": "sensitive",
+      "effective_write_set": [
+        "ops/tool_manager/ho_tro_test_co_lap.py",
+        "ops/tool_manager/test_ho_tro_co_lap.py"
+      ],
+      "executor": {
+        "provider": "google_antigravity",
+        "model_family": "gemini",
+        "execution_surface": "antigravity",
+        "transport": "machine/local",
+        "nguon": "lease.yaml"
+      },
+      "reviewer": {
+        "provider": "codex",
+        "model_family": "openai",
+        "execution_surface": "codex_cli",
+        "transport": "machine/local",
+        "sandbox": "read-only",
+        "model_phuc_vu": "CHUA_DO_DUOC",
+        "effort_phuc_vu": "CHUA_DO_DUOC"
+      },
+      "moi_truong": "Windows, PowerShell, Python 3.12.10",
+      "gioi_han": "Đối chiếu snapshot và lease cục bộ. Không truy cập mạng, ghi workspace, giao việc hoặc chạy gate nặng. Chưa xác minh độc lập trạng thái ref từ xa, heartbeat, receipt ngoại lệ và CI."
+    },
+    "findings": [],
+    "nghiem_thu": {
+      "A1": {
+        "ket_qua": "Đạt trong phạm vi review mã và phép đo tập trung.",
+        "vi_tri": [
+          "ops/tool_manager/ho_tro_test_co_lap.py:21-58",
+          "ops/tool_manager/test_ho_tro_co_lap.py:83-101,121-195"
+        ],
+        "bang_chung": "tam_modules sao chép đầu vào, kiểm giao trước khi ghi, chụp riêng sự hiện diện và object, trả từng slot trong finally. nap_tep dùng đường dẫn tuyệt đối, tạo module mới và đăng ký đúng tên trong thời gian exec_module. _nap_gd dùng đường dẫn anh em cố định, cô lập ke_hoach và dọn tên phụ ngoài stdlib. Đã chạy hai test nạp với fixture nguồn trong bộ nhớ, gồm thành công, lỗi, tự thay slot, gói giả và kiểm import cô lập.",
+        "chua_do_duoc": "Chưa chạy fixture TemporaryDirectory thật trên đĩa trong phiên chỉ đọc."
+      },
+      "A2": {
+        "ket_qua": "Đạt",
+        "vi_tri": [
+          "ops/tool_manager/ho_tro_test_co_lap.py:5-19,49-105",
+          "ops/tool_manager/test_ho_tro_co_lap.py:19-80,231-298"
+        ],
+        "bang_chung": "Duyệt AST toàn cây, kiểm import, alias, định danh, thuộc tính, ngữ cảnh dunder và đích gọi động. Phạm vi lớp được truyền qua khối điều khiển và đặt lại khi vào hàm. bo_chan bọc trực tiếp trợ giúp B0. Đối chiếu độc lập tập điểm patch cho 60 mục _CHAN_GOI và 10 điểm bổ sung trên Windows, hiệu đối xứng rỗng. Có kiểm bộ đếm, ngoại lệ bị bắt, luật import và identity sau thoát."
+      },
+      "A3": {
+        "ket_qua": "Đạt",
+        "vi_tri": [
+          "ops/tool_manager/ho_tro_test_co_lap.py:107-151",
+          "ops/tool_manager/test_ho_tro_co_lap.py:197-229"
+        ],
+        "bang_chung": "Ảnh lưu kiểu lá và tham chiếu nút độc lập. Đăng ký nút trước khi đi xuống xử lý được chu trình. so_khop dùng hai ánh xạ để phát hiện cả phá và thêm chia sẻ, kiểm kiểu, độ dài, tập khóa và vị trí. Hai test đạt. Mutant bỏ kiểm kiểu lá tạo 4 failure. Mutant bỏ kiểm xung đột ánh xạ tạo 6 failure, gồm pha_chia_se."
+      },
+      "A4": {
+        "ket_qua": "Đạt trong phạm vi đã đo.",
+        "vi_tri": [
+          "ops/tool_manager/test_ho_tro_co_lap.py:83-195,197-229"
+        ],
+        "bang_chung": "Ma trận F2 kiểm đồng thời bảy tên với ba phép dịch object, None và vắng mặt, bốn chế độ cập nhật/xóa, hai đường thoát, lồng và thay đổi trong thân. Có đối chứng tên ngoài tập, giao hai tập và lỗi đầu vào. Fixture trả slot trong finally. Tám mutant phục hồi thiếu đều bị TestTamModules phát hiện. Các ca đồ thị và nạp tệp có kỳ vọng độc lập.",
+        "chua_do_duoc": "Phần tạo và xóa thư mục tạm thật chưa được thực thi."
+      },
+      "A5": {
+        "ket_qua": "Đạt",
+        "vi_tri": [
+          "ops/tool_manager/test_ho_tro_co_lap.py:19-80,105-119,231-298"
+        ],
+        "bang_chung": "Đếm và compile độc lập được 50 mẫu AST âm phân biệt và 9 mẫu dương. Các bảng có nhóm và nhãn. Test động dùng đối chứng giả cho tệp, mạng, tiến trình, đồng hồ, môi trường, luồng và import. Test kiểm cả lần gọi bị nuốt lỗi, bộ đếm tách biệt, phục hồi bình thường và khi ném lỗi. Phép đo 210 mutant xác nhận kiểm identity vẫn phát hiện hồi quy trước khi fixture tự dọn."
+      }
+    },
+    "doi_chieu_luot_truoc": {
+      "nguon": "ma7-2/ket-qua.json",
+      "ban_sao_da_doc": "previous3.json",
+      "sha": "7d058a50ea414d8a3bbe180b9658a9353c780564",
+      "so_finding_truoc": 1,
+      "so_lop_truoc": 1,
+      "so_lop_da_va_that": 1,
+      "ty_le": "1/1",
+      "F6": {
+        "class_slug": "don-patch-qua-muon-khi-unittest-ghi-loi",
+        "muc_truoc": "P3",
+        "nhan": "ĐÃ VÁ THẬT",
+        "co_che_cu": "addCleanup chạy sau khi unittest bắt đầu ghi lỗi. Patch os.stat còn hoạt động có thể làm hỏng quá trình dựng traceback.",
+        "cach_va_da_kiem": "Dùng _giu_va_kiem_patch bao ngoài thao tác và assertion. Kiểm các điểm mock và object gốc trước khi dọn, sau đó phục hồi trong finally. Subtest nằm ngoài context dọn patch.",
+        "quet_lop": "Rà các điểm dùng _giu_va_kiem_patch trong kiểm import và TestBoChan, đối chiếu _giu_slots cho fixture module. Chạy mutant giữ lại từng patch tại cả ba lần thoát của test phục hồi.",
+        "doi_chung_duong": "TestBoChan nguyên trạng đạt 2/2.",
+        "doi_chung_am": "210/210 mutant qua TestResult tạo failure đúng điểm, 0 error và phục hồi toàn bộ identity. TextTestRunner xác nhận os.stat cùng os.listdir ở cả ba lần thoát.",
+        "con_mo": false
+      }
+    },
+    "lich_su_lop": {
+      "nguon_ke_thua": "Đặc tả wp2107 r1, lịch sử #2102 và previous3.json.",
+      "sha_wp2107_luot_1": "af9488cb546a030aa23ff4117f0d20071fbb3ab0",
+      "F1": {
+        "class_slug": "phan-chung-lua-chon-bi-che",
+        "trang_thai": "Chuyển #2108 và #2109 theo đặc tả. Không xác nhận đã vá, không tính vào finding hiện hành của wp2107."
+      },
+      "F2": {
+        "class_slug": "khoi-phuc-module-gia-khong-day-du",
+        "nhan": "ĐÃ VÁ THẬT",
+        "vi_tri": "ho_tro_test_co_lap.py:21-36 và test_ho_tro_co_lap.py:83-101,121-156",
+        "bang_chung": "Kiểm độc lập mutant chỉ trả slot đầu tiên và bảy mutant bỏ riêng từng tên. Cả tám tạo failure trong ma trận chính. Đối chiếu sử dụng phép is và kiểm vắng mặt riêng. Fixture dọn sau khi đã kiểm trạng thái cần quan sát."
+      },
+      "F3": {
+        "class_slug": "nen-dong-lam-kho-doc-test",
+        "nhan": "ĐÃ VÁ THẬT",
+        "vi_tri": "Cả hai tệp mới, đặc biệt test_ho_tro_co_lap.py:19-80,121-142,245-273",
+        "bang_chung": "Tokenize không thấy dấu chấm phẩy phân cách câu lệnh. Dòng dài nhất 119 ký tự trên mỗi tệp. Không thấy đóng gói thân hàm thực thi thành chuỗi để né trần. Bảng AST, ma trận và ca chặn có nhóm và tên. Một số comprehension và thân hàm một dòng còn dày nhưng vẫn truy được dữ liệu đầu vào và kỳ vọng."
+      },
+      "F4": {
+        "class_slug": "nhan-dien-phuong-thuc-theo-nut-cha-truc-tiep",
+        "nhan": "ĐÃ VÁ THẬT",
+        "vi_tri": "ho_tro_test_co_lap.py:70-104 và test_ho_tro_co_lap.py:43-54,69-80",
+        "bang_chung": "Kiểm lại quy tắc truyền phạm vi lớp và đặt lại trong hàm. Mutant thay truyền phạm vi bằng False làm đỏ bốn mẫu dương, gồm init_if_lop. Ứng viên nguyên trạng qua toàn bộ bảng."
+      },
+      "F5": {
+        "class_slug": "doi-chieu-thieu-diem-patch-bo-chan",
+        "nhan": "ĐÃ VÁ THẬT",
+        "vi_tri": "test_ho_tro_co_lap.py:19-30,105-119,284-298",
+        "bang_chung": "Tập 70 cặp chủ thể và thuộc tính khớp độc lập với B0 trên Windows. Mỗi điểm được kiểm khi đang chặn và sau khi thoát. Từng mutant giữ patch đều bị phát hiện trên cả ba lần thoát."
+      },
+      "so_lop_mo_hien_tai": 0,
+      "so_finding_mo": 0,
+      "so_bieu_hien_mo": 0,
+      "phan_bo": {
+        "P0": 0,
+        "P1": 0,
+        "P2": 0,
+        "P3": 0
+      },
+      "dung_som": "Giữ lịch sử lớp qua các lượt. Không có lớp mở tái diễn ở lượt này. Chưa đo độc lập tổng ngân sách gọi Codex."
+    },
+    "kich_thuoc": {
+      "ket_qua": "passed",
+      "tran_dong_them": 450,
+      "dong_them": 449,
+      "dong_xoa": 0,
+      "du_dia": 1,
+      "chi_tiet": [
+        {
+          "tep": "ops/tool_manager/ho_tro_test_co_lap.py",
+          "dong": 151,
+          "dai_nhat": 119,
+          "so_token_cham_phay": 0
+        },
+        {
+          "tep": "ops/tool_manager/test_ho_tro_co_lap.py",
+          "dong": 298,
+          "dai_nhat": 119,
+          "so_token_cham_phay": 0
+        }
+      ],
+      "eol": "LF trong index và worktree cho cả hai tệp.",
+      "ngoai_write_set": []
+    },
+    "tests": {
+      "passed": [
+        {
+          "command": "git diff --check fdc876c4e25f2018ad2d054db950a2f674f50a1e HEAD",
+          "rc": 0,
+          "bang_chung": "Không có lỗi whitespace."
+        },
+        {
+          "command": "git diff --numstat HEAD~2 HEAD",
+          "rc": 0,
+          "bang_chung": "151 + 298 dòng thêm, 0 dòng xóa, đúng hai tệp."
+        },
+        {
+          "command": "git --no-optional-locks status --porcelain=v1 --untracked-files=all --ignored=matching",
+          "rc": 0,
+          "bang_chung": "Không có delta cuối lượt. HEAD và tree vẫn khớp."
+        },
+        {
+          "command": "python -B -c \"import runpy;print(runpy.run_path('.claude/dev/ci_dang_ky_test.py')['kiem']())\"",
+          "rc": 0,
+          "bang_chung": "([], 44, 44)"
+        },
+        {
+          "command": "python -B -X utf8 -W error - với probe unittest nhập theo gói",
+          "rc": 0,
+          "bang_chung": "7/7 test nguyên trạng ngoài TestNapTep đạt. Hai test TestNapTep đạt với fixture tệp trong bộ nhớ. Không failure, error hoặc skip."
+        },
+        {
+          "command": "python -B -X utf8 -W error - với probe unittest nhập trực tiếp từ ops/tool_manager",
+          "rc": 0,
+          "bang_chung": "7/7 test nguyên trạng ngoài TestNapTep và 2/2 test nạp dùng fixture trong bộ nhớ đạt. Không skip."
+        },
+        {
+          "command": "python -B -X utf8 -W error - với probe AST, tokenize và đo kích thước",
+          "rc": 0,
+          "bang_chung": "50 mẫu âm phân biệt, 9 mẫu dương, tất cả compile được. Hai tệp lần lượt 151 và 298 dòng, tối đa 119 ký tự, không có token chấm phẩy."
+        },
+        {
+          "command": "python -B -X utf8 -W error - với mutation probe F2, F4 và A3 trong bộ nhớ",
+          "rc": 0,
+          "bang_chung": "Phát hiện đủ 8 mutant phục hồi slot, mutant truyền sai phạm vi lớp và hai mutant so khớp kiểu hoặc topology."
+        },
+        {
+          "command": "python -B -X utf8 -W error - với mutation probe F5/F6 qua unittest.TestResult",
+          "rc": 0,
+          "bang_chung": "70 điểm khớp B0, 210/210 mutant tạo đúng failure và dọn đủ identity."
+        },
+        {
+          "command": "python -B -X utf8 -W error - với mutation probe F6 qua unittest.TextTestRunner",
+          "rc": 0,
+          "bang_chung": "6/6 mutant os.stat và os.listdir trên ba lần thoát đều được ghi nhận và phục hồi."
+        }
+      ],
+      "failed": [],
+      "skipped": [],
+      "not_run": [
+        "Hai lệnh unittest nguyên trạng đầy đủ qua package và discover với TemporaryDirectory thật. Phiên này giữ read-only và dùng fixture nguồn trong bộ nhớ cho TestNapTep.",
+        "Ruff 0.17.8 và hợp đồng pin/probe đầy đủ. Python hiện tại không tìm thấy module ruff.",
+        "Selftest toàn kho, toàn bộ ops/tool_manager, Linux, M3 ghép cặp, K3, K7, full_mutant_audit và CI."
+      ],
+      "gioi_han": "Các mutation probe chỉ thay đổi object hoặc mã trong bộ nhớ của tiến trình Python riêng. Kết quả không thay bằng chứng thực thi các gate bắt buộc trên H."
+    },
+    "M3": {
+      "phan_loai": "required",
+      "buoc": 2,
+      "ly_do": "Không thuộc làn lưu trữ M8. Đặc tả và lease khai windows required. Diff Python chứa pathlib, subprocess và encoding=. Dừng phân loại tại bước 2 của ADR-0060 M3.",
+      "trang_thai": "not_run",
+      "bang_chung_con_thieu": "Chưa có phép chạy ghép B0/H cùng máy Windows trong cùng lệnh, kết quả từng test ID, đối chiếu tập đỏ, rc và receipt --windows-json neo đúng H.",
+      "authority": "Chưa xác minh độc lập receipt ngoại lệ kênh DevTunnel cho g2 và thời hạn tương ứng. Không dùng ngoại lệ ghi cho g1 để xác nhận g2.",
+      "ghi_chu": "Các phép đo tập trung trên Windows trong phiên này không thay M3. Miễn Windows CI không đồng nghĩa miễn M3."
+    },
+    "merge": "CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu bằng chứng đầy đủ của các gate bắt buộc, Windows M3, CI và thẩm quyền M7 trên exact SHA."
+  }
+}

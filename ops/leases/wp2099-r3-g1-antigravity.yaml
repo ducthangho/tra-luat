@@ -1,0 +1,91 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2099
+packet_id: wp2099
+revision: 3
+generation: 1
+lease_id: wp2099-r3-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: gemini-4-hydrogen-xhigh
+model_family: gemini
+executor_model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+spec_ref: refs/heads/ops/wp2099-spec-r1@0577ffc95df951906f7dbad3aacd47f12e0735c0
+spec_path: ops/specs/wp2099-r3.md
+spec_hash: 85a94c7c4d635d8944d7efad3beb35a46df92f54ba9d3264b4063e07dd30c038
+spec_sha256_required: 85a94c7c4d635d8944d7efad3beb35a46df92f54ba9d3264b4063e07dd30c038
+write_set:
+- .agents/skills/proxima-control/PROXY-OPERATIONS.md
+- .agents/skills/proxima-control/SKILL.md
+- .agents/skills/proxima-control/scripts/ProximaControl.psd1
+- .agents/skills/proxima-control/scripts/ProximaControl.psm1
+- .agents/skills/proxima-control/tests/ProximaControl.Tests.ps1
+- .agents/skills/proxima-control/tests/ProximaManifest.Tests.ps1
+write_set_hash: 6190e5b38775f043d85b55a0dab509618dda111cacb41add480cfae46f0c4b5c
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-28T09:06:58Z'
+  goc_quet: ai-dang-giu cho từng đường dẫn, trên bản gương có đủ 361/361 nhánh của máy chủ (so tập tên với ls-remote), 2026-12-28T09:08:28Z
+  ket_qua: NGƯỜI_GIỮ 0 cho cả sáu đường dẫn
+branch: agent/wp2099-px-khoa-va-winsw
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: a293b7523678249992cc41f59f61cef786804068
+start_from_sha: a293b7523678249992cc41f59f61cef786804068
+reviewed_sha_required: a293b7523678249992cc41f59f61cef786804068
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2099#issuecomment-8145205668
+granted_on_instruction_readback: 'chủ kho 28-12-2026: "Duyệt đóng băng đặc tả wp2099 r3, SHA-256 85a94c7c4d635d8944d7efad3beb35a46df92f54ba9d3264b4063e07dd30c038, dùng Issue #2099. Cho đẩy các nhánh ops/wp2099-* và agent/wp2099-*. AGY làm Executor trên Desktop, Codex review theo lớp, chỉ chạy test tập trung. Không cài hay sửa gì trên máy thật."'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2099#issuecomment-8145205668
+recorded_by: Claude Code trên web session_015GtxrcwtvqbW1WEeYUztCP
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2026-12-28T09:06:58Z'
+heartbeat_at: '2026-12-28T09:06:58Z'
+heartbeat_required_minutes: 660
+lease_until: '2026-12-28T20:06:58Z'
+lease_expires_at_utc: '2026-12-28T20:06:58Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; N1 tới N6 của đặc tả r3.
+- id: M-2
+  dieu_kien: CI bắt buộc xanh trên head cuối, hoặc lời miễn của chủ kho neo đúng head.
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+- ghi theo_doi_runner_cham ở trường riêng của bản ghi hoàn tất
+pham_vi_e: Không chạm E4; không cài hay sửa gì trên máy chủ kho.
+ngoai_le_executor: 'ADR-0045: chủ kho chỉ định google_antigravity (đường sub) thay executor mặc định Claude'

@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1967-nen",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "d72d986480cefc651581d3629232abf746c230dd4dff522546eb47f509968658",
+  "luc": "2026-12-28T01:49:28Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1967-nen/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "so-khong-bao-toan-hieu-luc",
+      "muc": "P2"
+    },
+    {
+      "id": "F10",
+      "class_slug": "mien-k2-failed-sai-ma-e",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "so-help-sai-packet-revision",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "so-khong-bao-toan-hieu-luc",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mien-k2-failed-sai-ma-e",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-help-sai-packet-revision",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

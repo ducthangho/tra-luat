@@ -17,6 +17,7 @@ Mã thoát: 0 khi mọi dòng ĐẠT, 1 khi có dòng TRƯỢT, 2 khi tham số 
 """
 import argparse
 import ast
+import contextlib
 import hashlib
 import importlib.util
 import io
@@ -333,12 +334,20 @@ def _bien_dich_ham_tu_ast(vb):
     return co_theo_ten
 
 
+def _chuan_hoa_hang(c, gom_dong=True):
+    """Chuẩn hoá hằng số code object tất định (bất biến theo PYTHONHASHSEED với frozenset/tuple)."""
+    if isinstance(c, types.CodeType):
+        return ("code", _chu_ky_code(c, gom_dong=gom_dong))
+    if isinstance(c, frozenset):
+        return ("frozenset", tuple(sorted(_chuan_hoa_hang(x, gom_dong=gom_dong) for x in c)))
+    if isinstance(c, tuple):
+        return ("tuple", tuple(_chuan_hoa_hang(x, gom_dong=gom_dong) for x in c))
+    return (type(c).__name__, repr(c))
+
+
 def _chu_ky_code(co, gom_dong=True):
     """Chữ ký đầy đủ (đệ quy) của một code object: bytecode, bảng ngoại lệ, hằng số, tên biến, cờ, tham số và tuỳ chọn dòng đầu."""
-    consts = tuple(
-        _chu_ky_code(c, gom_dong=gom_dong) if isinstance(c, types.CodeType) else (type(c).__name__, repr(c))
-        for c in co.co_consts
-    )
+    consts = tuple(_chuan_hoa_hang(c, gom_dong=gom_dong) for c in co.co_consts)
     return (
         co.co_code,
         getattr(co, "co_exceptiontable", b""),
@@ -356,6 +365,14 @@ def _chu_ky_code(co, gom_dong=True):
 
 
 def _dong_goi_gia_tri(v):
+    if isinstance(v, (frozenset, set)):
+        return (type(v).__name__, tuple(sorted(_dong_goi_gia_tri(x) for x in v)))
+    if isinstance(v, tuple):
+        return ("tuple", tuple(_dong_goi_gia_tri(x) for x in v))
+    if isinstance(v, list):
+        return ("list", tuple(_dong_goi_gia_tri(x) for x in v))
+    if isinstance(v, dict):
+        return ("dict", tuple(sorted((_dong_goi_gia_tri(k), _dong_goi_gia_tri(val)) for k, val in v.items())))
     return (type(v).__name__, repr(v))
 
 
@@ -385,24 +402,40 @@ def _chu_ky_mac_dinh_rt(ham):
     return pos_defs, kw_defs
 
 
+_CM_WRAPPER_CODE = contextlib.contextmanager(lambda: (yield)).__code__
+
+
+def _la_contextmanager_ast(fn):
+    return [ast.unparse(d) for d in fn.decorator_list] == ["contextlib.contextmanager"]
+
+
 def kiem_rang_buoc_runtime(mt, vb_t, vb_b=None):
-    """Đối chiếu trực tiếp bytecode, bảng ngoại lệ, tham số mặc định (__defaults__/__kwdefaults__) và closure của mọi ca CA và hàm lõi với AST nguồn T (và với B cho hàm ngoài vùng sửa)."""
+    """Đối chiếu trực tiếp bytecode, bảng ngoại lệ, tham số mặc định (__defaults__/__kwdefaults__) và closure của TOÀN BỘ hàm cấp mô-đun trong T (gồm mọi ca CA, mọi helper ngoài vùng sửa, 8 hàm lõi và 2 helper mới bắt buộc) với AST nguồn T (và với AST nguồn B cho mọi hàm ngoài vùng sửa)."""
     ct = ast.parse(vb_t)
-    fn_theo_ten = {n.name: n for n in ct.body if isinstance(n, ast.FunctionDef)}
+    ds_fn_t = [n for n in ct.body if isinstance(n, ast.FunctionDef)]
+    fn_theo_ten = {}
+    for n in ds_fn_t:
+        if n.name in fn_theo_ten:
+            return False, f"trung dinh nghia ham cap mo-dun: {n.name}"
+        fn_theo_ten[n.name] = n
     fn_b_theo_ten = {n.name: n for n in ast.parse(vb_b).body if isinstance(n, ast.FunctionDef)} if vb_b is not None else None
     co_t = _bien_dich_ham_tu_ast(vb_t)
     co_b = _bien_dich_ham_tu_ast(vb_b) if vb_b is not None else None
     ns_t = vars(mt)
 
     def _khop_ham(ten, ham):
-        if not callable(ham) or getattr(ham, "__name__", None) != ten or getattr(ham, "__module__", None) != mt.__name__:
-            return False, f"{ten} sai ten/module"
-        if getattr(ham, "__closure__", None) is not None:
-            return False, f"{ten} co __closure__ khac None"
         fn = fn_theo_ten.get(ten)
         ds_co = co_t.get(ten, [])
         if fn is None or len(ds_co) != 1:
             return False, f"{ten} khong co dung 1 dinh nghia AST"
+        if _la_contextmanager_ast(fn):
+            if not callable(ham) or getattr(ham, "__code__", None) is not _CM_WRAPPER_CODE:
+                return False, f"{ten} sai wrapper contextlib.contextmanager"
+            ham = getattr(ham, "__wrapped__", None)
+        if not callable(ham) or getattr(ham, "__name__", None) != ten or getattr(ham, "__module__", None) != mt.__name__:
+            return False, f"{ten} sai ten/module"
+        if getattr(ham, "__closure__", None) is not None:
+            return False, f"{ten} co __closure__ khac None"
         co_ast, co_rt = ds_co[0], getattr(ham, "__code__", None)
         if not isinstance(co_rt, types.CodeType):
             return False, f"{ten} khong co __code__"
@@ -415,7 +448,13 @@ def kiem_rang_buoc_runtime(mt, vb_t, vb_b=None):
         md_rt = _chu_ky_mac_dinh_rt(ham)
         if md_rt != md_ast:
             return False, f"{ten} lech tham so mac dinh runtime {md_rt} so voi AST nguon T {md_ast}"
-        if co_b is not None and ten not in DUOC_SUA_CO_SAN and ten not in CA_MOI and ten not in DUOC_THEM_CO_DINH:
+        la_ngoai_vung_sua = (
+            ten not in DUOC_SUA_CO_SAN
+            and ten not in CA_MOI
+            and ten not in DUOC_THEM_CO_DINH
+            and not MAU_HELPER_MOI.match(ten)
+        )
+        if co_b is not None and la_ngoai_vung_sua:
             ds_b = co_b.get(ten, [])
             if len(ds_b) != 1 or _chu_ky_code(co_rt, gom_dong=False) != _chu_ky_code(ds_b[0], gom_dong=False):
                 return False, f"{ten} lech bytecode runtime so voi ban goc B"
@@ -430,21 +469,24 @@ def kiem_rang_buoc_runtime(mt, vb_t, vb_b=None):
                 return False, f"{ten} lech tham so mac dinh AST so voi ban goc B"
         return True, ""
 
+    # 1. Mọi hàm cấp mô-đun trong AST nguồn T (gồm toàn bộ 249 hàm ngoài vùng sửa, 3 hàm sửa, CA mới và helper mới)
+    for ten in fn_theo_ten:
+        ok, ly = _khop_ham(ten, getattr(mt, ten, None))
+        if not ok:
+            return False, f"ham cap mo-dun {ly}"
+    # 2. Đối chiếu mọi phần tử trong CA trỏ đúng đối tượng hàm cấp mô-đun
     for k, ham in mt.CA.items():
         if getattr(mt, k, None) is not ham:
             return False, f"CA[{k!r}] khong trung doi tuong ham o cap mo-dun T"
-        ok, ly = _khop_ham(k, ham)
+        if k not in fn_theo_ten:
+            return False, f"CA[{k!r}] khong co trong AST cap mo-dun T"
+    # 3. Bắt buộc có đủ 8 hàm lõi và 2 helper mới trên T (không bỏ qua khi vắng)
+    for ten in HAM_LOI_RUNTIME + ("ly_do_nen_hong", "chay_nen"):
+        if ten not in fn_theo_ten or not hasattr(mt, ten):
+            return False, f"thieu ham bat buoc tren T: {ten}"
+        ok, ly = _khop_ham(ten, getattr(mt, ten))
         if not ok:
-            return False, f"CA[{k!r}]: {ly}"
-    for ten in HAM_LOI_RUNTIME:
-        ok, ly = _khop_ham(ten, getattr(mt, ten, None))
-        if not ok:
-            return False, f"ham loi {ly}"
-    for ten in ("ly_do_nen_hong", "chay_nen"):
-        if hasattr(mt, ten):
-            ok, ly = _khop_ham(ten, getattr(mt, ten))
-            if not ok:
-                return False, f"helper moi {ly}"
+            return False, f"ham bat buoc {ly}"
     return True, ""
 
 
@@ -553,7 +595,7 @@ def _nam_trong(con, cha):
 
 def main(argv):
     sys.dont_write_bytecode = True
-    p = argparse.ArgumentParser(description="Kiểm A3a/A3b của wp1967 r3")
+    p = argparse.ArgumentParser(description="Kiểm A3a/A3b của wp1967-nen r1")
     sub = p.add_subparsers(dest="lenh", required=True)
     for ten in ("a3a", "a3b"):
         sp = sub.add_parser(ten)

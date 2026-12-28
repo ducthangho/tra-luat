@@ -1,0 +1,86 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1592
+packet_id: wp1592b
+revision: 2
+generation: 1
+lease_id: wp1592b-r2-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: gemini-4-hydrogen-xhigh
+model_family: gemini
+executor_model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: null
+spec_ref: refs/heads/ops/wp1592b-spec-r1@ff0963d97d4f8759e01137c55643f3a2e877bd9a
+spec_path: ops/specs/wp1592b-r2.md
+spec_hash: 3d231a8aeff204c6e3f532278a7eeadb5563efd60c4633bf7fea960d8a0eaa5f
+spec_sha256_required: 3d231a8aeff204c6e3f532278a7eeadb5563efd60c4633bf7fea960d8a0eaa5f
+write_set:
+- .agents/skills/proxima-control/PROXY-OPERATIONS.md
+write_set_hash: 825dd78c009e3234c909781a1c7c031983441f590ebdfa5d3c0f4da2e65cad24
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-28T00:53:22Z'
+  goc_quet: ai-dang-giu tại master 8aec4bc và quét ops/leases trên mọi refs/remotes/origin/ops/* sau fetch
+  ket_qua: NGƯỜI_GIỮ 0
+branch: agent/wp1592b-huong-dan-windows
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 8aec4bc87e43cac11123010365650a0eeca369c4
+start_from_sha: 8aec4bc87e43cac11123010365650a0eeca369c4
+reviewed_sha_required: 8aec4bc87e43cac11123010365650a0eeca369c4
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1592#issuecomment-8134839295
+granted_on_instruction_readback: 'chủ kho 28-12-2026: "Duyệt đóng băng đặc tả wp1592b r2, SHA-256 3d231a8aeff204c6e3f532278a7eeadb5563efd60c4633bf7fea960d8a0eaa5f, dùng chung Issue #1592. Cho đẩy các nhánh ops/wp1592b-* và agent/wp1592b-*. AGY làm Executor trên Desktop, Codex review theo lớp, chỉ chạy test tập trung. Không cài hay sửa gì trên máy thật."'
+granted_on_instruction_note: không cấp merge, deploy, LIVE
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1592#issuecomment-8134839295
+recorded_by: Claude Code trên web session_015GtxrcwtvqbW1WEeYUztCP
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2026-12-28T00:53:22Z'
+heartbeat_at: '2026-12-28T00:53:22Z'
+heartbeat_required_minutes: 600
+lease_until: '2026-12-28T10:53:22Z'
+lease_expires_at_utc: '2026-12-28T10:53:22Z'
+packet_attempt: 1
+windows: not_required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head trước lần push đầu; N1 tới N5 của đặc tả r2.
+- id: M-2
+  dieu_kien: CI bắt buộc xanh trên head cuối, hoặc lời miễn của chủ kho neo đúng head.
+land_obligations:
+- rút hạn lease ngay sau land
+- tệp lease và đặc tả không vào nhánh mã
+- ghi theo_doi_runner_cham ở trường riêng của bản ghi hoàn tất
+pham_vi_e: Không chạm E4; không cài hay sửa gì trên máy chủ kho.
+ngoai_le_executor: 'ADR-0045: chủ kho chỉ định google_antigravity (đường sub) thay executor mặc định Claude'

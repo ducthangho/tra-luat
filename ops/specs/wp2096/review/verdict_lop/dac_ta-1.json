@@ -1,0 +1,97 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2096",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "1853f72280c88cfb800939bbdae6b693e5c4bf545f3ba91c30c9f3c6d2a9d91b",
+  "luc": "2026-12-28T08:41:40Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2096/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "fencing-after-early-release-gap",
+      "muc": "P1"
+    },
+    {
+      "id": "F2",
+      "class_slug": "waiver-syntax-and-scope-mismatch",
+      "muc": "P1"
+    },
+    {
+      "id": "F3",
+      "class_slug": "early-release-publisher-workflow-and-format",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "spec-missing-clock-and-trigger-definitions",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "spec-acceptance-coverage-gap",
+      "muc": "P2"
+    },
+    {
+      "id": "F6",
+      "class_slug": "spec-minor-consistency-and-metadata",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "fencing-after-early-release-gap",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "waiver-syntax-and-scope-mismatch",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "early-release-publisher-workflow-and-format",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-missing-clock-and-trigger-definitions",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-acceptance-coverage-gap",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-minor-consistency-and-metadata",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

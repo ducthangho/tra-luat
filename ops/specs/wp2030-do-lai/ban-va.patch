@@ -1,8 +1,8 @@
 diff --git a/ops/ci_duong_nhanh_test.py b/ops/ci_duong_nhanh_test.py
-index d751f36..d957bf9 100644
+index d751f36..91f14c0 100644
 --- a/ops/ci_duong_nhanh_test.py
 +++ b/ops/ci_duong_nhanh_test.py
-@@ -1574,6 +1574,63 @@ def phan_dong(loi):
+@@ -1574,6 +1574,66 @@ def phan_dong(loi):
      return ra
  
  
@@ -48,25 +48,28 @@ index d751f36..d957bf9 100644
 +    thi goi lai CHINH loi goi ay, co tran so lan. Loi khac, duong khac, hay ELOOP lap lai toi het tran thi nem nguyen ngoai le.
 +    Vi sao: nhan Linux cu dem symlink hai lan khi phai phan giai lai mot duong (vd dung luc co mount hay umount tren may), nen duong HOP LE qua
 +    hon nua gioi han co the ra ELOOP OAN; so do va cach tai hien o #2030, comment 8141102038. Goi lai o tang nay vi errno con nguyen: len
-+    toi ket qua cua chot thi loi cua `is_dir` da bi `os.walk` nuot mat errno. ELOOP that lap lai o moi lan goi nen van con."""
++    toi ket qua cua chot thi loi cua `is_dir` da bi `os.walk` nuot mat errno. ELOOP that lap lai o moi lan goi nen van toi noi goi.
++    Chi danh cho chot chay tren fixture: duong la chuoi, muc quet KHONG la `os.DirEntry` ma la vo boc no."""
 +    def goi(ham, duong, *a, **k):
 +        for con in reversed(range(5)):
 +            try:
 +                return ham(*a, **k)
 +            except OSError as e:
-+                if e.errno != errno.ELOOP or not con or not re.fullmatch(r".*[^/l](?:/l){21,}", str(duong), re.S):
++                so_mat = len(re.search(r"(?:/l)*\Z", str(duong))[0]) // 2
++                if e.errno != errno.ELOOP or not con or so_mat < 21:
 +                    raise
 +
 +    that = {ten: getattr(os, ten) for ten in ("stat", "lstat", "scandir")}
-+    with mock.patch.multiple(os, stat=lambda p, *a, **k: goi(that["stat"], p, p, *a, **k),
-+                             lstat=lambda p, *a, **k: goi(that["lstat"], p, p, *a, **k), scandir=lambda p=".": _LuotQuet(goi(that["scandir"], p, p), goi)):
++    with mock.patch.multiple(os, stat=lambda path, *a, **k: goi(that["stat"], path, path, *a, **k),
++                             lstat=lambda path, *a, **k: goi(that["lstat"], path, path, *a, **k),
++                             scandir=lambda path=".": _LuotQuet(goi(that["scandir"], path, path), goi)):
 +        yield
 +
 +
  NEN_DIA = {"README.md": "x\n", "ops/specs/E.md": "# e\n", "ops/land/x.yaml": "a: 1\n"}
  
  
-@@ -1745,11 +1802,102 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
+@@ -1745,11 +1805,114 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
              for a, b in zip(ten, ten[1:]):
                  _symlink(c / a / "l", f"../{b}", target_is_directory=True)
              bang(chep_nhu_t82(kho) == "VAP", f"fixture vo hieu ({nhan}): chuoi phai qua gioi han phan giai, t82 phai vap")
@@ -129,15 +132,27 @@ index d751f36..d957bf9 100644
 +                return e.errno, len(dem)
 +        return "ok", len(dem)
 +    for noi in ("stat", "lstat", "scandir", "is_dir"):
-+        for ma, mong in (([], ("ok", 1)), ([lo], ("ok", 2)), ([lo] * 4, ("ok", 5)), ([lo] * 5, (lo, 5)), ([lo] * 9, (lo, 5)),
-+                         ([io_], (io_, 1)), ([lo, io_], (io_, 2)), ([lo] * 4 + [io_], (io_, 5)), ([errno.EMFILE], (errno.EMFILE, 1))):
++        for ma, mong in [([lo] * n, ("ok", n + 1) if n < 5 else (lo, 5)) for n in range(8)] + [
++                ([lo] * n + [khac], (khac, n + 1)) for n in range(5) for khac in (io_, errno.EMFILE)]:
 +            duoc = do(noi, dai, ma)
 +            bang(duoc == mong, f"{noi} voi chuoi loi {ma}: mong {mong}, duoc {duoc}")
-+        for so_mat, mong in ((1, (lo, 1)), (20, (lo, 1)), (21, ("ok", 2)), (33, ("ok", 2)), (40, ("ok", 2)), (41, ("ok", 2))):
-+            duoc = do(noi, "/kho/ops/specs/c/d02" + "/l" * so_mat, [lo])
++        for so_mat in range(66):
++            duoc, mong = do(noi, "/kho/ops/specs/c/d02" + "/l" * so_mat, [lo]), ("ok", 2) if so_mat > 20 else (lo, 1)
 +            bang(duoc == mong, f"{noi} voi {so_mat} mat: mong {mong}, duoc {duoc}")
 +        duoc = do(noi, dai + "/khac", [lo])
 +        bang(duoc == (lo, 1), f"{noi} voi duong khong ket thuc bang chuoi `/l`: duoc {duoc}")
++
++    truoc = os.stat, os.lstat, os.scandir
++    try:
++        with _cay_tam(NEN_DIA) as kho, goi_lai_khi_eloop_oan():
++            bang(os.stat(path=".")[:3] == truoc[0](".")[:3] and os.lstat(path=".")[:3] == truoc[1](".")[:3], "stat/lstat phai nhu khong boc")
++            with os.scandir(path=str(kho)) as luot:
++                ten = [os.fspath(x) for x in luot]
++            bang(ten and ten == [x.path for x in truoc[2](str(kho))] and list(luot) == [], "scandir phai ra dung cac muc va dong khi het khoi with")
++            raise KeyError
++    except KeyError:
++        pass
++    bang((os.stat, os.lstat, os.scandir) == truoc, "phai tra lai ba ham cua `os` ke ca khi co ngoai le")
 +
 +    def chay_t20zn(noi_loi, ma, mai):   # -> (ket qua, da tiem that chua); chi tiem khi CHOT dang chay, khong tiem vao `chep_nhu_t82`
 +        that, dang, da = nap_module(), [], []
@@ -170,7 +185,7 @@ index d751f36..d957bf9 100644
  @ca
  def t144_loi_duyet_cay_in_errno_va_noi_goi():
      """`OSError` tran gom nhieu ma loi: dong KHONG DO DUOC phai in ten va so errno cung NOI GOI (`os.walk` hay `os.stat`), kem dung
-@@ -5908,6 +6056,27 @@ def _lat_o(tt, mode):
+@@ -5908,6 +6071,28 @@ def _lat_o(tt, mode):
      return _ma(_NEO_O_BANG, _NEO_O_BANG + f'            if (trang_thai, mode) == ("{tt}", "{mode}"):\n' + than)
  
  
@@ -181,17 +196,18 @@ index d751f36..d957bf9 100644
 +    ("eloop_sau_lan_goi", _test('for con in reve' + 'rsed(range(5)):', 'for con in reversed(range(6)):'), _T2030),
 +    ("eloop_moi_errno", _test('if e.errno != errno' + '.ELOOP or not con or', 'if not con or'), _T2030),
 +    ("eloop_loi_khac_tu_lan_hai", _test('if e.errno != errno' + '.ELOOP or not con or', 'if con == 4 and e.errno != errno.ELOOP or not con or'), _T2030),
-+    ("eloop_khong_xet_duong", _test(' or not con or not re.fullmatch(r".*' + '[^/l](?:/l){21,}", str(duong), re.S):', ' or not con:'), _T2030),
-+    ("eloop_nguong_20", _test('re.fullmatch(r".*[^' + '/l](?:/l){21,}", str', 're.fullmatch(r".*[^/l](?:/l){20,}", str'), _T2030),
-+    ("eloop_nguong_22", _test('re.fullmatch(r".*[^' + '/l](?:/l){21,}", str', 're.fullmatch(r".*[^/l](?:/l){22,}", str'), _T2030),
-+    ("eloop_chan_tren_32", _test('re.fullmatch(r".*[^' + '/l](?:/l){21,}", str', 're.fullmatch(r".*[^/l](?:/l){21,32}", str'), _T2030),
-+    ("eloop_chan_tren_40", _test('re.fullmatch(r".*[^' + '/l](?:/l){21,}", str', 're.fullmatch(r".*[^/l](?:/l){21,40}", str'), _T2030),
-+    ("eloop_khop_dau_duong", _test('not re.fullma' + 'tch(r".*[^/l]', 'not re.match(r".*[^/l]'), _T2030),
++    ("eloop_loi_khac_o_lan_ba", _test('if e.errno != errno' + '.ELOOP or not con or', 'if con != 2 and e.errno != errno.ELOOP or not con or'), _T2030),
++    ("eloop_khong_xet_duong", _test('or not con or' + ' so_mat < 21:', 'or not con:'), _T2030),
++    ("eloop_nguong_20", _test('or so_m' + 'at < 21:', 'or so_mat < 20:'), _T2030),
++    ("eloop_nguong_22", _test('or so_m' + 'at < 21:', 'or so_mat < 22:'), _T2030),
++    ("eloop_chan_tren_40", _test('or so_m' + 'at < 21:', 'or not 20 < so_mat < 41:'), _T2030),
++    ("eloop_bo_mat_39", _test('or so_m' + 'at < 21:', 'or so_mat < 21 or so_mat == 39:'), _T2030),
++    ("eloop_khop_giua_duong", _test('re.search(r' + '"(?:/l)*\\Z"', 're.search(r"(?:/l){2,}|\\Z"'), _T2030),
 +    ("eloop_nuot_khi_het_lan", _test('                   ' + ' raise\n\n    that = {', '                    if con or e.errno != errno.ELOOP:\n                        raise\n\n    that = {'), _T2030),
-+    ("eloop_bo_stat", _test('stat=lambda p, *a, **k: goi(' + 'that["stat"], p, p, *a, **k),', 'stat=that["stat"],'), _T2030),
-+    ("eloop_bo_lstat", _test('lstat=lambda p, *a, **k: goi(' + 'that["lstat"], p, p, *a, **k)', 'lstat=that["lstat"]'), _T2030),
-+    ("eloop_bo_scandir", _test('_LuotQuet(goi(that["s' + 'candir"], p, p), goi)', '_LuotQuet(that["scandir"](p), goi)'), _T2030),
-+    ("eloop_bo_is_dir", _test('_LuotQuet(goi(that["s' + 'candir"], p, p), goi)', '_LuotQuet(goi(that["scandir"], p, p), lambda ham, duong, **k: ham(**k))'), _T2030),
++    ("eloop_bo_stat", _test('stat=lambda path, *a, **k: goi(th' + 'at["stat"], path, path, *a, **k),', 'stat=that["stat"],'), _T2030),
++    ("eloop_bo_lstat", _test('lstat=lambda path, *a, **k: goi(t' + 'hat["lstat"], path, path, *a, **k)', 'lstat=that["lstat"]'), _T2030),
++    ("eloop_bo_scandir", _test('_LuotQuet(goi(that["scan' + 'dir"], path, path), goi)', '_LuotQuet(that["scandir"](path), goi)'), _T2030),
++    ("eloop_bo_is_dir", _test('_LuotQuet(goi(that["scan' + 'dir"], path, path), goi)', '_LuotQuet(goi(that["scandir"], path, path), lambda ham, duong, **k: ham(**k))'), _T2030),
 +    ("eloop_t20zn_khong_boc", _test('            with goi_lai_khi_eloop_o' + 'an():\n                pd = phan_dong(', '            if True:\n                pd = phan_dong('), _T2030),
 +    ("eloop_t20zn_loc_dong", _test('pd = phan_dong(m.kiem_symlink_treo_ca_cay(kho))\n            ' + 'bang(len(pd) == 1 and pd[0][0] == "TREO" and re.fullmatch(rf', 'pd = phan_dong(x for x in m.kiem_symlink_treo_ca_cay(kho) if x.startswith("symlink TREO"))\n            bang(len(pd) == 1 and pd[0][0] == "TREO" and re.fullmatch(rf'), _T2030),
 +]

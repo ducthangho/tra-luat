@@ -1,0 +1,150 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-do-lai",
+ "loai": "dac_ta",
+ "luot": 2,
+ "doi_tuong": "bb20d59ebd78c547f22769bfe4e0acf881e0303d03dd8b20691c15cf3d18d9f6",
+ "luc": "2026-12-28T06:39:23Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "GPT-6"
+ },
+ "nguon": "ops/specs/wp2030-do-lai/review/dac-ta-luot-2.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f03",
+   "class_slug": "bat-bien-treo",
+   "muc": "P2"
+  },
+  {
+   "id": "f05",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  },
+  {
+   "id": "f06",
+   "class_slug": "chung-cu-tai-hien",
+   "muc": "P2"
+  },
+  {
+   "id": "f09",
+   "class_slug": "giao-dien-bo-bao",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "ghep-ban-va",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "mat-errno",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "bat-bien-treo",
+   "finding_ids": [
+    "f03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "dem-lan-do",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "chung-cu-tai-hien",
+   "finding_ids": [
+    "f06"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "dong-nhat-cay",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "dinh-danh-packet",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "giao-dien-bo-bao",
+   "finding_ids": [
+    "f09"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "f01",
+   "class_slug": "ghep-ban-va",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "bash tree.sh rc 0, ghép hai nền sạch, +170/-1, cùng băm 21a8dac18782160493eddfc5a283e92a8e20709887e0faba97deed5fc657c491."
+  },
+  {
+   "finding_id_truoc": "f02",
+   "class_slug": "mat-errno",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "python3 -BWignore probe.py, EIO tại is_dir và stat ở mắt 21 đều DO khi tắt và bật bộ bao. EIO tại is_dir mắt 41 đều DAT, là giới hạn cũ."
+  },
+  {
+   "finding_id_truoc": "f03",
+   "class_slug": "bat-bien-treo",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "probe.py từ chối cả bốn kết quả sai sau một lần gọi. edge.py cho is_dir và stat cùng ELOOP tại d00 mắt 21, mỗi nơi 5 lần, TREO ngắn vẫn DAT."
+  },
+  {
+   "finding_id_truoc": "f04",
+   "class_slug": "dem-lan-do",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "python3 -Bu extra.py, extra-real chèn thêm ELOOP vào stat mắt 23 trong 9 kịch bản, t2030 rc 0."
+  },
+  {
+   "finding_id_truoc": "f05",
+   "class_slug": "do-phu-mau",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "run.py giết E5/E9/E10. extra.py bỏ mắt 39 hoặc gọi lại sau EIO lần ba vẫn rc 0. check.py đếm 5 dòng thật ở mắt 39."
+  },
+  {
+   "finding_id_truoc": "f06",
+   "class_slug": "chung-cu-tai-hien",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "data.py phân loại đủ 104 tệp và 84 lượt lưu, nhưng ELOOP/999, 41 mắt và VONG kèm theo vẫn là eloop. check.py cho B eloop, T khac ra rc 3."
+  },
+  {
+   "finding_id_truoc": "f07",
+   "class_slug": "dong-nhat-cay",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "git update-index --chmod=+x rồi git write-tree trong e0 cho 97486f79d18e663fd61145ba385e7592ea9d1ff8 khác e594a727f3ba4a1cc0ac8c730be15477cb66d529 dù băm dòng giữ nguyên."
+  },
+  {
+   "finding_id_truoc": "f08",
+   "class_slug": "dinh-danh-packet",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "python3 -B data.py đọc mission_issue=None và _spec_merge nhận 15985 byte. ops/specs/wp1978.md:34 có tiền lệ độc lập. R2 dòng 37–38 xác định đường audit và quan hệ ID."
+  }
+ ]
+}

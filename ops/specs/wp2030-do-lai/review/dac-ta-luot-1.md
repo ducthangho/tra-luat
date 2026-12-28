@@ -91,11 +91,11 @@ git ls-files -u
 Lệnh đầu rc 0, lệnh thứ hai rc 1. Xung đột tại dòng 5644 của bản ghép:
 
 ```text
-<<<<<<< ours
+  <<<<<<< ours
 _T1967 = ("t1967_nen_chay_mot_lan_va_van_chan_giet",)
-=======
+  =======
 _T2030 = ("t2030_eloop_oan_do_lai_co_gioi_han",)
->>>>>>> theirs
+  >>>>>>> theirs
 DOT_BIEN = [
 ```
 

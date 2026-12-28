@@ -1,0 +1,13 @@
+{
+  "run_id": "aa0dfa5a0d5643ff94384e4e36c7d334",
+  "head": "7d058a50ea414d8a3bbe180b9658a9353c780564",
+  "trang_thai": "xong",
+  "ma_thoat": 0,
+  "snapshot_ket_qua": "sach",
+  "snapshot_truoc_sha256": "747fd1807eec1ccbab0181b3f4cc98a8b1eb6aabea519fe97f0dd25ff94ebfc4",
+  "snapshot_sau_sha256": "747fd1807eec1ccbab0181b3f4cc98a8b1eb6aabea519fe97f0dd25ff94ebfc4",
+  "ket_qua_sha256": "146418287c3e190f854baaab655d6a011be7cc55d26f740e815b8684ffe76f7e",
+  "ket_qua_trang_thai": "co",
+  "stdout_sha256": "03c81cf136ee88762a6c70b587cabc6212d601de4f8f46beb2f7d118502b7af5",
+  "stderr_sha256": "1aa26269eb1cc57f86b235a03cda53c004edb5b1e9fc99d4da4f00843293d721"
+}

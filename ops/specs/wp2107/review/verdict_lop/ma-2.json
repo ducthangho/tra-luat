@@ -1,0 +1,69 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2107",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "7d058a50ea414d8a3bbe180b9658a9353c780564",
+  "luc": "2026-12-28T17:16:04Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "ma7-2/ket-qua.json",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F6",
+      "class_slug": "don-patch-qua-muon-khi-unittest-ghi-loi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nhan-dien-phuong-thuc-theo-nut-cha-truc-tiep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chieu-thieu-diem-patch-bo-chan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khoi-phuc-module-gia-khong-day-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "don-patch-qua-muon-khi-unittest-ghi-loi",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "nhan-dien-phuong-thuc-theo-nut-cha-truc-tiep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ho_tro_test_co_lap.py:70-104 giữ phạm vi lớp qua khối điều khiển và đặt lại tại hàm. Đã kiểm độc lập 20 tổ hợp phạm vi với if, try, while, with và for. Mutant bỏ truyền phạm vi làm đỏ đúng bốn ca dương init_if_lop, init_try_lop, init_khoi_lop và init_lop_trong_ham."
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "doi-chieu-thieu-diem-patch-bo-chan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "test_ho_tro_co_lap.py:20-31,99-105,281-297. Đối chiếu độc lập 60 mục _CHAN_GOI tại B0 cùng 10 điểm bổ sung trên Windows cho đúng 70 cặp chủ thể và thuộc tính, hiệu đối xứng rỗng. Phép kiểm identity phát hiện đủ 70 mutant giữ patch sau đường thường và 70 mutant sau đường lỗi khi gọi trực tiếp phương thức test. Mutant os.listdir cũ cũng tạo assertion đúng đích qua unittest. F6 là cơ chế dọn fixture sau khi assertion đã phát hiện sai lệch, được ghi riêng."
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "khoi-phuc-module-gia-khong-day-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "test_ho_tro_co_lap.py:84-94,108-144,165-173 kiểm đồng thời bảy tên với ba phép dịch trạng thái, bốn chế độ cập nhật/xóa và hai đường thoát. Đã chạy mutant chỉ phục hồi tên cập nhật đầu tiên và bảy mutant bỏ phục hồi riêng từng tên. Cả tám đều bị TestTamModules phát hiện. Ca gói giả kiểm lại đủ _tl_pkg, _tl_pkg.dep và _tl_pkg.sub sau khối."
+    }
+  ]
+}

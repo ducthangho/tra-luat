@@ -28,10 +28,10 @@ khi cấu hình dịch vụ khớp hợp đồng module.
 Gói 5.5.0 đòi khoá đã dựng và thử dạng dịch vụ Windows trên runner GitHub theo
 [Packet #1593](https://github.com/ducthangho/tra-luat/issues/1593) (PR #2069, mã ở `ops/proxima/`,
 **đã đo** 28-12-2026 trên runner; không cài lên máy của chủ kho). Trước rollout kiểm kết nối có xác thực
-giữa caller và gateway. Bản `px` hiện tại gửi Bearer cho models và ask khi tiến trình trực tiếp gửi HTTP
-tới gateway có `PROXIMA_API_KEY`, còn status chưa gửi Bearer. Đích Local thì đó là tiến trình chạy `px`.
-Đích Remote thì đó là tiến trình trên máy đích; `px` không chuyển khóa từ máy gọi sang. Cách cấp khóa chỉ trong tiến trình và tích hợp
-status với runtime có xác thực và lượt cài chủ kho duyệt còn thiếu (**chưa thử**). Lệnh `px setup` và quản lý proxy
+giữa caller và gateway. Bản `px` hiện tại gửi Bearer cho status, models và ask khi tiến trình trực tiếp gửi HTTP
+tới gateway có `PROXIMA_API_KEY` (**chưa thử** trên dịch vụ thật; status kiểm với máy chủ giả loopback và mock).
+Đích Local thì đó là tiến trình chạy `px`.
+Đích Remote thì đó là tiến trình trên máy đích; `px` không chuyển khóa từ máy gọi sang. Cách cấp khóa chỉ trong tiến trình và lượt cài chủ kho duyệt còn thiếu (**chưa thử**). Lệnh `px setup` và quản lý proxy
 bằng CLI là phần triển khai riêng.
 
 ## Kiểm tra profile trên ASUS
@@ -58,11 +58,13 @@ bằng CLI là phần triển khai riêng.
 Gateway bọc bởi WinSW 2.12.0 (**đã đo** 27–28-12-2026 một máy): `PathName` trỏ bộ bọc ở `<BasePath>`; XML
 chứa `--headless`, proxy, `PROXIMA_DATA_DIR`, `PROXIMA_REST_PORT`; có thể kèm dịch vụ trung gian named pipe
 cùng `<ServiceAccount>` gọi `px` riêng (**đã đo**). `Assert-PxcService` ở [module](scripts/ProximaControl.psm1)
-chỉ nhận `ProximaGateway` và `<BasePath>\runtime\Proxima.exe` không tham số, nên `px start|stop|restart`
-bị từ chối với `ServiceIdentityUnverified` (**đọc từ mã**). Điều khiển bằng `Stop-Service`,
-`Start-Service` trong PowerShell có quyền quản trị (**chưa thử**), chỉ khi không còn ai đang gọi model,
-vì hai lệnh này không kiểm yêu cầu đang chờ như `px stop`. Dừng dịch vụ trung gian trước gateway, bật nó
-sau gateway, và chỉ bật lại dịch vụ vốn đang chạy trước khi dừng. Lệnh nhận biết, chỉ đọc:
+nhận `ProximaGateway` dạng trực tiếp (`<BasePath>\runtime\Proxima.exe`) hoặc do WinSW bọc
+(`<BasePath>\ProximaGateway.exe` kèm `<BasePath>\ProximaGateway.xml` qua kiểm tra hợp đồng XML chặt);
+kiểu bọc khác hoặc XML ngoài danh sách cho phép bị từ chối với `ServiceIdentityUnverified`. `px start|stop|restart`
+(cần quyền quản trị trên máy đích) trên dịch vụ WinSW thật là **chưa thử** (chỉ mới kiểm bằng giả lập trong test).
+Dịch vụ trung gian nếu có vẫn do người vận hành dừng trước gateway và bật sau gateway (chỉ bật lại dịch vụ vốn đang chạy);
+`px` không đụng tới nó. Nếu cần điều khiển tay bằng `Stop-Service`, `Start-Service` trong PowerShell có quyền quản trị
+(**chưa thử**), chỉ làm khi không còn ai đang gọi model vì hai lệnh này không kiểm yêu cầu đang chờ như `px stop`. Lệnh nhận biết, chỉ đọc:
 
 ```powershell
 Get-CimInstance Win32_Service -Filter "Name='<ServiceName>'" | Select-Object Name, State, StartName, PathName

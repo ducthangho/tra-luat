@@ -1,6 +1,6 @@
-# ProximaControl.psm1 - wp1279 r2 (PROXIMA-P1-S2). Explicit-target control surface over ONE S1-validated Proxima config:
+# ProximaControl.psm1 - wp2099 r3 (2.3.0). Explicit-target control surface over ONE S1-validated Proxima config:
 # px (client) and Invoke-ProximaOperation (endpoint). No discovery, defaults, CWD/environment target lookup, Get-PSSession
-# adoption, autoconnect or fallback. Not exposed by SKILL/manifest until S3; imported directly from this .psm1.
+# adoption, autoconnect or fallback. Status sends Bearer PROXIMA_API_KEY when present (Invoke-PxcHttp with $Auth=$true).
 # - Dependency: sibling ProximaConfig.psm1 (S1), SHA256 pinned below and verified BEFORE it is imported; it is invoked only
 #   through the pinned module object. Internal coupling (declared): S1 PRIVATE helpers Test-PxPathSyntax, Open-PxChain,
 #   Assert-PxOutside, Get-PxNode, Test-PxChild and the strict JSON reader run inside that pinned module scope. S1 is not modified.
@@ -21,7 +21,8 @@
 # - Model ids (r3 #1446): an id belongs to provider P only if it IS P, or starts with 'P:' or legacy 'P/' (Ordinal, Test-PxcModelOf),
 #   and it must be advertised verbatim. Providers contain neither '/' nor ':'.
 # Not proven: runtime provenance/version/quota, real WinRM auth, model identity (answers are untrusted data), installed
-# service wrapper layouts (NSSM and the like fail closed), admin ABA races, outward junctions elsewhere in a repository, and
+# service wrapper layouts other than the strictly checked WinSW XML contract (NSSM and the like fail closed), admin ABA
+# races (including XML-check-then-service-control), outward junctions elsewhere in a repository, and
 # atomic listener ownership: the port check is a snapshot, so a process/port swap between it and the HTTP send is a declared race.
 # Remote ProtectedRoot protects only the deployed control tree. Completed journal records are kept (no housekeeping).
 Set-StrictMode -Version 3.0
@@ -38,6 +39,9 @@ $script:Utf8 = [Text.UTF8Encoding]::new($false, $true)
 $script:BadAttr = 0x441400
 $script:ReGuid = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z'
 $script:ReRecord = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.json\z'
+$script:WinSwTags = [Collections.Generic.HashSet[string]]::new([string[]]@('id', 'name', 'description', 'executable', 'arguments', 'workingdirectory', 'env', 'startmode', 'logpath', 'log'), [StringComparer]::Ordinal)
+$script:WinSwEnv = [Collections.Generic.HashSet[string]]::new([string[]]@('PROXIMA_DATA_DIR', 'PROXIMA_REST_PORT', 'PROXIMA_SERVICE_MODE', 'PROXIMA_SERVICE_KEY_FILE'), [StringComparer]::OrdinalIgnoreCase)
+$script:ReWinSwArgs = [regex]::new('\A--headless(?: --proxy-server=[^\s"''%\p{Cc}]+)?\z', [Text.RegularExpressions.RegexOptions]::CultureInvariant)
 $script:Help = @('px help', 'px config|status|start|stop|restart|connect|disconnect -ConfigPath <file> -RepositoryRoot <dir> -TargetId <id> [-Credential <PSCredential>] [-Force]',
     'px models [<provider>] -ConfigPath ... -RepositoryRoot ... -TargetId ...', 'px use <provider> <model id: provider | provider:variant | provider/model> -ConfigPath ... -RepositoryRoot ... -TargetId ...',
     'px ask <provider> <prompt> [-Model <model id>] -ConfigPath ... -RepositoryRoot ... -TargetId ...',
@@ -201,10 +205,10 @@ function Get-PxcInt($V) {
 }
 # Exactly one primitive send; the API key is read from THIS endpoint's environment and only when $Auth.
 function Invoke-PxcHttp([string]$Url, [string]$Method, [string]$Path, $Body, [int]$Timeout, [bool]$Auth) {
-    $h = [ordered]@{}
-    if ($Auth) { $k = [Environment]::GetEnvironmentVariable('PROXIMA_API_KEY'); if ($k) { $h['Authorization'] = 'Bearer ' + $k } }
+    $h = [ordered]@{}; $sent = $false
+    if ($Auth) { $k = [Environment]::GetEnvironmentVariable('PROXIMA_API_KEY'); if ($k) { $h['Authorization'] = 'Bearer ' + $k; $sent = $true } }
     $resp = & $script:Prim.Http ([ordered]@{ Method = $Method; Uri = $Url + $Path; Headers = $h; Body = $Body; TimeoutSec = $Timeout })
-    return @{ Status = [int]$resp['Status']; Body = [string]$resp['Body'] }
+    return @{ Status = [int]$resp['Status']; Body = [string]$resp['Body']; KeySent = $sent }
 }
 function Get-PxcAdvertised([string]$Url) {
     $r = Invoke-PxcStep 'ModelsUnavailable' { Invoke-PxcHttp $Url 'GET' '/v1/models' $null 30 $true }
@@ -376,30 +380,115 @@ function Assert-PxcNoLoginUi {
     $ui = Invoke-PxcStep 'LoginUiUnknown' { $n = 0; foreach ($i in @(& $script:Prim.UiSessions)) { if ($null -eq $i -or [long]$i -ne 0) { $n++ } }; $n }
     if ($ui -ne 0) { Stop-Pxc 'LoginUiPresent' }
 }
-# Recognized binding only: exactly "<base>\runtime\Proxima.exe" quoted with no arguments, or unquoted when it has no spaces.
+# Recognized bindings: direct "<base>\runtime\Proxima.exe", or WinSW "<base>\ProximaGateway.exe" with strict "<base>\ProximaGateway.xml".
+function Read-PxcSmallChainFile([string]$Path, [int]$Max) {
+    $ctx = New-PxcCtx
+    try {
+        $file = & $script:CfgMod { param($p, $c) Open-PxChain $p $true 'PxcMissing' $c 0 } $Path $ctx
+        if ($file.Links -ne 1 -or $file.Size -lt 0 -or $file.Size -gt $Max -or ($file.Attr -band $script:BadAttr) -ne 0) { throw 'file' }
+        $fs = [IO.FileStream]::new($file.Handle, [IO.FileAccess]::Read); $ctx.Held.Add($fs)
+        $b = [byte[]]::new([int]$file.Size); $n = 0
+        while ($n -lt $b.Length) { $k = $fs.Read($b, $n, $b.Length - $n); if ($k -le 0) { throw 'short' }; $n += $k }
+        if ($fs.ReadByte() -ne -1) { throw 'changed' }
+        & $script:CfgMod { param($rc) foreach ($c in $rc) { $now = $(if ($c[0] -ceq 'dos') { Get-PxDosTarget $c[1] } else { Get-PxVolumePaths $c[1] }); if (-not [string]::Equals($now, $c[2], [StringComparison]::Ordinal)) { throw 'changed' } } } $ctx.Recheck
+        return , $b
+    } finally { Close-PxcCtx $ctx }
+}
+function Test-PxcWinSwPath([string]$Actual, [string]$Base, [string]$Rel) {
+    return [string]::Equals($Actual, '%BASE%\' + $Rel, [StringComparison]::OrdinalIgnoreCase) -or
+        [string]::Equals($Actual, (Join-PxcPath $Base $Rel), [StringComparison]::OrdinalIgnoreCase)
+}
+function Test-PxcWinSwXml([string]$Base) {
+    if ($Base.IndexOf([char]'%') -ge 0) { return $false }
+    $bytes = Read-PxcSmallChainFile (Join-PxcPath $Base 'ProximaGateway.xml') 65536
+    $settings = [Xml.XmlReaderSettings]::new(); $settings.DtdProcessing = [Xml.DtdProcessing]::Prohibit; $settings.XmlResolver = $null
+    $settings.IgnoreProcessingInstructions = $false; $settings.IgnoreComments = $false; $settings.IgnoreWhitespace = $false
+    $doc = [Xml.XmlDocument]::new(); $doc.XmlResolver = $null; $doc.PreserveWhitespace = $true
+    $ms = [IO.MemoryStream]::new($bytes, $false)
+    try { $xr = [Xml.XmlReader]::Create($ms, $settings); try { $doc.Load($xr) } finally { $xr.Dispose() } } finally { $ms.Dispose() }
+    foreach ($dn in $doc.psbase.ChildNodes) {
+        $nt = $dn.psbase.NodeType
+        if ($nt -ne [Xml.XmlNodeType]::XmlDeclaration -and $nt -ne [Xml.XmlNodeType]::Comment -and
+            $nt -ne [Xml.XmlNodeType]::Whitespace -and $nt -ne [Xml.XmlNodeType]::Element) { return $false }
+    }
+    $root = $doc.psbase.DocumentElement
+    if ($null -eq $root -or $root.psbase.LocalName -cne 'service' -or -not [string]::IsNullOrEmpty($root.psbase.NamespaceURI) -or
+        -not [string]::IsNullOrEmpty($root.psbase.Prefix) -or $root.psbase.Attributes.Count -ne 0) { return $false }
+    $vals = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::Ordinal)
+    $envs = [Collections.Generic.Dictionary[string, string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($cn in $root.psbase.ChildNodes) {
+        $cnt = $cn.psbase.NodeType
+        if ($cnt -eq [Xml.XmlNodeType]::Comment -or $cnt -eq [Xml.XmlNodeType]::Whitespace) { continue }
+        if ($cnt -ne [Xml.XmlNodeType]::Element) { return $false }
+        $tag = $cn.psbase.LocalName
+        if (-not [string]::IsNullOrEmpty($cn.psbase.NamespaceURI) -or -not [string]::IsNullOrEmpty($cn.psbase.Prefix)) { return $false }
+        if (-not $script:WinSwTags.Contains($tag)) { return $false }
+        $attrs = $cn.psbase.Attributes
+        if ($tag -ceq 'env') {
+            if ($cn.psbase.HasChildNodes -or $attrs.Count -ne 2 -or -not $cn.HasAttribute('name') -or -not $cn.HasAttribute('value')) { return $false }
+            foreach ($a in $attrs) {
+                if (-not [string]::IsNullOrEmpty($a.psbase.NamespaceURI) -or -not [string]::IsNullOrEmpty($a.psbase.Prefix)) { return $false }
+                $an = $a.psbase.LocalName; if ($an -cne 'name' -and $an -cne 'value') { return $false }
+            }
+            $ename = $cn.GetAttribute('name'); $evalue = $cn.GetAttribute('value')
+            if (-not $script:WinSwEnv.Contains($ename) -or $envs.ContainsKey($ename)) { return $false }
+            $envs[$ename] = $evalue; continue
+        }
+        if ($tag -ceq 'log') {
+            if ($attrs.Count -gt 1) { return $false }
+            if ($attrs.Count -eq 1) {
+                $a = $attrs[0]
+                if (-not [string]::IsNullOrEmpty($a.psbase.NamespaceURI) -or -not [string]::IsNullOrEmpty($a.psbase.Prefix) -or $a.psbase.LocalName -cne 'mode' -or -not $cn.HasAttribute('mode')) { return $false }
+            }
+        } elseif ($attrs.Count -ne 0) { return $false }
+        if ($vals.ContainsKey($tag)) { return $false }
+        $sb = [Text.StringBuilder]::new()
+        foreach ($sn in $cn.psbase.ChildNodes) {
+            $snt = $sn.psbase.NodeType; if ($snt -eq [Xml.XmlNodeType]::Comment) { continue }
+            if ($snt -ne [Xml.XmlNodeType]::Text -and $snt -ne [Xml.XmlNodeType]::Whitespace -and $snt -ne [Xml.XmlNodeType]::SignificantWhitespace) { return $false }
+            $null = $sb.Append([string]$sn.psbase.Value)
+        }
+        $vals[$tag] = $sb.ToString()
+    }
+    $id = $null; if (-not $vals.TryGetValue('id', [ref]$id) -or -not [string]::Equals($id, 'ProximaGateway', [StringComparison]::Ordinal)) { return $false }
+    $exe = $null; if (-not $vals.TryGetValue('executable', [ref]$exe) -or -not (Test-PxcWinSwPath $exe $Base 'runtime\Proxima.exe')) { return $false }
+    $wd = $null; if ($vals.TryGetValue('workingdirectory', [ref]$wd) -and -not (Test-PxcWinSwPath $wd $Base 'runtime')) { return $false }
+    $arg = $null; if (-not $vals.TryGetValue('arguments', [ref]$arg) -or -not $script:ReWinSwArgs.IsMatch($arg)) { return $false }
+    $dd = $null; if (-not $envs.TryGetValue('PROXIMA_DATA_DIR', [ref]$dd) -or -not (Test-PxcWinSwPath $dd $Base 'profile')) { return $false }
+    return $true
+}
+function Test-PxcServicePath([string]$PathName, [string]$ExePath) {
+    if ([string]::Equals($PathName, '"' + $ExePath + '"', [StringComparison]::OrdinalIgnoreCase)) { return $true }
+    return ($ExePath.IndexOf([char]' ') -lt 0 -and [string]::Equals($PathName, $ExePath, [StringComparison]::OrdinalIgnoreCase))
+}
 function Assert-PxcService([string]$Base) {
     $exe = Join-PxcPath $Base 'runtime\Proxima.exe'
-    $ok = Invoke-PxcStep 'ServiceIdentityUnverified' {
+    $winSwExe = Join-PxcPath $Base 'ProximaGateway.exe'
+    $layout = Invoke-PxcStep 'ServiceIdentityUnverified' {
         $svc = @(& $script:Prim.GetService)
-        if ($svc.Count -ne 1 -or $null -eq $svc[0]) { return $false }
-        if (-not [string]::Equals([string](Get-PxcProp $svc[0] 'Name'), 'ProximaGateway', [StringComparison]::Ordinal)) { return $false }
+        if ($svc.Count -ne 1 -or $null -eq $svc[0]) { return $null }
+        if (-not [string]::Equals([string](Get-PxcProp $svc[0] 'Name'), 'ProximaGateway', [StringComparison]::Ordinal)) { return $null }
         $pn = [string](Get-PxcProp $svc[0] 'PathName')
-        if ([string]::Equals($pn, '"' + $exe + '"', [StringComparison]::OrdinalIgnoreCase)) { return $true }
-        return ($exe.IndexOf([char]' ') -lt 0 -and [string]::Equals($pn, $exe, [StringComparison]::OrdinalIgnoreCase))
+        if (Test-PxcServicePath $pn $exe) { return 'direct' }
+        if ((Test-PxcServicePath $pn $winSwExe) -and (Test-PxcWinSwXml $Base)) { return 'winsw' }
+        return $null
     }
+    $ok = ($layout -ceq 'direct' -or $layout -ceq 'winsw')
     if ($ok -ne $true) { Stop-Pxc 'ServiceIdentityUnverified' }
+    return $layout
 }
 function Invoke-PxcService([string]$Action, [string]$Base, [string]$Fp, [string]$Protected, [bool]$Force) {
-    $data = [ordered]@{ pendingOverridden = 0; serviceCommand = $null; readiness = 'not_checked' }
+    $data = [ordered]@{ pendingOverridden = 0; serviceCommand = $null; serviceLayout = $null; readiness = 'not_checked' }
     if ($Action -cne 'start') {
         $pending = Get-PxcPending $Base $Protected
         if ($pending -gt 0) { if (-not $Force) { Stop-Pxc 'PendingRequests' }; $data['pendingOverridden'] = $pending }
     }
     if ($Action -cne 'stop') { Assert-PxcNoLoginUi }
-    Assert-PxcService $Base
+    $layout = Assert-PxcService $Base
     $verb = $(switch -CaseSensitive ($Action) { 'start' { 'Start' } 'stop' { 'Stop' } default { 'Restart' } })
     Invoke-PxcStep 'ServiceCommandFailed' { $null = & $script:Prim.ServiceControl $verb }
     $data['serviceCommand'] = $verb
+    $data['serviceLayout'] = $layout
     return (New-PxcResult $Action $Fp 'Endpoint' $false $true 'service_command_completed' $data)
 }
 function Invoke-PxcCore([string]$Action, [string]$Base, [string]$Fp, [string]$Protected, [string]$Provider, [string]$Model, [string]$Prompt, [bool]$Force) {
@@ -407,8 +496,10 @@ function Invoke-PxcCore([string]$Action, [string]$Base, [string]$Fp, [string]$Pr
         'handshake' { return (New-PxcResult $Action $Fp 'Endpoint' $false $false 'ok' ([ordered]@{ protocolVersion = $script:Protocol; moduleSha256 = $script:SelfSha; configModuleSha256 = $script:ConfigSha })) }
         'status' {
             $url = Get-PxcGateway $Base
-            $r = Invoke-PxcStep 'StatusUnavailable' { Invoke-PxcHttp $url 'GET' '/api/status' $null 10 $false }
-            return (New-PxcResult $Action $Fp 'Endpoint' $false $true $(if ($r.Status -eq 200) { 'ok' } else { 'unhealthy' }) ([ordered]@{ httpStatus = $r.Status; authentication = 'not_verified_by_status' }))
+            $r = Invoke-PxcStep 'StatusUnavailable' { Invoke-PxcHttp $url 'GET' '/api/status' $null 10 $true }
+            $out = $(if ($r.Status -eq 200) { 'ok' } elseif ($r.Status -eq 401) { 'unauthorized' } else { 'unhealthy' })
+            $auth = $(if ($r.Status -eq 401) { 'rejected' } else { 'not_verified_by_status' })
+            return (New-PxcResult $Action $Fp 'Endpoint' $false $true $out ([ordered]@{ httpStatus = $r.Status; authentication = $auth; keySent = [bool]$r.KeySent }))
         }
         'models' {
             $ids = Get-PxcAdvertised (Get-PxcGateway $Base)

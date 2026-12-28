@@ -1,0 +1,96 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2130",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "9d9c90d2b49364aa2f92616b6a208b54a38fe23602f38e42254fc77bf2d7df77",
+  "luc": "2026-12-28T19:22:02Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2be10-fc31-7893-a08f-3faebae31408",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "W2130-D1-F2",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "muc": "P2"
+    },
+    {
+      "id": "W2130-D1-F3",
+      "class_slug": "nghiem-thu-thieu-phan-chung",
+      "muc": "P3"
+    },
+    {
+      "id": "W2130-D2-F1",
+      "class_slug": "muc-so-khong-dung-khuon",
+      "muc": "P2"
+    },
+    {
+      "id": "W2130-D2-F2",
+      "class_slug": "kich-hoat-mission-thieu-quyet-dinh-start",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lich-su-lop",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-than-sai-bien-rao",
+      "finding_ids": [
+        "W2130-D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-phan-chung",
+      "finding_ids": [
+        "W2130-D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "muc-so-khong-dung-khuon",
+      "finding_ids": [
+        "W2130-D2-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kich-hoat-mission-thieu-quyet-dinh-start",
+      "finding_ids": [
+        "W2130-D2-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "W2130-D1-F1",
+      "class_slug": "lich-su-lop",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kiểm ba verdict wp2124 tại d185db24f62f89398b3a354da353a3457730b497 và đối chiếu băm từng lượt, rc 0. Đếm riêng từng cặp loai, luot cho 4 lớp xuất hiện 3 lần và 2 lớp xuất hiện 2 lần. R1 thiếu hop-dong-packet-thieu-truong, r2 dòng 149–152 khớp 6/6. Đính chính #2130/8161339194 khớp."
+    },
+    {
+      "finding_id_truoc": "W2130-D1-F2",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "R2 dòng 79–81, 92–98, 147–148 và ban-thu.diff dòng 28–29 bỏ khẳng định cũ, vẫn để hai cách đọc cho kết quả khác nhau. Với mapping thật 8160796940, bỏ rào đóng hoặc thêm định nghĩa liên kết trước CK, sau cắt Pandoc GFM và PyYAML đọc lại cùng 12 khóa, do_mau.py báo mapping=False. Thử độc lập trên 8161325285 cho thấy trước cắt cả hai cách đều bác, sau cắt chỉ một cách nhận. Đủ rào thì cả hai nhận, văn bản thường ngoài rào thì cả hai bác. Thân trần có ... và chú thích vẫn cho cùng mapping. §8.3 không tính chuyển ca ra ngoài phạm vi là đóng lớp."
+    },
+    {
+      "finding_id_truoc": "W2130-D1-F3",
+      "class_slug": "nghiem-thu-thieu-phan-chung",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "R2 dòng 113–124 đã có phản chứng và lịch đo. Đổi _Generated thành _Xenerated cho tree r2 92ff7c2f99875986a968131d334fda1d4c6a5b48 khác T(H), hai cổng N2 và strict cục bộ cùng rc 0. Xóa trạng thái, đổi INV-01, thêm ID giả đúng mẫu lần lượt cho rc 9, 9, 2. Dòng 117 lại kết luận N3 xanh dù stdout lượt 1 dòng 195 ghi CI PR not_run. Fixture K2 trả rc 12 khi job bắt buộc đỏ hoặc skipped. Chỉ đo được bước strict của N3 tại máy."
+    }
+  ]
+}

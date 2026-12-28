@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2117"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T15:57:14Z"
+sha: "9ee917e90ddaa2e6f8684adc59aafc87c3c5ab1a"
+spec_sha256: "ae4c845477235481efd256371a44d04ea2590690d0f1ccadfce23e17437652bd"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2117#issuecomment-8155992414"}]
+phep_do: [{"lenh": "review/dac-ta-1/san_wp2117.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=kho-muon-doi-tuong-khong-duoc-giu loai=dac_ta luot=1 — câu trả lời của git không đủ vì git im lặng khi liên kết trong gitdir hỏng; quyết: so thêm mọi liên kết trong gitdir còn trỏ tới thứ có thật hay không, đổi show-ref sang for-each-ref; h09-ref, h09-head, h10-reuc, hook-lien, cau-hinh-lien đều giu/D8.muon"}, {"lenh": "review/dac-ta-1/san_wp2117.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — chốt tên tạm rải nhiều chỗ nên ca khó phủ; quyết: dồn về một hàm áp cho mọi ứng viên, mở khoá thành bước tường minh có kiểm lỗi, mỗi nhánh một đột biến; h11-wt, h11-long còn nguyên trên đĩa"}]
+hoan_tac: "quay về đặc tả r1"

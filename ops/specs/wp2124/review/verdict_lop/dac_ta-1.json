@@ -1,0 +1,123 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2124",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "c699d5f8cc62e38423bec9ad6126c9f88335d40b6fef86b04750cd7e4b8835d1",
+  "luc": "2026-12-28T17:59:40Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "8e95b8ce40db475092395854a8585fdd",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "muc": "P1"
+    },
+    {
+      "id": "D1-F2",
+      "class_slug": "thieu-chot-tham-quyen-e5",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F3",
+      "class_slug": "kiem-than-sai-bien-rao",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F4",
+      "class_slug": "delta-doc-claims-sai-truong",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F5",
+      "class_slug": "doi-base-bo-sot-dau-vao",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F6",
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "muc": "P3"
+    },
+    {
+      "id": "D1-F7",
+      "class_slug": "hop-dong-packet-thieu-truong",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F8",
+      "class_slug": "hoi-to-thieu-moc-hieu-luc",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "thieu-chot-tham-quyen-e5",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-than-sai-bien-rao",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "delta-doc-claims-sai-truong",
+      "finding_ids": [
+        "D1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-base-bo-sot-dau-vao",
+      "finding_ids": [
+        "D1-F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "finding_ids": [
+        "D1-F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "hop-dong-packet-thieu-truong",
+      "finding_ids": [
+        "D1-F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "hoi-to-thieu-moc-hieu-luc",
+      "finding_ids": [
+        "D1-F8"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

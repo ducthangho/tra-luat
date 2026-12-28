@@ -1,2 +1,4 @@
-doc-claims-base False 139 394
-doc-claims False 139 394
+cmp doc-claims-base.json doc-claims-H.json:
+rc=0
+phan chung (doi mot ky tu dau cua reason dau tien, giu nguyen do dai):
+rc=1

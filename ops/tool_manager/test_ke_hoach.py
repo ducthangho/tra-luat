@@ -52,7 +52,6 @@ def _mau_kiem(nen, muc, tao_luc, ttl, bay_gio=None):
         try: nd = _cb({"schema": "ke_hoach.v1", "nen": nen, "muc": muc, "tao_luc": tao_luc, "het_han": hh}); ma = _hb(nd)
         except (TypeError, ValueError, UnicodeEncodeError): pass
     return nd, ma, nen, muc, tao_luc, ttl, bg
-
 class Goc(unittest.TestCase):
     failureException = ChotDo
     @classmethod
@@ -103,7 +102,6 @@ class Goc(unittest.TestCase):
     def loi_kiem(self, *args): self._loi("kiem_ke_hoach", *args)
     def loi_ca_hai(self, nen, muc, tao_luc=TAO, ttl=TTL, bay_gio=None):
         self.loi_lap(nen, muc, tao_luc, ttl); self.loi_kiem(*_mau_kiem(nen, muc, tao_luc, ttl, bay_gio))
-
 class A1(Goc):
     def test_co_ban(self):
         for nen, op in (("linux", "register"), ("windows", "repair")):
@@ -155,7 +153,6 @@ class A1(Goc):
         j2, j3 = json.loads(nd2)["muc"][0], json.loads(nd3)["muc"][0]
         self.assertEqual((j2["approved_version"], j2["latest_released"], j3["approved_version"], j3["latest_released"]), ("1", "2", "1", "3"))
         self.assertNotEqual((nd2, ma2), (nd3, ma3)); self.loi_kiem(nd2, ma2, "linux", m3, TAO, TTL, BAY)
-
 class A2(Goc):
     def test_kiem_ma(self):
         m1, m2 = [mc("a", dich="da")], [mc("b", dich="db")]
@@ -173,13 +170,13 @@ class A2(Goc):
         for bg in (True, False): self.loi_kiem(nd10, ma10, "linux", m, 0, 10, bg)
     def test_ttl_va_tran(self):
         m, mx = [mc("a", dich="da")], _MAX64
-        self.lap("linux", m, TAO, 1); nd, ma = self.lap("linux", m, TAO, 3600); self.assertEqual(self.kiem(nd, ma, "linux", m, TAO, 3600, BAY), nd)
+        self.lap("linux", m, TAO, 1); nd, ma = self.lap("linux", m, TAO, 3600); self.assertEqual(self.kiem(nd, ma, "linux", m, TAO, 3600, BAY), nd); self.loi_kiem(nd, ma, "linux", m, TAO, 3601, BAY); nd_m, ma_m = self.lap("linux", m, mx - 1, 1); self.loi_kiem(nd_m, ma_m, "linux", m, mx, 1, mx - 1)
         for t, d in ((0, 1), (mx - 1, 1), (mx - 3600, 3600)): self.lap("linux", m, t, d)
         for sai in (0, -1, 3601, 1.0, True, False, "60", None, _SubInt(60)): self.loi_ca_hai("linux", m, TAO, sai)
         for t, d in ((mx, 1), (mx - 3599, 3600), *((sai, TTL) for sai in (-1, 1 << 63, True, False, 0.0, "0", None, _SubInt(0)))): self.loi_ca_hai("linux", m, t, d)
     def test_actionlint(self):
         for k in ("actionlint", "Actionlint"):
-            for lr, st in (("1.7.7", "ok"), ("1.8.0", "update_available")): m = [mc(k, dich="d/al", av="1.7.7", lr=lr, status=st)]; nd, ma = self.lap("linux", m); self.assertEqual(self.kiem(nd, ma, "linux", m), nd)
+            for lr, st in (("1.7.7", "ok"), ("1.8.0", "update_available")): m = [mc(k, dich="d/al", av="1.7.7", lr=lr, status=st)]; nd, ma = self.lap("linux", m); self.assertEqual(self.kiem(nd, ma, "linux", m), nd); self.loi_kiem(nd, ma, "linux", [mc(k, dich="d/al", av="1.7.8", lr=lr, status=st)], TAO, TTL, BAY)
         for k in ("actionlint", "Actionlint", "ACTIONLINT"):
             for av, lr, st, nen in (("1.7.8", "1.7.8", "ok", "linux"), ("1.7.8", "1.7.7", "update_available", "windows"), ("1.7.7-rc1", "1.7.7", "update_available", "linux")): self.loi_ca_hai(nen, [mc(k, dich="d/al", av=av, lr=lr, status=st)])
     def test_nguon_cu(self): self.loi_ca_hai("linux", [mc("a", dich="da", watch_stale=True)]); self.loi_ca_hai("windows", [mc("a", dich="da", watch_stale=True)])
@@ -198,11 +195,20 @@ class A2(Goc):
     def test_troi_xac_nhan(self):
         a, b = mc("a", "register", "da", "1", "1", "ok", kk=_H1, ng=_H2, goi=_H3), mc("b", "update", "db", "1", "2", "update_available", kk=_H2, ng=_H3, goi=_H1)
         c = mc("c", "repair", "dc", "1", "1", "ok"); nd, ma = self.lap("linux", [a, b])
-        for nen, muc, t, d in (("windows", [a, b], TAO, TTL), ("linux", [a, b], TAO + 1, TTL), ("linux", [a, b], TAO, TTL + 1),
-                               ("linux", [a, b, c], TAO, TTL), ("linux", [a], TAO, TTL), ("linux", [b, a], TAO, TTL)): self.loi_kiem(nd, ma, nen, muc, t, d, BAY)
-        for sua in ({"key": "a2"}, {"thao_tac": "repair"}, {"dich": "da2"}, {"approved_version": "2", "latest_released": "2"},
-                    {"latest_released": "2", "status": "update_available"}, {"kiem_ke_sha256": _H3}, {"nguon_sha256": _H3}, {"goi_sha256": _H1}): self.loi_kiem(nd, ma, "linux", [{**a, **sua}, b], TAO, TTL, BAY)
-        for sua in ({"approved_version": "3"}, {"latest_released": "3"}): self.loi_kiem(nd, ma, "linux", [a, {**b, **sua}], TAO, TTL, BAY)
+        for nen in ("windows", "Linux", "LINUX", " linux", "linux ", "linux\n", "\u00a0linux", _SubStr("linux"), b"linux", "", None): self.loi_kiem(nd, ma, nen, [a, b], TAO, TTL, BAY)
+        for muc in ([a, b, c], [a], [b, a], (a, b), _SubList([a, b]), [_SubDict(a), b], [{**a, "extra": "1"}, b], [{_SubStr("key") if k == "key" else k: v for k, v in a.items()}, b], [a, b, {**a, "dich": "dc"}],
+                    [a, b, {**c, "dich": "da"}], *([{x: v for x, v in a.items() if x != k}, b] for k in a), [a, {x: v for x, v in b.items() if x != "status"}]): self.loi_kiem(nd, ma, "linux", muc, TAO, TTL, BAY)
+        for t, d, g in (*((x, TTL, BAY) for x in (TAO + 1, str(TAO), f" {TAO} ", f"+{TAO}", float(TAO), _SubInt(TAO), None)), *((TAO, x, BAY) for x in (TTL + 1, str(TTL), f" {TTL} ", f"+{TTL}", float(TTL), _SubInt(TTL), None)), *((TAO, TTL, x) for x in (str(BAY), f" {BAY} ", f"+{BAY}", float(BAY), _SubInt(BAY), None))): self.loi_kiem(nd, ma, "linux", [a, b], t, d, g)
+        for m_s in (" " + ma, ma + " ", ma + "\n", ma + "\x00", f"0x{ma}", f"sha256:{ma}", _SubStr(ma), ma.encode(), bytes.fromhex(ma), *((ma.upper(),) if ma != ma.upper() else ())): self.loi_kiem(nd, m_s, "linux", [a, b], TAO, TTL, BAY)
+        for sua in ({"key": "a2"}, {"thao_tac": "repair"}, {"dich": "da2"}, {"approved_version": "2"}, {"latest_released": "2"}, {"status": "update_available"}, {"verified": False}, {"watch_stale": True}, {"approved_version": "2", "latest_released": "2"}, {"latest_released": "2", "status": "update_available"},
+                    {"kiem_ke_sha256": _H3}, {"nguon_sha256": _H3}, {"goi_sha256": _H1}, {"status": "stale"}, {"status": 1}, {"approved_version": 1}, {"latest_released": 1}, *({"verified": x} for x in (1, "true", "True", "1", None, 0, _SubInt(1))), *({"watch_stale": x} for x in (0, "false", "False", "0", None, "", [], 1, _SubInt(0)))): self.loi_kiem(nd, ma, "linux", [{**a, **sua}, b], TAO, TTL, BAY)
+        for tr, s in ((tr, s) for tr in ("key", "thao_tac", "dich", "approved_version", "latest_released", "status") for v in (a[tr],) for s in (" " + v, v + " ", v + "\n", "\u00a0" + v, v + "\x00", v + "\ud800", _SubStr(v), v.encode(), "", None, *((v.upper(),) if v != v.upper() else ()))): self.loi_kiem(nd, ma, "linux", [{**a, tr: s}, b], TAO, TTL, BAY)
+        for tr, s in ((tr, s) for tr in ("kiem_ke_sha256", "nguon_sha256", "goi_sha256") for h in (a[tr],) for s in (h.upper(), " " + h, h + " ", h + "\n", h + "\x00", f"0x{h}", f"sha256:{h}", _SubStr(h), h.encode(), bytes.fromhex(h), "", None)): self.loi_kiem(nd, ma, "linux", [{**a, tr: s}, b], TAO, TTL, BAY)
+        for sua in ({"approved_version": "3"}, {"approved_version": "2"}, {"latest_released": "3"}, {"latest_released": "1"}, {"status": "ok"}, {"verified": False}, {"verified": 1}, {"watch_stale": True}, {"watch_stale": 0},
+                    *({"status": s} for s in ("UPDATE_AVAILABLE", " update_available", "update_available ", "update_available\n", "stale", "", None, 1, _SubStr("update_available"), b"update_available")), *({"approved_version": x} for x in (1, " 1", _SubStr("1"), None)), *({"latest_released": x} for x in (2, " 2", _SubStr("2"), None))): self.loi_kiem(nd, ma, "linux", [a, {**b, **sua}], TAO, TTL, BAY)
+        nd0, ma0 = self.lap("linux", [a, b], 0, 1); nd1, ma1 = self.lap("linux", [a, b], 1, 1); w0 = mc("a", dich="\u00e9", av="1.0-rc1", lr="1.0-rc1"); nd_w, ma_w = self.lap("windows", [w0])
+        for b_nd, b_ma, n_x, m_x, t, d, g in ((nd0, ma0, "linux", [a, b], False, 1, 0), (nd0, ma0, "linux", [a, b], 0, True, 0), (nd0, ma0, "linux", [a, b], 0, 1, False), (nd0, ma0, "linux", [a, b], -1, 1, 0), (nd0, ma0, "linux", [a, b], 0, 0, 0), (nd0, ma0, "linux", [a, b], 0, -1, 0), (nd1, ma1, "linux", [a, b], True, 1, 1), (nd1, ma1, "linux", [a, b], 1, True, 1), (nd1, ma1, "linux", [a, b], 1, 1, True),
+                                              *((nd_w, ma_w, s, [w0], TAO, TTL, BAY) for s in ("Windows", " windows", "windows ", _SubStr("windows"))), *((nd_w, ma_w, "windows", [{**w0, **x}], TAO, TTL, BAY) for x in ({"dich": "e\u0301"}, {"dich": "\u00c9"}, {"approved_version": "1.0-RC1"}, {"latest_released": "1.0-RC1"}))): self.loi_kiem(b_nd, b_ma, n_x, m_x, t, d, g)
     def test_cau_truc_va_mien(self):
         m = mc("a", dich="da"); nd, ma = self.lap("linux", [m])
         for sai in ("Linux", "macos", "", None, 1, [], _SubStr("linux")): self.loi_ca_hai(sai, [m])
@@ -218,7 +224,6 @@ class A2(Goc):
             for tr in ("kiem_ke_sha256", "nguon_sha256", "goi_sha256"): self.loi_ca_hai("linux", [{**m, tr: sai}])
             self.loi_kiem(nd, sai, "linux", [m], TAO, TTL, BAY)
         for sai in (bytearray(nd), nd.decode(), None, 1, _SubBytes(nd), memoryview(nd), memoryview(bytearray(nd))): self.loi_kiem(sai, ma, "linux", [m], TAO, TTL, BAY)
-
 class A3(Goc):
     def _kiem_ast(self, ma):
         for nut in ast.walk(ast.parse(ma, str(LENH))):

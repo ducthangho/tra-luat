@@ -2,7 +2,7 @@
 """Phản chứng cho `agy_route.py` (packet #1802, spec r8 mục 6).
 
 agy GIẢ và tl GIẢ là script Python ghi NHẬT KÝ từng lời gọi (argv + các biến khoá) — đồ giả mô phỏng trạng thái,
-không diễn kịch bản. Mỗi ca chạy `agy_route.py` thật trong tiến trình con. Bảng đột biến chạy trên BẢN SAO TẠM; một
+không diễn kịch bản. Mọi ca trừ `ragy_tao_ban_nguon_chi_doc` chạy `agy_route.py` thật trong tiến trình con; ca ấy chỉ kiểm giàn `Ban.tao_ban` tại chỗ. Bảng đột biến chạy trên BẢN SAO TẠM; một
 đột biến chỉ tính GIẾT khi ca đích ném `TinHieuChotCa` mang ĐÚNG TÊN nó (mã triển khai không ném được lớp này).
 Dòng tổng duy nhất: `agy_route tests: N/N ca QUA · M/M dot bien GIET` (khớp mẫu `MOI` trong ci_dang_ky_test.py).
 """

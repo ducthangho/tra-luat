@@ -1,0 +1,21 @@
+{
+  "version": "1.6.2",
+  "short_id": "ba4ea715",
+  "ten": "wp2087-r1-dac-ta-1",
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-28T03:32:24.006323+00:00",
+  "ket_thuc_utc": "2026-12-28T03:42:19.266635+00:00",
+  "ma_thoat": 0,
+  "head": "2856e874792548aa388e255fc1ac7dc3dfac2d86",
+  "worktree_sach": true,
+  "prompt_sha256": "e56c0a9f8cbc4353af9f552db1164b8db3bb49726e1282d7e46ec4b064619aec",
+  "provider": "openai_codex",
+  "execution_surface": "codex_cli",
+  "chup_workspace": true,
+  "snapshot_truoc_sha256": "660ca8de8f584ab07a53c78f705744d32f2baece1bb65e829031394fb4e6e656",
+  "snapshot_sau_sha256": "660ca8de8f584ab07a53c78f705744d32f2baece1bb65e829031394fb4e6e656",
+  "snapshot_ket_qua": "sach",
+  "ket_qua_trang_thai": "co",
+  "ket_qua_sha256": "94f0817f9dd24f61e13437e796cd932c09d528d3ffe4c8ee1c2ee3efe3c55823",
+  "ket_qua_byte": 9629
+}

@@ -1,0 +1,89 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2030-do-lai",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "2b5c90ac8c33e2cef2950e87b96e2148d41cedaadd255dc1178775b2209cba15",
+ "luc": "2026-12-28T06:52:50Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "GPT-6"
+ },
+ "nguon": "ops/specs/wp2030-do-lai/review/dac-ta-luot-3.md",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f05",
+   "class_slug": "do-phu-mau",
+   "muc": "P2"
+  },
+  {
+   "id": "f06",
+   "class_slug": "chung-cu-tai-hien",
+   "muc": "P2"
+  },
+  {
+   "id": "f09",
+   "class_slug": "giao-dien-bo-bao",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "bat-bien-treo",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "do-phu-mau",
+   "finding_ids": [
+    "f05"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "chung-cu-tai-hien",
+   "finding_ids": [
+    "f06"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "giao-dien-bo-bao",
+   "finding_ids": [
+    "f09"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "f03",
+   "class_slug": "bat-bien-treo",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "python3 -BWignore ../probe.py rc 0. ELOOP kép mắt 21 cho TREO 21 và DAT cả khi tắt và bật bao, 1 và 5 lần mỗi nơi. Bốn kết quả sai đều DO sau một lần gọi. R3 dòng 60–63 khai đúng."
+  },
+  {
+   "finding_id_truoc": "f05",
+   "class_slug": "do-phu-mau",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "python3 -Bu ../all.py và ../trace.py rc 0. E6/E11 bị giết rc 3. Sáu kịch bản đỏ chỉ tiêm d02. Bỏ hẳn kiểm nhánh ngược hoặc dừng ở lần hai mắt 39 vẫn rc 0."
+  },
+  {
+   "finding_id_truoc": "f06",
+   "class_slug": "chung-cu-tai-hien",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "python3 -B data.py rc 0. 84 lượt khớp, 1024 tổ hợp ma_thoat đúng. d49 xuôi 30 mắt và d02 ngược 25 mắt vẫn cho eloop và rc 0 khi T dat. Phần tử (?, None) gây TypeError."
+  },
+  {
+   "finding_id_truoc": "f09",
+   "class_slug": "giao-dien-bo-bao",
+   "nhan": "VÁ SINH LỖI MỚI",
+   "bang_chung": "python3 -BWignore ../probe.py rc 0 cho path= và khôi phục os. ../all.py cho close rc 0 dù bỏ đóng. ../confirm.py lấy được mục sau khi ra khỏi with trên đột biến đó."
+  }
+ ]
+}

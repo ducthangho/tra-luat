@@ -1,0 +1,35 @@
+schema_version: 2
+receipt_id: wp2087-r2-g1-ma-review-1-codex-a18ff213
+kind: review_delivery_receipt
+packet_id: wp2087
+packet_issue: 2087
+revision: 2
+generation: 1
+luot: 1
+role: reviewer
+assurance: cross_reviewed
+verdict: changes_requested
+reviewed_sha: 6d1bbfe07969226d78ffc5bb6b0a9abd1aff7d7b
+reviewed_base: 2856e874792548aa388e255fc1ac7dc3dfac2d86
+verdict_path: ops/reviews/wp2087-r2-g1-ma-review-1-codex/ket-qua.json
+verdict_sha256: a18ff213931245f13e651bd3f22712ba6996bec1b26de39c81559530bd8b1533
+evidence_url: https://github.com/ducthangho/tra-luat/blob/7dae563cecdb4937f41c8927e15bdb0bd70b7775/ops/reviews/wp2087-r2-g1-ma-review-1-codex/ket-qua.json
+model_reviewer_identity:
+  provider: openai_codex
+  surface: codex_cli
+  transport: machine
+  session_run_id: aaca7ecc336a46339e5f92ef2119ba55
+  model_family: openai
+  ghi_chu: Common Launch codex.cmd exec --ephemeral -s read-only
+model_executor_identity:
+  provider: google_antigravity
+  surface: antigravity
+  transport: machine/local
+  model_family: gemini
+  session_run_id: 403528863fd241d69f821ed75e6b853c
+  ghi_chu: Common Launch agy_route sub, requested gemini-4-neon-xhigh
+github_submitter_identity:
+  actor: ducthangho
+anchor:
+  loai: canonical_ancestry
+  cuong_do: pinned_commit_blob

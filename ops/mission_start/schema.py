@@ -99,9 +99,10 @@ E4_ACTIVATION = _spec("repo:repo mission_id:text revision:int1 plan_hash:hex64 c
 MISSION_CANCELLED = _spec("repo:repo mission_id:text reason:text", "mission_cancelled.v1")
 MCR_APPROVED = _spec("repo:repo mission_id:text supersedes_revision:int1", "mcr_approved.v1", decision=_one_of("approved"),
                      change_request_id=lambda v: _matches(r"mcr-[A-Za-z0-9_.-]+-[1-9][0-9]*")(v) or v in MCR_LITERAL_IDS)
-# v1.wp2038 (E5 #2038, MCR-2009-001), #2053 (MCR-2009-002), MCR-2009-003 & MCR-2009-004 — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
+# v1.wp2038 (E5 #2038, MCR-2009-001), #2053 (MCR-2009-002), MCR-2009-003, MCR-2009-004 & MCR-2009-005 — ID nguyên văn chỉ hợp lệ trong đúng ngữ cảnh repo, Mission, supersedes_revision; không mở regex chung.
 MCR_LITERAL_IDS = {"mcr-2009-001": ("ducthangho/tra-luat", "gh-2009", 2), "mcr-2009-002": ("ducthangho/tra-luat", "gh-2009", 3),
-                   "mcr-2009-003": ("ducthangho/tra-luat", "gh-2009", 4), "mcr-2009-004": ("ducthangho/tra-luat", "gh-2009", 5)}
+                   "mcr-2009-003": ("ducthangho/tra-luat", "gh-2009", 4), "mcr-2009-004": ("ducthangho/tra-luat", "gh-2009", 5),
+                   "mcr-2009-005": ("ducthangho/tra-luat", "gh-2009", 6)}
 TRANSITION_KEYS = ("change_request_id", "from_revision", "from_plan_hash", "to_revision", "to_plan_hash")
 TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
     "change_request_id": "mcr-2009-001", "from_revision": 2, "from_plan_hash": "56fe1b2cbabf5dba7dbbe44ef12aba6a21c5e827858291d1444af9e11407b440",
@@ -154,9 +155,22 @@ R6_TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
     "r2_decision": [8113469181, "ee9cd8a1b2ba4e306f133f94ce7ecab14ece45c6713a375879087e673417e71b"],
     "sources": {"approval": [8125565172, "ac3c5ebd4957ab3b507a7bb741cf5bf838844cc12b6f85eae76f1baa47438e05"],
                 "dossier": [8125565567, "400317f554ed808d52b549e3af1e461fe52c53abae31dda2dd8e9c714c75be87"]}}}
+# MCR-2009-005: đúng một bước R6 -> R7; chỉ vô hiệu wp2032 G3 và tăng wp2032 lên G4, giữ wp2068 G5 đã tích hợp và năm seed khác G2.
+R7_TRANSITIONS = {("ducthangho/tra-luat", "gh-2009"): {
+    "change_request_id": "mcr-2009-005", "from_revision": 6, "from_plan_hash": "5389e81485b72c807208ff2808be0e3483dcc35955c3238145ce2ed292b2e560",
+    "to_revision": 7, "to_plan_hash": "95620bd7d96a5ee70cc86a67ae0c391eaaf988049829e63d2fd9b33991b9080c", "cancelled": ["wp2004", "wp2008", "wp2031"],
+    "eligible": ["wp2032", "wp2068"], "seed_generation": {"wp2068": 5, "wp2032": 4, "wp2033": 2, "wp2034": 2, "wp2035": 2, "wp2006": 2, "wp2007": 2},
+    "leases": [{"lease_id": "wp2032-r3-g3-codex", "packet_id": "wp2032", "generation": 3}],
+    "lease_heads": {"wp2032-r3-g3-codex": "062a6f0e12619ed4e832a4193a61521827fd9a99"},
+    "r6_event": [8126862311, "1d9c4ffb5cb006d26cbb97a36baf38200183a36f470bef13bde2ad7a1b0d6ad1"],
+    "r6_projection": [8113489289, "c919c2700fe885eb4fa8951d53b3bf0040972f56e9428a3ccc5077640ec86a71"],
+    "r6_decision": [8126856610, "2e2a05b29c361fdc3ea0ad5b55a37391d6ef09eb07025a53c8ab023fa5a1bed0"],
+    "r2_decision": [8113469181, "ee9cd8a1b2ba4e306f133f94ce7ecab14ece45c6713a375879087e673417e71b"],
+    "sources": {"approval": [8138564963, "c29f06775c33db11e0465b732486648893b82344d5d0b6422cc859fd75c9e97b"],
+                "dossier": [8138565428, "68c13eaa8ef605c68b6f59b1067164142df3aea22b1686c07d841ee9a861ac78"]}}}
 def transition_chain(repo, mission_id):
     chain = ()
-    for table in (TRANSITIONS, FOLLOWUP_TRANSITIONS, R5_TRANSITIONS, R6_TRANSITIONS):
+    for table in (TRANSITIONS, FOLLOWUP_TRANSITIONS, R5_TRANSITIONS, R6_TRANSITIONS, R7_TRANSITIONS):
         step = table.get((repo, mission_id))
         if step is None: break
         if chain and (step["from_revision"], step["from_plan_hash"]) != (chain[-1]["to_revision"], chain[-1]["to_plan_hash"]): break

@@ -152,7 +152,7 @@ def verify_e4(transport, url, mission_id, now_utc, identity):
     return {key: record[key] for key in ("command_id", "revision", "plan_hash")}
 G1_REFS = {"wp2004-r1-g1-codex": "refs/heads/ops/wp2004-r1-g1-lease", "wp2008-r1-g1-claude": "refs/heads/ops/wp2008-r1-g1-lease"}  # ref thật, đo 27-12-2026
 G2_REFS = {"wp2031-r2-g2-claude": "refs/heads/ops/wp2031-r2-g2-lease", "wp2032-r3-g2-codex": "refs/heads/ops/wp2032-r3-g2-lease"}  # ref G2 cho R3 -> R4 (#2053)
-G3_REFS = {"wp2031-r3-g3-google_antigravity": "refs/heads/ops/wp2031-r3-g3-lease"}  # ref G3 cho R4 -> R5 (MCR-2009-003)
+G3_REFS = {"wp2031-r3-g3-google_antigravity": "refs/heads/ops/wp2031-r3-g3-lease", "wp2032-r3-g3-codex": "refs/heads/ops/wp2032-r3-g3-lease"}  # ref G3 cho R4 -> R5 (MCR-2009-003) & R6 -> R7 (MCR-2009-005)
 G4_REFS = {"wp2031-r3-g4-google_antigravity": "refs/heads/ops/wp2031-r3-g4-lease"}  # ref G4 cho R5 -> R6 (MCR-2009-004)
 LEASE_REFS = {**G1_REFS, **G2_REFS, **G3_REFS, **G4_REFS}
 def git_world(payload, record, found, run=subprocess.run):
@@ -167,9 +167,9 @@ def git_world(payload, record, found, run=subprocess.run):
     heads = {ref: sha for sha, _, ref in (line.partition("\t") for line in listing.decode("ascii", "replace").splitlines())}
     if heads.get("refs/heads/master") != record["master_sha"]: return "origin/master lệch master_sha đã duyệt"
     refs = found["lease_heads"] if "lease_heads" in found else found["g1_heads"]
-    kind = f"G{found['to_revision'] - 2}" if "lease_heads" in found else "G1"
+    gens = {row["lease_id"]: row["generation"] for row in found["leases"]}
     for lease_id, head in refs.items():
-        if heads.get(LEASE_REFS.get(lease_id)) != head: return f"nhánh {kind} {lease_id} lệch đầu đã ghi"
+        if heads.get(LEASE_REFS.get(lease_id)) != head: return f"nhánh G{gens.get(lease_id, found['to_revision'] - 2)} {lease_id} lệch đầu đã ghi"
     for seed in payload["seeds"]:
         blob = git("cat-file", "blob", f"{seed['spec_commit']}:{seed['spec_path']}")
         if heads.get(seed["spec_ref"]) != seed["spec_commit"] or blob is None or hashlib.sha256(blob).hexdigest() != seed["spec_sha256"]:

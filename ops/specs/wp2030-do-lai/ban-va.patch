@@ -1,0 +1,131 @@
+diff --git a/ops/ci_duong_nhanh_test.py b/ops/ci_duong_nhanh_test.py
+index d751f36..8fbfcf6 100644
+--- a/ops/ci_duong_nhanh_test.py
++++ b/ops/ci_duong_nhanh_test.py
+@@ -49,6 +49,7 @@ import subprocess
+ import sys
+ import tempfile
+ import threading
++import time
+ import types
+ from pathlib import Path
+ from unittest import mock
+@@ -1574,6 +1575,25 @@ def phan_dong(loi):
+     return ra
+ 
+ 
++# Dong thua do nhan Linux truoc 7.4 sinh ra (#2030): luot phan giai nhanh hong giua chung (vd co mount/umount tren may) thi nhan lam lai
++# ma khong dat lai bo dem symlink, nen duong qua 21 den 40 symlink co the bi dem hai lan va ra ELOOP OAN. Loi ay hien o ba noi goi; o
++# `DirEntry.is_dir` thi `os.walk` nuot mat errno, chi con `khong_ro/None`. Duong duoi 21 symlink khong the dinh loi nay.
++DONG_ELOOP_OAN = re.compile(r"KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: "
++                            r"OSError\[(?:ELOOP/\d+\] tai os\.(?:walk|stat)|khong_ro/None\] tai DirEntry\.is_dir \(la\)): "
++                            r"'[^']*[^/l](?:/l){21,}'")
++
++
++def do_lai_khi_eloop(do, lan=5, nghi=time.sleep):
++    """Goi `do()` toi da `lan` lan, chi do lai khi co dong ELOOP oan va moi dong con lai la TREO. Tra NGUYEN danh sach cua lan do cuoi,
++    khong loc dong nao: loi that co mat o moi lan do nen van lam ca DO; loi khac thi tra ngay o lan dau."""
++    for con in reversed(range(lan)):
++        loi = do()
++        khac = [x for x in loi if not DONG_ELOOP_OAN.fullmatch(x)]
++        if len(khac) == len(loi) or not con or any(not x.startswith("symlink TREO trong cay") for x in khac):
++            return loi
++        nghi(0.5)
++
++
+ NEN_DIA = {"README.md": "x\n", "ops/specs/E.md": "# e\n", "ops/land/x.yaml": "a: 1\n"}
+ 
+ 
+@@ -1745,11 +1765,64 @@ def t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do():
+             for a, b in zip(ten, ten[1:]):
+                 _symlink(c / a / "l", f"../{b}", target_is_directory=True)
+             bang(chep_nhu_t82(kho) == "VAP", f"fixture vo hieu ({nhan}): chuoi phai qua gioi han phan giai, t82 phai vap")
+-            pd = phan_dong(m.kiem_symlink_treo_ca_cay(kho))
++            pd = phan_dong(do_lai_khi_eloop(lambda: m.kiem_symlink_treo_ca_cay(kho)))
+             bang(len(pd) == 1 and pd[0][0] == "TREO" and re.fullmatch(rf"ops/specs/c/{ten[0]}(?:/l)+", pd[0][1]),
+                  f"{nhan}: chuoi khong vong qua gioi han phan giai phai DO, dung mot dong TREO tu dau chuoi: {pd}")
+ 
+ 
++@ca
++def t2030_eloop_oan_do_lai_co_gioi_han():
++    """`t20zn` do lai toi da 5 lan khi dong thua la ELOOP oan cua nhan (#2030); loi that, loi khac va ELOOP lap lai van DO."""
++    def dong(ma, noi, so_mat=32):
++        return ("KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: "
++                f"OSError[{ma}] tai {noi}: {'/tmp/k/ops/specs/c/d02' + '/l' * so_mat!r}")
++    treo = "symlink TREO trong cay (t82 cua lease-publish selftest chep CA cay se DO): 'ops/specs/c/d00/l'"
++    oan = [dong("ELOOP/40", "os.walk"), dong("ELOOP/40", "os.stat"), dong("khong_ro/None", "DirEntry.is_dir (la)")]
++    nhung = "KHONG DO DUOC: khong duyet duoc cay de tim symlink treo: OSError[EIO/5] tai os.walk: " + oan[0]
++
++    def do(kich_ban):   # -> (ket qua, so lan do, cac lan nghi); het kich ban thi lap lai muc cuoi
++        goi, nghi = [], []
++
++        def mot_lan():
++            goi.append(1)
++            return list(kich_ban[min(len(goi), len(kich_ban)) - 1])
++        return do_lai_khi_eloop(mot_lan, nghi=nghi.append), len(goi), nghi
++    for x in oan + [dong("ELOOP/62", "os.walk"), dong("ELOOP/40", "os.stat", 21)]:
++        for kem in ([], [treo]):
++            duoc = do([[x] + kem, [treo]])
++            bang(duoc == ([treo], 2, [0.5]), f"ELOOP oan mot lan thi do lai dung mot lan: {x!r} kem {kem}: {duoc}")
++    duoc = do([[treo, oan[0]], [oan[1]], [treo, oan[2]], oan, [treo]])
++    bang(duoc == ([treo], 5, [0.5] * 4), f"ELOOP oan bon lan: lan thu nam sach thi dat: {duoc}")
++    duoc = do([[treo] + oan])
++    bang(duoc == ([treo] + oan, 5, [0.5] * 4), f"ELOOP lap lai: dung o lan thu nam va tra nguyen danh sach: {duoc}")
++    khong_do_lai = [[], [treo], [treo, treo], [dong("ELOOP/40", "os.walk", 20)], [dong("khong_ro/None", "DirEntry.is_dir (la)", 20)],
++                    [dong("ELOOP/40", "os.stat (la)")], [dong("ELOOP/40", "os.lstat (la)")], [dong("khong_ro/None", "os.walk")],
++                    [dong("EIO/5", "os.walk")], [dong("EMFILE/24", "os.stat")], [nhung], [oan[0], dong("EIO/5", "os.stat")],
++                    [oan[0], "khong phai tep thuong: 'x'"], [oan[0], "VONG symlink thu muc: 'x'"]]
++    for loi in khong_do_lai:
++        duoc = do([loi, [treo]])
++        bang(duoc == (loi, 1, []), f"khong phai ELOOP oan thi khong do lai: {loi}: {duoc}")
++
++    # `t20zn` THAT, chot that, chi chen them dong vao ket qua cua chot: chen vao lan do dau cua moi nhanh thi dat, chen mai thi DO
++    def chay_t20zn(dong_chen, mai):
++        that, dem = nap_module(), {}
++
++        def chot(kho):
++            dem[kho] = dem.get(kho, 0) + 1
++            return that.kiem_symlink_treo_ca_cay(kho) + ([dong_chen] if mai or dem[kho] == 1 else [])
++        with mock.patch.dict(globals(), nap_module=lambda: types.SimpleNamespace(kiem_symlink_treo_ca_cay=chot)), \
++                mock.patch.object(do_lai_khi_eloop, "__defaults__", (5, lambda s: None)):
++            try:
++                t20zn_chuoi_symlink_khong_vong_qua_gioi_han_phan_giai_do()
++            except TinHieuChotCa:
++                return "DO", list(dem.values())
++        return "DAT", list(dem.values())
++    for dong_chen, mai, mong in ((oan[0], False, ("DAT", [2, 2])), (oan[2], False, ("DAT", [2, 2])), (oan[0], True, ("DO", [5])),
++                                 (dong("EIO/5", "os.walk"), False, ("DO", [1]))):
++        duoc = chay_t20zn(dong_chen, mai)
++        bang(duoc == mong, f"t20zn voi dong chen {dong_chen[:120]!r} (mai={mai}): mong {mong}, duoc {duoc}")
++
++
+ @ca
+ def t144_loi_duyet_cay_in_errno_va_noi_goi():
+     """`OSError` tran gom nhieu ma loi: dong KHONG DO DUOC phai in ten va so errno cung NOI GOI (`os.walk` hay `os.stat`), kem dung
+@@ -5444,7 +5517,26 @@ def _lw(cu, moi):
+ _NEO_TREN = "        tren = frozenset({danh_tinh(goc)}) if goc == goc_cay else to_tien.pop(goc)\n"
+ IF_XOA = "        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}\n"
+ TAT_CA_BUOC_GOLDEN = "      - name: golden-test\n" + IF_XOA
++_T2030 = ("t2030_eloop_oan_do_lai_co_gioi_han",)
+ DOT_BIEN = [
++    ("eloop_bo_do_lai", _test('lan=5' + ', nghi', 'lan=1, nghi'), _T2030),
++    ("eloop_bot_mot_lan", _test('lan=5' + ', nghi', 'lan=4, nghi'), _T2030),
++    ("eloop_them_mot_lan", _test('lan=5' + ', nghi', 'lan=6, nghi'), _T2030),
++    ("eloop_moi_errno", _test('(?:ELOOP/' + '\\d+\\] tai', '(?:\\w+/\\d+\\] tai'), _T2030),
++    ("eloop_bo_noi_walk", _test('os\\.(?:wa' + 'lk|stat)|', 'os\\.(?:stat)|'), _T2030),
++    ("eloop_bo_noi_stat", _test('os\\.(?:wa' + 'lk|stat)|', 'os\\.(?:walk)|'), _T2030),
++    ("eloop_bo_noi_is_dir", _test('|khong_ro/None\\] tai Di' + 'rEntry\\.is_dir \\(la\\)): ', '): '), _T2030),
++    ("eloop_them_noi_la", _test('tai os\\.(?:' + 'walk|stat)|', 'tai os\\.(?:walk|l?stat(?: \\(la\\))?)|'), _T2030),
++    ("eloop_khong_ro_moi_noi", _test('khong_ro/None\\] tai Dir' + 'Entry\\.is_dir \\(la\\)): ', 'khong_ro/None\\] tai [^:]+): '), _T2030),
++    ("eloop_nguong_20", _test('(?:/l' + '){21,}', '(?:/l){20,}'), _T2030),
++    ("eloop_nguong_22", _test('(?:/l' + '){21,}', '(?:/l){22,}'), _T2030),
++    ("eloop_khop_giua_dong", _test('if not DONG_ELOOP' + '_OAN.fullmatch(x)]', 'if not DONG_ELOOP_OAN.search(x)]'), _T2030),
++    ("eloop_bo_xet_dong_khac", _test(' or any(not x.startswith("symlink' + ' TREO trong cay") for x in khac):', ':'), _T2030),
++    ("eloop_loc_dong_khi_het_lan", _test('            return l' + 'oi\n        nghi(0.5)', '            return loi if con else khac\n        nghi(0.5)'), _T2030),
++    ("eloop_loc_dong_khong_do_lai", _test('            return l' + 'oi\n        nghi(0.5)', '            return loi\n        return khac'), _T2030),
++    ("eloop_bo_nghi", _test('        n' + 'ghi(0.5)\n', '        pass\n'), _T2030),
++    ("eloop_t20zn_khong_do_lai", _test('phan_dong(do_lai_khi_eloop(lambda:' + ' m.kiem_symlink_treo_ca_cay(kho)))', 'phan_dong(m.kiem_symlink_treo_ca_cay(kho))'), _T2030),
++    ("eloop_t20zn_loc_eloop", _test('phan_dong(do_lai_khi_eloop(lambda:' + ' m.kiem_symlink_treo_ca_cay(kho)))', 'phan_dong(x for x in m.kiem_symlink_treo_ca_cay(kho) if not DONG_ELOOP_OAN.fullmatch(x))'), _T2030),
+     # (tên, (tệp, hàm biến đổi), (ca đích phải ĐỎ ...))
+     ("noi_allowlist_them_scripts", _ma('"ops/reviews/", "ops/specs/")\nMAU_SHA', '"ops/reviews/", "ops/specs/", "scripts/")\nMAU_SHA'), ("t02_co_tep_ma_day_du",)),
+     ("noi_allowlist_them_github", _ma('"ops/reviews/", "ops/specs/")\nMAU_SHA', '"ops/reviews/", "ops/specs/", ".github/")\nMAU_SHA'), ("t08_doi_workflow_hoac_bo_phan_loai_day_du",)),

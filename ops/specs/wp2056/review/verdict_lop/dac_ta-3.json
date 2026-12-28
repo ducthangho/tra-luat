@@ -1,0 +1,108 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2056",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "5386049ed5a0f2535afe56c2b1c19d2413a1c89ff9bf435871bbf90ffb93f18a",
+  "luc": "2026-12-28T08:38:11Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2056/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "phan-giai-lenh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "tham-quyen-doi-may-nghiem-thu",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "mo-ta-dieu-kien-sao-luu-clone",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-giai-lenh-gia",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-may-do-doi-chung-m14",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tham-quyen-doi-may-nghiem-thu",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mo-ta-dieu-kien-sao-luu-clone",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "m14d và hai đột biến giới hạn đạt. Một tệp trong clone lúc lỗi đầu, ba tệp ngoài qua junction mô phỏng: B 1 lần rmtree, T thường 2 lần và T có junction 5 lần; tiêu hết 4 lần thử thay vì 1."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-giai-lenh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Script lạ của r3 nay đỏ, nhưng x20 rc 0 khi đọc lại tag mới được tạo trong gương fixture ở bốn biến thể thiếu gh. Stub Git được gọi thêm mà thoát không chuyển tiếp cũng cho rc 0."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Nuốt KhongDoDuoc ở từng m12b và m14e đều làm x21 đỏ mã 3 ở đúng ca; do-tay.py phân biệt cả mã 1314 và lỗi 5."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "mo-ta-may-do-doi-chung-m14",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Nhật ký ASUS Python 3.13.1 cp1258 xác nhận đối chứng m14 dùng blob B, rc 3, winerror=5. Cặp B/T r4 là DESKTOP Python 3.12.10 cp1252 và có OID T riêng."
+    }
+  ]
+}

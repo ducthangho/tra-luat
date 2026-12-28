@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2056"
+revision: 3
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T07:55:56Z"
+sha: "5d6e3428a27337fb94e3dc2d4f8123f43f183312"
+spec_sha256: "3b33d325182159d6bf415e80409a615e4b19c41c5de83de3fd944102aa1c97ad"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2056#issuecomment-8143498376"}]
+phep_do: [{"lenh": "go_clone của T với rmtree giả nêu tên mới mỗi lần (verdict lượt 2, F02)", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — da_thu chỉ chặn tên lặp, tên mới liên tục thì không dừng (T tới lần 25 khi phép thử tự chặn, B 1 lần); quyết: số lần thử không vượt số tệp còn trong clone lúc gặp lỗi đầu, clone thật không bao giờ chạm vì mỗi tệp chỉ vướng một lần; hết thì ném lại lỗi gỡ gốc"}, {"lenh": "x20 với script gh lạ chạy qua sys.executable ngay trước dấu thiếu (verdict lượt 2, F03)", "rc": 0, "ket_qua": "lop=phan-giai-lenh-gia loai=dac_ta luot=2 — x20 cho phép theo tên chương trình nên script gh lạ chạy qua Python đã ghim vẫn xanh (canary 40 thay 32); quyết: bỏ cho phép theo tên, đòi khớp trọn lệnh: tiến trình công cụ chỉ được phóng đúng bản giả của ca, bản giả git chỉ được phóng git đã ghim với đúng đối số vừa nhận, mỗi lần một lệnh; lệnh lạ của ca tự để dấu và dấu phải vắng"}, {"lenh": "x21 với nhánh 1314 của m14e đổi thành return (verdict lượt 2, F04)", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — x21 chỉ chạy m12b, nhánh 1314 của m14e nuốt lỗi mà x21 vẫn rc 0; quyết: một hàm tạo symlink duy nhất, m14e tạo symlink trên mọi nền, x21 chạy thật cả hai ca ở cả hai loại lỗi"}]
+hoan_tac: "quay về go_clone, x20 và x21 như r3"

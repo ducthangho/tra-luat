@@ -1,0 +1,114 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2056",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "3b33d325182159d6bf415e80409a615e4b19c41c5de83de3fd944102aa1c97ad",
+  "luc": "2026-12-28T07:30:43Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2056/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "phan-giai-lenh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "mo-ta-may-do-doi-chung-m14",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-giai-lenh-gia",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mo-ta-ngoai-le-bo-boc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-may-do-doi-chung-m14",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "m14d và m14e rc 0. Mô phỏng giữ nguyên cờ và nội dung hardlink ngoài clone; Windows DESKTOP có cả hai ca rc 0."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "m14d rc 0; qua may --ap-dung, tệp mất giữ lỗi gốc và ban_va. B ghi lỗi sau 1 lần; T chỉ có biên nhận sau chốt ngoài ở lần 25 với các tên mới."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-giai-lenh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đột biến executable lạ: r2 rc 0, r3 rc 3. Python đã ghim chạy nhầm script gh của fixture: canary 40 thay 32 và x20 vẫn rc 0."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A1 bác mode sai, chi_doc giết 11/11. Khi riêng m14e nuốt 1314 và thoát sớm, x21 vẫn rc 0; kiểm riêng handler cho thấy mất KhongDoDuoc."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "mo-ta-ngoai-le-bo-boc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "CLI nạp T qua boc.nap gỡ fixture rc 0, da_lam, có ban_va, arity 1 0. Hai lỗi rename đều giữ đối tượng gốc và gọi helper 0 lần."
+    }
+  ]
+}

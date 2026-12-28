@@ -1,0 +1,164 @@
+diff --git a/electron/api/rest-api.cjs b/electron/api/rest-api.cjs
+index 8a9452a..17dd74c 100644
+--- a/electron/api/rest-api.cjs
++++ b/electron/api/rest-api.cjs
+@@ -5,6 +5,7 @@ const http = require('http');
+ const { URL } = require('url');
+ const { spawn } = require('child_process');
+ const fs = require('fs');
++const { isServiceMode, createServicePolicy } = require('./service-policy.cjs');
+ const { initWebSocket, closeWebSocket } = require('./ws-server.cjs');
+ const { scrapeUrl } = require('../../src/tools/web-scraper.cjs');
+ const { searchDDG, formatResultsMarkdown } = require('../../src/tools/ddg-search.cjs');
+@@ -598,6 +599,7 @@ function getAgentWorkingDir() {
+ }
+
+ function startAgentUiServer() {
++    if (isServiceMode()) return null;
+     if (agentUiProcess) {
+         console.log('[Agent Web UI] Server already running');
+         return agentUiProcess;
+@@ -701,13 +703,42 @@ process.on('exit', () => {
+ function startRestAPI() {
+     if (!handleMCPRequest) { console.error('[API] Not initialized'); return; }
+
+-    try {
+-        startAgentUiServer();
+-    } catch (err) {
+-        console.error('[Agent Web UI] Failed to start:', err.message);
++    const servicePolicy = isServiceMode() ? createServicePolicy(process.env.PROXIMA_SERVICE_KEY_FILE) : null;
++    if (!servicePolicy) {
++        try {
++            startAgentUiServer();
++        } catch (err) {
++            console.error('[Agent Web UI] Failed to start:', err.message);
++        }
+     }
+
+     httpServer = http.createServer(async (req, res) => {
++        if (servicePolicy) {
++            res._proximaCors = {};
++            let url;
++            let body;
++            try {
++                url = new URL(req.url, 'http://127.0.0.1');
++                const status = servicePolicy.status(req, url.pathname);
++                if (status !== 200) return sendError(res, status, 'Service API request denied');
++                // Permit only the exact broker endpoints, without query credentials or aliases.
++                if (req.url !== url.pathname) return sendError(res, 400, 'Invalid service API path');
++                body = req.method === 'POST' ? await parseBody(req) : {};
++                if (req.method === 'POST' && !servicePolicy.allowsBody(body)) {
++                    return sendError(res, 400, 'Invalid service API request');
++                }
++            } catch {
++                return sendError(res, 400, 'Invalid service API request');
++            }
++            try {
++                return await handleRoute(req.method, url.pathname, body, res, req);
++            } catch {
++                console.error('[API] Service route failed:', req.method, url.pathname);
++                if (!res.headersSent) return sendError(res, 500, 'Service API route failed');
++                res.end();
++                return;
++            }
++        }
+         res._proximaCors = corsHeaders(req);
+
+         if (req.method === 'OPTIONS') {
+@@ -747,8 +778,10 @@ function startRestAPI() {
+         } catch (e) {
+             console.error('[API] Could not write rest-port.json:', e.message);
+         }
+-        try { initWebSocket(httpServer, handleMCPRequest, getEnabled, { isAllowedOrigin, isWsAuthorized }); console.log(`[API] WebSocket at ws://localhost:${boundPort}/ws`); }
+-        catch (err) { console.error('[API] WebSocket init failed:', err.message); }
++        if (!servicePolicy) {
++            try { initWebSocket(httpServer, handleMCPRequest, getEnabled, { isAllowedOrigin, isWsAuthorized }); console.log(`[API] WebSocket at ws://localhost:${boundPort}/ws`); }
++            catch (err) { console.error('[API] WebSocket init failed:', err.message); }
++        }
+     };
+
+     const MAX_PORT_ATTEMPTS = 20;
+diff --git a/electron/api/service-policy.cjs b/electron/api/service-policy.cjs
+new file mode 100644
+index 0000000..ff20418
+--- /dev/null
++++ b/electron/api/service-policy.cjs
+@@ -0,0 +1,60 @@
++// Explicit service-only HTTP boundary for the local Proxima broker.
++const fs = require('node:fs');
++const path = require('node:path');
++const { timingSafeEqual } = require('node:crypto');
++
++function isServiceMode(env = process.env) {
++    const mode = env.PROXIMA_SERVICE_MODE;
++    if (mode === undefined || mode === '0') return false;
++    if (mode === '1') return true;
++    throw new Error('Invalid Proxima service mode');
++}
++
++function createServicePolicy(keyFile) {
++    if (typeof keyFile !== 'string' || !path.isAbsolute(keyFile) ||
++        (process.platform === 'win32' && !/^[a-zA-Z]:[\\/]/.test(keyFile))) {
++        throw new Error('Service key file is missing or invalid');
++    }
++    let fd;
++    let key;
++    try {
++        fd = fs.openSync(keyFile, 'r');
++        const stat = fs.fstatSync(fd);
++        if (!stat.isFile() || stat.size < 64 || stat.size > 66) throw new Error();
++        const buffer = Buffer.alloc(67);
++        const length = fs.readSync(fd, buffer, 0, buffer.length, 0);
++        if (length !== stat.size) throw new Error();
++        const value = buffer.toString('latin1', 0, length);
++        if (!/^[0-9a-f]{64}(?:\r?\n)?$/.test(value)) throw new Error();
++        key = Buffer.from(value.slice(0, 64), 'ascii');
++    } catch {
++        throw new Error('Service key file is missing or invalid');
++    } finally {
++        if (fd !== undefined) fs.closeSync(fd);
++    }
++
++    return {
++        status(req, pathname) {
++            const header = req.headers.authorization;
++            if (typeof header !== 'string' || !/^Bearer [0-9a-f]{64}$/.test(header) ||
++                !timingSafeEqual(Buffer.from(header.slice(7), 'ascii'), key)) return 401;
++            if (req.headers.origin !== undefined || req.headers['x-provider-key'] !== undefined) return 403;
++            if (req.method === 'GET' && (pathname === '/api/status' || pathname === '/v1/models')) return 200;
++            if (req.method === 'POST' && pathname === '/v1/chat/completions') return 200;
++            return 404;
++        },
++        allowsBody(body) {
++            if (!body || typeof body !== 'object' || Array.isArray(body) ||
++                Object.keys(body).length !== 2 || !Object.hasOwn(body, 'model') || !Object.hasOwn(body, 'messages')) return false;
++            if (typeof body.model !== 'string' || !/^(?:chatgpt|claude|gemini|perplexity)(?:[:/][a-zA-Z0-9_.-]{1,100})?$/.test(body.model) ||
++                !Array.isArray(body.messages) || body.messages.length !== 1) return false;
++            const message = body.messages[0];
++            return !!message && typeof message === 'object' && !Array.isArray(message) &&
++                Object.keys(message).length === 2 && Object.hasOwn(message, 'role') && Object.hasOwn(message, 'content') &&
++                message.role === 'user' && typeof message.content === 'string' &&
++                message.content.length > 0 && message.content.length <= 4000;
++        }
++    };
++}
++
++module.exports = { isServiceMode, createServicePolicy };
+diff --git a/electron/main-v2.cjs b/electron/main-v2.cjs
+index ebef4cb..e3b4439 100644
+--- a/electron/main-v2.cjs
++++ b/electron/main-v2.cjs
+@@ -265,9 +265,10 @@ function createWindow() {
+
+     saveEnabledProviders(loadSettings());
+
+-    startIPCServer();
+-
+-    bootstrapPythonEnvironment();
++    if (!require('./api/service-policy.cjs').isServiceMode()) {
++        startIPCServer();
++        bootstrapPythonEnvironment();
++    }
+
+     try {
+         const currentSettings = loadSettings();

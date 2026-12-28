@@ -282,6 +282,8 @@ Hồ sơ spec/continuation/handoff phải phân biệt:
 - **Reviewed candidate**: exact head và tree thật sự đưa ra review, cùng phạm vi diff từ
   immutable baseline; không mặc nhiên bằng continuation base.
 
+Nhánh đặc tả được review và đẩy lúc nào: `ADR-0072` Q4.
+
 Gia hạn/thay lease không dời baseline nghiệm thu. Đổi baseline cần quyết định bền và revision
 Packet/Mission tương ứng; không dùng head mới để làm biến mất diff hoặc lịch sử finding.
 Các tên trên mô tả nghĩa vụ evidence, không tự thêm field vào schema. Khi schema hiện hành
@@ -1052,11 +1054,14 @@ Không chạy toàn bộ legacy selftest sau mọi thao tác nhỏ. Gate classif
 | Tier | Checkpoint | Yêu cầu tối thiểu |
 |---|---|---|
 | T0 | inner loop của Executor | test/fragment trực tiếp cho thay đổi; không phải promotion evidence |
-| T1 | packet worker gate | affected fragments/groups cùng always-on write-set, EOL, security, manifest/package và selector guards |
-| T2 | trước `ready_for_rereview` | chạy lại T1 trên exact head; full nếu packet sensitive hoặc classifier yêu cầu |
+| T1 | packet worker gate tại máy, trước review | test tập trung cùng always-on write-set, EOL, security, manifest/package và selector guards, trên commit đưa ra review |
+| T2 | tại máy, sau approve, trước push | full một lượt trên đúng SHA được approve |
 | T3 | integration freeze/`land prepare` | full selftest và release gates trên Windows + Linux cho frozen integration SHA |
 | T4 | canonical/`merge_group` | full trên candidate canonical, hoặc reuse duy nhất evidence T3 khi toàn bộ exact identity khớp |
 | T5 | exact release artifact | full smoke/verify trên bundle/artifact có hash sẽ phát hành |
+
+Test tập trung là gì, ngoại lệ được chạy full trước approve, và packet nào vẫn phải chạy full trước review: `ADR-0072` Q1, Q2 và
+*Phạm vi hiệu lực* của nó. Các câu về full tại máy ở mục này đều theo đó.
 
 Unknown/unmapped path, selector/catalog/runner/shared fixture hoặc global state thay đổi, security/workflow,
 release/manifest/package, EOL hay gate policy thay đổi phải fallback full; classifier lỗi/không đọc được cũng
@@ -1066,13 +1071,13 @@ runner, OS/runtime matrix và artifact hash (nếu có) khớp chính xác; head
 
 Selector chỉ được activate sau khi legacy harness đã tách thành callable/group cô lập, duration được đo, full có
 thể chạy song song an toàn, và shadow 2–4 tuần chứng minh affected selection không bỏ sót failure so với full.
-Trước activation, T1/T2 vẫn chạy full theo policy hiện hành. Lọc output sau khi eager harness đã chạy hoặc shard
+Trước activation, T2 chạy full, không chọn lọc. Lọc output sau khi eager harness đã chạy hoặc shard
 theo modulo không được coi là tối ưu hay isolation hợp lệ.
 
-Trong giai đoạn pre-selector, “T1/T2 vẫn chạy full” nghĩa là **một full oracle trên mỗi exact identity**, không
+Trong giai đoạn pre-selector, chỉ cần **một full oracle trên mỗi exact identity**, không
 phải Executor, Reviewer và CI đều lặp cùng lệnh trên cùng SHA. Executor chạy targeted/component/probe trước; CI
-ghi checkout identity theo §10.2.2 và phát artifact gồm JSON + output của full selftest; Reviewer validate positive marker,
-output hash, SHA/tree/base/runner/command/OS/runtime rồi tái dùng lane phù hợp, đồng thời tự chạy probe đối nghịch. Evidence thiếu, đỏ, stale hoặc lệch bất kỳ
+ghi checkout identity theo §10.2.2 và phát artifact gồm JSON + output của full selftest ở những lượt được thiết kế để phát; bên dùng lại validate positive marker,
+output hash, SHA/tree/base/runner/command/OS/runtime rồi tái dùng lane phù hợp; Reviewer tự chạy probe đối nghịch. Evidence thiếu, đỏ, stale hoặc lệch bất kỳ
 identity nào phải fallback full. Mỗi physical host giữ tối đa một heavy gate; timeout/busy là trạng thái thiếu gate,
 không được đổi thành pass. Cơ chế dev-side là `.claude/dev/gate_lifecycle.py` và `/gate-targeted`; nó chỉ chống chạy
 trùng và ghi/validate evidence, **không** tự chọn affected tests và không được quảng bá là A2-05/A2-06 đã activate.
@@ -1192,8 +1197,10 @@ Mỗi lượt ghi một dòng biên nhận: đường, mục được đo, link 
 chưa đo vẫn chặn. Giữ phân vai, các cổng CI/M9, thẩm quyền merge theo ADR-0060 M7 hoặc `tu_merge` khi đã hiệu
 lực và Packet không chạm E4, E5 (§13), và quy tắc check bắt buộc còn đỏ bên dưới.
 
-**Làn quickfix.** Lỗi đỏ ở CI, selftest hay gate do chính Packet đang làm gây ra thì vá trên nhánh ấy theo
-§12(b). Lỗi do nền, như công cụ, script, workflow hay test dùng chung, thì chủ kho có thể mở một Packet
+**Làn quickfix.** Lỗi đỏ ở CI sau khi đẩy do chính Packet đang làm gây ra thì vá trên nhánh ấy theo
+§12(b). Lỗi selftest hay gate tại máy trước khi đẩy lần đầu đi theo thứ tự và ngoại lệ của `ADR-0072`
+(Q1 và *Phạm vi hiệu lực*): không tiêu thụ lượt push thêm của §12(b), nhưng SHA mới vẫn phải review lại và
+chạy lại các phép kiểm tương ứng. Lỗi do nền, như công cụ, script, workflow hay test dùng chung, thì chủ kho có thể mở một Packet
 quickfix bằng một comment dẫn run đỏ. Đặc tả quickfix theo schema §3.2 và mang mọi dòng khai hiện hành; phần
 thân gồm năm mục: lỗi và chữ ký lỗi, nguyên nhân, tệp được sửa, bài đo chứng minh đã vá, ngoài phạm vi. Đóng
 băng theo §3.2 và ADR-0067 QĐ2. Quickfix chỉ giữ làn nhanh khi diff không quá ba tệp, không chạm E4, E5
@@ -1228,6 +1235,7 @@ Mutant chết vì setup/import/permission không chứng minh tính chất; thi�
 
 #### 10.2.4 Worker gate và hoàn tất
 
+Mục này tả worker gate chạy đủ trong CI; phần chạy tại máy là T1, T2 của §10.1.
 Worker gate kiểm generation/spec/write-set, EOL, security paths, offline tests và manifest tạm ngoài repo. Gate
 dùng primitive hiện có theo nghĩa tương đương:
 
@@ -1420,7 +1428,7 @@ thứ ba bắt buộc xem lại có nên tiếp tục cách làm đó, không ch
 
 ### `work-packet` — model-invoked
 
-Trigger khi agent nhận Issue có lease hợp lệ. Trình tự bắt buộc: đọc protocol → preflight spec/lease/worktree → heartbeat → chỉ sửa effective write set → worker gate → handoff → review offline → đẩy → PR theo ADR-0060. Hoàn tất khi SHA được approve đã đẩy và PR mở ở trạng thái `draft`; run kết thúc trước đó thì run kế nhiệm làm nốt.
+Trigger khi agent nhận Issue có lease hợp lệ. Trình tự bắt buộc: đọc protocol → preflight spec/lease/worktree → heartbeat → chỉ sửa effective write set → worker gate T1 → handoff → review offline tới approve → T2 → đẩy → PR theo ADR-0060; T1, T2 và ngoại lệ ở §10.1. Hoàn tất khi SHA được approve đã đẩy và PR mở ở trạng thái `draft`; run kết thúc trước đó thì run kế nhiệm làm nốt.
 Quyết định phiên tự đưa thay cho một câu hỏi trước đây (nợ P3, huỷ lượt vì hạ tầng, xét lại cách làm…) ghi vào sổ quyết định uỷ quyền theo `ADR-0067`.
 Skill từ chối làm việc nếu lease/generation/spec hash sai, cần LIVE, closure thiếu hoặc security path chưa duyệt.
 Adapter chỉ trỏ các mục protocol và mô tả cú pháp/công cụ riêng của nền; không sao chép schema, stop condition hay
@@ -1789,6 +1797,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0069` | Dừng sớm vòng vá cho đặc tả có dòng khai `tran_dung_som: ADR-0069`: trần trục vòng review mã, trục lời gọi Codex và trục revision đặc tả ở Q2 của ADR (dòng này không chép con số); chạm trần hay dừng cứng thì tách, không `nang_tran`, không hỏi (Q3); lớp lặp cần mục sổ `xet_lai_cach_lam` mới mỗi lượt từ ngưỡng và quá ngưỡng thì tách, ngưỡng ở Q4; bản ghi `verdict_lop.v1` (Q5) | Accepted — không hồi tố; thay đường `nang_tran` và câu E2 khi chạm trần cho đặc tả có dòng khai; máy kiểm, máy đếm có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | **0 cổng** lúc land; nợ `ADR-0069-TRAN-0-CONG`, `ADR-0069-THU-HEP-0-CONG`, `ADR-0069-KE-THUA-0-CONG`, `ADR-0069-VERDICT-CHEP-TAY`, `ADR-0069-LUOT-BO-SOT`, `ADR-0069-DOI-SLUG`, `ADR-0069-CAU-CU-TRONG-PROTOCOL` |
 | `ADR-0070` | Dọn rác hai đợt quanh nhả lease sau land (đợt 1 trước, đợt 2 sau nhả lease; tag `luu-tru/*` trước khi xoá nhánh `ops/**`), luật xoá nhánh D5, lịch dọn dự phòng, biên nhận `don_rac.v1`; không chặn `landed` | Accepted — không hồi tố; thay phần 30 ngày của `ADR-0028`, thu hẹp `ADR-0058`/`ADR-0059`, sửa `ADR-0060` M7/M8 và `ADR-0067` | **0 cổng** lúc land; `kiem-dong-wp` đọc D10 khi `DON-RAC-B` land |
 | `ADR-0071` | DeepSeek làm Executor chỉ soạn bản vá: bộ bốn, một vai, điều kiện lease, không tính vào tỷ lệ của `ADR-0041` | Accepted — cấp lease được từ khi packet biên nhận (#1991) land | `ops/lease_publish.py` `_kiem_deepseek`; `.claude/dev/packet_loop.py` `_ds_hop_le`, `cmd_init`, `cmd_record_lease`; `ops/bien_nhan_v2.py` `_thieu`; phần **0 cổng** liệt kê ở điều k |
+| `ADR-0072` | Lúc chạy phép kiểm tại máy: review tới approve rồi mới selftest và bộ nặng; mã nền chỉ chạy cho ca đỏ; đặc tả review tại máy rồi đẩy một lần; lời nhắc đẩy tự động không phải lệnh | Accepted — hiệu lực và packet được loại trừ ở mục *Phạm vi hiệu lực*; thay T1, T2 của `ADR-0035` | **0 cổng** — kỷ luật đọc |
 
 ### B. ADR ngoài phạm vi protocol — thuộc `scripts/tl.py` và đường phát hành
 

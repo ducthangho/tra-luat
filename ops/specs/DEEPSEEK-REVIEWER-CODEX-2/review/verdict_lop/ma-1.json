@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DEEPSEEK-REVIEWER-CODEX-2",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "8903af15cda2d36cc9a6aab53b3e8adaeb3e50b0",
+  "luc": "2026-12-28T16:13:13Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

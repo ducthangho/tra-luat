@@ -18550,7 +18550,7 @@ def r2118_khung_route():
     for rc in ("0", "-0", "+3", "03", "٣", "3 "):
         _r2118_doi(m, b.replace(b"rc=3", ("rc="+rc).encode()))
     _r2118_doi(m, b.replace(b"rc=3", b"rc=-9"), "agy_bao_loi_dns")
-    for extra in ("\x00", "\r", "\x85", "\u2028", "AGY_ERROR: {}", "agy_route: bad"):
+    for extra in ("\x00", "a\rb", "\x85", "\u2028", "AGY_ERROR: {}", "agy_route: bad"):
         _r2118_doi(m, _r2118_log(noi=extra+"\n"))
     _r2118_doi(m, _r2118_log(noi="\nwarning\n"), "agy_bao_loi_dns")
     _r2118_doi(m, b.replace(b"Gemini", b"\xff"))
@@ -18571,6 +18571,9 @@ def r2118_json():
         _r2118_doi(m, _r2118_log(err=dict(_R2118_ERR, short_error=v)))
     for val in (b'NaN', b'Infinity', b'1e9999', b'{"a":0,"a":1}', b'['*2000+b']'*2000, b'1'*5000):
         _r2118_doi(m, b.replace(b'{', b'{"other":'+val+b','))
+    for n in (63, 64):
+        val = b'['*n + b']'*n
+        _r2118_doi(m, b.replace(b'{', b'{"other":'+val+b','), "agy_bao_loi_dns" if n == 63 else _R2118_LOI)
     for bad in (b.replace(b'{', b' {'), b.replace(b'}', b'} '), b.replace(b'{', b'{"status":"UNKNOWN",'),
                 b.replace(b'}', b'}{}'), b.replace(b'AGY_ERROR: ', b'AGY_ERROR:'), b.replace(b'2,', b'true,')):
         _r2118_doi(m, bad)
@@ -18704,6 +18707,7 @@ DOT_BIEN = [
         ("quota", 'len(dong) == 2 and dau.startswith(a)', 'dau.startswith(a)', 'khung_route'),
         ("ma_con", 'rc=-?[1-9][0-9]* — dung', 'rc=-?[0-9]+ — dung', 'khung_route'),
         ("json", 'not raw.startswith("{") or not raw.endswith("}")', 'False', 'json'),
+        ("sau", 'if depth > 64:', 'if depth > 65:', 'json'),
         ("trung", 'if len(obj) != len(pairs):', 'if False:', 'json'),
         ("float", 'type(loi.get("error_code")) is int', 'isinstance(loi.get("error_code"), (int, float))', 'json'),
         ("retry", 'loi.get("retryable") is True', 'loi.get("retryable") == True', 'json'),

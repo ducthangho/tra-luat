@@ -3383,6 +3383,11 @@ def _loi_dns_agy(raw: str) -> bool:
             raise ValueError("khoa trung")
         return obj
 
+    def so_nguyen(v):
+        if len(v.lstrip("-")) > 4300:
+            raise ValueError("so nguyen qua dai")
+        return int(v)
+
     def so_huu_han(v):
         x = float(v)
         if not math.isfinite(x):
@@ -3392,9 +3397,19 @@ def _loi_dns_agy(raw: str) -> bool:
     if not raw.startswith("{") or not raw.endswith("}"):
         return False
     try:
-        loi = json.loads(raw, object_pairs_hook=khong_trung, parse_constant=int, parse_float=so_huu_han)
+        loi = json.loads(raw, object_pairs_hook=khong_trung, parse_constant=int,
+                         parse_float=so_huu_han, parse_int=so_nguyen)
     except (ValueError, RecursionError, OverflowError):
         return False
+    # Độ sâu mà json.loads nhận tùy bản Python. Không dùng đệ quy để
+    # kiểm lại và không suy nguyên nhân từ cây sâu hơn 64 tầng container.
+    stack = [(loi, 1)]
+    while stack:
+        node, depth = stack.pop()
+        if depth > 64:
+            return False
+        values = node.values() if isinstance(node, dict) else node
+        stack.extend((v, depth+1) for v in values if isinstance(v, (dict, list)))
     tin = loi.get("short_error")
     dns = "dial tcp: lookup oauth2.googleapis.com: no such host"
     return (loi.get("status") == "UNKNOWN" and loi.get("code_kind") == "grpc"

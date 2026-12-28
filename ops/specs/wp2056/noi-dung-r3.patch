@@ -1,0 +1,585 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index d1afb9d..7e854e6 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -695,6 +695,42 @@ def ref_tin(ten):
+     return {f"refs/heads/{t}" for t in ten if "\ufffd" not in t}
+ 
+ 
++def xoa_chi_doc(tep):
++    """Windows: xoá đúng tên `tep` dù nó chỉ đọc, qua handle của chính nó, KHÔNG đổi thuộc tính nào (tên khác của cùng nội dung giữ nguyên cờ).
++    Liên kết thì xoá chính liên kết; thư mục và junction bị Windows từ chối. Không xoá được thì ném OSError (wp2056)."""
++    import ctypes
++    from ctypes import wintypes as w
++    k = ctypes.WinDLL("kernel32", use_last_error=True)
++    k.CreateFileW.argtypes, k.CreateFileW.restype = [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE], w.HANDLE
++    k.SetFileInformationByHandle.argtypes, k.CloseHandle.argtypes = [w.HANDLE, ctypes.c_int, w.LPVOID, w.DWORD], [w.HANDLE]
++    h = k.CreateFileW(tep, 0x10000, 7, None, 3, 0x200000, None)     # DELETE; chia sẻ đủ; OPEN_EXISTING; OPEN_REPARSE_POINT
++    if h == w.HANDLE(-1).value:
++        raise ctypes.WinError(ctypes.get_last_error())
++    try:
++        if not k.SetFileInformationByHandle(h, 21, ctypes.byref(w.DWORD(0x13)), 4):     # DispositionInfoEx: DELETE | POSIX | IGNORE_READONLY
++            raise ctypes.WinError(ctypes.get_last_error())
++    finally:
++        k.CloseHandle(h)
++
++
++def go_clone(p):
++    """Gỡ clone `p` đã qua D8 và sao lưu: `rmtree` vốn định xoá đúng tên đang chặn và `xoa_chi_doc` không đổi thuộc tính nào nên không xét vị
++    trí; giữ điều kiện dưới `p` vì bộ bọc ngoài kho đổi tên thư mục trước, lỗi nêu tên khác (wp2056)."""
++    goc, da_thu = str(p) + os.sep, set()
++    while True:
++        try:
++            return shutil.rmtree(p)
++        except PermissionError as ex:
++            tep = ex.filename
++            if os.name != "nt" or not isinstance(tep, str) or not tep.startswith(goc) or tep in da_thu:
++                raise
++            da_thu.add(tep)
++            try:
++                xoa_chi_doc(tep)
++            except OSError as phu:
++                raise ex from phu
++
++
+ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+     head = git_ra(p, "rev-parse", "HEAD").strip()
+     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
+@@ -743,7 +779,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+             if rc != 0:
+                 raise OSError(e.decode("utf-8", "replace")[:200])
+         else:
+-            shutil.rmtree(p)
++            go_clone(p)
+     except OSError as ex:
+         bn.them("thu_muc", p, "loi", head, ban_va=ban_va, ghi_chu=str(ex)[:300])
+         return
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index f41f255..a302186 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -7,6 +7,9 @@ bọc để tiêm lỗi (lệch `ls-remote`, CAS, lỗi quyền). Đột biến
+ 
+ In đúng bốn dòng tổng: `CA: N/N dat` · `DOT BIEN: M/M bi giet dung ly do` · `TU KIEM PHAN HANG: DAT (K dot bien)` ·
+ `TONG: DAT`.
++
++Windows (wp2056): chạy từng ca bằng `--mot-ca`; đột biến đo trên Linux. Ca cần năng lực mà máy không có thì in
++`KHONG DO DUOC` kèm lý do, mã thoát 5; lượt đầy đủ tính ca ấy là không đạt.
+ """
+ from __future__ import annotations
+ 
+@@ -18,6 +21,7 @@ import json
+ import os
+ import re
+ import shutil
++import stat
+ import subprocess
+ import sys
+ import tarfile
+@@ -30,7 +34,7 @@ from unittest import mock
+ 
+ HERE = Path(__file__).resolve().parent
+ ROOT = HERE.parent
+-GIT_THAT = shutil.which("git")
++GIT_THAT = shutil.which("git") and os.path.abspath(shutil.which("git"))     # ca không cần git vẫn chạy được khi máy không có git
+ MA = {"don_rac": Path(os.environ.get("DON_RAC_MA") or HERE / "don_rac.py"),
+       "packet_loop": Path(os.environ.get("PACKET_LOOP_MA") or ROOT / ".claude/dev/packet_loop.py"),
+       "ci": Path(os.environ.get("CI_DANG_KY_MA") or ROOT / ".claude/dev/ci_dang_ky_test.py"),
+@@ -47,6 +51,10 @@ class TinHieuChotCa(AssertionError):
+     """Chỉ `bang()` ném lớp này ⇒ phân biệt giết thật (chốt) với chết vì lỗi vô can."""
+ 
+ 
++class KhongDoDuoc(Exception):
++    """Máy Windows thiếu một năng lực mà ca cần (wp2056): ca không tính là đạt."""
++
++
+ CA = {}
+ 
+ 
+@@ -141,9 +149,37 @@ if "push" in a and any(x.startswith(":refs/heads/") for x in a):
+         nhanh, cay = cas.split("|", 1)
+         subprocess.run([THAT, "-C", cay, "commit", "-q", "--allow-empty", "-m", "dua"], check=True)
+         subprocess.run([THAT, "-C", cay, "push", "-q", "origin", "HEAD:refs/heads/" + nhanh], check=True)
++if os.name == "nt":     # `execv` trên Windows trả quyền cho tiến trình cha trước khi git xong
++    sys.exit(subprocess.run([THAT, *a]).returncode)
+ os.execv(THAT, [THAT, *a])
+ '''
+ 
++# Chạy don_rac.py sau khi đổi `gh`, `git` trần trong chính tiến trình ấy thành bản giả theo đường dẫn tuyệt đối (wp2056): Windows không
++# chạy tệp không đuôi theo shebang, và không nền nào được rơi sang lệnh thật trong PATH. Thiếu bản giả thì thoát ngay với mã riêng.
++MA_THIEU_GIA = 97
++CHAY_MA = f"""import importlib.util as u, os, runpy, subprocess, sys
++BIN, MA, CHEN = sys.argv[1:4]
++class Popen(subprocess.Popen):
++    def __init__(self, args, *a, **k):
++        if isinstance(args, (list, tuple)) and args and args[0] in ("gh", "git"):
++            args = [sys.executable, "-B", os.path.join(BIN, args[0]), *args[1:]]
++            if not os.path.isfile(args[2]):
++                sys.audit("don_rac_test.thieu_gia", os.path.basename(args[2]))
++                os.write(2, b"thieu lenh gia " + os.path.basename(args[2]).encode())
++                os._exit({MA_THIEU_GIA})
++        super().__init__(args, *a, **k)
++subprocess.Popen = Popen
++sys.path[0] = os.path.dirname(MA)
++sys.argv[:4] = [MA]
++if not CHEN:
++    runpy.run_path(MA, run_name="__main__")
++s = u.spec_from_file_location("don_rac_ma", MA)
++m = u.module_from_spec(s)
++s.loader.exec_module(m)
++exec(CHEN)
++raise SystemExit(m.main(sys.argv[1:]))
++"""
++
+ 
+ NGAY_CU = "2001-01-01T00:00:00Z"   # wp1948: ngày committer mặc định của `Kho.nhanh`, đủ cũ để D6.tuoi không giữ
+ 
+@@ -157,6 +193,17 @@ def g(cay, *a, nhap=None, luc=None):
+     return r.stdout.decode().strip()
+ 
+ 
++class PopenGhim(subprocess.Popen):
++    """Cho mã don_rac.py chạy ngay trong tiến trình bộ kiểm, kể cả mô-đun nó nạp sau: `git` trần là GIT_THAT với ENV_GIT, `gh` bị cấm (wp2056)."""
++
++    def __init__(self, args, *a, **kw):
++        if isinstance(args, (list, tuple)) and args and args[0] in ("gh", "git"):
++            if args[0] == "gh":
++                raise RuntimeError("mã trong tiến trình gọi gh thật")
++            args, kw["env"] = [GIT_THAT, *args[1:]], {**(kw.get("env") or os.environ), **ENV_GIT}
++        super().__init__(args, *a, **kw)
++
++
+ ENV_GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
+            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+ 
+@@ -224,11 +271,8 @@ class Kho:
+     def chay(self, *a, ap=False, packet=None, dot=None, nha=None, land=None, rc_mong=None, them=(), cho_sap=False, chen=None, nhanh=()):
+         """`chen`: mã Python chạy trên mô-đun `m` đã nạp, trước `m.main` — ghim giờ hay tiêm lỗi (wp1948)."""
+         bn = self.t / f"bn{len(list(self.t.glob('bn*')))}.json"
+-        cmd = [sys.executable, "-B", MA["don_rac"], a[0], "--repo", REPO, "--remote", self.mc, "--guong", self.t / "guong",
+-               "--bien-nhan", bn, *a[1:], *them]
+-        if chen:
+-            cmd[2:3] = ["-c", "import importlib.util as u, sys\ns = u.spec_from_file_location('don_rac_ma', sys.argv[1])\n"
+-                        f"m = u.module_from_spec(s)\ns.loader.exec_module(m)\n{chen}\nraise SystemExit(m.main(sys.argv[2:]))", MA["don_rac"]]
++        cmd = [sys.executable, "-B", "-c", CHAY_MA, self.bin, MA["don_rac"], chen or "", a[0], "--repo", REPO, "--remote", self.mc,
++               "--guong", self.t / "guong", "--bien-nhan", bn, *a[1:], *them]
+         if ap:
+             cmd.append("--ap-dung")
+         if packet is not None:
+@@ -241,10 +285,14 @@ class Kho:
+             cmd += ["--nha-lease", nha]
+         if land is not None:
+             cmd += ["--land-pr", land]
+-        env = dict(os.environ, **ENV_GIT, PATH=f"{self.bin}{os.pathsep}{os.environ['PATH']}", GH_STATE=str(self.st_p),
+-                   DON_RAC_GIT_THAT=GIT_THAT, PYTHONDONTWRITEBYTECODE="1", **self.env_them)
++        env = {**os.environ, **ENV_GIT, "PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}", "GH_STATE": str(self.st_p),
++               "DON_RAC_GIT_THAT": GIT_THAT, "PYTHONDONTWRITEBYTECODE": "1", **self.env_them}
++        if os.name == "nt":
++            env.pop("PYTHONUTF8", None)      # don_rac.py chạy với bảng mã thật của máy
+         ghi_truoc, ref_truoc = sum(not x.startswith("GET ") for x in self.st["log"]), g(self.mc, "for-each-ref")
+         r = subprocess.run([str(x) for x in cmd], capture_output=True, env=env, cwd=self.t, timeout=240)
++        if r.returncode == MA_THIEU_GIA:
++            raise RuntimeError(r.stderr.decode()[-200:])
+         self.doc()
+         if b"Traceback (most recent call last)" in r.stderr and not cho_sap:
+             ghi = sum(not x.startswith("GET ") for x in self.st["log"]) - ghi_truoc + (g(self.mc, "for-each-ref") != ref_truoc)
+@@ -1049,6 +1097,15 @@ def p11_lich_dong_pr_da_gop_va_fork():
+ 
+ # ------------------------------------------------------------------ may
+ 
++def dat_gio(p, luc):
++    if os.utime in os.supports_follow_symlinks:
++        os.utime(p, (luc, luc), follow_symlinks=False)
++    elif p.is_symlink():
++        raise RuntimeError(f"nền này không đặt được giờ của symlink: {p}")
++    else:
++        os.utime(p, (luc, luc))
++
++
+ def dung_may(k, ten="c1", tu_nhanh="claude/wp7"):
+     goc = k.t / "kho_chinh"
+     if not goc.exists():
+@@ -1058,7 +1115,7 @@ def dung_may(k, ten="c1", tu_nhanh="claude/wp7"):
+     g(k.t, "clone", "-q", "-b", tu_nhanh, k.mc, c)
+     cu = time.time() - 3 * 86400
+     for p in c.rglob("*"):
+-        os.utime(p, (cu, cu), follow_symlinks=False)
++        dat_gio(p, cu)
+     os.utime(c, (cu, cu))
+     return goc, c
+ 
+@@ -1066,7 +1123,7 @@ def dung_may(k, ten="c1", tu_nhanh="claude/wp7"):
+ def lam_cu(thu):
+     cu = time.time() - 3 * 86400
+     for p in list(Path(thu).rglob("*")) + [Path(thu)]:
+-        os.utime(p, (cu, cu), follow_symlinks=False)
++        dat_gio(p, cu)
+ 
+ 
+ def chay_may(k, goc, ap=False, packet=None, giu=None, rc_mong=0, cho_sap=False, chen=None, nhanh=("claude/wp7",)):
+@@ -1286,7 +1343,12 @@ def m12b_symlink_ra_ngoai():
+         goc = k.t / "kho_chinh"
+         g(k.t, "clone", "-q", k.mc, goc)
+         (goc / "work").mkdir()
+-        (goc / "work/lien").symlink_to(ngoai)
++        try:
++            (goc / "work/lien").symlink_to(ngoai)
++        except OSError as e:
++            if getattr(e, "winerror", None) != 1314:     # 1314: tài khoản Windows không có quyền tạo symlink
++                raise
++            raise KhongDoDuoc("tài khoản này không có quyền tạo symlink") from None
+         _, d, _ = chay_may(k, goc, ap=True)
+         bang(ngoai.exists() and (ngoai / "f_x").exists(), f"gỡ đích symlink ngoài gốc: {d['muc']}")
+         bang(tt(d, "thu_muc", goc / "work/lien") == ("giu", "D8.symlink"), f"{d['muc']}")
+@@ -1363,6 +1425,27 @@ def m13f_lon_gom_bi_bo_qua():
+         bang(tt(d, "thu_muc", c) == ("chuyen_lich", "D8.lon") and c.exists(), f"{d['muc']}")
+ 
+ 
++# Ghi lỗi mà `shutil.rmtree` ném, đọc thẳng từ ngoại lệ ngay lúc ấy (wp2056): tệp vướng có phải tệp chỉ đọc trong `.git/objects` của clone.
++GHI_LOI_GO = """import os, stat
++goc_rmtree = m.shutil.rmtree
++def rmtree_ghi(p, *a, **kw):
++    try:
++        return goc_rmtree(p, *a, **kw)
++    except OSError as e:
++        noi = "chỗ khác"
++        try:
++            trong = os.path.join(os.path.realpath(p, strict=True), ".git", "objects") + os.sep
++            st = os.lstat(e.filename)
++            if os.path.realpath(e.filename, strict=True).startswith(trong) and stat.S_ISREG(st.st_mode) and not st.st_mode & stat.S_IWRITE:
++                noi = "tệp chỉ đọc trong .git/objects"
++        except (OSError, TypeError):
++            pass
++        open({tep!r}, "w", encoding="utf-8").write(f"winerror={{getattr(e, 'winerror', None)}}, vướng {{noi}}")
++        raise
++m.shutil.rmtree = rmtree_ghi
++"""
++
++
+ @ca
+ def m14_sao_luu_phuc_hoi_du():
+     with kho() as k:
+@@ -1374,9 +1457,11 @@ def m14_sao_luu_phuc_hoi_du():
+         (c / "moi.txt").write_text("moi\n")
+         anh = {p.relative_to(c).as_posix(): p.read_bytes() for p in c.rglob("*") if p.is_file() and ".git" not in p.relative_to(c).parts}
+         lam_cu(c)
+-        _, d, _ = chay_may(k, goc, ap=True)
+-        m = k.muc(d, "thu_muc", str(c))[0]
+-        bang(m["trang_thai"] == "da_lam" and not c.exists() and m["ban_va"], f"{m}")
++        rc, d, loi = chay_may(k, goc, ap=True, rc_mong=None, chen=GHI_LOI_GO.format(tep=str(k.t / "loi_go")))
++        bang(d is not None, f"rc={rc}, không có biên nhận: {loi[-300:]}")
++        muc = k.muc(d, "thu_muc", str(c))
++        bang(len(muc) == 1 and muc[0]["ban_va"], f"rc={rc}: {muc} {loi[-300:]}")
++        m = muc[0]
+         bv = Path(m["ban_va"]) / "c1"
+         with tempfile.TemporaryDirectory() as tam:
+             tam = Path(tam)
+@@ -1390,6 +1475,161 @@ def m14_sao_luu_phuc_hoi_du():
+         bang(moi == anh, f"phục hồi lệch: {sorted(set(moi) ^ set(anh))}")
+         bang(sorted(json.loads((bv / "manifest.json").read_text())) ==
+              sorted(["diff.patch", "status.txt", "untracked.lst", "untracked.tar.gz"]), "manifest thiếu")
++        go = (k.t / "loi_go").read_text(encoding="utf-8") if (k.t / "loi_go").exists() else "không rõ vướng gì"
++        bang(rc == 0 and m["trang_thai"] == "da_lam" and not c.exists(), f"sao lưu đủ nhưng không gỡ được, rc={rc}, {go}: {m}")
++
++
++@ca
++def m14d_go_clone_xoa_dung_ten_dang_chan():
++    """wp2056: `go_clone` xoá đúng tên dưới clone đang chặn `rmtree` ở mọi vị trí trong clone, giữ nguyên nội dung và cờ chỉ đọc của liên kết
++    cứng bên ngoài; tên ngoài clone, `posix`, `None`/bytes, tên lặp (một tên hay hai tên luân phiên) và lỗi phụ từ `xoa_chi_doc` đều giữ lỗi gốc."""
++    spec = importlib.util.spec_from_file_location("don_rac_w", MA["don_rac"])
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    la_nt = os.name == "nt" and os.sep == "\\"
++    rmtree_that, xoa_that = shutil.rmtree, m.xoa_chi_doc
++    doc = lambda p: not os.lstat(p).st_mode & stat.S_IWRITE
++
++    def ro(p, nd="1"):
++        p.parent.mkdir(parents=True, exist_ok=True)
++        p.write_text(nd, encoding="utf-8")
++        p.chmod(0o444)
++        return p
++
++    def rmtree_windows(p):
++        for d, ds, ts in os.walk(p, topdown=False):
++            for x in (os.path.join(d, t) for t in ts + [y for y in ds if os.path.islink(os.path.join(d, y))]):
++                if doc(x):
++                    raise PermissionError(13, "Access is denied", x)
++                os.unlink(x)
++            os.rmdir(d)
++
++    def thu(c, rmtree_fn, he="nt", xoa_fn=None, canh_xoa=True):
++        da_xoa = []
++        xoa_gia = xoa_fn or (lambda tep: (da_xoa.append(tep), (xoa_that if la_nt else os.unlink)(tep)))
++        cm_he = contextlib.nullcontext() if la_nt and he == "nt" else mock.patch.object(m.os, "name", he)
++        cm_xoa = contextlib.nullcontext() if la_nt and not canh_xoa and xoa_fn is None else mock.patch.object(m, "xoa_chi_doc", xoa_gia)
++        with mock.patch.object(shutil, "rmtree", rmtree_fn), cm_he, cm_xoa:
++            try:
++                m.go_clone(c)
++                return None, da_xoa
++            except Exception as e:
++                return e, da_xoa
++
++    with tempfile.TemporaryDirectory(prefix="don_rac_m14d_") as tam:
++        t = Path(tam).resolve()
++        c, goi = t / "c1", []
++        ds_tep = (".git/objects/ab/y", ".git/objects/pack/z", ".git/modules/s/objects/ab/t", "theo_doi")
++        for x in ds_tep:
++            ro(c / x, "du-lieu")
++        lk_ngoai = t / "lk_ngoai"
++        os.link(c / ".git/objects/ab/y", lk_ngoai)
++        loi, da_xoa = thu(c, lambda p, *a, **kw: (goi.append((a, kw)), (rmtree_that if la_nt else rmtree_windows)(p))[1], canh_xoa=False)
++        bang(loi is None and not c.exists(), f"không gỡ hết clone có tệp chỉ đọc: {loi!r}")
++        bang(goi and all(x == ((), {}) for x in goi), f"rmtree phải nhận đúng một đối số: {goi}")
++        bang(la_nt or len(da_xoa) == len(ds_tep), f"số lần gọi xoa_chi_doc lệch: {da_xoa}")
++        bang(lk_ngoai.exists() and lk_ngoai.read_text(encoding="utf-8") == "du-lieu" and doc(lk_ngoai), "liên kết cứng ngoài mất nội dung hay cờ")
++        (c2 := t / "c2").mkdir()
++        for ngoai in (ro(t / "canh_clone"), ro(Path(f"{c2}-canh"))):
++            ex_ngoai = PermissionError(13, "Access is denied", str(ngoai))
++            loi, da_xoa = thu(c2, lambda p, *a, _n=ngoai, _e=ex_ngoai, **kw: (_ for _ in ()).throw(_e) if _n.exists() else None)
++            bang(loi is ex_ngoai and ngoai.exists() and doc(ngoai) and not da_xoa, f"ngoài clone {ngoai}: {loi!r} {da_xoa}")
++        tep_p = ro(t / "c3/.git/objects/ab/y")
++        ex_posix = PermissionError(13, "Access is denied", str(tep_p))
++        loi, da_xoa = thu(t / "c3", lambda p, *a, **kw: (_ for _ in ()).throw(ex_posix) if tep_p.exists() else None, he="posix")
++        bang(loi is ex_posix and tep_p.exists() and doc(tep_p) and not da_xoa, f"posix không ném nguyên: {loi!r} {da_xoa}")
++        for ex_la in (PermissionError(13, "Access is denied"), PermissionError(13, "Access is denied", os.fsencode(str(tep_p)))):
++            loi, da_xoa = thu(t / "c3", mock.Mock(side_effect=ex_la))
++            bang(loi is ex_la and not da_xoa, f"tên {ex_la.filename!r} không ném nguyên: {loi!r} {da_xoa}")
++        c4 = t / "c4"
++        for ds_ten, mong_lan in (([c4 / "a"], 2), ([c4 / "a", c4 / "b"], 3)):
++            dem, ex_cuoi = [], [None]
++
++            def rmtree_lap(p, *a, _ds=ds_ten, _dem=dem, _ex=ex_cuoi, **kw):
++                _dem.append(1)
++                if len(_dem) > 10:
++                    raise RuntimeError("lặp quá 10 lần")
++                tep_lap = _ds[(len(_dem) - 1) % len(_ds)]
++                if not tep_lap.exists():
++                    ro(tep_lap)
++                _ex[0] = PermissionError(13, "Access is denied", str(tep_lap))
++                raise _ex[0]
++
++            loi, _ = thu(c4, rmtree_lap, canh_xoa=False)
++            bang(len(dem) == mong_lan and loi is ex_cuoi[0], f"lặp {len(ds_ten)} tên: gọi {len(dem)}/{mong_lan}, lỗi={loi!r}")
++        (c5 := t / "c5").mkdir()
++        for phu in (FileNotFoundError(2, "No such file"), PermissionError(32, "Sharing violation")):
++            ex_dau = PermissionError(13, "Access is denied", str(c5 / "mo"))
++            loi, _ = thu(c5, mock.Mock(side_effect=ex_dau), xoa_fn=mock.Mock(side_effect=phu))
++            bang(loi is ex_dau and loi.__cause__ is phu, f"mất lỗi gốc hay __cause__: {loi!r} cause={getattr(loi, '__cause__', None)!r}")
++
++
++@ca
++def m14e_xoa_chi_doc_khong_doi_thuoc_tinh():
++    """wp2056: `xoa_chi_doc` mở đúng handle với `DELETE` (0x10000) và `OPEN_REPARSE_POINT` (0x200000), xoá qua `FileDispositionInfoEx`
++    (21, 0x13, 4 byte), luôn đóng handle cả khi xoá hỏng, mở hỏng thì không gọi tiếp; trên Windows thật kiểm thêm hardlink, symlink, thư mục."""
++    import ctypes
++    from ctypes import wintypes as w
++    spec = importlib.util.spec_from_file_location("don_rac_xoa", MA["don_rac"])
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++
++    def thu_gia(h_tra, dat_tra, ma_loi=5):
++        dll, mo, dat, dong = [], [], [], []
++        k = SimpleNamespace(
++            CreateFileW=mock.Mock(side_effect=lambda *a: (mo.append(a), h_tra)[1]),
++            SetFileInformationByHandle=mock.Mock(side_effect=lambda h, lop, p, d: (dat.append((h, lop, p._obj.value, d)), dat_tra)[1]),
++            CloseHandle=mock.Mock(side_effect=lambda h: (dong.append(h), 1)[1]),
++        )
++        with mock.patch.object(ctypes, "WinDLL", lambda ten, **kw: (dll.append((ten, kw)), k)[1], create=True), \
++                mock.patch.object(ctypes, "WinError", lambda ma: OSError(ma, f"gia {ma}"), create=True), \
++                mock.patch.object(ctypes, "get_last_error", lambda: ma_loi, create=True):
++            try:
++                m.xoa_chi_doc("D:\\c\\tep")
++                loi = None
++            except Exception as e:
++                loi = e
++        return k, dll, mo, dat, dong, loi
++
++    k, dll, mo, dat, dong, loi = thu_gia(42, 1)
++    bang(loi is None and dll == [("kernel32", {"use_last_error": True})], f"gọi WinDLL sai: {loi!r} {dll}")
++    bang(k.CreateFileW.argtypes == [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE]
++         and k.CreateFileW.restype is w.HANDLE, "sai argtypes/restype của CreateFileW")
++    bang(k.SetFileInformationByHandle.argtypes == [w.HANDLE, ctypes.c_int, w.LPVOID, w.DWORD]
++         and k.CloseHandle.argtypes == [w.HANDLE], "sai argtypes của SetFileInformationByHandle/CloseHandle")
++    bang(mo == [("D:\\c\\tep", 0x10000, 7, None, 3, 0x200000, None)] and not (mo[0][5] & 0x2000000), f"sai đối số mở: {mo}")
++    bang(dat == [(42, 21, 0x13, 4)] and dong == [42], f"sai đối số xoá hay đóng handle: {dat} {dong}")
++    _, _, _, dat_h, dong_h, loi_xoa = thu_gia(42, 0, 32)
++    bang(isinstance(loi_xoa, OSError) and loi_xoa.errno == 32 and dat_h == [(42, 21, 0x13, 4)] and dong_h == [42],
++         f"xoá hỏng phải ném OSError và đóng handle đúng 1 lần: {loi_xoa!r} {dat_h} {dong_h}")
++    _, _, _, dat_m, dong_m, loi_mo = thu_gia(w.HANDLE(-1).value, 1, 2)
++    bang(isinstance(loi_mo, OSError) and loi_mo.errno == 2 and not dat_m and not dong_m,
++         f"mở hỏng phải ném OSError và không gọi hai hàm sau: {loi_mo!r} {dat_m} {dong_m}")
++    if os.name == "nt":
++        doc = lambda p: not os.lstat(p).st_mode & stat.S_IWRITE
++        with tempfile.TemporaryDirectory(prefix="don_rac_m14e_") as tam:
++            t = Path(tam).resolve()
++            a, ngoai = t / "a", t / "ngoai"
++            a.write_text("x", encoding="utf-8"), a.chmod(stat.S_IREAD), os.link(a, ngoai)
++            m.xoa_chi_doc(str(a))
++            bang(not a.exists() and ngoai.exists() and ngoai.read_text(encoding="utf-8") == "x" and doc(ngoai), "hardlink ngoài mất hay mất cờ")
++            dich, lk = t / "dich", t / "lk"
++            dich.write_text("y", encoding="utf-8"), dich.chmod(stat.S_IREAD)
++            try:
++                lk.symlink_to(dich)
++            except OSError as e:
++                if getattr(e, "winerror", None) != 1314:
++                    raise
++                raise KhongDoDuoc("tài khoản này không có quyền tạo symlink") from None
++            m.xoa_chi_doc(str(lk))
++            bang(not os.path.lexists(lk) and dich.exists() and doc(dich), "symlink chưa xoá hay đụng đích")
++            (tm := t / "tm").mkdir(), (tm / "con").write_text("1", encoding="utf-8")
++            try:
++                m.xoa_chi_doc(str(tm))
++                loi_tm = None
++            except Exception as e:
++                loi_tm = e
++            bang(isinstance(loi_tm, OSError) and tm.is_dir() and (tm / "con").exists(), f"thư mục không bị từ chối: {loi_tm!r}")
+ 
+ 
+ @ca
+@@ -1436,7 +1676,7 @@ def m16_thu_muc_thuong():
+         g(k.t, "clone", "-q", k.mc, goc)
+         (goc / "work/t1").mkdir(parents=True)
+         (goc / "work/t1/.don-rac.json").write_text('{"packet_issue": 9}')
+-        (goc / "work/t1/du_lieu.txt").write_text("quy\n")
++        (goc / "work/t1/du_lieu.txt").write_bytes(b"quy\n")
+         (goc / "work/t2").mkdir()
+         (goc / "work/t2/.don-rac.json").write_text('{"packet_issue": "9"}')
+         lam_cu(goc / "work")
+@@ -1550,6 +1790,92 @@ def x19_ma_thoat():
+         k.chay("nhanh", rc_mong=3)
+ 
+ 
++# Nạp trước mọi tiến trình Python của ca `x20` qua PYTHONPATH: ghi tiến trình được phóng và, từ lúc phát hiện thiếu bản giả, MỌI sự kiện audit
++# của Python. Sau dấu ấy tiến trình chỉ được thoát, nên một sự kiện bất kỳ (phóng lệnh kiểu gì, mở tệp, nối mạng) cũng là chạy tiếp.
++SO_PHONG = """import json, os, sys
++DAU, PHONG = "don_rac_test.thieu_gia", ("subprocess.Popen", "os.system", "os.exec", "os.spawn", "os.posix_spawn", "os.startfile")
++dang_ghi, sau_dau = [], []
++def ghi(ten, a):
++    if dang_ghi or not (sau_dau or ten == DAU or ten in PHONG):
++        return
++    dang_ghi.append(1)
++    if ten == DAU:
++        sau_dau.append(1)
++    i = 1 if ten in ("subprocess.Popen", "os.spawn") else 0
++    x = a[i] if len(a) > i else ""
++    if isinstance(x, (list, tuple)):
++        x = x[0] if x else ""
++    giai = lambda v: os.fsdecode(v) if isinstance(v, (str, bytes, os.PathLike)) else str(v)
++    e = a[0] if ten == "subprocess.Popen" and a else None
++    with open({tep!r}, "a", encoding="utf-8") as f:
++        f.write(json.dumps([ten, giai(x), None if e is None else giai(e)]) + "\\n")     # chuỗi ghi trọn dòng; danh sách ghi phần tử đầu
++    dang_ghi.clear()
++sys.addaudithook(ghi)
++"""
++
++
++@ca
++def x20_lenh_gia_mat_thi_dung():
++    """wp2056: don_rac.py chỉ gặp `gh`, `git` giả, dù lệnh khác đứng đầu PATH; bản giả mất, kể cả giữa hai lần chạy, thì dừng ngay."""
++    cho_phep = [e for e in (sys.executable, GIT_THAT) if e]
++    hop_le = lambda d: (
++        d[0] in ("subprocess.Popen", "os.exec", "os.posix_spawn")
++        and any(d[1] == e or d[1].startswith(subprocess.list2cmdline([e]) + " ") for e in cho_phep)
++        and (d[0] != "subprocess.Popen" or d[2] is None or d[2] in cho_phep)
++    )
++    for ten in ("gh", "git"):
++        for lan in (0, 1):
++            for chen in (None, "pass"):
++                with kho() as k:
++                    la, so = k.t / "la", k.t / "so"
++                    la.mkdir()
++                    (la / "sitecustomize.py").write_text(SO_PHONG.format(tep=str(so)), encoding="utf-8")
++                    k.env_them = {"PATH": f"{la}{os.pathsep}{os.environ['PATH']}", "PYTHONPATH": str(la)}
++                    for x in ("gh", "git"):     # lệnh lạ vô hại mà nền này thật sự chạy được bằng tên trần, để chốt hỏng cũng không tới lệnh thật
++                        if os.name == "nt":
++                            shutil.copy(Path(os.environ["SystemRoot"]) / "System32/hostname.exe", la / f"{x}.exe")
++                        else:
++                            (la / x).write_text(f"#!{sys.executable}\nprint('la')\n")
++                            (la / x).chmod(0o755)
++                        so.unlink(missing_ok=True)
++                        ra = [subprocess.run([sys.executable, "-c", "import subprocess, sys\nsubprocess.run([sys.argv[1]])", y], capture_output=True,
++                                             env={**os.environ, **k.env_them}).stdout for y in (x, str(la / (x + ".exe" * (os.name == "nt"))))]
++                        thay = [json.loads(y) for y in so.read_text(encoding="utf-8").splitlines()] if so.exists() else []
++                        if not ra[0] or ra[0] != ra[1] or ["subprocess.Popen", x] not in [y[:2] for y in thay]:
++                            raise RuntimeError(f"`{x}` trần không ra lệnh lạ của ca, hay sổ không thấy nó")
++                    so.unlink()
++                    for _ in range(lan):
++                        k.chay("nhanh", rc_mong=0, chen=chen)
++                    cu, log = len(list(k.t.glob("bn*"))), k.doc()["log"]
++                    bang(bool(log) == bool(lan), f"{log}")
++                    (k.bin / ten).unlink()
++                    try:
++                        loi = str(k.chay("nhanh", chen=chen))
++                    except RuntimeError as e:
++                        loi = str(e)
++                    noi = f"{ten} lần {lan} chen {chen}"
++                    bang(loi == f"thieu lenh gia {ten}", f"{noi}: không dừng: {loi!r}")
++                    phong = [json.loads(y) for y in so.read_text(encoding="utf-8").splitlines()]
++                    bang([i for i, x in enumerate(phong) if x[0] == "don_rac_test.thieu_gia"] == [len(phong) - 1], f"{noi}: vẫn chạy tiếp sau khi thiếu: {phong[-3:]}")
++                    ngoai = [x for x in phong[:-1] if not hop_le(x)]
++                    bang(len(list(k.t.glob("bn*"))) == cu and not ngoai, f"{noi}: gọi lệnh ngoài danh sách: {ngoai}")
++
++
++@ca
++def x21_khong_do_duoc_khong_phai_dat():
++    """wp2056: thiếu quyền tạo symlink (1314) là không đo được: mã 5 kèm lý do, và lượt đầy đủ vẫn đỏ; lỗi khác là hỏng."""
++    e, m12b = OSError("gia"), "m12b_symlink_ra_ngoai"
++    for ma, mong, dau in ((1314, 5, "KHONG DO DUOC"), (5, 4, "HONG")):
++        e.winerror = ma
++        gia = {"DOT_BIEN": DOT_BIEN[:1], "TU_KIEM": (), "chay_dot_bien": lambda *_: ("GIET", "")}
++        for argv, rc_mong, dong in ((["--mot-ca", m12b], mong, None), ([], 1, {"CA: 1/2 dat", "TONG: DO"})):
++            with mock.patch.dict(CA, {"n02_guong_chu_quyen": lambda: None, m12b: CA[m12b]}, clear=True), mock.patch.dict(globals(), gia), \
++                    mock.patch.object(Path, "symlink_to", side_effect=e), contextlib.redirect_stdout(io.StringIO()) as o:
++                rc = main(argv)
++            ra = o.getvalue()
++            bang(rc == rc_mong and f"{dau}:{m12b}:" in ra and (dong or set()) <= set(ra.splitlines()), f"{ma} {argv}: rc={rc} {ra}")
++
++
+ # ------------------------------------------------------------------ cổng D5 (kiem-dong-wp H20–H21)
+ 
+ def nap_pl():
+@@ -1916,7 +2242,8 @@ def z01_guong_lech_thi_do_lai():
+                 dung.clear()
+                 bn.unlink(missing_ok=True)
+                 dong = [str(y) for y in ("don_rac.py", lenh, "--repo", REPO, "--remote", k.mc, "--guong", k.t / "guong", "--bien-nhan", bn, *ds)]
+-                with contextlib.redirect_stderr(io.StringIO()) as loi, mock.patch.object(sys, "argv", dong):
++                with contextlib.redirect_stderr(io.StringIO()) as loi, mock.patch.object(sys, "argv", dong), \
++                        mock.patch.object(subprocess, "Popen", PopenGhim), mock.patch.dict(os.environ, PATH=str(k.t)):   # PATH không có git nào
+                     rc = m.main()
+                 dat, o = not hong and lech < toi_da, f"{lenh} {' '.join(y for y in map(str, ds) if y in CO_CHE_DO)} {kieu} lệch {lech} hỏng {hong!r}: "
+                 mong = "FLR" * min(lech + (not hong), toi_da) + "FLR"[:"FLR".index(hong) + 1 if hong else 0]
+@@ -1939,6 +2266,17 @@ def z01_guong_lech_thi_do_lai():
+ 
+ 
+ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
++    ("chi_doc_khong_xoa", "don_rac", "                xoa_chi_doc(tep)\n", "                pass\n", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_ca_linux", "don_rac", "os.name != \"nt\" or ", "", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_bo_duoi_p", "don_rac", "not tep.startswith(goc) or ", "", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_bo_kieu_str", "don_rac", "not isinstance(tep, str) or ", "", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_bo_da_thu", "don_rac", " or tep in da_thu:", ":", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_chi_nho_gan_nhat", "don_rac", "            da_thu.add(tep)\n", "            da_thu = {tep}\n", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_mat_loi_goc", "don_rac", "                raise ex from phu\n", "                raise\n", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_doi_loi_goi", "don_rac", "return shutil.rmtree(p)", "return shutil.rmtree(p, onexc=None)", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_thieu_bo_qua_chi_doc", "don_rac", "w.DWORD(0x13)", "w.DWORD(0x03)", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"),
++    ("chi_doc_theo_lien_ket", "don_rac", ", 0x200000, None)", ", 0, None)", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"),
++    ("chi_doc_quen_dong_handle", "don_rac", "    finally:\n        k.CloseHandle(h)\n", "        k.CloseHandle(h)\n    finally:\n        pass\n", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"),
+     ("z_dung_ban_sao_guong_cu", "don_rac", "        self.g = dung_guong(a)", "        self.g = dung_guong(a)\n        cu = Path(f\"{self.g}-cu\")\n        shutil.rmtree(cu, ignore_errors=True)\n        shutil.copytree(self.g, cu)\n        git_ra(cu, \"update-ref\", \"-d\", \"refs/heads/x\")\n        self.g = cu", "z01_guong_lech_thi_do_lai"),
+     ("z_do_mot_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1)", "z01_guong_lech_thi_do_lai"),
+     ("z_do_hai_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" else 2)", "z01_guong_lech_thi_do_lai"),
+@@ -2368,12 +2706,16 @@ def chay_ca(ten):
+         CA[ten]()
+     except TinHieuChotCa as e:
+         return 3, f"DO:{ten}:{e}"
++    except KhongDoDuoc as e:
++        return 5, f"KHONG DO DUOC:{ten}:{e}"
+     except Exception as e:
+         return 4, f"HONG:{ten}:{type(e).__name__}: {e}"
+     return 0, ""
+ 
+ 
+ def main(argv):
++    if os.name == "nt" and not sys.flags.utf8_mode:     # bảng mã mặc định của máy Việt là cp1258
++        return subprocess.run([sys.executable, "-B", str(HERE / "don_rac_test.py"), *argv], env=dict(os.environ, PYTHONUTF8="1")).returncode
+     if len(argv) == 2 and argv[0] == "--mot-ca" and argv[1] in CA:
+         rc, dong = chay_ca(argv[1])
+         print(dong)

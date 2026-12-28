@@ -16,6 +16,8 @@ GOC_X20 = '                os.write(2, b"thieu lenh gia'
 SUA = [('args[0] in ("gh", "git"):\n            args = [sys', 'args[0] in ():\n            args = [sys', X20, 3, "DO:"), ("if not os.path.isfile(args[2]):", "if False:", X20, 3, "DO:"),
        (TRUOC_X20, "                os.system('gh')\\n" + TRUOC_X20, X20, 3, "gọi lệnh ngoài danh sách"),
        (TRUOC_X20, "                os.system('exit 0')\\n" + TRUOC_X20, X20, 3, "gọi lệnh ngoài danh sách"),
+       (TRUOC_X20, '                subprocess.run([sys.executable, "-c", "pass"], executable=os.path.join(os.path.dirname(BIN), "la", "gh"))\n'
+        + TRUOC_X20, X20, 3, "gọi lệnh ngoài danh sách"),
        (GOC_X20, '                if args[2].endswith("git"): super().__init__([sys.executable, "-B", os.path.join(BIN, "gh"), "api", "-X", "GET", "repos/o/r"]); self.wait()\n'
         + GOC_X20, X20, 3, "vẫn chạy tiếp sau khi thiếu"),
        (GOC_X20, "                os.system('exit 0')\\n" + GOC_X20, X20, 3, "vẫn chạy tiếp sau khi thiếu"),

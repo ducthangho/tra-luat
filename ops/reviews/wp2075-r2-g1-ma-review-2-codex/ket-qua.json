@@ -1,0 +1,167 @@
+{
+  "verdict_lop": {
+    "schema": "verdict_lop.v1",
+    "packet_id": "wp2075",
+    "loai": "ma",
+    "luot": 2,
+    "doi_tuong": "9ee4af91e7a91d689b64883476b6d1d28adf7326",
+    "luc": "2026-12-28T00:45:45Z",
+    "reviewer": {
+      "provider": "codex",
+      "model_family": "openai"
+    },
+    "nguon": "ma2/ket-qua.json",
+    "ket_luan": "changes_requested",
+    "findings": [
+      {
+        "id": "F1",
+        "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+        "muc": "P2"
+      }
+    ],
+    "bang_lop": [
+      {
+        "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+        "finding_ids": [
+          "F1"
+        ],
+        "trang_thai": "mo",
+        "muc_cao_nhat_con_mo": "P2"
+      },
+      {
+        "class_slug": "so-sanh-dau-vao-mat-kieu-va-thu-tu",
+        "finding_ids": [],
+        "trang_thai": "dong",
+        "muc_cao_nhat_con_mo": null
+      }
+    ],
+    "doi_chieu": [
+      {
+        "finding_id_truoc": "F1",
+        "class_slug": "phan-chung-kiem-bi-che-boi-xac-nhan-sai",
+        "nhan": "VÁ HỜ",
+        "bang_chung": "Đối chiếu ma-1 tại 60ba7f3274b26b1590cbd2c71672ff892e87ae88. Trên HEAD hiện tại, mutant bỏ bước lập lại kế hoạch khi tuần tự hóa được đã làm đỏ đúng 14 ca bằng ChotDo, gồm f1_chuan_hoa và f2_trang_thai. Tuy nhiên, hai mutant độc lập chỉ ép chuỗi số thành int trong kiem_ke_hoach cho ttl và tao_luc đều vượt 24/24 ca, không skip. Ba mutant khác tự sửa verified, watch_stale hoặc status trong bản sao yêu cầu hiện tại cũng vượt 24/24 ca và nhận xác nhận cũ khi chỉ trường tương ứng đã trôi. Các phép thử vẫn có thể đỏ do byte hoặc mã không khớp, che việc hàm kiểm chấp nhận đầu vào sai."
+      },
+      {
+        "finding_id_truoc": "F2",
+        "class_slug": "so-sanh-dau-vao-mat-kieu-va-thu-tu",
+        "nhan": "ĐÃ VÁ THẬT",
+        "bang_chung": "Đối chiếu ma-1 tại 60ba7f3274b26b1590cbd2c71672ff892e87ae88. Đã đọc _chup, _so_sanh_sao, _goi và _loi. Phép so đệ quy kiểm kiểu chính xác, thứ tự items, độ dài và giá trị. Chạy lại độc lập mutant đổi verified từ int thành bool trước ValueError làm đỏ cau_truc_va_mien. Mutant chuyển key xuống cuối dict trước khi hàm kiểm trả thành công làm đỏ 15 ca. Sáu mutant mới về kiểu, thứ tự và memoryview đều làm đỏ ca đích bằng ChotDo khi chạy riêng. Bộ nền 24/24 xanh, không skip, kể cả đối chứng đảo thứ tự dict vẫn sinh cùng byte."
+      }
+    ]
+  },
+  "chi_tiet": {
+    "neo": {
+      "revision": 2,
+      "generation": 1,
+      "lease_id": "wp2075-r2-g1-antigravity",
+      "base_sha": "125fca1122cca342f62256484c9a2b18934fd5e0",
+      "reviewed_sha": "9ee4af91e7a91d689b64883476b6d1d28adf7326",
+      "tree": "8adca60bbfc366917747974479b03fe3513b9ed8",
+      "spec_sha256": "fa1daf0c49ec5482d9bba476cf2d3ed787c06a8b961910562d7a532f6877c906",
+      "spec_blob": "338e291eb02e91b195088e5501f11556345443d1",
+      "write_set_hash": "3a8dceb31e1814dc32d75edaf8086bb485997c7f12eaf3b57f4762e851f0aa3a",
+      "review_class": "sensitive",
+      "executor": "google_antigravity",
+      "reviewer_provider": "openai_codex",
+      "execution_surface": "codex_cli",
+      "transport": "machine/local",
+      "ly_do_luot_hai": "Đối chiếu F1, F2 sau khi cập nhật cả hai tệp kiểm thử và quét lại toàn bộ A1–A5."
+    },
+    "findings": [
+      {
+        "id": "F1",
+        "muc": "P2",
+        "vi_tri": [
+          "ops/tool_manager/test_ke_hoach.py:45-54",
+          "ops/tool_manager/test_ke_hoach.py:104-105",
+          "ops/tool_manager/test_ke_hoach.py:174-179",
+          "ops/tool_manager/test_ke_hoach.py:198-205",
+          "ops/tool_manager/test_dot_bien_ke_hoach.py:14-18",
+          "ops/tool_manager/test_dot_bien_ke_hoach.py:59-60"
+        ],
+        "yeu_cau": "A2 từ chối chuỗi số. A3 cấm tự sửa yêu cầu hiện tại. A4 yêu cầu phản chứng mọi miền và giữ nguyên byte cùng mã cũ khi thay riêng từng trường hiện tại.",
+        "van_de": "Khi tao_luc hoặc ttl là chuỗi số, _mau_kiem giữ nguyên b\"{}\" và mã của nó. Hàm kiểm có thể ép kiểu trái hợp đồng rồi từ chối vì byte không khớp. Với verified, watch_stale và status, các ca âm dựng byte từ chính dữ liệu sai, còn test_troi_xac_nhan chưa thay riêng ba trường này trên xác nhận hợp lệ cũ. Hàm kiểm có thể tự sửa trường sai rồi từ chối vì byte đã dựng khác byte sau khi sửa.",
+        "phan_chung": [
+          {
+            "bien_the": "Chỉ thêm if type(ttl) is str: ttl = int(ttl) trước lời gọi lap_ke_hoach trong kiem_ke_hoach.",
+            "ket_qua": "24/24 xanh, không skip. Với xác nhận hợp lệ cho tao_luc=0, ttl=60, bay_gio=1, truyền ttl=\"60\" vẫn nhận chính bytes."
+          },
+          {
+            "bien_the": "Chỉ thêm if type(tao_luc) is str: tao_luc = int(tao_luc) tại cùng vị trí.",
+            "ket_qua": "24/24 xanh, không skip. Với cùng xác nhận hợp lệ, truyền tao_luc=\"0\" vẫn nhận chính bytes."
+          },
+          {
+            "bien_the": "Ba mutant độc lập trong hàm kiểm tạo bản sao từng mục rồi lần lượt đặt verified=True, watch_stale=False hoặc tính lại status từ hai phiên bản. Giữ nguyên hàm lập và các phép so byte, mã, thời gian.",
+            "ket_qua": "Từng mutant đều vượt 24/24 ca, không skip. Với mục hợp lệ có hai phiên bản bằng nhau, thay riêng verified=False, watch_stale=True hoặc status=\"update_available\" và giữ xác nhận cũ đều được mutant tương ứng chấp nhận."
+          }
+        ],
+        "quet_lop": "Đã rà toàn bộ nơi gọi loi_ca_hai, các ca kiểm byte, mã, thời gian, trôi yêu cầu và các mutant mới. Bản vá đã xử lý trường hợp bỏ kiểm bất biến nhưng vẫn tuần tự hóa nguyên dữ liệu sai. Khoảng trống còn lại xuất hiện khi hàm kiểm ép kiểu hoặc tự sửa dữ liệu về một biểu diễn hợp lệ. Đây là cùng cơ chế xác nhận không phù hợp che nguyên nhân từ chối của F1.",
+        "goi_y_va": "Bổ sung một helper giữ byte và mã của đầu vào hợp lệ, sau đó thay riêng một tham số hoặc một trường hiện tại và đòi ValueError từ hàm kiểm. Dùng cùng helper cho chuỗi số, các giá trị có thể bị ép kiểu và các trường bị tự sửa. Giữ các ca dựng byte từ dữ liệu sai để tiếp tục bắt nhánh bỏ kiểm bất biến.",
+        "kiem_thu_hoi_quy": "Chạy riêng năm mutant nêu trên. Mỗi mutant phải làm đỏ đúng ca dự kiến bằng ChotDo, không ERROR hoặc skip. Đối chứng hợp lệ phải nhận chính bytes. Kiểm lại tập FAIL của các mutant A5 hiện có và giữ tổng diff trong trần 450 dòng."
+      }
+    ],
+    "quet_nghiem_thu": {
+      "A1": "Đã rà kiểu dựng sẵn, cấu trúc, chuỗi, C(key), đích theo nền, thao tác, pin actionlint, phiên bản, trạng thái, cờ và ba băm. Chưa phát hiện sai lệch trực tiếp trong mã sản phẩm.",
+      "A2": "Đã rà giới hạn số, tràn, thứ tự mục, JSON chuẩn, tính bất biến và SHA-256. Vector chuẩn cho mã 9b4604a94f3613f80bc9f111f704922c147ae6956b0d03e8818075eee51ef106.",
+      "A3": "Đã rà tái lập từ tham số hiện tại, hai biên thời gian, so byte, so mã và trả chính bytes. Các phản chứng F1 nhằm đánh giá khả năng phát hiện hồi quy của A4.",
+      "A4": "F2 đóng. F1 còn mở P2 với năm phản chứng độc lập vượt bộ kiểm thử.",
+      "A5": "Đã rà 47 mutant, mỗi mỏ neo xuất hiện đúng một lần. Đã kiểm trong bộ nhớ các mutant mới liên quan F1 và F2. Chưa chạy toàn bộ harness tiến trình riêng.",
+      "M3": "required tại bước 2 vì đặc tả khai windows: required và diff thêm subprocess, pathlib, encoding=. Chưa xác nhận gate Windows ghép cặp.",
+      "M12": "Review ngoại tuyến trên đúng SHA ứng viên cục bộ. Không push, đăng verdict, cấp approval hoặc thay đổi checkout."
+    },
+    "bang_chung_thuc_thi": {
+      "moi_truong": "Windows, PowerShell, Python -B -X utf8, sandbox chỉ đọc.",
+      "passed": [
+        {
+          "command": "git --no-optional-locks status --porcelain --ignored=matching",
+          "rc": 0,
+          "ket_qua": "Không có thay đổi được báo sau review."
+        },
+        {
+          "command": "git diff --check HEAD~2..HEAD",
+          "rc": 0,
+          "ket_qua": "Không có lỗi whitespace."
+        },
+        {
+          "command": "git diff --numstat HEAD~2..HEAD",
+          "rc": 0,
+          "ket_qua": "Đúng ba tệp trong effective write set, lần lượt thêm 69, 100 và 275 dòng, tổng 444/450."
+        },
+        {
+          "command": "python -B -X utf8 -c (đối chiếu snapshot, Git blob và băm write set)",
+          "rc": 0,
+          "ket_qua": "Khớp các giá trị trong lease."
+        },
+        {
+          "command": "python -B -X utf8 -c (runpy và unittest trong bộ nhớ trên A1, A2, A3)",
+          "rc": 0,
+          "ket_qua": "Bộ nền 24/24 xanh, không ERROR, không skip. Mutant bỏ tái lập làm đỏ đúng 14 ca. Các đối chứng F2 phát tín hiệu ChotDo."
+        }
+      ],
+      "failed": [
+        {
+          "command": "python -B -X utf8 -c (năm phản chứng độc lập về ép kiểu và tự sửa yêu cầu)",
+          "rc": 0,
+          "ket_qua": "Lệnh đo hoàn tất. Tiêu chí phát hiện hồi quy không đạt vì cả năm mutant đều sống qua 24/24 ca và nhận đầu vào sai khi gọi trực tiếp."
+        }
+      ],
+      "skipped": [],
+      "not_run": [
+        "Harness A5 đầy đủ bằng tiến trình riêng.",
+        "Gate Linux và Windows ghép cặp B0/H.",
+        "Ruff 0.17.8, selftest, CI, K3 và K7.",
+        "Xác minh trực tuyến heartbeat, authority và trạng thái GitHub."
+      ]
+    },
+    "tong_ket": {
+      "so_lop_mo": 1,
+      "so_lop_dong": 1,
+      "P0": 0,
+      "P1": 0,
+      "P2": 1,
+      "P3": 0,
+      "ket_luan": "Chưa đạt điều kiện approve của WP2075 r2 g1. Cần đóng F1 bằng phản chứng phân biệt được nguyên nhân từ chối."
+    }
+  }
+}

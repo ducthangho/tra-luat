@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2127"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-28T19:34:11Z"
+sha: "bb80682cbf75085acdb019bddddbf890c6bc7989"
+spec_sha256: "0526bc1d1a784f149fb83cd92b1f41a4019b26ceead09bb445134af3e291e4c0"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2127#issuecomment-8161927202"}]
+phep_do: [{"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=1 — lệnh gỡ đi xuyên điểm gắn; quyết: ứng viên hay gitdir của nó chứa điểm gắn thì giữ, không đọc được danh sách điểm gắn thì không đo được; k19-mount giữ, commit còn đọc được"}, {"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=1 — tính đường bằng realpath và tiền tố bỏ sót mắt xích; quyết: thôi tính tay, thử mở lại từng đường khi ứng viên mang tên tạm; k20-* đều còn đường vào"}, {"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=1 — gói sao lưu chỉ gồm khác biệt HEAD với cây làm việc; quyết: nội dung chỉ index có hay bị cờ index che thì giữ ứng viên (D8.index), không mở rộng gói; k21-staged, k21-assume, k21-skip giữ"}, {"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — dòng NUL trong danh sách giữ làm chết lượt; quyết: dòng có NUL không phải đường dẫn, bỏ khỏi phép thử đường; k22-nul có biên nhận"}, {"lenh": "ops/specs/wp2127/san_wp2127.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — ca khoá chỉ thử một mắt xích; quyết: mỗi bố trí k19 tới k22 một ca và mỗi nhánh mã mới một đột biến"}]
+hoan_tac: "quay về đặc tả r1"

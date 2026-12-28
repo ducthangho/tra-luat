@@ -337,6 +337,28 @@ def main(kind, folder):
             expected_source = folder / "wt_cu"; g(main, "worktree", "add", "-q", "--detach", expected_source)
             (expected_source / "a").write_text("sua\n"); (expected_source / "moi").write_text("moi\n")
             sl = main / ".git/worktrees/wt_cu/ban-sao"
+    elif kind.startswith("k"):
+        g(folder, "clone", "-q", "--no-local", k.mc, user); kbn = ksl = None; ngoai = folder / "ngoai"; (ngoai / "dich").mkdir(parents=True)
+        cau = source / ".git/cau"
+        if kind == "k19-mount":
+            g(user, "commit", "-q", "--allow-empty", "-m", "chi-o-muon"); (source / ".git/du-lieu").mkdir()
+            subprocess.run(["mount", "--bind", str(user / ".git/objects"), str(source / ".git/du-lieu")], check=True)
+        elif kind in {"k20-bn", "k20-sl", "k20-giu"}:
+            cau.symlink_to(ngoai / "dich"); (ngoai / "loi-vao").symlink_to(cau)
+            if kind == "k20-bn": kbn = ngoai / "loi-vao/bn.json"
+            elif kind == "k20-sl": ksl = ngoai / "loi-vao"; (source / "a").write_text("sua\n")
+            else: user = ngoai / "loi-vao"; probe = main
+        elif kind == "k20-cham": kbn = f"{source}/../bn.json"
+        elif kind == "k20-tep-giu": pass
+        elif kind == "k20-treo": (folder / "treo").symlink_to(source / ".git/bn.json"); kbn = folder / "treo"
+        elif kind == "k20-treo2": cau.symlink_to(ngoai / "dich/bn.json"); (folder / "treo").symlink_to(cau); kbn = folder / "treo"
+        elif kind == "k20-ngoai": kbn = f"{ngoai}/../bn-moi.json"
+        elif kind in {"k21-staged", "k21-assume", "k21-skip"}:
+            if kind != "k21-staged": g(source, "update-index", "--assume-unchanged" if kind == "k21-assume" else "--skip-worktree", "a")
+            (source / "a").write_text("duy nhat\n")
+            if kind == "k21-staged": g(source, "add", "a"); (source / "a").write_text("a\n")
+        elif kind == "k21-sparse": g(source, "sparse-checkout", "set", "--no-cone", "/khong-co")
+        elif kind == "k21-add": (source / "a").write_text("sua\n"); g(source, "add", "a")
     elif kind == "ordinary-signature":
         clone(folder, k.mc, user)
         docs = work / "tai-lieu"
@@ -375,6 +397,11 @@ def main(kind, folder):
     keep = folder / "keep.txt"
     keep.write_text(f"{user}\n")
     args += ["--kho", main, "--sao-luu", folder / "sao_luu", "--giu", keep]
+    if kind == "k22-nul": keep.write_text(f"{user}\n/a/b\0c\n")
+    if kind == "k20-tep-giu": keep = source / ".git/giu.txt"; keep.write_text(f"{user}\n"); args += ["--giu", keep]; t.lam_cu(source)
+    if kind.startswith("k"):
+        if kbn: args += ["--bien-nhan", kbn]
+        if ksl: args += ["--sao-luu", ksl]
     pre = git(probe, *cmd)
     try:
         deps = m.kho_phu_thuoc([main, work, expected_source] if kind == "worktree-admin" else [main, work, *extra_roots])
@@ -385,6 +412,11 @@ def main(kind, folder):
     if kind == "j18": args += ["--sao-luu", sl]
     if kind == "j20-bien-nhan": args += ["--bien-nhan", main / ".git/worktrees/wt_cu/bn.json"]
     rc, bn, err = k.chay("may", ap=True, rc_mong=None, cho_sap=True, them=args, chen=chen)
+    if kind.startswith("k"):
+        if kind == "k19-mount":
+            for x in (source, Path(str(source) + ".don-rac-thu")):
+                subprocess.run(["umount", str(x / ".git/du-lieu")], capture_output=True)
+        print(kind, "rc", rc, "nguon con:", source.exists(), "| duong con:", [Path(x).exists() for x in (kbn, ksl, keep, user) if x], [(m["trang_thai"], m["ma"], m["ban_va"], m["ghi_chu"][-80:]) for m in (bn or {"muc": []})["muc"] if m["dich"] == str(source)], err.strip()[-90:])
     if kind == "j15": print(kind, "kho con (duoc giu theo --giu) con:", user.exists(), "rc", rc, err.strip()[-90:])
     if kind == "j19-giu": print(kind, "muc giu con:", user.exists())
     if kind == "j20-bien-nhan": print(kind, "bien nhan con:", (main / ".git/worktrees/wt_cu/bn.json").exists(), "rc", rc, err.strip()[-90:])

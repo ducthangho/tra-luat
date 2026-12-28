@@ -1,0 +1,6 @@
+moi truong: pid=23676 pgid=23659 sid=23657 truong_nhom=False chung_nhom_voi_cha=True job_control=? ns_pid=pid:[4026531836] init=process_api
+nhom tien trinh: da tach sang session moi (pgid=23676)
+  lan 1/1: HONG
+  HONG r886_n3_chi_python3_DAT_va_do_dung_interpreter: PermissionError: [Errno 13] Permission denied: '/tmp/lt__orwx3ye/kho/ops/cong_cu.py'
+
+LAP r886_n3_chi_python3_DAT_va_do_dung_interpreter: 0/1 qua, 0 bo qua, 1 hong

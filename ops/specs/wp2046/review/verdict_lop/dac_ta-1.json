@@ -1,0 +1,149 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2046",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "acc5d4b9803b22b663e61d18c6d8bcbdc86bd8f5c4a1b3d1d475be78cb24cb74",
+  "luc": "2026-12-28T16:29:19Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "f016249ea664457aa3e2d7670766f37e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F1",
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "muc": "P1"
+    },
+    {
+      "id": "D1-F2",
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F3",
+      "class_slug": "tong-so-khong-chung-minh-ca-dich",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F4",
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F5",
+      "class_slug": "doi-base-bo-sot-dau-vao",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F6",
+      "class_slug": "lich-do-khong-phan-tang",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F7",
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "muc": "P3"
+    },
+    {
+      "id": "D1-F8",
+      "class_slug": "mo-ta-sai-co-che-chep",
+      "muc": "P3"
+    },
+    {
+      "id": "D1-F9",
+      "class_slug": "khoang-trang-trong-diff-thu",
+      "muc": "P3"
+    },
+    {
+      "id": "D1-F10",
+      "class_slug": "goc-tam-lam-do-gia-launcher",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mien-ci-hau-merge-thieu-neo",
+      "finding_ids": [
+        "D1-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dot-bien-khong-khoa-diem-thay",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tong-so-khong-chung-minh-ca-dich",
+      "finding_ids": [
+        "D1-F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "finding_ids": [
+        "D1-F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-base-bo-sot-dau-vao",
+      "finding_ids": [
+        "D1-F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lich-do-khong-phan-tang",
+      "finding_ids": [
+        "D1-F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chieu-thieu-dinh-danh-luot-do",
+      "finding_ids": [
+        "D1-F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "mo-ta-sai-co-che-chep",
+      "finding_ids": [
+        "D1-F8"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "khoang-trang-trong-diff-thu",
+      "finding_ids": [
+        "D1-F9"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "goc-tam-lam-do-gia-launcher",
+      "finding_ids": [
+        "D1-F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

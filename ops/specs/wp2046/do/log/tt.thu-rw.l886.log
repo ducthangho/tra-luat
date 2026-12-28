@@ -1,0 +1,5 @@
+moi truong: pid=24347 pgid=24336 sid=24311 truong_nhom=False chung_nhom_voi_cha=True job_control=? ns_pid=pid:[4026531836] init=process_api
+nhom tien trinh: da tach sang session moi (pgid=24347)
+  lan 1/1: qua
+
+LAP r886_n3_chi_python3_DAT_va_do_dung_interpreter: 1/1 qua, 0 bo qua, 0 hong

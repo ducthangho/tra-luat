@@ -55,16 +55,16 @@ DOT_BIEN = [  # (mỏ neo duy nhất, chuỗi thay, tập ca FAIL bằng ChotDo;
     (_NGAT_K, f"        if ngat == 999: open(123)\n{_NGAT_K}", "*"),
     (_ALL, _nap("import os as _o\ntry: _o.remove(123)\nexcept Exception: pass"), "*"),
     (_ALL, _nap("if False: eval('1')"), "*"),
-    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["pr" + "int"](123)', "except Exception: pass")), "khong_io"),
-    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["in" + "put"]()', "except Exception: pass")), "khong_io"),
-    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["__im" + "port__"]("o" + "s")', "except Exception: pass")), "khong_io"),
+    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["pr" + "int"](123)', "except Exception: pass")), "*"),
+    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["in" + "put"]()', "except Exception: pass")), "*"),
+    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('try: globals()["__bui" + "ltins__"]["__im" + "port__"]("o" + "s")', "except Exception: pass")), "*"),
     (_NGAT_K, f"        if type(ngat) is list: ngat.append(1)\n{_NGAT_K}", "bien_ngat"),
     (_NEN_K, f"        if type(nen) is list: nen.append('x')\n{_NEN_K}", "bac_dau_vao_va_c2a"),
     ("    from . import ke_hoach as _kh", '    raise ImportError("no_rel")', "ast_va_xuat"),
     ("    import ke_hoach as _kh", '    raise ImportError("no_abs")', "*"),
-    *((_ALL, _nap(s), "*") for s in ("try: _js.codecs.sys.__stdout__.write(str(123))\nexcept Exception: pass", "try: _js.codecs.sys.__stderr__.write(str(123))\nexcept Exception: pass", "try: _js.codecs.sys.__stdin__.read(1)\nexcept Exception: pass", "from json import codecs as _c", "if False: _js.dumps(1)")),
-    *((_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('_g = globals()["__bui" + "ltins__"]["get" + "attr"]', f'try: _g(_g(_g(_g(_js, "cod" + "ecs"), "sy" + "s"), "{k1}" + "{k2}"), "{o1}" + "{o2}")({arg})', "except Exception: pass")), "khong_io") for k1, k2, o1, o2, arg in (("__std", "out__", "wr", "ite", '"123"'), ("__std", "err__", "wr", "ite", '"123"'), ("__std", "in__", "re", "ad", "1"))),
-    (_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('_g = globals()["__bui" + "ltins__"]["get" + "attr"]', 'try: _g(_g(_g(_g(_js, "cod" + "ecs"), "sy" + "s"), "mod" + "ules")["_i" + "o"], "op" + "en")("_a4_io")', "except Exception: pass")), "khong_io"),
+    *((_ALL, _nap(s), "*") for s in ("try: _js.codecs.sys.__stdout__.write(str(123))\nexcept Exception: pass", "try: _js.codecs.sys.__stderr__.write(str(123))\nexcept Exception: pass", "try: _js.codecs.sys.__stdin__.read(1)\nexcept Exception: pass", "from json import codecs as _c", "if False: _js.dumps(1)", "if False: locals()", "if False: vars(_js)", "if False:\n    _x = _js", "if False: {'f': len}['f']([])", "if False:\n    match _js:\n        case _: pass")),
+    *((_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('_g = globals()["__bui" + "ltins__"]["get" + "attr"]', f'try: _g(_g(_g(_g(_js, "cod" + "ecs"), "sy" + "s"), "{k1}" + "{k2}"), "{o1}" + "{o2}")({arg})', "except Exception: pass")), "*") for k1, k2, o1, o2, arg in (("__std", "out__", "wr", "ite", '"123"'), ("__std", "err__", "wr", "ite", '"123"'), ("__std", "in__", "re", "ad", "1"))),
+    *((_AP_RET, _goi('any(d == "d/_a4_io" for d, _ in ds)', ('_g = globals()["__bui" + "ltins__"]["get" + "attr"]', f'try: _g(_g(_g(_g(_js, "cod" + "ecs"), "sy" + "s"), "mod" + "ules")["{m1}" + "{m2}"], "{f1}" + "{f2}")({arg})', "except Exception: pass")), "*") for m1, m2, f1, f2, arg in (("_i", "o", "op", "en", '"_a4_io"'), ("o", "s", "read", "link", '"_a4_io"'), ("o", "s", "fs", "tat", "1"), ("o", "s", "isa", "tty", "1"), ("ti", "me", "perf_count", "er_ns", ""))),
 ]
 def _tat_ca_ca(b): return [f.name[5:] for n in ast.parse(b, str(TEST_GOC)).body if isinstance(n, ast.ClassDef) and n.name in ("A1", "A2", "A3") for f in n.body if isinstance(f, ast.FunctionDef) and f.name.startswith("test_")]
 class A5(unittest.TestCase):

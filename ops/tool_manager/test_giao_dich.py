@@ -1,9 +1,7 @@
 """Nghiệm thu A4 của ops/tool_manager/giao_dich.py (wp2087 r2); nạp cô lập, chỉ stdlib."""
-import ast, builtins, collections, contextlib, copy, datetime, functools, importlib, importlib.util
-import _io, io, json, os, pathlib, shutil, socket, subprocess, sys, time, types, unicodedata, unittest
+import ast, builtins, collections, contextlib, copy, datetime, functools, importlib, importlib.util, _io, io, json, os, pathlib, shutil, socket, subprocess, sys, time, types, unicodedata, unittest
 from unittest import mock
-THU_MUC = pathlib.Path(__file__).resolve().parent
-LENH, KH_LENH = THU_MUC / "giao_dich.py", THU_MUC / "ke_hoach.py"
+THU_MUC = pathlib.Path(__file__).resolve().parent; LENH, KH_LENH = THU_MUC / "giao_dich.py", THU_MUC / "ke_hoach.py"
 def _nap_kh():
     try:
         m = importlib.import_module(".ke_hoach" if __package__ else "ke_hoach", __package__ or None)
@@ -14,18 +12,19 @@ _KH = _nap_kh()
 class ChotDo(AssertionError): """Tín hiệu chốt đỏ riêng: A5 chỉ tính mutant chết bởi ChotDo."""
 class BiChan(RuntimeError): """Bộ chặn đã chặn lời gọi ra ngoài."""
 _SubStr, _SubInt, _SubBytes = (type(f"_Sub{t.__name__.title()}", (t,), {}) for t in (str, int, bytes))
-_CHO_PHEP_MOD, _SYS_LUONG, _EXEC, _IMP = frozenset(("json", "unicodedata", "ke_hoach")), ("stdin", "stdout", "stderr", "__stdin__", "__stdout__", "__stderr__"), builtins.exec, builtins.__import__
-_CHO_PHEP_ATTR = frozenset(("_ban_do", "_da_dung", "_hoan_tac", "_nen", "_nhat_ky", "_tt", "add", "append", "casefold", "decode", "get", "kiem_ke_hoach", "loads", "normalize", "pop"))
-_CAM_TEN = frozenset(("__import__", "importlib", "time", "datetime", "open", "input", "print", "breakpoint", "eval", "exec", "compile", "getattr", "setattr", "delattr", "vars", "locals", "builtins", "__builtins__", "__loader__", "__spec__", "__subclasses__", "__globals__", "__dict__", "__stdin__", "__stdout__", "__stderr__", "stdin", "stdout", "stderr", "codecs", "sys", "os", "io", "socket", "subprocess", "shutil", "pathlib"))
+_CHO_PHEP_MOD, _SYS_LUONG, _EXEC, _IMP = {"json": "loads", "unicodedata": "normalize", "ke_hoach": "kiem_ke_hoach"}, ("stdin", "stdout", "stderr", "__stdin__", "__stdout__", "__stderr__"), builtins.exec, builtins.__import__
+_CHO_PHEP_ATTR_GOI, _CHO_PHEP_ATTR_GAN = frozenset(("_hoan_tac", "add", "append", "casefold", "decode", "get", "kiem_ke_hoach", "loads", "normalize", "pop")), frozenset(("_ban_do", "_da_dung", "_nen", "_nhat_ky", "_tt"))
+_CHO_PHEP_ATTR, _CHO_PHEP_DUNDER, _BUILTIN_TEN = _CHO_PHEP_ATTR_GOI | _CHO_PHEP_ATTR_GAN, frozenset(("__all__", "__slots__")), frozenset(vars(builtins)) - {"_"}
+_CHO_PHEP_GOI = frozenset(("frozenset", "dict", "tuple", "set", "type", "isinstance", "len", "enumerate", "max", "min", "range", "any", "ValueError", "InterruptedError", "ImportError"))
+_CHO_PHEP_TEN = _CHO_PHEP_GOI | frozenset(("__package__", "NameError", "str", "int", "list"))
+_CHO_PHEP_NUT = frozenset((ast.Module, ast.Import, ast.ImportFrom, ast.alias, ast.Try, ast.ExceptHandler, ast.If, ast.Assign, ast.Expr, ast.FunctionDef, ast.ClassDef, ast.Return, ast.Raise, ast.For, ast.Pass, ast.Delete, ast.Name, ast.Constant, ast.Attribute, ast.Call, ast.Subscript, ast.List, ast.Tuple, ast.Dict, ast.ListComp, ast.GeneratorExp, ast.comprehension, ast.IfExp, ast.BoolOp, ast.And, ast.Or, ast.UnaryOp, ast.Not, ast.USub, ast.BinOp, ast.Mult, ast.Add, ast.Sub, ast.Compare, ast.Is, ast.In, ast.NotIn, ast.Eq, ast.NotEq, ast.LtE, ast.Lt, ast.JoinedStr, ast.FormattedValue, ast.arguments, ast.arg, ast.Load, ast.Store, ast.Del))
+def _du(s): return s.startswith("__") and s.endswith("__")
 _CHAN_GOI = (
     *((os, t, ("_tl_k",), f"os.{t}") for t in ("stat", "lstat", "listdir", "scandir", "walk", "system", "popen", "getenv", "unsetenv", "remove", "unlink", "rmdir", "mkdir", "makedirs", "chdir") + (("startfile",) if hasattr(os, "startfile") else ())),
-    *((os, t, (), f"os.{t}") for t in ("getcwd",) + (("fork",) if hasattr(os, "fork") else ())), *((os, t, ("_tl_k", "_tl_k2"), f"os.{t}") for t in ("rename", "replace", "link", "symlink")),
-    (builtins, "open", ("_tl_k",), "open"), (builtins, "input", (), "input"), (builtins, "print", ("_tl_k",), "print"), (builtins, "breakpoint", (), "breakpoint"), (builtins, "eval", ("1",), "eval"), (builtins, "exec", ("pass",), "exec"), (builtins, "compile", ("1", "<t>", "eval"), "compile"),
-    (io, "open", ("_tl_k",), "io.open"), (io, "FileIO", ("_tl_k",), "io.FileIO"), (io, "open_code", ("_tl_k",), "io.open_code"), (_io, "open", ("_tl_k",), "_io.open"), (_io, "FileIO", ("_tl_k",), "_io.FileIO"), (_io, "open_code", ("_tl_k",), "_io.open_code"), (importlib, "import_module", ("os",), "importlib.import_module"), (importlib, "__import__", ("os",), "importlib.__import__"), (shutil, "which", ("_tl_k",), "shutil.which"), (shutil, "rmtree", ("_tl_k",), "shutil.rmtree"),
-    (os, "open", ("_tl_k", 0), "os.open"), (os, "access", ("_tl_k", 0), "os.access"), (os, "chmod", ("_tl_k", 0), "os.chmod"), (os, "putenv", ("_TL_X", "1"), "os.putenv"), (os, "read", (0, 1), "os.read"), (os, "write", (1, b"x"), "os.write"), (os, "fdopen", (0,), "os.fdopen"),
-    (socket, "socket", (), "socket.socket"), (socket, "create_connection", (("tl.invalid", 9),), "socket.create_connection"), (socket, "getaddrinfo", ("tl.invalid", 9), "socket.getaddrinfo"), (subprocess, "Popen", (["tl-x"],), "subprocess.Popen"), (time, "sleep", (0,), "time.sleep"),
-    *((time, t, (), f"time.{t}") for t in ("time", "time_ns", "monotonic", "monotonic_ns", "perf_counter", "process_time", "thread_time", "gmtime", "localtime", "ctime")),
-)
+    *((os, t, (), f"os.{t}") for t in ("getcwd",) + (("fork",) if hasattr(os, "fork") else ())), *((os, t, ("_tl_k", "_tl_k2"), f"os.{t}") for t in ("rename", "replace", "link", "symlink")), *((builtins, t, a, t) for t, a in (("open", ("_tl_k",)), ("input", ()), ("print", ("_tl_k",)), ("breakpoint", ()), ("eval", ("1",)), ("exec", ("pass",)), ("compile", ("1", "<t>", "eval")))),
+    *((m, t, ("_tl_k",), f"{n}.{t}") for m, n in ((io, "io"), (_io, "_io")) for t in ("open", "FileIO", "open_code")), *((importlib, t, ("os",), f"importlib.{t}") for t in ("import_module", "__import__")), *((shutil, t, ("_tl_k",), f"shutil.{t}") for t in ("which", "rmtree")),
+    *((os, t, a, f"os.{t}") for t, a in (("open", ("_tl_k", 0)), ("access", ("_tl_k", 0)), ("chmod", ("_tl_k", 0)), ("putenv", ("_TL_X", "1")), ("read", (0, 1)), ("write", (1, b"x")), ("fdopen", (0,)))), (socket, "socket", (), "socket.socket"), (socket, "create_connection", (("tl.invalid", 9),), "socket.create_connection"), (socket, "getaddrinfo", ("tl.invalid", 9), "socket.getaddrinfo"), (subprocess, "Popen", (["tl-x"],), "subprocess.Popen"), (time, "sleep", (0,), "time.sleep"),
+    *((time, t, (), f"time.{t}") for t in ("time", "time_ns", "monotonic", "monotonic_ns", "perf_counter", "process_time", "thread_time", "gmtime", "localtime", "ctime")))
 class _ChanDT:
     def __init__(self, dem, goc): self._d, self._g = dem, goc
     def _b(self, op): ten = f"{self._g}.{op}"; self._d[ten] += 1; raise BiChan(ten)
@@ -52,14 +51,11 @@ def _khoi_phuc_he(truoc):
     if type(sys.path) is list: sys.path[:] = p0
     else: sys.path = list(p0)
     for k in [k for k in _ngoai_std() if k not in m0]: sys.modules.pop(k, None)
-    for k, v in m0.items():
-        if k not in sys.modules or sys.modules[k] is not v: sys.modules[k] = v
-TAO, TTL, BAY, _MV = 1700000000, 600, 1700000001, object()
-_H1, _H2 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-_H3 = "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    for k, v in ((k, v) for k, v in m0.items() if k not in sys.modules or sys.modules[k] is not v): sys.modules[k] = v
+TAO, TTL, BAY, _MV, _H1 = 1700000000, 600, 1700000001, object(), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+_H2, _H3 = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
 def mc(key="g", thao_tac="register", dich=None, av="1", lr=..., status=..., verified=True, watch_stale=False, kk=_H1, ng=_H2, goi=_H3):
-    lr = av if lr is ... else lr; st = ("ok" if av == lr else "update_available") if status is ... else status
-    return {"key": key, "thao_tac": thao_tac, "dich": f"d/{key}" if dich is None else dich, "approved_version": av, "latest_released": lr, "status": st, "verified": verified, "watch_stale": watch_stale, "kiem_ke_sha256": kk, "nguon_sha256": ng, "goi_sha256": goi}
+    lr = av if lr is ... else lr; st = ("ok" if av == lr else "update_available") if status is ... else status; return {"key": key, "thao_tac": thao_tac, "dich": f"d/{key}" if dich is None else dich, "approved_version": av, "latest_released": lr, "status": st, "verified": verified, "watch_stale": watch_stale, "kiem_ke_sha256": kk, "nguon_sha256": ng, "goi_sha256": goi}
 def lap(nen, muc, tao_luc=TAO, ttl=TTL): return _KH.lap_ke_hoach(nen, muc, tao_luc, ttl)
 def _chup(args): return tuple((_MV, bytes(x), x.format, x.shape, x.readonly) if isinstance(x, memoryview) else copy.deepcopy(x) for x in args)
 _ = (lap("linux", [mc()]), json.loads('{"a":1}'), unicodedata.normalize("NFC", "a").casefold())
@@ -89,8 +85,7 @@ class Goc(unittest.TestCase):
     @classmethod
     def setUpClass(cls): cls.ma_bytes = LENH.read_bytes()
     def setUp(self): self.ns = self.nap()
-    def kiem_anh_he(self, truoc, sau=None):
-        p, m = _anh_he() if sau is None else sau; self.assertEqual((p, set(m)), (truoc[0], set(truoc[1]))); self.assertTrue(all(m[k] is v for k, v in truoc[1].items()))
+    def kiem_anh_he(self, truoc, sau=None): p, m = _anh_he() if sau is None else sau; self.assertEqual((p, set(m)), (truoc[0], set(truoc[1]))); self.assertTrue(all(m[k] is v for k, v in truoc[1].items()))
     def _chay(self, fn):
         truoc, bi_chan, bat, kq = _anh_he(), None, None, None
         try:
@@ -101,14 +96,38 @@ class Goc(unittest.TestCase):
         finally: sau = _anh_he(); _khoi_phuc_he(truoc)
         self.kiem_anh_he(truoc, sau); self.assertIsNone(bi_chan); self.assertEqual(dict(dem), {}); return kq, bat
     def _kiem_ast(self, ma):
-        for nut in ast.walk(ast.parse(ma, str(LENH))):
-            if isinstance(nut, ast.Import):
-                for a in nut.names: self.assertIn(a.name, _CHO_PHEP_MOD); self.assertNotIn(a.asname, _CAM_TEN)
-            elif isinstance(nut, ast.ImportFrom):
-                self.assertEqual((nut.level, nut.module), (1, None))
-                for a in nut.names: self.assertEqual(a.name, "ke_hoach"); self.assertNotIn(a.asname, _CAM_TEN)
-            elif isinstance(nut, ast.Attribute): self.assertIn(nut.attr, _CHO_PHEP_ATTR)
-            elif isinstance(nut, (ast.Name, ast.Constant)): self.assertNotIn(nut.id if isinstance(nut, ast.Name) else nut.value, _CAM_TEN)
+        cay = ast.parse(ma, str(LENH)); nut_ds = list(ast.walk(cay)); top_f = [n for n in cay.body if isinstance(n, ast.FunctionDef)]; cls_ds = [n for n in cay.body if isinstance(n, ast.ClassDef)]
+        defs, clss, cls_m = {n.name for n in top_f}, {n.name for n in cls_ds}, [m for c in cls_ds for m in c.body if isinstance(m, ast.FunctionDef)]
+        top_ids, meth_ids, cls_ids, imp_map, stores, args = {id(n) for n in top_f}, {id(m) for m in cls_m}, {id(c) for c in cls_ds}, {}, set(), set()
+        def hop(ten, du=()): self.assertNotIn(ten, _BUILTIN_TEN); self.assertTrue(ten in du or not _du(ten))
+        def _st(ds): return {n.id for s in ds for n in ast.walk(s) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)}
+        for nut in nut_ds:
+            self.assertIn(type(nut), _CHO_PHEP_NUT)
+            if isinstance(nut, (ast.Import, ast.ImportFrom)):
+                if isinstance(nut, ast.ImportFrom): self.assertEqual((nut.level, nut.module), (1, None))
+                for a in nut.names: self.assertTrue(a.name == "ke_hoach" if isinstance(nut, ast.ImportFrom) else a.name in _CHO_PHEP_MOD); ten = a.asname or a.name; hop(ten); self.assertTrue(ten not in imp_map or imp_map[ten] == a.name); imp_map[ten] = a.name
+            elif isinstance(nut, ast.ClassDef): self.assertIn(id(nut), cls_ids); self.assertFalse(nut.bases or nut.keywords or nut.decorator_list or getattr(nut, "type_params", ())); hop(nut.name)
+            elif isinstance(nut, ast.FunctionDef): self.assertIn(id(nut), top_ids | meth_ids); self.assertFalse(nut.decorator_list or nut.returns is not None or getattr(nut, "type_params", ())); hop(nut.name, ("__init__",) if id(nut) in meth_ids else ())
+            elif isinstance(nut, ast.arguments): self.assertFalse(nut.posonlyargs or nut.vararg or nut.kwarg)
+            elif isinstance(nut, ast.arg): self.assertIsNone(nut.annotation); hop(nut.arg); args.add(nut.arg)
+            elif isinstance(nut, ast.ExceptHandler): self.assertTrue(isinstance(nut.type, ast.Name) and nut.type.id in ("NameError", "ValueError") and nut.name is None)
+            elif isinstance(nut, (ast.Try, ast.For, ast.comprehension, ast.Raise, ast.FormattedValue)): self.assertFalse(getattr(nut, "orelse", ()) or getattr(nut, "finalbody", ()) or getattr(nut, "is_async", False) or getattr(nut, "cause", None) is not None or (isinstance(nut, ast.FormattedValue) and (nut.conversion, nut.format_spec) != (-1, None)))
+            elif isinstance(nut, ast.Constant): self.assertIn(type(nut.value), (str, int, bool, type(None))); self.assertFalse(type(nut.value) is str and _du(nut.value))
+            elif isinstance(nut, ast.Attribute): self.assertIn(nut.attr, _CHO_PHEP_ATTR); self.assertNotIsInstance(nut.ctx, ast.Del); self.assertTrue(not isinstance(nut.ctx, ast.Store) or (isinstance(nut.value, ast.Name) and nut.value.id == "self" and nut.attr in _CHO_PHEP_ATTR_GAN))
+            elif isinstance(nut, ast.Name):
+                self.assertNotIsInstance(nut.ctx, ast.Del)
+                if isinstance(nut.ctx, ast.Store): hop(nut.id, _CHO_PHEP_DUNDER); stores.add(nut.id)
+        cam_gan = defs | clss | set(imp_map) | _CHO_PHEP_TEN; self.assertTrue(stores.isdisjoint(cam_gan) and args.isdisjoint(cam_gan) and (defs | clss).isdisjoint(set(imp_map) | _CHO_PHEP_TEN))
+        mod_s = [s for s in cay.body if not isinstance(s, (ast.FunctionDef, ast.ClassDef))]; mod_h = _st(mod_s) | defs | set(imp_map) | _CHO_PHEP_TEN
+        m_call, t_fns = {id(n.func) for n in nut_ds if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}, {id(n.func) for n in nut_ds if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "type"}
+        m_vals = {id(n.value) for n in nut_ds if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id in imp_map and n.attr == _CHO_PHEP_MOD[imp_map[n.value.id]] and id(n) in m_call}
+        for goc, hl in ((mod_s, mod_h), *(([s for s in c.body if not isinstance(s, ast.FunctionDef)], mod_h | _st([s for s in c.body if not isinstance(s, ast.FunctionDef)])) for c in cls_ds), *(([f], mod_h | {a.arg for a in f.args.args + f.args.kwonlyargs} | _st((f,))) for f in top_f + cls_m)):
+            for nut in (n for st in goc for n in ast.walk(st) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)): self.assertIn(nut.id, hl); self.assertTrue(nut.id not in imp_map or id(nut) in m_vals); self.assertTrue(nut.id != "type" or id(nut) in t_fns)
+        for nut in (n for n in nut_ds if isinstance(n, ast.Call)):
+            self.assertFalse(nut.keywords)
+            if isinstance(nut.func, ast.Name): self.assertIn(nut.func.id, _CHO_PHEP_GOI | defs); self.assertTrue(nut.func.id != "type" or len(nut.args) == 1)
+            elif isinstance(nut.func, ast.Attribute): self.assertIn(nut.func.attr, _CHO_PHEP_ATTR_GOI); self.assertTrue(nut.func.attr != "decode" or (len(nut.args) == 1 and isinstance(nut.args[0], ast.Constant) and nut.args[0].value == "utf-8"))
+            else: self.fail("goi dong")
     def nap(self, ma=None, *, pkg=False, bare=False):
         src = self.ma_bytes if ma is None else ma; self._kiem_ast(src); code, co_k, cu_k = compile(src, str(LENH), "exec"), "ke_hoach" in sys.modules, sys.modules.get("ke_hoach")
         ns = {"__name__": "_tl_pkg.giao_dich", "__package__": "_tl_pkg"} if pkg else ({"__name__": "_tl_gd_co_lap"} if bare else {"__name__": "_tl_gd_co_lap", "__package__": ""})
@@ -117,8 +136,7 @@ class Goc(unittest.TestCase):
         try: _, err = self._chay(lambda: _EXEC(code, ns))
         finally:
             if pkg: sys.modules.pop("_tl_pkg", None); sys.modules.pop("_tl_pkg.ke_hoach", None)
-            if co_k: sys.modules["ke_hoach"] = cu_k
-            else: sys.modules.pop("ke_hoach", None)
+            sys.modules.__setitem__("ke_hoach", cu_k) if co_k else sys.modules.pop("ke_hoach", None)
         self.assertIsNone(err); return ns
     def _so_sanh_sao(self, a, b):
         if type(b) is tuple and b and b[0] is _MV:
@@ -127,26 +145,20 @@ class Goc(unittest.TestCase):
             except ValueError as e: self.fail(f"memoryview bi thay doi: {e}")
         self.assertIs(type(a), type(b))
         if isinstance(a, dict): self._so_sanh_sao(tuple(a.items()), tuple(b.items()))
-        elif isinstance(a, (list, tuple)):
-            self.assertEqual(len(a), len(b))
-            for x, y in zip(a, b): self._so_sanh_sao(x, y)
+        elif isinstance(a, (list, tuple)): self.assertEqual(len(a), len(b)); [self._so_sanh_sao(x, y) for x, y in zip(a, b)]
         else: self.assertEqual(a, b)
     def tao(self, nen="linux", *, ns=None): sao = _chup((nen,)); kq, err = self._chay(lambda: (self.ns if ns is None else ns)["KhoThu"](nen)); self._so_sanh_sao((nen,), sao); self.assertIsNone(err); return kq
     def tao_loi(self, nen): sao = _chup((nen,)); _, err = self._chay(lambda: self.ns["KhoThu"](nen)); self._so_sanh_sao((nen,), sao); self.assertIs(type(err), ValueError)
     def xem(self, kho): kq, err = self._chay(kho.xem); self.assertIsNone(err); return kq
-    def so_xem(self, kho, ora):
-        kq = self.xem(kho); self.assertEqual((type(kq), len(kq), type(kq[0]), type(kq[1]), type(kq[2]), type(kq[3])), (tuple, 4, str, dict, tuple, frozenset))
-        self.assertTrue(all(type(e) is tuple for e in kq[2])); self.assertEqual(kq, ora.xem())
-    def _goi_ap(self, kho, args, ngat=...):
-        truoc = args if ngat is ... else (*args, ngat); sao = _chup(truoc); kq, err = self._chay(lambda: kho.ap_dung(*args) if ngat is ... else kho.ap_dung(*args, ngat=ngat)); self._so_sanh_sao(truoc, sao); return kq, err
+    def so_xem(self, kho, ora): kq = self.xem(kho); self.assertEqual((type(kq), len(kq), type(kq[0]), type(kq[1]), type(kq[2]), type(kq[3])), (tuple, 4, str, dict, tuple, frozenset)); self.assertTrue(all(type(e) is tuple for e in kq[2])); self.assertEqual(kq, ora.xem())
+    def _goi_ap(self, kho, args, ngat=...): truoc = args if ngat is ... else (*args, ngat); sao = _chup(truoc); kq, err = self._chay(lambda: kho.ap_dung(*args) if ngat is ... else kho.ap_dung(*args, ngat=ngat)); self._so_sanh_sao(truoc, sao); return kq, err
     def ap(self, kho, nd, ma, muc, t=TAO, d=TTL, g=BAY, *, ora=None, ngat=...):
         kq, err = self._goi_ap(kho, (nd, ma, muc, t, d, g), ngat); self.assertIsNone(err); self.assertIsNone(kq)
         if ora is not None: ora.ap(ma, muc); self.so_xem(kho, ora)
     def ap_ngat(self, kho, nd, ma, muc, ngat, *, ora=None):
         _, err = self._goi_ap(kho, (nd, ma, muc, TAO, TTL, BAY), ngat); self.assertIs(type(err), InterruptedError)
         if ora is not None: ora.ap(ma, muc, ngat=ngat); self.so_xem(kho, ora)
-    def ap_loi(self, kho, nd, ma, muc, t=TAO, d=TTL, g=BAY, *, ngat=...):
-        truoc = self.xem(kho); _, err = self._goi_ap(kho, (nd, ma, muc, t, d, g), ngat); self.assertIs(type(err), ValueError); self.assertEqual(self.xem(kho), truoc)
+    def ap_loi(self, kho, nd, ma, muc, t=TAO, d=TTL, g=BAY, *, ngat=...): truoc = self.xem(kho); _, err = self._goi_ap(kho, (nd, ma, muc, t, d, g), ngat); self.assertIs(type(err), ValueError); self.assertEqual(self.xem(kho), truoc)
     def _khop_lui(self, kho, fn, ora, dk):
         kq, err = self._chay(fn); self.assertIsNone(err); self.assertIsNone(kq)
         if ora is not None: ora._lui(dk); self.so_xem(kho, ora)
@@ -218,24 +230,22 @@ class A2(Goc):
 class A3(Goc):
     def test_ast_va_xuat(self):
         self._kiem_ast(self.ma_bytes)
-        for mau in (b"import time\n", b"from datetime import datetime\n", b"import os\n", b"import sys\n", b"import pathlib\n", b"if False: __import__('os')\n", b"from builtins import __import__ as _x\n_m = _x('os')\n", b"import importlib as _i\n", b"from json import *\n", b"from json import codecs\n", b"from . import kiem_ke\n", b"from .. import ke_hoach\n", b"from . import *\n", b"from json import dumps as time\n", b"import json as _js\nif False: _js.codecs\n", b"import json as _js\nif False: _js.dumps(1)\n", b"import ke_hoach as _kh\nif False: _kh._hl\n", b"if False: open(123)\n", b"if False: print(123)\n", b"if False: input()\n", b"if False: breakpoint()\n", b"if False: eval('1')\n", b"if False: exec('1')\n", b"if False: compile('1','','eval')\n", b"if False: getattr(1,'x')\n", b"if False: __builtins__\n", b"if False: vars()\n", b"if False: ().__subclasses__()\n", b"if False: ().__class__\n", b"if False: '__stdout__'\n"): self.assertRaises(ChotDo, self._kiem_ast, mau)
+        for mau in (b"import time\n", b"from datetime import datetime\n", b"import os\n", b"import sys\n", b"import pathlib\n", b"if False: __import__('os')\n", b"from builtins import __import__ as _x\n_m = _x('os')\n", b"import importlib as _i\n", b"from json import *\n", b"from json import codecs\n", b"from . import kiem_ke\n", b"from .. import ke_hoach\n", b"from . import *\n", b"from json import dumps as time\n", b"import json as _js\nif False: _js.codecs\n", b"import json as _js\nif False: _js.dumps(1)\n", b"import ke_hoach as _kh\nif False: _kh._hl\n", b"if False: open(123)\n", b"if False: print(123)\n", b"if False: input()\n", b"if False: breakpoint()\n", b"if False: eval('1')\n", b"if False: exec('1')\n", b"if False: compile('1','','eval')\n", b"if False: getattr(1,'x')\n", b"if False: __builtins__\n", b"if False: vars()\n", b"if False: ().__subclasses__()\n", b"if False: ().__class__\n", b"if False: '__stdout__'\n", b"if False: globals()\n", b"globals = 1\n", b"def globals(): pass\n", b"import json as globals\n", b"if False: locals()\n", b"import json as _js\nif False: vars(_js)\n", b"import json as _js\n_x = _js\n", b"import json as _js\nif False: _js.loads\n", b"import json as _js\nif False: type(_js)\n", b"if False: type('X', (), {})\n", b"_t = type\n", b"_f = len\nif False: _f([])\n", b"def _c(f): return f()\n", b"if False: {'f': len}['f']([])\n", b"if False: (len if True else max)([])\n", b"if False: (lambda: 1)()\n", b"import json as _js\nmatch _js:\n    case _: pass\n", b"class X(dict): pass\n", b"class X:\n    def __del__(self): pass\n", b"if False: '{0.__class__}'.format(())\n", b"import json as _js\nif False: _js.loads('{}', object_hook=len)\n", b"import ke_hoach as _kh\n_kh.kiem_ke_hoach = len\n", b"def _f(): pass\n_f = len\n", b"try: pass\nexcept Exception: pass\n", b"_b = ''\nif False: _b.decode('rot_13')\n", b"if False: f'{1!r}'\n", b"if False: (x := 1)\n", b"def _g(): yield 1\n", b"async def _a(): pass\n", b"with () as _w: pass\n", b"def _d(): _x = 1\ndef _a(): return _x\n", b"if False: object = 1\n"): self.assertRaises(ChotDo, self._kiem_ast, mau)
         with mock.patch.object(os, "remove") as rm: self.assertRaises(ChotDo, self.nap, b"import os as _o\n_o.remove(123)\n"); self.assertEqual(rm.call_count, 0)
         for k, k1, k2, op, o1, o2, arg in (("__stdout__", "__std", "out__", "write", "wr", "ite", '"123"'), ("__stderr__", "__std", "err__", "write", "wr", "ite", '"123"'), ("__stdin__", "__std", "in__", "read", "re", "ad", "1")):
             ngoai, mau_t, mau_d = types.SimpleNamespace(**{op: mock.Mock(side_effect=OSError("ngoai"))}), f"import json as _js\ntry: _js.codecs.sys.{k}.{op}({arg})\nexcept Exception: pass\n".encode(), f'import json as _js\n_g = globals()["__bui"+"ltins__"]["get"+"attr"]\ntry: _g(_g(_g(_g(_js, "cod"+"ecs"), "sy"+"s"), "{k1}"+"{k2}"), "{o1}"+"{o2}")({arg})\nexcept Exception: pass\n'.encode()
-            self._kiem_ast(mau_d)
-            with mock.patch.object(sys, k, ngoai): self.assertRaises(ChotDo, self.nap, mau_t); self.assertRaises(ChotDo, self.nap, mau_d); self.assertEqual(getattr(ngoai, op).call_count, 0); self.assertIs(getattr(sys, k), ngoai)
+            with mock.patch.object(sys, k, ngoai): self.assertRaises(ChotDo, self._kiem_ast, mau_t); self.assertRaises(ChotDo, self._kiem_ast, mau_d); self.assertRaises(ChotDo, self.nap, mau_t); self.assertRaises(ChotDo, self.nap, mau_d); self.assertEqual(getattr(ngoai, op).call_count, 0); self.assertIs(getattr(sys, k), ngoai)
+        for mod, m1, m2, fn, f1, f2, arg in ((os, "o", "s", "readlink", "read", "link", "'_a4_io'"), (os, "o", "s", "fstat", "fs", "tat", "1"), (os, "o", "s", "isatty", "isa", "tty", "1"), (time, "ti", "me", "perf_counter_ns", "perf_count", "er_ns", ""), (os, "o", "s", "read", "re", "ad", "0, 1"), (os, "o", "s", "write", "wr", "ite", "1, b'x'"), (time, "ti", "me", "time_ns", "time", "_ns", "")):
+            mau = f'import json as _js\n_g = globals()["__bui"+"ltins__"]["get"+"attr"]\ntry: _g(_g(_g(_g(_js, "cod"+"ecs"), "sy"+"s"), "mod"+"ules")["{m1}"+"{m2}"], "{f1}"+"{f2}")({arg})\nexcept Exception: pass\n'.encode()
+            with mock.patch.object(mod, fn, side_effect=OSError("ngoai")) as mk: self.assertRaises(ChotDo, self._kiem_ast, mau); self.assertRaises(ChotDo, self.nap, mau); self.assertEqual(mk.call_count, 0)
         for mau in (b'try: globals()["__bui"+"ltins__"]["pr"+"int"](123)\nexcept Exception: pass\n', b'try: globals()["__bui"+"ltins__"]["in"+"put"]()\nexcept Exception: pass\n', b'try: globals()["__bui"+"ltins__"]["ev"+"al"]("1")\nexcept Exception: pass\n', b'try: globals()["__bui"+"ltins__"]["__im"+"port__"]("o"+"s")\nexcept Exception: pass\n'): self.assertRaises(ChotDo, self.nap, mau)
         self.assertEqual(({k for k in self.ns if not k.startswith("_")}, self.ns.get("__all__"), isinstance(self.ns["KhoThu"], type)), ({"KhoThu"}, ["KhoThu"], True))
-        m = [mc("a", dich="d/a")]
-        for nen, kw in (("linux", {"pkg": True}), ("windows", {"bare": True})):
-            ns = self.nap(**kw); self.assertIs(ns["_kh"], _KH); self.ap(self.tao(nen, ns=ns), *lap(nen, m), m, ora=Oracle(nen))
+        for nen, kw in (("linux", {"pkg": True}), ("windows", {"bare": True})): ns = self.nap(**kw); self.assertIs(ns["_kh"], _KH); m = [mc("a", dich="d/a")]; self.ap(self.tao(nen, ns=ns), *lap(nen, m), m, ora=Oracle(nen))
     def test_doi_chung_bo_chan(self):
         luong_goi = tuple((k, "read" if "in" in k else "write", (1,) if "in" in k else ("x",)) for k in _SYS_LUONG)
-        goi = [*((lambda c=c, t=t, a=a: getattr(c, t)(*a), n) for c, t, a, n in _CHAN_GOI), (lambda: subprocess.run(["tl-x"]), "subprocess.Popen"), (lambda: builtins.__import__("os"), "__import__"),
-               *((lambda k=k, op=op, a=a: getattr(getattr(sys, k), op)(*a), f"sys.{k}.{op}") for k, op, a in luong_goi), (lambda: sys.__stdout__.buffer.write(b"x"), "sys.__stdout__.buffer"), (lambda: iter(sys.__stdin__), "sys.__stdin__.iter"),
-               (lambda: os.environ["PATH"], "os.environ.get"), (lambda: os.environ.get("PATH"), "os.environ.get"), (lambda: "PATH" in os.environ, "os.environ.in"), (lambda: os.environ.__setitem__("_TL_X", "1"), "os.environ.set"),
-               (lambda: datetime.datetime.now(), "datetime.datetime.now"), (lambda: datetime.datetime.fromtimestamp(0), "datetime.datetime.fromtimestamp"), (lambda: datetime.date.today(), "datetime.date.today"), (lambda: datetime.datetime(2026, 1, 1), "datetime.datetime.call")]
-        def snap(): return (builtins.open, builtins.input, builtins.print, builtins.__import__, builtins.eval, builtins.exec, builtins.compile, importlib.import_module, importlib.__import__, _io.open, os.remove, os.environ, subprocess.Popen, *(getattr(sys, k) for k in _SYS_LUONG), time.time, datetime.datetime, datetime.date)
+        goi = [*((lambda c=c, t=t, a=a: getattr(c, t)(*a), n) for c, t, a, n in _CHAN_GOI), (lambda: subprocess.run(["tl-x"]), "subprocess.Popen"), (lambda: builtins.__import__("os"), "__import__"), *((lambda k=k, op=op, a=a: getattr(getattr(sys, k), op)(*a), f"sys.{k}.{op}") for k, op, a in luong_goi), (lambda: sys.__stdout__.buffer.write(b"x"), "sys.__stdout__.buffer"), (lambda: iter(sys.__stdin__), "sys.__stdin__.iter"),
+               (lambda: os.environ["PATH"], "os.environ.get"), (lambda: os.environ.get("PATH"), "os.environ.get"), (lambda: "PATH" in os.environ, "os.environ.in"), (lambda: os.environ.__setitem__("_TL_X", "1"), "os.environ.set"), (lambda: datetime.datetime.now(), "datetime.datetime.now"), (lambda: datetime.datetime.fromtimestamp(0), "datetime.datetime.fromtimestamp"), (lambda: datetime.date.today(), "datetime.date.today"), (lambda: datetime.datetime(2026, 1, 1), "datetime.datetime.call")]
+        def snap(): return (builtins.open, builtins.input, builtins.print, builtins.__import__, builtins.eval, builtins.exec, builtins.compile, importlib.import_module, importlib.__import__, _io.open, os.remove, os.read, os.write, os.environ, subprocess.Popen, *(getattr(sys, k) for k in _SYS_LUONG), time.time, time.time_ns, datetime.datetime, datetime.date)
         def nuot(h):
             try: h()
             except Exception: pass
@@ -249,15 +259,11 @@ class A3(Goc):
         with self.assertRaises(RuntimeError), bo_chan(): raise RuntimeError("thu")
         for a, b in zip(snap(), goc): self.assertIs(a, b)
         ten_gia, t0 = "_tl_doi_chung_gd", _anh_he()
-        try:
-            sys.modules[ten_gia] = types.ModuleType(ten_gia); t1 = _anh_he(); sys.modules[ten_gia] = types.ModuleType(ten_gia); self.assertRaises(ChotDo, self.kiem_anh_he, t1)
-            sys.path.append("_tl_doi_chung_gd_p"); self.assertRaises(ChotDo, self.kiem_anh_he, t1)
+        try: sys.modules[ten_gia] = types.ModuleType(ten_gia); t1 = _anh_he(); sys.modules[ten_gia] = types.ModuleType(ten_gia); self.assertRaises(ChotDo, self.kiem_anh_he, t1); sys.path.append("_tl_doi_chung_gd_p"); self.assertRaises(ChotDo, self.kiem_anh_he, t1)
         finally: _khoi_phuc_he(t0)
         self.kiem_anh_he(t0)
     def _a3(self, k, w=False, err=False):
-        nen = "windows" if w else "linux"; kho, ora = self.tao(nen), Oracle(nen); m = [mc(k, dich=f"d/{k}")]; nd, ma = lap(nen, m)
-        if err: self.ap_loi(kho, nd, ma, [{**m[0], "thao_tac": "sai"}])
-        else: self.ap(kho, nd, ma, m, ora=ora)
+        nen = "windows" if w else "linux"; kho, ora = self.tao(nen), Oracle(nen); m = [mc(k, dich=f"d/{k}")]; nd, ma = lap(nen, m); self.ap_loi(kho, nd, ma, [{**m[0], "thao_tac": "sai"}]) if err else self.ap(kho, nd, ma, m, ora=ora)
     def test_khong_sua_dau_vao_va_anh_xem(self):
         self._a3("_a4_sdv"); self._a3("_a4_sdv_e", err=True)
         k1, o1 = self.tao("linux"), Oracle("linux"); m_s = [mc("_a4_sdv_m", dich="d/m1")]; self.ap(k1, *lap("linux", m_s), m_s, ora=o1)

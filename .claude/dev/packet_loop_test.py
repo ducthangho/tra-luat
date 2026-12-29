@@ -22746,37 +22746,51 @@ def _dg2136_a4(c: Ctx):
     f_v, _ = _dg_write(c, "a4_v.json", {"total_count": 0, "workflow_runs": []})
     f_b, _ = _dg_write(c, "a4_b.json", b"{")
     for cp in ("cp1252", "cp1258"):
-        _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_v)], 12, "V", env={"PYTHONIOENCODING": cp})
-        _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_b)], 12, "KH", env={"PYTHONIOENCODING": cp})
+        rc_v, o_v, e_v = _dg_cli(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_v)], env={"PYTHONIOENCODING": cp})
+        ev_txt = e_v.decode("utf-8", errors="strict")
+        _chot2136(rc_v == 12 and o_v == b"" and "VẮNG: doc-gate:" in ev_txt and "KHÔNG ĐO ĐƯỢC:" not in ev_txt, f"cp {cp} vang lech: {ev_txt!r}")
+        rc_b, o_b, e_b = _dg_cli(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_b)], env={"PYTHONIOENCODING": cp})
+        eb_txt = e_b.decode("utf-8", errors="strict")
+        _chot2136(rc_b == 12 and o_b == b"" and "KHÔNG ĐO ĐƯỢC:" in eb_txt and "VẮNG:" not in eb_txt, f"cp {cp} bad lech: {eb_txt!r}")
+    src_pl = c.script.read_text(encoding="utf-8")
+    for fn_name in ("def _kiem_ci(", "def cmd_kiem_gate(", "def cmd_kiem_merge("):
+        pos = src_pl.find(fn_name)
+        _chot2136(pos >= 0, f"thieu {fn_name}")
+        nxt = src_pl.find("\ndef ", pos + len(fn_name))
+        body = src_pl[pos:nxt if nxt > 0 else len(src_pl)]
+        _chot2136("cmd_doc_gate" not in body and '"doc-gate"' not in body, f"{fn_name} dinh loi tat doc-gate")
     f_ok, _ = _dg_write(c, "a4_ok.json", _DG2136_PR_REAL)
     f_p, _ = _dg_write(c, "a4_p.json", {"total_count": 1, "workflow_runs": [_dg_run(902, status="in_progress", conclusion=None)]})
     f_ns, _ = _dg_write(c, "a4_ns.json", {"total_count": 1, "workflow_runs": [_dg_run(903, status="completed", conclusion="failure")]})
     harness = '''
 import contextlib, io, json, os, socket, subprocess, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[1])
-import packet_loop as pl
 WFLAGS = getattr(os, "O_CREAT", 0) | getattr(os, "O_TRUNC", 0) | getattr(os, "O_WRONLY", 0) | getattr(os, "O_RDWR", 0) | getattr(os, "O_APPEND", 0)
 EXACT = {"os.system", "os.startfile", "os.startfile/2", "os.posix_spawn", "os.fork", "os.spawn",
          "os.mkdir", "os.rmdir", "os.remove", "os.rename", "os.truncate", "os.link", "os.symlink",
          "os.chmod", "os.utime", "os.chown", "os.chflags", "os.setxattr", "os.removexattr", "os.mkfifo", "os.mknod"}
 PFX = ("subprocess.", "socket.", "os.exec")
-seen, armed = [], False
-def hook(ev, args):
-    if not armed:
-        return
-    bad = False
+def is_bad(ev, args):
     if ev == "open":
         mode = args[1] if len(args) > 1 else None
         flags = args[2] if len(args) > 2 else None
-        if (isinstance(mode, str) and any(ch in mode for ch in "wax+")) or (isinstance(flags, int) and (flags & WFLAGS)):
-            bad = True
-    elif ev in EXACT or any(ev.startswith(p) for p in PFX):
-        bad = True
-    if bad:
-        seen.append(ev)
-        raise PermissionError(f"blocked:{ev}")
+        return (isinstance(mode, str) and any(ch in mode for ch in "wax+")) or (isinstance(flags, int) and bool(flags & WFLAGS))
+    return ev in EXACT or any(ev.startswith(p) for p in PFX)
+imp_seen, seen, phase = [], [], "import"
+def hook(ev, args):
+    if phase == "off":
+        return
+    if not is_bad(ev, args):
+        return
+    if phase == "import":
+        imp_seen.append(ev)
+        return
+    seen.append(ev)
+    raise PermissionError(f"blocked:{ev}")
 sys.addaudithook(hook)
+sys.path.insert(0, sys.argv[1])
+import packet_loop as pl
+phase = "off"
 cases = json.loads(sys.argv[2])
 sd, cwd, outd = Path(sys.argv[3]), Path(sys.argv[4]), Path(sys.argv[5])
 def snap(p):
@@ -22785,39 +22799,64 @@ b_sd, b_cwd, b_out = snap(sd), snap(cwd), snap(outd)
 res = []
 for argv, exp_rc in cases:
     seen.clear()
-    armed = True
+    phase = "run"
+    rc, exc_cls = None, None
     try:
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             try:
                 rc = pl.main(["--state-dir", str(sd), *argv])
             except SystemExit as ex:
                 rc = ex.code
+            except BaseException as ex:
+                exc_cls = type(ex).__name__
     finally:
-        armed = False
-    res.append((rc, exp_rc, list(seen)))
-pos = []
-for label, fn in [
+        phase = "off"
+    res.append((rc, exp_rc, list(seen), exc_cls))
+seed = outd / "seed.txt"
+seed.write_text("ok", encoding="utf-8")
+probes = [
     ("open_w", lambda: open(outd / "w.txt", "w")),
+    ("open_rplus", lambda: open(seed, "r+")),
     ("os_open", lambda: os.open(outd / "o.txt", os.O_WRONLY | os.O_CREAT)),
-    ("unlink", lambda: os.unlink(outd / "nope")),
-    ("replace", lambda: os.replace(outd / "a", outd / "b")),
-    ("popen", lambda: os.popen("echo hi")),
-    ("socket", lambda: socket.socket()),
     ("mkdir", lambda: os.mkdir(outd / "d1")),
-    ("chmod", lambda: os.chmod(outd, 0o700)),
+    ("rmdir", lambda: os.rmdir(outd / "d_none")),
+    ("remove", lambda: os.remove(seed)),
+    ("unlink", lambda: os.unlink(seed)),
+    ("rename", lambda: os.rename(seed, outd / "r.txt")),
+    ("replace", lambda: os.replace(seed, outd / "rp.txt")),
+    ("truncate", lambda: os.truncate(seed, 0)),
+    ("link", lambda: os.link(seed, outd / "lnk.txt")),
+    ("symlink", lambda: os.symlink(seed, outd / "sym.txt")),
+    ("chmod", lambda: os.chmod(seed, 0o600)),
+    ("utime", lambda: os.utime(seed, None)),
+    ("popen", lambda: os.popen("echo hi")),
+    ("subproc_run", lambda: subprocess.run([sys.executable, "-c", "pass"])),
+    ("subproc_popen", lambda: subprocess.Popen([sys.executable, "-c", "pass"])),
+    ("os_system", lambda: os.system("echo hi")),
+    ("socket", lambda: socket.socket()),
     ("swallow", lambda: (outd / "sw.txt").write_text("x")),
-]:
+]
+if hasattr(os, "startfile"):
+    probes.append(("startfile", lambda: os.startfile(str(seed))))
+pos = []
+for label, fn in probes:
     seen.clear()
-    armed = True
+    phase = "run"
     try:
         try:
             fn()
-        except PermissionError:
+        except BaseException:
             pass
     finally:
-        armed = False
+        phase = "off"
     pos.append((label, list(seen)))
-print(json.dumps({"res": res, "pos": pos, "same": (snap(sd) == b_sd and snap(cwd) == b_cwd and snap(outd) == b_out)}))
+seed.unlink(missing_ok=True)
+print(json.dumps({
+    "imp_seen": imp_seen,
+    "res": res,
+    "pos": pos,
+    "same": (snap(sd) == b_sd and snap(cwd) == b_cwd and snap(outd) == b_out),
+}))
 '''
     sd, cwd_d, out_d = c.tmp / "a4_sd", c.tmp / "a4_cwd", c.tmp / "a4_out"
     for d in (sd, cwd_d, out_d):
@@ -22834,9 +22873,10 @@ print(json.dumps({"res": res, "pos": pos, "same": (snap(sd) == b_sd and snap(cwd
     if p.returncode != 0:
         raise CliSapDo(f"a4 harness sap rc={p.returncode}: {p.stderr[-400:]!r}")
     data = json.loads(p.stdout)
+    _chot2136(data["imp_seen"] == [], f"nhieu import phat su kien cam: {data['imp_seen']}")
     _chot2136(data["same"] is True, "thay doi tep trong sd/cwd/outd")
-    for rc, exp_rc, evs in data["res"]:
-        _chot2136(rc == exp_rc and evs == [], f"doc-gate rc={rc}/{exp_rc} hoac audit={evs}")
+    for rc, exp_rc, evs, exc_cls in data["res"]:
+        _chot2136(rc == exp_rc and evs == [] and exc_cls is None, f"doc-gate rc={rc}/{exp_rc} audit={evs} exc={exc_cls}")
     for label, evs in data["pos"]:
         _chot2136(bool(evs), f"doi chung duong {label} khong bi hook bat")
 
@@ -22863,17 +22903,33 @@ for _id2136, _tim2136, _thay2136, _ca2136 in [
     ("event_arg", 'if event not in ("pull_request", "push"):', 'if False:', "a3"),
     ("dash_path", 'if not wf_path.strip() or wf_path == "-":', 'if not wf_path.strip():', "a3"),
     ("id_pos", 'type(r.get("id")) is not int or r["id"] <= 0', 'type(r.get("id")) is not int', "a3"),
+    ("bool_int", 'or type(r.get("run_attempt")) is not int or r["run_attempt"] <= 0', 'or not isinstance(r.get("run_attempt"), int) or r["run_attempt"] <= 0', "a3"),
     ("att_pos", 'or type(r.get("run_attempt")) is not int or r["run_attempt"] <= 0', 'or False', "a3"),
     ("repo_id", 'or r["repository"].get("full_name") != _DG_REPO', 'or False', "a3"),
+    ("bo_head", 'cung_he = [r for r in runs if r["head_sha"] == head and r["event"] == event]', 'cung_he = [r for r in runs if r["event"] == event]', "a1"),
+    ("bo_event", 'cung_he = [r for r in runs if r["head_sha"] == head and r["event"] == event]', 'cung_he = [r for r in runs if r["head_sha"] == head]', "a1"),
+    ("bo_path", 'ung = [r for r in cung_he if r["path"] == _DG_PATH or r["name"] == _DG_NAME]', 'ung = [r for r in cung_he if r["name"] == _DG_NAME]', "a1"),
+    ("bo_name", 'ung = [r for r in cung_he if r["path"] == _DG_PATH or r["name"] == _DG_NAME]', 'ung = [r for r in cung_he if r["path"] == _DG_PATH]', "a1"),
     ("ambig", 'if any((r["path"] == _DG_PATH) != (r["name"] == _DG_NAME) for r in ung):', 'if False:', "a1"),
     ("push_br_chk", 'if any(type(r.get("head_branch")) is not str or not r["head_branch"].strip() for r in ung):', 'if False:', "a1"),
     ("push_master", 'ung = [r for r in ung if r.get("head_branch") == "master"]', 'pass', "a1"),
     ("vang_rc0", '_die(RC_GATE, f"VẮNG: doc-gate: không có run gate cho {head} ({event})")', 'return 0', "a3"),
     ("chon_dau", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    run = ung[0]\n    if "status" not in run', "a1"),
     ("chon_att", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    run = max(ung, key=lambda r: r["run_attempt"])\n    if "status" not in run', "a1"),
+    ("chon_success", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    run = max([r for r in ung if r.get("conclusion") == "success"] or ung, key=lambda x: x["id"])\n    if "status" not in run', "a1"),
     ("pend_kl", 'if kl is not None:\n            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: run chưa xong nhưng conclusion khác null")', 'if False:\n            pass', "a2"),
     ("skip_ok", 'ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)', 'ket, rc = ("success", 0) if kl in ("success", "skipped") else ("non_success", RC_GATE)', "a2"),
+    ("cancel_ok", 'ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)', 'ket, rc = ("success", 0) if kl in ("success", "cancelled") else ("non_success", RC_GATE)', "a2"),
+    ("neutral_ok", 'ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)', 'ket, rc = ("success", 0) if kl in ("success", "neutral") else ("non_success", RC_GATE)', "a2"),
+    ("sai_result", 'ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)', 'ket, rc = ("ok", 0) if kl == "success" else ("non_success", RC_GATE)', "a2"),
     ("pend_ok", 'ket, rc = "pending", RC_GATE', 'ket, rc = "pending", 0', "a2"),
+    ("mat_rc", '    }, ensure_ascii=False, separators=(",", ":")))\n    return rc', '    }, ensure_ascii=False, separators=(",", ":")))\n    return 0', "a2"),
+    ("bo_hash", '        "status": st, "conclusion": kl, "snapshot_sha256": snap_sha, "result": ket,', '        "status": st, "conclusion": kl, "snapshot_sha256": hashlib.sha256(json.dumps(wr).encode()).hexdigest(), "result": ket,', "a1"),
+    ("ghi_state", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    Path(a.state_dir, "leak2136.txt").write_text("x", encoding="utf-8")\n    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', "a4"),
+    ("ghi_state_nuot", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    try:\n        Path(a.state_dir, "leak2136.txt").write_text("x", encoding="utf-8")\n    except Exception:\n        pass\n    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', "a4"),
+    ("goi_gh", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    subprocess.run(["gh", "--version"])\n    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', "a4"),
+    ("in_payload", '        "status": st, "conclusion": kl, "snapshot_sha256": snap_sha, "result": ket,', '        "status": st, "conclusion": kl, "snapshot_sha256": snap_sha, "result": ket, "title": run.get("display_title"),', "a4"),
+    ("k2_loi_tat", 'def cmd_kiem_gate(a, state_dir: Path) -> int:', 'def cmd_kiem_gate(a, state_dir: Path) -> int:\n    _ = cmd_doc_gate', "a4"),
 ]:
     MUTANTS["dg2136_" + _id2136] = (_tim2136, _thay2136, ["dg2136_" + _ca2136])
 

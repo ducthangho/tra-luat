@@ -1,0 +1,53 @@
+# T1: ba ca m13n* tren ma nen (don_rac.py cua 82cec991, bo test cua ban thu)
+m13n1: DO ('cay', 'master^{tree}'): ('giu', 'D8.neo') ('giu', 'D8.neo')
+m13n2: DO rc=3: expected commit type, but the object dereferences to tree type
+m13n3: XANH
+tren ban thu: ca ba XANH
+
+# T2 tren ban thu (Linux): bo test in 'CA: 98/98 dat'; do_dot_bien.py in:
+DOT BIEN 253 / 253 TU KIEM 7 / 7
+[]
+
+# T3: do_neo.py tren clone day du cua kho that (1800 commit, 35 tag, 1 tree)
+ma nen: False git x 5256 42.8 giay
+ban thu: True git x 3 0.0 giay
+
+# T5 tren ma nen, 04:11Z-04:36Z: moi clone 'giu D8.neo'
+2026-12-29T04:36:02Z kho thu_muc do-ma1 giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt13a-nen giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt13a-uv giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt2 giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt3 giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt35a-nen giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt4 giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt5-nen giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt5-uv giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt91b-nen giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt91b-uv giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt92d-nen giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc do-wt92d-uv giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc ra giu D8.dau 
+2026-12-29T04:36:02Z kho thu_muc rv giu D8.neo 
+2026-12-29T04:36:02Z kho thu_muc w92 giu D8.neo 
+
+# T5 tren ban thu, chay kho
+2026-12-29T05:03:07Z T5 rc=0 giay=66
+2026-12-29T05:03:07Z T5 do-ma1 se_lam  
+2026-12-29T05:03:07Z T5 do-wt13a-nen giu D8.tuoi 
+2026-12-29T05:03:07Z T5 do-wt13a-uv giu D8.tuoi 
+2026-12-29T05:03:07Z T5 do-wt2 se_lam  
+2026-12-29T05:03:07Z T5 do-wt3 se_lam  
+2026-12-29T05:03:07Z T5 do-wt35a-nen giu D8.tuoi 
+2026-12-29T05:03:07Z T5 do-wt4 se_lam  
+2026-12-29T05:03:07Z T5 do-wt5-nen se_lam  
+2026-12-29T05:03:07Z T5 do-wt5-uv se_lam  
+2026-12-29T05:03:07Z T5 do-wt91b-nen se_lam  
+2026-12-29T05:03:07Z T5 do-wt91b-uv se_lam  
+2026-12-29T05:03:07Z T5 do-wt92d-nen giu D8.tuoi 
+2026-12-29T05:03:07Z T5 do-wt92d-uv giu D8.neo 
+2026-12-29T05:03:07Z T5 ra giu D8.dau 
+2026-12-29T05:03:07Z T5 rv giu D8.neo 
+2026-12-29T05:03:07Z T5 w92 giu D8.neo 
+
+# Doi chieu doc lap: commit cua ref cuc bo khong co tren may chu, theo clone
+do-wt92d-uv, rv, w92: co (bay commit cua #1992 va mot stash); 13 clone con lai: khong

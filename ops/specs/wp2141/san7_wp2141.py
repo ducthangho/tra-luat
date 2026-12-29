@@ -1,4 +1,6 @@
-"""Dữ liệu nằm trong chính thư mục sắp gỡ, ở bố trí thông thường. `mat`: nội dung DUY-NHAT không còn ở cây lẫn gói sao lưu."""
+"""Dữ liệu nằm trong chính thư mục sắp gỡ, ở bố trí thông thường.
+Chạy: PYTHONPATH=<cây>/ops python3 -B san7_wp2141.py <cây>/ops/don_rac.py <bố trí>[-wt] (cần san_wp2134.py cùng thư mục).
+Cột `mat` chỉ nói chuỗi mốc (DUY-NHAT, hay đích liên kết ở `lk-*`) có đọc lại được từ gói sao lưu không; bố trí không có chuỗi mốc luôn in MAT."""
 import os,sys,subprocess,tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
@@ -61,8 +63,9 @@ def quet(d):
         if x.is_file() and not x.is_symlink(): b=x.read_bytes(); r+=b; 
         if x.name.endswith(".tar.gz"):
             import tarfile
-            with tarfile.open(x) as z: r+=b"".join(z.extractfile(m).read() for m in z if m.isfile())
+            with tarfile.open(x) as z: r+=b"".join(z.extractfile(m).read() if m.isfile() else m.linkname.encode() for m in z if m.isfile() or m.issym())
     return r
+if k0.startswith("lk-"): DN=os.readlink(dich/"lk")
 t.lam_cu(src); dich!=src and dich.exists() and t.lam_cu(dich); sl=f/"sao_luu"
 try: rc,bn,err=k.chay("may",ap=True,rc_mong=None,cho_sap=True,them=["--kho",main,"--sao-luu",sl])
 except Exception as e: rc,bn,err="?",None,repr(e)

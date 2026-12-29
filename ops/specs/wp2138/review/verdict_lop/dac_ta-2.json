@@ -1,0 +1,81 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2138",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "b6c7aa8898f55094f92e7888a263605187165080b1e4fd31a94930b1166abbae",
+  "luc": "2026-12-29T03:06:29Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "anthropic"
+  },
+  "nguon": "ops/specs/wp2138/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F5",
+      "class_slug": "nghiem-thu-dot-bien-r2118-chua-chi-cach-loc",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lop-assert-tran-r2118-chua-quet-het",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-buoc-dot-bien-workflow",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "vi-tri-dong-lech-def-va-assert",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "m3-chua-khai-phan-loai-packet-ma",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-dot-bien-r2118-chua-chi-cach-loc",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "lop-assert-tran-r2118-chua-quet-het",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "muc_tieu (dòng 57–60) liệt kê đủ cả 3 chỗ (18658, 18689, 18730); A1.1 quét AST ra 0 ast.Assert; A1.4 và luat_dung khớp +3/-3."
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "nghiem-thu-thieu-buoc-dot-bien-workflow",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "objective bỏ tuyên bố xanh toàn workflow; A1.3 thêm phép đo --dot-bien cho mọi đột biến r2118_*; chua_do_duoc ghi rõ phần chưa đo."
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "vi-tri-dong-lech-def-va-assert",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 48–49 và 60 ghi đúng def _r2118_run ở 18592, def r2118_run_bam ở 18725, assert ở 18730."
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "m3-chua-khai-phan-loai-packet-ma",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "pham_vi_e ghi M3=required (bước 2 vì chạm .claude/dev/**), miễn theo K6 chỉ có hiệu lực khi lời miễn đã ghi và đọc lại, neo đúng SHA."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2153"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-29T10:38:10Z"
+sha: "dc1fd8176e1b621e37ffb62ed3a6505a2f2ba66a"
+spec_sha256: "920e98bc9a237c0818846e9d250c3b8fc03200d71191d94a6eeb95cf78a4afb0"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2153#issuecomment-8182678339"}]
+phep_do: [{"lenh": "xoa_chi_doc của r2 trên Windows thật, thư mục tạm, cha là junction ra ngoài", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=1 — r1 kiểm tên bằng chuỗi trước khi mở; quyết: kiểm trên chính handle đã mở (GetFinalPathNameByHandleW) rồi mới đặt disposition, không kiểm trước theo đường dẫn; tệp ngoài còn nguyên"}, {"lenh": "python3 -B ops/don_rac_test.py --mot-ca m14d_go_clone_xoa_dung_ten_dang_chan", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — r1 bắt theo loại lỗi dự kiến; quyết: mọi lỗi của bước phụ đều trả lại lỗi quyền gốc, không liệt kê loại; ImportError và AttributeError giữ đúng lỗi gốc"}]
+hoan_tac: "quay về đặc tả r1"

@@ -1,0 +1,88 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2142",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "42cf8b3c87a008ff773e802ebf9ca967b9fccfb25df38bb1fff98e48b8117b69",
+  "luc": "2026-12-29T17:00:22Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2142/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "moc-cho-tinh-tu-doi-ten",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "mo-ta-tu-choi-doi-ten-va-go-worktree",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "moc-cho-tinh-tu-doi-ten",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nhan-dang-cay-git-cho-xoa",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-dieu-kien-giu-sau-cho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-tu-choi-doi-ten-va-go-worktree",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "moc-cho-tinh-tu-doi-ten",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`m18a` rc 0, xác nhận tên của cả clone và worktree lấy mốc riêng sau khi đo D8, qua đối chứng chèn 1,1 giây trước từng ứng viên. `m18c` rc 0 tại biên 14 ngày 10 phút tính từ tên. Phép đối chiếu `ten_cho` với hai lệnh đổi tên cho thấy chưa có mốc hoàn tất hoặc giới hạn thời gian đổi tên."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "nhan-dang-cay-git-cho-xoa",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`m18d` rc 0, xác nhận clone gitdir tách mặc định bị gỡ cây làm việc và gitdir tách còn `HEAD`, clone ghim `core.worktree` vào đường cũ được giữ. `m18e` và `m14f` rc 0 với worktree liên kết đi qua chốt nhận dạng và được gỡ bằng Git. G4 và *Giới hạn* mô tả hai trường hợp clone đã đo."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`m18g` rc 0. Ba worktree thiếu `.git` với tên còn hạn, hỏng và đủ hạn có biên nhận tương ứng, còn đăng ký và còn dữ liệu staged khi phục hồi gitfile. Ca cũng kiểm prune hoạt động trở lại khi bỏ điều kiện giữ. `m18a` rc 0 với worktree vừa đổi tên có reflog và ref riêng còn đọc được."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "mo-ta-dieu-kien-giu-sau-cho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`m18f` rc 0 với đường gốc của clone và worktree, đường chờ của clone, danh sách lỗi đọc và packet khác. `m18d` rc 0 với các chốt neo, tuổi và dung lượng. G5 ghi điều kiện phải tới chốt danh sách giữ. *Giới hạn* ghi có thể dùng `--giu` ngay, và đủ hạn chỉ bắt đầu xét lại."
+    }
+  ]
+}

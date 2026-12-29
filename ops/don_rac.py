@@ -72,6 +72,41 @@ def git_ra(kho, *a) -> str:
     return o.decode("utf-8", "replace")
 
 
+def dung_kho(cay: Path, gitdir) -> bool:
+    """#2167: git chạy ở `cay` có đọc đúng `gitdir` không. `.git` hỏng thì git leo lên kho chứa nó; `gitdir` None: không xác định được."""
+    rc, o, _ = git(cay, "rev-parse", "--absolute-git-dir")
+    that = Path(o.decode("utf-8", "replace").rstrip("\r\n"))
+    return rc == 0 and gitdir is not None and that.is_dir() and that.samefile(gitdir)
+
+
+def gitdir_cua(p: Path):
+    """Thư mục git mà `.git` của `p` trỏ tới, theo chính git; None khi `.git` hỏng."""
+    rc, o, _ = git(p, "rev-parse", "--resolve-git-dir", p / ".git")
+    d = p / o.decode("utf-8", "replace").rstrip("\r\n")
+    return d if rc == 0 and d.is_dir() else None
+
+
+def kiem_moi_truong() -> None:
+    """#2167: biến môi trường đổi kho, index hay lịch sử git đọc (danh sách của chính git, thêm `GIT_NAMESPACE`) ⇒ dừng trước mọi việc."""
+    rc, o, _ = chay(["git", "rev-parse", "--local-env-vars"])
+    if rc != 0:
+        raise Dung(3, "không hỏi được git danh sách biến môi trường theo kho")
+    co = sorted(({*o.decode().split(), "GIT_NAMESPACE"} - {"GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT"}) & set(os.environ))
+    if co:
+        raise Dung(2, f"môi trường có {', '.join(co)}: git có thể đọc kho khác; bỏ các biến này rồi chạy lại")
+
+
+def kiem_guong(g: Path) -> None:
+    """#2167: gương chỉ được có ref của máy chủ và lịch sử thật."""
+    la = [r for r in git_ra(g, "for-each-ref", "--format=%(refname)").splitlines() if not r.startswith(("refs/heads/", "refs/tags/"))]
+    if not (g / "HEAD").is_file() or not (g / "HEAD").read_bytes().startswith(b"ref: refs/heads/"):
+        la.append("HEAD rời")
+    if (g / "info" / "grafts").exists():
+        la.append("info/grafts")
+    if la:
+        raise Dung(3, f"gương {g} có thứ không phải của máy chủ: {la[:5]}; xoá thư mục gương để công cụ dựng lại")
+
+
 def gh(duong, phuong_thuc="GET", truong=None):
     """`gh api` — trả JSON; lỗi (gồm 403/429 giới hạn tỷ lệ) ném `Dung(3)`."""
     cmd = ["gh", "api", "-X", phuong_thuc, duong]
@@ -142,6 +177,9 @@ def dung_guong(a) -> Path:
         g.mkdir(parents=True, exist_ok=True)
         git_ra(g, "init", "-q", "--bare")
         (g / DAU_GUONG).write_text(json.dumps({"cong_cu": "ops/don_rac.py"}) + "\n", encoding="utf-8")
+    if not dung_kho(g, g):
+        raise Dung(3, f"gương {g} hỏng hay chứa kho khác: git không đọc đúng nó; xoá thư mục này để công cụ dựng lại")
+    kiem_guong(g)
     for _ in range(1 if a.lenh == "may" else 3):   # nhánh đổi giữa fetch và ls-remote thì đo lại; `may`: bộ bọc trên máy tự đo lại
         git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
         may_chu = set()
@@ -649,6 +687,8 @@ def sao_luu_thuong(a, thu: Path):
 def lenh_may(a, bn):
     td = TienDo(a, can_lease=a.packet is not None)
     kho = Path(a.kho).resolve()
+    if not dung_kho(kho, gitdir_cua(kho)):
+        raise Dung(3, f"--kho {kho} không phải gốc của một kho git đọc được")
     nhanh_n = td.nhanh_packet(a.packet) if a.packet is not None else None
     sao_luu = Path(a.sao_luu).resolve()
     goc_clone = [Path(x).resolve() for x in (a.goc_clone or [kho / "work"])]
@@ -760,6 +800,21 @@ def go_clone(p):
             raise ex if isinstance(ex, OSError) else OSError(f"{type(ex).__name__}: {ex}") from ex
 
 
+def chot_them(td, p: Path, la_worktree: bool) -> None:
+    """#2167: hỏi sau khi MỌI chốt cũ đã cho gỡ, ngay trước khi gỡ. Không đạt ⇒ DỪNG cả lượt, không giữ
+    rồi đi tiếp: mục sau có thể phụ thuộc mục này đã bị gỡ hay chưa."""
+    rc, o, _ = git(p, "rev-parse", "--show-toplevel")
+    cay = Path(o.decode("utf-8", "replace").rstrip("\r\n"))
+    if not dung_kho(p, gitdir_cua(p)) or rc != 0 or not cay.is_dir() or not cay.samefile(p):
+        raise Dung(3, f"{p}: git không đọc đúng kho của thư mục này (`.git` hỏng, hay core.worktree trỏ chỗ khác); sửa hoặc chuyển nó đi rồi chạy lại")
+    rieng = ["refs/worktree/", "refs/bisect/", "refs/rewritten/"] if la_worktree else ["refs"]
+    may_chu = set(git_ra(td.g, "for-each-ref", "--format=%(objectname)", "refs/heads/", "refs/tags/").split())
+    for dong in git_ra(p, "for-each-ref", "--format=%(objecttype) %(objectname)", *rieng).splitlines():
+        kieu, sha = dong.split()
+        if sha not in may_chu and (kieu != "commit" or la_worktree and git(td.g, "rev-list", "--count", sha, "--not", "--branches", "--tags")[1].strip() != b"0"):
+            raise Dung(3, f"{p}: {kieu} {sha} chỉ có ở máy; đẩy nó lên máy chủ, xoá ref của nó, hay chuyển thư mục đi rồi chạy lại")
+
+
 def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
     head = git_ra(p, "rev-parse", "HEAD").strip()
     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
@@ -796,6 +851,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
         bn.them("thu_muc", p, "chuyen_lich" if a.ap_dung else "giu", head, "D8.lon")
         return
     ban = git_ra(p, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored").strip()
+    chot_them(td, p, loai == "worktree")
     if not a.ap_dung:
         bn.them("thu_muc", p, "se_lam", head, ghi_chu="sao lưu chưa thử" if ban else "")
         return
@@ -871,6 +927,9 @@ def xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n):
         rc, o, _ = git(kho, "rev-list", "--count", f"origin/{td.mac_dinh}..{sha}")
         if rc != 0 or o.decode().strip() != "0":
             continue
+        rc, o, _ = git(td.g, "rev-list", "--count", f"refs/heads/{td.mac_dinh}..{sha}")     # origin/* cục bộ có thể sai: hỏi cả gương (#2167)
+        if rc != 0 or o.decode().strip() != "0":
+            raise Dung(3, f"nhánh cục bộ {ten} ({sha}) nằm trong origin/{td.mac_dinh} của {kho} nhưng không nằm trong {td.mac_dinh} của máy chủ; kiểm origin/{td.mac_dinh} rồi chạy lại")
         if not a.ap_dung:
             bn.them("nhanh_cuc_bo", ten, "se_lam", sha)
             continue
@@ -967,6 +1026,7 @@ def main(argv=None) -> int:
         return e.ma
     bn = BienNhan(a)
     try:
+        kiem_moi_truong()
         {"nhanh": lenh_nhanh, "pr": lenh_pr, "may": lenh_may}[a.lenh](a, bn)
     except Dung as e:
         print(f"DỪNG [{e.ma}]: {e.ly_do}", file=sys.stderr)

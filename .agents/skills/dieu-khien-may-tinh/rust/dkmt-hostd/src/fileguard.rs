@@ -609,12 +609,47 @@ fn utc(t: SystemTime) -> (String, String) {
     )
 }
 
+/// Does this text give a secret of this tool a value?
+fn holds_a_secret(text: &[u8]) -> bool {
+    let value = |rest: &[u8]| {
+        let rest = rest.trim_ascii_start().strip_prefix(b":")?.trim_ascii_start().strip_prefix(b"\"")?;
+        rest.iter().position(|b| !b.is_ascii_graphic() || *b == b'"').filter(|n| *n >= 32 && rest[*n] == b'"')
+    };
+    ["\"localSecret\"", "\"connectToken\"", "\"token\""].iter().any(|name| {
+        text.windows(name.len()).enumerate().any(|(i, w)| w == name.as_bytes() && value(&text[i + name.len()..]).is_some())
+    })
+}
+
+fn strip_copy_affixes(mut s: &str) -> (&str, bool, bool) {
+    let (mut host_copy, mut secret_copy) = (false, false);
+    loop {
+        if let Some(r) = s.strip_prefix("copy of ") { s = r; continue; }
+        let b = s.as_bytes();
+        if b.len() > 24 && b[9] == b'-' && b[14] == b'-' && b[23] == b'-'
+            && b[..9].iter().all(u8::is_ascii_digit)
+            && (b[10] == b's' || b[10].is_ascii_hexdigit())
+            && b[11..14].iter().chain(&b[15..23]).all(u8::is_ascii_hexdigit)
+        {
+            if b[10] == b's' { secret_copy = true; }
+            s = &s[24..];
+            host_copy = true;
+            continue;
+        }
+        break;
+    }
+    for suf in [".bak", ".old", ".orig", ".copy"] {
+        if let Some(r) = s.strip_suffix(suf) { s = r; }
+    }
+    (s, host_copy, secret_copy)
+}
+
 impl Backup {
     pub fn new(ctx: &EnvCtx) -> Self {
         let home = ctx.home_dir().join(".dkmt");
         Self {
             root: home.join("backup"),
-            config_dirs: vec![home, ctx.config_dir(), ctx.state_dir()],
+            // `devtunnel-host.ps1` keeps its state in the last one.
+            config_dirs: vec![home, ctx.config_dir(), ctx.state_dir(), ctx.home_dir().join(".gemini").join("config")],
             max_file: 200 * MB,
             max_total: 500 * MB,
             keep_free: 100 * MB,
@@ -671,17 +706,31 @@ impl Backup {
     fn is_secret(&self, path: &Path) -> bool {
         let name = path.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
         let ext = name.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
+        let (base, from_host_copy, secret_copy) = strip_copy_affixes(&name);
         let same = |a: &Path, b: &Path| {
             a.to_string_lossy().to_lowercase() == b.to_string_lossy().to_lowercase()
                 || real_path(a).ok().zip(real_path(b).ok()).is_some_and(|(a, b)| a == b)
         };
+        let sdir = self.root.join("secret");
+        let in_secret_dir = path.parent().is_some_and(|p| same(p, &sdir));
+        let in_references = path.parent().and_then(Path::file_name).is_some_and(|d| d.to_string_lossy().eq_ignore_ascii_case("references"))
+            && matches!(base, "devices.json" | "cloud-bundle.json");
+        let dkmt_json_copy = base.starts_with("dkmt-") && (base.contains(".json") || (from_host_copy && base.len() >= 16));
+        let host_cfg = ["config.json", "devices.json", "mcp_config.json", "cloud-bundle.json"]
+            .iter()
+            .any(|k| base == *k || (base.len() >= 16 && k.starts_with(base)));
         name.starts_with(".env")
             || name.starts_with("id_")
             || matches!(name.as_str(), ".npmrc" | ".netrc" | ".pypirc")
             || matches!(ext, "pem" | "key" | "pfx" | "p12" | "ppk" | "jks" | "keystore" | "kdbx")
             || ["credential", "secret", "token", "cookie"].iter().any(|w| name.contains(w))
-            || (ext == "json"
+            || (matches!(ext, "json" | "jsonl")
                 && path.parent().is_some_and(|p| self.config_dirs.iter().any(|d| same(p, d))))
+            || in_secret_dir
+            || in_references
+            || dkmt_json_copy
+            || secret_copy
+            || (from_host_copy && host_cfg)
     }
 
     fn make_dir(&self, dir: &Path) -> Result<(), String> {
@@ -705,9 +754,14 @@ impl Backup {
         if len > self.max_file {
             return Err(plain_err(format!("tệp cũ quá lớn để lưu lại ({} MB)", len / MB)));
         }
+        let mut text = Vec::new();
+        if len <= MB {
+            (&mut from).take(MB).read_to_end(&mut text).and_then(|_| from.rewind()).map_err(|e| plain_err(format!("không đọc được tệp cũ: {}", e)))?;
+        }
+        let secret_inside = holds_a_secret(&text);
         let (day, time) = utc(now);
         let real = real_path(src).ok();
-        let secret = names.iter().copied().chain(real.as_deref()).any(|n| self.is_secret(n));
+        let secret = names.iter().copied().chain(real.as_deref()).any(|n| self.is_secret(n)) || secret_inside;
         let dir = self.root.join(if secret { "secret" } else { &day });
         self.make_dir(&dir).map_err(plain_err)?;
         if (self.free_bytes)(&dir).is_some_and(|free| free < len + self.keep_free) {
@@ -727,8 +781,9 @@ impl Backup {
         #[cfg(unix)]
         std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o600);
         for _ in 0..20 {
-            let rand = &generate_random_secret_hex()[..4];
-            let name = format!("{}-{}-{}-{}", time, rand, id, clean.trim_end_matches(['.', ' ']));
+            let rhex = generate_random_secret_hex();
+            let tag = if secret { format!("s{}", &rhex[..3]) } else { rhex[..4].to_string() };
+            let name = format!("{}-{}-{}-{}", time, tag, id, clean.trim_end_matches(['.', ' ']));
             let path = dir.join(name);
             let opened = self.with_store(true, |local, all| {
                 if all.values().sum::<u64>().saturating_add(len) > self.max_total { return Ok(None); }
@@ -2742,6 +2797,101 @@ mod tests {
         }
     }
 
+    /// A file holding a tool secret or coming from a secret/config location lives one day, even on second backup.
+    #[test]
+    fn a_copy_that_holds_a_secret_is_secret() {
+        let r = Rig::new(SLOW_MS);
+        let now = SystemTime::now();
+        let b = &r.guard.backup;
+        let folder = |name: &str, text: &str| {
+            let f = r.file(name, text);
+            let (copy, sha256) = b.save(&f, &[&f], now).unwrap();
+            b.keep(&copy, now);
+            assert_eq!((read(&copy).as_str(), sha256), (text, sha(text)));
+            copy.parent().unwrap().file_name().unwrap().to_string_lossy().into_owned()
+        };
+        let (day, key) = (utc(now).0, "k".repeat(32));
+        let state = serde_json::to_string_pretty(&json!({ "port": 1, "localSecret": key })).unwrap();
+        let tunnels = json!({ "devices": { "ME": { "url": "", "token": key } } }).to_string();
+        let padded = |n: usize| format!("{state}{}", " ".repeat(n - state.len()));
+        for (text, secret) in [
+            (state.clone(), true), (format!("\u{feff}{state}"), true), (tunnels, true),
+            (json!({ "connectToken": key }).to_string(), true), (format!("\"token\" :\r\n \"{key}\""), true),
+            (json!({ "token": "", "x": { "token": key } }).to_string(), true), (padded(MB as usize), true),
+            (padded(MB as usize + 1), false), (json!({ "localSecret": &key[1..] }).to_string(), false),
+            (json!({ "token": format!("{key} k") }).to_string(), false), (json!({ "other": key }).to_string(), false),
+            (json!({ "token": 7, "a": key }).to_string(), false), (format!("\"token\": \"{key}"), false),
+        ] {
+            assert_eq!(folder("notes.txt", &text), if secret { "secret" } else { &day }, "{}", &text[..text.len().min(90)]);
+        }
+        let sub = r.dir.join("prov");
+        let vars = json!({ "HOME": sub, "USERPROFILE": sub, "XDG_CONFIG_HOME": sub.join("xdg_cfg"), "XDG_STATE_HOME": sub.join("xdg_st"), "APPDATA": sub.join("app"), "LOCALAPPDATA": sub.join("lapp") });
+        let mut bp = Backup::new(&serde_json::from_value(json!({ "vars": vars })).unwrap());
+        bp.root = sub.join("ext_backup");
+        for d in [".dkmt", ".gemini/config", "references", "work"] {
+            fs::create_dir_all(sub.join(d)).unwrap();
+        }
+        let save_keep = |p: &Path| {
+            let (c, _) = bp.save(p, &[p], now).unwrap();
+            bp.keep(&c, now);
+            c
+        };
+        let mut first_secret = Vec::new();
+        for rel in [
+            ".dkmt/config.json", ".dkmt/devices.json", ".gemini/config/any.json",
+            "references/devices.json", "references/cloud-bundle.json",
+            "work/Copy of dkmt-devtunnels.json", "work/dkmt-host-state.json.bak",
+            "work/120000000-abcd-12345678-config.json",
+        ] {
+            let p = sub.join(rel);
+            fs::write(&p, "{}").unwrap();
+            let c1 = save_keep(&p);
+            assert!(c1.parent().unwrap().ends_with("secret"), "1st {rel} -> {c1:?}");
+            first_secret.push(c1);
+        }
+        // Directly inside backup/secret (`in_secret_dir`) with an ordinary name.
+        let in_s = bp.root.join("secret").join("plain_inside.json");
+        fs::write(&in_s, "{}").unwrap();
+        let c_ins = save_keep(&in_s);
+        fs::remove_file(&in_s).unwrap();
+        assert!(c_ins.parent().unwrap().ends_with("secret"), "{c_ins:?}");
+        // Second backup: copy each 1st backup out to `work/` and back it up again -> still `secret/`!
+        for c1 in &first_secret {
+            let moved_out = sub.join("work").join(c1.file_name().unwrap());
+            fs::copy(c1, &moved_out).unwrap();
+            let c2 = save_keep(&moved_out);
+            assert!(c2.parent().unwrap().ends_with("secret"), "2nd {moved_out:?} -> {c2:?}");
+        }
+        // Contrasts in `work/`: ordinary files (and a re-saved regular backup copy) live 7 days.
+        let mut regular = Vec::new();
+        for rel in ["work/notes.txt", "work/plain.json", "work/config.json"] {
+            let p = sub.join(rel);
+            fs::write(&p, "{}").unwrap();
+            let c = save_keep(&p);
+            assert_eq!(c.parent().unwrap().file_name().unwrap().to_string_lossy(), day, "regular {rel} -> {c:?}");
+            regular.push(c);
+        }
+        let reg_moved = sub.join("work").join(regular[0].file_name().unwrap());
+        fs::copy(&regular[0], &reg_moved).unwrap();
+        let reg_c2 = save_keep(&reg_moved);
+        assert_eq!(reg_c2.parent().unwrap().file_name().unwrap().to_string_lossy(), day);
+        regular.push(reg_c2);
+        let all_copies = || -> Vec<PathBuf> {
+            fs::read_dir(&bp.root).into_iter().flatten().flatten()
+                .filter(|e| !e.file_name().to_string_lossy().starts_with('.'))
+                .flat_map(|e| fs::read_dir(e.path()).into_iter().flatten().flatten().map(|f| f.path()))
+                .collect()
+        };
+        bp.prune(now + Duration::from_secs(25 * 3600));
+        let mut left = all_copies();
+        left.sort();
+        regular.sort();
+        assert_eq!(left, regular, "all 1-day secret backups and 2nd backups must expire at +25h while 7-day files remain");
+        bp.prune(now + Duration::from_secs(8 * 24 * 3600));
+        assert!(all_copies().is_empty(), "7-day files expire at +8d");
+    }
+
+    /// N6: limits, secret files, names, rights.
     #[test]
     fn copies_expire_and_stay_private() {
         let r = Rig::with(SLOW_MS, |b| { b.max_total = 10; b.max_file = 6; });

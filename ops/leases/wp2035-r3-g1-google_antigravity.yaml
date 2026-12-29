@@ -72,3 +72,5 @@ required_checks:
   - gate-cong-cu-gop (ubuntu-latest)
 - - .github/workflows/lease-pr.yml
   - kiem-lease-pr
+
+# spec file anchored on lease branch for ops-publish-lease check

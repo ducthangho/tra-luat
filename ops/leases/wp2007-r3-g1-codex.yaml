@@ -20,7 +20,7 @@ environment: local
 reviewer: google_antigravity
 reviewer_model_family: gemini
 reviewer_execution_surface: antigravity
-reviewer_transport: machine/cloud
+reviewer_transport: machine/local
 assurance_target: cross_approved
 risk: sensitive
 review_class: sensitive

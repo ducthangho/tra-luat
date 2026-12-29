@@ -1,0 +1,28 @@
+__pycache__/
+*.pyc
+.claude/settings.local.json
+.tra_luat_cache/
+*.tmp
+*.dl
+tra_luat_config.v2.json
+node_modules/
+.ruff_cache/
+.pytest_cache/
+
+# ADR-0001: file đánh dấu cây-bundle — không bao giờ thuộc canonical
+BUNDLE_META.json
+
+# v1.33.59: fixtures golden sinh-tại-chỗ tất định (giữ repo text-only, hook chặn binary giữ nguyên)
+references/golden/fixtures/
+
+# v1.34.2 (doctrine v1.33.53/Z3-02): snapshot/report vận hành ghi .tl_state/ — runtime artifact, không vào repo/manifest
+.tl_state/
+reports/
+
+# v1.35.64 (r228): dist/ là sản phẩm build cục bộ — đã nằm trong _RELEASE_EXCLUDE_DIRS nên có/không
+# có nó làm ĐỔI SHA cây làm việc so manifest; trả nợ đúng dịp bump.
+dist/
+
+# v1.34.68 (Q1 kế hoạch instruction-refactor-va-kho-tham-chieu): kho tham chiếu Claude Code clone dev-only
+# local (~1.495 commit + media) — KHÔNG commit vào skill git, KHÔNG vào bundle (đã loại ở _RELEASE_EXCLUDE_DIRS)
+claude-code-best-practice/

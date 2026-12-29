@@ -1,0 +1,70 @@
+{
+  "accepted": 1,
+  "archive_sha256": "2d742e0ca10fe58fafa338c640a8a468308949731af35a95952045d43bad33c7",
+  "cat": "01",
+  "errors": [
+    "DUPLICATE_NORMALIZED_ZIP_PATH:a.docx->./a.docx"
+  ],
+  "files_total": 2,
+  "idempotency": {
+    "duplicate_guard": "zip-slip safe extraction + per-file source hash/path + child ingest duplicate guards",
+    "idempotency_key": "sha256(content-v2: norm_path+crc32+size từng member accepted, sort)+mode+cat_or_profile",
+    "journal_key": "batch item path + child pipeline journal",
+    "readback_command": "ingest-zip <file.zip> --cat <NN> --json then inspect each child_result; run live-state-diff after smoke",
+    "resume_behavior": "rerun same zip apply; accepted members are re-planned and child pipelines perform duplicate/readback gates",
+    "resume_command": "ingest-zip <file.zip> --cat <NN> --apply --confirm yes --continue-on-error --json",
+    "rollback_hint": "use per-child journals plus live-state-diff; undo registry per run before any Drive/NLM cleanup",
+    "schema": "idempotency_contract.v1"
+  },
+  "idempotency_key": "531d8f10136626b029ac7e03e399c8447d53a161a612a10dd255d76ee1763ea3",
+  "items": [
+    {
+      "action": "ingest-local",
+      "compression_ratio": 1.0,
+      "convert": "drive_gdoc",
+      "crc32": 4044210320,
+      "expected_pipeline": [
+        "extract_to_temp",
+        "upload_binary",
+        "drive_convert_gdoc",
+        "standardize_name",
+        "verify_readback",
+        "register",
+        "nlm_add_after_verify"
+      ],
+      "ext": ".docx",
+      "normalized_path": "a.docx",
+      "path": "./a.docx",
+      "requires_ocr_review": false,
+      "sha256": "739b9d664d77db3ee3cab40737c6386fb7b6ef9e00b31a434fd7680e69482ba0",
+      "size": 3,
+      "status": "accepted"
+    },
+    {
+      "crc32": 172180268,
+      "duplicate_of": "./a.docx",
+      "normalized_path": "a.docx",
+      "path": "a.docx",
+      "reason": "DUPLICATE_NORMALIZED_ZIP_PATH",
+      "size": 3,
+      "status": "skipped"
+    }
+  ],
+  "limits": {
+    "max_files": 200,
+    "max_ratio": 100.0,
+    "max_size_mb": 100,
+    "max_total_mb": 500
+  },
+  "mode": "vbqppl",
+  "note": "DRY-RUN only: zip là container đầu vào; không upload zip nguyên vào Drive/NLM.",
+  "ok": false,
+  "plan_hash": "e75a26d1ec8e304843d59bab9247b0559db9d13cab37ee51042157a1b0f421b7",
+  "profile": null,
+  "requires_apply": true,
+  "schema": "ingest_zip_plan.v1",
+  "skipped": 1,
+  "total_uncompressed_bytes": 3,
+  "warnings": [],
+  "zip": "references/golden/fixtures/dup.zip"
+}

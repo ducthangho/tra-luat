@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2157",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "302d5ba9cfe3ab07b2646c0e73fdc2fd359041d5f42fe26d50cec36e34d20e18",
+  "luc": "2026-12-29T12:10:45Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2157/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "G02",
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "muc": "P3"
+    },
+    {
+      "id": "G04",
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "muc": "P3"
+    },
+    {
+      "id": "G05",
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "finding_ids": [
+        "G02",
+        "G04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "mau-do-ci-thieu-moc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "finding_ids": [
+        "G05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "G02",
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S98, P71 khớp odd\\name, nhưng P34–35,86 còn nói quá phạm vi. Hai run PR 51702698136, 51363171095 đã chạy trước merge. Push lỗi nội bộ cho day_du/chay. Ba tệp packet đều ngoài paths push của launcher-windows.yml."
+    },
+    {
+      "finding_id_truoc": "G03",
+      "class_slug": "mau-do-ci-thieu-moc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mẫu TSV có 36 push, 30 xanh, 4 đỏ, 2 huỷ. 501–792 giây, hai phần tử giữa 621 và 658, trung vị 639,5. Mẫu 2 có 16/18 run xanh, hai khoảng thời gian khớp."
+    }
+  ]
+}

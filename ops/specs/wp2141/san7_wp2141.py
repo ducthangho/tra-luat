@@ -49,6 +49,10 @@ elif k0=="refwt": tep.write_text(DN); g(dich,"commit","-qam","dn"); g(dich,"upda
 elif k0=="idx-hong": (Path(g(dich,"rev-parse","--absolute-git-dir").strip())/"index").write_bytes(b"x")
 elif k0=="head-hong": (Path(g(dich,"rev-parse","--absolute-git-dir").strip())/"HEAD").write_bytes(b"")
 elif k0=="ten": g(main,"worktree","move",dich,moi_:=f/'bản "thử"'); dich=moi_
+elif k0 in ("rewritten","refbisect"): tep.write_text(DN); g(dich,"commit","-qam","dn"); g(dich,"update-ref",{"rewritten":"refs/rewritten/giu","refbisect":"refs/bisect/giu"}[k0],"HEAD"); g(dich,"reset","-q","--hard","HEAD~1")
+elif k0=="nhap": ed=f/"ed.sh"; ed.write_text("#!/bin/sh\necho DUY-NHAT > \"$1\"; exit 1\n"); ed.chmod(0o755); subprocess.run([t.GIT_THAT,"-C",str(dich),"commit","--allow-empty","--edit"],env=dict(E,GIT_EDITOR=str(ed)),capture_output=True); print(Path(g(dich,"rev-parse","--absolute-git-dir").strip(),"COMMIT_EDITMSG").read_text(),file=sys.stderr)
+elif k0=="doi-cho": goc_x=tep.read_text(); tep.write_text(DN); g(dich,"add",tep.name); tep.write_text(goc_x); gd_=Path(g(dich,"rev-parse","--absolute-git-dir").strip()); dich.rename(f/"wt_moi"); os.utime(gd_/"gitdir",(1,1))
+elif k0=="partial": g(k.mc,"config","uploadpack.allowFilter","true"); subprocess.run(["rm","-r",str(dich)],check=True); g(f,"clone","-q","--filter=blob:none","file://"+str(k.mc),dich)
 elif k0=="sach": pass
 else: raise SystemExit("?")
 def quet(d):
@@ -59,9 +63,10 @@ def quet(d):
             import tarfile
             with tarfile.open(x) as z: r+=b"".join(z.extractfile(m).read() for m in z if m.isfile())
     return r
-t.lam_cu(src); dich!=src and t.lam_cu(dich); sl=f/"sao_luu"
+t.lam_cu(src); dich!=src and dich.exists() and t.lam_cu(dich); sl=f/"sao_luu"
 try: rc,bn,err=k.chay("may",ap=True,rc_mong=None,cho_sap=True,them=["--kho",main,"--sao-luu",sl])
 except Exception as e: rc,bn,err="?",None,repr(e)
 q=[(m["trang_thai"],m["ma"],m["ghi_chu"][-90:]) for m in (bn or {"muc":[]})["muc"] if m["dich"]==str(dich)]
 con_=dich.exists(); mat="-" if con_ else ("KHONG" if DN.encode().strip() in quet(sl) else "MAT")
+if k0=="doi-cho": con_=gd_.exists(); mat="gitdir con" if con_ else "gitdir MAT"
 print(f"{kind:16} rc={rc} con={con_} mat={mat} {q} {err.strip()[-150:]!a}")

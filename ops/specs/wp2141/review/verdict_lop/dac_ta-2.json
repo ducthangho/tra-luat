@@ -1,0 +1,96 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2141",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "bc56869a66459f1d326a2cdd493d0970db021c682ec340002f17fe42bf1b83d2",
+  "luc": "2026-12-29T09:17:07Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2141/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy refwt-wt, B gỡ còn T giữ D8.index. Quyết định miễn reflog, ORIG_HEAD và FETCH_HEAD đã được ghi rõ. don_rac.py:543–564,801,814 bỏ ref riêng namespace khác hoặc không lưu thành thư mục refs/worktree."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy merge-msg-wt, B mất thông điệp còn T giữ; m14f, m14g và m14h rc 0. Rerere đã được miễn. COMMIT_EDITMSG sau lỗi commit ở ngoài dấu DANG_DO và ngoài gói tại don_rac.py:603–633,801–816,854–874."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Tự chạy m12m/m12f rc 0, idx-hong-wt B rc 3 và T D8.doc rc 0, ten-wt cả hai nhận đúng. don_rac.py:721–730,938–939 có thể prune gitdir của worktree vừa được báo giữ. B dừng trước prune khi mất cwd."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Script hai bản giống byte, lk-trong tự chạy B/T và đọc hai tar đều có lk -> a. Tự chạy m14h rc 0, khớp 68 ID đột biến và neo. A2 thiếu phản chứng giữ ref riêng theo backend, bản nháp và gitdir sau D8.doc."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2141"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-29T09:20:13Z"
+sha: "58afeb7ef086214853c6ed6797b9c332e3995379"
+spec_sha256: "bc56869a66459f1d326a2cdd493d0970db021c682ec340002f17fe42bf1b83d2"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2141#issuecomment-8180739182"}]
+phep_do: [{"lenh": "ops/specs/wp2141/san7_wp2141.py trên B và bản mẫu r3", "rc": 0, "ket_qua": "lop=neo-commit-bi-xoa-cung-clone loai=dac_ta luot=2 — r2 tìm tệp refs/worktree; quyết: hỏi git for-each-ref cho ba không gian ref riêng, đưa vào D8.neo; rewritten-wt, refbisect-wt, refwt-wt giữ"}, {"lenh": "ops/specs/wp2141/san7_wp2141.py trên B và bản mẫu r3", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=2 — liệt kê dần từng thứ trong gitdir không có điểm dừng; quyết: phạm vi bảo vệ là danh sách đóng do chủ kho duyệt, phần khác như B"}, {"lenh": "ops/specs/wp2141/san7_wp2141.py trên B và bản mẫu r3", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — r2 chạy tiếp nên git worktree prune xoá gitdir vừa báo giữ; quyết: bỏ hẳn prune; doi-cho-wt gitdir còn"}, {"lenh": "ops/specs/wp2141/san7_wp2141.py trên B và bản mẫu r3", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — m14h chỉ thử một ref trỏ HEAD; quyết: ba ref mang commit riêng, worktree bị dời, kiểm gitdir còn sau lượt, thêm đột biến trả lại prune"}]
+hoan_tac: "quay về đặc tả r2"

@@ -597,6 +597,153 @@ def kiem_goi(goi, man_ngoai=_KHONG_CO, neo=_KHONG_CO):
     return loi + [f"lech:{k}" for k in THANH_PHAN if bam_tp[k] != lai_goi["bam"][k]]
 
 
+# ---------------------------------------------------------------- P5a3: e2, A/A', lưu & phục hồi hai bản
+_RE_GOI_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+_KHOA_NGUON_DU = {"workflow", "workflow_sha", "che_do", "sha", "dau_kiem_ke", "audit_tron", "audit_fingerprint"}
+_KHOA_DU = {"nguon", "manh", "gom", "danh_sach_ca", "trang_thai", "log_nghiep_vu", "rc", "phi_quan_sat", "bam"}
+_KHOA_MANH = {"manh", "hop_le", "tien_kiem", "nen", "bo_qua_moi_truong", "che_do", "kiem_ke", "dot_bien", "dien_gia", "bam"}
+
+def _bam_du(d):
+    return _bam({k: d[k] for k in _KHOA_DU - {"bam"} if k in d})
+
+def _bam_manh(m):
+    return _bam({k: m[k] for k in _KHOA_MANH - {"bam"} if k in m})
+
+def kiem_duong_du(du_lieu, neo_nguon):
+    """Kiểm đủ 8 mảnh Ubuntu, nguồn ci.yml ghim và quy tắc e2 (BKCON phải phủ đủ kiểm kê)."""
+    if not isinstance(du_lieu, dict) or not isinstance(neo_nguon, dict): return ["du-lieu-khong-hop-le"]
+    loi = []
+    if set(du_lieu) - _KHOA_DU: loi.append("du-lieu-truong-la")
+    if set(neo_nguon) != _KHOA_NGUON_DU: loi.append("neo-nguon-khong-hop-le")
+    ng = du_lieu.get("nguon")
+    if not isinstance(ng, dict): return loi + ["thieu-nguon"]
+    if set(ng) - _KHOA_NGUON_DU: loi.append("nguon-truong-la")
+    if set(_KHOA_NGUON_DU) - set(ng): loi.append("nguon-thieu-truong")
+    if ng.get("workflow") != "ci.yml" or ng.get("che_do") != "du": loi.append("nguon-che-do-sai")
+    if ng.get("audit_tron") is not False: loi.append("tron-audit")
+    for k in ("workflow", "workflow_sha", "che_do", "sha", "dau_kiem_ke", "audit_fingerprint"):
+        if k in neo_nguon and ng.get(k) != neo_nguon.get(k): loi.append(f"nguon-lech:{k}")
+    manh_ds = du_lieu.get("manh")
+    if not isinstance(manh_ds, list): return loi + ["thieu-manh"]
+    thay, bam_manh = {}, {}
+    for m in manh_ds:
+        if not isinstance(m, dict) or type(m.get("manh")) is not int or not (0 <= m["manh"] <= 7):
+            loi.append("manh-khong-hop-le"); continue
+        idx = m["manh"]
+        if idx in thay: loi.append(f"manh-trung:{idx}"); continue
+        thay[idx] = m
+        if set(m) - _KHOA_MANH: loi.append(f"manh-truong-la:{idx}")
+        if m.get("hop_le") is not True or m.get("tien_kiem") is not True or m.get("nen") != "xanh": loi.append(f"manh-nen-do:{idx}")
+        if m.get("bo_qua_moi_truong") is not False: loi.append(f"manh-bo-qua:{idx}")
+        if m.get("che_do") != "du": loi.append(f"manh-che-do-sai:{idx}")
+        if m.get("dien_gia") is not False: loi.append(f"dien-ket-qua-gia:{idx}")
+        if m.get("bam") != _bam_manh(m): loi.append(f"manh-bam-lech:{idx}")
+        bam_manh[str(idx)] = m.get("bam")
+        kk = m.get("kiem_ke")
+        if not isinstance(kk, list) or not kk or not all(_la_chuoi(x) for x in kk) or len(set(kk)) != len(kk):
+            loi.append(f"manh-thieu-kiem-ke:{idx}"); continue
+        kk_set = set(kk)
+        db_ds = m.get("dot_bien")
+        if not isinstance(db_ds, list) or not db_ds:
+            loi.append(f"manh-thieu-dot-bien:{idx}"); continue
+        for db in db_ds:
+            if not isinstance(db, dict) or not _la_chuoi(db.get("ten")) or not _la_chuoi(db.get("dich")) or not isinstance(db.get("bkcon"), list) or not all(_la_chuoi(x) for x in db["bkcon"]):
+                loi.append(f"dot-bien-hong:{idx}"); continue
+            bk = set(db["bkcon"])
+            if db["dich"] not in kk_set or db["dich"] not in bk or (kk_set - bk):
+                loi.append(f"e2-thieu-ca:{idx}:{db['ten']}")
+    thieu_m = [str(i) for i in range(8) if i not in thay]
+    if thieu_m: loi.append("thieu-manh:" + ",".join(thieu_m))
+    gom = du_lieu.get("gom")
+    if not isinstance(gom, dict) or gom.get("hop_le") is not True or type(gom.get("rc")) is not int or gom.get("rc") != 0 or gom.get("che_do") != "du":
+        loi.append("gom-khong-hop-le")
+    elif gom.get("bam_manh") != _bam(bam_manh):
+        loi.append("gom-bam-manh-lech")
+    if type(du_lieu.get("rc")) is not int: loi.append("rc-khong-hop-le")
+    if du_lieu.get("bam") != _bam_du(du_lieu): loi.append("bam-du-lieu-lech")
+    return loi
+
+def doi_chieu_aa(a, a_phay, neo_nguon, goi_ban_do=None, man_ngoai=_KHONG_CO, neo_ban_do=_KHONG_CO):
+    """Đối chiếu A và A' trên đủ 8 mảnh; kiểm bản đồ P5a2 nếu truyền vào; ghi riêng phí quan sát."""
+    loi = []
+    if goi_ban_do is not None:
+        loi += [f"ban-do:{e}" for e in kiem_goi(goi_ban_do, man_ngoai, neo_ban_do)]
+        if not (isinstance(goi_ban_do, dict) and isinstance(goi_ban_do.get("thanh_phan"), dict) and goi_ban_do["thanh_phan"].get("hop_le") is True):
+            loi.append("ban-do:khong-hop-le")
+    loi += [f"a:{e}" for e in kiem_duong_du(a, neo_nguon)]
+    loi += [f"a_phay:{e}" for e in kiem_duong_du(a_phay, neo_nguon)]
+    if isinstance(a, dict) and isinstance(a_phay, dict):
+        ca_a, ca_ap = a.get("danh_sach_ca"), a_phay.get("danh_sach_ca")
+        if ca_a != ca_ap:
+            loi.append("aa-thu-tu-lech" if isinstance(ca_a, list) and isinstance(ca_ap, list) and sorted(ca_a) == sorted(ca_ap) else "aa-danh-sach-lech")
+        if a.get("trang_thai") != a_phay.get("trang_thai"): loi.append("aa-trang-thai-lech")
+        if a.get("log_nghiep_vu") != a_phay.get("log_nghiep_vu"): loi.append("aa-log-lech")
+        if type(a.get("rc")) is not int or type(a_phay.get("rc")) is not int or a.get("rc") != a_phay.get("rc"): loi.append("aa-rc-lech")
+        pm_a = sorted((m.get("manh"), m.get("kiem_ke")) for m in (a.get("manh") or ()) if isinstance(m, dict))
+        pm_ap = sorted((m.get("manh"), m.get("kiem_ke")) for m in (a_phay.get("manh") or ()) if isinstance(m, dict))
+        if pm_a != pm_ap: loi.append("aa-phan-hoach-lech")
+        if a.get("gom") != a_phay.get("gom"): loi.append("aa-gom-lech")
+        if a.get("bam") != _bam_du(a) or a_phay.get("bam") != _bam_du(a_phay): loi.append("aa-bam-lech")
+    phi = a_phay.get("phi_quan_sat") if isinstance(a_phay, dict) else None
+    return {"hop_le": not loi, "loi": loi, "phi_quan_sat": phi}
+
+def _kiem_hai_kho(goi_id, kho1, kho2):
+    if not isinstance(goi_id, str) or not _RE_GOI_ID.fullmatch(goi_id): raise ValueError("goi_id khong hop le")
+    k1, k2 = Path(kho1).resolve(), Path(kho2).resolve()
+    if _trong(k1, _GOC_KHO) or _trong(k2, _GOC_KHO): raise ValueError("kho nam trong cay lam viec")
+    if k1 == k2: raise ValueError("hai kho phai doc lap")
+    return k1, k2
+
+def luu_hai_ban(goi_id, ban_ghi, kho1, kho2):
+    """Lưu bất biến (không ghi đè) vào hai thư mục độc lập ngoài kho, chỉ xác nhận sau khi đọc lại khớp cả hai."""
+    k1, k2 = _kiem_hai_kho(goi_id, kho1, kho2)
+    raw = _chuan(ban_ghi)
+    size, sha = len(raw), _bam(raw)
+    for k in (k1, k2):
+        k.mkdir(parents=True, exist_ok=True)
+        if (k / f"{goi_id}.json").exists() or (k / f"{goi_id}.idx.json").exists():
+            raise FileExistsError(f"khong-ghi-de:{k / goi_id}")
+    for k in (k1, k2):
+        with open(k / f"{goi_id}.json", "xb") as f: f.write(raw)
+    for k in (k1, k2):
+        rb = (k / f"{goi_id}.json").read_bytes()
+        if len(rb) != size or _bam(rb) != sha: raise ValueError(f"doc-lai-lech:{k}")
+    idx_raw = _chuan({"goi_id": goi_id, "tep": f"{goi_id}.json", "kich_thuoc": size, "sha256": sha, "xac_nhan": True})
+    for k in (k1, k2):
+        with open(k / f"{goi_id}.idx.json", "xb") as f: f.write(idx_raw)
+        if (k / f"{goi_id}.idx.json").read_bytes() != idx_raw: raise ValueError(f"chi-muc-lech:{k}")
+    return {"hop_le": True, "goi_id": goi_id, "kich_thuoc": size, "sha256": sha, "xac_nhan": True}
+
+def _doc_mot_ban(goi_id, kho):
+    p_idx, p_dat = kho / f"{goi_id}.idx.json", kho / f"{goi_id}.json"
+    if not p_idx.exists(): return None, None, "thieu-chi-muc"
+    try: idx = json.loads(p_idx.read_text(encoding="utf-8"))
+    except (OSError, ValueError): return None, None, "chi-muc-hong"
+    if not isinstance(idx, dict) or idx.get("xac_nhan") is not True or idx.get("goi_id") != goi_id or idx.get("tep") != f"{goi_id}.json":
+        return None, None, "chua-xac-nhan"
+    if type(idx.get("kich_thuoc")) is not int or not _la_hex(_RE_HEX64)(idx.get("sha256")): return None, None, "chi-muc-sai"
+    if not p_dat.exists(): return None, None, "thieu-du-lieu"
+    try:
+        raw = p_dat.read_bytes()
+        if len(raw) != idx["kich_thuoc"] or _bam(raw) != idx["sha256"]: return None, None, "du-lieu-hong"
+        return json.loads(raw.decode("utf-8")), idx["sha256"], None
+    except (OSError, ValueError): return None, None, "du-lieu-hong"
+
+def phuc_hoi_hai_ban(goi_id, kho1, kho2):
+    """Kiểm toàn vẹn và phục hồi từ bản còn tốt; hỏng cả hai, mất chỉ mục hoặc chưa xác nhận thì chặn kết luận."""
+    k1, k2 = _kiem_hai_kho(goi_id, kho1, kho2)
+    d1, s1, e1 = _doc_mot_ban(goi_id, k1)
+    d2, s2, e2 = _doc_mot_ban(goi_id, k2)
+    if e1 is None and e2 is None:
+        if s1 != s2: return {"hop_le": False, "trang_thai": "chan-ket-luan", "da_phuc_hoi": False, "canh_bao": [], "loi": ["hai-ban-lech-noi-dung"], "du_lieu": None}
+        return {"hop_le": True, "trang_thai": "du-hai-ban", "da_phuc_hoi": False, "canh_bao": [], "loi": [], "du_lieu": d1, "sha256": s1}
+    if e1 is None:
+        return {"hop_le": True, "trang_thai": "phuc-hoi-tu-kho1", "da_phuc_hoi": True, "canh_bao": [f"kho2:{e2}"], "loi": [], "du_lieu": d1, "sha256": s1}
+    if e2 is None:
+        return {"hop_le": True, "trang_thai": "phuc-hoi-tu-kho2", "da_phuc_hoi": True, "canh_bao": [f"kho1:{e1}"], "loi": [], "du_lieu": d2, "sha256": s2}
+    return {"hop_le": False, "trang_thai": "chan-ket-luan", "da_phuc_hoi": False, "canh_bao": [], "loi": [f"kho1:{e1}", f"kho2:{e2}"], "du_lieu": None}
+
+
 # ---------------------------------------------------------------- tự kiểm
 ChuaDo = type("ChuaDo", (Exception,), {"__doc__": "Ca không đo được trên máy này; không phải đạt."})
 _CA, _FX_SL, _BA_CA = [], {"/k/lnk": "/k/data"}, ("X", "Y", "Z")
@@ -963,7 +1110,140 @@ def r_cli_xay_kiem():
         _dam(chay_cli("xay", "--manifest", p_man, "--bang-chung", p_bd, "--ra", p_gbd)[0] == 1 and chay_cli("kiem", "--goi", p_gbd)[0] == 1, "bat dinh")
 
 
-_CA.extend([r02_hoi_quy, r05_canh_chuan, r05_canh_bo_quan_he, r05_canh_bao_thu_phai_co_ly_do, r_trace_phan_chung, r01_atime, r_dong_lop_f01_f07, r_cli_xay_kiem])
+def _fx_neo_du():
+    return {"workflow": "ci.yml", "workflow_sha": "a" * 40, "che_do": "du", "sha": "b" * 40, "dau_kiem_ke": "kk-v1", "audit_tron": False, "audit_fingerprint": "c" * 64}
+
+def _fx_du(neo=None, manh_sua=None, **kw):
+    neo = dict(_fx_neo_du() if neo is None else neo)
+    manh, bam_m = [], {}
+    for i in range(8):
+        kk = [f"ca_{i}_dich", f"ca_{i}_phu"]
+        m = {"manh": i, "hop_le": True, "tien_kiem": True, "nen": "xanh", "bo_qua_moi_truong": False, "che_do": "du",
+             "kiem_ke": list(kk), "dot_bien": [{"ten": f"db_{i}", "dich": kk[0], "bkcon": list(kk)}], "dien_gia": False}
+        if manh_sua and i in manh_sua: manh_sua[i](m)
+        m["bam"] = _bam_manh(m)
+        manh.append(m); bam_m[str(i)] = m["bam"]
+    ds_ca = [c for m in manh for c in m["kiem_ke"]]
+    d = {"nguon": neo, "manh": manh, "gom": {"hop_le": True, "rc": 0, "che_do": "du", "bam_manh": _bam(bam_m)},
+         "danh_sach_ca": ds_ca, "trang_thai": {c: "DAT" for c in ds_ca}, "log_nghiep_vu": "log-v1", "rc": 0, "phi_quan_sat": {"giay": 0.0}}
+    d.update(kw)
+    d["bam"] = _bam_du(d)
+    return d
+
+def r02_e2():
+    """Tám mảnh đúng nguồn xanh; BKCON chỉ có đích phải đỏ e2; đổi audit/fingerprint/trường chế độ phải bác."""
+    neo = _fx_neo_du()
+    _dam(kiem_duong_du(_fx_du(neo), neo) == [], "8 manh dung nguon phai xanh")
+    # Giữ du và MANH, BKCON chỉ có đích trong khi kiểm kê có ca khác -> phải đỏ đúng e2
+    d_e2 = _fx_du(neo, manh_sua={3: lambda m: m["dot_bien"][0].__setitem__("bkcon", ["ca_3_dich"])})
+    loi_e2 = kiem_duong_du(d_e2, neo)
+    _dam(any(e == "e2-thieu-ca:3:db_3" for e in loi_e2), f"BKCON thieu ca phai do e2: {loi_e2}")
+    # Đổi audit_tron, audit_fingerprint hoặc thêm trường chế độ phải bác và vô hiệu gói
+    for sua, ma in ((lambda d: d["nguon"].__setitem__("audit_tron", True), "tron-audit"),
+                    (lambda d: d["nguon"].__setitem__("audit_fingerprint", "f" * 64), "nguon-lech:audit_fingerprint"),
+                    (lambda d: d["nguon"].__setitem__("che_do_phu", "dich"), "nguon-truong-la"),
+                    (lambda d: d["manh"][0].__setitem__("dien_gia", True), "dien-ket-qua-gia:0")):
+        d = _fx_du(neo); sua(d); d["bam"] = _bam_du(d)
+        loi = kiem_duong_du(d, neo)
+        _dam(ma in loi, f"thieu chan {ma}: {loi}")
+    # Cắt mảnh phải đỏ thieu-manh
+    d_cat = _fx_du(neo); d_cat["manh"].pop(); d_cat["bam"] = _bam_du(d_cat)
+    _dam("thieu-manh:7" in kiem_duong_du(d_cat, neo), "cat manh 7 phai do")
+
+def r03_luu():
+    """Hai kho độc lập ngoài checkout: mất nguồn vẫn phục hồi đủ; hỏng 1 bản phục hồi; hỏng 2/thiếu chỉ mục/chưa xác nhận thì chặn; không ghi đè."""
+    goi = dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2())
+    with tempfile.TemporaryDirectory(prefix="g5_p5a3_luu_") as tmp:
+        goc = Path(tmp)
+        nguon_tam, kho1, kho2 = goc / "nguon_tam", goc / "kho1", goc / "kho2"
+        nguon_tam.mkdir()
+        (nguon_tam / "goi.json").write_bytes(_chuan(goi))
+        kq = luu_hai_ban("mau-01", json.loads((nguon_tam / "goi.json").read_text(encoding="utf-8")), kho1, kho2)
+        _dam(kq["hop_le"] and kq["xac_nhan"], f"luu that bai: {kq}")
+        # Không ghi đè
+        try:
+            luu_hai_ban("mau-01", goi, kho1, kho2)
+            raise AssertionError("phai chan ghi de")
+        except FileExistsError: pass
+        # Xoá sạch thư mục tạm nguồn -> vẫn phục hồi đủ nội dung, cạnh và phí
+        shutil.rmtree(nguon_tam)
+        ph0 = phuc_hoi_hai_ban("mau-01", kho1, kho2)
+        _dam(ph0["hop_le"] and ph0["trang_thai"] == "du-hai-ban", f"ph0: {ph0}")
+        _dam(ph0["du_lieu"]["thanh_phan"]["canh_ca"] == goi["thanh_phan"]["canh_ca"] and ph0["du_lieu"]["thanh_phan"]["phi_quan_sat"] == goi["thanh_phan"]["phi_quan_sat"], "mat canh/phi")
+        # Hỏng 1 bản (kho1) -> báo cảnh báo và phục hồi từ kho2
+        (kho1 / "mau-01.json").write_bytes(b"{corrupt")
+        ph1 = phuc_hoi_hai_ban("mau-01", kho1, kho2)
+        _dam(ph1["hop_le"] and ph1["da_phuc_hoi"] and ph1["trang_thai"] == "phuc-hoi-tu-kho2" and "kho1:du-lieu-hong" in ph1["canh_bao"], f"ph1: {ph1}")
+        # Hỏng cả hai bản -> chặn kết luận
+        (kho2 / "mau-01.json").write_bytes(b"{corrupt2")
+        ph2 = phuc_hoi_hai_ban("mau-01", kho1, kho2)
+        _dam(not ph2["hop_le"] and ph2["trang_thai"] == "chan-ket-luan", f"ph2: {ph2}")
+        # Mất chỉ mục cả hai -> chặn kết luận
+        luu_hai_ban("mau-02", goi, kho1, kho2)
+        (kho1 / "mau-02.idx.json").unlink(); (kho2 / "mau-02.idx.json").unlink()
+        _dam(not phuc_hoi_hai_ban("mau-02", kho1, kho2)["hop_le"], "mat chi muc phai chan")
+        # Gián đoạn trước xác nhận (xac_nhan=False ở cả hai) -> chặn kết luận
+        luu_hai_ban("mau-03", goi, kho1, kho2)
+        for k in (kho1, kho2):
+            idx = json.loads((k / "mau-03.idx.json").read_text(encoding="utf-8")); idx["xac_nhan"] = False
+            (k / "mau-03.idx.json").write_bytes(_chuan(idx))
+        _dam(not phuc_hoi_hai_ban("mau-03", kho1, kho2)["hop_le"], "chua xac nhan phai chan")
+        # Hai kho trùng nhau hoặc trong cây repo phải bị từ chối; hai bản hợp lệ nhưng lệch nội dung phải chặn
+        try:
+            luu_hai_ban("mau-04", goi, kho1, kho1); raise AssertionError("hai kho trung phai chan")
+        except ValueError: pass
+        luu_hai_ban("mau-05", goi, kho1, kho2)
+        khac = _chuan({"khac": True})
+        (kho2 / "mau-05.json").write_bytes(khac)
+        (kho2 / "mau-05.idx.json").write_bytes(_chuan({"goi_id": "mau-05", "tep": "mau-05.json", "kich_thuoc": len(khac), "sha256": _bam(khac), "xac_nhan": True}))
+        _dam("hai-ban-lech-noi-dung" in phuc_hoi_hai_ban("mau-05", kho1, kho2)["loi"], "hai ban lech phai chan")
+
+def r04_aa():
+    """Đối chiếu A/A' dùng kiểm bản đồ P5a2; lật trạng thái, đảo thứ tự, thay rc dù gom xanh, cắt mảnh, sửa băm đều đỏ riêng; kiểm CLI."""
+    neo, goi = _fx_neo_du(), dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2())
+    a = _fx_du(neo)
+    ap = _fx_du(neo, phi_quan_sat={"giay": 1.25})
+    kq = doi_chieu_aa(a, ap, neo, goi_ban_do=goi)
+    _dam(kq["hop_le"] and kq["phi_quan_sat"] == {"giay": 1.25}, f"aa xanh that bai: {kq}")
+    goi_hong = json.loads(_chuan(goi)); goi_hong["bam_goi"] = "0" * 64
+    _dam(any(e.startswith("ban-do:") for e in doi_chieu_aa(a, ap, neo, goi_ban_do=goi_hong)["loi"]), "goi ban do hong phai chan")
+    # Lật trạng thái A' sang giá trị thực sự khác và xác nhận khác bản gốc trước khi so
+    ap_tt = json.loads(_chuan(ap)); ap_tt["trang_thai"]["ca_0_dich"] = "DO"; ap_tt["bam"] = _bam_du(ap_tt)
+    _dam(ap_tt["trang_thai"] != a["trang_thai"], "bien the trang thai phai khac ban goc")
+    _dam("aa-trang-thai-lech" in doi_chieu_aa(a, ap_tt, neo)["loi"], "lat trang thai phai do")
+    # Đảo thứ tự
+    ap_dt = json.loads(_chuan(ap)); ap_dt["danh_sach_ca"].reverse(); ap_dt["bam"] = _bam_du(ap_dt)
+    _dam("aa-thu-tu-lech" in doi_chieu_aa(a, ap_dt, neo)["loi"], "dao thu tu phai do")
+    # Thay rc dù gom xanh
+    ap_rc = json.loads(_chuan(ap)); ap_rc["rc"] = 1; ap_rc["bam"] = _bam_du(ap_rc)
+    _dam(ap_rc["gom"]["hop_le"] is True and "aa-rc-lech" in doi_chieu_aa(a, ap_rc, neo)["loi"], "thay rc du gom xanh phai do")
+    # Cắt mảnh
+    ap_cm = json.loads(_chuan(ap)); ap_cm["manh"].pop(); ap_cm["bam"] = _bam_du(ap_cm)
+    loi_cm = doi_chieu_aa(a, ap_cm, neo)["loi"]
+    _dam("aa-phan-hoach-lech" in loi_cm and "a_phay:thieu-manh:7" in loi_cm, f"cat manh: {loi_cm}")
+    # Sửa băm
+    ap_bm = json.loads(_chuan(ap)); ap_bm["bam"] = "0" * 64
+    _dam("aa-bam-lech" in doi_chieu_aa(a, ap_bm, neo)["loi"], "sua bam phai do")
+    # Kiểm CLI doi-chieu, luu, phuc-hoi
+    with tempfile.TemporaryDirectory(prefix="g5_p5a3_cli_") as tmp:
+        t = Path(tmp)
+        for ten, obj in (("a.json", a), ("ap.json", ap), ("neo.json", neo), ("goi.json", goi)):
+            (t / ten).write_bytes(_chuan(obj))
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["doi-chieu", "--a", str(t / "a.json"), "--a-phay", str(t / "ap.json"), "--neo-nguon", str(t / "neo.json"), "--goi", str(t / "goi.json")])
+        _dam(rc == 0 and json.loads(buf.getvalue())["hop_le"], f"cli doi-chieu: {rc} {buf.getvalue()}")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["luu", "--id", "cli-01", "--vao", str(t / "goi.json"), "--kho1", str(t / "k1"), "--kho2", str(t / "k2")])
+        _dam(rc == 0 and json.loads(buf.getvalue())["xac_nhan"], f"cli luu: {rc}")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["phuc-hoi", "--id", "cli-01", "--kho1", str(t / "k1"), "--kho2", str(t / "k2")])
+        _dam(rc == 0 and json.loads(buf.getvalue())["hop_le"], f"cli phuc-hoi: {rc}")
+
+
+_CA.extend([r02_hoi_quy, r05_canh_chuan, r05_canh_bo_quan_he, r05_canh_bao_thu_phai_co_ly_do, r_trace_phan_chung, r01_atime, r_dong_lop_f01_f07, r_cli_xay_kiem, r02_e2, r03_luu, r04_aa])
 
 _FX_THUC = """import os
 def moc(s):
@@ -1001,7 +1281,7 @@ def r01_thuc():
 def main(argv=None):
     for s in (sys.stdout, sys.stderr):
         getattr(s, "reconfigure", lambda **_: None)(encoding="utf-8", errors="replace")
-    ap = argparse.ArgumentParser(description="P5a1/P5a2: đọc trace strace -f và dựng/kiểm bản đồ p5_map.v1 (ngoại tuyến).")
+    ap = argparse.ArgumentParser(description="P5a1/P5a2/P5a3: đọc trace strace -f, dựng/kiểm p5_map.v1, đối chiếu A/A' và phục hồi hai bản (ngoại tuyến).")
     ap.add_argument("--selftest", action="store_true", help="chạy tự kiểm")
     ap.add_argument("--doi-thuc", action="store_true", help="ca chưa đo (thiếu strace/Linux) tính là đỏ")
     sp = ap.add_subparsers(dest="lenh")
@@ -1010,8 +1290,14 @@ def main(argv=None):
     for t in ("--canh-them", "--xuat-neo"): x.add_argument(t)
     k.add_argument("--goi", required=True)
     for t in ("--manifest", "--neo"): k.add_argument(t)
+    dc, lu, ph = sp.add_parser("doi-chieu"), sp.add_parser("luu"), sp.add_parser("phuc-hoi")
+    for t in ("--a", "--a-phay", "--neo-nguon"): dc.add_argument(t, required=True)
+    for t in ("--goi", "--manifest", "--neo", "--ra"): dc.add_argument(t)
+    for t in ("--id", "--vao", "--kho1", "--kho2"): lu.add_argument(t, required=True)
+    for t in ("--id", "--kho1", "--kho2"): ph.add_argument(t, required=True)
+    ph.add_argument("--ra")
     a = ap.parse_args(argv)
-    if a.lenh in ("xay", "kiem"):
+    if a.lenh in ("xay", "kiem", "doi-chieu", "luu", "phuc-hoi"):
         try:
             if a.lenh == "xay":
                 if _trong(a.ra, _GOC_KHO) or (a.xuat_neo and _trong(a.xuat_neo, _GOC_KHO)):
@@ -1024,12 +1310,30 @@ def main(argv=None):
                     with open(a.xuat_neo, "xb") as f: f.write(_chuan(tao_neo(goi["thanh_phan"]["manifest"], goi["thanh_phan"]["bang_chung"], them_in)))
                 print(json.dumps({"bam_goi": goi["bam_goi"], "hop_le": goi["thanh_phan"]["hop_le"], "bat_dinh": goi["thanh_phan"]["bat_dinh"]}, ensure_ascii=False))
                 return 0 if goi["thanh_phan"]["hop_le"] else 1
-            goi = _doc_json(a.goi)
-            loi = kiem_goi(goi, _doc_json(a.manifest) if a.manifest is not None else _KHONG_CO, _doc_json(a.neo) if a.neo is not None else _KHONG_CO)
-            hop_le = isinstance(goi, dict) and isinstance(goi.get("thanh_phan"), dict) and goi["thanh_phan"].get("hop_le") is True
-            che_do = "neo-doc-lap" if a.neo is not None else ("manifest-doc-lap" if a.manifest is not None else "noi-bo")
-            print(json.dumps({"loi": loi, "hop_le": hop_le, "che_do": che_do}, ensure_ascii=False))
-            return 0 if not loi and hop_le else 1
+            if a.lenh == "kiem":
+                goi = _doc_json(a.goi)
+                loi = kiem_goi(goi, _doc_json(a.manifest) if a.manifest is not None else _KHONG_CO, _doc_json(a.neo) if a.neo is not None else _KHONG_CO)
+                hop_le = isinstance(goi, dict) and isinstance(goi.get("thanh_phan"), dict) and goi["thanh_phan"].get("hop_le") is True
+                che_do = "neo-doc-lap" if a.neo is not None else ("manifest-doc-lap" if a.manifest is not None else "noi-bo")
+                print(json.dumps({"loi": loi, "hop_le": hop_le, "che_do": che_do}, ensure_ascii=False))
+                return 0 if not loi and hop_le else 1
+            if a.lenh == "doi-chieu":
+                if a.ra and _trong(a.ra, _GOC_KHO): print("TỪ CHỐI: đầu ra nằm trong cây làm việc", file=sys.stderr); return 2
+                kq = doi_chieu_aa(_doc_json(a.a), _doc_json(a.a_phay), _doc_json(a.neo_nguon),
+                                  _doc_json(a.goi) if a.goi else None, _doc_json(a.manifest) if a.manifest is not None else _KHONG_CO,
+                                  _doc_json(a.neo) if a.neo is not None else _KHONG_CO)
+                if a.ra:
+                    with open(a.ra, "xb") as f: f.write(_chuan(kq))
+                print(json.dumps(kq, ensure_ascii=False)); return 0 if kq["hop_le"] else 1
+            if a.lenh == "luu":
+                kq = luu_hai_ban(a.id, _doc_json(a.vao), a.kho1, a.kho2)
+                print(json.dumps(kq, ensure_ascii=False)); return 0 if kq["hop_le"] else 1
+            if a.ra and _trong(a.ra, _GOC_KHO): print("TỪ CHỐI: đầu ra nằm trong cây làm việc", file=sys.stderr); return 2
+            kq = phuc_hoi_hai_ban(a.id, a.kho1, a.kho2)
+            if a.ra and kq["hop_le"]:
+                with open(a.ra, "xb") as f: f.write(_chuan(kq["du_lieu"]))
+            print(json.dumps({k: v for k, v in kq.items() if k != "du_lieu"}, ensure_ascii=False))
+            return 0 if kq["hop_le"] else 1
         except (OSError, ValueError, KeyError, TypeError) as ex:
             print(f"ĐẦU VÀO HỎNG: {type(ex).__name__}: {ex}", file=sys.stderr); return 2
     if not a.selftest:

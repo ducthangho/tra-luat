@@ -1,0 +1,83 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-NEO-TAG-TREE",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f139a407fd33b0a8efbf17588c2cf0c39af81377f072f32154b1cbebde3c7399",
+  "luc": "2026-12-29T06:37:19Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "neo-hop-dong-doi-tuong",
+      "muc": "P3"
+    },
+    {
+      "id": "C03",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P2"
+    },
+    {
+      "id": "C04",
+      "class_slug": "neo-thu-thap-head-ref",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-hop-dong-doi-tuong",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "neo-nguon-ref-may-chu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "finding_ids": [
+        "C03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-thu-thap-head-ref",
+      "finding_ids": [
+        "C04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "neo-hop-dong-doi-tuong",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2140-r2/probe.jsonl:7-8: tag chú thích riêng và tag lồng được giữ, neo=false, may rc=0; lỗi mất đối tượng tag cũ đã sửa. Tuy nhiên r2:46 mới hứa mọi tag máy chủ đã xoá/dời đều làm giữ clone. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2140-r2/extra_probes.jsonl:4: tag nhẹ removed trỏ commit master vẫn có trên máy chủ, xoá tag ở máy chủ rồi may --ap-dung trả rc=0, da_lam, clone mất. B1/B2 đúng; lời mô tả hệ quả mới quá rộng. Giữ C01 ở P3, không coi đây là hồi quy mất đối tượng."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2140-r2/probe.jsonl:5-6: sau fetch rồi xoá nhánh remote, ref dư refs/remotes/origin/old vẫn trong gương nhưng neo=false, clone giữ D8.neo, rc=0; origin/master cục bộ trỏ commit máy chủ thiếu thì nhánh riêng vẫn tồn tại. focused.jsonl: m13n3, m13n4 đạt, neo_tin_ref_du_cua_guong và nhanh_cb_tin_origin_cuc_bo đều GIET; edge_controls_v2.jsonl:2-3 xác nhận tag máy chủ bị xoá/dời được đồng bộ."
+    },
+    {
+      "finding_id_truoc": "C03",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2140-r2/focused.jsonl:112-115: bốn lỗi vô can không chứa SHA được phân hạng TIN_DUNG_GIA. Nhưng /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2140-r2/extra_probes.jsonl:5-6: tiêm Dung(3, UNRELATED_IO_BEFORE_NEO + SHA tag) trước neo_may_chu trên kho Git thật, m13n1 và m13n2 đều bị chấm GIET. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2140-r2/oracle_ab.jsonl:1-4: bộ nhận diện lỗi cụ thể cho hai lỗi đó TIN_DUNG_GIA, vẫn GIET hai đột biến đúng neo_khong_commit_thi_dung và neo_boc_tag_ve_commit. R2:81 đã đưa chính phép khớp SHA yếu vào đặc tả, nên đây là lỗi tiêu chí P2."
+    }
+  ]
+}

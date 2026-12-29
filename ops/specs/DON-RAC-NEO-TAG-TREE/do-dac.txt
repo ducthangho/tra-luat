@@ -60,3 +60,11 @@ DOT BIEN 254 / 254 TU KIEM 11 / 11
 []
 # T3 ban thu r2, do_neo.py tren clone day du cua kho that: True git x 3 0.1 giay
 # T5: chua do lai voi r2
+
+# ===== r3 (29-12-2026 UTC) =====
+# T1 tren ma nen: m13n1, m13n2, m13n3, m13n4, m13n6 DO bang TinHieuChotCa; m13n5 XANH. Tren ban thu r3: ca sau XANH
+# T2 tren ban thu r3, do_ca.py: CA 101 / 101; do_dot_bien.py:
+DOT BIEN 257 / 257 TU KIEM 17 / 17
+[]
+# T3 ban thu r3, do_neo.py: True git x 3 0.0 giay
+# T5: chua do lai voi r3

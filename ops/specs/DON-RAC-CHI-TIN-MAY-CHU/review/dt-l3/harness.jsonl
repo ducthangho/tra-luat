@@ -1,0 +1,4 @@
+{"case": "m13n10_quet_lease_doc_dung_guong", "mode": "r3_denied_symlink", "rc": 0, "symlink_attempts": 0, "output": ""}
+{"case": "m13n10_quet_lease_doc_dung_guong", "mode": "restored_native_symlink", "rc": 0, "output": ""}
+{"case": "m13n10_quet_lease_doc_dung_guong", "mode": "restored_denied_symlink", "rc": 4, "symlink_attempts": 1, "classification": "TIN_DUNG_GIA", "output": "HONG:m13n10_quet_lease_doc_dung_guong:OSError: controlled setup denial"}
+{"case": "m13n9_index_cua_kho_khac", "mode": "tool_returns_3_after_receipt", "classification": "SONG_SOT", "detail": ""}

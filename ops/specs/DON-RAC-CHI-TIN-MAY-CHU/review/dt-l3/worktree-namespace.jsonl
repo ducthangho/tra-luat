@@ -1,0 +1,6 @@
+{"ref": "refs/worktree", "mode": "r3", "rc": 0, "worktree_kept": true, "common_ref_survives": true, "result": ["giu", "D8.neo"], "stderr": ""}
+{"ref": "refs/worktree", "mode": "probe", "rc": 0, "worktree_kept": false, "common_ref_survives": true, "result": ["da_lam", null], "stderr": ""}
+{"ref": "refs/bisect", "mode": "r3", "rc": 0, "worktree_kept": true, "common_ref_survives": true, "result": ["giu", "D8.neo"], "stderr": ""}
+{"ref": "refs/bisect", "mode": "probe", "rc": 0, "worktree_kept": false, "common_ref_survives": true, "result": ["da_lam", null], "stderr": ""}
+{"ref": "refs/rewritten", "mode": "r3", "rc": 0, "worktree_kept": true, "common_ref_survives": true, "result": ["giu", "D8.neo"], "stderr": ""}
+{"ref": "refs/rewritten", "mode": "probe", "rc": 0, "worktree_kept": false, "common_ref_survives": true, "result": ["da_lam", null], "stderr": ""}

@@ -1,0 +1,82 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-CHI-TIN-MAY-CHU",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "0d8a983a544a2895d0fad72d5bb6951385104b3445bc5c7e232f814365b59560",
+  "luc": "2026-12-29T10:32:14Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P2"
+    },
+    {
+      "id": "C04",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "muc": "P2"
+    },
+    {
+      "id": "C05",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P3"
+    },
+    {
+      "id": "C06",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "muc": "P3"
+    },
+    {
+      "id": "C07",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-nguon-ref-may-chu",
+      "finding_ids": [
+        "C04",
+        "C06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "finding_ids": [
+        "C02",
+        "C05",
+        "C07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2ffac31b/t5a.log:1: 7/7 phép đo công bố đạt, biểu hiện đọc nhầm cha của lượt 2 đã bị bắt. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2ffac31b/t5-extended.jsonl:4-6: trên worktree đăng ký nhưng mất .git, công cụ đột biến trả se_lam; T5 r3 bỏ chấm và vẫn rc=0, co_rieng=1/khong_rieng=1/sai=0. Probe bỏ miễn theo sự vắng .git làm rc=3; bỏ probe lại rc=0. Phản chứng chạy bằng repro_t5.py, rc=0."
+    },
+    {
+      "finding_id_truoc": "C04",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2ffac31b/transport.jsonl:1-6 xác nhận ranh giới §4 mô tả đúng các lỗi nền đã biết. Nhưng /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2ffac31b/includeif.jsonl:5-8 đo hồi quy: includeIf gitdir:<guong>/ khớp ở mã nền, không khớp khi ghim --git-dir=<guong>; nền xoá đúng A (rc=0), r3 xoá nhầm B rồi rc=4. B không có tag lưu trữ và nhánh chưa vào master của B. Probe giữ ngữ cảnh gitdir bằng /. khôi phục hành vi; bỏ probe tái hiện. Dòng 9-12: fetch hợp lệ qua cấu hình điều kiện cũng chuyển rc=0 thành 128. Lời khai §4 không thêm phụ thuộc mới/như mã nền chưa đủ; repro_includeif.py rc=0."
+    },
+    {
+      "finding_id_truoc": "C05",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-2ffac31b/harness.jsonl:1-3: r3 m13n10 trả rc=0 và không thử tạo symlink (0 lần), vì biến thể đã bị xoá khỏi spec:114 và patch:357. Khôi phục biến thể trong scratch: native Linux rc=0; tiêm từ chối tạo symlink trả rc=4/TIN_DUNG_GIA. Đây là cắt acceptance, chưa phải đóng biểu hiện theo docs/PROTOCOL_DA_PHIEN.md:1026-1029; Windows symlink chưa đo. repro_harness.py rc=0."
+    }
+  ]
+}

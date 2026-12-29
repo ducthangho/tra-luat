@@ -1,0 +1,3 @@
+{"mode": "good", "rc": 0, "stdout": "\n", "stderr": ""}
+{"mode": "guard", "rc": 4, "stdout": "HONG:m13n9_index_cua_kho_khac:RuntimeError: lỗi vô can rc=3\n", "stderr": ""}
+{"mode": "remove_guard", "rc": 0, "stdout": "\n", "stderr": ""}

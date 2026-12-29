@@ -1,0 +1,9 @@
+# ===== r1 (29-12-2026 UTC), nen dca610b4, ban thu ban-thu-r1.patch =====
+# T1 tren ma nen: r2162a..r2162h deu rc=3 (DO, tin hieu chot); tren ban thu: deu rc=0
+# T2 tren ban thu
+CA 103 / 103
+DOT BIEN 264 / 264 TU KIEM 15 / 15
+[]
+# T4 do_don_dieu.py OPS MA_NEN
+{"so": 147, "muc": 196, "nen_dung": 1, "moi_dung": 49, "khong_goi_duoc": 0} vuot nen: [] chi ban thu dung: {"r2162a_bien_moi_truong_doi_kho": 1, "r2162b_guong_khong_phai_cua_no": 1, "r2162h_kho_chinh_hong": 1, "r2162c_guong_co_thu_la": 5}
+# T5, T6: chua do

@@ -3148,7 +3148,128 @@ def _doc_connector(duong: str, repo: str, pr: int, head: str, p0p2: list | None 
     return p3, {k: max((x["id"] for x in v), default=None) for k, v in ep.items()}
 
 
-def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",)) -> dict:
+_GOI_Y_RUN_MOI = "cần đẩy commit mới hoặc đóng rồi mở lại PR để sinh lượt CI PR mới (Re-run không đổi created_at)"
+_NHANH_RE, _RETARGET_EV = re.compile(r"^[A-Za-z0-9._/-]+\Z"), ("base_ref_changed", "automatic_base_change_succeeded")
+
+
+def _ten_nhanh_hop_le(ten) -> bool:
+    return (type(ten) is str and _NHANH_RE.fullmatch(ten) is not None and not ten.startswith("/") and not ten.endswith("/")
+            and "//" not in ten and ".." not in ten and "@{" not in ten and not ten.endswith(".lock") and "." not in ten.split("/"))
+
+
+def _duong_dan_wf_hop_le(wf) -> bool:
+    return (type(wf) is str and bool(wf) and wf[0] not in "-/" and "\\" not in wf and "\x00" not in wf
+            and not any(p in ("", ".", "..") for p in wf.split("/")))
+
+
+def _doc_luc_utc(s, nhan: str) -> str:
+    if type(s) is not str or not VL_LUC_RE.fullmatch(s): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: {nhan}: thời điểm phải là UTC YYYY-MM-DDTHH:MM:SSZ")
+    try: datetime.fromisoformat(s[:-1])
+    except ValueError: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: {nhan}: thời điểm không có thật ({s!r})")
+    return s
+
+
+def _ngu_canh_pr_merge(a, lease: dict, h: str) -> dict:
+    """#2156: đọc và kiểm ngữ cảnh PR + lịch sử pulls/events ĐÚNG MỘT LẦN cho cả K2 và K2b."""
+    target_branch = lease["target_branch_neu_land"] if "target_branch_neu_land" in lease else "master"
+    if not _ten_nhanh_hop_le(target_branch): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: target_branch_neu_land tên nhánh không hợp lệ: {target_branch!r}")
+    lease_branch = lease["branch"] if "branch" in lease else None
+    if lease_branch is not None and not _ten_nhanh_hop_le(lease_branch): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: lease.branch tên nhánh không hợp lệ: {lease_branch!r}")
+    d = _doc_json(a.pr_lich_su, RC_GATE)[0]
+    if type(d) is not dict or set(d) != {"repo", "pr", "head_branch", "pulls", "events"}:
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su phải có đúng tập khoá repo, pr, head_branch, pulls, events")
+    if d["repo"] != a.repo or type(d["pr"]) is not int or d["pr"] != a.pr: _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su lệch repo hoặc số PR")
+    if not _ten_nhanh_hop_le(d["head_branch"]): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: --pr-lich-su head_branch tên nhánh không hợp lệ: {d['head_branch']!r}")
+    if lease_branch is not None and d["head_branch"] != lease_branch: _die(RC_GATE, f"--pr-lich-su head_branch {d['head_branch']!r} ≠ lease.branch {lease_branch!r}")
+    pulls, so_pr = _trang_du(d["pulls"], "items", "--pr-lich-su pulls"), set()
+    for q in pulls:
+        if (not isinstance(q, dict) or type(q.get("number")) is not int or q["number"] <= 0 or q["number"] in so_pr
+                or q.get("state") not in ("open", "closed") or type(q.get("url")) is not str
+                or not isinstance(q.get("head"), dict) or not isinstance(q.get("base"), dict)):
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su pulls có mục sai lược đồ hoặc trùng number")
+        so_pr.add(q["number"])
+        t_cr = _doc_luc_utc(q.get("created_at"), "--pr-lich-su pulls.created_at")
+        if q["state"] == "closed" and _doc_luc_utc(q.get("closed_at"), "--pr-lich-su pulls.closed_at") < t_cr:
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su pulls có closed_at sớm hơn created_at")
+    open_prs = [q for q in pulls if q["state"] == "open"]
+    if len(open_prs) != 1: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: nhánh {d['head_branch']} có {len(open_prs)} PR đang mở (phải đúng 1)")
+    q0 = open_prs[0]
+    if not (q0["number"] == a.pr and q0["url"] == f"{API_GH}{a.repo}/pulls/{a.pr}" and q0["head"].get("ref") == d["head_branch"]
+            and q0["head"].get("sha") == h and isinstance(q0["head"].get("repo"), dict) and q0["head"]["repo"].get("full_name") == a.repo
+            and q0["base"].get("ref") == target_branch and isinstance(q0["base"].get("repo"), dict)
+            and q0["base"]["repo"].get("full_name") == a.repo and type(q0["base"].get("sha")) is str and SHA_RE.fullmatch(q0["base"]["sha"])):
+        _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: PR mở trong --pr-lich-su không khớp PR #{a.pr} / head / target_branch / kho")
+    other_closed = [_doc_luc_utc(q.get("closed_at"), "--pr-lich-su other.closed_at") for q in pulls if q["number"] != a.pr]
+    events, retarget = _trang_du(d["events"], "items", "--pr-lich-su events"), []
+    for e in events:
+        if not isinstance(e, dict) or type(e.get("id")) is not int or e["id"] <= 0 or type(e.get("event")) is not str or not e["event"]:
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su events có mục sai lược đồ")
+        t_ev = _doc_luc_utc(e.get("created_at"), "--pr-lich-su events.created_at")
+        if e["event"] in _RETARGET_EV: retarget.append(t_ev)
+    return {"pr": a.pr, "head": h, "head_branch": d["head_branch"], "target_branch": target_branch,
+            "pr_created_at": q0["created_at"], "other_closed_times": other_closed, "retarget_times": retarget}
+
+
+def _kiem_schema_runs_pr(runs: list) -> None:
+    """#2156 + #813 M5: xác thực lược đồ trường PR trên mọi run TRƯỚC khi lọc."""
+    for r in runs:
+        if type(r.get("event")) is not str or not r["event"]: _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: workflow_runs: mọi run phải có event chuỗi khác rỗng")
+        if r["event"] != "pull_request": continue
+        hr, prs = r.get("head_repository"), r.get("pull_requests")
+        if (type(r.get("head_branch")) is not str or not r["head_branch"]
+                or (hr is not None and not (isinstance(hr, dict) and type(hr.get("full_name")) is str)) or type(prs) is not list):
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: workflow_runs: run pull_request sai head_branch/head_repository/pull_requests")
+        _doc_luc_utc(r.get("created_at"), "workflow_runs.created_at")
+        for p in prs:
+            hd, bs = (p.get("head"), p.get("base")) if isinstance(p, dict) else (None, None)
+            if (not isinstance(p, dict) or type(p.get("number")) is not int or p["number"] <= 0 or type(p.get("url")) is not str
+                    or not isinstance(hd, dict) or type(hd.get("ref")) is not str or type(hd.get("sha")) is not str
+                    or (hd.get("repo") is not None and not (isinstance(hd.get("repo"), dict) and type(hd["repo"].get("url")) is str))
+                    or not isinstance(bs, dict) or type(bs.get("ref")) is not str or type(bs.get("sha")) is not str
+                    or not (isinstance(bs.get("repo"), dict) and type(bs["repo"].get("url")) is str)):
+                _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: workflow_runs: phần tử pull_requests sai lược đồ")
+
+
+def _khop_pr_run(r: dict, repo: str, pr_ctx: dict) -> bool:
+    """#2156: bộ lọc chung cho cả K2 và K2b."""
+    repo_url, hr, prs = f"{API_GH}{repo}", r.get("head_repository"), r.get("pull_requests")
+    if (r.get("event") != "pull_request" or not (isinstance(hr, dict) and hr.get("full_name") == repo)
+            or r.get("head_branch") != pr_ctx["head_branch"] or type(prs) is not list or len(prs) != 1):
+        return False
+    p = prs[0]
+    hd, bs = (p.get("head"), p.get("base")) if isinstance(p, dict) else (None, None)
+    return (isinstance(p, dict) and p.get("number") == pr_ctx["pr"] and p.get("url") == f"{repo_url}/pulls/{pr_ctx['pr']}"
+            and isinstance(hd, dict) and hd.get("sha") == pr_ctx["head"] and hd.get("ref") == pr_ctx["head_branch"]
+            and isinstance(hd.get("repo"), dict) and hd["repo"].get("url") == repo_url and isinstance(bs, dict)
+            and bs.get("ref") == pr_ctx["target_branch"] and isinstance(bs.get("repo"), dict)
+            and bs["repo"].get("url") == repo_url and type(bs.get("sha")) is str and SHA_RE.fullmatch(bs["sha"]) is not None)
+
+
+def _kiem_phien_ban_wf(root: Path, h: str, wf: str, base_sha: str, target_branch: str) -> None:
+    """#2156: kiểm phiên bản tệp workflow wf theo đúng tip remote M_tip của target_branch (read-only Git)."""
+    if not _duong_dan_wf_hop_le(wf): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: đường dẫn workflow không hợp lệ: {wf!r}")
+    if (0, b"false\n") != _git_do(root, "rev-parse", "--is-shallow-repository"): _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: kho nông không kiểm được phiên bản workflow")
+    ref_dich = f"refs/heads/{target_branch}"
+    xa = _git_do(root, "ls-remote", "--heads", "origin", ref_dich)
+    dong = [x for x in xa[1].splitlines() if x] if xa[0] == 0 else []
+    tach = dong[0].split() if len(dong) == 1 else []
+    m_tip = tach[0].decode("ascii", "replace") if len(tach) == 2 and tach[1] == ref_dich.encode() else ""
+    if not SHA_RE.fullmatch(m_tip): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: không đọc được tip remote {ref_dich}")
+    if _git_do(root, "cat-file", "-e", f"{m_tip}^{{commit}}")[0] != 0:
+        _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: commit remote {m_tip} của {target_branch} chưa có cục bộ — chạy git fetch origin {target_branch}")
+    if _git_do(root, "merge-base", "--is-ancestor", base_sha, m_tip)[0] != 0: _die(RC_GATE, f"{wf}: base.sha {base_sha} của PR không là tổ tiên {target_branch} {m_tip}")
+    lt = _git_do(root, "ls-tree", "-z", m_tip, "--", wf)
+    muc = [x for x in lt[1].split(b"\x00") if x] if lt[0] == 0 else []
+    hdr, _, duong_b = muc[0].partition(b"\t") if len(muc) == 1 else (b"", b"", b"")
+    toks = hdr.split()
+    if not (len(toks) == 3 and toks[0] in (b"100644", b"100755") and toks[1] == b"blob" and duong_b == wf.encode("utf-8")):
+        _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: {wf} tại {m_tip} không phải blob tệp thường")
+    rv = _git_do(root, "rev-list", "-n", "1", "--full-history", f"{h}..{m_tip}", "--", wf)
+    if rv[0] != 0: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: rev-list phiên bản {wf} lỗi")
+    if rv[1].strip(): _die(RC_GATE, f"{wf}: tệp workflow đã đổi trên {target_branch} ({m_tip[:12]}) ngoài tổ tiên của {h[:12]} — cần cập nhật nhánh và chạy lại CI")
+
+
+def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",), pr_ctx: dict | None = None) -> dict:
     """I7 — CI: check bắt buộc = (app, workflow, job); chỉ attempt MỚI NHẤT của run MỚI NHẤT trên head, đúng kho; job của attempt ấy
     trỏ đúng check-run (cùng kho, app, suite), check-run ấy là bản MỚI NHẤT cùng tên trong suite, và luật `kiem-gate` xanh trên nó.
     #813 `mo-lai ci-do` dùng CHÍNH phép chọn ngữ cảnh này với `ket = CI_DO_THAT` (kết luận đỏ, miền đóng) thay cho xanh."""
@@ -3158,6 +3279,7 @@ def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",)) -> dict:
     if not all(type(r.get("path")) is str and type(r.get("head_sha")) is str and isinstance(r.get("repository"), dict)
                and type(r["repository"].get("full_name")) is str for r in runs):  # #813 M5: TRƯỚC lọc — run hỏng không được rơi khỏi bộ lọc
         _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: workflow_runs: mọi run phải có path/head_sha là chuỗi và repository là object có full_name chuỗi")
+    if pr_ctx is not None: _kiem_schema_runs_pr(runs)
     moi_tep = [j for f in a.workflow_jobs for j in _trang_du(_doc_json(f, RC_GATE)[0], "jobs", f"workflow_jobs {f}")]  # đủ trang THEO TỪNG tệp
     jobs = _trang_du({"total_count": len({j["id"] for j in moi_tep}), "jobs": moi_tep}, "jobs", "workflow_jobs (gộp các tệp)")
     if not all(type(j.get("run_id")) is int and type(j.get("run_attempt")) is int and j["run_attempt"] > 0
@@ -3167,10 +3289,18 @@ def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",)) -> dict:
     cr = {r["id"]: r for r in _trang_du(_doc_json(a.check_runs, RC_GATE)[0], "check_runs", "check_runs")}
     for wf in sorted({w for w, _ in nc["required_checks"]}):
         ung = [r for r in runs if r.get("path") == wf and r.get("head_sha") == h and isinstance(r.get("repository"), dict) and r["repository"].get("full_name") == nc["repo"]]
+        if pr_ctx is not None: ung = [r for r in ung if _khop_pr_run(r, nc["repo"], pr_ctx)]
         run = max(ung, key=lambda r: r["id"]) if ung else {}
         suite, ten_bb = run.get("check_suite_id"), [j for w, j in nc["required_checks"] if w == wf]
         if type(suite) is not int or type(run.get("run_attempt")) is not int or run["run_attempt"] < 1:
             _die(RC_GATE, f"VẮNG: không run {wf} nào trên {h} trong {nc['repo']} (hoặc thiếu check_suite_id/run_attempt)")
+        if pr_ctx is not None:
+            t_run = _doc_luc_utc(run.get("created_at"), f"{wf}: run {run['id']} created_at")
+            if t_run < pr_ctx["pr_created_at"]: _die(RC_GATE, f"{wf}: run {run['id']} tạo trước khi mở PR #{pr_ctx['pr']} — {_GOI_Y_RUN_MOI}")
+            if any(t_cl >= t_run for t_cl in pr_ctx["other_closed_times"]): _die(RC_GATE, f"{wf}: run {run['id']} trùng thời gian với PR khác đã đóng trên cùng nhánh — {_GOI_Y_RUN_MOI}")
+            for t_rt in pr_ctx["retarget_times"]:
+                if t_rt >= t_run: _die(RC_GATE, f"{wf}: PR #{pr_ctx['pr']} đổi nhánh đích lúc {t_rt} không trước lúc tạo run {run['id']} — {_GOI_Y_RUN_MOI}")
+            _kiem_phien_ban_wf(Path(a.root), h, wf, run["pull_requests"][0]["base"]["sha"], pr_ctx["target_branch"])
         if run.get("status") != "completed" or run.get("conclusion") not in ket or any(j["run_id"] == run["id"] and j["run_attempt"] > run["run_attempt"] for j in jobs):
             _die(RC_GATE, f"{wf}: run {run['id']} attempt {run['run_attempt']} {nhan} hoặc jobs có attempt mới hơn: {run.get('status')}/{run.get('conclusion')}")
         for ten_j in ten_bb:
@@ -3782,6 +3912,10 @@ def _b4_che_do(a, h: str) -> str:
     tung_tep = [j for f in a.workflow_jobs for j in _trang_du(_doc_json(f, RC_GATE)[0], "jobs", f"workflow_jobs {f}")]
     jobs = _trang_du({"total_count": len({j["id"] for j in tung_tep}), "jobs": tung_tep}, "jobs", "workflow_jobs (gộp các tệp)")  # như K2: MỘT bản mỗi id qua mọi tệp
     ung = [r for r in runs if r.get("path") == ".github/workflows/ci.yml" and r.get("head_sha") == h and r["repository"].get("full_name") == a.repo]
+    pr_ctx = getattr(a, "_pr_ctx", None)
+    if pr_ctx is None:
+        return "khac"
+    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]
     if not ung:
         return "khac"
     R = max(ung, key=lambda r: r["id"])
@@ -3974,8 +4108,9 @@ def _b4_cong_tac(lop: str, repo: str) -> tuple:
 
 
 def cmd_kiem_merge(a, state_dir: Path) -> int:
-    if not (all(SHA_RE.fullmatch(x) for x in (a.head, a.base)) and re.fullmatch(r"[^/\s]+/[^/\s]+", a.repo)):
-        _die(RC_ARG, "--head/--base phải là SHA 40 hex, --repo dạng chủ/kho")
+    if not (all(SHA_RE.fullmatch(x) for x in (a.head, a.base)) and re.fullmatch(r"[^/\s]+/[^/\s]+", a.repo)
+            and type(a.pr) is int and a.pr >= 1):
+        _die(RC_ARG, "--head/--base phải là SHA 40 hex, --repo dạng chủ/kho, --pr là số nguyên >= 1")
     root, h, thieu, p3 = Path(a.root), a.head, [], []
     try:  # đầu vào YAML hỏng là lỗi ĐỐI SỐ, không phải một điều kiện đỏ
         lease = _yaml_cay(Path(a.lease).read_bytes())
@@ -4115,9 +4250,13 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
             dat.add(ma)
         return kq
 
+    def k2():
+        a._pr_ctx = _ngu_canh_pr_merge(a, lease, h)
+        _kiem_ci(a, {"required_checks": [list(x) for x in CHECK_BAT_BUOC], "repo": a.repo}, h, state_dir, pr_ctx=a._pr_ctx)
+
     chay("K0", "K0 đầu vào neo", k0)
     spec = chay("K1", "K1 hiệu lực M10", k1)
-    chay("K2", "K2 CI", lambda: _kiem_ci(a, {"required_checks": [list(x) for x in CHECK_BAT_BUOC], "repo": a.repo}, h, state_dir))
+    chay("K2", "K2 CI", k2)
     p3 += (chay("K3", "K3 connector", lambda: _doc_connector(a.connector, a.repo, a.pr, h)) or ([], None))[0]
     chay("K4", "K4 review offline", k4)
     if "K3" in dat or "K3" in mien:  # K3 miễn ⇒ K5 vẫn chạy trên --p3-offline (P3 connector "không có", không phải "rỗng đã kiểm")
@@ -8181,7 +8320,7 @@ def build_parser() -> argparse.ArgumentParser:
     q.set_defaults(fn=cmd_chu_kho_duyet)
 
     q = sub.add_parser("kiem-merge", help="#1106 ADR-0060: đủ điều kiện bỏ draft/merge trên head H? (K0–K7, không state)")
-    for x in ("--root", "--repo", "--head", "--base", "--spec", "--lease", "--workflow-runs", "--check-runs", "--connector", "--offline-run-json", "--offline-stdout"):
+    for x in ("--root", "--repo", "--head", "--base", "--spec", "--lease", "--workflow-runs", "--check-runs", "--connector", "--pr-lich-su", "--offline-run-json", "--offline-stdout"):
         q.add_argument(x, required=x not in ("--root", "--offline-run-json", "--offline-stdout"), default="." if x == "--root" else None)
     q.add_argument("--offline-ket-qua", default=None,
                    help="#1695: tệp verdict_lop.v1 mà launcher đã băm vào run.json (ket_qua_sha256); thay được --offline-stdout")

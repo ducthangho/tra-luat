@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2134"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-29T03:16:01Z"
+sha: "483dcd902bf7da98ba8c51735ed5ef8562650ad3"
+spec_sha256: "93bf7495de2d36e491dd19a6c327aebfd436eb0e3258fdc3ed9c7833f0b105fc"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2134#issuecomment-8172744012"}]
+phep_do: [{"lenh": "ops/specs/wp2134/san6_wp2134.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=2 — r2 đoán dạng đường nên luôn sót một dạng; quyết: không đoán, thử mọi giá trị từ mọi gốc, loại các khoá không phải nhu cầu; 9 bố trí h33 đúng, h36-safe, h36-maint, h36-recent dọn, h36-lenh giữ"}, {"lenh": "ops/specs/wp2134/san6_wp2134.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — git nói cùng một câu cho 'không phải kho' và 'thiếu quyền'; quyết: đọc thẳng tệp quản trị, thiếu quyền thì ném; h34-admin, h34-config, h34-goc ghi khong_do_duoc kèm cảnh báo"}, {"lenh": "ops/specs/wp2134/san6_wp2134.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=khoi-phuc-ten-tam-khi-do-kho-muon loai=dac_ta luot=2 — dấu khoá chung cho mọi worktree và so lỏng; quyết: dấu kèm đường của worktree, so đúng byte; mọi h35 giữ khoá tay"}, {"lenh": "ops/specs/wp2134/san6_wp2134.py trên bản mẫu r3", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — mỗi dạng đường một bố trí cả lượt nên luôn thiếu; quyết: một ca gọi thẳng _khoe theo bảng dạng đường, mỗi nhánh một đột biến"}]
+hoan_tac: "quay về đặc tả r2"

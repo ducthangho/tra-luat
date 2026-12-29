@@ -1,0 +1,120 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2134",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "93bf7495de2d36e491dd19a6c327aebfd436eb0e3258fdc3ed9c7833f0b105fc",
+  "luc": "2026-12-29T03:06:49Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2134/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F06",
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mo-ta-pham-vi-bo-kiem-trong-issue",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "san5.log:6–14,26–34 và m12n tự chạy xác nhận các ca H29 đã vá. don_rac.py:691–709 vẫn bỏ đường tương đối không dấu chấm, file://localhost, gốc hook phía nhận push, URL submodule chưa init và có thể giữ oan URL thô đã rewrite. H33 chờ điều phối đo."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "don_rac.py:951–959,997–1009, san5.log:15–18,35–38. Tự chạy m14f và m12nc rc 0; m14f đọc đúng nội dung blob của ba loại autostash và m12nc xác nhận cô lập lỗi D8.index."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "G3/Giới hạn đã công bố giữ toàn pha dọn khi quét chung lỗi; san.log:116–118 và m12nc tự chạy xác nhận cảnh báo. don_rac.py:695–705,845–878 có đường Git trả lỗi bị coi bằng nhau, gốc không liệt kê được và lỗi gitdir riêng từng ứng viên lệch với lời khai chung. H34 chờ điều phối đo."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "mo-ta-pham-vi-bo-kiem-trong-issue",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ISSUE-2134.md và r2 dòng 70 xác định đúng chủ thể của (a), (b), (c). Objective/G4/Giới hạn khớp don_rac.py:769–776,1147–1148 về điều kiện chuẩn hoá, điều kiện lấy đường tuyệt đối và phạm vi tên đường đối số."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A2 thêm đủ 13 đột biến, 123 ID trong log hợp danh sách và ba đột biến mẫu tự chạy đều GIET. don_rac_test.py:1351–1394,1428–1480 vẫn thiếu đối chứng URL hiệu dụng, lỗi Git thật, khoá tay sát dấu và phép đếm cảnh báo."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "san5.log:19–20,39–40 và m12nc tự chạy phân biệt khoá sót được tái dùng với lý do tay giu-tay. don_rac.py:806–819 dùng strip nên có thể mở khoá tay mang lý do có đệm khoảng trắng quanh dấu của công cụ. H35 chờ điều phối đo."
+    }
+  ]
+}

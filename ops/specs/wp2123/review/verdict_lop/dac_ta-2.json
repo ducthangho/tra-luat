@@ -1,0 +1,130 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2123",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "76562a963deb42e49d8bb04944b3615edc5ec06695d57449c81b258285c7ff6d",
+  "luc": "2026-12-29T18:59:35Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "c9c3fac28c7c4176b75143e65750e2cd",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F2",
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "muc": "P2"
+    },
+    {
+      "id": "D1-F6",
+      "class_slug": "dong-ky-vong-duong",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "audit-ghi-ho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lich-do-khong-phan-tang",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tong-so-khong-chung-minh-ca-dich",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dong-ky-vong-duong",
+      "finding_ids": [
+        "D1-F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lich-su-lop",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-sai-co-che-chep",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F1",
+      "class_slug": "mien-thieu-dieu-kien-ghi-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§6 dòng 151–158 đặt điều kiện ghi hộ và đọc ngược theo ADR-0067, xác nhận mới neo H, hai dòng riêng cùng bốn trường, phân biệt owner_waived và failed. Fixture kiem-merge trả 12 khi thiếu từng dòng, sai H, sai actor hoặc K2 đỏ. Hai dòng trần, Windows đỏ và mutant đỏ đều trả 0, nên phải áp điều kiện ngoài cổng của r2. Thử miễn riêng K6/K7 bằng mien_cong cho kết quả MIỄN. Không miễn CI hậu merge."
+    },
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "§1 dòng 20–29, §6 dòng 140–145. Đã kiểm 13 khóa YAML và Issue #2170 đang proposed. K1 nhận băm ngoài blob 76562a96… với OID r2, bác null trong lease, sai băm và sai revision. Đổi effective_write_set chỉ trong lease vẫn qua K1. Sau khi Mission đã duyệt hướng ở bước 1, bước 2 vẫn buộc xin duyệt băm không có căn cứ E3–E5, trái §12 và bảng chuyển tiếp ADR-0067. Ghi rõ đường đóng băng QĐ2 và băm cuối bao trùm trường phái sinh theo §3.2, không dùng băm bản nháp nếu bytes đổi."
+    },
+    {
+      "finding_id_truoc": "D1-F3",
+      "class_slug": "audit-ghi-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§6 dòng 145–149 tách K4 model với M7. Fixture K4 human đúng, ghi hộ trước YAML, chỉ trích lời, audit muộn, không có cả hai đường cho rc 0/12/12/12/12. Model đúng rc 0, thiếu stdout và verdict, sai H hoặc sai băm stdout đều 12. D1 thiếu duyệt M7 trả 12."
+    },
+    {
+      "finding_id_truoc": "D1-F4",
+      "class_slug": "lich-do-khong-phan-tang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§5 dòng 130–133 khớp ADR-0072 Q1–Q2 cho đường thường. Hai ca S3 gọi riêng mất 1,0–1,4 giây trên bản thử. Gate trọn bộ ro/rw mất 475,8/477,2 giây, được đặt sau approve mã và trước push. N3 không đòi S3 trọn bộ. N4 sau push."
+    },
+    {
+      "finding_id_truoc": "D1-F5",
+      "class_slug": "tong-so-khong-chung-minh-ca-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§5 dòng 114–127. Bốn mutant đúng +1/−1 mỗi cây. S1 rc 1 dòng 420, S4a/b rc 1 dòng 687/689, S3 rc 4 cho đúng hai ID và hậu tố provenance. Đối chiếu chéo năm chữ ký chỉ nhận đúng từng lượt. umask 0300 làm cả bản thử và S4a rc 1 tại mkdir dòng 684, không khớp chữ ký nào."
+    },
+    {
+      "finding_id_truoc": "D1-F6",
+      "class_slug": "dong-ky-vong-duong",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "§4 dòng 91 và §5 dòng 100–113. Bash và trường 3 của .rc phân biệt wrapper 0 với mutant 1/4. Trọn bộ đạt 85/85 và 247/247, Wave C chỉ 16/16 và 17/17, S3 trọn bộ kết thúc TONG: DO sau TONG: DAT. Nhưng bốn lượt N2 --mot-ca mới đều rc 0, log chỉ có byte 0a như bốn log trong Git, không có dòng tổng không rỗng. Tách hợp đồng ca riêng theo lệnh và ID thực, chỉ đòi dòng tổng nơi bộ test có in."
+    },
+    {
+      "finding_id_truoc": "D1-F7",
+      "class_slug": "lich-su-lop",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§7 dòng 165–171. Bốn JSON wp2046 tại d8a3501fd4bd3afed8364c05b25bda53fa34a262 qua kiem-verdict, 26 finding, 15 lớp, đúng tám lớp thừa kế. Đếm riêng từng cặp loai/luot, bỏ approve, giữ chuỗi 2→3→4→5. Đọc hai comment #2123, mục sổ 8196048580 đúng 12 khóa, đủ ba slug ở dac_ta-1, neo 8196032810, không sửa, không bị bác, đúng cửa sổ Q6."
+    },
+    {
+      "finding_id_truoc": "D1-F8",
+      "class_slug": "mo-ta-sai-co-che-chep",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§4 dòng 84–86. Đo nguồn 0444 và 0555 với umask 0022, 0077, 0222 cho đích mới 0644, 0600, 0444. Hai đích đầu ghi được, đích cuối bị từ chối. Chép đè giữ 0640 của đích cũ. S4a tạo YAML, S4b chép lại cùng đích."
+    }
+  ]
+}

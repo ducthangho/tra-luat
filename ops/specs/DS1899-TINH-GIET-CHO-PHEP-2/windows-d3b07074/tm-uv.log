@@ -1,0 +1,45 @@
+F:\tl-win\session_015GtxragebH5TKh1kG9v1BE\do-wt35a-uv/.claude/dev\packet_loop_test.py:3861: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+09:14:42 t2114_go_canh True 
+09:14:42 t2114_bo_dau_mo True 
+09:14:42 t2114_go_moi_dau True 
+09:15:24 t2114_khong_luu_loi True 
+09:15:25 t2114_moi_doi_so True 
+09:15:25 t2114_noi_duong True 
+09:16:06 t2114_duong_bo_dang_byte True 
+09:16:08 t2114_duong_bo_crlf True 
+09:16:08 t2114_duong_khong_thoat True 
+09:16:49 t2114_duong_vang_nhan_het True 
+09:16:53 t2114_stderr_khop_mot_phan True 
+09:16:53 t2114_bo_ma_thoat True 
+09:17:28 t2114_stdout_khop_dau True 
+09:17:34 t2114_bo_dong_cuoi True 
+09:17:34 t2114_bo_ten_lenh True 
+09:18:07 t2114_bo_dang_json True 
+09:18:13 t2114_nhan_nan True 
+09:18:16 t2114_bo_doi_tuong True 
+09:18:50 t2114_giai_ma_thay_the True 
+09:18:50 t2114_bo_crlf True 
+09:18:56 t2114_ma0_bo_stderr True 
+09:19:22 t2114_tu_choi_bo_stdout True 
+09:19:33 t2114_cat_trang True 
+09:19:35 t2114_noi_duoi_accept True 
+09:20:02 t2114_noi_duoi_gate True 
+09:20:16 t2114_bo_cam_try True 
+09:20:17 t2114_bo_cam_suppress True 
+09:20:44 t2114_bo_cam_tien_trinh True 
+09:20:57 t2114_chi_ham_dau True 
+09:20:58 t2114_noi_bang True 
+09:21:24 t2114_nhan_assert True 
+09:21:38 t2114_nhan_lop_con True 
+09:21:38 t2114_bo_chuoi True 
+09:22:05 t2114_bo_nhanh True 
+09:22:19 t2114_bo_boqua True 
+09:22:19 t2114_bo_dau True 
+09:22:46 t2114_dau_chi_khi_do True 
+09:22:54 t2114_dau_khong_xoa True 
+09:22:56 t2114_khong_tra_lai True 
+09:23:24 t2114_canh_moi_ho True 
+09:23:36 t2114_doi_chung_ve_cli True 
+09:23:36 t2114_nc_nuot_ngoai_le True 
+dot bien 42 / 42

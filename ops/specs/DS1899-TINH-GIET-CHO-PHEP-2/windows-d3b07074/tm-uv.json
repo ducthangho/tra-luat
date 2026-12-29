@@ -1,0 +1,716 @@
+{
+ "t2114_go_canh": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_cau_la': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: InvalidOperation: x'\"), 'ds1899_tk_ma_tran': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=2; stderr=''\"),"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_dau_mo": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ngoai_bang_roi_tot_do': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_ngoai_bang_roi_tot_xanh': ('TIN_DUNG_GIA', 'SONG', 'None'), 'ds1899_tk_dung_lenh_roi_tot_do': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: "
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_go_moi_dau": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ngoai_bang_roi_tot_do': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_ngoai_bang_roi_tot_xanh': ('TIN_DUNG_GIA', 'SONG', 'None'), 'ds1899_tk_dung_lenh_roi_tot_do': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: "
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_khong_luu_loi": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ngoai_bang_roi_tot_do': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_ngoai_bang_roi_tot_xanh': ('TIN_DUNG_GIA', 'SONG', 'None'), 'ds1899_tk_ngoai_bang_gom': ('TIN_DUNG_GIA', 'GIET', 'ChotDs: tổng hợp sau kh"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_moi_doi_so": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_duong_la_3': ('TIN_DUNG_GIA', 'GIET', 'ChotDs: tự kiểm: đòi rc=0, được rc=11; stderr=\"biên nhận y không đủ điều kiện approve: [\\'ho-executor\\']\"'), 'ds1899_tk_duong_la_5': ('TIN_DUNG_GIA', 'GIET', 'ChotDs: tự kiểm: đòi rc=0, được rc=11; stderr=\"biên"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_noi_duong": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_duong_la_0': ('TIN_DUNG_GIA', 'GIET', 'ChotDs: tự kiểm: đòi rc=0, được rc=8; stderr=\"state hỏng (ValueError: deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease (ADR-0071)) — không đoán: a:b \\'c\\' (d)[e]+ \\\\\\\\Quốc.yamlx\\\\\\\\wp55.json\"'), 'ds1899_t"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_duong_bo_dang_byte": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_duong_4': ('GIET', 'TIN_DUNG_GIA', 'ds1899 kết quả NGOÀI BẢNG (`_DS_RA`, `_DS_TU_CHOI`): accept rc=11; stdout=\\'\\'; stderr=\"biên nhận a\\\\\\\\udcffb không đủ điều kiện approve: [\\'ho-executor\\']\" — ca kết thúc bằng: CliSapDo: ds1899 kết quả NGOÀ')}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_duong_bo_crlf": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_duong_3': ('GIET', 'TIN_DUNG_GIA', 'ds1899 kết quả NGOÀI BẢNG (`_DS_RA`, `_DS_TU_CHOI`): accept rc=11; stdout=\\'\\'; stderr=\"biên nhận a\\\\r\\\\nb không đủ điều kiện approve: [\\'ho-executor\\']\" — ca kết thúc bằng: CliSapDo: ds1899 kết quả NGOÀI B')}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_duong_khong_thoat": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_duong_la_4': ('TIN_DUNG_GIA', 'GIET', 'ChotDs: tự kiểm: đòi rc=0, được rc=11; stderr=\"biên nhận xz không đủ điều kiện approve: [\\'ho-executor\\']\"'), 'ds1899_tk_duong_0': ('GIET', 'TIN_DUNG_GIA', 'ds1899 lời gọi CLI CHƯA HOÀN TẤT — ca kết thúc bằng: "
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_duong_vang_nhan_het": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_duong_la_2': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=8; stderr='state hỏng (ValueError: deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease (ADR-0071)) — không đoán: wp55.json'\"), 'ds1899_tk_duong_la_5': ('TIN_DUNG_GIA', 'GIE"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_stderr_khop_mot_phan": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_kem_loi': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=4; stderr='deepseek chỉ giữ vai executor, và reviewer của nó phải là codex (ADR-0071): KeyError'\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_ma_thoat": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_sai_ma': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=2; stderr='deepseek chỉ giữ vai executor, và reviewer của nó phải là codex (ADR-0071)'\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_stdout_khop_dau": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ma0_kem': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_ma0_thieu_dong': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_accept_duoi': ('TIN_DUNG_GIA', 'GIET', \"ChotDs"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_dong_cuoi": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ma0_thieu_dong': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_accept_duoi': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_ten_lenh": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ma0_lenh_khac': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_dang_json": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_json_0': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_json_1': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_json_2': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_nhan_nan": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_json_3': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_doi_tuong": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_json_5': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_giai_ma_thay_the": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_byte_hong': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_crlf": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_crlf': ('GIET', 'TIN_DUNG_GIA', \"ds1899 kết quả NGOÀI BẢNG (`_DS_RA`, `_DS_TU_CHOI`): init rc=0; stdout='đã khởi tạo packet 55 (mission 1) — executor deepseek, reviewer codex, state awaiting_lease'; stderr='' — ca kết thúc bằng: CliS\"), 'ds1899_tk_d"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_ma0_bo_stderr": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ma0_stderr': ('TIN_DUNG_GIA', 'GIET', 'ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=\"KeyError: \\'x\\'\"')}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_tu_choi_bo_stdout": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_kem_stdout': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=4; stderr='deepseek chỉ giữ vai executor, và reviewer của nó phải là codex (ADR-0071)'\"), 'ds1899_tk_stdout_trang': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được r"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_cat_trang": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_stdout_trang': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=4; stderr='deepseek chỉ giữ vai executor, và reviewer của nó phải là codex (ADR-0071)'\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_noi_duoi_accept": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_accept_duoi': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_noi_duoi_gate": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_gate_duoi': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=11; stderr='chốt tạm'\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_cam_try": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: hàm nuốt lỗi: đòi ['giup'], được []"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_cam_suppress": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: hàm nuốt lỗi: đòi ['giup'], được []"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_cam_tien_trinh": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: hàm nuốt lỗi: đòi ['giup'], được []"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_chi_ham_dau": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: hàm nuốt lỗi: đòi ['giup'], được []"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_noi_bang": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_cau_la': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=0, được rc=7; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: InvalidOperation: x'\"), 'ds1899_tk_ngoai_bang_roi_tot_do': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_nhan_assert": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_assert_thuong': ('TIN_DUNG_GIA', 'GIET', 'AssertionError: dựng kho thử'), 'ds1899_tk_lop_con': ('TIN_DUNG_GIA', 'GIET', 'Con: x'), 'ds1899_tk_that0': ('TIN_DUNG_GIA', 'GIET', 'AssertionError: x')}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_nhan_lop_con": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_lop_con': ('TIN_DUNG_GIA', 'GIET', 'Con: x')}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_chuoi": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_boc': ('TIN_DUNG_GIA', 'GIET', 'ChotDs: x')}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_nhanh": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_assert_thuong': ('TIN_DUNG_GIA', 'GIET', 'AssertionError: dựng kho thử'), 'ds1899_tk_lop_con': ('TIN_DUNG_GIA', 'GIET', 'Con: x'), 'ds1899_tk_that0': ('TIN_DUNG_GIA', 'GIET', 'AssertionError: x'), 'ds1899_tk_that1': ('TIN_DUNG_GIA', 'GIET', \"TypeErr"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_boqua": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_boqua': ('TIN_DUNG_GIA', 'GIET', 'BỎ QUA không có OSError đo được: bo qua')}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_bo_dau": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ngoai_bang_roi_tot_do': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: đòi rc=4, được rc=0; stderr=''\"), 'ds1899_tk_ngoai_bang_roi_tot_xanh': ('TIN_DUNG_GIA', 'SONG', 'None'), 'ds1899_tk_dung_lenh_roi_tot_do': ('TIN_DUNG_GIA', 'GIET', \"ChotDs: tự kiểm: "
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_dau_chi_khi_do": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'ds1899_tk_ngoai_bang_roi_tot_xanh': ('TIN_DUNG_GIA', 'SONG', 'None'), 'ds1899_tk_dung_lenh_roi_tot_xanh': ('TIN_DUNG_GIA', 'SONG', 'None'), 'ds1899_tk_mo_tien_trinh_roi_tot_xanh': ('TIN_DUNG_GIA', 'SONG', 'None'), 'ds1899_tk_qua_han_roi_tot_xanh': ('TIN_DUNG_"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_dau_khong_xoa": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: dấu của ca lồng nhau rò ra ca ngoài: [CliSapDo(\"ds1899 kết quả NGOÀI BẢNG (`_DS_RA`, `_DS_TU_CHOI`): init rc=7; stdout=''; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: InvalidOperation: x'\"), CliSapDo(\"ds1899 kết quả NGOÀI BẢNG (`_DS_RA`, `_DS_TU_CHOI`): init rc=2; stdout=''; stder"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_khong_tra_lai": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: dấu của ca lồng nhau rò ra ca ngoài: [CliSapDo(\"ds1899 kết quả NGOÀI BẢNG (`_DS_RA`, `_DS_TU_CHOI`): record-lease rc=7; stdout=''; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: ValueError: x'\")]"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_canh_moi_ho": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: phân hạng sai (đòi, được, vì): {'khac_ho_tk': ('GIET', 'TIN_DUNG_GIA', \"ds1899 kết quả NGOÀI BẢNG (`_DS_RA`, `_DS_TU_CHOI`): init rc=7; stdout=''; stderr='I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: InvalidOperation: x' — ca kết thúc bằng: CliSapDo: ds1899 kết quả NGOÀ\")}"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ },
+ "t2114_doi_chung_ve_cli": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: ba đối chứng của đột biến bộ chấm phải có thật và không gọi CLI: ('doctrine_scan_sach_xanh', 'ac18_nfkc_hai_cham_toan_rong', 'ac19_oan_claude_md_master') → {'doctrine_scan_sach_xanh': 'AssertionError: đối chứng gọi CLI', 'ac18_nfkc_hai_cham_toan_rong': 'AssertionError: đối chứng gọi CLI', 'a"
+   ]
+  },
+  "doi_chung": {
+   "doctrine_scan_sach_xanh": "None",
+   "ac18_nfkc_hai_cham_toan_rong": "None",
+   "ac19_oan_claude_md_master": "None"
+  }
+ },
+ "t2114_nc_nuot_ngoai_le": {
+  "dat": true,
+  "khop": [
+   1
+  ],
+  "dich": {
+   "ds1899_tu_kiem": [
+    "GIET",
+    "ChotDs: hàm nuốt lỗi: đòi [], được ['case_ds1899_nc_ho']"
+   ]
+  },
+  "doi_chung": {
+   "moc_kiem_TU_NO_co_rang": "None",
+   "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO": "None",
+   "dot_bien_test_neo_chet_van_DO": "None"
+  }
+ }
+}

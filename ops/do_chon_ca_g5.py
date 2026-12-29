@@ -1007,8 +1007,8 @@ def _trung_vi(ds):
 def tinh_loi_ich_rong(so_mau):
     """Tính lợi ích ròng A/B chính xác bằng Fraction theo từng nhóm (đủ phí, fallback -x, 8 mảnh+gom cùng attempt, có hit, AB/BA, tổng>0 & trung vị>0)."""
     if not isinstance(so_mau, list) or not so_mau:
-        return {"de_nghi_nghien_cuu": False, "trang_thai": "chua-du-du-lieu", "tong_loi_ich": 0.0, "trung_vi": 0.0, "so_mau": 0, "thu_tu": [], "co_hit": False, "loi_ich_tung_mau": [], "loi": ["thieu-so-mau"]}
-    loi, seen_id, seen_rj, thu_tu_set, li_ds, theo_nhom, co_hit_any = [], set(), set(), set(), [], {}, False
+        return {"nhan": "bong_chon_ca", "de_nghi_nghien_cuu": False, "trang_thai": "chua-du-du-lieu", "tong_loi_ich": 0.0, "trung_vi": 0.0, "so_mau": 0, "thu_tu": [], "co_hit": False, "loi_ich_tung_mau": [], "mau_chi_tiet": [], "theo_nhom": {}, "loi": ["thieu-so-mau"]}
+    loi, seen_id, seen_rj, thu_tu_set, li_ds, mau_ct, theo_nhom, co_hit_any = [], set(), set(), set(), [], [], {}, False
     for idx, s in enumerate(so_mau):
         if not isinstance(s, dict): loi.append(f"mau-hong:{idx}"); continue
         sid = s.get("id")
@@ -1039,23 +1039,25 @@ def tinh_loi_ich_rong(so_mau):
         if any(v is None for v in vals.values()): loi.append(f"thieu-chi-phi:{sid}"); continue
         phi_them = sum((vals[k] for k in _PHI_B_KHOA), _Frac(0))
         li = -(vals["b_chay_giay"] + phi_them) if s.get("fallback") is True else (vals["a_giay"] - vals["b_chay_giay"] - phi_them)
-        li_ds.append(li)
+        li_ds.append(li); mau_ct.append({"id": sid, "nhom": s["nhom"], "loi_ich": float(li)})
         nh = theo_nhom.setdefault(s["nhom"], {"tt": set(), "li": [], "hit": False})
         if s.get("thu_tu") in ("AB", "BA"): nh["tt"].add(s["thu_tu"])
         nh["li"].append(li)
         if s.get("co_hit") is True: nh["hit"] = True; co_hit_any = True
     tong = sum(li_ds, _Frac(0)) if li_ds else _Frac(0)
     tv = _trung_vi(li_ds) if li_ds else _Frac(0)
-    nhom_ok = bool(theo_nhom)
+    nhom_ok, nhom_bc = bool(theo_nhom), {}
     for ten_nh, d_nh in sorted(theo_nhom.items()):
+        t_nh, tv_nh = sum(d_nh["li"], _Frac(0)), _trung_vi(d_nh["li"])
+        nhom_bc[ten_nh] = {"so_mau": len(d_nh["li"]), "tong_loi_ich": float(t_nh), "trung_vi": float(tv_nh), "thu_tu": sorted(d_nh["tt"]), "co_hit": d_nh["hit"]}
         if not ({"AB", "BA"} <= d_nh["tt"]): loi.append(f"thieu-hai-thu-tu-ab-ba:{ten_nh}"); nhom_ok = False
-        if not d_nh["hit"] or sum(d_nh["li"], _Frac(0)) <= 0 or _trung_vi(d_nh["li"]) <= 0: nhom_ok = False
+        if not d_nh["hit"] or t_nh <= 0 or tv_nh <= 0: nhom_ok = False
     de_nghi = (not loi) and bool(li_ds) and nhom_ok and co_hit_any and (tong > 0) and (tv > 0)
     if de_nghi: tt = "de-nghi-nghien-cuu"
     elif any(e.startswith(("thieu-so-mau", "thieu-chi-phi", "chua-du-ky", "khong-tuong-duong-")) for e in loi): tt = "chua-du-du-lieu"
     elif not loi and li_ds and not co_hit_any: tt = "khong-co-hit"
     else: tt = "tu-choi-giu-du"
-    return {"de_nghi_nghien_cuu": de_nghi, "trang_thai": tt, "tong_loi_ich": float(tong), "trung_vi": float(tv), "so_mau": len(li_ds), "thu_tu": sorted(thu_tu_set), "co_hit": co_hit_any, "loi_ich_tung_mau": [float(x) for x in li_ds], "loi": loi}
+    return {"nhan": "bong_chon_ca", "de_nghi_nghien_cuu": de_nghi, "trang_thai": tt, "tong_loi_ich": float(tong), "trung_vi": float(tv), "so_mau": len(li_ds), "thu_tu": sorted(thu_tu_set), "co_hit": co_hit_any, "loi_ich_tung_mau": [float(x) for x in li_ds], "mau_chi_tiet": mau_ct, "theo_nhom": nhom_bc, "loi": loi}
 
 
 # ---------------------------------------------------------------- tự kiểm
@@ -1725,6 +1727,9 @@ def r02_p2006():
     _dam(tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 5, phi_trace=None), _fx_mau_p5b(1, "BA", 5)])["trang_thai"] == "chua-du-du-lieu", "bo phi trace")
     r_ch = tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 0, a_giay=100.0, b_chay_giay=97.0, phi_trace=4.0), _fx_mau_p5b(1, "BA", 0, a_giay=100.0, b_chay_giay=97.0, phi_trace=4.0)])
     _dam(not r_ch["de_nghi_nghien_cuu"] and r_ch["tong_loi_ich"] < 0, "B nhanh chay cham sau phi")
+    g1 = tinh_loi_ich_rong([_fx_mau_p5b(i, ("AB", "BA", "AB", "BA")[i], v, nhom=nh) for i, (v, nh) in enumerate(zip((1, 2, 3, 4), ("X", "X", "Y", "Y")))])
+    g2 = tinh_loi_ich_rong([_fx_mau_p5b(i, ("AB", "BA", "AB", "BA")[i], v, nhom=nh) for i, (v, nh) in enumerate(zip((1, 2, 3, 4), ("X", "Y", "Y", "X")))])
+    _dam(g1["nhan"] == "bong_chon_ca" and g1 != g2 and g1["theo_nhom"]["X"]["trung_vi"] == 1.5 and g1["theo_nhom"]["Y"]["trung_vi"] == 3.5 and g2["theo_nhom"]["X"]["trung_vi"] == 2.5 and len(g1["mau_chi_tiet"]) == 4 and g1["mau_chi_tiet"][0] == {"id": "m-0", "nhom": "X", "loi_ich": 1.0}, f"R4-F01 bao cao nhom: {g1}")
 
 def r03_p2006():
     """Bản đủ đúng nguồn xanh; BKCON chỉ giữ đích khi kiểm kê còn ca khác đỏ e2; nguồn audit/fingerprint lệch bác đối chứng & vô hiệu kế hoạch."""

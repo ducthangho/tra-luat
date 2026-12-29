@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2159",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "e29292c559d51db9a00118e92b577384cf6543949013109323a81b8b38ab6695",
+  "luc": "2026-12-29T16:30:57Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2159/review/rv1/VERDICT.md (sha256 c1947481d87f41b7d7224a12ad3e6781e83925c51710ccc2e30ecf77e0db9154; launcher run 57444e9c tren Desktop, rc 0)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "muc": "P1"
+    },
+    {
+      "id": "F10",
+      "class_slug": "hop-dong-pha-hoan-va-ghi-tin-hieu-mau-thuan",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "hop-dong-pha-hoan-va-ghi-tin-hieu-mau-thuan",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

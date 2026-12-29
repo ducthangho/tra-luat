@@ -1,0 +1,179 @@
+{
+  "reviewed_sha": "6b1dd9a6819684bfcea110149dc25a3cdc1b74a9",
+  "tree": "1bdf92e2a3245d631dc74ac442cda5cd2de1bc9c",
+  "provider": "codex",
+  "model_family": "openai",
+  "execution_surface": "codex_service",
+  "transport": "machine",
+  "serving_model_independently_verified": "KHONG_DO_DUOC",
+  "environment": "Linux; Python 3.13.18; Git 2.43.0; Ruff 0.17.8; PYTHONDONTWRITEBYTECODE=1; all temporary files in nhap/e361c576/tmp",
+  "test_runner_adjustment": "only ThreadPoolExecutor: T4 5 -> 2, T4a outer 4 -> 1; maximum three concurrent test jobs",
+  "measurements": [
+    {
+      "command": [
+        "python3",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/do_don_dieu.py",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/kho-thu/ops",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/don_rac_nen.py",
+        "",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/t4-phu.json"
+      ],
+      "rc": 0,
+      "status": "passed",
+      "positive_evidence": "107 cases; 82 with calls; 179 equal; 28 early stop; 93 apply; 299 removed observations; no violations or unmeasured cases",
+      "log": "t4.log"
+    },
+    {
+      "command": [
+        "python3",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/do_don_dieu_thu.py",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/kho-thu/ops",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/don_rac_nen.py"
+      ],
+      "rc": 0,
+      "status": "passed",
+      "positive_evidence": "9/9; invalid test and no calls give rc4; six bad implementations give rc3",
+      "log": "t4a.log"
+    },
+    {
+      "command": [
+        "python3",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/do_bien_gio.py",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/kho-thu/ops",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/don_rac_nen.py"
+      ],
+      "rc": 0,
+      "status": "passed",
+      "positive_evidence": "8/8 fixed-clock before/after threshold cases",
+      "log": "t4b.log"
+    },
+    {
+      "command": [
+        "python3",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/do_bo_sung.py"
+      ],
+      "rc": 0,
+      "status": "passed",
+      "positive_evidence": "7 valid repository base/candidate pairs; 24 private-ref variants; 2 receipt-clock cases",
+      "log": "bo-sung.jsonl"
+    },
+    {
+      "command": [
+        "python3",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/do_tap_trung.py"
+      ],
+      "rc": 0,
+      "status": "passed",
+      "positive_evidence": "baseline: eight target failures and r2162i pass; 21/21 mutants GIET; 8/8 controls TIN_DUNG_GIA",
+      "log": "tap-trung.jsonl"
+    },
+    {
+      "command": [
+        "python3",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/do_bien_7_ngay.py"
+      ],
+      "rc": 0,
+      "status": "passed",
+      "positive_evidence": "base and candidate keep at receipt threshold; late-clock mutant deletes (3/3 expected results)",
+      "log": "bien-7-ngay.jsonl"
+    },
+    {
+      "command": [
+        "python3",
+        ".claude/dev/packet_loop.py",
+        "kiem-verdict",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/runs/e361c576/ket-qua.json"
+      ],
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/kho",
+      "rc": 0,
+      "status": "passed",
+      "positive_evidence": "kiem-verdict HỢP LỆ: DON-RAC-CHI-THEM-LY-DO-DUNG dac_ta-1 ket_luan=approve"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/kho-thu",
+      "rc": 0,
+      "status": "passed",
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "ruff",
+        "--version"
+      ],
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/kho-thu",
+      "rc": 0,
+      "status": "passed",
+      "stdout": "ruff 0.17.8\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--select",
+        "F",
+        "ops/don_rac.py",
+        "ops/don_rac_test.py"
+      ],
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/kho-thu",
+      "rc": 0,
+      "status": "passed",
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        ".claude/dev/packet_loop.py",
+        "doctrine-scan",
+        "--root",
+        "."
+      ],
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/kho-thu",
+      "rc": 0,
+      "status": "passed",
+      "stdout": "doctrine-scan: sạch — đã quét 21 tệp, 0 chỗ chép doctrine\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        ".claude/dev/packet_loop.py",
+        "adr-song",
+        "--root",
+        "."
+      ],
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e361c576/kho-thu",
+      "rc": 0,
+      "status": "passed",
+      "stdout": "adr-song: sạch — 72 ADR trên đĩa, 72 dòng trong §20, khớp 1–1 (tha thiếu trạng thái: ['0016'])\n",
+      "stderr": ""
+    }
+  ],
+  "not_run": [
+    "268 existing mutants",
+    "7 existing harness controls",
+    "standalone full T2 mutation run",
+    "Windows T5/T6",
+    "CI",
+    "Ruff pin/probe contract"
+  ],
+  "skipped": "No reviewer-requested skip; existing test harness does not emit a complete skip inventory, so Linux totals do not prove Windows-native coverage",
+  "limits": [
+    "No network calls or GitHub authority verification",
+    "No runtime executor lease/generation asserted by this specification review",
+    "T4 compares state sets and four receipt fields; trace order assessed statically",
+    "Ignored launcher bytecode hash unchanged between snapshots; snapshots do not prove no transient write-and-restore"
+  ]
+}

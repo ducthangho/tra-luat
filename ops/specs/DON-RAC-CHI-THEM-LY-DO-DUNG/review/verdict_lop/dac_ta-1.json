@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-CHI-THEM-LY-DO-DUNG",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "9ceb0129528de083a06b0b3a1a73a9f8849400c33aff03fc8de74f1f927e9b8a",
+  "luc": "2026-12-29T18:42:56Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

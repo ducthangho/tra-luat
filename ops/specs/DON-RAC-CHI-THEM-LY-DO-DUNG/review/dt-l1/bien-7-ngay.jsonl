@@ -1,0 +1,4 @@
+{"version": "base", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "time_after_extra_checks": "2030-01-01T00:00:02Z", "commit_time": "2029-12-25T00:00:01Z", "kept": true, "result": ["giu", "D6.tuoi"], "passed": true}
+{"version": "candidate", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "time_after_extra_checks": "2030-01-01T00:00:02Z", "commit_time": "2029-12-25T00:00:01Z", "kept": true, "result": ["giu", "D6.tuoi"], "passed": true}
+{"version": "mutant_read_clock_late", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "time_after_extra_checks": "2030-01-01T00:00:02Z", "commit_time": "2029-12-25T00:00:01Z", "kept": false, "result": ["da_lam", null], "passed": true}
+PASS 3/3; mutant breaks the keep-at-receipt-time assertion

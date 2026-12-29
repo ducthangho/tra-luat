@@ -7,3 +7,20 @@ DOT BIEN 264 / 264 TU KIEM 15 / 15
 # T4 do_don_dieu.py OPS MA_NEN
 {"so": 147, "muc": 196, "nen_dung": 1, "moi_dung": 49, "khong_goi_duoc": 0} vuot nen: [] chi ban thu dung: {"r2162a_bien_moi_truong_doi_kho": 1, "r2162b_guong_khong_phai_cua_no": 1, "r2162h_kho_chinh_hong": 1, "r2162c_guong_co_thu_la": 5}
 # T5, T6: chua do
+
+# ===== r2, nen dca610b4, ban thu ban-thu-r2.patch =====
+# T1 tren ma nen: r2162a..h rc=3 (DO, tin hieu chot), r2162i rc=0; tren ban thu: 9/9 rc=0
+# T2 tren ban thu
+CA 104 / 104
+DOT BIEN 265 / 265 TU KIEM 15 / 15
+[]
+# T4 do_don_dieu.py OPS MA_NEN (do phu tung ca: do_phu_t4.json)
+{"rc": 0, "ca": 104, "ca_co_goi": 81, "so": 146, "cung_dung": 42, "chi_nen": 0, "chi_moi": 19, "muc": 200, "vi_pham": [], "khong_do_duoc": []}
+# T4a do_don_dieu_thu.py OPS MA_NEN
+ok khong_hong_gi 0
+ok hoi_som_roi_chay_tiep 3
+ok bo_mot_chot_cu 3
+ok dung_ngoai_danh_sach 3
+ok ca_hong_truoc_loi_goi 4
+ok khong_goi_lan_nao 4
+# T5, T6: chua do

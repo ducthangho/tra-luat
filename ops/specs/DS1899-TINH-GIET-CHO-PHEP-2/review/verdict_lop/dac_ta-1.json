@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DS1899-TINH-GIET-CHO-PHEP-2",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "7d472e889917a3fc7cccdc54812e5cdfe1e381d3d3330e2317a8d07da8eb8efd",
+  "luc": "2026-12-29T00:32:40Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C04",
+      "class_slug": "bang-cho-phep-tu-choi-duong-hop-le",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bang-cho-phep-tu-choi-duong-hop-le",
+      "finding_ids": [
+        "C04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

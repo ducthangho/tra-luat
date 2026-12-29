@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2136",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "7100b0b7581783d89aeef240c0347068fe27d6b6ccbfa28bd3f58e8a98ae5867",
+  "luc": "2026-12-29T02:11:11Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "anthropic"
+  },
+  "nguon": "ops/specs/wp2136/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F6",
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "muc": "P3"
+    },
+    {
+      "id": "F7",
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "finding_ids": [
+        "F6",
+        "F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F6",
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Cả 3 phần hở của lượt 3 đã có trong đặc tả, nhưng viết lại thành 'tên chính xác' đưa vào 3 tên sự kiện CPython không phát (os.unlink→os.remove, os.replace→os.rename, os.popen→subprocess.Popen) gây đột biến tương đương (F7), và còn thiếu os.spawn (Windows) cùng nhóm siêu dữ liệu."
+    }
+  ]
+}

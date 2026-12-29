@@ -1,0 +1,30 @@
+diff --git a/.claude/dev/idiom_py_test.py b/.claude/dev/idiom_py_test.py
+index b65c6d5..b18ca61 100644
+--- a/.claude/dev/idiom_py_test.py
++++ b/.claude/dev/idiom_py_test.py
+@@ -339,3 +339,3 @@ def _cay_tam(goc: Path) -> Path:
+         dich.parent.mkdir(parents=True, exist_ok=True)
+-        shutil.copy2(p, dich)
++        shutil.copyfile(p, dich)
+     return d
+diff --git a/ops/canh_do_lien_tiep_test.py b/ops/canh_do_lien_tiep_test.py
+index 9f0ab51..437f292 100644
+--- a/ops/canh_do_lien_tiep_test.py
++++ b/ops/canh_do_lien_tiep_test.py
+@@ -684,5 +684,5 @@ def chay_dot_bien(ca, sua):
+             (g / r).parent.mkdir(parents=True, exist_ok=True)
+-            shutil.copy(ROOT / r, g / r)
++            shutil.copyfile(ROOT / r, g / r)
+         for p in (ROOT / ".github/workflows").glob("*.yml"):
+-            shutil.copy(p, g / ".github/workflows" / p.name)
++            shutil.copyfile(p, g / ".github/workflows" / p.name)
+         if any(tep == Y for tep, _, _ in sua):  # đột biến YAML sửa văn bản CỐ ĐỊNH `_chuan()`, không sửa tệp thật
+diff --git a/ops/gate_output_doi_chieu_test.py b/ops/gate_output_doi_chieu_test.py
+index 0372333..d7fc975 100644
+--- a/ops/gate_output_doi_chieu_test.py
++++ b/ops/gate_output_doi_chieu_test.py
+@@ -484,3 +484,3 @@ def ho_so_tam(ten="T-v3-pass"):
+         dich = Path(thu) / "pr9001-thu-provenance"
+-        shutil.copytree(ROOT / L / THU_MUC_THAT[ten], dich, symlinks=True)
++        shutil.copytree(ROOT / L / THU_MUC_THAT[ten], dich, symlinks=True, copy_function=shutil.copyfile)
+         yield dich

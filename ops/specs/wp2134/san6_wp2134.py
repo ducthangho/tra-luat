@@ -2,7 +2,7 @@ import os,sys,subprocess,tempfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 _a=sys.argv; sys.argv=[_a[0]]
-import san_wp2134 as san; t=san.t; g=t.g; sys.argv=_a
+import san; t=san.t; g=t.g; sys.argv=_a
 ma,kind=sys.argv[1:3]; t.MA["don_rac"]=ma
 f=Path(tempfile.mkdtemp(prefix="s6_")); os.chmod(f,0o755)
 k,main,src=san.fixture(f); work=main/"work"; ng=f/"ngoai"; ng.mkdir()
@@ -58,9 +58,20 @@ elif kind.startswith("h35-"):
     dich=f/"wt_cu"; g(main,"worktree","add","-q","--detach",dich); ly={"cach":" .don-rac-thu ","tab":"\t.don-rac-thu\t","dung":".don-rac-thu","khac":"giu-tay","muon":" .don-rac-thu "}[kind[4:]]
     if kind=="h35-muon": g(f,"clone","-q","--no-local",dich,muon); giu.append(str(muon))
     g(main,"worktree","lock","--reason",ly,dich); do=[("khoa",lambda:list((main/".git/worktrees").glob("wt_cu*/locked"))!=[] )]
+if kind.startswith("h37-"):
+    (src/"bin").mkdir(); (src/"bin/kiem").write_text(hook); (src/"bin/kiem").chmod(0o755); g(src,"add","."); g(src,"commit","-qm","h"); g(src,"push","-q",k.mc,"HEAD:refs/heads/x_h"); g(main,"config","alias.kiem",f"!./work/{src.name}/bin/kiem --local"); do=[("alias",lambda:G(main,"kiem").returncode==0)]
+elif kind=="h39-hauto":
+    dich=work/(src.name+".git"); os.rename(src,dich); nen=work/src.name; g(f,"clone","-q","--no-local",k.mc,nen); giu.append(str(nen)); doc_lap(); g(muon,"remote","set-url","origin",nen); do=[("origin",lsr(muon))]
+elif kind=="h40-fifo": doc_lap(); os.mkfifo(muon/".gitmodules"); do=[("origin",lsr(muon))]
+elif kind=="h41-canhbao":
+    dich=work/"a_wt"; g(main,"worktree","add","-q","--detach",dich); g(main,"worktree","lock","--reason","giu-tay",dich); hong=work/"y_hong"; g(f,"init","-q",hong); (hong/".git/config").write_text("[hong\n"); t.lam_cu(hong)
+elif kind in ("h42-doclap","h42-muon"):
+    dich=f/"wt_cu"; g(main,"worktree","add","-q","--detach",dich)
+    if kind=="h42-muon": g(f,"clone","-q","--no-local",dich,muon); giu.append(str(muon))
+    g(main,"worktree","lock","--reason",f".don-rac-thu {dich}",dich); do=[("khoa",lambda:list((main/".git/worktrees").glob("wt_cu*/locked"))!=[])]
 truoc=[(n,h()) for n,h in do]
 quyen=[(x,x.stat().st_mode) for x in them]
-t.lam_cu(src); dich!=src and t.lam_cu(dich)
+src.exists() and t.lam_cu(src); dich!=src and t.lam_cu(dich)
 z=work/"z_dat"; g(f,"clone","-q","--no-local",k.mc,z); t.lam_cu(z)
 keep=f/"keep.txt"; keep.write_text("\n".join(giu)+"\n"); args=["--kho",main,"--sao-luu",f/"sao_luu","--giu",keep]
 if kind=="h34-goc": args+=["--goc-clone",work,"--goc-clone",them[0]]

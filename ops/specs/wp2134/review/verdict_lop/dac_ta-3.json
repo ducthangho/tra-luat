@@ -1,0 +1,96 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2134",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "e086be758090443799b4d5914c990bf0ad062af8a8fa141ffea40615d09343c3",
+  "luc": "2026-12-29T05:07:48Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2134/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F06",
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "H33 san6.log:2–9,27–34, m12n và m12nd tự chạy cho các đường đã vá. don_rac.py:715–747 còn bỏ đường lệnh tương đối/nguồn submodule, và phép cộng hậu tố mới giữ cả clone .git độc lập khi đường gốc là kho Git. H37–H39 chờ đo."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "H34 san6.log:10–13,35–38 và m12nc/m12nd tự chạy xác nhận lỗi quyền/gốc quét đã được ghi. don_rac.py:694–704 đọc FIFO có thể treo trong thời gian tên tạm còn tồn tại; 912–924 và 1227–1234 bỏ cảnh báo khi có Dung sau một mục không đo được. H40–H41 chờ đo."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "14 ca A2 tự chạy rc 0 và 165 ID đúng với log/neo mã. m12nd:1486–1519 và m12nc:1424–1427,1451–1468 thiếu các đối chứng cho đường Git dùng, đường thoát rc 3, đọc vô hạn và quyền sở hữu khoá."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "khoi-phuc-ten-tam-khi-do-kho-muon",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "H35 san6.log:14–18,39–43 giữ các lý do tay khác dấu mới. m12nc:1427,1453 tự chạy xác nhận chính lệnh git worktree lock --reason tạo được khoá trùng từng byte mà T nhận rồi gỡ; B chỉ dùng một --force. H42–H43 chờ đo thêm ca kho mượn và symlink."
+    }
+  ]
+}

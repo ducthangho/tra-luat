@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2134"
+revision: 3
+loai: "khac"
+luc: "2026-12-29T05:10:27Z"
+sha: "831294490d377d043223c32cb3ee4b10f285ca7a"
+spec_sha256: "e086be758090443799b4d5914c990bf0ad062af8a8fa141ffea40615d09343c3"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2134#issuecomment-8175092381"}]
+phep_do: [{"lenh": "ops/specs/wp2134/san6_wp2134.py trên B và r3", "rc": 0, "ket_qua": "h37-alias: B và r3 đều dọn, alias hỏng; h39-hauto: B dọn, r3 giữ oan"}, {"lenh": "ops/specs/wp2134/san6_wp2134.py trên B và r3", "rc": 0, "ket_qua": "h40-fifo: B rc 0; r3 quá 60 giây không đầu ra; h41-canhbao: rc 3, không cảnh báo"}, {"lenh": "ops/specs/wp2134/san6_wp2134.py trên B và r3", "rc": 0, "ket_qua": "h42-doclap, h42-muon: B còn khoá; r3 mất khoá"}, {"lenh": "đọc docs/adr/0069-dung-som-vong-va.md Q3, Q4", "rc": 0, "ket_qua": "quyết: dừng wp2134, đi đường tách (Q3 mục 2), không r4; cách chia và Issue kế nhiệm hỏi chủ kho riêng"}]
+hoan_tac: "không cần; đặc tả r3 giữ nguyên trong lịch sử"

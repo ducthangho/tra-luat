@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2165"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-29T17:28:23Z"
+sha: "470cc5cd1f2e4d83ae8c0d61b0d88986feb07787"
+spec_sha256: "8e44b931a36cfae9d2b4cad682cfabd39b97ae633ea32872c95379574863c9df"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2165#issuecomment-8193966152"}]
+phep_do: [{"lenh": "python3 -B ops/don_rac_test.py --mot-ca m18c_bien_15_ngay_va_ten_cho_hong", "rc": 0, "ket_qua": "lop=moc-cho-tinh-tu-doi-ten loai=dac_ta luot=1 — gốc là mốc ghi ở độ mịn giây; quyết: cộng đúng một đơn vị độ mịn (1 giây) vào hạn nên hạn luôn muộn hơn mốc thật 15 ngày, không thêm bước đo sau khi đổi tên"}, {"lenh": "python3 -B ops/don_rac_test.py --mot-ca m18g_thuong_khong_cho_va_nhanh_wt_cho", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — gốc là bước cuối lượt dùng danh sách đầu lượt; quyết: đọc lại trạng thái thật từ git ngay trước bước cuối, không suy từ biên nhận hay danh sách cũ"}]
+hoan_tac: "quay về đặc tả r1"

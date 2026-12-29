@@ -82,3 +82,5 @@ land_obligations:
 - Lưu CI hậu merge dù miễn, xử lý đỏ. Không nhập nhánh đặc tả hay lease.
 - Ghi nợ P3 day-dac-ta-truoc-approve khi merge.
 pham_vi_e: E5, chủ kho duyệt riêng. E4 đã dùng cho mission start gh-2139.
+da_bi_thay_the: wp2130-r3-g2-google_antigravity
+da_bi_thay_the_ly_do: Lease này còn hạn lúc ghi bia mộ; g2 sửa windows và M-2 cho khớp Mission gh-2139 R1 (review mã lượt 1 của Codex). Bia mộ hai chiều là đường thu hồi.

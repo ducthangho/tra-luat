@@ -612,8 +612,15 @@ def _bam_du(d):
 def _bam_manh(m):
     return _bam({k: m[k] for k in _KHOA_MANH - {"bam"} if k in m})
 
+_RE_LENH_DU = re.compile(r"^python(?:3(?:\.\d+)?)? (?:-B )?ops/cong_cu_test\.py(?: --manh [0-7])?$")
+
 def _kiem_lenh_du(s):
-    return _la_chuoi(s) and s.startswith("python") and "ops/cong_cu_test.py" in s and not any(c in s for c in ";|&`\n\r") and "--dich" not in s
+    return isinstance(s, str) and bool(_RE_LENH_DU.fullmatch(s))
+
+def _la_so_an_toan(v):
+    if isinstance(v, bool): return False
+    if isinstance(v, int): return 0 <= v <= 10**18
+    return isinstance(v, float) and math.isfinite(v) and v >= 0
 
 def _kiem_neo_du(neo):
     if not isinstance(neo, dict) or set(neo) != _KHOA_NEO_DU: return False
@@ -665,8 +672,10 @@ def kiem_duong_du(du_lieu, neo_nguon):
             if not isinstance(db, dict) or set(db) != _KHOA_DB or not _la_chuoi(db.get("ten")) or not _la_chuoi(db.get("dich")) or not isinstance(db.get("bkcon"), list) or not all(_la_chuoi(x) for x in db["bkcon"]):
                 loi.append(f"dot-bien-hong:{idx}"); continue
             bk = set(db["bkcon"])
-            if db["dich"] not in kk_set or db["dich"] not in bk or (kk_set - bk):
+            if db["dich"] not in kk_set or (kk_set - bk):
                 loi.append(f"e2-thieu-ca:{idx}:{db['ten']}")
+            if bk - kk_set:
+                loi.append(f"e2-ca-thua:{idx}:{db['ten']}")
     thieu_m = [str(i) for i in range(8) if i not in thay]
     if thieu_m: loi.append("thieu-manh:" + ",".join(thieu_m))
     gom = du_lieu.get("gom")
@@ -687,9 +696,19 @@ def kiem_duong_du(du_lieu, neo_nguon):
     elif isinstance(gom, dict) and type(gom.get("rc")) is int and du_lieu["rc"] != gom["rc"]:
         loi.append("rc-gom-mau-thuan")
     phi = du_lieu.get("phi_quan_sat")
-    if not isinstance(phi, dict) or not phi or not all(_la_chuoi(k) and _la_so(v) and v >= 0 for k, v in phi.items()): loi.append("phi-khong-hop-le")
+    if not isinstance(phi, dict) or not phi or not all(_la_chuoi(k) and _la_so_an_toan(v) for k, v in phi.items()): loi.append("phi-khong-hop-le")
     if du_lieu.get("bam") != _bam_du(du_lieu): loi.append("bam-du-lieu-lech")
     return loi
+
+def _phan_hoach_chuan(ds):
+    if not isinstance(ds, list): return None
+    out = {}
+    for m in ds:
+        if not isinstance(m, dict) or type(m.get("manh")) is not int or m["manh"] in out: return None
+        kk = m.get("kiem_ke")
+        if not isinstance(kk, list) or not all(isinstance(x, str) for x in kk): return None
+        out[m["manh"]] = kk
+    return sorted(out.items())
 
 def doi_chieu_aa(a, a_phay, neo_nguon, goi_ban_do=_KHONG_CO, man_ngoai=_KHONG_CO, neo_ban_do=_KHONG_CO):
     """Đối chiếu A và A' trên đủ 8 mảnh; kiểm bản đồ P5a2 nếu truyền vào; ghi riêng phí quan sát."""
@@ -708,11 +727,8 @@ def doi_chieu_aa(a, a_phay, neo_nguon, goi_ban_do=_KHONG_CO, man_ngoai=_KHONG_CO
         if a.get("trang_thai") != a_phay.get("trang_thai"): loi.append("aa-trang-thai-lech")
         if a.get("log_nghiep_vu") != a_phay.get("log_nghiep_vu"): loi.append("aa-log-lech")
         if type(a.get("rc")) is not int or type(a_phay.get("rc")) is not int or a.get("rc") != a_phay.get("rc"): loi.append("aa-rc-lech")
-        ma, map_ = a.get("manh"), a_phay.get("manh")
-        if not isinstance(ma, list) or not isinstance(map_, list): loi.append("aa-phan-hoach-lech")
-        else:
-            pm = lambda ds: sorted((m["manh"], m.get("kiem_ke")) for m in ds if isinstance(m, dict) and type(m.get("manh")) is int)
-            if pm(ma) != pm(map_): loi.append("aa-phan-hoach-lech")
+        pm_a, pm_ap = _phan_hoach_chuan(a.get("manh")), _phan_hoach_chuan(a_phay.get("manh"))
+        if pm_a is None or pm_ap is None or pm_a != pm_ap: loi.append("aa-phan-hoach-lech")
         if a.get("gom") != a_phay.get("gom"): loi.append("aa-gom-lech")
         if a.get("bam") != _bam_du(a) or a_phay.get("bam") != _bam_du(a_phay): loi.append("aa-bam-lech")
     phi = a_phay.get("phi_quan_sat") if isinstance(a_phay, dict) else None
@@ -1189,12 +1205,14 @@ def r02_e2():
     """Tám mảnh đúng nguồn xanh; BKCON thiếu ca đỏ e2; chặn null/sai lệnh, cắt kiểm kê, trường lạ lồng nhau, sai nền/tiền kiểm/gom."""
     neo = _fx_neo_du()
     _dam(kiem_duong_du(_fx_du(neo), neo) == [], "8 manh dung nguon phai xanh")
-    # F01: null/sai giá trị và sai lệnh (echo ok) ở cả neo và dữ liệu phải bị chặn
-    for k, val in (("workflow_sha", None), ("sha", None), ("audit_fingerprint", None), ("dau_kiem_ke", None), ("nen_os", "windows"), ("lenh", ""), ("lenh", "echo ok")):
+    # F01: null/sai giá trị và sai lệnh (echo ok, python -c, pythonX, --help) ở cả neo và dữ liệu phải bị chặn
+    for k, val in (("workflow_sha", None), ("sha", None), ("audit_fingerprint", None), ("dau_kiem_ke", None), ("nen_os", "windows"), ("lenh", ""), ("lenh", "echo ok"), ("lenh", 'python -c "pass" ops/cong_cu_test.py'), ("lenh", "pythonX ops/cong_cu_test.py"), ("lenh", "python ops/cong_cu_test.py --help")):
         n_bad = dict(neo, **{k: val}); d_bad = _fx_du(neo); d_bad["nguon"][k] = val; d_bad["bam"] = _bam_du(d_bad)
         _dam(kiem_duong_du(d_bad, n_bad), f"F01 {k}={val} phai do")
     d_e2 = _fx_du(neo, manh_sua={3: lambda m: m["dot_bien"][0].__setitem__("bkcon", ["ca_3_dich"])})
     _dam("e2-thieu-ca:3:db_3" in kiem_duong_du(d_e2, neo), "BKCON thieu ca phai do e2")
+    d_e2_thua = _fx_du(neo, manh_sua={3: lambda m: m["dot_bien"][0]["bkcon"].append("ca_thua_ngoai_kk")})
+    _dam("e2-ca-thua:3:db_3" in kiem_duong_du(d_e2_thua, neo), "F08 BKCON thua ca phai do")
     d_kk = _fx_du(neo, manh_sua={2: lambda m: (m.__setitem__("kiem_ke", ["ca_2_dich"]), m["dot_bien"][0].__setitem__("bkcon", ["ca_2_dich"]))})
     _dam("kiem-ke-lech:2" in kiem_duong_du(d_kk, neo), "F02 cat kiem_ke+bkcon phai do")
     d_db = _fx_du(neo, manh_sua={1: lambda m: m["dot_bien"][0].__setitem__("che_do_phu", "dich")})
@@ -1271,9 +1289,10 @@ def r04_aa():
     for k in ("danh_sach_ca", "trang_thai", "log_nghiep_vu", "phi_quan_sat"):
         ax, apx = json.loads(_chuan(a)), json.loads(_chuan(ap)); del ax[k]; del apx[k]; ax["bam"] = _bam_du(ax); apx["bam"] = _bam_du(apx)
         _dam(not doi_chieu_aa(ax, apx, neo)["hop_le"], f"F03 xoa {k}")
-    for sua in (lambda d: d.__setitem__("danh_sach_ca", [None, "x"]), lambda d: d.__setitem__("manh", 1)):
+    for sua in (lambda d: d.__setitem__("danh_sach_ca", [None, "x"]), lambda d: d.__setitem__("manh", 1),
+                lambda d: d["manh"].append({"manh": 0}), lambda d: d.__setitem__("phi_quan_sat", {"giay": 10**400})):
         apx = json.loads(_chuan(ap)); sua(apx); apx["bam"] = _bam_du(apx)
-        _dam(not doi_chieu_aa(a, apx, neo)["hop_le"], "F03 sai kieu khong duoc TypeError")
+        _dam(not doi_chieu_aa(a, apx, neo)["hop_le"], "F03 sai kieu/trung manh/phi tran khong duoc loi")
     # F07: cả A và A' cùng rc=1 khi gom xanh rc=0, hoặc cùng có ca DO khi mảnh xanh -> phải chặn
     for sua in (lambda d: d.__setitem__("rc", 1), lambda d: d["trang_thai"].__setitem__("ca_0_dich", "DO")):
         ax, apx = json.loads(_chuan(a)), json.loads(_chuan(ap)); sua(ax); sua(apx); ax["bam"] = _bam_du(ax); apx["bam"] = _bam_du(apx)

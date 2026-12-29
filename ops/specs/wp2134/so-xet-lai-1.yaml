@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2134"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-29T00:53:49Z"
+sha: "05bcd4322e160ac03dd759b1484e537be23ed440"
+spec_sha256: "b011a4d4a14fa962650a24c784054209269c9301b3fbb30fea19ac67ec1db31e"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2134#issuecomment-8169715876"}]
+phep_do: [{"lenh": "ops/specs/wp2134/san5_wp2134.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=1 — chốt chỉ hỏi kho đối tượng và liên kết, bỏ qua đường trong cấu hình; quyết: hỏi mọi đường trên máy mà `git config --list` và `git remote -v` của từng kho trả, không liệt kê từng khoá; h29-* giữ, h29-doclap dọn"}, {"lenh": "ops/specs/wp2134/san5_wp2134.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=1 — gói chỉ dựng lại cây; quyết: bản sao đang có thao tác git dở thì giữ, không thêm dạng sao lưu; h30-rebase, h30-rebase-wt, h30-merge giữ"}, {"lenh": "ops/specs/wp2134/san5_wp2134.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — lỗi đọc một kho lan ra mọi ứng viên mà không báo; quyết: giữ hướng an toàn, cảnh báo ra stderr và khai rõ; lỗi git ở D8.index chỉ giữ ứng viên ấy"}, {"lenh": "ops/specs/wp2134/san5_wp2134.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=mo-ta-pham-vi-bo-kiem-trong-issue loai=dac_ta luot=1 — đặc tả gộp điều kiện của điều phối vào lời duyệt của chủ kho; quyết: ghi nguồn từng vế"}, {"lenh": "ops/specs/wp2134/san5_wp2134.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — ca khoá thiếu bố trí mới; quyết: mỗi bố trí h29, h30, h32 và cảnh báo có ca và đột biến"}, {"lenh": "ops/specs/wp2134/san5_wp2134.py trên bản mẫu r2", "rc": 0, "ket_qua": "lop=khoi-phuc-ten-tam-khi-do-kho-muon loai=dac_ta luot=1 — khoá sót không được nhận lại; quyết: so nội dung tệp khoá với dấu của công cụ; h32-sot dọn, h32-tay giữ"}]
+hoan_tac: "quay về đặc tả r1"

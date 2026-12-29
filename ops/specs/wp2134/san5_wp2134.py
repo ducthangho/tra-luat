@@ -39,7 +39,7 @@ elif kind.startswith("h30-"):
 elif kind.startswith("h31-"):
     chay_nd=True; x=work/"loi"; (x/"kin").mkdir(parents=True); os.chmod(x/"kin",0)
 elif kind.startswith("h32-"):
-    dich=f/"wt_cu"; g(main,"worktree","add","-q","--detach",dich); g(main,"worktree","lock","--reason",".don-rac-thu" if kind=="h32-sot" else "giu-tay",dich)
+    dich=f/"wt_cu"; g(main,"worktree","add","-q","--detach",dich); g(main,"worktree","lock","--reason",f".don-rac-thu {dich}" if kind=="h32-sot" else "giu-tay",dich)
 truoc=[(n,h()) for n,h in do]
 if not chay_nd: t.lam_cu(src)
 if dich!=src: t.lam_cu(dich)

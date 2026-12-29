@@ -236,7 +236,7 @@ def main(kind, folder):
             expected_source = folder / "wt_cu"
             g(main, "worktree", "add", "-q", "--detach", expected_source)
             tam = str(expected_source) + ".don-rac-thu"
-            chen = ("import os as _o\n_d = m._do_khoe\ndef _f(ds):\n    if _o.path.lexists(" + repr(tam) + "): _o._exit(9)\n    return _d(ds)\nm._do_khoe = _f") if kind == "wt-chet" else (
+            chen = ("import os as _o\n_d = m._do_khoe\ndef _f(ds, *a):\n    if _o.path.lexists(" + repr(tam) + "): _o._exit(9)\n    return _d(ds, *a)\nm._do_khoe = _f") if kind == "wt-chet" else (
                 "_r = m.os.rename\nm.time.sleep = lambda *_: None\ndef _f(a, b):\n    if str(a) == " + repr(tam) + ": raise PermissionError(13, 'khoa')\n    return _r(a, b)\nm.os.rename = _f")
     elif kind in {"h09-ref", "h09-ref-mot-minh", "h09-head", "h10-reuc", "h11-wt", "h11-long", "hook-lien", "cau-hinh-lien"}:
         user = work / "nhom" / "muon"

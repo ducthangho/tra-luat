@@ -10,7 +10,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Seek, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{mpsc, Arc, Condvar, Mutex, PoisonError};
+use std::sync::{mpsc, Arc, Condvar, Mutex, OnceLock, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -506,6 +506,9 @@ fn write_in_place(
 
 // ---------------------------------------------------------------- copies of replaced files
 
+type SaveError = (String, Option<String>);
+fn plain_err(why: impl Into<String>) -> SaveError { (why.into(), None) }
+
 pub struct Backup {
     root: PathBuf,
     /// Their `*.json` files hold tunnel tokens.
@@ -515,12 +518,48 @@ pub struct Backup {
     keep_free: u64,
     free_bytes: fn(&Path) -> Option<u64>,
     prepared: AtomicBool,
-    /// Serializes cleaning and maps each active temporary file path to its creation-time physical key.
-    pruning: Mutex<BTreeMap<PathBuf, PathBuf>>,
+    #[cfg(test)] fail_remove: Mutex<Option<PathBuf>>,
+    #[cfg(test)] grow_on_copy: std::sync::atomic::AtomicU8,
 }
 
 const KEEP: Duration = Duration::from_secs(7 * 24 * 3600);
 const KEEP_SECRET: Duration = Duration::from_secs(24 * 3600);
+
+type LocalPending = BTreeMap<PathBuf, u64>;
+static STORES: OnceLock<Mutex<BTreeMap<PathBuf, Arc<Mutex<LocalPending>>>>> = OnceLock::new();
+static PROC_NONCE: OnceLock<String> = OnceLock::new();
+
+fn canon_key(p: &Path) -> PathBuf {
+    let raw = real_path(p).unwrap_or_else(|_| match fs::read_link(p) { Ok(t) => canon_key(&p.parent().filter(|_| t.is_relative()).map_or(t.clone(), |d| d.join(&t))), Err(_) => p.parent().zip(p.file_name()).map_or_else(|| p.to_path_buf(), |(d, n)| canon_key(d).join(n)) });
+    if cfg!(windows) { PathBuf::from(raw.to_string_lossy().to_lowercase()) } else { raw }
+}
+fn store_slot(root: &Path) -> Arc<Mutex<LocalPending>> { lock(STORES.get_or_init(Mutex::default)).entry(canon_key(root)).or_insert_with(|| Arc::new(Mutex::new(BTreeMap::new()))).clone() }
+
+#[cfg(target_os = "linux")]
+fn proc_token(pid: u32) -> Option<u64> {
+    let s = (pid > 0).then(|| fs::read_to_string(format!("/proc/{pid}/stat")).ok())??;
+    let mut it = s.rsplit_once(") ")?.1.split_whitespace();
+    (!matches!(it.next()?, "Z" | "X")).then(|| it.nth(18)?.parse::<u64>().ok().map(|v| v.max(1)))?
+}
+#[cfg(all(unix, not(target_os = "linux")))]
+fn proc_token(pid: u32) -> Option<u64> { extern "C" { fn kill(pid: i32, sig: i32) -> i32; } (pid > 0 && (unsafe { kill(pid as i32, 0) } == 0 || io::Error::last_os_error().raw_os_error() == Some(1))).then_some(1) }
+#[cfg(windows)]
+fn proc_token(pid: u32) -> Option<u64> {
+    extern "system" { fn OpenProcess(a: u32, i: i32, p: u32) -> *mut core::ffi::c_void; fn GetExitCodeProcess(h: *mut core::ffi::c_void, c: *mut u32) -> i32; fn GetProcessTimes(h: *mut core::ffi::c_void, cr: *mut u64, ex: *mut u64, kr: *mut u64, us: *mut u64) -> i32; fn CloseHandle(h: *mut core::ffi::c_void) -> i32; }
+    (pid > 0).then(|| unsafe { let (h, mut c, mut cr, mut u) = (OpenProcess(0x1000, 0, pid), 0u32, 0u64, 0u64); (!h.is_null()).then(|| { let t = (GetExitCodeProcess(h, &mut c) != 0 && c == 259 && GetProcessTimes(h, &mut cr, &mut u, &mut u, &mut u) != 0).then(|| cr.max(1)); CloseHandle(h); t })? })?
+}
+
+fn copy_bounded(mut src: impl Read, dst: &mut File, limit: u64) -> io::Result<String> {
+    let (sha, mut extra) = (digest(src.by_ref().take(limit), Some(dst))?, [0u8; 1]);
+    loop {
+        match src.read(&mut extra) {
+            Ok(0) => return flush(dst).map(|_| sha),
+            Ok(_) => return Err(io::Error::other("tệp đang dài thêm")),
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) => return Err(e),
+        }
+    }
+}
 
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 fn free_bytes(dir: &Path) -> Option<u64> {
@@ -581,23 +620,52 @@ impl Backup {
             keep_free: 100 * MB,
             free_bytes,
             prepared: AtomicBool::new(false),
-            pruning: Mutex::default(),
+            #[cfg(test)] fail_remove: Mutex::default(),
+            #[cfg(test)] grow_on_copy: std::sync::atomic::AtomicU8::new(0),
         }
     }
 
-    fn temp_key(path: &Path) -> PathBuf {
-        let raw = real_path(path).unwrap_or_else(|_| path.to_path_buf());
-        if cfg!(windows) { PathBuf::from(raw.to_string_lossy().to_lowercase()) } else { raw }
+    fn rel_key(&self, path: &Path) -> PathBuf {
+        let rel = path.strip_prefix(&self.root).ok().map(Path::to_path_buf)
+            .or_else(|| canon_key(path).strip_prefix(canon_key(&self.root)).ok().map(Path::to_path_buf))
+            .unwrap_or_else(|| path.parent().and_then(Path::file_name).into_iter().chain(path.file_name()).collect());
+        if cfg!(windows) { PathBuf::from(rel.to_string_lossy().to_lowercase()) } else { rel }
+    }
+    fn drop_temp_alias(local: &mut LocalPending, path: &Path) { if let Some(n) = path.file_name().filter(|n| n.to_string_lossy().starts_with(".dkmt-tmp-")) { local.retain(|k, _| k.file_name() != Some(n)); } }
+    fn unlink(&self, path: &Path) -> io::Result<()> {
+        #[cfg(test)] if lock(&self.fail_remove).as_deref().is_some_and(|p| p.as_os_str().is_empty() || p == path) { return Err(io::Error::new(io::ErrorKind::PermissionDenied, "locked by test")); }
+        fs::remove_file(path).or_else(|_| fs::remove_dir(path))
     }
 
-    fn remove_temp(&self, path: &Path) {
-        let mut active = lock(&self.pruning);
-        let _ = fs::remove_file(path).or_else(|_| fs::remove_dir(path));
-        active.remove(path);
+    fn with_store<R>(&self, create: bool, f: impl FnOnce(&mut LocalPending, &LocalPending) -> R) -> Result<R, String> {
+        if create { self.make_dir(&self.root)?; }
+        let slot = store_slot(&self.root);
+        let mut local = lock(&slot);
+        if !create && !self.root.exists() { let all = local.clone(); return Ok(f(&mut local, &all)); }
+        let os_lock = crate::osutil::FileLock::acquire(&self.root.join(".store"), Duration::from_secs(10));
+        let _os_lock = if create { Some(os_lock.map_err(|e| format!("kho bản lưu đang bận: {}", e))?) } else { os_lock.ok() };
+        let (my_pid, my_tok, my_nonce) = (std::process::id(), proc_token(std::process::id()).unwrap_or(1), PROC_NONCE.get_or_init(|| generate_random_secret_hex()[..16].to_string()).as_str());
+        let ledger = self.root.join(".pending.json");
+        let saved: Vec<(u32, u64, String, PathBuf, u64)> = fs::read_to_string(&ledger).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        let (mut ext, mut all) = (Vec::new(), BTreeMap::new());
+        for it in saved.into_iter().filter(|it| it.0 != my_pid && it.1 != 0 && proc_token(it.0) == Some(it.1)) { all.insert(it.3.clone(), it.4); ext.push(it); }
+        all.extend(local.iter().map(|(k, &n)| (k.clone(), n)));
+        let out = f(&mut local, &all);
+        if ext.is_empty() && local.is_empty() { let _ = fs::remove_file(&ledger); }
+        else { ext.extend(local.iter().map(|(k, &n)| (my_pid, my_tok, my_nonce.to_string(), k.clone(), n))); let _ = fs::write(&ledger, serde_json::to_vec(&ext).unwrap_or_default()); }
+        Ok(out)
     }
 
-    fn release_temp(&self, path: &Path) {
-        lock(&self.pruning).remove(path);
+    #[cfg(test)]
+    fn pending_stats(&self) -> (usize, u64) { self.with_store(false, |_, all| (all.len(), all.values().sum())).unwrap_or((0, 0)) }
+    fn withdraw(&self, path: &Path) -> io::Result<()> {
+        let key = self.rel_key(path);
+        match self.with_store(false, |local, _| { Self::drop_temp_alias(local, path); let gone = self.unlink(path); local.remove(&key); gone }) { Ok(Ok(())) => Ok(()), Ok(Err(e)) if e.kind() == io::ErrorKind::NotFound => Ok(()), Ok(Err(e)) => Err(e), Err(e) => Err(io::Error::other(e)) }
+    }
+    fn release_temp(&self, path: &Path) { let k = self.rel_key(path); let _ = self.with_store(false, |local, _| { Self::drop_temp_alias(local, path); local.remove(&k); }); }
+    fn keep(&self, copy: &Path, now: SystemTime) -> Option<u64> {
+        let k = self.rel_key(copy);
+        self.with_store(false, |local, all| { local.remove(&k); let mut pend = all.clone(); pend.remove(&k); self.clean_locked(now, &pend, Some(&k)) }).ok().flatten()
     }
 
     fn is_secret(&self, path: &Path) -> bool {
@@ -630,20 +698,20 @@ impl Backup {
         b.create(dir).map_err(fail)
     }
 
-    /// Copy `src`. `names` are all paths the caller knows it by. Returns the copy and its hash.
-    fn save(&self, src: &Path, names: &[&Path], now: SystemTime) -> Result<(PathBuf, String), String> {
-        let mut from = File::open(src).map_err(|e| format!("không đọc được tệp cũ: {}", e))?;
-        let len = from.metadata().map_err(|e| e.to_string())?.len();
-        if len > self.max_file || len > self.max_total {
-            return Err(format!("tệp cũ quá lớn để lưu lại ({} MB)", len / MB));
+    /// Copy `src`. `names` are all paths the caller knows it by. Returns the copy and its hash, reserved as pending.
+    fn save(&self, src: &Path, names: &[&Path], now: SystemTime) -> Result<(PathBuf, String), SaveError> {
+        let mut from = File::open(src).map_err(|e| plain_err(format!("không đọc được tệp cũ: {}", e)))?;
+        let len = from.metadata().map_err(|e| plain_err(e.to_string()))?.len();
+        if len > self.max_file {
+            return Err(plain_err(format!("tệp cũ quá lớn để lưu lại ({} MB)", len / MB)));
         }
         let (day, time) = utc(now);
         let real = real_path(src).ok();
         let secret = names.iter().copied().chain(real.as_deref()).any(|n| self.is_secret(n));
         let dir = self.root.join(if secret { "secret" } else { &day });
-        self.make_dir(&dir)?;
+        self.make_dir(&dir).map_err(plain_err)?;
         if (self.free_bytes)(&dir).is_some_and(|free| free < len + self.keep_free) {
-            return Err("ổ đĩa chứa bản cũ không còn đủ chỗ".to_string());
+            return Err(plain_err("ổ đĩa chứa bản cũ không còn đủ chỗ"));
         }
         let clean: String = src
             .file_name()
@@ -662,75 +730,65 @@ impl Backup {
             let rand = &generate_random_secret_hex()[..4];
             let name = format!("{}-{}-{}-{}", time, rand, id, clean.trim_end_matches(['.', ' ']));
             let path = dir.join(name);
-            let mut to = match opts.open(&path) {
-                Ok(f) => f,
+            let opened = self.with_store(true, |local, all| {
+                if all.values().sum::<u64>().saturating_add(len) > self.max_total { return Ok(None); }
+                let _ = fs::create_dir_all(&dir);
+                opts.open(&path).map(|f| { local.insert(self.rel_key(&path), len); Some(f) })
+            }).map_err(plain_err)?;
+            let mut to = match opened {
+                Ok(Some(f)) => f,
+                Ok(None) => return Err(plain_err("quá nhiều lệnh ghi đang chạy cùng giữ bản cũ; thử lại sau")),
                 // Taken, or the day's folder was just pruned as empty.
                 Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
-                Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                    self.make_dir(&dir)?;
-                    continue;
-                }
-                Err(e) => return Err(format!("không tạo được bản cũ: {}", e)),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => { self.make_dir(&dir).map_err(plain_err)?; continue; }
+                Err(e) => return Err(plain_err(format!("không tạo được bản cũ: {}", e))),
             };
-            return match digest(&mut from, Some(&mut to)).and_then(|sha| flush(&to).map(|_| sha)) {
-                Ok(sha) => {
-                    self.prune_except(now, Some(&path));
-                    if !fs::metadata(&path).is_ok_and(|m| m.is_file()) {
-                        return Err("không giữ được bản cũ sau khi dọn hạn mức".to_string());
-                    }
-                    Ok((path, sha))
-                }
+            let extra_byte: &[u8] = { #[cfg(test)] { match self.grow_on_copy.swap(0, Ordering::SeqCst) { 1 => { let _ = OpenOptions::new().append(true).open(src).and_then(|mut f| f.write_all(b"!")); b"" } 2 => b"!", _ => b"" } } #[cfg(not(test))] { b"" } };
+            return match copy_bounded((&mut from).chain(extra_byte), &mut to, len) {
+                Ok(sha) => Ok((path, sha)),
                 Err(e) => {
                     drop(to);
-                    let _ = fs::remove_file(&path);
-                    Err(format!("không chép được bản cũ: {}", e))
+                    let leftover = self.withdraw(&path).err().map(|re| format!("bản sao thừa còn ở {} ({})", path.display(), re));
+                    Err((format!("không chép được bản cũ: {}", e), leftover))
                 }
             };
         }
-        Err("không đặt được tên cho bản cũ".to_string())
+        Err(plain_err("không đặt được tên cho bản cũ"))
     }
 
-    pub fn prune(&self, now: SystemTime) {
-        self.prune_except(now, None);
-    }
+    pub fn prune(&self, now: SystemTime) { let _ = self.with_store(false, |_, all| { self.clean_locked(now, all, None); }); }
 
-    fn prune_except(&self, now: SystemTime, keep_path: Option<&Path>) {
-        let active = lock(&self.pruning);
-        let mut kept = Vec::new();
+    fn clean_locked(&self, now: SystemTime, pending: &LocalPending, protect: Option<&Path>) -> Option<u64> {
+        let (mut kept, mut protected_len) = (Vec::new(), 0u64);
         for dir in fs::read_dir(&self.root).into_iter().flatten().flatten() {
-            let keep = if dir.file_name() == "secret" { KEEP_SECRET } else { KEEP };
+            let dname = dir.file_name();
+            if dname.to_string_lossy().starts_with('.') { continue; }
+            let keep = if dname == "secret" { KEEP_SECRET } else { KEEP };
             for f in fs::read_dir(dir.path()).into_iter().flatten().flatten() {
                 let path = f.path();
-                let key = Self::temp_key(&path);
-                if active.contains_key(&path) || active.values().any(|k| k == &path || k == &key) {
-                    continue;
-                }
-                let Some(meta) = f.metadata().ok().filter(|m| m.is_file()) else {
-                    continue;
-                };
+                let key = self.rel_key(&path);
+                if pending.contains_key(&key) { continue; }
+                let Some(meta) = f.metadata().ok().filter(|m| m.is_file()) else { continue; };
+                if protect == Some(key.as_path()) { protected_len = protected_len.saturating_add(meta.len()); continue; }
                 let is_temp = f.file_name().to_string_lossy().starts_with(".dkmt-tmp-");
                 let saved = meta.modified().unwrap_or(UNIX_EPOCH);
-                if keep_path != Some(path.as_path()) && now.duration_since(saved).is_ok_and(|age| age > keep) {
-                    let _ = fs::remove_file(path);
+                if now.duration_since(saved).is_ok_and(|age| age > keep) {
+                    let _ = self.unlink(&path);
                 } else if !is_temp {
                     kept.push((saved, meta.len(), path));
                 }
             }
         }
         kept.sort();
-        let mut total: u64 = kept.iter().map(|k| k.1).sum();
+        let mut total: u64 = protected_len.saturating_add(kept.iter().map(|k| k.1).sum::<u64>());
         for (_, len, path) in kept {
-            if total <= self.max_total {
-                break;
-            }
-            if keep_path != Some(path.as_path()) && fs::remove_file(path).is_ok() {
-                total -= len;
-            }
+            if total <= self.max_total { break; }
+            if self.unlink(&path).is_ok() { total = total.saturating_sub(len); }
         }
         for dir in fs::read_dir(&self.root).into_iter().flatten().flatten() {
-            // Fails, as wanted, unless the folder is empty.
-            let _ = fs::remove_dir(dir.path());
+            if !dir.file_name().to_string_lossy().starts_with('.') { let _ = fs::remove_dir(dir.path()); }
         }
+        (total > self.max_total).then(|| total - self.max_total)
     }
 }
 
@@ -821,6 +879,7 @@ struct Trouble {
     write_fail_at: Option<u64>,
     drop_copy_before_put: bool,
     drop_tmp_on_torn: bool,
+    logs: Vec<String>,
 }
 
 struct Held<'a> {
@@ -901,7 +960,7 @@ impl FileGuard {
             Some(call) if call.late => {
                 let call = t.calls.remove(&token).unwrap_or_default();
                 if let Some(tmp) = call.temp {
-                    self.backup.remove_temp(&tmp);
+                    let _ = self.backup.withdraw(&tmp);
                 }
                 self.release(&mut t, &call.keys);
             }
@@ -1049,7 +1108,7 @@ impl FileGuard {
             t.calls.insert(token, call);
             self.released.notify_all();
         } else if let (true, Some(tmp)) = (answer.is_err(), temp) {
-            self.backup.remove_temp(tmp);
+            let _ = self.backup.withdraw(tmp);
         }
         answer
     }
@@ -1159,6 +1218,9 @@ impl FileGuard {
         if let (Some(from), Some(_)) = (&source, &target.old) {
             self.may_move(from, path)?;
         }
+        let same_move = moving && source.as_ref().zip(target.old.as_ref()).is_some_and(|(from, old)| {
+            !fs::symlink_metadata(&from.path).is_ok_and(|m| m.file_type().is_symlink()) && from.old.as_ref().is_some_and(|f| f.id == old.id)
+        });
         let raw_path = PathBuf::from(&raw);
         let mut before = Before { names: [path, raw_path.as_path()], expected, copy: None };
         match (expected, &target.old) {
@@ -1170,8 +1232,8 @@ impl FileGuard {
                     return Err(changed("tệp đã khác bản bạn đọc; đọc lại rồi hãy ghi"));
                 }
             }
-            (None, Some(_)) if replaces => {
-                let (copy, sha) = self.save(path, &before.names)?;
+            (None, Some(_)) if replaces && !same_move => {
+                let (copy, sha) = self.save(&target, &before.names, None)?;
                 warn(meta, format!("Lệnh không kèm expected_sha256; bản cũ lưu tại {} (sha256 {})", copy.display(), sha));
                 before.copy = Some((copy, sha));
             }
@@ -1182,11 +1244,14 @@ impl FileGuard {
         // comparison, or stop halfway.
         if replaces && (target.old.is_some() || !moving && !held.keys.is_empty() && can_swap(path)) {
             let want_sha = before.expected.or_else(|| before.copy.as_ref().map(|c| c.1.as_str()));
-            let done = match &source {
-                Some(from) => Some(self.move_onto(&from.path, &target, want_sha)?),
-                None => self.write_beside(tool, slot, &args, &target, before, &mut held, meta)?,
+            let (done, replaced) = match &source {
+                Some(from) => match self.move_onto(&from.path, &target, want_sha) {
+                    Ok((v, rep)) => (Ok(Some(v)), rep),
+                    Err(e) => (Err(e), false),
+                },
+                None => (self.write_beside(tool, slot, &args, &target, &mut before, &mut held, meta), true),
             };
-            if let Some(answer) = done {
+            if let Some(answer) = self.end_copy(done, replaced, before, meta)? {
                 if !failed(&answer) {
                     self.report_hash(path, want, meta);
                 }
@@ -1198,6 +1263,36 @@ impl FileGuard {
             self.report_hash(path, want, meta);
         }
         Ok(answer)
+    }
+
+    fn host_log(&self, msg: &str) {
+        let clean = self.bridge.sanitize(msg);
+        #[cfg(test)]
+        lock(&self.trouble).logs.push(clean.clone());
+        eprintln!("[fileguard] {}", clean);
+    }
+
+    /// The one end of a copy: kept when the target was replaced or torn, otherwise withdrawn.
+    fn end_copy(&self, done: Result<Option<Value>, Stop>, replaced: bool, before: Before, meta: &mut Meta) -> Result<Option<Value>, Stop> {
+        let Some((copy, _)) = before.copy else { return done };
+        if matches!(&done, Err(Stop::Torn(..))) || (replaced && matches!(&done, Ok(Some(a)) if !failed(a))) {
+            if let Some(excess) = self.backup.keep(&copy, SystemTime::now()) {
+                let msg = format!("Kho bản lưu đang vượt hạn mức {} byte do có bản cũ không xoá được", excess);
+                self.host_log(&msg);
+                if matches!(&done, Ok(Some(_))) { warn(meta, msg); }
+            }
+            return done;
+        }
+        if let Err(e) = self.backup.withdraw(&copy) {
+            let left = format!("bản sao thừa còn ở {} ({})", copy.display(), e);
+            return match done {
+                Err(Refused(code, why)) => Err(Refused(code, format!("{}; {}", why, left))),
+                Err(Stop::Restored(code, why)) => Err(Stop::Restored(code, format!("{}; {}", why, left))),
+                other => { self.host_log(&left); other }
+            };
+        }
+        meta.remove("warnings");
+        done
     }
 
     /// May the caller see this file or folder? Answered by Desktop Commander.
@@ -1224,14 +1319,31 @@ impl FileGuard {
     }
 
     /// A copy would show a file that Desktop Commander keeps from the caller, so it is asked first.
-    fn save(&self, path: &Path, names: &[&Path]) -> Result<(PathBuf, String), Stop> {
-        self.ask(path)?;
+    fn save(&self, target: &Target, names: &[&Path], want_sha: Option<&str>) -> Result<(PathBuf, String), Stop> {
+        self.copy(target.path.as_path(), names).map_err(|(stop, leftover)| {
+            let primary = match self.same_stat(target) {
+                Err(conflict) => conflict,
+                Ok(()) => match want_sha.map(|w| (w, hash_file(&target.path))) {
+                    Some((want, Ok(now))) if now != want => changed("tệp vừa bị chương trình khác sửa"),
+                    Some((_, Err(e))) if e.kind() == io::ErrorKind::NotFound => changed("tệp vừa bị chương trình khác xoá"),
+                    _ => stop,
+                },
+            };
+            match (primary, leftover) {
+                (Refused(code, why), Some(left)) => Refused(code, format!("{}; {}", why, left)),
+                (other, _) => other,
+            }
+        })
+    }
+
+    fn copy(&self, path: &Path, names: &[&Path]) -> Result<(PathBuf, String), (Stop, Option<String>)> {
+        self.ask(path).map_err(|e| (e, None))?;
         #[cfg(test)]
         {
             let t = lock(&self.trouble);
             if t.outside_at_copy { tests::meddle(path, t.how); }
         }
-        let out = self.backup.save(path, names, SystemTime::now()).map_err(|e| Refused("BACKUP_FAILED", e))?;
+        let out = self.backup.save(path, names, SystemTime::now()).map_err(|(why, left)| (Refused("BACKUP_FAILED", why), left))?;
         #[cfg(test)]
         {
             let t = lock(&self.trouble);
@@ -1296,22 +1408,25 @@ impl FileGuard {
     /// Move onto an existing file, without Desktop Commander: a rename that happens now or not at all.
     /// On Windows virus scanners keep files open briefly, so we retry within both the attempt count and
     /// the monotonic deadline, comparing metadata and content hash before every attempt.
-    fn move_onto(&self, from: &Path, target: &Target, want_sha: Option<&str>) -> Result<Value, Stop> {
+    fn move_onto(&self, from: &Path, target: &Target, want_sha: Option<&str>) -> Result<(Value, bool), Stop> {
         let path = target.path.as_path();
         let tries = self.timing.retry_attempts.max(1);
         let deadline = self.now() + self.timing.retry_limit;
+        let mut replaced = true;
         for left in (0..tries).rev() {
             self.still_the_same(target, want_sha)?;
             if self.now() >= deadline {
                 return Err(Refused("WRITE_FAILED", "quá hạn thử chuyển tệp; tệp đích còn nguyên".to_string()));
             }
+            let same_now = !fs::symlink_metadata(from).is_ok_and(|m| m.file_type().is_symlink())
+                && fs::metadata(from).ok().and_then(|m| stat(from, &m).ok()).zip(target.old.as_ref()).is_some_and(|(a, b)| a.id == b.id);
             let tried = if self.held_by_a_test() {
                 Err(io::ErrorKind::PermissionDenied.into())
             } else {
                 fs::rename(from, path)
             };
             match tried {
-                Ok(()) => break,
+                Ok(()) => { replaced = !same_now; break; }
                 Err(e) if is_cross_device(&e, cfg!(windows)) => {
                     let why = "nguồn và đích ở hai ổ khác nhau; hãy chuyển tới một tên mới cạnh tệp đích, rồi chuyển tên ấy đè lên tệp đích";
                     return Err(Refused("WRITE_FAILED", why.to_string()));
@@ -1323,7 +1438,7 @@ impl FileGuard {
             }
         }
         let text = format!("Successfully moved {} to {}", from.display(), path.display());
-        Ok(json!({ "result": { "content": [{ "type": "text", "text": text }] } }))
+        Ok((json!({ "result": { "content": [{ "type": "text", "text": text }] } }), replaced))
     }
 
     /// Does a test make this try to give a file its name fail?
@@ -1395,7 +1510,6 @@ impl FileGuard {
         let no_room = lock(&self.trouble).no_room_beside;
         #[cfg(not(test))]
         let no_room = false;
-        let mut active = lock(&self.backup.pruning);
         let made = if no_room { Err(io::ErrorKind::PermissionDenied.into()) } else { opts.open(&tmp) };
         #[cfg(unix)]
         let made = made.and_then(|f| match fs::metadata(path) {
@@ -1403,7 +1517,10 @@ impl FileGuard {
             Err(_) => Ok(()),
         });
         if made.is_ok() {
-            active.insert(tmp.clone(), Backup::temp_key(&tmp));
+            if real_path(&tmp).ok().zip(real_path(&self.backup.root).ok()).is_some_and(|(p, r)| p.starts_with(r)) {
+                let k = self.backup.rel_key(&tmp);
+                let _ = self.backup.with_store(true, |local, _| { local.insert(k, 0); });
+            }
             return Ok(Some(tmp));
         }
         let _ = fs::remove_file(&tmp);
@@ -1414,12 +1531,11 @@ impl FileGuard {
         let tmp = dir.join(&name);
         // A cleaning would remove the empty folder again, or count this temp file against backup quota.
         self.backup.make_dir(&dir).map_err(|e| Refused("WRITE_FAILED", e))?;
-        opts.open(&tmp)
-            .map(|_| {
-                active.insert(tmp.clone(), Backup::temp_key(&tmp));
-                Some(tmp)
-            })
-            .map_err(|e| Refused("WRITE_FAILED", format!("không tạo được tệp tạm: {}", e)))
+        let opened = self.backup.with_store(true, |local, _| {
+            let _ = fs::create_dir_all(&dir);
+            opts.open(&tmp).map(|_| { local.insert(self.backup.rel_key(&tmp), 0); Some(tmp.clone()) })
+        }).map_err(|e| Refused("WRITE_FAILED", e))?;
+        opened.map_err(|e| Refused("WRITE_FAILED", format!("không tạo được tệp tạm: {}", e)))
     }
 
     /// Let Desktop Commander write a new file, then put it in the place of the target, or its content
@@ -1427,7 +1543,7 @@ impl FileGuard {
     /// cannot be made this way; nothing has changed.
     #[allow(clippy::too_many_arguments)]
     fn write_beside(
-        &self, tool: &str, slot: &str, args: &Map<String, Value>, target: &Target, before: Before,
+        &self, tool: &str, slot: &str, args: &Map<String, Value>, target: &Target, before: &mut Before,
         held: &mut Held, meta: &mut Meta,
     ) -> Result<Option<Value>, Stop> {
         let path = target.path.as_path();
@@ -1445,13 +1561,13 @@ impl FileGuard {
         };
         let explicit_err = !answer["error"].is_null() || answer.pointer("/result/isError") == Some(&Value::Bool(true));
         if explicit_err && tmp.parent() != path.parent() {
-            self.backup.remove_temp(&tmp);
+            let _ = self.backup.withdraw(&tmp);
             let said = self.bridge.sanitize(&dc_error_text(&answer));
             let why = format!("thư mục của tệp không nhận tệp mới, và Desktop Commander không ghi được tệp tạm ở {}: {}", tmp.display(), said);
             return Err(Refused("WRITE_FAILED", why));
         }
         if !explicit_err && (!proper_write_answer(&answer) || !fs::symlink_metadata(&tmp).is_ok_and(|m| m.is_file())) {
-            self.backup.remove_temp(&tmp);
+            let _ = self.backup.withdraw(&tmp);
             return Err(Refused("WRITE_FAILED", "Desktop Commander trả lời không rõ sau khi ghi tệp tạm; tệp gốc còn nguyên".to_string()));
         }
         let name = |p: &Path| p.file_name().unwrap_or_default().to_string_lossy().into_owned();
@@ -1464,13 +1580,13 @@ impl FileGuard {
         if matches!(&done, Err(Stop::Torn(_, true))) {
             self.backup.release_temp(&tmp);
         } else {
-            self.backup.remove_temp(&tmp);
+            let _ = self.backup.withdraw(&tmp);
         }
         Ok(done?.then_some(answer))
     }
 
     /// `false`: the new file could not get its name; nothing has changed.
-    fn put(&self, tmp: &Path, target: &Target, before: Before, meta: &mut Meta) -> Result<bool, Stop> {
+    fn put(&self, tmp: &Path, target: &Target, before: &mut Before, meta: &mut Meta) -> Result<bool, Stop> {
         let path = target.path.as_path();
         let live_file = |p: &Path| fs::metadata(p).is_ok_and(|m| m.is_file());
         let untouched = |e: io::Error| Refused("WRITE_FAILED", format!("không ghi được tệp: {}; nội dung cũ còn nguyên", e));
@@ -1528,7 +1644,7 @@ impl FileGuard {
                 }
                 let has_new = live_file(tmp);
                 let new = has_new.then(|| format!("; nội dung mới ở {}", tmp.display()));
-                let old_note = before.copy.filter(|c| live_file(&c.0)).map(|c| format!("; bản cũ ở {} (sha256 {})", c.0.display(), c.1));
+                let old_note = before.copy.as_ref().filter(|c| live_file(&c.0)).map(|c| format!("; bản cũ ở {} (sha256 {})", c.0.display(), c.1));
                 let none = (!has_new && old_note.is_none())
                     .then_some("; không còn tệp tạm hay bản lưu nào, hãy dừng lại và khôi phục từ nguồn gốc hoặc bản sao độc lập");
                 let why = format!(
@@ -1540,7 +1656,10 @@ impl FileGuard {
                 return Err(torn(why, has_new));
             }
         }
-        let copy = before.copy.map_or_else(|| self.save(path, &before.names), Ok)?;
+        if before.copy.is_none() {
+            before.copy = Some(self.save(target, &before.names, before.expected)?);
+        }
+        let copy = before.copy.as_ref().expect("just saved");
         if before.expected.is_some_and(|want| want != copy.1) {
             return Err(changed("tệp vừa bị chương trình khác sửa"));
         }
@@ -2122,7 +2241,8 @@ mod tests {
                     continue; // no answer
                 }
                 fs::write(r.dir.join("dc.js.info"), json!(sent).to_string()).unwrap();
-                let got = r.guard.save(&t, &[&t]);
+                let target = r.guard.locate(t.to_str().unwrap(), true, false).ok().unwrap();
+                let got = r.guard.save(&target, &[&t], None);
                 asked += 1;
                 let last: Value = serde_json::from_str(r.fake.log().lines().last().unwrap()).unwrap();
                 sent.insert("jsonrpc".to_string(), json!("2.0"));
@@ -2133,6 +2253,7 @@ mod tests {
                     Ok((copy, _)) => {
                         assert!(!refuses && !parts.contains(&Bad), "copied after {sent}");
                         assert_eq!(read(&copy), "old");
+                        r.guard.backup.keep(&copy, SystemTime::now());
                         copies += 1;
                     }
                     Err(Stop::Answered(answer)) => assert!(refuses && answer == sent, "{sent} became {answer}"),
@@ -2271,7 +2392,7 @@ mod tests {
                     assert_eq!(out, "HASH_MISMATCH", "{at} stage={stage} med={med}");
                     if med == "only content" {
                         assert_eq!(stat(&names[0], &fs::metadata(&names[0]).unwrap()).unwrap(), st0, "{at}");
-                        if stage == 2 || hash.is_none() { assert_eq!(read(&r.copies().into_iter().find(|c| !before_c.contains(c)).unwrap()), "old", "{at} stage={stage}"); }
+                        assert_eq!(r.copies(), before_c, "{at} stage={stage}");
                     }
                     assert!(names.iter().all(|t| read(t) == match med { "" => "outside", "only content" => "OLD", _ => "old" }), "{at} stage={stage} med={med}");
                 }
@@ -2454,7 +2575,7 @@ mod tests {
             for mode in ["loses", "loses both"] {
                 let (q, now) = (Rig::with(SLOW_MS, |b| { b.max_file = 6; b.max_total = 10; }), SystemTime::now());
                 let mt = if ahead { now + Duration::from_secs(90) } else { now - Duration::from_secs(90) };
-                for n in ["p1.txt", "p2.txt"] { let c = q.guard.backup.save(&q.file(n, "12345"), &[Path::new(n)], now).unwrap().0; File::options().write(true).open(&c).unwrap().set_modified(mt).unwrap(); }
+                for n in ["p1.txt", "p2.txt"] { let c = q.guard.backup.save(&q.file(n, "12345"), &[Path::new(n)], now).unwrap().0; q.guard.backup.keep(&c, now); File::options().write(true).open(&c).unwrap().set_modified(mt).unwrap(); }
                 q.tr(|tr| (tr.swap, tr.names_held, tr.fake_now) = (mode, 1000, Some(Instant::now())));
                 let (text, _) = q.call("write_file", json!({ "path": q.file("t.txt", "old"), "content": "new" }));
                 let cp = text.split("; bản cũ ở ").nth(1).and_then(|s| s.split(" (sha256 ").next()).unwrap();
@@ -2542,7 +2663,7 @@ mod tests {
         fs::create_dir(&from).unwrap();
         let (src, t) = (from.join("src.txt"), r.file("t.txt", "old"));
         fs::write(&src, "new").unwrap();
-        let refused = |args: &Value, code: &str| { let n = r.copies().len(); assert_eq!(r.call("move_file", args.clone()).0, code, "{args}"); assert_eq!(r.copies().len(), n + usize::from(code != "BAD_PATH" && args["expected_sha256"].is_null()), "{args}"); };
+        let refused = |args: &Value, code: &str| { let n = r.copies().len(); assert_eq!(r.call("move_file", args.clone()).0, code, "{args}"); assert_eq!(r.copies().len(), n, "{args}"); };
         for hash in [Some(sha("old")), None] {
             let args = |src: &Path| json!({ "source": src, "destination": t, "expected_sha256": hash });
             for n in [0, 1, 2, 3, 39] {
@@ -2625,7 +2746,7 @@ mod tests {
     fn copies_expire_and_stay_private() {
         let r = Rig::with(SLOW_MS, |b| { b.max_total = 10; b.max_file = 6; });
         let (b, day, now) = (&r.guard.backup, Duration::from_secs(24 * 3600), SystemTime::now());
-        let save = |name: &str, text: &str| { let f = r.file(name, text); b.save(&f, &[f.as_path()], now).map(|x| x.0) };
+        let save = |name: &str, text: &str| { let f = r.file(name, text); b.save(&f, &[f.as_path()], now).map(|x| x.0).inspect(|copy| { b.keep(copy, now); }) };
         let long = format!("{}.pem", "x".repeat(60));
         fs::create_dir_all(r.dir.join("home/.dkmt")).unwrap();
         for name in [".env.local", "Id_rsa", "My-Token.txt", "home/.dkmt/dkmt-devtunnels.json", long.as_str()] { assert!(save(name, "s").unwrap().to_string_lossy().contains("secret"), "{name}"); }
@@ -2646,6 +2767,7 @@ mod tests {
             let q = Rig::with(SLOW_MS, |b| { b.max_file = 200; b.max_total = 500; });
             for (nm, ch, ln, age) in [("old1.txt", "a", 145, 20), ("old2.txt", "b", 150, 10)] {
                 let c = q.guard.backup.save(&q.file(nm, &ch.repeat(ln)), &[Path::new(nm)], now - Duration::from_secs(age)).unwrap().0;
+                q.guard.backup.keep(&c, now - Duration::from_secs(age));
                 File::options().write(true).open(&c).unwrap().set_modified(now - Duration::from_secs(age)).unwrap();
             }
             q.tr(|t| (t.no_room_beside, t.swap) = (no_room, if no_room { "" } else { "fails" }));
@@ -2676,15 +2798,18 @@ mod tests {
         assert!(live_fb.exists() && live_adj.exists() && live_alias.exists() && !stale_tmp.exists() && r.copies().len() == 5);
         let _ = (b.release_temp(&live_adj), b.prune(expired));
         assert!(!live_adj.exists() && live_fb.exists() && live_alias.exists() && r.copies().len() == 4);
-        let _ = (b.remove_temp(&live_alias), b.remove_temp(&live_fb));
-        assert!(!live_alias.exists() && !live_fb.exists() && r.copies().len() == 2 && lock(&b.pruning).is_empty());
-        let (real_d, alias_d) = (r.dir.join("real_d"), r.dir.join("alias_d"));
-        fs::create_dir(&real_d).unwrap();
-        #[cfg(unix)] std::os::unix::fs::symlink(&real_d, &alias_d).unwrap();
-        #[cfg(windows)] assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&alias_d).arg(&real_d).output().unwrap().status.success());
-        let via = alias_d.join("via.txt");
-        fs::write(&via, "v0").unwrap();
-        for v in ["v1", "v2", "v3"] { assert!(r.call("write_file", json!({ "path": via, "content": v })).0.contains("wrote") && read(&via) == v && lock(&b.pruning).is_empty(), "{v}"); }
+        let _ = (b.withdraw(&live_alias).unwrap(), b.withdraw(&live_fb).unwrap());
+        assert!(!live_alias.exists() && !live_fb.exists() && r.copies().len() == 2 && b.pending_stats() == (0, 0));
+        for (real_d, alias_d) in [(r.dir.join("real_d"), r.dir.join("alias_d")), (b.root.join("secret"), r.dir.join("alias_s2"))] {
+            let _ = fs::create_dir_all(&real_d);
+            #[cfg(unix)] std::os::unix::fs::symlink(&real_d, &alias_d).unwrap();
+            #[cfg(windows)] assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&alias_d).arg(&real_d).output().unwrap().status.success());
+            let via = alias_d.join("via.txt");
+            if real_d.starts_with(&b.root) { assert_eq!(b.rel_key(&alias_d.join(".dkmt-tmp-x")), b.rel_key(&real_d.join(".dkmt-tmp-x"))); }
+            fs::write(&via, "v0").unwrap();
+            for v in ["v1", "v2"] { assert!(r.call("write_file", json!({ "path": via, "content": v })).0.contains("wrote") && read(&via) == v && b.pending_stats() == (0, 0), "{v}"); }
+            let _ = fs::remove_file(&via);
+        }
         assert_eq!(utc(UNIX_EPOCH + Duration::from_millis(1_709_164_801_005)), ("2024-02-29".into(), "000001005".into()));
         #[cfg(unix)]
         {
@@ -2693,7 +2818,9 @@ mod tests {
             assert_eq!((mode(&r.copies()[0]), mode(&b.root)), (0o600, 0o700));
             let link = r.dir.join("harmless.txt");
             std::os::unix::fs::symlink(r.file("k.pem", "s"), &link).unwrap();
-            assert!(b.save(&link, &[link.as_path()], now).unwrap().0.to_string_lossy().contains("secret"));
+            let secret_copy = b.save(&link, &[link.as_path()], now).unwrap().0;
+            b.keep(&secret_copy, now);
+            assert!(secret_copy.to_string_lossy().contains("secret"));
         }
         #[cfg(windows)]
         {
@@ -2802,5 +2929,198 @@ mod tests {
         assert!(r.call("read_file", json!({ "path": big })).1.is_empty());
         let (_, meta) = r.call("read_file", json!({ "path": big, "want_sha256": true }));
         assert_eq!(meta["sha256"], json!(sha(&read(&big))));
+    }
+
+    #[test]
+    fn only_a_write_that_happened_makes_room() {
+        let r = Rig::with(SLOW_MS, |b| b.max_total = 8);
+        let texts = || { let mut v: Vec<String> = r.copies().iter().map(|c| read(c)).collect(); v.sort(); v };
+        let (prior, folder, far) = (r.file("prior.txt", "keep"), r.dir.join("folder"), r.file("far.txt", "new"));
+        r.call("write_file", json!({ "path": prior, "content": "x" }));
+        fs::create_dir(&folder).unwrap();
+        let bad = [("write_file", json!({ "content": "new", "tear": true }), "disk full"), ("write_file", json!({ "content": "new", "meddle": r.dir.join("open.txt") }), "HASH_MISMATCH"), ("move_file", json!({ "source": folder }), "BAD_PATH"), ("move_file", json!({ "source": far }), "WRITE_FAILED"), ("move_file", json!({ "source": r.dir.join("gone") }), "BAD_PATH")];
+        for how in ["plain", "links", "swap fails", "no room"] {
+            for (tool, args, says) in &bad {
+                let [t, _] = in_place(&r, how); fs::write(&t, "bbbb").unwrap();
+                let mut args = obj(args.clone()); args.insert(if *tool == "move_file" { "destination" } else { "path" }.into(), json!(t));
+                lock(&r.guard.trouble).names_held = 1000; let (text, meta) = r.call(tool, Value::Object(args)); lock(&r.guard.trouble).names_held = 0;
+                assert!((text.contains(says) || how == "no room" && *says == "disk full" && text == "WRITE_FAILED") && !meta.contains_key("warnings") && texts() == ["keep"] && r.guard.backup.pending_stats() == (0, 0));
+            }
+        }
+        let [t, _] = in_place(&r, "links"); lock(&r.guard.trouble).torn = Some(2);
+        let (code, meta) = r.call("write_file", json!({ "path": t, "content": "newer", "expected_sha256": sha("old") })); lock(&r.guard.trouble).torn = None;
+        assert_eq!((code.as_str(), read(&t).as_str(), meta.is_empty(), texts(), r.guard.backup.pending_stats()), ("WRITE_FAILED", "old", true, vec!["keep".into()], (0, 0)));
+        for med in ["", "only content"] {
+            let [t, _] = in_place(&r, "links");
+            { let mut tr = lock(&r.guard.trouble); tr.outside_at_copy = true; tr.how = med; }
+            let (code, meta) = r.call("write_file", json!({ "path": t, "content": "newer", "expected_sha256": sha("old") }));
+            { let mut tr = lock(&r.guard.trouble); tr.outside_at_copy = false; tr.how = ""; }
+            assert_eq!((code.as_str(), meta.is_empty(), texts(), r.guard.backup.pending_stats()), ("HASH_MISMATCH", true, vec!["keep".into()], (0, 0)));
+        }
+        let alias = Rig::with(SLOW_MS, |b| { b.max_total = 4; b.max_file = 4; });
+        let ap = alias.file("p.txt", "keep"); alias.call("write_file", json!({ "path": ap, "content": "x" }));
+        let [l1, l2] = in_place(&alias, "links"); fs::write(&l1, "bbbbbb").unwrap();
+        for (s, d) in [(&l1, &l1), (&l1, &l2)] {
+            let (ans, meta) = alias.call("move_file", json!({ "source": s, "destination": d }));
+            assert!(ans.contains("moved") && !meta.contains_key("warnings") && alias.copies().iter().map(|c| read(c)).collect::<Vec<_>>() == ["keep"] && alias.guard.backup.pending_stats() == (0, 0));
+        }
+        fs::write(&l2, "bbbb").unwrap();
+        let (ans, meta) = alias.call("move_file", json!({ "source": alias.file("distinct.txt", "bbbb"), "destination": l2 }));
+        assert!(ans.contains("moved") && meta.contains_key("warnings") && alias.copies().iter().map(|c| read(c)).collect::<Vec<_>>() == ["bbbb"]);
+        in_place(&r, "plain"); let hold = r.file("hold", "");
+        thread::scope(|s| {
+            let calls = ["one", "two"].map(|name| { let (r_ref, t, hold) = (&r, r.file(name, "bbbb"), &hold); s.spawn(move || r_ref.call("write_file", json!({ "path": t, "content": "new", "until_gone": hold })).0) });
+            let running = wait_for(|| r.fake.log().matches("until_gone").count() == 2); r.guard.backup.prune(SystemTime::now());
+            let (now_texts, third) = (texts(), r.file("three", "bbbb"));
+            let (code, _) = r.call("write_file", json!({ "path": third, "content": "new" })); fs::remove_file(&hold).unwrap();
+            assert!(running && calls.into_iter().all(|c| c.join().unwrap().contains("wrote")));
+            assert_eq!((now_texts, code.as_str(), read(&third).as_str()), (vec!["bbbb".into(), "bbbb".into(), "keep".into()], "BACKUP_FAILED", "bbbb"));
+        });
+        assert_eq!((texts(), r.guard.backup.pending_stats(), r.no_temp_left()), (vec!["bbbb".into(), "bbbb".into()], (0, 0), true));
+        let mk = |sub, lim| { let mut bk = Backup::new(&EnvCtx::current()); bk.root = r.dir.join(sub); bk.max_total = lim; bk };
+        let (b_rm1, b_rm2, f4, f5) = (mk("rm", 8), mk("rm", 8), r.file("f4.txt", "1234"), r.file("f5.txt", "12345"));
+        let c_rm = b_rm1.save(&f4, &[&f4], SystemTime::now()).unwrap().0; fs::remove_dir_all(&b_rm1.root).unwrap(); b_rm2.withdraw(&c_rm).unwrap();
+        fs::create_dir_all(&b_rm1.root).unwrap(); let c5 = b_rm1.save(&f5, &[&f5], SystemTime::now()).unwrap().0; b_rm1.withdraw(&c5).unwrap(); assert_eq!(b_rm1.pending_stats(), (0, 0));
+        let (b1, b2, b_other) = (mk("sh", 4), mk("sh", 4), mk("ot", 4));
+        let c_first = b1.save(&f4, &[&f4], SystemTime::now()).unwrap().0;
+        #[cfg(unix)]
+        { std::os::unix::fs::symlink(r.dir.join("sh"), r.dir.join("sh_link")).unwrap(); let bl = mk("sh_link", 4); assert!(bl.save(&f4, &[&f4], SystemTime::now()).is_err()); bl.prune(SystemTime::now() + KEEP * 2); assert!(c_first.exists()); }
+        assert!(b2.save(&f4, &[&f4], SystemTime::now()).is_err() && b_other.save(&f4, &[&f4], SystemTime::now()).is_ok());
+        b2.prune(SystemTime::now() + KEEP * 2); assert!(c_first.exists() && b2.pending_stats() == (1, 4)); b1.withdraw(&c_first).unwrap();
+        let kept4 = b1.save(&r.file("k4.txt", "keep"), &[Path::new("k4.txt")], SystemTime::now()).unwrap().0; b1.keep(&kept4, SystemTime::now());
+        thread::scope(|s| for _ in 0..12 {
+            let p = b1.save(&f4, &[&f4], SystemTime::now()).unwrap().0;
+            let (a, c) = (s.spawn({ let (b1, p) = (&b1, p); move || b1.withdraw(&p).unwrap() }), s.spawn({ let b2 = &b2; move || b2.prune(SystemTime::now()) }));
+            a.join().unwrap(); c.join().unwrap();
+        });
+        assert!(kept4.exists() && read(&kept4) == "keep");
+        let (ext_file, mut child) = (kept4.with_file_name("ext-live"), std::process::Command::new("node").args(["-e", "setTimeout(()=>{},30000)"]).spawn().unwrap());
+        fs::write(&ext_file, "1234").unwrap(); let (cpid, ctok, mtok) = (child.id(), proc_token(child.id()).unwrap(), proc_token(std::process::id()).unwrap_or(1));
+        fs::write(b1.root.join(".pending.json"), serde_json::to_vec(&vec![(cpid, ctok, "live".to_string(), b1.rel_key(&ext_file), 4u64), (std::process::id(), mtok, "crashed-earlier".to_string(), PathBuf::from("d/self"), 8u64), (cpid, ctok ^ 1, "reused".to_string(), PathBuf::from("d/reused"), 8u64), (u32::MAX - 1, 99u64, "dead".to_string(), PathBuf::from("d/dead"), 8u64)]).unwrap()).unwrap();
+        assert!(b2.pending_stats() == (1, 4) && b2.save(&f4, &[&f4], SystemTime::now()).is_err()); b2.prune(SystemTime::now() + KEEP * 2); assert!(ext_file.exists());
+        let _ = child.kill(); let _ = child.wait(); assert_eq!(b2.pending_stats(), (0, 0));
+        let c_after = b2.save(&f4, &[&f4], SystemTime::now()).unwrap().0; b2.withdraw(&c_after).unwrap(); fs::remove_file(&ext_file).unwrap();
+    }
+
+    #[test]
+    fn a_late_answer_leaves_no_copy() {
+        let r = Rig::with(150, |b| b.max_total = 4);
+        for how in ["plain", "links", "no room"] {
+            fs::remove_dir_all(&r.guard.backup.root).ok();
+            let prior = r.file("prior.txt", "keep"); r.call("write_file", json!({ "path": prior, "content": "x" }));
+            let ([t, _], hold) = (in_place(&r, how), r.file("hold_late", ""));
+            assert_eq!(r.call("write_file", json!({ "path": t, "content": "late", "until_gone": hold, "too_late": true })).0, "WRITE_TIMEOUT");
+            let tmp = (how == "no room").then(|| r.copies().into_iter().find(|c| c.to_string_lossy().contains("dkmt-tmp")).unwrap());
+            if let Some(p) = &tmp { fs::write(p, "partial-temp").unwrap(); }
+            r.guard.backup.prune(SystemTime::now() + Duration::from_secs(25 * 3600));
+            if let Some(p) = &tmp { assert_eq!(read(p), "partial-temp"); }
+            fs::remove_file(&hold).unwrap();
+            assert!(wait_for(|| r.guard.late_writes() == 0 && r.guard.backup.pending_stats() == (0, 0)), "{how}");
+            assert_eq!((r.copies().iter().map(|c| read(c)).collect::<Vec<_>>(), read(&t).as_str(), r.no_temp_left()), (vec!["keep".into()], "old", true));
+        }
+    }
+
+    #[test]
+    fn a_copy_ends_once() {
+        let r = Rig::new(SLOW_MS);
+        let (b, ok) = (&r.guard.backup, || Ok(Some(json!({ "result": { "content": [] } }))));
+        let end = |done, rep| {
+            let t = r.file("t.txt", "old"); let (copy, mut meta) = (b.save(&t, &[&t], SystemTime::now()).unwrap(), obj(json!({ "warnings": [1] })));
+            let _ = r.guard.end_copy(done, rep, Before { names: [&t, &t], expected: None, copy: Some(copy.clone()) }, &mut meta);
+            assert_eq!(b.pending_stats(), (0, 0)); (copy.0.exists(), meta.contains_key("warnings"))
+        };
+        for (d, rep, w) in [(ok(), true, (true, true)), (ok(), false, (false, false)), (Ok(Some(json!({ "error": 1 }))), true, (false, false)), (Err(changed("why")), false, (false, false)), (Err(super::torn("why".into(), false)), true, (true, true))] { assert_eq!(end(d, rep), w); }
+        let t = r.file("stuck.txt", "old");
+        let c1 = b.save(&t, &[&t], SystemTime::now()).unwrap(); *lock(&b.fail_remove) = Some(c1.0.clone());
+        let Err(Refused(code, why)) = r.guard.end_copy(Err(changed("why")), false, Before { names: [&t, &t], expected: None, copy: Some(c1.clone()) }, &mut Meta::new()) else { panic!() };
+        assert!(code == "HASH_MISMATCH" && why.contains(c1.0.to_str().unwrap()) && b.pending_stats() == (0, 0));
+        let c2 = b.save(&t, &[&t], SystemTime::now()).unwrap(); *lock(&b.fail_remove) = Some(c2.0.clone());
+        let Err(Stop::Restored(rc, rwhy)) = r.guard.end_copy(Err(Stop::Restored("WRITE_FAILED", "rw".into())), false, Before { names: [&t, &t], expected: None, copy: Some(c2.clone()) }, &mut Meta::new()) else { panic!() };
+        assert!(rc == "WRITE_FAILED" && rwhy.contains(c2.0.to_str().unwrap()) && b.pending_stats() == (0, 0));
+        let c3 = b.save(&t, &[&t], SystemTime::now()).unwrap(); *lock(&b.fail_remove) = Some(c3.0.clone()); lock(&r.guard.trouble).logs.clear();
+        let (mut meta, dc_err, c3_str) = (obj(json!({ "warnings": [1] })), json!({ "error": 1 }), c3.0.to_string_lossy().into_owned());
+        assert_eq!(r.guard.end_copy(Ok(Some(dc_err.clone())), true, Before { names: [&t, &t], expected: None, copy: Some(c3) }, &mut meta).ok(), Some(Some(dc_err)));
+        assert!(meta.contains_key("warnings") && b.pending_stats() == (0, 0) && lock(&r.guard.trouble).logs.iter().any(|l| l.contains(&c3_str))); *lock(&b.fail_remove) = None;
+        for tear_both in [false, true] {
+            let small = Rig::with(SLOW_MS, |bk| bk.max_total = 4);
+            let old_p = small.file("p.txt", "keep"); small.call("write_file", json!({ "path": old_p, "content": "z" }));
+            let (locked_old, [lt, _]) = (small.copies()[0].clone(), in_place(&small, "links")); *lock(&small.guard.backup.fail_remove) = Some(locked_old.clone());
+            if tear_both { small.tr(|tr| (tr.torn, tr.torn_back) = (Some(2), Some(1))); }
+            let (out, meta) = small.call("write_file", json!({ "path": lt, "content": "newer" }));
+            small.tr(|tr| (tr.torn, tr.torn_back) = (None, None)); *lock(&small.guard.backup.fail_remove) = None;
+            let newest = small.copies().into_iter().find(|p| p != &locked_old).expect("newest recovery copy kept"); assert_eq!(read(&newest), "old");
+            assert!(lock(&small.guard.trouble).logs.iter().any(|l| l.contains("vượt hạn mức")) && if tear_both { out.starts_with("DKMT_TORN:") && out.contains(newest.to_str().unwrap()) } else { meta["warnings"].as_array().unwrap().iter().any(|w| w.as_str().unwrap().contains("vượt hạn mức")) });
+        }
+    }
+
+    #[test]
+    fn a_conflict_is_told_before_a_full_store() {
+        let r = Rig::with(SLOW_MS, |b| b.max_file = 4);
+        for how in ["plain", "links", "swap fails"] {
+            for hash in [Some(sha("old")), None] {
+                for tool in ["write_file", "move_file"] {
+                    if hash.is_some() && (how == "plain" || tool == "move_file") { continue; }
+                    let [t, _] = in_place(&r, how); lock(&r.guard.trouble).outside_at_copy = true;
+                    let code = r.call(tool, json!({ "path": t, "destination": t, "source": r.file("src", "new"), "content": "new", "expected_sha256": hash })).0;
+                    lock(&r.guard.trouble).outside_at_copy = false; assert_eq!((code.as_str(), read(&t).as_str()), ("HASH_MISMATCH", "outside"));
+                    fs::write(&t, "large").unwrap();
+                    let code = r.call(tool, json!({ "path": t, "destination": t, "source": r.file("src", "new"), "content": "new", "expected_sha256": hash.as_ref().map(|_| sha("large")) })).0;
+                    assert_eq!((code.as_str(), read(&t).as_str()), ("BACKUP_FAILED", "large"));
+                }
+            }
+        }
+        let tiny = Rig::with(SLOW_MS, |b| b.max_file = 2); let [t, _] = in_place(&tiny, "links");
+        assert_eq!(tiny.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": sha("old") })).0, "BACKUP_FAILED");
+        { let mut tr = lock(&tiny.guard.trouble); tr.outside_at_copy = true; tr.how = "only content"; }
+        let code = tiny.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": sha("old") })).0;
+        { let mut tr = lock(&tiny.guard.trouble); tr.outside_at_copy = false; tr.how = ""; }
+        assert_eq!((code.as_str(), read(&t).as_str(), tiny.copies().len()), ("HASH_MISMATCH", "OLD", 0));
+        for (said, same) in [(r#"{"result":{"content":[]}}"#, "BACKUP_FAILED"), (r#"{"result":{"content":[{"type":"text","text":"not for you"}],"isError":true}}"#, "not for you")] {
+            fs::write(r.dir.join("dc.js.info"), said).unwrap();
+            for (left, code) in [(Some(0), "HASH_MISMATCH"), (None, same)] {
+                let t = r.file("t.txt", "old"); lock(&r.guard.trouble).outside = left;
+                assert_eq!(r.call("write_file", json!({ "path": t, "content": "new" })).0, code);
+            }
+        }
+        assert!(r.copies().is_empty() && r.no_temp_left());
+    }
+
+    #[test]
+    fn a_failure_halfway_reserves_nothing() {
+        let r = Rig::new(SLOW_MS);
+        let (b, clean) = (&r.guard.backup, |at: &str| assert!(r.guard.backup.pending_stats() == (0, 0) && r.copies().is_empty() && r.no_temp_left(), "{at}"));
+        for (lim, input) in [(0u64, "a"), (4u64, "abcde")] {
+            let p = r.dir.join(format!("cb-{lim}")); let mut dst = File::create(&p).unwrap();
+            assert!(copy_bounded(io::Cursor::new(input.as_bytes()), &mut dst, lim).is_err() && fs::metadata(&p).unwrap().len() == lim); fs::remove_file(&p).unwrap();
+        }
+        let q = Rig::with(SLOW_MS, |bk| bk.max_total = 4); let f4 = q.file("q4.txt", "1234");
+        let held_copy = q.guard.backup.save(&f4, &[&f4], SystemTime::now()).unwrap().0; *lock(&q.guard.backup.fail_remove) = Some(PathBuf::new());
+        assert!(q.guard.backup.save(&f4, &[&f4], SystemTime::now()).is_err() && q.copies() == vec![held_copy.clone()]);
+        *lock(&q.guard.backup.fail_remove) = None; q.guard.backup.withdraw(&held_copy).unwrap();
+        #[cfg(unix)] assert!(b.save(&r.dir, &[&r.dir], SystemTime::now()).is_err());
+        clean("unreadable folder");
+        #[cfg(target_os = "linux")] { assert!(b.save(Path::new("/proc/self/status"), &[], SystemTime::now()).is_err()); clean("growing proc file"); }
+        for (mode, want_code) in [(2u8, "BACKUP_FAILED"), (1u8, "HASH_MISMATCH")] {
+            let gf = q.file("grow.txt", "ab"); let target = q.guard.locate(gf.to_str().unwrap(), false, true).ok().unwrap();
+            q.guard.backup.grow_on_copy.store(mode, Ordering::SeqCst); *lock(&q.guard.backup.fail_remove) = Some(PathBuf::new());
+            let Err(Refused(code, why)) = q.guard.save(&target, &[&gf], None) else { panic!() };
+            *lock(&q.guard.backup.fail_remove) = None; let left_copy = q.copies().pop().unwrap();
+            assert!(code == want_code && why.contains(left_copy.to_str().unwrap()) && fs::metadata(&left_copy).unwrap().len() == 2 && q.guard.backup.pending_stats() == (0, 0));
+            fs::remove_file(&left_copy).unwrap();
+        }
+        for how in ["plain", "no room"] {
+            let ([t, _], hold) = (in_place(&r, how), r.file("hold", ""));
+            let args = json!({ "path": t, "content": "new", "expected_sha256": sha("old"), "until_gone": hold });
+            thread::scope(|s| {
+                let call = s.spawn(|| r.call("write_file", args).0);
+                assert!(wait_for(|| r.fake.log().contains("until_gone"))); r.fake.bridge.stop_child("over"); assert_eq!(call.join().unwrap(), "WRITE_TIMEOUT");
+            });
+            assert!(wait_for(|| r.guard.late_writes() == 0)); clean(how); fs::write(r.dir.join("dc.js.log"), "").unwrap();
+        }
+        r.fake.bridge.close();
+        for how in ["plain", "no room"] {
+            let [t, _] = in_place(&r, how);
+            assert_eq!(r.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": sha("old") })).0, "ERR false"); clean(how);
+        }
     }
 }

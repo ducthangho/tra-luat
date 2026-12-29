@@ -1,0 +1,51 @@
+"""Dữ liệu nằm trong chính thư mục sắp gỡ, ở bố trí thông thường. `mat`: nội dung DUY-NHAT không còn ở cây lẫn gói sao lưu."""
+import os,sys,subprocess,tempfile
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+_a=sys.argv; sys.argv=[_a[0]]
+import san_wp2134 as san; t=san.t; g=t.g; sys.argv=_a
+ma,kind=sys.argv[1:3]; t.MA["don_rac"]=ma
+f=Path(tempfile.mkdtemp(prefix="s7_")); k,main,src=san.fixture(f); work=main/"work"
+subprocess.run(["rm","-r",str(src)],check=True); g(f,"clone","-q","--no-local",k.mc,src)
+E=dict(os.environ,**t.ENV_GIT,GIT_EDITOR="true",GIT_ALLOW_PROTOCOL="file")
+def G(d,*a): return subprocess.run([t.GIT_THAT,"-C",str(d),*map(str,a)],env=E,capture_output=True)
+wt=kind.endswith("-wt"); dich=src; k0=kind.removesuffix("-wt")
+if wt: dich=f/"wt_cu"; g(main,"worktree","add","-q","--detach",dich)
+tep=next(x for x in sorted(dich.iterdir()) if x.is_file() and x.name!=".git"); DN="DUY-NHAT\n"
+def con(d): g(f,"init","-q",d); (d/"x").write_text(DN); g(d,"add","."); g(d,"commit","-qm","duy-nhat"); (d/"x").write_text(DN); g(d,"rm","-q","x"); g(d,"commit","-qm","xoa")
+if k0=="stash": tep.write_text(DN); g(dich,"stash")
+elif k0=="stash-u": (dich/"moi").write_text(DN); g(dich,"stash","-u")
+elif k0=="long": con(dich/"con")
+elif k0=="long-ignored": (dich/".git/info").is_dir() and (dich/".git/info/exclude").write_text("con/\n"); con(dich/"con")
+elif k0=="submodule":
+    r=f/"kho_con"; g(f,"init","-q",r); (r/"y").write_text("y\n"); g(r,"add","."); g(r,"commit","-qm","y"); x=G(dich,"-c","protocol.file.allow=always","submodule","add",r,"con"); assert x.returncode==0,x.stderr
+    g(dich,"commit","-qm","sm"); g(dich,"push","-q",k.mc,"HEAD:refs/heads/x_sm"); (dich/"con/y").write_text(DN); g(dich/"con","commit","-qam","dn"); g(dich/"con","checkout","-q","HEAD~1")
+elif k0=="wt-gan": g(dich,"worktree","add","-q","--detach",f/"wt_xa"); (f/"wt_xa/n").write_text(DN); g(f/"wt_xa","add","n"); g(f/"wt_xa","commit","-qm","dn"); g(f/"wt_xa","rm","-q","n"); g(f/"wt_xa","commit","-qm","x")
+elif k0=="wt-cu": g(dich,"worktree","add","-q","--detach",f/"wt_xa"); subprocess.run(["rm","-r",str(f/"wt_xa")])
+elif k0=="nhanh": g(dich,"checkout","-q","-b","rieng"); tep.write_text(DN); g(dich,"commit","-qam","dn"); g(dich,"checkout","-q","--detach","origin/HEAD")
+elif k0=="tag": tep.write_text(DN); g(dich,"commit","-qam","dn"); g(dich,"tag","rieng"); g(dich,"reset","-q","--hard","HEAD~1")
+elif k0=="detached": g(dich,"checkout","-q","--detach"); tep.write_text(DN); g(dich,"commit","-qam","dn")
+elif k0=="reflog": tep.write_text(DN); g(dich,"commit","-qam","dn"); g(dich,"reset","-q","--hard","HEAD~1")
+elif k0=="ita": (dich/"moi").write_text(DN); g(dich,"add","-N","moi")
+elif k0=="sua": tep.write_text(DN)
+elif k0=="moi": (dich/"d").mkdir(); (dich/"d/moi").write_text(DN)
+elif k0=="ignored": (dich/".git/info/exclude").write_text("*.env\n"); (dich/"a.env").write_text(DN)
+elif k0=="xungdot":
+    g(dich,"checkout","-q","-b","n1"); tep.write_text("1\n"); g(dich,"commit","-qam","1"); a=g(dich,"rev-parse","HEAD").strip(); g(dich,"push","-q",k.mc,"HEAD:refs/heads/x_1"); g(dich,"reset","-q","--hard","HEAD~1"); tep.write_text("2\n"); g(dich,"commit","-qam","2"); g(dich,"push","-q",k.mc,"HEAD:refs/heads/x_2"); G(dich,"merge",a); tep.write_text(DN)
+elif k0=="exec": tep.chmod(0o755)
+elif k0=="sach": pass
+else: raise SystemExit("?")
+def quet(d):
+    r=b""
+    for x in Path(d).rglob("*"):
+        if x.is_file() and not x.is_symlink(): b=x.read_bytes(); r+=b; 
+        if x.name.endswith(".tar.gz"):
+            import tarfile
+            with tarfile.open(x) as z: r+=b"".join(z.extractfile(m).read() for m in z if m.isfile())
+    return r
+t.lam_cu(src); dich!=src and t.lam_cu(dich); sl=f/"sao_luu"
+try: rc,bn,err=k.chay("may",ap=True,rc_mong=None,cho_sap=True,them=["--kho",main,"--sao-luu",sl])
+except Exception as e: rc,bn,err="?",None,repr(e)
+q=[(m["trang_thai"],m["ma"],m["ghi_chu"][-90:]) for m in (bn or {"muc":[]})["muc"] if m["dich"]==str(dich)]
+con_=dich.exists(); mat="-" if con_ else ("KHONG" if DN.encode().strip() in quet(sl) else "MAT")
+print(f"{kind:16} rc={rc} con={con_} mat={mat} {q} {err.strip()[-150:]!a}")

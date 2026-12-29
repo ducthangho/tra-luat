@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2157",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "c9e139fc2b63c7528c3920077d89f64ea25ba330b98a0e2f9a353adfafc2c71b",
+  "luc": "2026-12-29T11:47:59Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2157/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "G01",
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "muc": "P2"
+    },
+    {
+      "id": "G02",
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "muc": "P3"
+    },
+    {
+      "id": "G03",
+      "class_slug": "mau-do-ci-thieu-moc",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "finding_ids": [
+        "G01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "finding_ids": [
+        "G02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "mau-do-ci-thieu-moc",
+      "finding_ids": [
+        "G03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

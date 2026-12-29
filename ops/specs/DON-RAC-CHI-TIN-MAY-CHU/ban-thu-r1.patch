@@ -1,0 +1,442 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index d1afb9d..2682dc1 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -36,6 +36,8 @@ GIU_SAO_LUU = timedelta(days=90)                 # H17
+ RE_SAO_LUU = re.compile(r"^(\d{8}T\d{6}Z)-[0-9a-f]{8}$")
+ RE_SHA40 = re.compile(r"^[0-9a-f]{40}\Z")   # không dùng `$`: `$` nhận cả LF ở cuối
+ RE_M8 = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/issues/\d+#issuecomment-\d+$")
++# Biến GIT_* được giữ: cấu hình, mạng, danh tính. Biến khác bị bỏ vì có thể đổi kho hay lịch sử git đọc (`GIT_DIR`…, #2146).
++RE_BIEN_GIT = re.compile(r"^GIT_(CONFIG_|SSL_|SSH|HTTP_|PROXY_|PROTOCOL|ALLOW_PROTOCOL|ASKPASS|TERMINAL_PROMPT|AUTHOR_|COMMITTER_|EXEC_PATH|CEILING_)")
+ TRANG_THAI = ("se_lam", "da_lam", "giu", "khong_do_duoc", "loi", "chuyen_lich")
+ 
+ 
+@@ -61,8 +63,18 @@ def chay(cmd, cwd=None, nhap=None, env=None):
+     return r.returncode, r.stdout, r.stderr
+ 
+ 
++def moi_truong_git() -> None:
++    """#2146: mọi tiến trình con đọc lịch sử thật (không `refs/replace`, không `info/grafts`) và không nhận kho từ biến môi trường."""
++    for v in [x for x in os.environ if x.startswith("GIT_") and not RE_BIEN_GIT.match(x)]:
++        del os.environ[v]
++    os.environ.update(GIT_NO_REPLACE_OBJECTS="1", GIT_GRAFT_FILE=os.devnull)
++
++
+ def git(kho, *a, nhap=None):
+-    return chay(["git", "-C", kho, *a], nhap=nhap)
++    """#2146: nêu đích danh kho, không để git tự tìm (nó leo lên thư mục cha khi `.git` hỏng) hay theo `core.worktree`."""
++    goc = Path(kho).absolute()
++    ghim = [f"--git-dir={goc}"] if (goc / DAU_GUONG).is_file() else [f"--git-dir={goc / '.git'}", f"--work-tree={goc}"]
++    return chay(["git", "-C", goc, *ghim, *a], nhap=nhap)
+ 
+ 
+ def git_ra(kho, *a) -> str:
+@@ -140,12 +152,14 @@ def dung_guong(a) -> Path:
+         raise Dung(2, f"--guong {g} không rỗng và không có {DAU_GUONG}: không phải gương của công cụ")
+     if not (g / DAU_GUONG).is_file():
+         g.mkdir(parents=True, exist_ok=True)
+-        git_ra(g, "init", "-q", "--bare")
++        rc, _, e = chay(["git", "init", "-q", "--bare", g])
++        if rc != 0:
++            raise Dung(3, f"git init gương rc={rc}: {e.decode('utf-8', 'replace').strip()}")
+         (g / DAU_GUONG).write_text(json.dumps({"cong_cu": "ops/don_rac.py"}) + "\n", encoding="utf-8")
+     for _ in range(1 if a.lenh == "may" else 3):   # nhánh đổi giữa fetch và ls-remote thì đo lại; `may`: bộ bọc trên máy tự đo lại
+         git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
+         may_chu = set()
+-        for dong in git_ra(".", "ls-remote", "--heads", a.remote).splitlines():
++        for dong in git_ra(g, "ls-remote", "--heads", a.remote).splitlines():
+             sha, ref = dong.split("\t", 1)
+             may_chu.add((ref.removeprefix("refs/heads/"), sha))
+         cuc_bo = set()
+@@ -327,7 +341,7 @@ def ngay_theo_sha(g, ds):
+     """D6.tuoi (wp1944): {SHA: giờ committer, giây unix}, đọc từ byte gốc của commit. Không qua phép đọc ngày của git (nó đổi
+     số âm, số tràn và phụ thuộc commit-graph). Dòng committer không đúng khuôn, thiếu hay lặp thì SHA ấy vắng mặt."""
+     ds = sorted(set(ds))
+-    rc, o, e = git(g, "-c", "core.useReplaceRefs=false", "cat-file", "--batch", nhap="".join(f"{s}\n" for s in ds).encode())
++    rc, o, e = git(g, "cat-file", "--batch", nhap="".join(f"{s}\n" for s in ds).encode())
+     if rc != 0:
+         raise Dung(3, f"đọc ngày commit rc={rc}: {e.decode('utf-8', 'replace').strip()[:300]}")
+     ngay, i = {}, 0
+@@ -419,7 +433,7 @@ def lenh_nhanh(a, bn):
+             if tt not in td.tag and not da_co:
+                 if a.ap_dung:
+                     rc, _, e = git(td.g, "push", a.remote, f"{sha}:refs/tags/{tt}")
+-                    rc2, o, _ = git(".", "ls-remote", "--tags", a.remote, f"refs/tags/{tt}")
++                    rc2, o, _ = git(td.g, "ls-remote", "--tags", a.remote, f"refs/tags/{tt}")
+                     if rc != 0 or rc2 != 0 or not o.decode().startswith(sha):
+                         bn.them("tag", tt, "loi", sha, ghi_chu=e.decode("utf-8", "replace").strip()[:300])
+                         continue
+@@ -437,7 +451,7 @@ def lenh_nhanh(a, bn):
+             continue
+         da_xu_ly += 1
+         rc, _, e = git(td.g, "push", f"--force-with-lease=refs/heads/{ten}:{sha}", a.remote, f":refs/heads/{ten}")
+-        rc2, o, e2 = git(".", "ls-remote", "--heads", a.remote, f"refs/heads/{ten}")
++        rc2, o, e2 = git(td.g, "ls-remote", "--heads", a.remote, f"refs/heads/{ten}")
+         con = o.decode().split()
+         if rc2 != 0:
+             bn.them("nhanh", ten, "loi", sha, ghi_chu=f"đọc lại lỗi: {e2.decode('utf-8', 'replace').strip()[:200]}")
+@@ -539,24 +553,26 @@ def tong_kich_thuoc(goc: Path, ds) -> int:
+ 
+ 
+ def neo_may_chu(td, cay: Path, la_worktree: bool, nhanh_wt) -> bool:
+-    """D8.neo: mọi commit có trong gương và đã thuộc ref máy chủ. Clone: HEAD và MỌI ref cục bộ (gồm refs/stash, tag
+-    cục bộ, remote-tracking). Worktree liên kết dùng chung ref với kho chính, nên chỉ HEAD và nhánh nó đang checkout."""
++    """D8.neo: mọi đối tượng đang được trỏ tới đã được ref (heads, tags) của máy chủ giữ. Clone: HEAD và MỌI ref cục bộ (gồm refs/stash,
++    tag cục bộ, remote-tracking). Worktree liên kết dùng chung ref với kho chính, nên chỉ HEAD, nhánh nó đang checkout và ref của riêng
++    nó (gỡ worktree là mất). Commit thì phải nằm trong lịch sử của ref máy chủ; đối tượng khác (tag có chú thích, cây, tệp) thì ref máy
++    chủ phải trỏ thẳng, không bóc về commit (#2146)."""
+     if la_worktree:
+         shas = {git_ra(cay, "rev-parse", "HEAD").strip()}
+         if nhanh_wt:
+             shas.add(git_ra(cay, "rev-parse", f"refs/heads/{nhanh_wt}").strip())
++        shas |= set(git_ra(cay, "for-each-ref", "--format=%(objectname)", "refs/worktree", "refs/bisect", "refs/rewritten").split())
+     else:
+         out = git_ra(cay, "for-each-ref", "--format=%(objectname)", "refs")
+         shas = set(out.split()) | {git_ra(cay, "rev-parse", "HEAD").strip()}
+-    for s in shas:
++    may_chu = set(git_ra(td.g, "for-each-ref", "--format=%(objectname)", "refs/heads", "refs/tags").split())
++    for s in shas - may_chu:
+         rc, o, _ = git(cay, "cat-file", "-t", s)
+-        if rc != 0:
++        if rc != 0 or o.decode().strip() != "commit":
+             return False
+-        if o.decode().strip() == "tag":
+-            s = git_ra(cay, "rev-parse", f"{s}^{{commit}}").strip()
+         if git(td.g, "cat-file", "-e", f"{s}^{{commit}}")[0] != 0:
+             return False
+-        if git_ra(td.g, "rev-list", "--count", s, "--not", "--all").strip() != "0":
++        if git_ra(td.g, "rev-list", "--count", s, "--not", "--branches", "--tags").strip() != "0":
+             return False
+     return True
+ 
+@@ -696,7 +712,11 @@ def ref_tin(ten):
+ 
+ 
+ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+-    head = git_ra(p, "rev-parse", "HEAD").strip()
++    rc, o, _ = git(p, "rev-parse", "HEAD")
++    if rc != 0:                                  # `.git` hỏng hay chưa có commit: giữ thư mục này, lượt chạy tiếp
++        bn.them("thu_muc", p, "khong_do_duoc", ma="D8.neo", ghi_chu="không đọc được HEAD")
++        return
++    head = o.decode().strip()
+     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
+     if nhanh_n is not None:
+         cua_n = ref_tin(nhanh_n)
+@@ -794,7 +814,7 @@ def xu_ly_thuong(a, bn, td, p, giu):
+ 
+ 
+ def xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n):
+-    """H15: nhánh cục bộ nằm trọn trong origin/<mặc định>, không gắn worktree, không trong danh sách giữ."""
++    """H15: nhánh cục bộ nằm trọn trong nhánh mặc định của máy chủ (đọc ở gương, không tin origin/* cục bộ), không gắn worktree, không trong danh sách giữ."""
+     gan = {v for v in wt.values() if v}
+     out = git_ra(kho, "for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", "refs/heads")
+     for dong in out.splitlines():
+@@ -803,7 +823,7 @@ def xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n):
+             continue
+         if _giu_theo_danh_sach(giu, Path("/\0"), [ten], [sha]):
+             continue
+-        rc, o, _ = git(kho, "rev-list", "--count", f"origin/{td.mac_dinh}..{sha}")
++        rc, o, _ = git(td.g, "rev-list", "--count", f"refs/heads/{td.mac_dinh}..{sha}")
+         if rc != 0 or o.decode().strip() != "0":
+             continue
+         if not a.ap_dung:
+@@ -895,6 +915,7 @@ def phan_tich(argv):
+ 
+ def main(argv=None) -> int:
+     _utf8()
++    moi_truong_git()
+     try:
+         a = phan_tich(sys.argv[1:] if argv is None else argv)
+     except Dung as e:
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index f41f255..1c0c093 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -407,7 +407,7 @@ def n14_nhanh_doi_sau_khi_kiem_sha():
+             if co_pr:
+                 k.pr(30, "ops/wp7-lease", cu)
+             chen = ("goc = m.git\ndef gia(*a, **kw):\n    if a[1] == 'push' and 'refs/tags/' in a[-1]:\n"
+-                    f"        goc({str(k.mc)!r}, 'update-ref', 'refs/heads/ops/wp7-lease', {moi!r})\n    return goc(*a, **kw)\nm.git = gia")
++                    f"        m.chay(['git', '-C', {str(k.mc)!r}, 'update-ref', 'refs/heads/ops/wp7-lease', {moi!r}])\n    return goc(*a, **kw)\nm.git = gia")
+             _, d, _ = k.chay("nhanh", ap=True, packet=7, dot=2, nha=moi, rc_mong=0 if co_pr else 4, nhanh=["ops/wp7-lease"], chen=chen)
+             m = k.muc(d, "nhanh", "ops/wp7-lease")[0]
+             bang((m["trang_thai"], m["ma"]) == ("giu", "D5.3") if co_pr else m["trang_thai"] == "loi" and m["ghi_chu"].startswith(
+@@ -1340,6 +1340,211 @@ def m13d_neo_stash():
+         bang(tt(d, "thu_muc", c) == ("giu", "D8.neo") and c.exists(), f"stash: {d['muc']}")
+ 
+ 
++def _qua_neo(k, goc, *thu_muc, ap=True):
++    """#2146: chạy `may`, trả từng thư mục có qua chốt D8.neo không. Chỉ hai kết cục nói về chốt ấy: được gỡ, hoặc giữ với mã `D8.neo`. Lượt dừng
++    (mọi mã khác 0) hay mọi kết cục khác là lỗi vô can: ca vẫn đỏ nhưng không được tính là giết đột biến."""
++    rc, d, e = chay_may(k, goc, ap=ap, rc_mong=None)
++    qua, kq = ("da_lam" if ap else "se_lam", None), [rc == 0 and tt(d, "thu_muc", x) for x in thu_muc]
++    if any(x not in (qua, ("giu", "D8.neo"), ("khong_do_duoc", "D8.neo")) for x in kq):
++        raise RuntimeError(f"lỗi vô can rc={rc} {kq}: {e[-300:]}")
++    return [x == qua for x in kq]
++
++
++def _tag_neo(k, tren_may_chu, *lenh_tag):
++    """Đặt tag bằng từng lệnh, ở máy chủ hay chỉ trong clone c1 (cây {T}, tệp {B} máy chủ chưa từng có). Đối chứng: chưa có tag thì c1 phải
++    qua chốt. Trả (c1 qua chốt, c1, c2 qua chốt); c2 là clone không có gì riêng."""
++    k.nhanh("x")
++    goc, c = dung_may(k, "c1", "x")
++    b = g(c, "hash-object", "-w", "--stdin", nhap=b"chi o day\n")
++    t = g(c, "mktree", nhap=f"100644 blob {b}\tf\n".encode())
++    lam_cu(c)
++    if _qua_neo(k, goc, c, ap=False) != [True]:
++        raise RuntimeError("lỗi vô can: clone chưa có tag đã không qua chốt")
++    for lenh in lenh_tag:
++        g(k.mc if tren_may_chu else c, "tag", *(x.format(B=b, T=t) for x in lenh))
++    if tren_may_chu:
++        g(c, "fetch", "-q", "--tags")
++    lam_cu(c)
++    _, c2 = dung_may(k, "c2", "x")
++    q1, q2 = _qua_neo(k, goc, c, c2)
++    return q1, c, q2
++
++
++@ca
++def m13n1_tag_tren_may_chu_kieu_nao_cung_neo():
++    for lenh in (("cay", "master^{{tree}}"), ("tep", "master:a"), ("-am", "x", "tag-cay", "master^{{tree}}"), ("-am", "x", "tag-tep", "master:a"), ("-am", "x", "tag-commit", "master")):
++        with kho() as k:
++            q1, c, q2 = _tag_neo(k, True, lenh)
++            bang(q1 and q2 and not c.exists(), f"{lenh}: giữ nhầm {q1} {q2}")
++
++
++@ca
++def m13n2_doi_tuong_chi_o_clone_thi_giu():
++    chu = ("-am", "x")
++    for ds in ([("cay", "{T}")], [("tep", "{B}")], [("cay-cu", "origin/x^{{tree}}")], [(*chu, "tag-cay", "{T}")], [(*chu, "tag-tep", "{B}")],
++               [(*chu, "tag-commit", "origin/x")], [(*chu, "trong", "origin/x"), (*chu, "ngoai", "trong"), ("-d", "trong")]):
++        with kho() as k:
++            q1, c, q2 = _tag_neo(k, False, *ds)
++            if not q2:
++                raise RuntimeError("lỗi vô can: clone không có gì riêng bị giữ")
++            bang(not q1 and c.exists(), f"{ds}: gỡ mất đối tượng riêng")
++
++
++@ca
++def m13n3_tag_nhe_tro_commit_da_neo_thi_go():
++    with kho() as k:
++        k.nhanh("x"), k.gop("x")                 # commit gốc nay chỉ là tổ tiên, không ref nào của máy chủ trỏ thẳng
++        g(k.mc, "tag", "nhe", "master~1")
++        goc, c = dung_may(k, "c1", "x")
++        if _qua_neo(k, goc, c, ap=False) != [True]:
++            raise RuntimeError("lỗi vô can: máy chủ còn tag mà clone đã không qua chốt")
++        g(k.mc, "tag", "-d", "nhe")
++        bang(_qua_neo(k, goc, c) == [True] and not c.exists(), "giữ nhầm vì tên tag nhẹ không còn ở máy chủ")
++
++
++def _gia_neo(guong, kieu, m, p):
++    """Đưa commit P (chưa từng thuộc máy chủ hay chưa vào `m`) vào gương theo một kiểu KHÔNG phải ref máy chủ. Thay cha: git tin P là cha thêm của `m`."""
++    cha = [*g(guong, "rev-list", "--parents", "-n1", m).split()[1:], p]
++    if kieu == "ref_du":
++        return
++    if kieu == "head_roi":
++        g(guong, "update-ref", "--no-deref", "HEAD", p)
++    elif kieu == "replace":
++        g(guong, "replace", "--graft", m, *cha)
++    elif kieu == "grafts":
++        (guong / "info").mkdir(exist_ok=True)
++        (guong / "info" / "grafts").write_text(" ".join([m, *cha]) + "\n", encoding="utf-8")
++    g(guong, "update-ref", "-d", "refs/remotes/may/x")
++
++
++def _hai_clone(k, tag_cay):
++    """c1 sẽ có commit P chưa từng lên máy chủ, c2 không có gì riêng. Đối chứng: trước khi có P thì c1 qua chốt."""
++    k.nhanh("x")
++    if tag_cay:
++        g(k.mc, "tag", "cay", "master^{tree}")
++    goc, c = dung_may(k, "c1", "x")
++    if _qua_neo(k, goc, c, ap=False) != [True]:
++        raise RuntimeError("lỗi vô can: clone chưa có gì riêng đã không qua chốt")
++    g(c, "commit", "-q", "--allow-empty", "-m", "rieng")
++    _, c2 = dung_may(k, "c2", "x")
++    return goc, c, c2, g(c, "rev-parse", "HEAD")
++
++
++def _c1_phai_giu(k, goc, c, c2, nhan):
++    lam_cu(c)
++    for ap in (False, True):
++        q1, q2 = _qua_neo(k, goc, c, c2, ap=ap)
++        if not q2:
++            raise RuntimeError("lỗi vô can: clone không có gì riêng bị giữ")
++        bang(not q1 and c.exists(), f"{nhan} ap_dung={ap}: clone có commit riêng qua chốt")
++
++
++@ca
++def m13n4_guong_ban_khong_la_bang_chung():
++    for kieu in ("ref_du", "head_roi", "replace", "grafts"):
++        for tag_cay in (False, True):
++            with kho() as k:
++                goc, c, c2, p = _hai_clone(k, tag_cay)
++                g(k.t / "guong", "fetch", "-q", c, "HEAD:refs/remotes/may/x")
++                _gia_neo(k.t / "guong", kieu, g(k.mc, "rev-parse", "master"), p)
++                _c1_phai_giu(k, goc, c, c2, f"{kieu} tag_cay={tag_cay}")
++
++
++@ca
++def m13n5_git_phai_doc_dung_clone():
++    """Git bị dẫn sang kho sạch bằng biến môi trường; hay `.git` của c1 hỏng nên git leo lên kho chính, kể cả khi `core.worktree` của kho chính trỏ c1."""
++    for kieu in ("git_dir", "git_dir_va_cay", "git_hong", "git_hong_cay_khop"):
++        for tag_cay in (False, True):
++            with kho() as k:
++                goc, c, c2, _ = _hai_clone(k, tag_cay)
++                if kieu.startswith("git_hong"):
++                    (c / ".git" / "HEAD").unlink()
++                    if kieu == "git_hong_cay_khop":
++                        g(goc, "config", "core.worktree", c)
++                else:
++                    g(k.t, "clone", "-q", k.mc, k.t / "sach")
++                    g(k.t / "sach", "checkout", "-q", "--detach")      # HEAD rời: fetch của gương không bị git từ chối
++                    k.env_them = {"GIT_DIR": str(k.t / "sach" / ".git"), **({"GIT_WORK_TREE": str(k.t / "sach")} if kieu == "git_dir_va_cay" else {})}
++                _c1_phai_giu(k, goc, c, c2, f"{kieu} tag_cay={tag_cay}")
++
++
++@ca
++def m13n6_ref_rieng_cua_worktree():
++    for ref in ("refs/worktree/a", "refs/bisect/bad", "refs/rewritten/a", "refs/stash"):
++        with kho() as k:
++            k.nhanh("x")
++            goc, c2 = dung_may(k, "c2", "x")
++            w = k.t / "wt1"
++            g(goc, "worktree", "add", "-q", "--detach", w, "origin/x"), lam_cu(w)
++            if _qua_neo(k, goc, w, ap=False) != [True]:
++                raise RuntimeError("lỗi vô can: worktree chưa có ref riêng đã không qua chốt")
++            g(w, "update-ref", ref, g(w, "commit-tree", "-p", "HEAD", "-m", "chi o day", "HEAD^{tree}")), lam_cu(w)
++            q1, q2 = _qua_neo(k, goc, w, c2)
++            if not q2:
++                raise RuntimeError("lỗi vô can: clone không có gì riêng bị giữ")
++            bang(q1 == (ref == "refs/stash") and w.exists() != q1, f"{ref}: qua chốt={q1}")     # stash thuộc kho chính, không mất theo worktree
++
++
++@ca
++def m13n7_chua_vao_master_thi_khong_coi_la_da_gop():
++    """Nhánh `rieng` CHƯA vào master máy chủ, nhưng kho cục bộ hay gương làm git tưởng là rồi. `may`: giữ nhánh cục bộ; `nhanh` theo lịch: có tag lưu
++    trữ mới được xoá; `pr`: không đóng PR. `cu` đã vào master thật thì vẫn được dọn: đối chứng của `may`."""
++    for kieu in ("origin_sai", "replace", "grafts"):
++        for lenh in ("may", "nhanh", "pr"):
++            if kieu == "origin_sai" and lenh != "may":
++                continue
++            with kho() as k:
++                k.nhanh("cu"), k.gop("cu")
++                p, m = k.nhanh("rieng"), g(k.mc, "rev-parse", "master")
++                k.chay("nhanh", rc_mong=None)                          # dựng gương
++                goc = k.t / "kho_chinh"
++                g(k.t, "clone", "-q", k.mc, goc), g(goc, "branch", "-q", "rieng", "origin/rieng"), g(goc, "branch", "-q", "cu", "origin/cu")
++                if kieu == "origin_sai":
++                    g(goc, "update-ref", "refs/remotes/origin/master", p)
++                else:
++                    for x in (goc / ".git", k.t / "guong"):
++                        g(x, "update-ref", "refs/remotes/may/x", p), _gia_neo(x, kieu, m, p)
++                if lenh == "pr":
++                    k.pr(9, "rieng", p)
++                rc, d, e = chay_may(k, goc, ap=True, rc_mong=None) if lenh == "may" else k.chay(lenh, ap=True, rc_mong=None)
++                if rc or lenh == "may" and tt(d, "nhanh_cuc_bo", "cu") != ("da_lam", None):
++                    raise RuntimeError(f"lỗi vô can rc={rc}: {e[-300:]}")
++                con = {"may": lambda: g(goc, "for-each-ref", "refs/heads/rieng"), "pr": lambda: k.doc()["pulls"]["9"]["state"] == "open",
++                       "nhanh": lambda: k.con("rieng") or g(k.mc, "for-each-ref", "refs/tags/luu-tru")}[lenh]()
++                bang(bool(con), f"{kieu} {lenh}: coi nhánh chưa gộp là đã gộp")
++
++
++@ca
++def m13n9_index_cua_kho_khac():
++    """c1 có thay đổi đã `git add`; `GIT_INDEX_FILE` trỏ index sạch của kho khác không được làm c1 trông như sạch rồi bị gỡ không sao lưu."""
++    with kho() as k:
++        k.nhanh("x")
++        goc, c = dung_may(k, "c1", "x")
++        g(k.t, "clone", "-q", "-b", "x", k.mc, k.t / "sach")
++        g(c, "update-index", "--cacheinfo", "100644," + g(c, "hash-object", "-w", "--stdin", nhap=b"rieng\n") + ",a"), lam_cu(c)
++        for env in ({}, {"GIT_INDEX_FILE": str(k.t / "sach" / ".git" / "index")}):
++            k.env_them = env
++            _, d, e = chay_may(k, goc, rc_mong=None)
++            m = k.muc(d, "thu_muc", str(c)) if d else []
++            if [x["trang_thai"] for x in m] != ["se_lam"] or not env and not m[0]["ghi_chu"]:
++                raise RuntimeError(f"lỗi vô can: {m} {e[-200:]}")
++            bang(m[0]["ghi_chu"] == "sao lưu chưa thử", f"{env}: thay đổi chưa commit bị coi là sạch")
++
++
++@ca
++def m13n8_guong_hong_khong_dung_kho_chua_no():
++    """Gương hỏng nằm trong một kho khác: lượt chạy dừng, ref của kho chứa nó nguyên vẹn."""
++    with kho() as k:
++        k.nhanh("x")
++        g(k.t, "init", "-q"), g(k.t, "commit", "-q", "--allow-empty", "-m", "ngoai"), g(k.t, "branch", "-q", "cua_toi"), g(k.t, "checkout", "-q", "--detach")
++        k.chay("nhanh", rc_mong=0)
++        (k.t / "guong" / "HEAD").unlink()
++        truoc = g(k.t, "for-each-ref")
++        rc, _, e = k.chay("nhanh", rc_mong=None)
++        bang(g(k.t, "for-each-ref") == truoc, "fetch của gương ghi vào kho chứa nó")
++        bang(rc == 3 and "not a git repository" in e, f"rc={rc} {e[-200:]}")
++
++
+ @ca
+ def m13e_tuoi_24_gio():
+     with kho() as k:
+@@ -1954,7 +2159,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("z_packet_kho_khong_do_lai", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" or a.packet and not a.ap_dung else 3)", "z01_guong_lech_thi_do_lai"),
+     ("z_doc_dong_lenh_chi_so_ten", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo or not _ and \"--ap-dung\" in sys.argv and {n for n, s in may_chu} == {n for n, s in cuc_bo}:", "z01_guong_lech_thi_do_lai"),
+     ("z_lech_hon_hop_van_nhan", "don_rac", "        if may_chu == cuc_bo:", "        if may_chu == cuc_bo or {n for n, s in may_chu} - {n for n, s in cuc_bo} and {n for n, s in cuc_bo} - {n for n, s in may_chu}:", "z01_guong_lech_thi_do_lai"),
+-    ("z_doc_dong_lenh_nuot_loi", "don_rac", "        for dong in git_ra(\".\", \"ls-remote\", \"--heads\", a.remote).splitlines():", "        try:\n            ds_ = git_ra(\".\", \"ls-remote\", \"--heads\", a.remote)\n        except Dung:\n            if \"--ap-dung\" not in sys.argv:\n                raise\n            may_chu, cuc_bo = {(\"?\", \"?\")}, set()\n            continue\n        for dong in ds_.splitlines():", "z01_guong_lech_thi_do_lai"),
++    ("z_doc_dong_lenh_nuot_loi", "don_rac", "        for dong in git_ra(g, \"ls-remote\", \"--heads\", a.remote).splitlines():", "        try:\n            ds_ = git_ra(g, \"ls-remote\", \"--heads\", a.remote)\n        except Dung:\n            if \"--ap-dung\" not in sys.argv:\n                raise\n            may_chu, cuc_bo = {(\"?\", \"?\")}, set()\n            continue\n        for dong in ds_.splitlines():", "z01_guong_lech_thi_do_lai"),
+     ("z_sua_tam_doi_so", "don_rac", "        self.g = dung_guong(a)", "        cu, a.lenh = a.lenh, \"may\" if getattr(a, \"toi_da\", None) == 1 or getattr(a, \"dot\", None) == 1 else a.lenh\n        self.g = dung_guong(a)\n        a.lenh = cu", "z01_guong_lech_thi_do_lai"),
+     ("z_doc_che_do_qua_vars", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1 if a.lenh == \"may\" or vars(a).get(\"ap_dung\") else 3)", "z01_guong_lech_thi_do_lai"),
+     ("z_goi_doi_doi_so", "don_rac", "        self.g = dung_guong(a)", "        self.g = dung_guong(argparse.Namespace(lenh=\"may\" if a.ap_dung else a.lenh, guong=a.guong, remote=a.remote))", "z01_guong_lech_thi_do_lai"),
+@@ -1966,7 +2171,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("z_do_lai_khong_fetch", "don_rac", "        git_ra(g, \"fetch\",", "        _ or git_ra(g, \"fetch\",", "z01_guong_lech_thi_do_lai"),
+     ("z_nuot_loi_fetch", "don_rac", "        git_ra(g, \"fetch\",", "        git(g, \"fetch\",", "z01_guong_lech_thi_do_lai"),
+     ("z_do_lai_nuot_loi_fetch", "don_rac", "        git_ra(g, \"fetch\",", "        (git if _ else git_ra)(g, \"fetch\",", "z01_guong_lech_thi_do_lai"),
+-    ("z_do_lai_nuot_loi_ls_remote", "don_rac", "        for dong in git_ra(\".\", \"ls-remote\", \"--heads\", a.remote).splitlines():", "        try:\n            ds_ = git_ra(\".\", \"ls-remote\", \"--heads\", a.remote)\n        except Dung:\n            if not _:\n                raise\n            continue\n        for dong in ds_.splitlines():", "z01_guong_lech_thi_do_lai"),
++    ("z_do_lai_nuot_loi_ls_remote", "don_rac", "        for dong in git_ra(g, \"ls-remote\", \"--heads\", a.remote).splitlines():", "        try:\n            ds_ = git_ra(g, \"ls-remote\", \"--heads\", a.remote)\n        except Dung:\n            if not _:\n                raise\n            continue\n        for dong in ds_.splitlines():", "z01_guong_lech_thi_do_lai"),
+     ("z_do_lai_nuot_loi_doc_ref", "don_rac", "        for dong in git_ra(g, \"for-each-ref\", \"--format=%(refname:lstrip=2) %(objectname)\", \"refs/heads\").splitlines():", "        try:\n            ds_ = git_ra(g, \"for-each-ref\", \"--format=%(refname:lstrip=2) %(objectname)\", \"refs/heads\")\n        except Dung:\n            if not _:\n                raise\n            continue\n        for dong in ds_.splitlines():", "z01_guong_lech_thi_do_lai"),
+     ("z_do_lai_bo_prune", "don_rac", "\"-q\", \"--prune\", \"--force\", a.remote,", "\"-q\", *([] if _ else [\"--prune\"]), \"--force\", a.remote,", "z01_guong_lech_thi_do_lai"),
+     ("z_do_lai_bo_tag", "don_rac", "\"+refs/tags/*:refs/tags/*\")\n        may_chu", "*([] if _ else [\"+refs/tags/*:refs/tags/*\"]))\n        may_chu", "z01_guong_lech_thi_do_lai"),
+@@ -2046,7 +2251,7 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+      "if a.toi_da is not None and not (not a.ap_dung and a.toi_da is not None) else 0, t)):", "y01_bien_7_ngay_moi_che_do"),
+     ("tuoi_xep_theo_ten_khi_that_tran", "don_rac", "if a.toi_da is not None else 0, t)):",
+      "if a.toi_da is not None and not (a.ap_dung and a.toi_da is not None) else 0, t)):", "y01_bien_7_ngay_moi_che_do"),
+-    ("tuoi_doc_qua_replace", "don_rac", "\"-c\", \"core.useReplaceRefs=false\", \"cat-file\"", "\"cat-file\"", "y04_ngay_cua_dung_sha"),
++    ("tuoi_doc_qua_replace", "don_rac", "GIT_NO_REPLACE_OBJECTS=\"1\", ", "", "y04_ngay_cua_dung_sha"),
+     ("tuoi_mac_dinh_cung_master", "don_rac", "if t != td.mac_dinh]",
+      "if t != \"master\"]", "y06_nhanh_mac_dinh_khong_phai_master"),
+     ("tuoi_moc_tron_ngay", "don_rac", "- TUOI_NHANH).timestamp()",
+@@ -2235,6 +2440,25 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("giu_hong_la_rong", "don_rac", "    except (OSError, UnicodeDecodeError):\n        return \"hong\"", "    except (OSError, UnicodeDecodeError):\n        return None", "m13b_giu_hong_giu_tat_ca"),
+     ("neo_chi_nhanh", "don_rac", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs\")", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs/heads\")", "m13c_neo_chi_cuc_bo"),
+     ("neo_bo_stash", "don_rac", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs\")", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs/heads\", \"refs/tags\")", "m13d_neo_stash"),
++    ("neo_bo_doi_tuong_may_chu", "don_rac", "    for s in shas - may_chu:", "    for s in shas:", "m13n1_tag_tren_may_chu_kieu_nao_cung_neo"),
++    ("neo_bo_tag_may_chu", "don_rac", "\"--format=%(objectname)\", \"refs/heads\", \"refs/tags\").split())", "\"--format=%(objectname)\", \"refs/heads\").split())", "m13n1_tag_tren_may_chu_kieu_nao_cung_neo"),
++    ("neo_lay_ref_cua_clone", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    may_chu = set(git_ra(cay, \"for-each-ref\"", "m13n2_doi_tuong_chi_o_clone_thi_giu"),
++    ("neo_khong_commit_thi_qua", "don_rac", "        if rc != 0 or o.decode().strip() != \"commit\":\n            return False", "        if rc != 0 or o.decode().strip() != \"commit\":\n            continue", "m13n2_doi_tuong_chi_o_clone_thi_giu"),
++    ("neo_boc_tag_ve_commit", "don_rac", "        if rc != 0 or o.decode().strip() != \"commit\":\n            return False", "        if o.decode().strip() == \"tag\":\n            rc, o, _ = git(cay, \"rev-parse\", \"--verify\", \"-q\", f\"{s}^{{commit}}\")\n            s = o.decode().strip() or s\n        elif rc != 0 or o.decode().strip() != \"commit\":\n            return False", "m13n2_doi_tuong_chi_o_clone_thi_giu"),
++    ("neo_chi_tin_ref_tro_thang", "don_rac", "        if git_ra(td.g, \"rev-list\", \"--count\", s, \"--not\", \"--branches\", \"--tags\").strip() != \"0\":", "        if True:", "m13n3_tag_nhe_tro_commit_da_neo_thi_go"),
++    ("neo_hoi_moi_ref", "don_rac", "\"--not\", \"--branches\", \"--tags\")", "\"--not\", \"--branches\", \"--tags\", \"--remotes\")", "m13n4_guong_ban_khong_la_bang_chung"),
++    ("neo_hoi_head_guong", "don_rac", "\"--not\", \"--branches\", \"--tags\")", "\"--not\", \"--branches\", \"--tags\", \"HEAD\")", "m13n4_guong_ban_khong_la_bang_chung"),
++    ("neo_tin_replace", "don_rac", "GIT_NO_REPLACE_OBJECTS=\"1\", ", "", "m13n4_guong_ban_khong_la_bang_chung"),
++    ("neo_tin_grafts", "don_rac", ", GIT_GRAFT_FILE=os.devnull", "", "m13n4_guong_ban_khong_la_bang_chung"),
++    ("git_giu_bien_kho", "don_rac", "        del os.environ[v]", "        pass", "m13n9_index_cua_kho_khac"),
++    ("git_tu_tim_kho", "don_rac", "[\"git\", \"-C\", goc, *ghim, *a]", "[\"git\", \"-C\", goc, *a]", "m13n5_git_phai_doc_dung_clone"),
++    ("git_chi_kiem_goc_cay", "don_rac", "    return chay([\"git\", \"-C\", goc, *ghim, *a], nhap=nhap)", "    r = chay([\"git\", \"-C\", goc, \"rev-parse\", \"--show-toplevel\"])\n    if len(ghim) == 2 and r[0] == 0 and Path(r[1].decode().strip()) == goc:\n        ghim = []\n    return chay([\"git\", \"-C\", goc, *ghim, *a], nhap=nhap)", "m13n5_git_phai_doc_dung_clone"),
++    ("neo_bo_ref_rieng_worktree", "don_rac", "        shas |= set(git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs/worktree\", \"refs/bisect\", \"refs/rewritten\").split())\n", "", "m13n6_ref_rieng_cua_worktree"),
++    ("neo_worktree_gom_ca_ref_chung", "don_rac", "        shas |= set(git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs/worktree\", \"refs/bisect\", \"refs/rewritten\").split())\n", "        shas |= set(git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs\").split())\n", "m13n6_ref_rieng_cua_worktree"),
++    ("nhanh_cb_tin_origin_cuc_bo", "don_rac", "git(td.g, \"rev-list\", \"--count\", f\"refs/heads/{td.mac_dinh}..{sha}\")", "git(kho, \"rev-list\", \"--count\", f\"origin/{td.mac_dinh}..{sha}\")", "m13n7_chua_vao_master_thi_khong_coi_la_da_gop"),
++    ("gop_tin_replace", "don_rac", "GIT_NO_REPLACE_OBJECTS=\"1\", ", "", "m13n7_chua_vao_master_thi_khong_coi_la_da_gop"),
++    ("gop_tin_grafts", "don_rac", ", GIT_GRAFT_FILE=os.devnull", "", "m13n7_chua_vao_master_thi_khong_coi_la_da_gop"),
++    ("guong_tu_tim_kho", "don_rac", "[f\"--git-dir={goc}\"] if", "[] if", "m13n8_guong_hong_khong_dung_kho_chua_no"),
+     ("bo_tuoi", "don_rac", "    if con_moi(p):\n        bn.them(\"thu_muc\", p, \"giu\", head, \"D8.tuoi\")", "    if False:\n        bn.them(\"thu_muc\", p, \"giu\", head, \"D8.tuoi\")", "m13e_tuoi_24_gio"),
+     ("lon_bo_ignored", "don_rac", "    rc, o, _ = git(cay, \"ls-files\", \"--others\", \"-z\")", "    rc, o, _ = git(cay, \"ls-files\", \"--others\", \"--exclude-standard\", \"-z\")", "m13f_lon_gom_bi_bo_qua"),
+     ("diff_loc_xoa", "don_rac", "    rc, diff, e = git(cay, \"diff\", \"--binary\", \"HEAD\")", "    rc, diff, e = git(cay, \"diff\", \"--binary\", \"--diff-filter=d\", \"HEAD\")", "m14_sao_luu_phuc_hoi_du"),
+@@ -2307,7 +2531,13 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("may_nhieu_packet_truoc", "don_rac", "    if loai == \"clone\" and sum(", "    if loai == \"clone\" and not (nhanh_n and set(nhanh_cb) - nhanh_n - {td.mac_dinh}) and sum(",
+      "m12g_thu_tu_ma_giu"),
+ )
++CA_NEO = [t for t in CA if re.match(r"m13n[1-6]_", t)]
+ TU_KIEM = (   # (tên, tệp, gốc, thay, ca đích, hạng mong đợi)
++    # Lỗi vô can ở ba chỗ, cho từng ca m13n: không lỗi nào được tính là giết
++    *((f"{t}_{c[:5]}", "don_rac", a, b, c, "TIN_DUNG_GIA") for c in CA_NEO for t, a, b in (
++        ("vo_can_dung_guong", "    g = Path(a.guong)\n", "    raise Dung(3, \"vo can\")\n"),
++        ("vo_can_luon_moi", "def con_moi(goc: Path) -> bool:\n", "def con_moi(goc: Path) -> bool:\n    return True\n"),
++        ("vo_can_khi_ap_dung", "    td = TienDo(a, can_lease=a.packet is not None)\n", "    td = TienDo(a, can_lease=a.packet is not None)\n    if a.ap_dung:\n        raise Dung(3, \"vo can\")\n"))),
+     ("vo_can_KeyError", "don_rac", "def dung_guong(a) -> Path:\n", "def dung_guong(a) -> Path:\n    raise KeyError('vo can')\n",
+      "n02_guong_chu_quyen", "TIN_DUNG_GIA"),
+     ("vo_can_trong_ca_so_tron", "don_rac", "def dung_guong(a) -> Path:\n", "def dung_guong(a) -> Path:\n    raise ValueError('vo can')\n",

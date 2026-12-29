@@ -1,0 +1,23 @@
+# ===== r1 (29-12-2026 UTC), nen 82cec991, ban thu ban-thu-r1.patch =====
+# T1 tren ma nen (DON_RAC_MA = don_rac.py cua 82cec991, bo test cua ban thu)
+m13n1 rc=3 DO: ('cay', 'master^{{tree}}'): giu nham False False
+m13n2 rc=4 hang vo can: luot dung rc=3
+m13n3 rc=0 XANH
+m13n4 rc=3 DO: ref_du tag_cay=False ap_dung=False: clone co commit rieng qua chot
+m13n5 rc=3 DO: git_dir tag_cay=False ap_dung=False: clone co commit rieng qua chot
+m13n6 rc=3 DO: refs/worktree/a: qua chot=True
+m13n7 rc=3 DO: origin_sai may: coi nhanh chua gop la da gop
+m13n8 rc=3 DO: fetch cua guong ghi vao kho chua no
+m13n9 rc=3 DO: GIT_INDEX_FILE: thay doi chua commit bi coi la sach
+# T1 tren ban thu: 9/9 XANH
+# T2 tren ban thu
+CA 104 / 104
+DOT BIEN 265 / 265 TU KIEM 25 / 25
+[]
+# T3 do_neo.py, clone day du cua kho that
+ma nen, truoc khi thay tag tren may chu: False git x 5256 42.8 giay
+ma nen, sau khi thay tag: True git x 5275 48.5 giay
+ban thu, truoc va sau khi thay tag: True git x 3 0.1 giay
+# T4, T5: chua do
+# T7 quet_env.py tren ban thu: tong 48 go nham 0
+# T8 hop_le.py tren ban thu: 13/13 ok; tren ma nen: dang bare-true lam dung ca luot rc=3

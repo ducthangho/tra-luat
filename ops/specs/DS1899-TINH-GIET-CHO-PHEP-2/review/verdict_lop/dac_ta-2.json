@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DS1899-TINH-GIET-CHO-PHEP-2",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "759b2d1866a2ada9bb8bf5afe3e6aa41a41df0230fb136bd59728e380e867ce7",
+  "luc": "2026-12-29T01:29:20Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "D01",
+      "class_slug": "doi-chung-dot-bien-lech-pham-vi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bang-cho-phep-tu-choi-duong-hop-le",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chung-dot-bien-lech-pham-vi",
+      "finding_ids": [
+        "D01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C04",
+      "class_slug": "bang-cho-phep-tu-choi-duong-hop-le",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đo bản thử r2 áp trên 7af940320b8539a13ae61304c8e5fc99c7dfa458: probe_paths.py rc=0, hai ca ds1899_state/ds1899_review_0054 với CRLF và ds1899_state với byte 0xff đều đạt, khớp mã nền. do_duong.py rc=0: 1112190 ký tự, 88740 chuỗi khó, chê nhầm 0 ở hai hàng đường dẫn. Hai đột biến t2114_duong_bo_dang_byte và t2114_duong_bo_crlf làm ca tự kiểm đỏ bằng ChotDs; T10 đã đo năm cấu hình, không có ca đỏ mới. Ca review_0054 với byte 0xff vẫn đỏ cả hai cây vì UnicodeEncodeError, đúng giới hạn đã khai. Hiện vật: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-fb274635/paths.json, duong.log, meta.json, jobs-environments.json.results.json."
+    }
+  ]
+}

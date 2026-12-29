@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-NEO-TAG-TREE",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "e8cf6d1a9ec7b59ba2434f1f2a30fe42e6d18989ecc47c4c579d5b01ba72fc85",
+  "luc": "2026-12-29T06:17:29Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "neo-hop-dong-doi-tuong",
+      "muc": "P2"
+    },
+    {
+      "id": "C02",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "muc": "P3"
+    },
+    {
+      "id": "C03",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-hop-dong-doi-tuong",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-nguon-ref-may-chu",
+      "finding_ids": [
+        "C02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "finding_ids": [
+        "C03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,3 +1,4 @@
+# ===== r1 =====
 # T1: ba ca m13n* tren ma nen (don_rac.py cua 82cec991, bo test cua ban thu)
 m13n1: DO ('cay', 'master^{tree}'): ('giu', 'D8.neo') ('giu', 'D8.neo')
 m13n2: DO rc=3: expected commit type, but the object dereferences to tree type
@@ -51,3 +52,11 @@ ban thu: True git x 3 0.0 giay
 
 # Doi chieu doc lap: commit cua ref cuc bo khong co tren may chu, theo clone
 do-wt92d-uv, rv, w92: co (bay commit cua #1992 va mot stash); 13 clone con lai: khong
+
+# ===== r2 (29-12-2026 UTC) =====
+# T1 tren ma nen: m13n1, m13n2, m13n3, m13n4 deu DO bang TinHieuChotCa; tren ban thu r2 deu XANH
+# T2 tren ban thu r2, do_ca.py: CA 99 / 99; do_dot_bien.py:
+DOT BIEN 254 / 254 TU KIEM 11 / 11
+[]
+# T3 ban thu r2, do_neo.py tren clone day du cua kho that: True git x 3 0.1 giay
+# T5: chua do lai voi r2

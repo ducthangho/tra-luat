@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2165",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "e52f70d61d649546c11199bc66f214e2426c44251a638fab355e9b17409cfde8",
+  "luc": "2026-12-29T17:37:05Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2165/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "moc-cho-tinh-tu-doi-ten",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "moc-cho-tinh-tu-doi-ten",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy m18a và m18c, cả hai rc 0. Đột biến cho_bo_bu_1_giay bị GIET đúng m18c. Ngưỡng từ giây trong tên cộng 15 ngày 1 giây luôn muộn hơn mốc thực cộng 15 ngày, đủ hơn 14 ngày sau đổi tên trong giới hạn 24 giờ từ lúc lấy mốc."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy m18g rc 0 và cho_prune_theo_dau_luot bị GIET đúng ca đích. Danh sách mới bỏ mục vừa gỡ và ca xác nhận prune trở lại. G3 và pham_vi_e vẫn gán việc bỏ prune cho trường hợp Git chắc chắn xoá sổ, trong khi chốt cũng bỏ prune nếu đăng ký thiếu gitfile đã khoá."
+    }
+  ]
+}

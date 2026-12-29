@@ -1840,6 +1840,8 @@ def _kich_ban_in(c: Ctx, codepage: str):
     # (dùng lại `_kv`), đầu vào JSON UTF-8; thiếu tệp thì chỉ đo nhầm đường thất bại (stderr).
     kv = c.tmp / f"cp{codepage}-kiem-verdict.json"
     kv.write_bytes(json.dumps(_kv(1), ensure_ascii=False).encode("utf-8"))
+    dg = c.tmp / f"cp{codepage}-doc-gate.json"
+    dg.write_bytes(json.dumps(_DG2136_PR_REAL, ensure_ascii=False).encode("utf-8"))
 
     buoc = [
         (["where"], None),
@@ -1878,6 +1880,7 @@ def _kich_ban_in(c: Ctx, codepage: str):
         (["kiem-gate", "--head", _KG_HEAD, "--check-runs", cr, "--bat-buoc", "cổng-đủ",
           "--check-suite", _KG_SUITE], None),
         (["kiem-verdict", kv], None),
+        (["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", dg], None),
         # #338: cả hai lệnh in tiếng Việt CÓ DẤU lúc thành công. `ghi-uy-quyen` in "đã ghi
         # KHAI BÁO…", `doi-chieu-uy-quyen` in "CÓ khai báo"/"KHÔNG khai báo". Console máy
         # Việt là cp1258, nên thiếu phủ ở đây là để nguyên đúng cái bẫy mà chốt này sinh ra
@@ -22508,6 +22511,431 @@ for _id2097, _tim2097, _thay2097, _ca2097 in [
 ]:
     MUTANTS["sua2097_"+_id2097] = (_tim2097, _thay2097, ["sua2097_"+_ca2097])
 
+
+
+class Chot2136(AssertionError):
+    pass
+
+
+def _chot2136(dk, nhan):
+    if not dk:
+        raise Chot2136(nhan)
+
+
+# Hai ảnh thật rút gọn đo lúc 2026-12-29T01:57Z (C PR #2131 run 52387476232 & C push master run 52410162222)
+_DG2136_PR_H = "e0de6656f4db70b4bd0c3cc18841db43117d443b"
+_DG2136_MS_H = "dbc536787ff2b379b513cbe2e358e7d3b5f20bd3"
+_DG2136_KEYS = {"schema", "repo", "head_sha", "event", "path", "run_id", "run_attempt", "status", "conclusion", "snapshot_sha256", "result"}
+
+
+def _dg_run(rid, head=_DG2136_PR_H, event="pull_request", path=".github/workflows/ci.yml", name="gate",
+            status="completed", conclusion="success", attempt=1, branch="master", repo="ducthangho/tra-luat", **extra):
+    d = {"id": rid, "run_attempt": attempt, "repository": {"full_name": repo}, "head_sha": head,
+         "head_branch": branch, "name": name, "event": event, "path": path, "status": status, "conclusion": conclusion}
+    d.update(extra)
+    return d
+
+
+_DG2136_PR_REAL = {"total_count": 3, "workflow_runs": [
+    _dg_run(52387476312, _DG2136_PR_H, "pull_request", ".github/workflows/launcher-windows.yml", "launcher (Windows that)", "completed", "skipped", 1, "agent/wp2097-r2-g2-codex"),
+    _dg_run(52387476216, _DG2136_PR_H, "pull_request", ".github/workflows/lease-pr.yml", "lease-pr", "completed", "success", 1, "agent/wp2097-r2-g2-codex"),
+    _dg_run(52387476232, _DG2136_PR_H, "pull_request", ".github/workflows/ci.yml", "gate", "completed", "success", 1, "agent/wp2097-r2-g2-codex"),
+]}
+_DG2136_MS_REAL = {"total_count": 3, "workflow_runs": [
+    _dg_run(52415723501, _DG2136_MS_H, "workflow_run", ".github/workflows/ops-danh-gia-gate.yml", "ops-danh-gia-gate", "completed", "success", 1, "master"),
+    _dg_run(52410162202, _DG2136_MS_H, "push", ".github/workflows/launcher-windows.yml", "launcher (Windows that)", "completed", "success", 1, "master"),
+    _dg_run(52410162222, _DG2136_MS_H, "push", ".github/workflows/ci.yml", "gate", "completed", "success", 1, "master"),
+]}
+
+
+def _dg_cli(c, args, env=None):
+    p = subprocess.run([sys.executable, "-B", str(c.script), *args], capture_output=True, check=False,
+                       env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1", **(env or {})})
+    if p.returncode not in (0, 2, 12) or b"Traceback" in p.stderr:
+        raise CliSapDo(f"doc-gate CLI sap rc={p.returncode}: {_txt(p.stderr)[-300:]!r}")
+    return p.returncode, p.stdout, p.stderr
+
+
+def _dg_write(c, name, payload):
+    f = c.tmp / name
+    b = payload if isinstance(payload, bytes) else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    f.write_bytes(b)
+    return f, hashlib.sha256(b).hexdigest()
+
+
+def _dg_ok(c, args, exp_rc, exp_res, exp_id, exp_att, exp_st, exp_kl, exp_sha, exp_ev, exp_head):
+    rc, o, e = _dg_cli(c, args)
+    _chot2136(rc == exp_rc, f"rc={rc} != {exp_rc}; err={_txt(e)!r}")
+    _chot2136(e == b"", f"stderr khong rong: {_txt(e)!r}")
+    lines = o.decode("utf-8").splitlines()
+    _chot2136(len(lines) == 1, f"so dong stdout={len(lines)}")
+    d = json.loads(lines[0])
+    _chot2136(set(d) == _DG2136_KEYS, f"tap khoa lech: {set(d)}")
+    _chot2136(d["schema"] == "gate_readback.v1" and d["repo"] == "ducthangho/tra-luat"
+              and d["head_sha"] == exp_head and d["event"] == exp_ev and d["path"] == ".github/workflows/ci.yml"
+              and type(d["run_id"]) is int and d["run_id"] == exp_id
+              and type(d["run_attempt"]) is int and d["run_attempt"] == exp_att
+              and d["status"] == exp_st and d["conclusion"] == exp_kl
+              and d["snapshot_sha256"] == exp_sha and d["result"] == exp_res, f"gia tri lech: {d!r}")
+
+
+def _dg_err(c, args, exp_rc, must_in, env=None):
+    rc, o, e = _dg_cli(c, args, env=env)
+    _chot2136(rc == exp_rc, f"err rc={rc} != {exp_rc}; out={_txt(o)!r} err={_txt(e)!r}")
+    _chot2136(o == b"", f"stdout khong rong khi loi: {_txt(o)!r}")
+    if must_in:
+        _chot2136(must_in in _txt(e), f"thieu {must_in!r} trong stderr={_txt(e)!r}")
+
+
+def _dg2136_a1(c: Ctx):
+    f_pr, s_pr = _dg_write(c, "a1_pr.json", _DG2136_PR_REAL)
+    _dg_ok(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_pr)],
+           0, "success", 52387476232, 1, "completed", "success", s_pr, "pull_request", _DG2136_PR_H)
+    f_ms, s_ms = _dg_write(c, "a1_ms.json", _DG2136_MS_REAL)
+    _dg_ok(c, ["doc-gate", "--head", _DG2136_MS_H, "--event", "push", "--workflow-runs", str(f_ms)],
+           0, "success", 52410162222, 1, "completed", "success", s_ms, "push", _DG2136_MS_H)
+    f_ws, s_ws = _dg_write(c, "a1_ws.json", (json.dumps(_DG2136_PR_REAL, indent=2) + "\n").encode("utf-8"))
+    _chot2136(s_ws != s_pr, "digest khong doi khi doi whitespace")
+    _dg_ok(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_ws)],
+           0, "success", 52387476232, 1, "completed", "success", s_ws, "pull_request", _DG2136_PR_H)
+    r_new = _dg_run(200, _DG2136_PR_H, "pull_request", status="completed", conclusion="failure", attempt=1)
+    r_old = _dg_run(100, _DG2136_PR_H, "pull_request", status="completed", conclusion="success", attempt=5)
+    r_dup = dict(reversed(list(r_new.items())))
+    f_pg, s_pg = _dg_write(c, "a1_pg.json", [
+        {"total_count": 2, "workflow_runs": [r_old]},
+        {"total_count": 2, "workflow_runs": [r_new, r_dup]},
+    ])
+    _dg_ok(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_pg)],
+           12, "non_success", 200, 1, "completed", "failure", s_pg, "pull_request", _DG2136_PR_H)
+    f_g2, s_g2 = _dg_write(c, "a1_g2.json", {"total_count": 2, "workflow_runs": [
+        _dg_run(10, _DG2136_PR_H, "pull_request", conclusion="failure", attempt=3),
+        _dg_run(20, _DG2136_PR_H, "pull_request", conclusion="success", attempt=1),
+    ]})
+    _dg_ok(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_g2)],
+           0, "success", 20, 1, "completed", "success", s_g2, "pull_request", _DG2136_PR_H)
+    f_p2, s_p2 = _dg_write(c, "a1_p2.json", {"total_count": 2, "workflow_runs": [
+        _dg_run(30, _DG2136_PR_H, "pull_request", status="completed", conclusion="success", attempt=2),
+        _dg_run(40, _DG2136_PR_H, "pull_request", status="in_progress", conclusion=None, attempt=1),
+    ]})
+    _dg_ok(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_p2)],
+           12, "pending", 40, 1, "in_progress", None, s_p2, "pull_request", _DG2136_PR_H)
+    other_h = "1" * 40
+    f_oh, _ = _dg_write(c, "a1_oh.json", {"total_count": 1, "workflow_runs": [_dg_run(1, other_h, "pull_request")]})
+    _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_oh)], 12, "VẮNG")
+    f_oe, _ = _dg_write(c, "a1_oe.json", {"total_count": 1, "workflow_runs": [_dg_run(1, _DG2136_PR_H, "push")]})
+    _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_oe)], 12, "VẮNG")
+    f_ob, _ = _dg_write(c, "a1_ob.json", {"total_count": 1, "workflow_runs": [_dg_run(50, _DG2136_MS_H, "push", branch="other")]})
+    _dg_err(c, ["doc-gate", "--head", _DG2136_MS_H, "--event", "push", "--workflow-runs", str(f_ob)], 12, "VẮNG")
+    f_bm, s_bm = _dg_write(c, "a1_bm.json", {"total_count": 2, "workflow_runs": [
+        _dg_run(50, _DG2136_MS_H, "push", branch="master"),
+        _dg_run(60, _DG2136_MS_H, "push", branch="other"),
+    ]})
+    _dg_ok(c, ["doc-gate", "--head", _DG2136_MS_H, "--event", "push", "--workflow-runs", str(f_bm)],
+           0, "success", 50, 1, "completed", "success", s_bm, "push", _DG2136_MS_H)
+    for idx, bad_br in enumerate(("__MISSING__", None, 123, "", "   ")):
+        r_bad = _dg_run(70 + idx, _DG2136_MS_H, "push", branch="master")
+        if bad_br == "__MISSING__":
+            del r_bad["head_branch"]
+        else:
+            r_bad["head_branch"] = bad_br
+        fb, _ = _dg_write(c, f"a1_br_{idx}.json", {"total_count": 2, "workflow_runs": [_dg_run(10, _DG2136_MS_H, "push", branch="master"), r_bad]})
+        _dg_err(c, ["doc-gate", "--head", _DG2136_MS_H, "--event", "push", "--workflow-runs", str(fb)], 12, "KHÔNG ĐO ĐƯỢC")
+    for idx, (p_v, n_v, br_v) in enumerate([
+        (".github/workflows/ci.yml", ".github/workflows/ci.yml", "other"),
+        (".github/workflows/other.yml", "gate", "other"),
+    ]):
+        fa, _ = _dg_write(c, f"a1_amb_{idx}.json", {"total_count": 2, "workflow_runs": [
+            _dg_run(10, _DG2136_MS_H, "push", branch="master"),
+            _dg_run(80 + idx, _DG2136_MS_H, "push", path=p_v, name=n_v, branch=br_v),
+        ]})
+        _dg_err(c, ["doc-gate", "--head", _DG2136_MS_H, "--event", "push", "--workflow-runs", str(fa)], 12, "KHÔNG ĐO ĐƯỢC")
+
+
+def _dg2136_a2(c: Ctx):
+    for i, st in enumerate(("queued", "requested", "waiting", "pending", "in_progress")):
+        f, s = _dg_write(c, f"a2_p_{i}.json", {"total_count": 1, "workflow_runs": [_dg_run(100 + i, status=st, conclusion=None)]})
+        _dg_ok(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f)],
+               12, "pending", 100 + i, 1, st, None, s, "pull_request", _DG2136_PR_H)
+    for i, kl in enumerate(("success", "failure", "cancelled", "skipped", "neutral", "timed_out", "action_required", "stale", "startup_failure")):
+        f, s = _dg_write(c, f"a2_c_{i}.json", {"total_count": 1, "workflow_runs": [_dg_run(200 + i, status="completed", conclusion=kl)]})
+        _dg_ok(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f)],
+               0 if kl == "success" else 12, "success" if kl == "success" else "non_success",
+               200 + i, 1, "completed", kl, s, "pull_request", _DG2136_PR_H)
+    bads = [
+        {"status": "completed"},
+        {"conclusion": "success"},
+        {"status": "COMPLETED", "conclusion": "success"},
+        {"status": "completed", "conclusion": "SUCCESS"},
+        {"status": "completed", "conclusion": None},
+        {"status": "in_progress", "conclusion": "success"},
+        {"status": "unknown_state", "conclusion": None},
+        {"status": "completed", "conclusion": "bogus"},
+    ]
+    for i, patch_d in enumerate(bads):
+        r_bad = _dg_run(300 + i)
+        r_bad.pop("status", None)
+        r_bad.pop("conclusion", None)
+        r_bad.update(patch_d)
+        f, _ = _dg_write(c, f"a2_bad_{i}.json", {"total_count": 2, "workflow_runs": [_dg_run(1), r_bad]})
+        _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f)], 12, "KHÔNG ĐO ĐƯỢC")
+
+
+def _dg2136_a3(c: Ctx):
+    f_ok, _ = _dg_write(c, "a3_ok.json", _DG2136_PR_REAL)
+    bad_cli = [
+        ["doc-gate", "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request"],
+        ["doc-gate", f"--head={_DG2136_PR_H}", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event=pull_request", "--event", "push", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", f"--workflow-runs={f_ok}", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--hea", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--ev", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-r", str(f_ok)],
+        ["doc-gate", "--head", "abc", "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", "a" * 41, "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H.upper(), "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H + "\n", "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", "0" * 40, "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", "đ" + "a" * 39, "--event", "pull_request", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", "workflow_dispatch", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", "PULL_REQUEST", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", " push ", "--workflow-runs", str(f_ok)],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", ""],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", "   "],
+        ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", "-"],
+    ]
+    for args in bad_cli:
+        _dg_err(c, args, 2, None)
+    _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(c.tmp)], 12, "KHÔNG ĐO ĐƯỢC")
+    _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(c.tmp / "khong_co.json")], 12, "KHÔNG ĐO ĐƯỢC")
+    f_v, _ = _dg_write(c, "a3_vang.json", {"total_count": 0, "workflow_runs": []})
+    _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_v)], 12, "VẮNG")
+    bad_files = [
+        b"", b"[]", b"\xff\xfe", b'{"total_count": 0, "workflow_runs": [], "total_count": 0}',
+        b'{"total_count": NaN, "workflow_runs": []}', b'{"total_count": Infinity, "workflow_runs": []}',
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1)]}).encode(),
+        json.dumps({"total_count": -1, "workflow_runs": []}).encode(),
+        json.dumps({"total_count": True, "workflow_runs": [_dg_run(1)]}).encode(),
+        json.dumps({"total_count": 1, "workflow_runs": [_dg_run(1, attempt=1), _dg_run(1, attempt=2)]}).encode(),
+        json.dumps({"total_count": 1, "workflow_runs": [_dg_run(1, extra_v=1), _dg_run(1, extra_v=1.0)]}).encode(),
+        json.dumps({"total_count": 1, "workflow_runs": [_dg_run(1, extra_v=1), _dg_run(1, extra_v=True)]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(2, repo="other/repo", path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(0, path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(-5, path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(True, path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(2, attempt=0, path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(2, attempt=1.0, path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(2, attempt="1", path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(2, attempt=True, path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(2, head=_DG2136_PR_H + "\n", path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(2, head=_DG2136_PR_H.upper(), path=".github/workflows/x.yml", name="x")]}).encode(),
+        json.dumps({"total_count": 2, "workflow_runs": [_dg_run(1), _dg_run(2, head="0" * 40, path=".github/workflows/x.yml", name="x")]}).encode(),
+    ]
+    for i, raw in enumerate(bad_files):
+        fb, _ = _dg_write(c, f"a3_bad_{i}.json", raw)
+        _dg_err(c, ["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(fb)], 12, "KHÔNG ĐO ĐƯỢC")
+
+
+def _dg2136_a4(c: Ctx):
+    # Chay harness audit TRUOC moi loi goi _dg_cli de dot bien ghi state / spawn luon bi giết bang Chot2136
+    # (khong bao gio CliSapDo hay ghi ban vao .claude/.packet_state cua cwd).
+    f_v, _ = _dg_write(c, "a4_v.json", {"total_count": 0, "workflow_runs": []})
+    f_b, _ = _dg_write(c, "a4_b.json", b"{")
+    f_ok, _ = _dg_write(c, "a4_ok.json", _DG2136_PR_REAL)
+    f_p, _ = _dg_write(c, "a4_p.json", {"total_count": 1, "workflow_runs": [_dg_run(902, status="in_progress", conclusion=None)]})
+    f_ns, _ = _dg_write(c, "a4_ns.json", {"total_count": 1, "workflow_runs": [_dg_run(903, status="completed", conclusion="failure")]})
+    harness = """
+import contextlib, io, json, os, socket, subprocess, sys
+from pathlib import Path
+WFLAGS = getattr(os, "O_CREAT", 0) | getattr(os, "O_TRUNC", 0) | getattr(os, "O_WRONLY", 0) | getattr(os, "O_RDWR", 0) | getattr(os, "O_APPEND", 0)
+EXACT = {"os.system", "os.startfile", "os.startfile/2", "os.posix_spawn", "os.fork", "os.spawn",
+         "os.mkdir", "os.rmdir", "os.remove", "os.rename", "os.truncate", "os.link", "os.symlink",
+         "os.chmod", "os.utime", "os.chown", "os.chflags", "os.setxattr", "os.removexattr", "os.mkfifo", "os.mknod"}
+PFX = ("subprocess.", "socket.", "os.exec")
+def is_bad(ev, args):
+    if ev == "open":
+        mode = args[1] if len(args) > 1 else None
+        flags = args[2] if len(args) > 2 else None
+        return (isinstance(mode, str) and any(ch in mode for ch in "wax+")) or (isinstance(flags, int) and bool(flags & WFLAGS))
+    return ev in EXACT or any(ev.startswith(p) for p in PFX)
+imp_seen, seen, phase = [], [], "import"
+def hook(ev, args):
+    if phase == "off":
+        return
+    if not is_bad(ev, args):
+        return
+    if phase == "import":
+        imp_seen.append(ev)
+        return
+    seen.append(ev)
+    raise PermissionError(f"blocked:{ev}")
+sys.addaudithook(hook)
+sys.path.insert(0, sys.argv[1])
+import packet_loop as pl
+phase = "off"
+cases = json.loads(sys.argv[2])
+sd, cwd, outd = Path(sys.argv[3]), Path(sys.argv[4]), Path(sys.argv[5])
+def snap(p):
+    return sorted((str(x.relative_to(p)), x.read_bytes() if x.is_file() else b"<dir>") for x in p.rglob("*"))
+b_sd, b_cwd, b_out = snap(sd), snap(cwd), snap(outd)
+res = []
+for argv, exp_rc in cases:
+    seen.clear()
+    phase = "run"
+    rc, exc_cls = None, None
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            try:
+                rc = pl.main(["--state-dir", str(sd), *argv])
+            except SystemExit as ex:
+                rc = ex.code
+            except BaseException as ex:
+                exc_cls = type(ex).__name__
+    finally:
+        phase = "off"
+    res.append((rc, exp_rc, list(seen), exc_cls))
+seed = outd / "seed.txt"
+seed.write_text("ok", encoding="utf-8")
+probes = [
+    ("open_w", lambda: open(outd / "w.txt", "w")),
+    ("open_rplus", lambda: open(seed, "r+")),
+    ("os_open", lambda: os.open(outd / "o.txt", os.O_WRONLY | os.O_CREAT)),
+    ("mkdir", lambda: os.mkdir(outd / "d1")),
+    ("rmdir", lambda: os.rmdir(outd / "d_none")),
+    ("remove", lambda: os.remove(seed)),
+    ("unlink", lambda: os.unlink(seed)),
+    ("rename", lambda: os.rename(seed, outd / "r.txt")),
+    ("replace", lambda: os.replace(seed, outd / "rp.txt")),
+    ("truncate", lambda: os.truncate(seed, 0)),
+    ("link", lambda: os.link(seed, outd / "lnk.txt")),
+    ("symlink", lambda: os.symlink(seed, outd / "sym.txt")),
+    ("chmod", lambda: os.chmod(seed, 0o600)),
+    ("utime", lambda: os.utime(seed, None)),
+    ("popen", lambda: os.popen("echo hi")),
+    ("subproc_run", lambda: subprocess.run([sys.executable, "-c", "pass"])),
+    ("subproc_popen", lambda: subprocess.Popen([sys.executable, "-c", "pass"])),
+    ("os_system", lambda: os.system("echo hi")),
+    ("socket", lambda: socket.socket()),
+    ("swallow", lambda: (outd / "sw.txt").write_text("x")),
+]
+if hasattr(os, "startfile"):
+    probes.append(("startfile", lambda: os.startfile(str(seed))))
+pos = []
+for label, fn in probes:
+    seen.clear()
+    phase = "run"
+    try:
+        try:
+            fn()
+        except BaseException:
+            pass
+    finally:
+        phase = "off"
+    pos.append((label, list(seen)))
+seed.unlink(missing_ok=True)
+print(json.dumps({
+    "imp_seen": imp_seen,
+    "res": res,
+    "pos": pos,
+    "same": (snap(sd) == b_sd and snap(cwd) == b_cwd and snap(outd) == b_out),
+}))
+"""
+    sd, cwd_d, out_d = c.tmp / "a4_sd", c.tmp / "a4_cwd", c.tmp / "a4_out"
+    for d in (sd, cwd_d, out_d):
+        d.mkdir(parents=True, exist_ok=True)
+    cases_arg = json.dumps([
+        (["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_ok)], 0),
+        (["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_p)], 12),
+        (["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_ns)], 12),
+        (["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_v)], 12),
+        (["doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_b)], 12),
+    ])
+    p = subprocess.run([sys.executable, "-B", "-c", harness, str(c.script.parent), cases_arg, str(sd), str(cwd_d), str(out_d)],
+                       cwd=str(cwd_d), capture_output=True, text=True, check=False, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    if p.returncode != 0:
+        raise CliSapDo(f"a4 harness sap rc={p.returncode}: {p.stderr[-400:]!r}")
+    data = json.loads(p.stdout)
+    # Ghi nhan imp_seen la nhieu nap mo-dun (vi du socket.gethostname cua platform.system() tren Windows),
+    # KHONG tinh vao ket qua main().
+    _chot2136(isinstance(data.get("imp_seen"), list), "thieu imp_seen")
+    _chot2136(data["same"] is True, "thay doi tep trong sd/cwd/outd")
+    for rc, exp_rc, evs, exc_cls in data["res"]:
+        _chot2136(rc == exp_rc and evs == [] and exc_cls is None, f"doc-gate rc={rc}/{exp_rc} audit={evs} exc={exc_cls}")
+    for label, evs in data["pos"]:
+        _chot2136(bool(evs), f"doi chung duong {label} khong bi hook bat")
+    # Cac loi goi CLI truc tiep deu co lap --state-dir tam
+    f_sec, _ = _dg_write(c, "a4_sec.json", {"total_count": 1, "workflow_runs": [
+        _dg_run(901, display_title="SECRET_2136_MARKER", html_url="https://example.invalid/SECRET_2136_MARKER")
+    ]})
+    rc, o, e = _dg_cli(c, ["--state-dir", str(sd), "doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_sec)])
+    _chot2136(rc == 0 and b"SECRET_2136_MARKER" not in o and b"SECRET_2136_MARKER" not in e, "lo payload")
+    for cp in ("cp1252", "cp1258"):
+        rc_v, o_v, e_v = _dg_cli(c, ["--state-dir", str(sd), "doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_v)], env={"PYTHONIOENCODING": cp})
+        ev_txt = e_v.decode("utf-8", errors="strict")
+        _chot2136(rc_v == 12 and o_v == b"" and "VẮNG: doc-gate:" in ev_txt and "KHÔNG ĐO ĐƯỢC:" not in ev_txt, f"cp {cp} vang lech: {ev_txt!r}")
+        rc_b, o_b, e_b = _dg_cli(c, ["--state-dir", str(sd), "doc-gate", "--head", _DG2136_PR_H, "--event", "pull_request", "--workflow-runs", str(f_b)], env={"PYTHONIOENCODING": cp})
+        eb_txt = e_b.decode("utf-8", errors="strict")
+        _chot2136(rc_b == 12 and o_b == b"" and "KHÔNG ĐO ĐƯỢC:" in eb_txt and "VẮNG:" not in eb_txt, f"cp {cp} bad lech: {eb_txt!r}")
+    src_pl = c.script.read_text(encoding="utf-8")
+    for fn_name in ("def _kiem_ci(", "def cmd_kiem_gate(", "def cmd_kiem_merge("):
+        pos = src_pl.find(fn_name)
+        _chot2136(pos >= 0, f"thieu {fn_name}")
+        nxt = src_pl.find("\ndef ", pos + len(fn_name))
+        body = src_pl[pos:nxt if nxt > 0 else len(src_pl)]
+        _chot2136("cmd_doc_gate" not in body and '"doc-gate"' not in body, f"{fn_name} dinh loi tat doc-gate")
+
+def _case2136(fn):
+    def case(c):
+        try:
+            fn(c)
+        except Chot2136:
+            raise
+        except Exception as e:
+            raise CliSapDo(str(e)) from e
+    return case
+
+
+for _t2136, _f2136 in (("a1", _dg2136_a1), ("a2", _dg2136_a2), ("a3", _dg2136_a3), ("a4", _dg2136_a4)):
+    CASES.append(("dg2136_" + _t2136, _case2136(_f2136)))
+
+for _id2136, _tim2136, _thay2136, _ca2136 in [
+    ("lap_co", "if len(a.head) != 1 or len(a.event) != 1 or len(a.workflow_runs) != 1:", "if False:", "a3"),
+    ("abbrev", 'q = sub.add_parser("doc-gate", allow_abbrev=False,', 'q = sub.add_parser("doc-gate", allow_abbrev=True,', "a3"),
+    ("lf_sha", 'if not _DG_SHA_RE.fullmatch(head) or head == "0" * 40:', 'if not re.match(r"^[0-9a-f]{40}$", head) or head == "0" * 40:', "a3"),
+    ("zero_sha", 'if not _DG_SHA_RE.fullmatch(head) or head == "0" * 40:', 'if not _DG_SHA_RE.fullmatch(head):', "a3"),
+    ("event_arg", 'if event not in ("pull_request", "push"):', 'if False:', "a3"),
+    ("dash_path", 'if not wf_path.strip() or wf_path == "-":', 'if not wf_path.strip():', "a3"),
+    ("id_pos", 'type(r.get("id")) is not int or r["id"] <= 0', 'type(r.get("id")) is not int', "a3"),
+    ("bool_int", 'or type(r.get("run_attempt")) is not int or r["run_attempt"] <= 0', 'or not isinstance(r.get("run_attempt"), int) or r["run_attempt"] <= 0', "a3"),
+    ("att_pos", 'or type(r.get("run_attempt")) is not int or r["run_attempt"] <= 0', 'or False', "a3"),
+    ("repo_id", 'or r["repository"].get("full_name") != _DG_REPO', 'or False', "a3"),
+    ("bo_head", 'cung_he = [r for r in runs if r["head_sha"] == head and r["event"] == event]', 'cung_he = [r for r in runs if r["event"] == event]', "a1"),
+    ("bo_event", 'cung_he = [r for r in runs if r["head_sha"] == head and r["event"] == event]', 'cung_he = [r for r in runs if r["head_sha"] == head]', "a1"),
+    ("bo_path", 'ung = [r for r in cung_he if r["path"] == _DG_PATH or r["name"] == _DG_NAME]', 'ung = [r for r in cung_he if r["name"] == _DG_NAME]', "a1"),
+    ("bo_name", 'ung = [r for r in cung_he if r["path"] == _DG_PATH or r["name"] == _DG_NAME]', 'ung = [r for r in cung_he if r["path"] == _DG_PATH]', "a1"),
+    ("ambig", 'if any((r["path"] == _DG_PATH) != (r["name"] == _DG_NAME) for r in ung):', 'if False:', "a1"),
+    ("push_br_chk", 'if any(type(r.get("head_branch")) is not str or not r["head_branch"].strip() for r in ung):', 'if False:', "a1"),
+    ("push_master", 'ung = [r for r in ung if r.get("head_branch") == "master"]', 'pass', "a1"),
+    ("vang_rc0", '_die(RC_GATE, f"VẮNG: doc-gate: không có run gate cho {head} ({event})")', 'return 0', "a3"),
+    ("chon_dau", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    run = ung[0]\n    if "status" not in run', "a1"),
+    ("chon_att", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    run = max(ung, key=lambda r: r["run_attempt"])\n    if "status" not in run', "a1"),
+    ("chon_success", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    run = max([r for r in ung if r.get("conclusion") == "success"] or ung, key=lambda x: x["id"])\n    if "status" not in run', "a1"),
+    ("pend_kl", 'if kl is not None:\n            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: run chưa xong nhưng conclusion khác null")', 'if False:\n            pass', "a2"),
+    ("skip_ok", 'ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)', 'ket, rc = ("success", 0) if kl in ("success", "skipped") else ("non_success", RC_GATE)', "a2"),
+    ("cancel_ok", 'ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)', 'ket, rc = ("success", 0) if kl in ("success", "cancelled") else ("non_success", RC_GATE)', "a2"),
+    ("neutral_ok", 'ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)', 'ket, rc = ("success", 0) if kl in ("success", "neutral") else ("non_success", RC_GATE)', "a2"),
+    ("sai_result", 'ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)', 'ket, rc = ("ok", 0) if kl == "success" else ("non_success", RC_GATE)', "a2"),
+    ("pend_ok", 'ket, rc = "pending", RC_GATE', 'ket, rc = "pending", 0', "a2"),
+    ("mat_rc", '    }, ensure_ascii=False, separators=(",", ":")))\n    return rc', '    }, ensure_ascii=False, separators=(",", ":")))\n    return 0', "a2"),
+    ("bo_hash", '        "status": st, "conclusion": kl, "snapshot_sha256": snap_sha, "result": ket,', '        "status": st, "conclusion": kl, "snapshot_sha256": hashlib.sha256(json.dumps(wr).encode()).hexdigest(), "result": ket,', "a1"),
+    ("ghi_state", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    Path(a.state_dir, "leak2136.txt").write_text("x", encoding="utf-8")\n    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', "a4"),
+    ("ghi_state_nuot", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    try:\n        Path(a.state_dir, "leak2136.txt").write_text("x", encoding="utf-8")\n    except Exception:\n        pass\n    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', "a4"),
+    ("goi_gh", '    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', '    subprocess.run(["gh", "--version"])\n    run = max(ung, key=lambda x: x["id"])\n    if "status" not in run', "a4"),
+    ("in_payload", '        "status": st, "conclusion": kl, "snapshot_sha256": snap_sha, "result": ket,', '        "status": st, "conclusion": kl, "snapshot_sha256": snap_sha, "result": ket, "title": run.get("display_title"),', "a4"),
+    ("k2_loi_tat", 'def cmd_kiem_gate(a, state_dir: Path) -> int:', 'def cmd_kiem_gate(a, state_dir: Path) -> int:\n    _ = cmd_doc_gate', "a4"),
+]:
+    MUTANTS["dg2136_" + _id2136] = (_tim2136, _thay2136, ["dg2136_" + _ca2136])
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -7903,6 +7903,65 @@ class _PacketParser(argparse.ArgumentParser):
         return ns, rest
 
 
+_DG_REPO, _DG_PATH, _DG_NAME = "ducthangho/tra-luat", ".github/workflows/ci.yml", "gate"
+_DG_SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
+_DG_PENDING = frozenset({"queued", "requested", "waiting", "pending", "in_progress"})
+_DG_DONE = frozenset({"success", "failure", "cancelled", "skipped", "neutral", "timed_out", "action_required", "stale", "startup_failure"})
+
+
+def cmd_doc_gate(a, _state_dir: Path) -> int:
+    """#2136: đọc chỉ đọc trạng thái và kết luận của đúng lượt gate trên head SHA từ ảnh chụp Actions."""
+    if len(a.head) != 1 or len(a.event) != 1 or len(a.workflow_runs) != 1:
+        _die(RC_ARG, "doc-gate: mỗi cờ --head, --event, --workflow-runs chỉ được truyền đúng 1 lần")
+    head, event, wf_path = a.head[0], a.event[0], a.workflow_runs[0]
+    if not _DG_SHA_RE.fullmatch(head) or head == "0" * 40:
+        _die(RC_ARG, "doc-gate: --head phải là 40 hex thường ASCII khác toàn 0")
+    if event not in ("pull_request", "push"):
+        _die(RC_ARG, "doc-gate: --event chỉ nhận 'pull_request' hoặc 'push'")
+    if not wf_path.strip() or wf_path == "-":
+        _die(RC_ARG, "doc-gate: --workflow-runs không hợp lệ")
+    wr, snap_sha = _doc_json(wf_path, RC_GATE)
+    if type(wr) not in (dict, list):
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: ảnh phải là object hoặc danh sách trang")
+    runs = _trang_du(wr, "workflow_runs", "KHÔNG ĐO ĐƯỢC: doc-gate workflow_runs")
+    for r in runs:
+        if (type(r.get("id")) is not int or r["id"] <= 0
+                or type(r.get("run_attempt")) is not int or r["run_attempt"] <= 0
+                or type(r.get("head_sha")) is not str or not _DG_SHA_RE.fullmatch(r["head_sha"]) or r["head_sha"] == "0" * 40
+                or type(r.get("repository")) is not dict or r["repository"].get("full_name") != _DG_REPO
+                or any(type(r.get(k)) is not str or not r[k].strip() for k in ("path", "name", "event"))):
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: bản ghi workflow_runs thiếu hoặc sai định danh")
+    cung_he = [r for r in runs if r["head_sha"] == head and r["event"] == event]
+    ung = [r for r in cung_he if r["path"] == _DG_PATH or r["name"] == _DG_NAME]
+    if any((r["path"] == _DG_PATH) != (r["name"] == _DG_NAME) for r in ung):
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: mơ hồ cặp path/name trên head và event đích")
+    if event == "push":
+        if any(type(r.get("head_branch")) is not str or not r["head_branch"].strip() for r in ung):
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: thiếu hoặc sai kiểu head_branch trên ứng viên push")
+        ung = [r for r in ung if r.get("head_branch") == "master"]
+    if not ung:
+        _die(RC_GATE, f"VẮNG: doc-gate: không có run gate cho {head} ({event})")
+    run = max(ung, key=lambda x: x["id"])
+    if "status" not in run or "conclusion" not in run or type(run["status"]) is not str:
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: thiếu hoặc sai kiểu status/conclusion")
+    st, kl = run["status"], run["conclusion"]
+    if st in _DG_PENDING:
+        if kl is not None:
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: run chưa xong nhưng conclusion khác null")
+        ket, rc = "pending", RC_GATE
+    elif st == "completed":
+        if type(kl) is not str or kl not in _DG_DONE:
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: conclusion của run completed ngoài miền hợp lệ")
+        ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)
+    else:
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: status ngoài miền hợp lệ")
+    print(json.dumps({
+        "schema": "gate_readback.v1", "repo": _DG_REPO, "head_sha": head, "event": event,
+        "path": _DG_PATH, "run_id": run["id"], "run_attempt": run["run_attempt"],
+        "status": st, "conclusion": kl, "snapshot_sha256": snap_sha, "result": ket,
+    }, ensure_ascii=False, separators=(",", ":")))
+    return rc
+
 def build_parser() -> argparse.ArgumentParser:
     p = _PacketParser(
         prog="packet_loop.py",
@@ -8204,6 +8263,13 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--root", default=".")
         command.add_argument("--revision", type=int)
         command.add_argument("--generation", type=int)
+    q = sub.add_parser("doc-gate", allow_abbrev=False,
+                       help="#2136: đọc kết luận thực của gate đúng head SHA từ ảnh chụp Actions (chỉ đọc, không state)")
+    q.add_argument("--head", action="append", required=True, help="40 hex thường khác toàn 0 (đúng 1 lần)")
+    q.add_argument("--event", action="append", required=True, help="pull_request hoặc push (đúng 1 lần)")
+    q.add_argument("--workflow-runs", action="append", required=True, help="tệp JSON ảnh chụp actions/runs (đúng 1 lần)")
+    q.set_defaults(fn=cmd_doc_gate)
+
     sub.add_parser("where", help="in thư mục state").set_defaults(fn=cmd_where)
     return p
 

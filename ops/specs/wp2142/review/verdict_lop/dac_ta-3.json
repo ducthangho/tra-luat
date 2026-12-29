@@ -1,0 +1,49 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2142",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "430fcb7aba58fd1e68fe1dc9ad04de9c06714978065a722531f832c60dab18f3",
+  "luc": "2026-12-29T17:10:47Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2142/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "moc-cho-tinh-tu-doi-ten",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "moc-cho-tinh-tu-doi-ten",
+      "finding_ids": ["F01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mo-ta-tu-choi-doi-ten-va-go-worktree",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "moc-cho-tinh-tu-doi-ten",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy m18a, m18b và m18c đều rc 0. m18b xác nhận clone và worktree đổi về tên cũ khi mốc lùi 10 phút và thao tác trả tên thành công. m18c xác nhận mốc xét gỡ lấy từ tên. Mã tại 861–874 không lưu mốc hoàn tất hoặc dấu giữ khi trả tên lỗi hay lượt dừng giữa hai thao tác."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "mo-ta-tu-choi-doi-ten-va-go-worktree",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy m18b rc 0. Worktree khoá và worktree có submodule đã init đều bị từ chối ở bước move. Với tên đủ hạn, worktree khoá báo lỗi và worktree đã init submodule được gỡ. m18a rc 0 khi đổi lại tên worktree thông thường. Đặc tả tách điều kiện của move, đổi lại tên và remove --force."
+    }
+  ]
+}

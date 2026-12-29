@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2141",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "20ed37a187a4325e9cf424b8afc1dfc2b7894107aa98ba1e745287cd9a9ded2f",
+  "luc": "2026-12-29T09:33:56Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2141/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy rewritten-wt, refbisect-wt và refwt-wt trên B/T: B gỡ, T giữ D8.neo cả ba. Tự chạy ba đột biến bỏ ref, đều GIET đúng m14h. T hỏi Git nên không phụ thuộc đường tệp ref."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy nhap và nhap-wt trên B/T: không lưu bản nháp đúng phạm vi chủ kho đã duyệt. m14f/g/h rc 0. Kho con tại <gitdir-worktree>/.git vẫn bị loại cả khi nhận tên và khi nhận chữ ký HEAD+objects ở don_rac.py:669–677,809–812. Bố trí mới chờ điều phối đo."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "doi-cho-wt: B rc 3, T D8.doc rc 0, cả hai còn gitdir. m12m/m12f đạt và may_prune bị giết. m13b trên B lẫn T rc 0 với biên nhận D8.giu, trái lời khai lỗi --giu dừng cả lượt; đường phân loại pathlib và lỗi đọc tar cũng còn hở."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy m14h và bốn đột biến mới, đều phân hạng đúng. Hai tar lk-trong thật sự có lk -> a, nhưng đọc trực tiếp cho thấy manifest.json đã đủ khớp mốc a ngay cả nếu thiếu thành viên lk. Phản chứng cho các biến thể F02/F03 còn thiếu."
+    }
+  ]
+}

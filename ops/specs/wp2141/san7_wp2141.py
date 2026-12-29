@@ -55,6 +55,7 @@ elif k0 in ("rewritten","refbisect"): tep.write_text(DN); g(dich,"commit","-qam"
 elif k0=="nhap": ed=f/"ed.sh"; ed.write_text("#!/bin/sh\necho DUY-NHAT > \"$1\"; exit 1\n"); ed.chmod(0o755); subprocess.run([t.GIT_THAT,"-C",str(dich),"commit","--allow-empty","--edit"],env=dict(E,GIT_EDITOR=str(ed)),capture_output=True); print(Path(g(dich,"rev-parse","--absolute-git-dir").strip(),"COMMIT_EDITMSG").read_text(),file=sys.stderr)
 elif k0=="doi-cho": goc_x=tep.read_text(); tep.write_text(DN); g(dich,"add",tep.name); tep.write_text(goc_x); gd_=Path(g(dich,"rev-parse","--absolute-git-dir").strip()); dich.rename(f/"wt_moi"); os.utime(gd_/"gitdir",(1,1))
 elif k0=="partial": g(k.mc,"config","uploadpack.allowFilter","true"); subprocess.run(["rm","-r",str(dich)],check=True); g(f,"clone","-q","--filter=blob:none","file://"+str(k.mc),dich)
+elif k0=="kho-gd": gd_=Path(g(dich,"rev-parse","--absolute-git-dir").strip()); r=f/"r"; con(r); g(f,"clone","-q","--bare",r,gd_/".git"); subprocess.run(["rm","-r",str(r)],check=True)
 elif k0=="sach": pass
 else: raise SystemExit("?")
 def quet(d):

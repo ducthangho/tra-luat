@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2141"
+revision: 3
+loai: "khac"
+luc: "2026-12-29T09:35:15Z"
+sha: "73efce5bee163cd4bc27a31d3535073650795cf3"
+spec_sha256: "20ed37a187a4325e9cf424b8afc1dfc2b7894107aa98ba1e745287cd9a9ded2f"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2141#issuecomment-8181116390"}]
+phep_do: [{"lenh": "ops/specs/wp2141/san7_wp2141.py kho-gd-wt trên B và r3", "rc": 0, "ket_qua": "B và r3 đều dọn mất kho con tại gitdir/.git"}, {"lenh": "đọc docs/adr/0069-dung-som-vong-va.md Q3, Q4", "rc": 0, "ket_qua": "ba lớp lần thứ năm, hội tụ 0/4 rồi 1/4; quyết: dừng wp2141, đi đường tách, không r4; cách chia hỏi chủ kho riêng"}]
+hoan_tac: "không cần; đặc tả r3 giữ nguyên trong lịch sử"

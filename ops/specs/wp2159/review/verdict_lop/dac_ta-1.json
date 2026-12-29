@@ -1,0 +1,77 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2159",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "c32dd4ef739b10c2358430380380d4556eb0edf1b9b27e2438e33e7c7669b405",
+  "luc": "2026-12-29T16:52:52Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/wp2159/review/dac-ta-1/VERDICT.md (sha256 cde8d5fa2da2b2fa3d5f2c1735a5da48e4a6a6b03541cc4897e309f9934af3b8; launcher run 65b2c10b tren ASUS, rc 0, stdout_sha256 cde8d5fa2da2b2fa3d5f2c1735a5da48e4a6a6b03541cc4897e309f9934af3b8)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "N1",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "muc": "P1"
+    },
+    {
+      "id": "N2",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "muc": "P2"
+    },
+    {
+      "id": "N3",
+      "class_slug": "m2-hop-dong-du-phong-mo-ho",
+      "muc": "P2"
+    },
+    {
+      "id": "N4",
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "muc": "P3"
+    },
+    {
+      "id": "N5",
+      "class_slug": "chua-do-duoc-bo-sot-khe-biet-truoc",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "finding_ids": [
+        "N1",
+        "N2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "m2-hop-dong-du-phong-mo-ho",
+      "finding_ids": [
+        "N3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "finding_ids": [
+        "N4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "chua-do-duoc-bo-sot-khe-biet-truoc",
+      "finding_ids": [
+        "N5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

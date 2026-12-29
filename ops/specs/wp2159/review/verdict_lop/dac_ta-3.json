@@ -1,0 +1,95 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2159",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "5084170468f99cf786a277c41755a20433b7fed95275e692126e301f438f3df9",
+  "luc": "2026-12-29T17:09:23Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/wp2159/review/dac-ta-3/VERDICT.md (sha256 644d6af731668efb1b63c60636071da91cab6bbcef3cb76b26cd2d46c550ca1a; launcher run 73fd30bc tren ASUS, rc 0, stdout_sha256 644d6af731668efb1b63c60636071da91cab6bbcef3cb76b26cd2d46c550ca1a)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "N7",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "muc": "P2"
+    },
+    {
+      "id": "F10",
+      "class_slug": "du-phong-tu-do-khoa-sau-thu-hoi-pid",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "giao-dien-helper-moi-chua-khai",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "finding_ids": [
+        "N7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "m2-hop-dong-du-phong-mo-ho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "du-phong-tu-do-khoa-sau-thu-hoi-pid",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "giao-dien-helper-moi-chua-khai",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "N3",
+      "class_slug": "m2-hop-dong-du-phong-mo-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong N6/N8/N9 dong lop m2"
+    },
+    {
+      "finding_id_truoc": "N6",
+      "class_slug": "m2-hop-dong-du-phong-mo-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong N6"
+    },
+    {
+      "finding_id_truoc": "N7",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong N7 (sinh F10)"
+    },
+    {
+      "finding_id_truoc": "N8",
+      "class_slug": "m2-hop-dong-du-phong-mo-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong N8"
+    },
+    {
+      "finding_id_truoc": "N9",
+      "class_slug": "m2-hop-dong-du-phong-mo-ho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong N9"
+    }
+  ]
+}

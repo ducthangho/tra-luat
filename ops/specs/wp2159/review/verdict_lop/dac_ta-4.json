@@ -1,0 +1,69 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2159",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "4f78afa22b469f64243bfb8375084833ae12bb9ef6cd4682005ab870cc494c9e",
+  "luc": "2026-12-29T17:14:50Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/wp2159/review/dac-ta-4/VERDICT.md (sha256 34634e3b916cff8ef2b1c8d77f0177052f87e1105bff93c22d366509ce966699; launcher run b6a714d8 tren ASUS, rc 0, stdout_sha256 34634e3b916cff8ef2b1c8d77f0177052f87e1105bff93c22d366509ce966699)",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "N10",
+      "class_slug": "ghi-bu-tam-chot-dict-tam-thoi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "du-phong-tu-do-khoa-sau-thu-hoi-pid",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "giao-dien-helper-moi-chua-khai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ghi-bu-tam-chot-dict-tam-thoi",
+      "finding_ids": [
+        "N10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "N7",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 4, bang doi chieu, dong F10 (dong hoan toan nhanh B1/B2)"
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "du-phong-tu-do-khoa-sau-thu-hoi-pid",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 4, bang doi chieu, dong F10"
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "giao-dien-helper-moi-chua-khai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 4, bang doi chieu, dong F11"
+    }
+  ]
+}

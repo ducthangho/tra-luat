@@ -823,21 +823,30 @@ def phuc_hoi_hai_ban(goi_id, kho1, kho2):
     return {"hop_le": False, "trang_thai": "chan-ket-luan", "da_phuc_hoi": False, "canh_bao": [], "loi": [f"kho1:{e1}", f"kho2:{e2}"], "du_lieu": None}
 
 # ---------------------------------------------------------------- P5b (#2006)
+from datetime import datetime as _dt
+from decimal import Decimal as _Dec, InvalidOperation as _DecErr
 _KHOA_MT_BB = frozenset({"os", "python", "git", "cong_cu", "mount", "locale", "seed", "cache", "trang_thai_dau", "timeout", "provenance"})
 _TRANG_THAI_CAP = frozenset({"qua", "giet_that", "tin_dung_gia", "bo_qua"})
 _PHI_B_KHOA = ("phi_lap_ban_do", "phi_trace", "phi_khoa", "phi_kiem_kh", "phi_hien_vat", "phi_co_lap_dieu_phoi")
-_RE_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+_MAX_GIAY = _Dec("1e12")
 
-def _la_giay_p5b(v):
-    if isinstance(v, bool) or not isinstance(v, (int, float)): return False
-    try: f = float(v)
-    except OverflowError: return False
-    return math.isfinite(f) and 0.0 <= f <= 1e12
+def _dec_giay(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)): return None
+    if isinstance(v, float) and not math.isfinite(v): return None
+    try: d = _Dec(str(v))
+    except (_DecErr, ValueError): return None
+    return d if d.is_finite() and 0 <= d <= _MAX_GIAY else None
+
+def _doc_utc(s):
+    if not _la_chuoi(s) or len(s) != 20 or not s.endswith("Z"): return None
+    try: return _dt.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError: return None
 
 def _kiem_khoa_mt(k):
+    d = _dec_giay(k.get("timeout")) if isinstance(k, dict) else None
     return (isinstance(k, dict) and set(k) == _KHOA_MT_BB
             and all(_la_chuoi(k[x]) for x in _KHOA_MT_BB - {"timeout"})
-            and _la_giay_p5b(k["timeout"]) and float(k["timeout"]) > 0.0)
+            and d is not None and d > 0)
 
 def _bam_ke_hoach(kh):
     return _bam({k: kh[k] for k in kh if k != "bam_ke_hoach"})
@@ -913,8 +922,9 @@ def doi_chieu_ab(ke_hoach, b_kq, a_du, a_phay, ap_cap, neo_nguon, khoa_mt_sau, g
     loi = []
     if not isinstance(neo_ke_hoach, dict) or not _la_hex(_RE_HEX64)(neo_ke_hoach.get("bam_ke_hoach")) or not _la_hex(_RE_HEX64)(neo_ke_hoach.get("bam_goi")) or not _la_hex(_RE_HEX64)(neo_ke_hoach.get("khoa_mt_bam")) or not isinstance(neo_ke_hoach.get("chot_ky_vong"), dict):
         loi.append("neo-ke-hoach-khong-hop-le")
-    elif not (_la_chuoi(neo_ke_hoach.get("thoi_diem_khoa_utc")) and _la_chuoi(neo_ke_hoach.get("thoi_diem_mo_aa_utc")) and _RE_UTC.fullmatch(neo_ke_hoach["thoi_diem_khoa_utc"]) and _RE_UTC.fullmatch(neo_ke_hoach["thoi_diem_mo_aa_utc"]) and neo_ke_hoach["thoi_diem_khoa_utc"] < neo_ke_hoach["thoi_diem_mo_aa_utc"]):
-        loi.append("mo-ket-qua-truoc-khoa")
+    else:
+        tk, tm = _doc_utc(neo_ke_hoach.get("thoi_diem_khoa_utc")), _doc_utc(neo_ke_hoach.get("thoi_diem_mo_aa_utc"))
+        if tk is None or tm is None or not (tk < tm): loi.append("mo-ket-qua-truoc-khoa")
     if not isinstance(ke_hoach, dict) or ke_hoach.get("nhan") != "bong_chon_ca" or ke_hoach.get("khong_do_du_ban_kinh") is not True:
         loi.append("ke-hoach-khong-hop-le")
     else:
@@ -935,32 +945,37 @@ def doi_chieu_ab(ke_hoach, b_kq, a_du, a_phay, ap_cap, neo_nguon, khoa_mt_sau, g
         if b_kq.get("nen") != "xanh" or b_kq.get("tien_kiem") is not True or b_kq.get("bo_qua_moi_truong") is not False or b_kq.get("rc") != 0:
             loi.append("b-nen-do")
     man = goi_ban_do["thanh_phan"]["manifest"] if isinstance(goi_ban_do, dict) and isinstance(goi_ban_do.get("thanh_phan"), dict) and isinstance(goi_ban_do["thanh_phan"].get("manifest"), dict) else None
+    man_ca = man.get("ca") if isinstance(man, dict) else None
+    man_ok = isinstance(man, dict) and isinstance(man.get("dot_bien"), dict) and isinstance(man_ca, list) and all(isinstance(x, str) for x in man_ca)
     ap_mut = {}
     if isinstance(a_phay, dict) and isinstance(a_phay.get("manh"), list):
         for m in a_phay["manh"]:
             if isinstance(m, dict) and isinstance(m.get("dot_bien"), list):
                 for db in m["dot_bien"]:
-                    if isinstance(db, dict) and _la_chuoi(db.get("ten")) and _la_chuoi(db.get("dich")): ap_mut[db["ten"]] = db["dich"]
+                    if isinstance(db, dict) and _la_chuoi(db.get("ten")) and _la_chuoi(db.get("dich")):
+                        if db["ten"] in ap_mut: loi.append(f"mutant-trung:{db['ten']}")
+                        else: ap_mut[db["ten"]] = db["dich"]
     kh_m = ke_hoach.get("ke_hoach") if isinstance(ke_hoach, dict) else None
     b_m = b_kq.get("ket_qua") if isinstance(b_kq, dict) else None
     chot_kv = neo_ke_hoach.get("chot_ky_vong") if isinstance(neo_ke_hoach, dict) and isinstance(neo_ke_hoach.get("chot_ky_vong"), dict) else {}
-    if isinstance(kh_m, dict) and kh_m and isinstance(b_m, dict) and isinstance(ap_cap, dict) and isinstance(man, dict) and isinstance(man.get("dot_bien"), dict) and ap_mut:
+    if man_ok and isinstance(kh_m, dict) and kh_m and isinstance(b_m, dict) and isinstance(ap_cap, dict) and ap_mut:
+        if isinstance(a_phay, dict) and man_ca != a_phay.get("danh_sach_ca"): loi.append("thu-tu-ca-a-phay-lech")
         if not (set(kh_m) == set(man["dot_bien"]) == set(ap_mut) == set(b_m) == set(ap_cap)):
             loi.append("tap-mutant-lech")
         for m_id in sorted(set(kh_m) & set(man["dot_bien"]) & set(ap_mut)):
-            m_kh, b_ds, ap_m = kh_m.get(m_id), b_m.get(m_id), ap_cap.get(m_id)
-            if not isinstance(m_kh, dict) or not isinstance(m_kh.get("cap"), list) or not all(isinstance(x, dict) and _la_chuoi(x.get("ca")) and x.get("tinh_trang") in ("da_chay", "khong_chay") for x in m_kh["cap"]):
+            m_kh, b_ds, ap_m, m_def = kh_m.get(m_id), b_m.get(m_id), ap_cap.get(m_id), man["dot_bien"].get(m_id)
+            if not isinstance(m_def, dict) or not isinstance(m_kh, dict) or not isinstance(m_kh.get("cap"), list) or not all(isinstance(x, dict) and _la_chuoi(x.get("ca")) and x.get("tinh_trang") in ("da_chay", "khong_chay") for x in m_kh["cap"]):
                 loi.append(f"ke-hoach-cap-hong:{m_id}"); continue
             dich = m_kh.get("dich")
-            if dich != man["dot_bien"][m_id].get("dich") or dich != ap_mut[m_id]: loi.append(f"dich-mutant-lech:{m_id}")
-            if [x["ca"] for x in m_kh["cap"]] != man.get("ca"): loi.append(f"kiem-ke-ca-lech:{m_id}")
+            if dich != m_def.get("dich") or dich != ap_mut[m_id]: loi.append(f"dich-mutant-lech:{m_id}")
+            if [x["ca"] for x in m_kh["cap"]] != man_ca: loi.append(f"kiem-ke-ca-lech:{m_id}")
             if not isinstance(b_ds, list) or not isinstance(ap_m, dict):
                 loi.append(f"thieu-ket-qua:{m_id}"); continue
             giu_id = [x["ca"] for x in m_kh["cap"] if x["tinh_trang"] == "da_chay"]
             bo_id = [x["ca"] for x in m_kh["cap"] if x["tinh_trang"] == "khong_chay"]
             if [x.get("ca") if isinstance(x, dict) else None for x in b_ds] != giu_id:
                 loi.append(f"thu-tu-hoac-id-lech:{m_id}"); continue
-            if set(ap_m) != set(man["ca"]): loi.append(f"ap-cap-thieu-hoac-thua:{m_id}")
+            if set(ap_m) != set(man_ca): loi.append(f"ap-cap-thieu-hoac-thua:{m_id}")
             dich_chet, chot_mong = False, chot_kv.get(m_id)
             for item in b_ds:
                 c, tt, chot, ld, lb = item.get("ca"), item.get("trang_thai"), item.get("chot"), item.get("ly_do"), item.get("log_bam")
@@ -987,10 +1002,10 @@ def doi_chieu_ab(ke_hoach, b_kq, a_du, a_phay, ap_cap, neo_nguon, khoa_mt_sau, g
 
 def _trung_vi(ds):
     sap = sorted(ds); n = len(sap)
-    return round(sap[n // 2] if n % 2 else (sap[n // 2 - 1] + sap[n // 2]) / 2.0, 9)
+    return sap[n // 2] if n % 2 else (sap[n // 2 - 1] + sap[n // 2]) / _Dec(2)
 
 def tinh_loi_ich_rong(so_mau):
-    """Tính lợi ích ròng A/B theo từng nhóm (đủ phí, fallback -x trực tiếp, đủ 8 mảnh+gom cùng attempt, có hit, AB/BA, tổng>0 & trung vị>0)."""
+    """Tính lợi ích ròng A/B chính xác bằng Decimal theo từng nhóm (đủ phí, fallback -x, 8 mảnh+gom cùng attempt, có hit, AB/BA, tổng>0 & trung vị>0)."""
     if not isinstance(so_mau, list) or not so_mau:
         return {"de_nghi_nghien_cuu": False, "trang_thai": "chua-du-du-lieu", "tong_loi_ich": 0.0, "trung_vi": 0.0, "so_mau": 0, "thu_tu": [], "co_hit": False, "loi_ich_tung_mau": [], "loi": ["thieu-so-mau"]}
     loi, seen_id, seen_rj, thu_tu_set, li_ds, theo_nhom, co_hit_any = [], set(), set(), set(), [], {}, False
@@ -1004,7 +1019,8 @@ def tinh_loi_ich_rong(so_mau):
         rj = (s["run"], s["attempt"], s["job"])
         if rj in seen_rj: loi.append(f"nhan-doi-job:{sid}"); continue
         seen_rj.add(rj)
-        if s.get("manh_du") != list(range(8)): loi.append(f"thieu-manh:{sid}")
+        md = s.get("manh_du")
+        if not isinstance(md, list) or len(md) != 8 or any(type(x) is not int for x in md) or md != list(range(8)): loi.append(f"thieu-manh:{sid}")
         am = s.get("attempt_manh")
         if not isinstance(am, list) or len(am) != 8 or any(type(x) is not int or x != s["attempt"] for x in am) or type(s.get("gom_attempt")) is not int or s.get("gom_attempt") != s["attempt"]:
             loi.append(f"tron-attempt:{sid}")
@@ -1019,24 +1035,21 @@ def tinh_loi_ich_rong(so_mau):
         if s.get("du_toan_ky") is False or s.get("da_luu_hai_ban") is False: loi.append(f"chua-du-ky:{sid}")
         if s.get("an_toan_hop_le") is False: loi.append(f"sai-an-toan:{sid}")
         if s.get("fallback_do_an_toan") is True: loi.append(f"fallback-an-toan:{sid}")
-        if not all(_la_giay_p5b(s.get(k)) for k in ("a_giay", "b_chay_giay", "phi_gom_a", *_PHI_B_KHOA)):
-            loi.append(f"thieu-chi-phi:{sid}"); continue
-        phi_them = sum(float(s[k]) for k in _PHI_B_KHOA)
-        a_g, b_c = float(s["a_giay"]), float(s["b_chay_giay"])
-        li = round(-(b_c + phi_them), 9) if s.get("fallback") is True else round(a_g - (b_c + phi_them), 9)
-        if not math.isfinite(li): loi.append(f"chi-phi-tran:{sid}"); continue
+        vals = {k: _dec_giay(s.get(k)) for k in ("a_giay", "b_chay_giay", "phi_gom_a", *_PHI_B_KHOA)}
+        if any(v is None for v in vals.values()): loi.append(f"thieu-chi-phi:{sid}"); continue
+        phi_them = sum((vals[k] for k in _PHI_B_KHOA), _Dec(0))
+        li = -(vals["b_chay_giay"] + phi_them) if s.get("fallback") is True else (vals["a_giay"] - vals["b_chay_giay"] - phi_them)
         li_ds.append(li)
         nh = theo_nhom.setdefault(s["nhom"], {"tt": set(), "li": [], "hit": False})
         if s.get("thu_tu") in ("AB", "BA"): nh["tt"].add(s["thu_tu"])
         nh["li"].append(li)
         if s.get("co_hit") is True: nh["hit"] = True; co_hit_any = True
-    tong = round(sum(li_ds), 9) if li_ds else 0.0
-    tv = _trung_vi(li_ds) if li_ds else 0.0
-    if not (math.isfinite(tong) and math.isfinite(tv)): loi.append("chi-phi-tran-tong")
+    tong = sum(li_ds, _Dec(0)) if li_ds else _Dec(0)
+    tv = _trung_vi(li_ds) if li_ds else _Dec(0)
     nhom_ok = bool(theo_nhom)
     for ten_nh, d_nh in sorted(theo_nhom.items()):
         if not ({"AB", "BA"} <= d_nh["tt"]): loi.append(f"thieu-hai-thu-tu-ab-ba:{ten_nh}"); nhom_ok = False
-        if not d_nh["hit"] or sum(d_nh["li"]) <= 0 or _trung_vi(d_nh["li"]) <= 0: nhom_ok = False
+        if not d_nh["hit"] or sum(d_nh["li"], _Dec(0)) <= 0 or _trung_vi(d_nh["li"]) <= 0: nhom_ok = False
     de_nghi = (not loi) and bool(li_ds) and nhom_ok and co_hit_any and (tong > 0) and (tv > 0)
     if de_nghi:
         tt = "de-nghi-nghien-cuu"
@@ -1046,7 +1059,7 @@ def tinh_loi_ich_rong(so_mau):
         tt = "khong-co-hit"
     else:
         tt = "tu-choi-giu-du"
-    return {"de_nghi_nghien_cuu": de_nghi, "trang_thai": tt, "tong_loi_ich": tong if math.isfinite(tong) else 0.0, "trung_vi": tv if math.isfinite(tv) else 0.0, "so_mau": len(li_ds), "thu_tu": sorted(thu_tu_set), "co_hit": co_hit_any, "loi_ich_tung_mau": li_ds, "loi": loi}
+    return {"de_nghi_nghien_cuu": de_nghi, "trang_thai": tt, "tong_loi_ich": float(tong), "trung_vi": float(tv), "so_mau": len(li_ds), "thu_tu": sorted(thu_tu_set), "co_hit": co_hit_any, "loi_ich_tung_mau": [float(x) for x in li_ds], "loi": loi}
 
 
 # ---------------------------------------------------------------- tự kiểm
@@ -1678,30 +1691,41 @@ def r01_p2006():
     b6 = json.loads(_chuan(b_kq)); b6["nen"] = "do"
     _dam("b-nen-do" in doi_chieu_ab(kh, b6, a, ap, ap_cap, neo, kmt, goi, nkh)["loi"], "nen do")
     _dam("khoa-mt-lech" in doi_chieu_ab(kh, b_kq, a, ap, ap_cap, neo, dict(kmt, seed="99"), goi, nkh)["loi"], "ghi de khoa mt")
-    # F07: đầu vào xấu không ném TypeError/OverflowError
+    # F07 + R2-F04: đầu vào xấu / manifest hỏng không ném TypeError/AttributeError/OverflowError
     b7 = json.loads(_chuan(b_kq)); b7["ket_qua"]["db_0"][0]["trang_thai"] = []
     _dam(not doi_chieu_ab(kh, b7, a, ap, ap_cap, neo, kmt, goi, nkh)["hop_le"], "F07 trang_thai=[]")
     kh_n = json.loads(_chuan(kh)); kh_n["ke_hoach"]["db_0"]["cap"] = None
     _dam(not doi_chieu_ab(kh_n, b_kq, a, ap, ap_cap, neo, kmt, goi, nkh)["hop_le"], "F07 cap=None")
+    for sua_m in (lambda g: g["thanh_phan"]["manifest"].__setitem__("ca", None), lambda g: g["thanh_phan"]["manifest"]["dot_bien"].__setitem__("db_0", None)):
+        gm = json.loads(_chuan(goi)); sua_m(gm); rm = doi_chieu_ab(kh, b_kq, a, ap, ap_cap, neo, kmt, gm, nkh)
+        _dam(not rm["hop_le"] and rm["fallback_du"], "R2-F04 manifest hong phai fallback")
     goi_ov = json.loads(_chuan(goi)); goi_ov["thanh_phan"]["phi_quan_sat"]["a_s"] = 10**400
     _dam(lap_ke_hoach_chon(goi_ov, kmt)["fallback"], "F07 10**400 khong OverflowError")
+    # R2-F01: đảo danh_sach_ca ở cả A & A' hoặc nhân đôi db_0 trong mảnh 0 ở cả A & A' phải bị chặn
+    ad, apd = json.loads(_chuan(a)), json.loads(_chuan(ap)); ad["danh_sach_ca"].reverse(); apd["danh_sach_ca"].reverse(); ad["bam"] = _bam_du(ad); apd["bam"] = _bam_du(apd)
+    _dam("thu-tu-ca-a-phay-lech" in doi_chieu_ab(kh, b_kq, ad, apd, ap_cap, neo, kmt, goi, nkh)["loi"], "R2-F01 dao danh_sach_ca")
+    a_dup, ap_dup = _fx_du(neo, manh_sua={0: lambda m: m["dot_bien"].append(dict(m["dot_bien"][0]))}), _fx_du(neo, manh_sua={0: lambda m: m["dot_bien"].append(dict(m["dot_bien"][0]))}, phi_quan_sat={"giay": 1.0})
+    _dam("mutant-trung:db_0" in doi_chieu_ab(kh, b_kq, a_dup, ap_dup, ap_cap, neo, kmt, goi, nkh)["loi"], "R2-F01 nhan doi mutant")
     _dam(bool(kiem_duong_du(b_kq, neo)), "tap con B vao bo nhan du phai do")
 
 def r02_p2006():
-    """Ngưỡng tổng > 0 và trung vị > 0 nghiêm ngặt, đảo AB/BA theo từng nhóm F05, chặt cờ/attempt F06, chặn thiếu mảnh/trộn attempt/nhân đôi job/bỏ phí trace/B chậm sau phí, tách no-hit."""
+    """Ngưỡng tổng > 0 và trung vị > 0 nghiêm ngặt, đảo AB/BA theo từng nhóm F05/R2-F02, chặt cờ/attempt/manh_du F06/R2-F06, chặn thiếu mảnh/trộn attempt/nhân đôi job/bỏ phí trace/B chậm sau phí, tách no-hit."""
     def chay(ds, tt=("AB", "BA", "AB")): return tinh_loi_ich_rong([_fx_mau_p5b(i, tt[i], v) for i, v in enumerate(ds)])
     r_ok = chay([1, 2, 3])
     _dam(r_ok["de_nghi_nghien_cuu"] and r_ok["tong_loi_ich"] == 6.0 and r_ok["trung_vi"] == 2.0, f"r_ok: {r_ok}")
     _dam(not chay([1, 2, 3], ("AB", "AB", "AB"))["de_nghi_nghien_cuu"], "chi AB phai tu choi")
     for ds in ([-5, -4, 12], [-12, 4, 5], [-3, 0, 4], [-3, 1, 2]):
         _dam(not chay(ds)["de_nghi_nghien_cuu"], f"nguong {ds} phai tu choi")
-    # F05: trộn nhóm X chỉ AB + Y chỉ BA; no-hit có lợi ích dương vẫn phải khong-co-hit
+    # F05 + R2-F02: trộn nhóm X/Y, nhóm tổng 0 do float (0.1+0.2-0.3), no-hit dương
     _dam(not tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 1, nhom="X"), _fx_mau_p5b(1, "BA", 2, nhom="Y")])["de_nghi_nghien_cuu"], "F05 tron nhom")
+    m_z = [_fx_mau_p5b(i, ("AB", "BA", "AB")[i], v, nhom="0") for i, v in enumerate((1, 2, 3))] + [_fx_mau_p5b(i + 3, ("AB", "BA", "AB")[i], v, nhom="1") for i, v in enumerate((0.1, 0.2, -0.3))]
+    _dam(not tinh_loi_ich_rong(m_z)["de_nghi_nghien_cuu"], "R2-F02 nhom tong 0")
     r_nh_pos = tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 1, co_hit=False), _fx_mau_p5b(1, "BA", 2, co_hit=False)])
     _dam(not r_nh_pos["de_nghi_nghien_cuu"] and r_nh_pos["trang_thai"] == "khong-co-hit", f"F05 no-hit duong: {r_nh_pos}")
-    # F06: attempt_manh=None, fallback=1 phải bị chặn
+    # F06 + R2-F06: attempt_manh=None, fallback=1, manh_du chứa bool phải bị chặn
     _dam(not tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 2, attempt_manh=None), _fx_mau_p5b(1, "BA", 2)])["de_nghi_nghien_cuu"], "F06 attempt_manh=None")
     _dam(not tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 2, fallback=1), _fx_mau_p5b(1, "BA", 2)])["de_nghi_nghien_cuu"], "F06 fallback=1")
+    _dam(not tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 2, manh_du=[False, True, 2, 3, 4, 5, 6, 7]), _fx_mau_p5b(1, "BA", 2)])["de_nghi_nghien_cuu"], "R2-F06 manh_du bool")
     # Bỏ mảnh, trộn attempt, nhân đôi job, thiếu phí trace, B nhanh chạy nhưng chậm sau phí
     _dam(any("thieu-manh" in e for e in tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 5, manh_du=list(range(7))), _fx_mau_p5b(1, "BA", 5)])["loi"]), "bo manh")
     _dam(any("tron-attempt" in e for e in tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 5, attempt_manh=[1, 1, 2, 1, 1, 1, 1, 1]), _fx_mau_p5b(1, "BA", 5)])["loi"]), "tron attempt")
@@ -1724,7 +1748,7 @@ def r03_p2006():
         _dam(not rx["hop_le"] and rx["fallback_du"] and ma in rx["loi"], f"r03 {ma}: {rx}")
 
 def r04_p2006():
-    """A/B chạy bằng nhau nhưng chỉ A có gom thật không tạo lãi; fallback lỗ đúng -x (kể cả a_giay lớn F08); chặn tràn 1e308 F08."""
+    """A/B chạy bằng nhau nhưng chỉ A có gom thật không tạo lãi; fallback lỗ đúng -x (F08); nhánh thường không triệt tiêu phí nhỏ (R2-F03); chặn tràn 1e308."""
     m_gom = [_fx_mau_p5b(0, "AB", 0, a_giay=100.0, b_chay_giay=100.0, phi_gom_a=15.0, phi_lap_ban_do=0, phi_trace=0, phi_khoa=0, phi_kiem_kh=0, phi_hien_vat=0, phi_co_lap_dieu_phoi=0),
              _fx_mau_p5b(1, "BA", 0, a_giay=100.0, b_chay_giay=100.0, phi_gom_a=15.0, phi_lap_ban_do=0, phi_trace=0, phi_khoa=0, phi_kiem_kh=0, phi_hien_vat=0, phi_co_lap_dieu_phoi=0)]
     rg = tinh_loi_ich_rong(m_gom)
@@ -1733,6 +1757,8 @@ def r04_p2006():
             _fx_mau_p5b(1, "BA", 0, fallback=True, a_giay=1e12, b_chay_giay=3.0, phi_lap_ban_do=2.0, phi_trace=1.0, phi_khoa=0.5, phi_kiem_kh=0.5, phi_hien_vat=0.5, phi_co_lap_dieu_phoi=0.5)]
     rfb = tinh_loi_ich_rong(m_fb)
     _dam(not rfb["de_nghi_nghien_cuu"] and rfb["loi_ich_tung_mau"] == [-8.0, -8.0] and rfb["tong_loi_ich"] == -16.0, f"F08 fallback -x: {rfb}")
+    r_c = tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 0, a_giay=10**12, b_chay_giay=10**12 - 5, phi_trace=1.50001), _fx_mau_p5b(1, "BA", 0.000002), _fx_mau_p5b(2, "AB", 0.000002)])
+    _dam(not r_c["de_nghi_nghien_cuu"] and r_c["tong_loi_ich"] < 0, f"R2-F03 triet tieu float: {r_c}")
     r_ov = tinh_loi_ich_rong([_fx_mau_p5b(0, "AB", 0, a_giay=1e308, b_chay_giay=1.0), _fx_mau_p5b(1, "BA", 0, a_giay=1e308, b_chay_giay=1.0)])
     _dam(not r_ov["de_nghi_nghien_cuu"] and r_ov["trang_thai"] == "chua-du-du-lieu", f"F08 1e308: {r_ov}")
 
@@ -1758,20 +1784,19 @@ def r05_p2006():
         _dam(not phuc_hoi_hai_ban("p5b-03", k1, k2)["hop_le"], "chua xac nhan .ok")
 
 def r06_p2006():
-    """F01 dùng anh_xa P5a2 (phu_thuoc giữ đủ ca), F03 chặn sửa+băm lại kế hoạch & mở trước khóa, giữ chuỗi ghi-đọc, chỉ bỏ ca độc lập & CLI bong-chon-ca."""
+    """F01 dùng anh_xa P5a2 (phu_thuoc giữ đủ ca), F03+R2-F05 chặn sửa+băm lại kế hoạch & mốc UTC sai/mở trước khóa, giữ chuỗi ghi-đọc, chỉ bỏ ca độc lập & CLI bong-chon-ca."""
     neo, a, ap, goi, kmt, tinh = _fx_p5b_goi()
     kh = lap_ke_hoach_chon(goi, kmt, chung_cu_tinh=tinh); b_kq, ap_cap, nkh = _fx_b_va_ap(kh)
     cap_map = {x["ca"]: x["tinh_trang"] for x in kh["ke_hoach"]["db_0"]["cap"]}
     _dam(cap_map["ca_0_dich"] == "da_chay" and cap_map["ca_0_phu"] == "da_chay" and cap_map["ca_7_phu"] == "khong_chay", f"giu chuoi ghi-doc: {cap_map}")
-    # F01: thêm phu_thuoc=["w.txt"] vào db_0 -> ánh xạ P5a2 giữ thêm toàn bộ ca đọc w.txt (ca_1_phu..ca_7_phu), chứng cứ tĩnh không được loại
     _, _, _, goi_pt, _, tinh_pt = _fx_p5b_goi(extra_db0={"phu_thuoc": ["w.txt"]})
     kh_pt = lap_ke_hoach_chon(goi_pt, kmt, chung_cu_tinh=tinh_pt)
-    _dam(all(x["tinh_trang"] == "da_chay" for x in kh_pt["ke_hoach"]["db_0"]["cap"] if x["ca"].endswith("_phu") or x["ca"] == "ca_0_dich"), f"F01 phu_thuoc phai giu ca doc w.txt: {kh_pt['ke_hoach']['db_0']}")
-    # F03: sửa kế hoạch + băm lại cả ke_hoach lẫn B vẫn bị neo_ke_hoach chặn; mốc thời gian mở trước khóa bị chặn
+    _dam(all(x["tinh_trang"] == "da_chay" for x in kh_pt["ke_hoach"]["db_0"]["cap"] if x["ca"].endswith("_phu") or x["ca"] == "ca_0_dich"), "F01 phu_thuoc")
     kh_r = json.loads(_chuan(kh)); kh_r["ke_hoach"] = {}; kh_r["bam_ke_hoach"] = _bam_ke_hoach(kh_r)
     b_r = json.loads(_chuan(b_kq)); b_r["bam_ke_hoach"] = kh_r["bam_ke_hoach"]; b_r["ket_qua"] = {}
-    _dam("neo-ke-hoach-lech" in doi_chieu_ab(kh_r, b_r, a, ap, {}, neo, kmt, goi, nkh)["loi"], "F03 bam lai phai bi chan")
-    _dam("mo-ket-qua-truoc-khoa" in doi_chieu_ab(kh, b_kq, a, ap, ap_cap, neo, kmt, goi, dict(nkh, thoi_diem_mo_aa_utc="2026-12-29T09:59:00Z"))["loi"], "F03 mo truoc khoa")
+    _dam("neo-ke-hoach-lech" in doi_chieu_ab(kh_r, b_r, a, ap, {}, neo, kmt, goi, nkh)["loi"], "F03 bam lai")
+    for utc_bad in ("2026-12-29T09:59:00Z", "2026-02-31T99:99:99Z"):
+        _dam("mo-ket-qua-truoc-khoa" in doi_chieu_ab(kh, b_kq, a, ap, ap_cap, neo, kmt, goi, dict(nkh, thoi_diem_mo_aa_utc=utc_bad))["loi"], f"R2-F05 {utc_bad}")
     with tempfile.TemporaryDirectory(prefix="g5_p5b_cli_") as tmp:
         t = Path(tmp)
         (t / "so.json").write_bytes(_chuan([_fx_mau_p5b(0, "AB", 1), _fx_mau_p5b(1, "BA", 2), _fx_mau_p5b(2, "AB", 3)]))

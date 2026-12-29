@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-CHI-THEM-LY-DO-GIU",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "1c1f8ae613e1c28b6a43a6cb4d1af86b7bfdc859c1beb7396c8adf1cdfc20116",
+  "luc": "2026-12-29T18:13:22Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_doc_lap.jsonl:1-5: các phản chứng gốc lặp, alias, gitdir phụ thuộc và K8 nay đều dừng r3 rc3, giữ các mục sau; đối chứng dọn hết. Nhưng /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/thoi-gian-that.jsonl:2-5: cùng trạng thái/cùng mốc giờ đầu, clock tiến theo thời gian thực; nền giữ clone D8.tuoi, r3 xoá, cả hai rc0, tái hiện 3/3. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/bien-thoi-gian.jsonl:2,6,10: thêm ba biểu hiện ở thư mục thường, sao lưu 90 ngày, hạn lease; không tác nhân sửa kho. Giờ ghim và ngoài biên cho kết quả giống nhau. Ba điều ở spec:29-33 không bảo đảm P với chốt đọc giờ hiện tại."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/t4.log:1: T4 rc0,104 ca,81 có gọi,177 giống,28 dừng sớm,91 áp dụng thật,284 thứ xoá,không lỗi không đo được. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/t4a.log:1-9: 9/9 đúng rc, gồm mutant giữ thư mục/nhánh rồi tiếp tục và lỗi trước lời gọi/không gọi; runner rc0. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_doc_lap.jsonl:24-52:21 mutant mới GIET và8 tự kiểm TIN_DUNG_GIA. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/t4-clock.log:1: bổ sung ca sát ngưỡng của C01, thước trả rc3 với clock_boundary, hai công cụ rc0 và khong_do_duoc=[]; thước đã quan sát được khác biệt áp dụng thực tế."
+    }
+  ]
+}

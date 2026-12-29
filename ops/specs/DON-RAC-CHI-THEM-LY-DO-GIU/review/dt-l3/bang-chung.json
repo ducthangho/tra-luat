@@ -1,0 +1,150 @@
+{
+  "head": "355ad9af759bc0a6d122da1393f33f06e11e202e",
+  "tree": "1bd81437d06ff6f2f84b74ffc8f7775557eda08e",
+  "provider": "codex",
+  "model_family": "openai",
+  "execution_surface": "codex_service",
+  "transport": "machine",
+  "model_served": "KHONG_DO_DUOC",
+  "effort_served": "KHONG_DO_DUOC",
+  "environment": "Linux, Python 3.13.18, Git 2.43.0, Ruff 0.17.8; scratch clone shared; source read-only by task; workspace-write sandbox",
+  "runner_changes": "Chỉ giảm ThreadPoolExecutor: T4 6→2, T4a 4→1; giữ hàm chấm nguyên bản.",
+  "checks": [
+    {
+      "command": "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/tmp python3 /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_doc_lap.py",
+      "rc": 0,
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_doc_lap.jsonl",
+      "positive_evidence": "4 thư mục/phụ thuộc + K8; T1: nền 8 tín hiệu chốt, r2162i xanh; ứng viên 9/9; mutant mới 21/21 GIET; tự kiểm mới 8/8 TIN_DUNG_GIA",
+      "status": "passed_probe"
+    },
+    {
+      "command": "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/tmp python3 /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_hop_le.py",
+      "rc": 0,
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/hop-le.jsonl",
+      "positive_evidence": "6 dạng kho hợp lệ; 9 tổ hợp private ref/kiểu; ALL PASS",
+      "status": "passed_probe"
+    },
+    {
+      "command": "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/tmp python3 /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_thoi_gian.py",
+      "rc": 0,
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/thoi-gian.jsonl",
+      "positive_evidence": "biên clone24: nền giữ ở tick20, r3 xoá ở tick25; đối chứng ngoài biên khớp",
+      "status": "passed_probe"
+    },
+    {
+      "command": "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/tmp python3 /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_bien_thoi_gian.py",
+      "rc": 0,
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/bien-thoi-gian.jsonl",
+      "positive_evidence": "3 biên thuong/sao_luu/lease đều nền giữ-r3 xoá; 3 ghim giờ và 6 ngoài biên khớp",
+      "status": "passed_probe"
+    },
+    {
+      "command": "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/tmp python3 /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_thoi_gian_that.py",
+      "rc": 0,
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/thoi-gian-that.jsonl",
+      "positive_evidence": "đồng hồ cùng mốc đầu, tiến theo thời gian thực; nền giữ-r3 xoá 3/3",
+      "status": "passed_probe"
+    },
+    {
+      "command": "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/tmp python3 /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/thu_t4_clock.py",
+      "rc": 3,
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/t4-clock.log",
+      "positive_evidence": "T4 bắt clock_boundary, không có lỗi không đo được; đối chứng clock_control giống nhau",
+      "status": "failed_property_detected"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/tmp python3 /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_don_dieu.py /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/cay/ops /tmp/claude-0/s/017973176297/scratchpad/rvc/kho/ops/don_rac.py \"\" /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/t4-phu.json",
+      "rc": 0,
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/t4.log",
+      "positive_evidence": "104 ca; 81 gọi; 177 giống; 28 dừng; 91 áp dụng; 284 xoá; vi_pham=[]; khong_do_duoc=[]",
+      "status": "passed"
+    },
+    {
+      "command": "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 TMPDIR=/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/tmp python3 /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/do_don_dieu_thu.py /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/cay/ops /tmp/claude-0/s/017973176297/scratchpad/rvc/kho/ops/don_rac.py",
+      "rc": 0,
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/t4a.log",
+      "positive_evidence": "9/9 tình huống đúng rc",
+      "status": "passed"
+    },
+    {
+      "command": [
+        "python3",
+        ".claude/dev/packet_loop.py",
+        "kiem-verdict",
+        "/tmp/claude-0/s/017973176297/scratchpad/rvc/runs/84fc538a/ket-qua.json",
+        "--truoc",
+        "ops/specs/DON-RAC-CHI-THEM-LY-DO-GIU/review/verdict_lop/dac_ta-2.json"
+      ],
+      "rc": 0,
+      "positive_evidence": "kiem-verdict HỢP LỆ: DON-RAC-CHI-THEM-LY-DO-GIU dac_ta-3 ket_luan=changes_requested",
+      "artifact": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-84fc538a/kiem-verdict.log",
+      "status": "passed"
+    }
+  ],
+  "gates": [
+    {
+      "check": "classifier",
+      "value": "sensitive"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--select",
+        "F",
+        "ops/don_rac.py",
+        "ops/don_rac_test.py"
+      ],
+      "rc": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        ".claude/dev/packet_loop.py",
+        "doctrine-scan",
+        "--root",
+        "."
+      ],
+      "rc": 0,
+      "stdout": "doctrine-scan: sạch — đã quét 21 tệp, 0 chỗ chép doctrine\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "python3",
+        ".claude/dev/packet_loop.py",
+        "adr-song",
+        "--root",
+        "."
+      ],
+      "rc": 0,
+      "stdout": "adr-song: sạch — 72 ADR trên đĩa, 72 dòng trong §20, khớp 1–1 (tha thiếu trạng thái: ['0016'])\n",
+      "stderr": ""
+    }
+  ],
+  "not_run": [
+    "246 mutant cũ",
+    "7 tự kiểm cũ",
+    "full T2 riêng",
+    "Windows T5/T6",
+    "CI",
+    "Ruff pin/probe",
+    "GitHub authority/lease generation facts"
+  ],
+  "skipped": "Không chủ động bỏ ca; harness không có báo cáo skipped riêng."
+}

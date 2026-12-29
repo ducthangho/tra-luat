@@ -26,3 +26,15 @@ DOT BIEN 256 / 256 TU KIEM 23 / 23
 []
 # T3 tren ban thu: True git x 3 0.1 giay
 # T4: chua do. T5: chua do lai voi r2
+
+# ===== r3 (29-12-2026 UTC), nen 82cec991, ban thu ban-thu-r3.patch =====
+# T1 tren ma nen: m13n1..m13n4 nhu r2; m13n5 do bang tin hieu chot (ma nen va ban thu r2 nhu nhau):
+DO:m13n5_git_phai_doc_dung_clone:git_dir tag_cay=False ap_dung=False: clone co commit rieng qua chot
+# T1 tren ban thu: 5/5 XANH
+# T2 tren ban thu
+CA 100 / 100
+DOT BIEN 258 / 258 TU KIEM 27 / 27
+[]
+# T3 tren ban thu: True git x 4 0.0 giay
+# T7 quet_env.py: ban thu r3: tong 48 go nham 0. Ban thu r2: tong 48 go nham 5 (DIR, DIR+WTc x commit va blob; COMMON+DIR x blob)
+# T4: chua do. T5: chua do lai voi r3

@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2157",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "c72e039effcb24549bb28eba4ca61a8970d24d9773b908340220b73dd1ee02e2",
+  "luc": "2026-12-29T11:59:45Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2157/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "G02",
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "muc": "P3"
+    },
+    {
+      "id": "G03",
+      "class_slug": "mau-do-ci-thieu-moc",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "finding_ids": [
+        "G02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "mau-do-ci-thieu-moc",
+      "finding_ids": [
+        "G03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "G01",
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "25/25 ca A2 rc 0, 21/21 GIET đúng đích. Output lạ vẫn qua t2151c, đã nêu giới hạn ở S108."
+    },
+    {
+      "finding_id_truoc": "G02",
+      "class_slug": "mo-ta-phan-loai-va-buoc-chay",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "P71 và S98 còn thiếu điều kiện mọi đường dẫn sạch. Git với một tên chứa dấu gạch chéo ngược cho cu_do=do_duoc, day_du/chay."
+    },
+    {
+      "finding_id_truoc": "G03",
+      "class_slug": "mau-do-ci-thieu-moc",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã neo 36 push và sửa khoảng 501–792. S68 ghi 658 thay vì (621+658)/2 = 639,5 giây, xác nhận bằng TSV và REST."
+    }
+  ]
+}

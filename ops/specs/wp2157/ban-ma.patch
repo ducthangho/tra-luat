@@ -53,7 +53,7 @@ index 598e351..64e0011 100644
    # #668 CI-G5-CONG-CU-CHIA-MANH — bán kính đột biến của `ops/cong_cu_test.py` chia 8 mảnh chạy song song. Đo
    # 28-09-2026: G5 45m56s (run 36362558889) mà ~93 % là vòng bán kính (mỗi đột biến chạy lại trọn bộ ca, runner 2 lõi),
 diff --git a/ops/ci_duong_nhanh.py b/ops/ci_duong_nhanh.py
-index c3e7944..b76f842 100644
+index c3e7944..c30a211 100644
 --- a/ops/ci_duong_nhanh.py
 +++ b/ops/ci_duong_nhanh.py
 @@ -123,6 +123,7 @@ TOI_DA_TEN_IN = 5
@@ -68,7 +68,7 @@ index c3e7944..b76f842 100644
  PL_CHAY, PL_BO_QUA = "chay", "bo_qua"
  PHU_THUOC_PACKET_LOOP = (".agents/skills/", ".claude/dev/fixtures/", ".claude/dev/launcher.py", ".claude/dev/packet_loop", ".claude/hooks/session-start.sh", ".claude/settings.json", ".claude/skills/", ".github/workflows/ci.yml", ".gitignore", ".mcp.json",
                           "AGENTS.md", "CLAUDE.md", "CONTEXT.md", "docs/PROTOCOL_DA_PHIEN.md", "docs/adr/", "ops/KE_HOACH_THI_CONG_CLAUDE_CODEX.md", "ops/bien_nhan_v2.py", "ops/land/pr1270-wp1179-provenance/", "ops/lease_publish.py")
-+# #2151: tap kich hoat cua output `launcher`: PR vao nhanh mac dinh ma diff do duoc, khac rong va khong cham tap nay thi `bo_qua`. So BANG, khong tien to.
++# #2151: tap kich hoat cua output `launcher`; dieu kien day du nam o `phan_loai_launcher`. So BANG, khong tien to.
 +PHU_THUOC_LAUNCHER = (".claude/dev/launcher.py", ".claude/dev/launcher_test.py", ".github/workflows/ci.yml")
  MA_CHAY_CA = (
      "import runpy, sys\nm = runpy.run_path(sys.argv[1])\n"

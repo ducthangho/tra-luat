@@ -1,0 +1,17 @@
+# ===== r1 (29-12-2026 UTC), nen 82cec991, ban thu ban-thu-r1.patch =====
+# T1 tren ma nen (DON_RAC_MA = don_rac.py cua 82cec991, bo test cua ban thu)
+m13n1: DO:m13n1_tag_tren_may_chu_kieu_nao_cung_neo:('cay', 'master^{{tree}}'): giu nham False False
+m13n2: do bang RuntimeError (hang vo can): ma nen dung ca luot rc=3
+m13n3: XANH
+# T1 tren ban thu: 3/3 XANH
+# T2 tren ban thu: do_ca.py va do_dot_bien.py
+CA 98 / 98
+DOT BIEN 252 / 252 TU KIEM 19 / 19
+[]
+# T3 tren ma nen (do o #2140): False git x 5256 42.8 giay
+# T3 tren ban thu: True git x 3 0.0 giay
+# T4: chua do
+# T5 tren ma nen (do o #2140, may Windows, chay kho): 15/15 clone duoc xet mang D8.neo, 04:11Z-04:36Z
+# T5 tren ban thu dau cua #2140 (cung cach xet tag tro cay): 3/15 mang D8.neo (do-wt92d-uv, rv, w92), 66 giay;
+#   doi chieu doc lap: dung ba clone ay co commit rieng, 12 clone con lai khong co gi rieng
+# T5 tren ban thu nay: chua do

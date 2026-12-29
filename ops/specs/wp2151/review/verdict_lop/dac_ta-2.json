@@ -1,0 +1,113 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2151",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f113c128cacdebd9bec103771297fdadceac0c0e4e669a81a18a5a1731473956",
+  "luc": "2026-12-29T10:20:23Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2151/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "k2-nhan-dispatch-thay-pr",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "mien-cong-thieu-neo-tham-quyen",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-dot-bien-output-cu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "k2-nhan-dispatch-thay-pr",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "mien-cong-thieu-neo-tham-quyen",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "a1-cay-ky-vong-chua-cap-nhat-index",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-do-noi-day-launcher",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "neo-dot-bien-output-cu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "758/758 phép biến đổi dựng được; mutant khoá thứ bảy bị t110 giết"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "k2-nhan-dispatch-thay-pr",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "lịch sử Git đổi tên phía master: PR ra chay, dispatch cùng head ra bo_qua; fixture K2 nhận run xanh mới hơn"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "mien-cong-thieu-neo-tham-quyen",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "S:37 đòi có M trước khi viết dòng miễn K6/K7, tạo phụ thuộc vòng"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "a1-cay-ky-vong-chua-cap-nhat-index",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "git apply --index rồi write-tree trả đúng tree; bốn đối chứng đều khác"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "thieu-do-noi-day-launcher",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "đột biến làm rơi từng đường dẫn ở main đều bị t2151c giết"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Python Ubuntu thành 3.12 hoặc bước test tham chiếu chỉ chạy Windows vẫn qua t2151b"
+    }
+  ]
+}

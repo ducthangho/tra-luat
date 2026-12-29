@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2151",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "a28a3be617e035412566794c1b897310c279a1333bad3f706ed530ec4ad28d67",
+  "luc": "2026-12-29T10:49:15Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2151/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "k2-nhan-dispatch-thay-pr",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "so-xet-lai-khong-dung-khuon-q6",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k2-nhan-dispatch-thay-pr",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-xet-lai-khong-dung-khuon-q6",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "k2-nhan-dispatch-thay-pr",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "PR r4 dùng 38 bước. Dispatch trên H trước r4 dùng 36 bước. _kiem_ci từ rc 12 sang 0 và _b4_che_do trả du khi thêm dispatch xanh giả lập."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-lenh-va-do-phu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Phần đối chiếu workflow tham chiếu đã chuyển phạm vi. Đổi đồng thời hai if trong ci.yml vẫn qua t2151b, y12 và y13 trả rc 3. r1474 cũng đọc ci.yml thật."
+    }
+  ]
+}

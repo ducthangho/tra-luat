@@ -1,0 +1,234 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index d1afb9df86cf933cf8b1c5ce617ee1744857fa1a..5ed9f03ce68e618ec552cde28ed243ddefd24f62 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -695,6 +695,69 @@ def ref_tin(ten):
+     return {f"refs/heads/{t}" for t in ten if "\ufffd" not in t}
+ 
+ 
++def xoa_chi_doc(tep):
++    """Windows: xoá đúng tên `tep` dù nó chỉ đọc, qua handle của chính nó, KHÔNG đổi thuộc tính nào (tên khác của cùng nội dung giữ nguyên cờ).
++    Liên kết thì xoá chính liên kết; thư mục và junction bị Windows từ chối. Tên thật của handle phải đúng là `tep`: thư mục cha vừa
++    bị đổi thành liên kết ra nơi khác thì không xoá. Không xoá được thì ném lỗi (wp2056, wp2153)."""
++    import ctypes
++    from ctypes import wintypes as w
++    k = ctypes.WinDLL("kernel32", use_last_error=True)
++    k.CreateFileW.argtypes, k.CreateFileW.restype = [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE], w.HANDLE
++    k.SetFileInformationByHandle.argtypes, k.CloseHandle.argtypes = [w.HANDLE, ctypes.c_int, w.LPVOID, w.DWORD], [w.HANDLE]
++    k.GetFinalPathNameByHandleW.argtypes = [w.HANDLE, w.LPWSTR, w.DWORD, w.DWORD]
++    tran = lambda x: os.path.normcase(re.sub(r"^\\\\\?\\(UNC(?=\\))?", lambda m: "\\" if m[1] else "", x))     # bỏ `\\?\` và `\\?\UNC`
++    h = k.CreateFileW(tep, 0x10000, 7, None, 3, 0x200000, None)     # DELETE; chia sẻ đủ; OPEN_EXISTING; OPEN_REPARSE_POINT
++    if h == w.HANDLE(-1).value:
++        raise ctypes.WinError(ctypes.get_last_error())
++    try:
++        that = ctypes.create_unicode_buffer(32768)
++        if not 0 < k.GetFinalPathNameByHandleW(h, that, 32768, 0) < 32768 or tran(that.value) != tran(tep):
++            raise OSError(f"tên thật của handle khác tên cần xoá: {that.value!r}")
++        if not k.SetFileInformationByHandle(h, 21, ctypes.byref(w.DWORD(0x13)), 4):     # DispositionInfoEx: DELETE | POSIX | IGNORE_READONLY
++            raise ctypes.WinError(ctypes.get_last_error())
++    finally:
++        k.CloseHandle(h)
++
++
++def dem_tep(p):
++    """Đếm tệp còn dưới `p`, không đi qua symlink hay junction (`0xA0000003`); `lstat` lỗi cũng không đi vào thư mục ấy (wp2100)."""
++    n = 0
++    for thu, ds, ts in os.walk(p):
++        giu = []
++        for d in ds:
++            try:
++                if getattr(os.lstat(os.path.join(thu, d)), "st_reparse_tag", 0) != 0xA0000003:
++                    giu.append(d)
++            except OSError:
++                pass
++        ds[:] = giu
++        n += len(ts)
++    return n
++
++
++def go_clone(p):
++    """Gỡ clone `p` đã qua D8; thay đổi chưa commit, nếu có, đã sao lưu và đọc lại. `rmtree` vốn định xoá đúng tên đang chặn và
++    `xoa_chi_doc` không đổi thuộc tính nào nên không xét vị trí; giữ điều kiện dưới `p` vì bộ bọc ngoài kho đổi tên thư mục trước,
++    lỗi nêu tên khác. Thử lại không quá số tệp còn lúc vướng lần đầu (wp2100)."""
++    goc, da_thu, con = str(p) + os.sep, set(), None
++    while True:
++        try:
++            return shutil.rmtree(p)
++        except PermissionError as ex:
++            tep = ex.filename
++            if os.name != "nt" or not isinstance(tep, str) or not tep.startswith(goc) or tep in da_thu:
++                raise
++            try:     # mọi lỗi của bước phụ (đếm, nạp ctypes, xoá) trả lại lỗi quyền gốc: một clone lỗi không làm mất biên nhận cả lượt
++                con = dem_tep(p) if con is None else con
++                if len(da_thu) < con:
++                    da_thu.add(tep)
++                    xoa_chi_doc(tep)
++                    continue
++            except Exception as phu:
++                raise ex from phu
++            raise
++
++
+ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+     head = git_ra(p, "rev-parse", "HEAD").strip()
+     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
+@@ -743,7 +806,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+             if rc != 0:
+                 raise OSError(e.decode("utf-8", "replace")[:200])
+         else:
+-            shutil.rmtree(p)
++            go_clone(p)
+     except OSError as ex:
+         bn.them("thu_muc", p, "loi", head, ban_va=ban_va, ghi_chu=str(ex)[:300])
+         return
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index f41f2553f40b409da08eef2f4dd59badcdda636e..b695fe9851ee8f10abb0a30ead2a837fb3d4e154 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -18,6 +18,7 @@ import json
+ import os
+ import re
+ import shutil
++import stat
+ import subprocess
+ import sys
+ import tarfile
+@@ -1412,6 +1413,122 @@ def m14c_doc_lai_lech_thi_giu():
+         bang(tt(d, "thu_muc", c)[0] == "loi" and c.exists(), f"{d['muc']}")
+ 
+ 
++@ca
++def m14d_go_clone_xoa_dung_ten_dang_chan():
++    spec = importlib.util.spec_from_file_location("don_rac_w", MA["don_rac"])
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    la_nt = os.name == "nt" and os.sep == "\\"
++    if la_nt:
++        import _winapi
++    rmtree_that, xoa_that, lstat_that, doc = shutil.rmtree, m.xoa_chi_doc, os.lstat, lambda p: not os.lstat(p).st_mode & stat.S_IWRITE
++    ro = lambda p, nd="1": (p.parent.mkdir(parents=True, exist_ok=True), p.write_text(nd, encoding="utf-8"), p.chmod(0o444), p)[-1]
++    def rmtree_windows(p):
++        for d, ds, ts in os.walk(p, topdown=False):
++            for x in (os.path.join(d, t) for t in ts + [y for y in ds if os.path.islink(os.path.join(d, y))]):
++                doc(x) and (_ for _ in ()).throw(PermissionError(13, "Access is denied", x)); os.unlink(x)
++            os.rmdir(d)
++    def thu(c, rmtree_fn, he="nt", xoa_fn=None, canh_xoa=True):
++        da_xoa = []
++        xoa_gia = xoa_fn or (lambda tep: (da_xoa.append(tep), (xoa_that if la_nt else os.unlink)(tep)))
++        with mock.patch.object(shutil, "rmtree", rmtree_fn), (contextlib.nullcontext() if la_nt and he == "nt" else mock.patch.object(m.os, "name", he)), (contextlib.nullcontext() if la_nt and not canh_xoa and xoa_fn is None else mock.patch.object(m, "xoa_chi_doc", xoa_gia)):
++            try: m.go_clone(c); return None, da_xoa
++            except Exception as e: return e, da_xoa
++    with tempfile.TemporaryDirectory(prefix="don_rac_m14d_") as tam:
++        t, goi, ds_tep = Path(tam).resolve(), [], (".git/objects/ab/y", ".git/objects/pack/z", ".git/modules/s/objects/ab/t", "theo_doi")
++        c = t / "c1"; [ro(c / x, "du-lieu") for x in ds_tep]; os.link(c / ".git/objects/ab/y", lk_ngoai := t / "lk_ngoai")
++        ngoai_c1 = ro(t / "jc_c1/tep", "ngoai-c1") if la_nt else None
++        la_nt and _winapi.CreateJunction(str(ngoai_c1.parent), str(c / "jc"))
++        loi, da_xoa = thu(c, lambda p, *a, **kw: (goi.append((a, kw)), (rmtree_that if la_nt else rmtree_windows)(p))[1], canh_xoa=False)
++        bang(loi is None and not c.exists() and goi and all(x == ((), {}) for x in goi) and (la_nt or len(da_xoa) == len(ds_tep)) and lk_ngoai.exists() and lk_ngoai.read_text(encoding="utf-8") == "du-lieu" and doc(lk_ngoai) and (not la_nt or (ngoai_c1.exists() and ngoai_c1.read_text(encoding="utf-8") == "ngoai-c1" and doc(ngoai_c1))), f"c1: {loi!r} {goi} {da_xoa}")
++        ro((c2 := t / "c2") / "nen")
++        for ngoai in (ro(t / "canh_clone"), ro(Path(f"{c2}-canh"))):
++            ex_ngoai = PermissionError(13, "Access is denied", str(ngoai))
++            loi, da_xoa = thu(c2, lambda p, *a, _n=ngoai, _e=ex_ngoai, **kw: (_ for _ in ()).throw(_e) if _n.exists() else None)
++            bang(loi is ex_ngoai and ngoai.exists() and doc(ngoai) and not da_xoa, f"ngoài clone {ngoai}: {loi!r} {da_xoa}")
++        tep_p, ex_posix = ro(t / "c3/.git/objects/ab/y"), PermissionError(13, "Access is denied", str(t / "c3/.git/objects/ab/y"))
++        loi, da_xoa = thu(t / "c3", lambda p, *a, **kw: (_ for _ in ()).throw(ex_posix) if tep_p.exists() else None, he="posix")
++        bang(loi is ex_posix and tep_p.exists() and doc(tep_p) and not da_xoa, f"posix: {loi!r} {da_xoa}")
++        for ex_la in (PermissionError(13, "Access is denied"), PermissionError(13, "Access is denied", os.fsencode(str(tep_p)))):
++            loi, da_xoa = thu(t / "c3", mock.Mock(side_effect=ex_la))
++            bang(loi is ex_la and not da_xoa, f"tên {ex_la.filename!r}: {loi!r} {da_xoa}")
++        c4 = t / "c4"; [ro(c4 / x) for x in ("a", "b", "nen")]
++        for ds_ten, mong_lan in (([c4 / "a"], 2), ([c4 / "a", c4 / "b"], 3), (None, 5)):
++            cay, dem, ex_cuoi = (c4 if ds_ten else t / "c6"), [], [None]
++            not ds_ten and [ro(cay / f"san_{i}") for i in range(3)]
++            def rmtree_lap(p, *a, _c=cay, _ds=ds_ten, _dem=dem, _ex=ex_cuoi, **kw):
++                _dem.append(1); len(_dem) > 10 and (_ for _ in ()).throw(RuntimeError("lặp quá 10 lần"))
++                tep_lap = _ds[(len(_dem) - 1) % len(_ds)] if _ds else _c / f"moi_{len(_dem)}"
++                not tep_lap.exists() and ro(tep_lap); _ex[0] = PermissionError(13, "Access is denied", str(tep_lap)); raise _ex[0]
++            loi, _ = thu(cay, rmtree_lap, canh_xoa=False)
++            bang(len(dem) == mong_lan and loi is ex_cuoi[0], f"lặp {ds_ten}: {len(dem)}/{mong_lan}, {loi!r}")
++        for ten, nem in (("c7", False), ("c8", True)):
++            ro((cay := t / ten) / "san_0"); lien, dem, ex_cuoi = cay / "jc", [], [None]; dich = t / f"ngoai_{ten}" if la_nt else lien
++            ba = [ro(dich / f"n_{i}", f"ngoai-{i}") for i in range(3)]
++            st0 = None if la_nt else lstat_that(lien); st_jc = (_winapi.CreateJunction(str(dich), str(lien)), None)[1] if la_nt else SimpleNamespace(**{**{k: getattr(st0, k) for k in dir(st0) if k.startswith("st_")}, "st_reparse_tag": 0xA0000003})
++            lstat_gia = lambda p, *a, _l=str(lien), _n=nem, _st=st_jc, **kw: ((_ for _ in ()).throw(OSError(13, "lstat giả", _l)) if _n else _st) if os.fspath(p) == _l else lstat_that(p, *a, **kw)
++            with mock.patch.object(os, "lstat", lstat_gia) if nem or not la_nt else contextlib.nullcontext():
++                loi, _ = thu(cay, lambda p, *a, _c=cay, _d=dem, _e=ex_cuoi, **kw: rmtree_lap(p, *a, _c=_c, _ds=None, _dem=_d, _ex=_e, **kw), canh_xoa=False)
++            bang(len(dem) == 3 and loi is ex_cuoi[0] and all(x.exists() and x.read_text(encoding="utf-8") == f"ngoai-{i}" and doc(x) for i, x in enumerate(ba)), f"junction {ten}: {len(dem)}/3, {loi!r}")
++        tep_mo = ro((c5 := t / "c5") / "mo")
++        for phu in (FileNotFoundError(2, "No such file"), PermissionError(32, "Sharing violation"), ImportError("thiếu _ctypes"), AttributeError("thiếu hàm")):
++            ex_dau = PermissionError(13, "Access is denied", str(tep_mo))
++            loi, _ = thu(c5, mock.Mock(side_effect=ex_dau), xoa_fn=mock.Mock(side_effect=phu))
++            bang(loi is ex_dau and loi.__cause__ is phu, f"cause: {loi!r} {getattr(loi, '__cause__', None)!r}")
++        for phu in (OSError(5, "đếm lỗi"), RecursionError("quá sâu")):
++            ex_dau = PermissionError(13, "Access is denied", str(tep_mo))
++            with mock.patch.object(m, "dem_tep", mock.Mock(side_effect=phu)):
++                loi, da_xoa = thu(c5, mock.Mock(side_effect=ex_dau))
++            bang(loi is ex_dau and loi.__cause__ is phu and not da_xoa, f"đếm lỗi: {loi!r} {getattr(loi, '__cause__', None)!r} {da_xoa}")
++
++
++@ca
++def m14f_chi_clone_di_qua_go_clone():
++    """Clone gỡ bằng `go_clone`, lỗi của nó ghi `loi`; worktree vẫn do git gỡ."""
++    with kho() as k:
++        k.nhanh("x"), k.gop("x")
++        goc, c = dung_may(k, "c", "x")
++        g(goc, "worktree", "add", "-q", "--detach", w := k.t / "wt-m14f", "origin/x"), lam_cu(w)
++        chen = "def _go(p): raise PermissionError(13, 'gia go_clone')\nm.go_clone = _go"
++        _, d, _ = chay_may(k, goc, ap=True, cho_sap=True, chen=chen, rc_mong=4)
++        bang(tt(d, "thu_muc", c) == ("loi", None) and c.exists() and "gia go_clone" in k.muc(d, "thu_muc", str(c))[0]["ghi_chu"], f"{d and d['muc']}")
++        bang(tt(d, "thu_muc", w) == ("da_lam", None) and not w.exists(), f"{d and d['muc']}")
++
++
++@ca
++def m14e_xoa_chi_doc_khong_doi_thuoc_tinh():
++    import ctypes
++    from ctypes import wintypes as w
++    spec = importlib.util.spec_from_file_location("don_rac_xoa", MA["don_rac"])
++    m = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(m)
++    def thu_gia(h_tra, dat_tra, ma_loi=5, that="\\\\?\\D:\\c\\tep", tep="D:\\c\\tep", dai=None):
++        dll, mo, dat, dong = [], [], [], []
++        k = SimpleNamespace(CreateFileW=mock.Mock(side_effect=lambda *a: (mo.append(a), h_tra)[1]), SetFileInformationByHandle=mock.Mock(side_effect=lambda h, lop, p, d: (dat.append((h, lop, p._obj.value, d)), dat_tra)[1]), CloseHandle=mock.Mock(side_effect=lambda h: (dong.append(h), 1)[1]))
++        k.GetFinalPathNameByHandleW = mock.Mock(side_effect=lambda h, dem, n, co: (setattr(dem, "value", that), len(that) if dai is None else dai)[1])
++        with mock.patch.object(ctypes, "WinDLL", lambda ten, **kw: (dll.append((ten, kw)), k)[1], create=True), mock.patch.object(ctypes, "WinError", lambda ma: OSError(ma, f"gia {ma}"), create=True), mock.patch.object(ctypes, "get_last_error", lambda: ma_loi, create=True):
++            try: m.xoa_chi_doc(tep); loi = None
++            except Exception as e: loi = e
++        return k, dll, mo, dat, dong, loi
++    k, dll, mo, dat, dong, loi = thu_gia(42, 1)
++    _, _, _, dat_h, dong_h, loi_xoa = thu_gia(42, 0, 32)
++    _, _, _, dat_m, dong_m, loi_mo = thu_gia(w.HANDLE(-1).value, 1, 2)
++    bang(loi is None and dll == [("kernel32", {"use_last_error": True})] and k.CreateFileW.argtypes == [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE] and k.CreateFileW.restype is w.HANDLE and k.SetFileInformationByHandle.argtypes == [w.HANDLE, ctypes.c_int, w.LPVOID, w.DWORD] and k.CloseHandle.argtypes == [w.HANDLE] and mo == [("D:\\c\\tep", 0x10000, 7, None, 3, 0x200000, None)] and not (mo[0][5] & 0x2000000) and dat == [(42, 21, 0x13, 4)] and dong == [42] and isinstance(loi_xoa, OSError) and loi_xoa.errno == 32 and dat_h == [(42, 21, 0x13, 4)] and dong_h == [42] and isinstance(loi_mo, OSError) and loi_mo.errno == 2 and not dat_m and not dong_m, f"m14e: {loi!r} {dll} {mo} {dat} {dong}")
++    for kw, xoa in (({"that": "\\\\?\\UNC\\may\\o\\tep", "tep": "\\\\may\\o\\tep"}, True), ({"that": "\\\\?\\D:\\ngoai\\tep"}, False), ({"dai": 0}, False), ({"dai": 32768}, False)):
++        k, _, _, dat, dong, loi = thu_gia(42, 1, **kw)
++        bang((loi is None) == xoa and bool(dat) == xoa and dong == [42] and (xoa or isinstance(loi, OSError)), f"tên thật {kw}: {loi!r} {dat} {dong}")
++        bang(k.GetFinalPathNameByHandleW.argtypes == [w.HANDLE, w.LPWSTR, w.DWORD, w.DWORD], f"{k.GetFinalPathNameByHandleW.argtypes}")
++    with tempfile.TemporaryDirectory(prefix="don_rac_m14e_") as tam:
++        t = Path(tam).resolve(); dich, lk = t / "dich", t / "lk"; dich.write_text("y", encoding="utf-8"), dich.chmod(stat.S_IREAD), lk.symlink_to(dich)
++        if os.name == "nt":
++            doc = lambda p: not os.lstat(p).st_mode & stat.S_IWRITE; a, ngoai = t / "a", t / "ngoai"
++            a.write_text("x", encoding="utf-8"), a.chmod(stat.S_IREAD), os.link(a, ngoai), m.xoa_chi_doc(str(a)), m.xoa_chi_doc(str(lk))
++            (tm := t / "tm").mkdir(), (tm / "con").write_text("1", encoding="utf-8")
++            try: m.xoa_chi_doc(str(tm)); loi_tm = None
++            except Exception as e: loi_tm = e
++            bang(not a.exists() and ngoai.exists() and ngoai.read_text(encoding="utf-8") == "x" and doc(ngoai) and not os.path.lexists(lk) and dich.exists() and doc(dich) and isinstance(loi_tm, OSError) and tm.is_dir() and (tm / "con").exists(), f"nt: {loi_tm!r}")
++
++
+ @ca
+ def m15_nhanh_cuc_bo():
+     with kho() as k:
+@@ -2230,6 +2347,15 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("pr_bo_chot_fork", "don_rac", "                and ((p.get(\"head\") or {}).get(\"repo\") or {}).get(\"full_name\") == self.a.repo]", "]", "p10_dong_pr_cu_cua_packet"),
+     ("lich_bo_chot_fork", "don_rac", "        if (h.get(\"repo\") or {}).get(\"full_name\") != a.repo or td.nhanh.get(ref) != sha:", "        if td.nhanh.get(ref) != sha:", "p11_lich_dong_pr_da_gop_va_fork"),
+     ("may_bo_loc_packet", "don_rac", "        if not cua:\n            return", "        if False:\n            return", "m12_loc_theo_packet"),
++    ("chi_doc_khong_xoa", "don_rac", "                    xoa_chi_doc(tep)\n", "                    pass\n", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_ca_linux", "don_rac", "os.name != \"nt\" or ", "", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_bo_duoi_p", "don_rac", "not tep.startswith(goc) or ", "", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_bo_kieu_str", "don_rac", "not isinstance(tep, str) or ", "", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_bo_da_thu", "don_rac", " or tep in da_thu", "", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_bo_gioi_han", "don_rac", "if len(da_thu) < con:", "if True:", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_gioi_han_mot", "don_rac", "con = dem_tep(p) if con is None else con", "con = 1", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_dem_qua_junction", "don_rac", "                if getattr(os.lstat(os.path.join(thu, d)), \"st_reparse_tag\", 0) != 0xA0000003:\n", "                if True:\n", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_dem_nem_loi_lstat", "don_rac", "            except OSError:\n                pass\n", "            except ZeroDivisionError:\n                pass\n", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_chi_nho_gan_nhat", "don_rac", "da_thu.add(tep)\n", "da_thu = {tep}\n", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_mat_loi_goc", "don_rac", "raise ex from phu\n", "raise\n", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_doi_loi_goi", "don_rac", "return shutil.rmtree(p)", "return shutil.rmtree(p, onexc=None)", "m14d_go_clone_xoa_dung_ten_dang_chan"), ("chi_doc_thieu_bo_qua_chi_doc", "don_rac", "w.DWORD(0x13)", "w.DWORD(0x03)", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"), ("chi_doc_theo_lien_ket", "don_rac", ", 0x200000, None)", ", 0, None)", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"), ("chi_doc_quen_dong_handle", "don_rac", "    finally:\n        k.CloseHandle(h)\n", "        k.CloseHandle(h)\n    finally:\n        pass\n", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"),
++    ("chi_doc_bo_ten_that", "don_rac", " or tran(that.value) != tran(tep)", "", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"),
++    ("chi_doc_bo_do_dai_that", "don_rac", "not 0 < k.GetFinalPathNameByHandleW(h, that, 32768, 0) < 32768 or ", "k.GetFinalPathNameByHandleW(h, that, 32768, 0) and ", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"),
++    ("chi_doc_bo_tien_to_unc", "don_rac", "(UNC(?=\\\\))?", "()", "m14e_xoa_chi_doc_khong_doi_thuoc_tinh"),
++    ("chi_doc_chi_bat_oserror", "don_rac", "except Exception as phu:", "except OSError as phu:", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_dem_ngoai_try", "don_rac", "            try:     # mọi lỗi của bước phụ (đếm, nạp ctypes, xoá) trả lại lỗi quyền gốc: một clone lỗi không làm mất biên nhận cả lượt\n                con = dem_tep(p) if con is None else con\n", "            con = dem_tep(p) if con is None else con\n            try:\n", "m14d_go_clone_xoa_dung_ten_dang_chan"),
++    ("chi_doc_khong_goi_go_clone", "don_rac", "            go_clone(p)\n", "            shutil.rmtree(p)\n", "m14f_chi_clone_di_qua_go_clone"),
+     ("theo_symlink", "don_rac", "                if p.is_symlink():          # không bao giờ theo symlink ra ngoài gốc clone", "                if False:", "m12b_symlink_ra_ngoai"),
+     ("bo_app", "don_rac", "    if \"/.claude/worktrees/\" in p.as_posix() + \"/\":", "    if False:", "m13_app_moi_ten"),
+     ("giu_hong_la_rong", "don_rac", "    except (OSError, UnicodeDecodeError):\n        return \"hong\"", "    except (OSError, UnicodeDecodeError):\n        return None", "m13b_giu_hong_giu_tat_ca"),

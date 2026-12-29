@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2153"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-29T11:23:02Z"
+sha: "b01137dc9453f5aa5c16ba2dced571ac0bd976fe"
+spec_sha256: "0b02f8b4d9b2343f30f38be9830f2c68b8636a988343e7cf8bcb861749a79f71"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2153#issuecomment-8182929525"}, {"vai": "quyet_dinh", "url": "https://github.com/ducthangho/tra-luat/issues/2153#issuecomment-8183826337"}]
+phep_do: [{"lenh": "đọc go_clone của r2 và quyết định của chủ kho", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=2 — mọi biến thể còn lại đều cần thư mục bị thay trong lúc lệnh chạy; quyết: không vá thêm từng khe, khai giả định do chủ kho duyệt và nêu hậu quả ở Giới hạn"}, {"lenh": "python3 -B ops/don_rac_test.py --mot-ca m14d_go_clone_xoa_dung_ten_dang_chan", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — r2 chỉ bọc bước xoá; quyết: một khối try duy nhất bao trọn bước phụ sau khi nhận lỗi quyền; OSError và RecursionError ném từ bước đếm trả lại lỗi gốc"}]
+hoan_tac: "quay về đặc tả r2"

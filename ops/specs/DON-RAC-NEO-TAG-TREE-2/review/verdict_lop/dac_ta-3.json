@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-NEO-TAG-TREE-2",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "0c351d2976d506d2226bf16d361d6a50a0d8a360f138bcba908c4dc068fbc032",
+  "luc": "2026-12-29T08:13:32Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-nguon-ref-may-chu",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-b5240a0d/focused.jsonl:1: focused.py rc0, 54/54 kỳ vọng khớp; m13n4/m13n5 sửa các vector cũ. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-b5240a0d/quet-env.log:49: quet_env_2.py rc0, giữ 48/48. Tuy nhiên /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-b5240a0d/preserve-history.jsonl:1,10,13,16: preserve_history.py rc0, ma trận 27/27; B0 bỏ GIT_NO_REPLACE_OBJECTS=1, GIT_GRAFT_FILE=/dev/null hoặc GIT_REPLACE_REF_BASE=refs/unused/, khiến r3 xoá nhánh chưa được neo mà không tạo tag lưu trữ, đóng PR chưa gộp và xoá nhánh cục bộ; mã nền bảo toàn cả 9 trường hợp, khôi phục biến bảo vệ cũng bảo toàn 9/9. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-b5240a0d/provenance-repro.jsonl:4,8: provenance_repro.py rc0, 20/20; .git/HEAD hỏng cùng core.worktree của kho cha trỏ vào clone làm show-toplevel khớp dù gitdir sai; với tag cây, nền giữ nhưng r3 gỡ blob riêng, rc0, không sao lưu. C01 cùng lớp chưa đóng và B0 sinh hồi quy mới; nhãn VÁ SINH LỖI MỚI."
+    }
+  ]
+}

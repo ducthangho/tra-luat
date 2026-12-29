@@ -1,0 +1,25 @@
+Process started with PID 93980 (shell: powershell.exe)
+Initial output:
+82cec991191d436ff5d2133abd31df8851af2cf5
+6ab853a4e30993af608480b8f7809ae4613b2dc8
+porcelain=0
+{"outcome": "DONE", "needs_wake": false, "lease_readback": [true, "ok"], "observations": []}
+rc=0
+== fence.json
+{"acquired_at_utc":"2026-12-29T06:09:43Z","ambiguous_block":null,"dispatch_locked":false,"fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","in_flight_intent_id":null,"revoked_epochs":[],"revoked_holders":[],"schema":"mission_write_fence.v1","writes_closed":false}
+
+== intents.jsonl
+{"expected_object_sha256":"3a00abcea724fe8c84e64b075dae24338183dda694debfa70e409ddaf57662c1","fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","intent_id":"intent-000001","kind":"state_event","parent_event_id":null,"status":"prepared","target_key":"start-bf28f9fc2bb9411ec88269475b494056"}
+{"expected_object_sha256":"3a00abcea724fe8c84e64b075dae24338183dda694debfa70e409ddaf57662c1","fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","intent_id":"intent-000001","kind":"state_event","parent_event_id":null,"status":"dispatched","target_key":"start-bf28f9fc2bb9411ec88269475b494056"}
+{"expected_object_sha256":"3a00abcea724fe8c84e64b075dae24338183dda694debfa70e409ddaf57662c1","fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","intent_id":"intent-000001","kind":"state_event","parent_event_id":null,"status":"committed_verified","target_key":"start-bf28f9fc2bb9411ec88269475b494056"}
+{"expected_object_sha256":"371be38993d25fd545916d4d1b2d3c4c11bdfdab9efc7fdee0fff139626ec4b4","fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","intent_id":"intent-000002","kind":"state_projection","parent_event_id":"start-bf28f9fc2bb9411ec88269475b494056","status":"prepared","target_key":"state_projection"}
+{"expected_object_sha256":"371be38993d25fd545916d4d1b2d3c4c11bdfdab9efc7fdee0fff139626ec4b4","fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","intent_id":"intent-000002","kind":"state_projection","parent_event_id":"start-bf28f9fc2bb9411ec88269475b494056","status":"dispatched","target_key":"state_projection"}
+{"expected_object_sha256":"371be38993d25fd545916d4d1b2d3c4c11bdfdab9efc7fdee0fff139626ec4b4","fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","intent_id":"intent-000002","kind":"state_projection","parent_event_id":"start-bf28f9fc2bb9411ec88269475b494056","status":"committed_verified","target_key":"state_projection"}
+{"expected_object_sha256":"371be38993d25fd545916d4d1b2d3c4c11bdfdab9efc7fdee0fff139626ec4b4","fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","intent_id":"intent-000002","kind":"state_projection","parent_event_id":"start-bf28f9fc2bb9411ec88269475b494056","status":"settled","target_key":"state_projection"}
+{"expected_object_sha256":"3a00abcea724fe8c84e64b075dae24338183dda694debfa70e409ddaf57662c1","fence_epoch":1,"holder_id":"claude-session-015Gtxrc-desktop","intent_id":"intent-000001","kind":"state_event","parent_event_id":null,"status":"settled","target_key":"start-bf28f9fc2bb9411ec88269475b494056"}
+
+== witness.json
+{"events":["3a00abcea724fe8c84e64b075dae24338183dda694debfa70e409ddaf57662c1"],"rejected":[]}
+
+== write.lock
+✅ Process 93980 has finished execution

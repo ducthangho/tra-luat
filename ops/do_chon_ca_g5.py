@@ -612,7 +612,7 @@ def _bam_du(d):
 def _bam_manh(m):
     return _bam({k: m[k] for k in _KHOA_MANH - {"bam"} if k in m})
 
-_RE_LENH_DU = re.compile(r"^python(?:3(?:\.\d+)?)? (?:-B )?ops/cong_cu_test\.py(?: --manh [0-7])?$")
+_RE_LENH_DU = re.compile(r"^python(?:3(?:\.\d+)?)? (?:-B )?ops/cong_cu_test\.py$")
 
 def _kiem_lenh_du(s):
     return isinstance(s, str) and bool(_RE_LENH_DU.fullmatch(s))
@@ -713,9 +713,20 @@ def _phan_hoach_chuan(ds):
 def doi_chieu_aa(a, a_phay, neo_nguon, goi_ban_do=_KHONG_CO, man_ngoai=_KHONG_CO, neo_ban_do=_KHONG_CO):
     """Đối chiếu A và A' trên đủ 8 mảnh; kiểm bản đồ P5a2 nếu truyền vào; ghi riêng phí quan sát."""
     loi = []
-    if goi_ban_do is not _KHONG_CO:
+    if goi_ban_do is _KHONG_CO:
+        if man_ngoai is not _KHONG_CO or neo_ban_do is not _KHONG_CO:
+            loi.append("ban-do:thieu-goi")
+    else:
         loi += [f"ban-do:{e}" for e in kiem_goi(goi_ban_do, man_ngoai, neo_ban_do)]
-        if not (isinstance(goi_ban_do, dict) and isinstance(goi_ban_do.get("thanh_phan"), dict) and goi_ban_do["thanh_phan"].get("hop_le") is True):
+        if isinstance(goi_ban_do, dict) and isinstance(goi_ban_do.get("thanh_phan"), dict) and goi_ban_do["thanh_phan"].get("hop_le") is True:
+            man = goi_ban_do["thanh_phan"].get("manifest")
+            if isinstance(man, dict) and _kiem_neo_du(neo_nguon):
+                ca_chuan = {c for v in neo_nguon["kiem_ke_chuan"].values() for c in v}
+                if man.get("H") != neo_nguon["sha"]: loi.append("ban-do:sha-lech-nguon")
+                if man.get("van_tay_kiem_ke") != neo_nguon["dau_kiem_ke"]: loi.append("ban-do:kiem-ke-lech-nguon")
+                if man.get("lenh") != neo_nguon["lenh"]: loi.append("ban-do:lenh-lech-nguon")
+                if man.get("so_manh") != 8 or not isinstance(man.get("ca"), list) or set(man["ca"]) != ca_chuan: loi.append("ban-do:ca-lech-nguon")
+        else:
             loi.append("ban-do:khong-hop-le")
     loi += [f"a:{e}" for e in kiem_duong_du(a, neo_nguon)]
     loi += [f"a_phay:{e}" for e in kiem_duong_du(a_phay, neo_nguon)]
@@ -1205,8 +1216,8 @@ def r02_e2():
     """Tám mảnh đúng nguồn xanh; BKCON thiếu ca đỏ e2; chặn null/sai lệnh, cắt kiểm kê, trường lạ lồng nhau, sai nền/tiền kiểm/gom."""
     neo = _fx_neo_du()
     _dam(kiem_duong_du(_fx_du(neo), neo) == [], "8 manh dung nguon phai xanh")
-    # F01: null/sai giá trị và sai lệnh (echo ok, python -c, pythonX, --help) ở cả neo và dữ liệu phải bị chặn
-    for k, val in (("workflow_sha", None), ("sha", None), ("audit_fingerprint", None), ("dau_kiem_ke", None), ("nen_os", "windows"), ("lenh", ""), ("lenh", "echo ok"), ("lenh", 'python -c "pass" ops/cong_cu_test.py'), ("lenh", "pythonX ops/cong_cu_test.py"), ("lenh", "python ops/cong_cu_test.py --help")):
+    # F01: null/sai giá trị và sai lệnh (echo ok, python -c, pythonX, --help, --manh 0) ở cả neo và dữ liệu phải bị chặn
+    for k, val in (("workflow_sha", None), ("sha", None), ("audit_fingerprint", None), ("dau_kiem_ke", None), ("nen_os", "windows"), ("lenh", ""), ("lenh", "echo ok"), ("lenh", 'python -c "pass" ops/cong_cu_test.py'), ("lenh", "pythonX ops/cong_cu_test.py"), ("lenh", "python ops/cong_cu_test.py --help"), ("lenh", "python ops/cong_cu_test.py --manh 0")):
         n_bad = dict(neo, **{k: val}); d_bad = _fx_du(neo); d_bad["nguon"][k] = val; d_bad["bam"] = _bam_du(d_bad)
         _dam(kiem_duong_du(d_bad, n_bad), f"F01 {k}={val} phai do")
     d_e2 = _fx_du(neo, manh_sua={3: lambda m: m["dot_bien"][0].__setitem__("bkcon", ["ca_3_dich"])})
@@ -1275,17 +1286,33 @@ def r03_luu():
         _dam("hai-ban-lech-noi-dung" in phuc_hoi_hai_ban("mau-05", kho1, kho2)["loi"], "hai ban lech phai chan")
 
 def r04_aa():
-    """Đối chiếu A/A' dùng kiểm bản đồ P5a2; chặn thiếu trường, sai kiểu (không TypeError), mâu thuẫn nội bộ F07, --goi null, lật trạng thái/thứ tự/rc/mảnh/băm."""
-    neo, goi = _fx_neo_du(), dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2())
+    """Đối chiếu A/A' dùng kiểm bản đồ P5a2 khớp nguồn; chặn thiếu/lệch nguồn F09, bỏ qua neo F10, sai kiểu F03, mâu thuẫn F07, lật trạng thái/thứ tự/rc/mảnh/băm."""
+    neo = _fx_neo_du()
     a, ap = _fx_du(neo), _fx_du(neo, phi_quan_sat={"giay": 1.25})
+    ca_ds = a["danh_sach_ca"]
+    man_ok = {**_fx_man_p5a2(), "H": neo["sha"], "van_tay_kiem_ke": neo["dau_kiem_ke"], "lenh": neo["lenh"], "ca": list(ca_ds),
+              "dot_bien": {"m1": {"tep": "w.txt", "dich": ca_ds[0]}, "m2": {"tep": "w.txt", "dich": ca_ds[-1]}, "m3": {"tep": "ops/cong_cu_test.py", "dich": ca_ds[1]}}}
+    km = {**{k: man_ok[k] for k in _KHOA_DONG_BO}, "nguon": dict(man_ok["nguon"]), "khoa": _bam(man_ok)}
+    op_ca = {c: [f'PID openat(AT_FDCWD, "/k/w.txt", O_RDONLY) = 5', 'PID close(5) = 0'] for c in ca_ds}
+    at = lambda c, ma, d: {**km, "ma_luot": ma, "mount": "relatime", "cung_mount": True, "doi_chung": [5, 9], "tep": [[c, "/k/w.txt", d, 2]]}
+    bc_ok = {"luot": [{**km, "ten": "goc", "ma_luot": "L-goc", "cache": "lanh", "thu_tu": list(ca_ds), "trace": _trace_luot("100", [(c, op_ca[c]) for c in ca_ds]), "atime": at(ca_ds[0], "A-goc", 1)},
+                      {**km, "ten": "dao", "ma_luot": "L-dao", "cache": "am", "thu_tu": list(reversed(ca_ds)), "trace": _trace_luot("200", [(c, op_ca[c]) for c in reversed(ca_ds)]), "atime": at(ca_ds[0], "A-dao", 2)},
+                      *[{**km, "ten": f"co_lap_{c}", "ma_luot": f"L-{c}", "co_lap": True, "thu_tu": [c], "trace": _trace_luot(str(300 + i), [(c, op_ca[c])]), "atime": at(c, f"A-{c}", 1)} for i, c in enumerate(ca_ds)]],
+             "phi_quan_sat": {"a_s": 10.0, "a2_s": 12.0}}
+    goi, goi_khac = dung_ban_do(man_ok, bc_ok), dung_ban_do(_fx_man_p5a2(), _fx_bc_p5a2())
     kq = doi_chieu_aa(a, ap, neo, goi_ban_do=goi)
     _dam(kq["hop_le"] and kq["phi_quan_sat"] == {"giay": 1.25}, f"aa xanh that bai: {kq}")
+    # F09: gói bản đồ hợp lệ nhưng khác nguồn/kiểm kê/ca với A/A' phải bị chặn
+    loi_f09 = doi_chieu_aa(a, ap, neo, goi_ban_do=goi_khac)["loi"]
+    _dam("ban-do:sha-lech-nguon" in loi_f09 and "ban-do:ca-lech-nguon" in loi_f09, f"F09 phai chan goi khac nguon: {loi_f09}")
+    # F10: truyền manifest/neo độc lập nhưng thiếu --goi phải bị chặn
+    _dam("ban-do:thieu-goi" in doi_chieu_aa(a, ap, neo, man_ngoai=None, neo_ban_do=None)["loi"], "F10 phai chan thieu goi")
     goi_hong = json.loads(_chuan(goi)); goi_hong["bam_goi"] = "0" * 64
     _dam(any(e.startswith("ban-do:") for e in doi_chieu_aa(a, ap, neo, goi_ban_do=goi_hong)["loi"]), "goi ban do hong")
     _dam(any(e.startswith("ban-do:") for e in doi_chieu_aa(a, ap, neo, goi_ban_do=None)["loi"]), "F03 goi_ban_do=None")
     a_hong = _fx_du(neo, manh_sua={0: lambda m: m.__setitem__("nen", "do")})
     _dam(any(e.startswith("a:") for e in doi_chieu_aa(a_hong, ap, neo)["loi"]), "A hong phai do")
-    # F03: xóa khóa bắt buộc hoặc truyền danh_sach_ca=[None,"x"] / manh=1 không ném TypeError và phải chặn
+    # F03: xóa khóa bắt buộc hoặc truyền danh_sach_ca=[None,"x"] / manh=1 / trùng mảnh / phí tràn không ném ngoại lệ và phải chặn
     for k in ("danh_sach_ca", "trang_thai", "log_nghiep_vu", "phi_quan_sat"):
         ax, apx = json.loads(_chuan(a)), json.loads(_chuan(ap)); del ax[k]; del apx[k]; ax["bam"] = _bam_du(ax); apx["bam"] = _bam_du(apx)
         _dam(not doi_chieu_aa(ax, apx, neo)["hop_le"], f"F03 xoa {k}")
@@ -1318,10 +1345,11 @@ def r04_aa():
         with contextlib.redirect_stdout(buf):
             rc = main(["doi-chieu", "--a", str(t / "a.json"), "--a-phay", str(t / "ap.json"), "--neo-nguon", str(t / "neo.json"), "--goi", str(t / "goi.json")])
         _dam(rc == 0 and json.loads(buf.getvalue())["hop_le"], f"cli doi-chieu: {rc}")
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc_null = main(["doi-chieu", "--a", str(t / "a.json"), "--a-phay", str(t / "ap.json"), "--neo-nguon", str(t / "neo.json"), "--goi", str(t / "null.json")])
-        _dam(rc_null == 1, f"F03 cli --goi null phai rc=1: {rc_null}")
+        for args, nhan in ((["--goi", str(t / "null.json")], "F03 --goi null"), (["--manifest", str(t / "null.json"), "--neo", str(t / "null.json")], "F10 thieu --goi")):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc_bad = main(["doi-chieu", "--a", str(t / "a.json"), "--a-phay", str(t / "ap.json"), "--neo-nguon", str(t / "neo.json"), *args])
+            _dam(rc_bad == 1, f"{nhan} phai rc=1: {rc_bad}")
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             rc = main(["luu", "--id", "cli-01", "--vao", str(t / "goi.json"), "--kho1", str(t / "k1"), "--kho2", str(t / "k2")])

@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2136",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "f0333095254d9e1edbe999672157eadb5f50a2b2131f5804528943cde3df83fd",
+  "luc": "2026-12-28T16:15:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2136/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F6",
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F6",
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã chốt thời điểm gắn hook sau import trước main và đa số sự kiện process/socket/write, nhưng còn thiếu os.rmdir, os.link, os.symlink, os.chmod, os.utime, os.startfile (Windows), thiếu điều kiện isinstance(flags, int) và kiểm mode (wax+) khi mode=None từ os.open, và check_F6.py mới đo main(['where']) với 8 đối chứng cơ bản."
+    }
+  ]
+}

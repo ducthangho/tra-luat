@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2136",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "f65ee5f26cc1b6067cd011b34862e88dd850116f906e24aeacee8c8087cf7f6f",
+  "luc": "2026-12-28T12:17:55Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2136/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "codepage-matrix-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "spec-contract-ambiguity",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "spec-write-set-fixture-gap",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "acceptance-criteria-coverage-gap",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "waiver-and-example-hygiene",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "codepage-matrix-coverage",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-contract-ambiguity",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-write-set-fixture-gap",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "acceptance-criteria-coverage-gap",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "waiver-and-example-hygiene",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

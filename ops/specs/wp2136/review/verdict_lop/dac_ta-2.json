@@ -1,0 +1,93 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2136",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "4b1e5171cc82f8d060d11c8b92d1c544d1ee448b1448755ba346acb5670b6dcb",
+  "luc": "2026-12-28T13:59:21Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2136/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F6",
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "codepage-matrix-coverage",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-contract-ambiguity",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-write-set-fixture-gap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "acceptance-criteria-coverage-gap",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "waiver-and-example-hygiene",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "audit-hook-and-write-isolation-precision",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "codepage-matrix-coverage",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`ops/specs/ci-d-gate-sha-r1.md` dòng 45 (`muc_tieu` #2) và dòng 172–174 (`A4`) đã yêu cầu thêm `doc-gate` vào `buoc` của `_kich_ban_in()` với ảnh hợp lệ, đo JSON UTF-8 cùng ca stderr `VẮNG`/`KHÔNG ĐO ĐƯỢC` ở cả `cp1252` và `cp1258`, cấm đưa vào `LENH_KHONG_CO_STDOUT`, `LENH_STDOUT_JSON_ASCII` hoặc `_1174_MUTATORS`, và đòi bỏ đăng ký phải đỏ kiểm độ phủ động (`packet_loop_test.py` dòng 1769–1778, 1945–1955; `packet_loop.py` dòng 5459)."
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "spec-contract-ambiguity",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã chốt đủ ba khe hở: (a) dòng 89–93 quy định rõ với `push` phải kiểm `head_branch` có mặt/`str` không trắng trên mọi bản ghi khớp `head`+`event`+ít nhất một trong `path`/`name` trước khi loại nhánh khác, kiểm mơ hồ `path`/`name` trước khi loại nhánh khác `master` (kể cả `name` bằng đường dẫn), không kiểm nhánh với `pull_request`; (b) dòng 105–106 & 114 chốt `snapshot_sha256` 64 hex thường, `stderr` rỗng khi in JSON, `rc=2` stdout rỗng ngoài `--help`, thêm dòng bảng `rc=12`/`KHÔNG ĐO ĐƯỢC` cho mơ hồ `path`/`name` và sai nhánh; (c) dòng 75–77 chốt `\"\"`/toàn khoảng trắng/`\"-\"` trả `rc=2` trước đọc, thư mục/lỗi đọc trả `12`, `allow_abbrev=False` trên subparser `doc-gate`, đếm lặp theo cùng đích argparse kể cả trộn `=`/tách token (đã tự đo thử với `argparse` đều khớp)."
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "spec-write-set-fixture-gap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 134–137 (`A1`) chọn rõ phương án nhúng ảnh thật rút gọn thành hằng trong `.claude/dev/packet_loop_test.py`, không thêm tệp ngoài `write_set`, nêu đủ 10 trường bắt buộc (`id`, `run_attempt`, `repository.full_name`, `head_sha`, `head_branch`, `name`, `event`, `path`, `status`, `conclusion`) + `total_count` tính lại, ghi run ID và giờ đọc; dòng 191 cập nhật ước lượng `115` dòng máy + `290` dòng test kể cả fixture (405 ≤ 450, 2 ≤ 6 theo `ADR-0053`)."
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "acceptance-criteria-coverage-gap",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục `### Bổ sung đối chiếu lớp lượt 1` (dòng 158–179) đã phủ đủ mọi ca phản chứng và đột biến lượt 1 nêu cho `A1` (chống lùi có run cũ xanh, `head_branch` hỏng/nhánh `other`, hai chiều va chạm `path`/`name`, đảo thứ tự trang/khóa), `A3` (4 biên đường dẫn, event sai, cờ lặp trộn `=`, chữ hoa/LF cuối, `id`/`run_attempt` ngoài tập chọn, lặp `id` int vs float/bool), và `A4` (subprocess sạch với `cwd`/`state-dir` tạm, tắt bytecode, chụp cây/byte trước sau, audit hook `subprocess`/`socket` kèm đối chứng bị chặn, kiểm tĩnh diff K2 + giữ ca âm K2 cũ + đột biến trên bản sao). Ghi nhận thêm một lưu ý `P3` mới (F6) về thời điểm gắn hook và phạm vi sự kiện process/ghi tệp."
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "waiver-and-example-hygiene",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 187–188 (`pham_vi_e`) chuyển sang dạng điều kiện (*\"có hiệu lực cho từng mốc khi đã ghi và đọc lại lời miễn hợp lệ trên đúng SHA\"*); dòng 54–61 thêm `trap 'rm -f -- \"$F\"' EXIT` và bắt mã thoát `rc=0; ... || rc=$?; exit \"$rc\"`; dòng 191 đã bỏ lặp con số trần `ADR-0053`."
+    }
+  ]
+}

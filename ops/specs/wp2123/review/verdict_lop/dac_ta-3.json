@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2123",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "44a023d18aeee41042d32a45bb5e232e1e27756fb8bf066e331622fc3ba0065b",
+  "luc": "2026-12-29T19:15:21Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "e3f8e3abc081496b950257f1a6a7d7f0",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F2",
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dong-ky-vong-duong",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "aeff0807fe2068ac58edb535ee97baa1476eac5f, ops/specs/wp2123.md:20–50,157–160,178–179. YAML đủ 13 khóa, Mission #2170 proposed, §6 bước 2 đã đúng ADR-0067 QĐ2. Nghĩa vụ băm hợp đồng cũ vẫn thiếu. §1 chỉ băm blob đã review và loại giá trị cả năm trường phái sinh sang lease, trái protocol §3.2 dòng 248–261. K1 với spec_ref ghim OID r3 nhận băm đúng, bác null, sai băm và sai revision. Trong fixture kiem-merge các rc lần lượt 0/12/12/12. Đổi riêng mission_issue hoặc từng trường change_policy_sha, effective_write_set, required_checks, land_obligations, effective_review_class trong lease vẫn rc 0. Đối chứng đưa giá trị vào blob thử rồi thay từng trường khiến K1 bác băm cũ 5/5. Dispatcher cần tính và ghi năm giá trị vào blob trước review bản đóng băng, đối chiếu lại khi cấp lease. Không tái dùng verdict khi đổi byte."
+    },
+    {
+      "finding_id_truoc": "D1-F6",
+      "class_slug": "dong-ky-vong-duong",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ops/specs/wp2123.md:97–100,107–142. Trên cây thử 921ebaa80583f0b73be51b6b72767b648fdd5f2d, 10/10 lượt N2 đúng lệnh và đúng cặp .rc/.log. Bốn lượt a123 và w14 trên ro và rw trả 0, đúng một byte 0a, SHA-256 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b. Hai lượt trọn gate đạt 85/85 và 247/247. Wave C rc 0 chỉ 16/16 và 17/17. S3 trọn bộ rc 1 có TONG: DAT trung gian rồi TONG: DO, 83/85 và 239/247. Hai ca S3 riêng rc 4 đúng ID và hậu tố. S1, S4a, S4b rc 1 đúng khung. Đối chiếu chéo 5 chữ ký chỉ nhận đúng từng lượt. Đọc bảng cùng lệnh và số đếm N2, chữ ký N3. Bác thiếu tệp, sai nhãn, sai lệnh và sai byte. Mục sổ 8196593509 đủ Q6 cho dac_ta-2, không tái diễn lớp này."
+    }
+  ]
+}

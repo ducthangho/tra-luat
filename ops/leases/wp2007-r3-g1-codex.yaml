@@ -75,3 +75,5 @@ required_checks:
 chi_dinh_executor: codex@ADR-0045
 adr_0045: 'Chủ kho chỉ định riêng #2007, Antigravity Gemini Helium High review độc lập. human_audited và human readback đúng SHA trước land.'
 decision_url: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8180180319
+
+# spec file anchored on lease branch for ops-publish-lease check

@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-CHI-THEM-LY-DO-DUNG",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "864589e9eed8dc73c62a47bd3500af319039f41a",
+  "luc": "2026-12-29T19:05:42Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

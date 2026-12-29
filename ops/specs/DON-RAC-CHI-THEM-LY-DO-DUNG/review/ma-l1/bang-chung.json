@@ -1,0 +1,80 @@
+{
+  "reviewed_sha": "864589e9eed8dc73c62a47bd3500af319039f41a",
+  "reviewed_tree": "2d61d4f8ef24be4e92906e0d2b9288cabb09fa1a",
+  "base_sha": "5cba795b41b7d0503b3f068064308a2226194e4a",
+  "spec_commit": "26e676589a63397459f1467c7abdddcb8d613efc",
+  "spec_sha256": "9ceb0129528de083a06b0b3a1a73a9f8849400c33aff03fc8de74f1f927e9b8a",
+  "focused_cases": {
+    "rc": 0,
+    "passed": 10,
+    "total": 10
+  },
+  "focused_mutants": {
+    "rc": 0,
+    "killed_correctly": 21,
+    "total": 21
+  },
+  "oracle_selfchecks": {
+    "rc": 0,
+    "passed": 8,
+    "total": 8
+  },
+  "additional_apply_only_controls": {
+    "rc": 0,
+    "correctly_classified": 4,
+    "total": 4
+  },
+  "independent_probes": {
+    "rc": 0,
+    "passed": 24,
+    "total": 24
+  },
+  "T4_targeted": {
+    "rc": 0,
+    "ca": 11,
+    "ca_co_goi": 11,
+    "giong": 36,
+    "dung_som": 28,
+    "luot_ap_dung": 27,
+    "viec_xoa": 232,
+    "vi_pham": [],
+    "khong_do_duoc": []
+  },
+  "setup_failure": {
+    "T4_initial_rc": 3,
+    "T4b_initial_rc": 1,
+    "reason": "Extracted baseline lacked adjacent lease_publish.py; copied exact baseline dependency and repeated affected comparisons. This was reviewer setup, not a candidate finding."
+  },
+  "measurement_adaptations": [
+    "do_don_dieu ThreadPoolExecutor(5) -> (2)",
+    "do_don_dieu_thu ThreadPoolExecutor(4) -> (1)",
+    "do_dot_bien ThreadPoolExecutor(6) -> (3); full script not run"
+  ],
+  "not_run": [
+    "full 107-case suite",
+    "full 289-mutant suite",
+    "full 15 oracle self-check suite",
+    "full T4 on 107 cases",
+    "Windows T5",
+    "Windows T6",
+    "CI"
+  ],
+  "T4a": {
+    "rc": 0,
+    "passed": 9,
+    "total": 9
+  },
+  "T4b": {
+    "rc": 0,
+    "passed": 8,
+    "total": 8
+  },
+  "read_only_snapshot": {
+    "head": "864589e9eed8dc73c62a47bd3500af319039f41a",
+    "tree": "2d61d4f8ef24be4e92906e0d2b9288cabb09fa1a",
+    "status_unchanged": true,
+    "tracked_diff_empty": true,
+    "index_diff_empty": true,
+    "ignored_contents_not_inspected": true
+  }
+}

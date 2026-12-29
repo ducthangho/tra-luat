@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2138",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "948118b2232abab2ecc75677e2f9e806f33a30166fb561b32e30069622fd4454",
+  "luc": "2026-12-29T03:00:28Z",
+  "reviewer": {
+    "provider": "claude",
+    "model_family": "anthropic"
+  },
+  "nguon": "ops/specs/wp2138/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "lop-assert-tran-r2118-chua-quet-het",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "nghiem-thu-thieu-buoc-dot-bien-workflow",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "vi-tri-dong-lech-def-va-assert",
+      "muc": "P3"
+    },
+    {
+      "id": "F4",
+      "class_slug": "m3-chua-khai-phan-loai-packet-ma",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lop-assert-tran-r2118-chua-quet-het",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-thieu-buoc-dot-bien-workflow",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "vi-tri-dong-lech-def-va-assert",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "m3-chua-khai-phan-loai-packet-ma",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,385 @@
+{
+  "version": "1.6.2",
+  "run_id": "df6115b10c55452793259f8e17796542",
+  "short_id": "df6115b1",
+  "ten": "wp2142-r1-l1",
+  "lenh": {
+    "chuong_trinh": "codex",
+    "so_doi_so": 13,
+    "van_tay": "0fff34cd4ba6bf74"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2026-12-29T16:42:22.876857+00:00",
+  "ket_thuc_utc": "2026-12-29T16:49:24.241758+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 19550,
+  "khoa_danh_tinh": "linux:285943",
+  "workspace": "/dev/shm/r42-1b/sb/cay-kho",
+  "head": "a032506ae497ff8380895ad324c9625157620a4d",
+  "ref": "HEAD",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "51882831eebcfcb725cc680401c509a2ee2f1cce43cdc7c7d6f31f9b79bdf52f",
+  "deadline_utc": "2026-12-29T17:42:22+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=18B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "openai_codex",
+  "execution_surface": "codex_cli",
+  "transport": "machine",
+  "transport_sha256": "f9b71b1aa583ce0044f5b064997068db96696706e1922eff0dd071e25d9e6004",
+  "thuc_thi_duong_dan": "/opt/node22/lib/node_modules/@openai/codex/bin/codex.js",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "codex",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": false,
+  "ket_qua_tep": "/dev/shm/r42-1b/runs2/df6115b1/ket-qua.json",
+  "ket_qua_trang_thai": "co",
+  "ket_qua_sha256": "78448770bf63a8e843d97c5b9284f150124bce4ad963c7a2b8c84f3ed6ae6714",
+  "ket_qua_byte": 1474,
+  "checkpoint_sha256": "fe1d4a02c8ec07ebdef64b37801213470c1b55395500874de41528a15e39f231",
+  "prompt_ban_chup": "/dev/shm/r42-1b/runs2/df6115b1/prompt.snapshot",
+  "prompt_kin_hoan_toan": true,
+  "model_phuc_vu": [
+    {
+      "response_id": "resp_0ec8cce95e270af3016b33e2f04a9087d19c895df31a1850f7",
+      "model": "codex-auto-review",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e2f08c8087d1af69a9eaac24428f",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e2f3713087d18830ebf4fd9de811",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e2f5e5b487d1a450898a7d6b102e",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e2f8b1d087d19500093170ab3c23",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e2fe037087d1874737eb13de796e",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e307bff087d1a31b0377c063e71c",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e30f88c087d189b2551a1e31eabf",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e315093087d1b10104d4499bb27a",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e31b0c3887d19326430dfa5d56c4",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e31d905c87d1ba49ef54e72b08eb",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e32b141487d183a0fc8eeb29cd4e",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e33dc70c87d18fc9eced677cdd94",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e340055887d1bd48f137bf9bd84f",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e35388cc87d1b4b42a9fbae63bd0",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e370ab4487d1b31f72f84b9b7b73",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e3873dec87d1b376a220d2de320a",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e395cd9887d1b5973036d5a76e45",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e39af5b087d1ae901b00c1555d24",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e3a90afc87d19d2a448cd6e06668",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e3cb640087d19b5f4ec7e625bf86",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e3dacf8487d1b5f738c3a2b32405",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e3faf28887d188e1ceea903efe41",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e46c210887d1924eecf2079aa189",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e481a13487d1a9e6e9e820d06aea",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0c5839f498808995016b33e48f016c87d1b0cbf27adcb6ca5d",
+      "model": "gpt-6.2-sol",
+      "su_kien": "response.created"
+    }
+  ],
+  "model_phuc_vu_trang_thai": "DO_DUOC",
+  "stderr_bo_dong": 203938,
+  "stderr_bo_byte": 14109946,
+  "effort_phuc_vu": [
+    "low",
+    "high"
+  ],
+  "effort_phuc_vu_trang_thai": "DO_DUOC",
+  "sandbox_quan_sat": [
+    {
+      "chuong_trinh": "codex-linux-sandbox",
+      "co": [
+        "--command-cwd=to_tien_workspace",
+        "--sandbox-policy-cwd=to_tien_workspace"
+      ],
+      "permission_profile": {
+        "file_system": "restricted",
+        "loai": "managed",
+        "muc": [
+          [
+            "root",
+            "read"
+          ],
+          [
+            "to_tien_workspace",
+            "write"
+          ],
+          [
+            "khac",
+            "write"
+          ],
+          [
+            "slash_tmp",
+            "write"
+          ],
+          [
+            "/tmp",
+            "write"
+          ],
+          [
+            "khac",
+            "write"
+          ],
+          [
+            "khac",
+            "read"
+          ],
+          [
+            "khac",
+            "read"
+          ],
+          [
+            "khac",
+            "read"
+          ],
+          [
+            "khac",
+            "read"
+          ],
+          [
+            "khac",
+            "read"
+          ],
+          [
+            "khac",
+            "read"
+          ],
+          [
+            "khac",
+            "read"
+          ],
+          [
+            "khac",
+            "read"
+          ]
+        ],
+        "network": "restricted"
+      },
+      "so_lan": 36
+    },
+    {
+      "chuong_trinh": "bwrap",
+      "co": [
+        "--cap-drop=ALL",
+        "--die-with-parent",
+        "--new-session",
+        "--unshare-ipc",
+        "--unshare-net",
+        "--unshare-pid",
+        "--unshare-user"
+      ],
+      "gan": [
+        [
+          "--ro-bind",
+          "khac"
+        ],
+        [
+          "--ro-bind",
+          "khac"
+        ],
+        [
+          "--ro-bind",
+          "khac"
+        ],
+        [
+          "--ro-bind",
+          "khac"
+        ],
+        [
+          "--ro-bind",
+          "khac"
+        ],
+        [
+          "--ro-bind",
+          "khac"
+        ],
+        [
+          "--ro-bind",
+          "khac"
+        ]
+      ],
+      "so_lan": 10
+    },
+    {
+      "chuong_trinh": "bwrap",
+      "co": [
+        "--cap-drop=ALL",
+        "--die-with-parent",
+        "--new-session",
+        "--unshare-ipc",
+        "--unshare-net",
+        "--unshare-pid",
+        "--unshare-user"
+      ],
+      "gan": [
+        [
+          "--ro-bind",
+          "/"
+        ],
+        [
+          "--bind",
+          "khac"
+        ],
+        [
+          "--bind",
+          "to_tien_workspace"
+        ],
+        [
+          "--bind",
+          "/tmp"
+        ],
+        [
+          "--ro-bind",
+          "khac"
+        ]
+      ],
+      "so_lan": 33
+    },
+    {
+      "chuong_trinh": "codex-linux-sandbox",
+      "khong_ro": true,
+      "so_lan": 31
+    }
+  ],
+  "sandbox_lech": {
+    "chuyen_cha_trong_cay": 0,
+    "chuyen_cha_ngoai_cay": 0,
+    "cha_con_song": 0,
+    "tai_dung": 0,
+    "to_tien_doi": 0
+  },
+  "sandbox_trang_thai": "KHONG_DO_DUOC",
+  "sandbox_ly_do": "argv tien trinh sandbox khong phan tich duoc theo bang so doi so",
+  "sandbox_gioi_han": "lay mau /proc tu ben ngoai moi 0.2s: lenh ngan hon chu ky co the lot; argv[0] do tien trinh tu khai. DO_DUOC = da THAY co che sandbox voi cac co ghi o day, KHONG chung minh moi lenh deu chay trong no. Lech danh tinh tien trinh (#1105): chuyen cha khi cha cu da mat/Z va cha moi la to tien da xac thuc thi duoc tha; moi lech khac (ke ca chuyen ra ngoai cay hay PID 1) => KHONG_DO_DUOC: co the ha nham mot luot binh thuong, khong bao gio khai manh hon phep do",
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.003,
+  "thoi_luong_giay": 421.365,
+  "log_bam_luc_utc": "2026-12-29T16:49:24.244850+00:00",
+  "stdout_byte": 628,
+  "stdout_sha256": "5013946bf9ce8a8ff7d3e98504f8ab0561a1b7fc6be368406b0e55adfeee1bdf",
+  "stderr_byte": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

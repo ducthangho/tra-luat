@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2142"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-29T16:51:47Z"
+sha: "a032506ae497ff8380895ad324c9625157620a4d"
+spec_sha256: "45e1bc451b5b73ee704c87e5828f4ddd8cbb60043b53cb0edc88ad703507aff5"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2142#issuecomment-8192913346"}]
+phep_do: [{"lenh": "python3 -B ops/don_rac_test.py --mot-ca m18g_thuong_khong_cho_va_nhanh_wt_cho", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — r1 giữ từng mục nhưng bước dọn chung cuối lượt không biết mục nào đang giữ; quyết: bước dọn chung phải tự kiểm mọi worktree mang dấu chờ, không dựa vào biên nhận; ba worktree mất .git (còn hạn, đủ hạn, tên hỏng) giữ nguyên index"}]
+hoan_tac: "quay về đặc tả r1"

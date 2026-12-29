@@ -1,0 +1,373 @@
+{
+ "d51_chua_gop_dot1_giu": [
+  "giong"
+ ],
+ "d52_luu_tru_va_mac_dinh": [
+  "giong"
+ ],
+ "d53_pr_mo": [
+  "giong"
+ ],
+ "d54_lease_ba_trang_thai": [
+  "giong"
+ ],
+ "d54b_bia_mo_mot_chieu": [
+  "giong"
+ ],
+ "d54c_hai_nhanh_cung_blob": [
+  "giong"
+ ],
+ "d54d_bia_mo_hai_chieu_xoa_duoc": [
+  "giong"
+ ],
+ "d57_lease_chua_het_han_phai_co_tren_mac_dinh": [
+  "giong"
+ ],
+ "d58_url_theo_ten_nhanh": [
+  "giong"
+ ],
+ "d58b_tim_loi_khong_do_duoc": [
+  "giong"
+ ],
+ "d58c_url_o_review_comment_va_than_issue": [
+  "giong"
+ ],
+ "d58d_chi_muc_dung_mot_lan": [
+  "giong"
+ ],
+ "h4_toi_da_cu_nhat_truoc": [
+  "giong",
+  "giong"
+ ],
+ "h9_cas_va_loi_khac": [
+  "giong"
+ ],
+ "h9b_loi_quyen_khong_phai_cas": [
+  "giong"
+ ],
+ "k01_chay_kho_nhanh_khong_ghi": [
+  "giong"
+ ],
+ "k02_chay_kho_pr_khong_ghi": [
+  "giong"
+ ],
+ "k03_chay_kho_may_khong_ghi": [
+  "giong"
+ ],
+ "m12_loc_theo_packet": [
+  "giong"
+ ],
+ "m12b_symlink_ra_ngoai": [
+  "giong"
+ ],
+ "m12c_chu_thu_muc_la_nhanh_dang_checkout": [
+  "giong"
+ ],
+ "m12d_clone_con_worktree_lien_ket": [
+  "giong",
+  "giong"
+ ],
+ "m12e_head_roi_khong_hay_mot_dau_nhanh": [
+  "giong"
+ ],
+ "m12f_git_loi_khong_phai_head_roi": [
+  "giong"
+ ],
+ "m12g_thu_tu_ma_giu": [
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "m12h_nhanh_mac_dinh_khong_phai_lan_nhanh": [
+  "giong"
+ ],
+ "m12i_ten_nhanh_giu_nguyen_byte": [
+  "giong"
+ ],
+ "m12j_ten_nhanh_mat_byte_thi_khong_nhan": [
+  "giong"
+ ],
+ "m12k_nhanh_mac_dinh_mat_byte": [
+  "giong"
+ ],
+ "m12l_head_ngoai_refs_heads": [
+  "giong"
+ ],
+ "m13_app_moi_ten": [
+  "giong"
+ ],
+ "m13b_giu_hong_giu_tat_ca": [
+  "giong"
+ ],
+ "m13c_neo_chi_cuc_bo": [
+  "giong"
+ ],
+ "m13d_neo_stash": [
+  "giong"
+ ],
+ "m13e_tuoi_24_gio": [
+  "giong"
+ ],
+ "m13f_lon_gom_bi_bo_qua": [
+  "giong"
+ ],
+ "m14_sao_luu_phuc_hoi_du": [
+  "giong"
+ ],
+ "m14b_sao_luu_trong_dich": [
+  "giong"
+ ],
+ "m14c_doc_lai_lech_thi_giu": [
+  "giong"
+ ],
+ "m14f_chi_clone_di_qua_go_clone": [
+  "giong",
+  "giong"
+ ],
+ "m15_nhanh_cuc_bo": [
+  "giong"
+ ],
+ "m16_thu_muc_thuong": [
+  "giong"
+ ],
+ "m16b_thu_muc_thuong_lon": [
+  "giong"
+ ],
+ "m17_sao_luu_cu": [
+  "giong"
+ ],
+ "n01_so_tap_ten_va_sha": [
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "n02_guong_chu_quyen": [
+  "giong"
+ ],
+ "n03_loi_doc_gh_va_lease": [
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "n04_quan_he_packet_khong_theo_ten": [
+  "giong"
+ ],
+ "n05_land_pr_chung_minh": [
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "n05b_land_pr_chua_merge": [
+  "giong"
+ ],
+ "n06_dot1_khong_dung_ops_va_nhanh_co_lease": [
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "n07_tag_trung_ten_khac_sha": [
+  "giong"
+ ],
+ "n07b_tag_tao_roi_xoa_lich": [
+  "giong"
+ ],
+ "n07c_tag_tro_tree_va_tag_long": [
+  "giong"
+ ],
+ "n08_khong_neu_ten_thi_khong_dung": [
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "n09_neu_ten_thi_chi_dung_dung_nhanh_ay": [
+  "giong",
+  "giong"
+ ],
+ "n10_neu_sai_thi_dung": [
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "n11_pr_lech_sha_da_neu": [
+  "giong"
+ ],
+ "n12_pr_doi_giua_chung": [
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "n13_land_pr_theo_nhanh_neu": [
+  "giong",
+  "giong"
+ ],
+ "n14_nhanh_doi_sau_khi_kiem_sha": [
+  "giong",
+  "giong"
+ ],
+ "n15_pr_land_con_trong_danh_sach_mo": [
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "n16_lease_khai_branch_khong_phai_chuoi": [
+  "giong"
+ ],
+ "p10_dong_pr_cu_cua_packet": [
+  "giong"
+ ],
+ "p11_lich_dong_pr_da_gop_va_fork": [
+  "giong"
+ ],
+ "r2162a_bien_moi_truong_doi_kho": [
+  "dung_som",
+  "dung_som",
+  "dung_som",
+  "dung_som",
+  "giong"
+ ],
+ "r2162b_guong_khong_phai_cua_no": [
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som"
+ ],
+ "r2162c_guong_co_thu_la": [
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som"
+ ],
+ "r2162d_git_doc_dung_thu_muc": [
+  "giong",
+  "dung_som",
+  "dung_som",
+  "giong",
+  "dung_som",
+  "dung_som",
+  "giong",
+  "dung_som",
+  "dung_som",
+  "giong",
+  "dung_som",
+  "dung_som"
+ ],
+ "r2162e_doi_tuong_khong_phai_commit": [
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som"
+ ],
+ "r2162f_ref_rieng_cua_worktree": [
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som",
+  "giong",
+  "dung_som"
+ ],
+ "r2162g_nhanh_cuc_bo_hoi_ca_guong": [
+  "giong",
+  "dung_som",
+  "dung_som"
+ ],
+ "r2162h_kho_chinh_hong": [
+  "dung_som"
+ ],
+ "r2162i_ma_cu_dung_thi_van_dung": [
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "x19_ma_thoat": [
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "y01_bien_7_ngay_moi_che_do": [
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "y02_hai_dot_cua_packet_khong_xet_tuoi": [
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "y03_dong_committer_sai_khuon_thi_giu_rieng_nhanh_ay": [
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "y04_ngay_cua_dung_sha": [
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "y05_ca_lenh_doc_ngay_hong_thi_dung": [
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "y06_nhanh_mac_dinh_khong_phai_master": [
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ],
+ "y07_tran_lon_hon_mot": [
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong",
+  "giong"
+ ]
+}

@@ -85,8 +85,24 @@ def ca(t):
         with khoa: khong_do.append((t, tl.so, f"{type(e).__name__}: {e}"[:200]))
 
 
+if len(sys.argv) > 4 and sys.argv[3] == "--con":      # tiến trình con: đúng một ca
+    ca(sys.argv[4])
+    print("KQ=" + json.dumps([dem, vi_pham, khong_do, phu]))
+    sys.exit(0)
+
+
+def con(t):
+    """Mỗi ca một tiến trình: có ca tạm thay hàm của `os`, `shutil` trong tiến trình của nó."""
+    r = subprocess.run([sys.executable, "-B", __file__, sys.argv[1], sys.argv[2], "--con", t], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    kq = [x for x in r.stdout.splitlines() if x.startswith("KQ=")]
+    return json.loads(kq[-1][3:]) if r.returncode == 0 and kq else [{}, [], [[t, 0, f"tien trinh con rc={r.returncode}: {r.stderr[-200:]}"]], {}]
+
+
 ds = [t for t in T.CA if re.search(sys.argv[3] if len(sys.argv) > 3 else "", t)]
-with ThreadPoolExecutor(6) as ex: list(ex.map(ca, ds))
+with ThreadPoolExecutor(5) as ex:
+    for d, v, kd, ph in ex.map(con, ds):
+        for x in d: dem[x] += d[x]
+        vi_pham += v; khong_do += kd; phu.update(ph)
 rc = 3 if vi_pham else 4 if khong_do or not dem["viec_xoa"] else 0
 print(json.dumps({"rc": rc, "ca": len(ds), "ca_co_goi": len(phu), **dem, "vi_pham": vi_pham, "khong_do_duoc": khong_do}, ensure_ascii=False))
 if len(sys.argv) > 4: T.Path(sys.argv[4]).write_text(json.dumps(phu, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")

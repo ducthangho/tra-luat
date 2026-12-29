@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2156
+packet_id: wp2156
+revision: 1
+generation: 1
+lease_id: wp2156-r1-g1-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp2136
+mission_issue: 2156
+spec_ref: refs/heads/ops/wp2156-r1-spec@02825910072f66b7b566ec47d26692e2398e4399
+spec_path: ops/specs/wp2156-r1.md
+spec_hash: 3ce97a19292cefd6b6c003421c968f600c115b1c66e768b56e228057d1a9edbe
+spec_sha256_required: 3ce97a19292cefd6b6c003421c968f600c115b1c66e768b56e228057d1a9edbe
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: 134e67f810afd51e67417a120564d63613be165ad815e4b6f120840b693e718a
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-29T17:34:25Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: 0 người giữ cho cả .claude/dev/packet_loop.py và .claude/dev/packet_loop_test.py.
+    Không phát hiện companion cần ghi.
+branch: agent/wp2156-r1-g1-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: dca610b493d14eb56a55e90ce6ac8d00e0b03112
+start_from_sha: dca610b493d14eb56a55e90ce6ac8d00e0b03112
+reviewed_sha_required: dca610b493d14eb56a55e90ce6ac8d00e0b03112
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2156#issuecomment-8194111934
+granted_on_instruction_note: Chủ kho duyệt băm 3ce97a19…edbe, đóng băng đặc tả và
+  cho phép cấp lease wp2156-r1-g1-google_antigravity (giữ 2 ghi chú P3 F14, F15 xử
+  lý khi thi công). Audit E5 và duyệt merge neo SHA riêng.
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2156#issuecomment-8194111934
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-29T17:34:25Z'
+heartbeat_at: '2026-12-29T17:34:25Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-30T01:34:25Z'
+lease_expires_at_utc: '2026-12-30T01:34:25Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: 'Đủ nghiệm thu đặc tả G #2156 (K2 & K2b chỉ nhận pull_request đúng PR
+    theo thời gian mở/đóng + không retarget + đúng phiên bản workflow tại M_tip, xử
+    lý F14/F15, MUTANTS 100% bị giết), Claude approve, selftest N/N sau approve.'
+- id: M-2
+  dieu_kien: Ubuntu PR, lease-pr, connector, kiem-merge và chủ kho duyệt neo SHA.
+    Ghi miễn Windows (K6) và full mutant audit (K7) trên đúng head.
+land_obligations:
+- M8, dọn hai đợt, nhả lease sau đợt 1, D10 và kiểm đóng
+- Lưu CI hậu merge dù miễn, xử lý đỏ. Không nhập nhánh đặc tả hay lease.
+pham_vi_e: E5, chủ kho duyệt riêng. Không E4.

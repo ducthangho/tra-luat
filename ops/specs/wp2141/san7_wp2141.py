@@ -33,6 +33,9 @@ elif k0=="ignored": (dich/".git/info/exclude").write_text("*.env\n"); (dich/"a.e
 elif k0=="xungdot":
     g(dich,"checkout","-q","-b","n1"); tep.write_text("1\n"); g(dich,"commit","-qam","1"); a=g(dich,"rev-parse","HEAD").strip(); g(dich,"push","-q",k.mc,"HEAD:refs/heads/x_1"); g(dich,"reset","-q","--hard","HEAD~1"); tep.write_text("2\n"); g(dich,"commit","-qam","2"); g(dich,"push","-q",k.mc,"HEAD:refs/heads/x_2"); G(dich,"merge",a); tep.write_text(DN)
 elif k0=="exec": tep.chmod(0o755)
+elif k0=="lk-ngoai": (dich/"lk").symlink_to(f/"mc.git" if (f/"mc.git").exists() else main)
+elif k0=="lk-td": (dich/"lk").symlink_to("../..")
+elif k0=="lk-trong": (dich/"lk").symlink_to("a")
 elif k0=="sach": pass
 else: raise SystemExit("?")
 def quet(d):

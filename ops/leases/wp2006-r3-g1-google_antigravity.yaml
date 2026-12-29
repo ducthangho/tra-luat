@@ -1,0 +1,74 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-2009
+mission_revision: 12
+plan_hash: abf86b2b3482f73f3e199c9f22c6b888f96ffb68482c24aba8b76c9c1ac67645
+start_event: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8113488768
+mcr_event: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8188662625
+packet_issue: 2006
+packet_id: wp2006
+revision: 3
+generation: 1
+lease_id: wp2006-r3-g1-google_antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2006-r3-g1-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: mission/2009/integration
+base_sha: c829837bd66d1a1087401fe6da0083901d5e84c1
+start_from_sha: c829837bd66d1a1087401fe6da0083901d5e84c1
+reviewed_sha_required: c829837bd66d1a1087401fe6da0083901d5e84c1
+spec_ref: refs/heads/ops/wp2006-p5b-spec-r3-mcr10@2374cdc59065178cf5678213ad4af8adc6682466
+spec_path: ops/specs/wp2006-r3.md
+spec_hash: f00ced39d7b0d273d84f01c665fcf289d288cf18e0cdce00c366151fc0f92275
+spec_sha256_required: f00ced39d7b0d273d84f01c665fcf289d288cf18e0cdce00c366151fc0f92275
+spec_blob: 69acedd93863587df5cb27480d7915d18178adf1
+prompt_path: ops/specs/wp2006-r3.md
+prompt_sha256_required: f00ced39d7b0d273d84f01c665fcf289d288cf18e0cdce00c366151fc0f92275
+granted_by: ducthangho
+recorded_by: Antigravity Dispatcher gh-2009
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8188662625
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2009#issuecomment-8188662625
+leased_at_utc: '2026-12-29T14:25:35Z'
+heartbeat_at: '2026-12-29T14:25:35Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-30T14:25:35Z'
+lease_expires_at_utc: '2026-12-30T14:25:35Z'
+max_run_minutes: 90
+packet_attempt: 1
+depends_on:
+- wp2035
+write_set: &id001
+- ops/do_chon_ca_g5.py
+write_set_hash: 1f768dda7ede7d5aef2847d251935c3e296d958b79d51603b692c5bce69af573
+effective_write_set: *id001
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+uy_quyen_merge: false
+land_obligations:
+- Không tự merge. Review độc lập đúng SHA. Windows và CI hậu merge ghi nhận, đỏ phải xử lý. Miễn full mutant audit và K3 khi đã có review độc lập.
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr

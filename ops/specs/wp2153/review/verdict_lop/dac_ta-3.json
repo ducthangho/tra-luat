@@ -1,0 +1,49 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2153",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "e7f99969ba8365079e3c63bce2b0f77e1750a29cec83063cebc8f07cfc0c3c69",
+  "luc": "2026-12-29T11:28:37Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2153/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": ["F02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đóng phần lời khai theo quyết định chủ kho về cây đứng yên; không tính là vá cơ chế. Tự chạy m14e và m12b rc 0, ba đột biến tên thật, độ dài, UNC đều GIET đúng m14e. Giới hạn phản ánh đúng việc lần rmtree sau vẫn tra lại đường dẫn và có thể gỡ cây thay thế nếu vi phạm giả định."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy m14d và m14f rc 0. chi_doc_dem_ngoai_try và chi_doc_chi_bat_oserror GIET đúng m14d. Lỗi đếm giữ PermissionError gốc và cause, nhưng lần rmtree thử lại chỉ bắt PermissionError. Đọc nhánh Windows đệ quy của shutil trong CPython 3.12.3 và đường xuất JSON cho thấy RecursionError có thể ngắt cả lượt sau khi gỡ được tệp chỉ đọc; CHỜ ĐIỀU PHỐI ĐO."
+    }
+  ]
+}

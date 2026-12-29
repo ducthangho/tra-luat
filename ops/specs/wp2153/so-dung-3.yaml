@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2153"
+revision: 3
+loai: "khac"
+luc: "2026-12-29T11:29:50Z"
+sha: "eb3c9412fe0e32f86dc2f19a44c9856322cd888f"
+spec_sha256: "e7f99969ba8365079e3c63bce2b0f77e1750a29cec83063cebc8f07cfc0c3c69"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2153#issuecomment-8183996764"}]
+phep_do: [{"lenh": "m14f trên bản thử, tiêm PermissionError rồi RecursionError ở rmtree của clone đầu", "rc": 0, "ket_qua": "không có cách chữa thì lượt mất biên nhận (đột biến chi_doc_thu_lai_mat_bien_nhan bị giết); có cách chữa thì clone đầu ghi loi, clone sau da_lam"}, {"lenh": "đọc docs/adr/0069-dung-som-vong-va.md Q2, Q3, Q4", "rc": 0, "ket_qua": "lớp lần thứ năm và r3 là bản cuối; quyết: dừng wp2153, việc còn lại sang packet kế nhiệm; hỏi chủ kho vì đổi ranh giới nghiệm thu"}]
+hoan_tac: "không cần; đặc tả r3 giữ nguyên trong lịch sử"

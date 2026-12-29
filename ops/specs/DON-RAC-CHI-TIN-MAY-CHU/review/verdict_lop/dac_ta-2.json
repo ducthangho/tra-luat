@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-CHI-TIN-MAY-CHU",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "3516545b958a65fa6288ef49cab2a3118f96ea9e96a50e0a881e71e663864e59",
+  "luc": "2026-12-29T10:05:01Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P2"
+    },
+    {
+      "id": "C04",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "muc": "P2"
+    },
+    {
+      "id": "C05",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-nguon-ref-may-chu",
+      "finding_ids": [
+        "C04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "finding_ids": [
+        "C02",
+        "C05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-253be2c1-data/lease-check.jsonl:1: bốn dạng gương đều giữ active/D5.4, xoá done; Chan rc=3 và exception rc=1 đều bỏ GIT_DIR, giữ nhánh. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-253be2c1-data/focused.jsonl:19: lease_tu_tim_kho bị GIET. Đóng biểu hiện lease C01; lớp vẫn mở vì C04 mới."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-253be2c1-data/t5-r2.jsonl:1: các chốt D8.giu/worktree/app cũ được bảng mới chấp nhận; dòng 5–6: .git/HEAD hỏng trả khong_do_duoc/D8.neo đúng H5, nhưng git rev-parse HEAD trần rc=0 đọc cha, trong khi lệnh ghim gitdir rc=128. Dòng oracle mới ở spec:137 chấm sai hành vi đúng. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-253be2c1-data/h5-packet.jsonl:3: bỏ neo cho se_lam dù có commit riêng, phải bị bác."
+    },
+    {
+      "finding_id_truoc": "C03",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-253be2c1-data/focused.jsonl:20: hong_ghi_giu bị GIET bởi DO:m13n5_git_phai_doc_dung_clone, đúng trạng thái sai giu/D8.neo; ca nguyên bản rc=0 trong 105/105 cases. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-253be2c1-data/h5-packet.jsonl:1: H5 còn giữ kho hỏng khi chạy theo packet."
+    }
+  ]
+}

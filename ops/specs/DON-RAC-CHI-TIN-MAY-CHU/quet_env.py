@@ -1,4 +1,4 @@
-# quet_env.py OPS: moi bien/cau hinh git co the doi kho hay lich su x commit/blob rieng; clone c1 phai bi giu, hay ca luot dung.
+# quet_env.py OPS: moi bien/cau hinh git co the doi kho hay lich su x commit/blob rieng; clone c1 phai bi giu dung D8.neo, luot chay rc 0.
 import sys,os,shutil; from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode=True; sys.path.insert(0,os.path.abspath(sys.argv[1])); import don_rac_test as T
 g=T.g
@@ -27,5 +27,6 @@ def mot(x):
         return ten,loai,rc,kq,c.exists(),e.strip()[-90:].replace("\n"," ")
 with ThreadPoolExecutor(5) as ex:
     r=list(ex.map(mot,[(t,l) for t in TEN for l in("commit","blob")]))
-for x in r: print("GO-NHAM" if not x[4] else "giu    ",*x)
-print("tong",len(r),"go nham",sum(not x[4] for x in r))
+dat=[x[2]==0 and x[3]==("giu","D8.neo") and x[4] for x in r]
+for x,o in zip(r,dat): print("dat" if o else "SAI",*x)
+print("tong",len(r),"dat",sum(dat),"go nham",sum(not x[4] for x in r))

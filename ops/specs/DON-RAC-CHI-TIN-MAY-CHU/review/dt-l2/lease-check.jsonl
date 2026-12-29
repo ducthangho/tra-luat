@@ -1,0 +1,6 @@
+{"kind": "normal", "rc": 0, "active_kept": true, "done_kept": false, "result": ["giu", "D5.4"], "GIT_DIR_remains": false}
+{"kind": "directory", "rc": 0, "active_kept": true, "done_kept": false, "result": ["giu", "D5.4"], "GIT_DIR_remains": false}
+{"kind": "gitfile", "rc": 0, "active_kept": true, "done_kept": false, "result": ["giu", "D5.4"], "GIT_DIR_remains": false}
+{"kind": "symlink", "rc": 0, "active_kept": true, "done_kept": false, "result": ["giu", "D5.4"], "GIT_DIR_remains": false}
+{"kind": "scan_chan", "rc": 3, "active_kept": true, "done_kept": true, "result": null, "GIT_DIR_remains": false}
+{"kind": "scan_exception", "rc": 1, "active_kept": true, "done_kept": true, "result": null, "GIT_DIR_remains": false}

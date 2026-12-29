@@ -1,0 +1,3 @@
+{"mode": "trial", "case": "m13n10_quet_lease_doc_dung_guong", "rc": 0, "output": "", "simulated_symlink_denials": 1, "mutant_classification": "SONG_SOT"}
+{"mode": "reject_unmeasured_setup", "case": "m13n10_quet_lease_doc_dung_guong", "rc": 4, "output": "HONG:m13n10_quet_lease_doc_dung_guong:RuntimeError: required symlink fixture unavailable", "simulated_symlink_denials": 1, "mutant_classification": "TIN_DUNG_GIA"}
+{"mode": "remove_setup_guard", "case": "m13n10_quet_lease_doc_dung_guong", "rc": 0, "output": "", "simulated_symlink_denials": 1, "mutant_classification": "SONG_SOT"}

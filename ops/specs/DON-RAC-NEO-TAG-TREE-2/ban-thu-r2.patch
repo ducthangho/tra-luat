@@ -1,0 +1,187 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index d1afb9d..e3904a4 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -540,7 +540,10 @@ def tong_kich_thuoc(goc: Path, ds) -> int:
+ 
+ def neo_may_chu(td, cay: Path, la_worktree: bool, nhanh_wt) -> bool:
+     """D8.neo: mọi commit có trong gương và đã thuộc ref máy chủ. Clone: HEAD và MỌI ref cục bộ (gồm refs/stash, tag
+-    cục bộ, remote-tracking). Worktree liên kết dùng chung ref với kho chính, nên chỉ HEAD và nhánh nó đang checkout."""
++    cục bộ, remote-tracking). Worktree liên kết dùng chung ref với kho chính, nên chỉ HEAD và nhánh nó đang checkout.
++    #2145: đối tượng mà một ref (heads, tags) của gương trỏ thẳng là đã neo, kiểu gì cũng được (vd tag `rescue/d0-2026-08-04` trỏ
++    cây). Đối tượng không phải commit (tag có chú thích, cây, tệp) mà gương không trỏ thẳng thì giữ clone, không bóc về commit.
++    Hỏi gương chỉ theo heads, tags và cha thật: ref dư, `refs/replace`, `info/grafts` hay HEAD rời của gương không phải bằng chứng máy chủ."""
+     if la_worktree:
+         shas = {git_ra(cay, "rev-parse", "HEAD").strip()}
+         if nhanh_wt:
+@@ -548,15 +551,19 @@ def neo_may_chu(td, cay: Path, la_worktree: bool, nhanh_wt) -> bool:
+     else:
+         out = git_ra(cay, "for-each-ref", "--format=%(objectname)", "refs")
+         shas = set(out.split()) | {git_ra(cay, "rev-parse", "HEAD").strip()}
+-    for s in shas:
++    may_chu = set(git_ra(td.g, "for-each-ref", "--format=%(objectname)", "refs/heads", "refs/tags").split())
++    guong = ["git", "--no-replace-objects", "-C", td.g]
++    cha_that = {**os.environ, "GIT_GRAFT_FILE": os.devnull}
++    for s in shas - may_chu:
+         rc, o, _ = git(cay, "cat-file", "-t", s)
+-        if rc != 0:
++        if rc != 0 or o.decode().strip() != "commit":
+             return False
+-        if o.decode().strip() == "tag":
+-            s = git_ra(cay, "rev-parse", f"{s}^{{commit}}").strip()
+-        if git(td.g, "cat-file", "-e", f"{s}^{{commit}}")[0] != 0:
++        if chay([*guong, "cat-file", "-e", f"{s}^{{commit}}"], env=cha_that)[0] != 0:
+             return False
+-        if git_ra(td.g, "rev-list", "--count", s, "--not", "--all").strip() != "0":
++        rc, o, e = chay([*guong, "rev-list", "--count", s, "--not", "--branches", "--tags"], env=cha_that)
++        if rc != 0:
++            raise Dung(3, f"rev-list trong gương hỏng: {e.decode('utf-8', 'replace')[-300:]}")
++        if o.strip() != b"0":
+             return False
+     return True
+ 
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index f41f255..b8196eb 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -1340,6 +1340,100 @@ def m13d_neo_stash():
+         bang(tt(d, "thu_muc", c) == ("giu", "D8.neo") and c.exists(), f"stash: {d['muc']}")
+ 
+ 
++def _qua_neo(k, goc, *thu_muc, ap=True):
++    """#2145: chạy `may`, trả từng thư mục có qua chốt D8.neo không. Chỉ hai kết cục nói về chốt ấy: được gỡ, hoặc giữ vì `D8.neo`. Lượt dừng
++    (mọi mã khác 0) hay mọi kết cục khác là lỗi vô can: ca vẫn đỏ nhưng không được tính là giết đột biến."""
++    rc, d, e = chay_may(k, goc, ap=ap, rc_mong=None)
++    qua, kq = ("da_lam" if ap else "se_lam", None), [rc == 0 and tt(d, "thu_muc", x) for x in thu_muc]
++    if any(x not in (qua, ("giu", "D8.neo")) for x in kq):
++        raise RuntimeError(f"lỗi vô can rc={rc} {kq}: {e[-300:]}")
++    return [x == qua for x in kq]
++
++
++def _tag_neo(k, tren_may_chu, *lenh_tag):
++    """Đặt tag bằng từng lệnh, ở máy chủ hay chỉ trong clone c1 (cây {T}, tệp {B} máy chủ chưa từng có). Đối chứng: chưa có tag thì c1 phải
++    qua chốt. Trả (c1 qua chốt, c1, c2 qua chốt); c2 là clone không có gì riêng."""
++    k.nhanh("x")
++    goc, c = dung_may(k, "c1", "x")
++    b = g(c, "hash-object", "-w", "--stdin", nhap=b"chi o day\n")
++    t = g(c, "mktree", nhap=f"100644 blob {b}\tf\n".encode())
++    lam_cu(c)
++    if _qua_neo(k, goc, c, ap=False) != [True]:
++        raise RuntimeError("lỗi vô can: clone chưa có tag đã không qua chốt")
++    for lenh in lenh_tag:
++        g(k.mc if tren_may_chu else c, "tag", *(x.format(B=b, T=t) for x in lenh))
++    if tren_may_chu:
++        g(c, "fetch", "-q", "--tags")
++    lam_cu(c)
++    _, c2 = dung_may(k, "c2", "x")
++    q1, q2 = _qua_neo(k, goc, c, c2)
++    return q1, c, q2
++
++
++@ca
++def m13n1_tag_tren_may_chu_kieu_nao_cung_neo():
++    for lenh in (("cay", "master^{{tree}}"), ("tep", "master:a"), ("-am", "x", "tag-cay", "master^{{tree}}"), ("-am", "x", "tag-tep", "master:a"), ("-am", "x", "tag-commit", "master")):
++        with kho() as k:
++            q1, c, q2 = _tag_neo(k, True, lenh)
++            bang(q1 and q2 and not c.exists(), f"{lenh}: giữ nhầm {q1} {q2}")
++
++
++@ca
++def m13n2_doi_tuong_chi_o_clone_thi_giu():
++    chu = ("-am", "x")
++    for ds in ([("cay", "{T}")], [("tep", "{B}")], [("cay-cu", "origin/x^{{tree}}")], [(*chu, "tag-cay", "{T}")], [(*chu, "tag-tep", "{B}")],
++               [(*chu, "tag-commit", "origin/x")], [(*chu, "trong", "origin/x"), (*chu, "ngoai", "trong"), ("-d", "trong")]):
++        with kho() as k:
++            q1, c, q2 = _tag_neo(k, False, *ds)
++            if not q2:
++                raise RuntimeError("lỗi vô can: clone không có gì riêng bị giữ")
++            bang(not q1 and c.exists(), f"{ds}: gỡ mất đối tượng riêng")
++
++
++@ca
++def m13n3_tag_nhe_tro_commit_da_neo_thi_go():
++    with kho() as k:
++        k.nhanh("x"), k.gop("x")                 # commit gốc nay chỉ là tổ tiên, không ref nào của máy chủ trỏ thẳng
++        g(k.mc, "tag", "nhe", "master~1")
++        goc, c = dung_may(k, "c1", "x")
++        if _qua_neo(k, goc, c, ap=False) != [True]:
++            raise RuntimeError("lỗi vô can: máy chủ còn tag mà clone đã không qua chốt")
++        g(k.mc, "tag", "-d", "nhe")
++        bang(_qua_neo(k, goc, c) == [True] and not c.exists(), "giữ nhầm vì tên tag nhẹ không còn ở máy chủ")
++
++
++@ca
++def m13n4_guong_ban_khong_la_bang_chung():
++    """c1 có commit P chưa từng lên máy chủ; gương có sẵn P theo bốn kiểu không phải ref máy chủ. Có hay không tag trỏ cây, c1 vẫn phải bị giữ."""
++    for kieu in ("ref_du", "head_roi", "replace", "grafts"):
++        for tag_cay in (False, True):
++            with kho() as k:
++                k.nhanh("x")
++                if tag_cay:
++                    g(k.mc, "tag", "cay", "master^{tree}")
++                goc, c = dung_may(k, "c1", "x")
++                if _qua_neo(k, goc, c, ap=False) != [True]:
++                    raise RuntimeError("lỗi vô can: clone chưa có gì riêng đã không qua chốt")
++                g(c, "commit", "-q", "--allow-empty", "-m", "rieng")
++                p, guong, m = g(c, "rev-parse", "HEAD"), k.t / "guong", g(k.mc, "rev-parse", "master")
++                g(guong, "fetch", "-q", c, "HEAD:refs/remotes/may/x")
++                if kieu == "head_roi":
++                    g(guong, "update-ref", "--no-deref", "HEAD", p)
++                elif kieu == "replace":
++                    g(guong, "replace", "--graft", m, p)
++                elif kieu == "grafts":
++                    (guong / "info").mkdir(exist_ok=True)
++                    (guong / "info" / "grafts").write_text(f"{m} {p}\n", encoding="utf-8")
++                if kieu != "ref_du":
++                    g(guong, "update-ref", "-d", "refs/remotes/may/x")
++                lam_cu(c)
++                _, c2 = dung_may(k, "c2", "x")
++                q1, q2 = _qua_neo(k, goc, c, c2)
++                if not q2:
++                    raise RuntimeError("lỗi vô can: clone không có gì riêng bị giữ")
++                bang(not q1 and c.exists(), f"{kieu} tag_cay={tag_cay}: gỡ mất commit chỉ có ở máy")
++
++
+ @ca
+ def m13e_tuoi_24_gio():
+     with kho() as k:
+@@ -2235,6 +2329,16 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("giu_hong_la_rong", "don_rac", "    except (OSError, UnicodeDecodeError):\n        return \"hong\"", "    except (OSError, UnicodeDecodeError):\n        return None", "m13b_giu_hong_giu_tat_ca"),
+     ("neo_chi_nhanh", "don_rac", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs\")", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs/heads\")", "m13c_neo_chi_cuc_bo"),
+     ("neo_bo_stash", "don_rac", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs\")", "        out = git_ra(cay, \"for-each-ref\", \"--format=%(objectname)\", \"refs/heads\", \"refs/tags\")", "m13d_neo_stash"),
++    ("neo_bo_doi_tuong_may_chu", "don_rac", "    for s in shas - may_chu:", "    for s in shas:", "m13n1_tag_tren_may_chu_kieu_nao_cung_neo"),
++    ("neo_bo_tag_may_chu", "don_rac", "\"--format=%(objectname)\", \"refs/heads\", \"refs/tags\").split())", "\"--format=%(objectname)\", \"refs/heads\").split())", "m13n1_tag_tren_may_chu_kieu_nao_cung_neo"),
++    ("neo_lay_ref_cua_clone", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    may_chu = set(git_ra(cay, \"for-each-ref\"", "m13n2_doi_tuong_chi_o_clone_thi_giu"),
++    ("neo_khong_commit_thi_qua", "don_rac", "        if rc != 0 or o.decode().strip() != \"commit\":\n            return False", "        if rc != 0 or o.decode().strip() != \"commit\":\n            continue", "m13n2_doi_tuong_chi_o_clone_thi_giu"),
++    ("neo_boc_tag_ve_commit", "don_rac", "        if rc != 0 or o.decode().strip() != \"commit\":\n            return False", "        if o.decode().strip() == \"tag\":\n            rc, o, _ = git(cay, \"rev-parse\", \"--verify\", \"-q\", f\"{s}^{{commit}}\")\n            s = o.decode().strip() or s\n        elif rc != 0 or o.decode().strip() != \"commit\":\n            return False", "m13n2_doi_tuong_chi_o_clone_thi_giu"),
++    ("neo_chi_tin_ref_tro_thang", "don_rac", "        if o.strip() != b\"0\":", "        if True:", "m13n3_tag_nhe_tro_commit_da_neo_thi_go"),
++    ("neo_hoi_moi_ref", "don_rac", "\"--not\", \"--branches\", \"--tags\"]", "\"--not\", \"--branches\", \"--tags\", \"--remotes\"]", "m13n4_guong_ban_khong_la_bang_chung"),
++    ("neo_hoi_head_guong", "don_rac", "\"--not\", \"--branches\", \"--tags\"]", "\"--not\", \"--branches\", \"--tags\", \"HEAD\"]", "m13n4_guong_ban_khong_la_bang_chung"),
++    ("neo_tin_replace", "don_rac", "    guong = [\"git\", \"--no-replace-objects\", ", "    guong = [\"git\", ", "m13n4_guong_ban_khong_la_bang_chung"),
++    ("neo_tin_grafts", "don_rac", "    cha_that = {**os.environ, \"GIT_GRAFT_FILE\": os.devnull}", "    cha_that = None", "m13n4_guong_ban_khong_la_bang_chung"),
+     ("bo_tuoi", "don_rac", "    if con_moi(p):\n        bn.them(\"thu_muc\", p, \"giu\", head, \"D8.tuoi\")", "    if False:\n        bn.them(\"thu_muc\", p, \"giu\", head, \"D8.tuoi\")", "m13e_tuoi_24_gio"),
+     ("lon_bo_ignored", "don_rac", "    rc, o, _ = git(cay, \"ls-files\", \"--others\", \"-z\")", "    rc, o, _ = git(cay, \"ls-files\", \"--others\", \"--exclude-standard\", \"-z\")", "m13f_lon_gom_bi_bo_qua"),
+     ("diff_loc_xoa", "don_rac", "    rc, diff, e = git(cay, \"diff\", \"--binary\", \"HEAD\")", "    rc, diff, e = git(cay, \"diff\", \"--binary\", \"--diff-filter=d\", \"HEAD\")", "m14_sao_luu_phuc_hoi_du"),
+@@ -2308,6 +2412,22 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+      "m12g_thu_tu_ma_giu"),
+ )
+ TU_KIEM = (   # (tên, tệp, gốc, thay, ca đích, hạng mong đợi)
++    ("neo_vo_can_dung_guong_1", "don_rac", "    g = Path(a.guong)\n", "    raise Dung(3, \"vo can\")\n", "m13n1_tag_tren_may_chu_kieu_nao_cung_neo", "TIN_DUNG_GIA"),
++    ("neo_vo_can_luon_moi_1", "don_rac", "def con_moi(goc: Path) -> bool:\n", "def con_moi(goc: Path) -> bool:\n    return True\n", "m13n1_tag_tren_may_chu_kieu_nao_cung_neo", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_khi_co_tag_1", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    if git_ra(cay, \"for-each-ref\", \"refs/tags\"):\n        raise Dung(3, \"vo can\")\n    may_chu = set(git_ra(td.g, \"for-each-ref\"", "m13n1_tag_tren_may_chu_kieu_nao_cung_neo", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_khi_ap_dung_1", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    if td.a.ap_dung:\n        raise Dung(3, \"vo can\")\n    may_chu = set(git_ra(td.g, \"for-each-ref\"", "m13n1_tag_tren_may_chu_kieu_nao_cung_neo", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_guong_2", "don_rac", "    g = Path(a.guong)\n", "    raise Dung(3, \"vo can\")\n", "m13n2_doi_tuong_chi_o_clone_thi_giu", "TIN_DUNG_GIA"),
++    ("neo_vo_can_luon_moi_2", "don_rac", "def con_moi(goc: Path) -> bool:\n", "def con_moi(goc: Path) -> bool:\n    return True\n", "m13n2_doi_tuong_chi_o_clone_thi_giu", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_khi_co_tag_2", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    if git_ra(cay, \"for-each-ref\", \"refs/tags\"):\n        raise Dung(3, \"vo can\")\n    may_chu = set(git_ra(td.g, \"for-each-ref\"", "m13n2_doi_tuong_chi_o_clone_thi_giu", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_khi_ap_dung_2", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    if td.a.ap_dung:\n        raise Dung(3, \"vo can\")\n    may_chu = set(git_ra(td.g, \"for-each-ref\"", "m13n2_doi_tuong_chi_o_clone_thi_giu", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_guong_3", "don_rac", "    g = Path(a.guong)\n", "    raise Dung(3, \"vo can\")\n", "m13n3_tag_nhe_tro_commit_da_neo_thi_go", "TIN_DUNG_GIA"),
++    ("neo_vo_can_luon_moi_3", "don_rac", "def con_moi(goc: Path) -> bool:\n", "def con_moi(goc: Path) -> bool:\n    return True\n", "m13n3_tag_nhe_tro_commit_da_neo_thi_go", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_khi_co_tag_3", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    if git_ra(cay, \"for-each-ref\", \"refs/tags\"):\n        raise Dung(3, \"vo can\")\n    may_chu = set(git_ra(td.g, \"for-each-ref\"", "m13n3_tag_nhe_tro_commit_da_neo_thi_go", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_khi_ap_dung_3", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    if td.a.ap_dung:\n        raise Dung(3, \"vo can\")\n    may_chu = set(git_ra(td.g, \"for-each-ref\"", "m13n3_tag_nhe_tro_commit_da_neo_thi_go", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_guong_4", "don_rac", "    g = Path(a.guong)\n", "    raise Dung(3, \"vo can\")\n", "m13n4_guong_ban_khong_la_bang_chung", "TIN_DUNG_GIA"),
++    ("neo_vo_can_luon_moi_4", "don_rac", "def con_moi(goc: Path) -> bool:\n", "def con_moi(goc: Path) -> bool:\n    return True\n", "m13n4_guong_ban_khong_la_bang_chung", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_khi_co_tag_4", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    if git_ra(cay, \"for-each-ref\", \"refs/tags\"):\n        raise Dung(3, \"vo can\")\n    may_chu = set(git_ra(td.g, \"for-each-ref\"", "m13n4_guong_ban_khong_la_bang_chung", "TIN_DUNG_GIA"),
++    ("neo_vo_can_dung_khi_ap_dung_4", "don_rac", "    may_chu = set(git_ra(td.g, \"for-each-ref\"", "    if td.a.ap_dung:\n        raise Dung(3, \"vo can\")\n    may_chu = set(git_ra(td.g, \"for-each-ref\"", "m13n4_guong_ban_khong_la_bang_chung", "TIN_DUNG_GIA"),
+     ("vo_can_KeyError", "don_rac", "def dung_guong(a) -> Path:\n", "def dung_guong(a) -> Path:\n    raise KeyError('vo can')\n",
+      "n02_guong_chu_quyen", "TIN_DUNG_GIA"),
+     ("vo_can_trong_ca_so_tron", "don_rac", "def dung_guong(a) -> Path:\n", "def dung_guong(a) -> Path:\n    raise ValueError('vo can')\n",

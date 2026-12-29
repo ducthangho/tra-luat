@@ -15,3 +15,14 @@ DOT BIEN 252 / 252 TU KIEM 19 / 19
 # T5 tren ban thu dau cua #2140 (cung cach xet tag tro cay): 3/15 mang D8.neo (do-wt92d-uv, rv, w92), 66 giay;
 #   doi chieu doc lap: dung ba clone ay co commit rieng, 12 clone con lai khong co gi rieng
 # T5 tren ban thu nay: chua do
+
+# ===== r2 (29-12-2026 UTC), nen 82cec991, ban thu ban-thu-r2.patch =====
+# T1 tren ma nen: m13n1, m13n2, m13n3 nhu r1; m13n4 do bang tin hieu chot:
+DO:m13n4_guong_ban_khong_la_bang_chung:ref_du tag_cay=False: go mat commit chi co o may
+# T1 tren ban thu: 4/4 XANH
+# T2 tren ban thu
+CA 99 / 99
+DOT BIEN 256 / 256 TU KIEM 23 / 23
+[]
+# T3 tren ban thu: True git x 3 0.1 giay
+# T4: chua do. T5: chua do lai voi r2

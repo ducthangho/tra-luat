@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-NEO-TAG-TREE-2",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "b740ad2d04c1fb6ed55ad477a9e0b1223a764a30a6d3da95fa59ca96feb48e33",
+  "luc": "2026-12-29T07:20:54Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-nguon-ref-may-chu",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,158 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2149",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a060a5634519a39a9208afac8566e01f5c56ebaeeee9e1c5d4ae5fc53b4e5f2c",
+  "luc": "2026-12-29T11:21:19Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2149/review/rv3/VERDICT.md (sha256 f6b88373681a6895c03aa1bc67718a08cf85962ecece57175c473584dc81f037; launcher run f3ad7dfa tren Desktop, rc 0)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "muc": "P3"
+    },
+    {
+      "id": "F02",
+      "class_slug": "ba-trang-thai-khong-do-duoc-bi-ep-thanh-true-false",
+      "muc": "P1"
+    },
+    {
+      "id": "F05",
+      "class_slug": "hop-dong-nhip-chua-khep-dua-luong-va-bien-test",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "dinh-danh-launcher-thieu-ranh-gioi-may",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ba-trang-thai-khong-do-duoc-bi-ep-thanh-true-false",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "hop-dong-nhip-chua-khep-dua-luong-va-bien-test",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dinh-danh-launcher-thieu-ranh-gioi-may",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "hop-dong-ket-qua-va-lop-chan-ngoai-mau-thuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bien-cai-dat-tin-hieu-va-ho-so-chua-ghi-ro",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong F01"
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "hop-dong-ket-qua-va-lop-chan-ngoai-mau-thuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong F08"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong F04"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong F07"
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "bien-cai-dat-tin-hieu-va-ho-so-chua-ghi-ro",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong F09"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ba-trang-thai-khong-do-duoc-bi-ep-thanh-true-false",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong F02"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "hop-dong-nhip-chua-khep-dua-luong-va-bien-test",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong F05"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "dinh-danh-launcher-thieu-ranh-gioi-may",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "VERDICT.md luot 3, bang doi chieu, dong F06"
+    }
+  ]
+}

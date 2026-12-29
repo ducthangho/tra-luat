@@ -1,0 +1,1 @@
+{"acquired_at_utc":"2026-12-29T02:02:25Z","ambiguous_block":{"detected_at_utc":"2026-12-29T02:02:27Z","intent_id":"intent-000001","kind":"audit"},"dispatch_locked":false,"fence_epoch":1,"holder_id":"claude-session-015Gtxrc","in_flight_intent_id":"intent-000001","revoked_epochs":[],"revoked_holders":[],"schema":"mission_write_fence.v1","writes_closed":false}

@@ -3,7 +3,7 @@
 #   powershell.exe|pwsh.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File <copy>\ProximaControl.Tests.ps1 `
 #     -ModulePath <tree>\.agents\skills\proxima-control\scripts\ProximaControl.psm1 -ScratchRoot <existing dir outside the tree> `
 #     -ReportPath <json outside the tree> [-EvidenceRoot <durable dir outside the tree>] [-Counterexamples] [-TestCulture en-US|tr-TR]
-# rc 0: all 28 mandatory IDs (with -Counterexamples also CX00-CX16) passed and cleanup was verified. rc 1: a case failed - an absent
+# rc 0: all 29 mandatory IDs (with -Counterexamples also CX00-CX23) passed and cleanup was verified. rc 1: a case failed - an absent
 # module fails EVERY case with API_ABSENT while every case still executes. rc 2: setup or cleanup error, never a test outcome.
 # Safety: every hazardous backend binding (session, remote invoke, HTTP, CIM process/service/TCP listener, service control, id) is
 # replaced in the module's private table BEFORE any product call, and the replacement is asserted. HTTP is re-bound to the real
@@ -15,7 +15,7 @@
 # process. Evidence (r3 F02): <EvidenceRoot or ScratchRoot>\pxctl-evid-<run> sits OUTSIDE the deleted fixture tree; every child's
 # script, serialized input, raw report and captured output are written/kept there in place, linked by role/path/hash, and re-verified
 # AFTER cleanup (missing/changed/inside a deleted or measured tree => rc 2); each CX child gets its own sibling <CXnn>.nested root.
-# -Counterexamples: CX00 unmodified control + CX01-CX16 single-anchor mutants of COPIES in <EvidenceRoot>\pxctl-evid-<run>,
+# -Counterexamples: CX00 unmodified control + CX01-CX23 single-anchor mutants of COPIES in <EvidenceRoot>\pxctl-evid-<run>,
 # each rerunning this harness; credit only for rc 1 with the named behavioural token in the named case (setup/import/wrong-rc
 # earn nothing; a surviving mutant is reported, never credited). Evidence is never deleted. Helpers are alias-free and no
 # automatic variable (args, PID, HOME, PROFILE) is assigned; setup refuses any inner binding that reuses a top-level name
@@ -27,7 +27,7 @@ param([Parameter(Mandatory = $true)][string]$ModulePath, [Parameter(Mandatory = 
 Set-StrictMode -Version 3.0
 $ErrorActionPreference = 'Stop'
 $Ids = 'X1-01', 'X1-02', 'X1-03', 'X2-01', 'X2-02', 'X2-03', 'X2-04', 'X2-05', 'X2-06', 'X2-07', 'X3-01', 'X3-02', 'X4-01', 'X4-02', 'X4-03',
-'X5-01', 'X5-02', 'X5-03', 'X5-04', 'X5-05', 'X5-06', 'X5-07', 'X5-08', 'X5-09', 'X5-10', 'X5-11', 'X6-01', 'X6-02'
+'X5-01', 'X5-02', 'X5-03', 'X5-04', 'X5-05', 'X5-06', 'X5-07', 'X5-08', 'X5-09', 'X5-10', 'X5-11', 'X5-12', 'X6-01', 'X6-02'
 $PrimKeys = 'GetProcess', 'GetService', 'GetTcpListener', 'Http', 'InvokeRemote', 'NewId', 'NewSession', 'RemoveSession', 'ServiceControl', 'UiSessions'
 $Results = [Collections.Generic.List[object]]::new()
 $Cleanup = [ordered]@{ status = 'not_run'; errors = [Collections.Generic.List[string]]::new(); tree_removed = $false; keep_sentinel_intact = $null; wire_servers_stopped = $null }
@@ -241,10 +241,14 @@ function Get-Bound([string]$Fp) { & $script:Mod { param($f) $sess = $null; if ($
 function Get-OrphanIds { @(& $script:Mod { foreach ($o in $script:Orphans) { $o.session.PxFakeSession } }) -join ',' }
 # One product call: new primitive calls, module state and fixture tree change, all streams and the terminating error as text.
 function Invoke-Guarded([scriptblock]$Call) {
-    $T = $global:PxcT; $n = $T.Calls.Count; $st = Get-ModState; $tree = Get-TreeSnapshot $S; $out = @(); $err = $null
-    try { $out = @(& $Call *>&1) } catch { $err = $_ }
+    $T = $global:PxcT; $n = $T.Calls.Count; $st = Get-ModState; $tree = Get-TreeSnapshot $S
+    $gRows = [Collections.Generic.List[object]]::new(); $err = $null
+    try { & $Call *>&1 | ForEach-Object { $gRows.Add($_) } } catch { $err = $_ }
+    $out = @($gRows)
     $res = @($out | Where-Object { $null -ne $_ -and $_ -isnot [Management.Automation.ErrorRecord] -and $null -ne $_.PSObject.Properties['schema'] })
-    $text = ($out | Format-List * -Force | Out-String) + ($res | ConvertTo-Json -Depth 6 | Out-String)
+    $gLines = [Collections.Generic.List[string]]::new()
+    foreach ($gItem in $out) { if ($null -ne $gItem) { $gLines.Add("$gItem"); $gLines.Add(($gItem | Format-List * -Force | Out-String)) } }
+    $text = ($gLines -join "`n") + ($res | ConvertTo-Json -Depth 6 | Out-String)
     if ($err) { $text += ($err | Format-List * -Force | Out-String) + "$err" + ($err.Exception | Format-List * -Force | Out-String); if ($err.Exception.InnerException) { $text += "$($err.Exception.InnerException)" } }
     return [pscustomobject]@{ R = $(if ($res.Count) { $res[0] }); Err = $err; Id = $(if ($err) { [string]$err.FullyQualifiedErrorId } else { '' }); Text = $text
         Calls = @($T.Calls.GetRange($n, $T.Calls.Count - $n)); StateChanged = (Get-ModState) -cne $st; TreeChanged = (Get-TreeSnapshot $S) -cne $tree }
@@ -460,6 +464,7 @@ $Tg.J6 = New-Target 'j6' 'tgt-j6' "$S\base6" 4106
 $Tg.In = New-Target 'in' 'tgt-in' "$Repo\inner" 4107
 $Tg.Pos = New-Target 'pos' 'tgt-pos' "$S\base7" 4108
 $Tg.Sp = New-Target 'sp' 'tgt-sp' "$S\base sp" 4109
+$Tg.Pct = New-Target 'pct' 'tgt-pct' "$S\base%pct" 4110
 $Tg.A = New-Target 'ta' 'Tgt-A' "$S\base1" 4101
 $Tg.Nfc = New-Target 'nfc' ('Caf' + [char]0xE9) "$S\base1" 4101
 $Tg.Nfd = New-Target 'nfd' ('Cafe' + [char]0x301) "$S\base1" 4101
@@ -911,18 +916,63 @@ Invoke-Case 'X5-05' {
     } finally { foreach ($j in $links) { [IO.Directory]::Delete($j) } }
 }
 Invoke-Case 'X5-06' {
-    $w = Start-WireServer @{ 'GET /api/status' = @(200, '{"ok":true}') }; $savedKey = [Environment]::GetEnvironmentVariable('PROXIMA_API_KEY')
+    $keyVal = 'PXKEYSENT' + [guid]::NewGuid().ToString('N'); $savedKey = [Environment]::GetEnvironmentVariable('PROXIMA_API_KEY')
+    $w = Start-WireServer @{ 'GET /api/status' = @(200, '{"ok":true}') }
     try {
-        [Environment]::SetEnvironmentVariable('PROXIMA_API_KEY', 'dummy-test-key'); Set-RestPort $Tg.Pos.Base $Tg.Pos.ProcId $w.Port; Set-RealHttp $true
-        $x = Invoke-Px (New-PxArgs 'status' $Tg.Pos)
-        if (-not $x.R -or "$($x.R.outcome)" -cne 'ok' -or "$($x.R.data.authentication)" -cne 'not_verified_by_status') { Add-Fail "STATUS_RESULT[$($x.Id)]" }
-        if ($w.Log.Count -ne 1 -or (Get-WireCount $w 'GET' '/api/status') -ne 1) { Add-Fail "WIRE_COUNTS[status] $($w.Log.Count)" }
-        if (@($w.Log | ForEach-Object { $_.Headers } | Where-Object { $_ -match '^(?i)authorization:' }).Count) { Add-Fail 'STATUS_AUTH_SENT[wire]' }
-        if (@($w.Log | Where-Object { $_.Method -cne 'GET' }).Count) { Add-Fail 'STATUS_POST[wire]' }
-        if ((Get-CallCount $x 'GetService') + (Get-CallCount $x 'ServiceControl') + (Get-CallCount $x 'UiSessions')) { Add-Fail 'STATUS_SCM_QUERY' }
-    } finally { Set-RealHttp $false; Stop-WireServer $w; Set-RestPort $Tg.Pos.Base $Tg.Pos.ProcId $Tg.Pos.ProcId; [Environment]::SetEnvironmentVariable('PROXIMA_API_KEY', $savedKey) }
-    $x = Invoke-Px (New-PxArgs 'status' $Tg.L1); Assert-Calls $x @('GetProcess', 'GetTcpListener', 'Http:GET /api/status') 'mock status'
-    if (@($global:PxcT.HttpReqs | Where-Object { $_['Headers'].Contains('Authorization') }).Count) { Add-Fail 'STATUS_AUTH_SENT[mock]' }
+        Set-RestPort $Tg.Pos.Base $Tg.Pos.ProcId $w.Port; Set-RealHttp $true
+        foreach ($stCase in @(@($keyVal, 200, 'ok', 'not_verified_by_status', $true), @($keyVal, 401, 'unauthorized', 'rejected', $true),
+                @($keyVal, 503, 'unhealthy', 'not_verified_by_status', $true), @($null, 200, 'ok', 'not_verified_by_status', $false), @('', 401, 'unauthorized', 'rejected', $false))) {
+            [Environment]::SetEnvironmentVariable('PROXIMA_API_KEY', $stCase[0]); $w.Routes['GET /api/status'] = @($stCase[1], '{"status":"test"}'); $b0 = $w.Log.Count
+            $x = Invoke-Px (New-PxArgs 'status' $Tg.Pos)
+            if ($x.Text.Contains($keyVal)) { Add-Fail "KEY_LEAKED_WIRE[$($stCase[1])]" }
+            if ((Get-CallCount $x 'GetService') + (Get-CallCount $x 'ServiceControl') + (Get-CallCount $x 'UiSessions')) { Add-Fail 'STATUS_SCM_QUERY' }
+            if (-not $x.R -or "$($x.R.outcome)" -cne $stCase[2] -or $x.R.data.httpStatus -ne $stCase[1] -or "$($x.R.data.authentication)" -cne $stCase[3]) { Add-Fail "STATUS_RESULT[$($stCase[1]) $($x.Id)]" }
+            if ($x.R -and ($x.R.data.keySent -isnot [bool] -or $x.R.data.keySent -ne $stCase[4])) { Add-Fail $(if ($stCase[4]) { "STATUS_KEY_NOT_SENT[wire $($stCase[1])]" } else { "STATUS_KEY_UNEXPECTED[wire $($stCase[1])]" }) }
+            if ($w.Log.Count - $b0 -ne 1 -or $w.Log[$b0].Method -cne 'GET' -or $w.Log[$b0].Path -cne '/api/status') { Add-Fail "WIRE_COUNTS[status $($stCase[1])]" }
+            else {
+                $authHdrs = @($w.Log[$b0].Headers | Where-Object { $_ -match '^(?i)authorization:' })
+                if ($stCase[4]) { if ($authHdrs.Count -ne 1 -or $authHdrs[0] -cne "Authorization: Bearer $keyVal") { Add-Fail "STATUS_KEY_NOT_SENT[wire hdr $($stCase[1])]" } }
+                elseif ($authHdrs.Count -ne 0) { Add-Fail "STATUS_KEY_UNEXPECTED[wire hdr $($stCase[1])]" }
+            }
+        }
+        [Environment]::SetEnvironmentVariable('PROXIMA_API_KEY', $keyVal)
+        foreach ($badGate in @(@('RuntimeUnverified', { $global:PxcT.ProcHandler = { param($ProcId) [pscustomobject]@{ SessionId = [uint32]0; ExecutablePath = 'C:\other\Proxima.exe' } } }),
+                @('ListenerUnverified', { $global:PxcT.ListenHandler = { param($Port) New-ListenRec '127.0.0.1' ([uint16]$Port) ([byte]2) ([uint32]4999) } }))) {
+            $global:PxcT.ProcHandler = $DefaultProc; $global:PxcT.ListenHandler = $DefaultListen; & $badGate[1]; $b0 = $w.Log.Count
+            $x = Invoke-Px (New-PxArgs 'status' $Tg.Pos); Assert-Code $x $badGate[0] "wire $($badGate[0])"
+            if ($w.Log.Count - $b0 -ne 0) { Add-Fail "STATUS_HTTP_BEFORE_GATE[$($badGate[0])]" }
+            if ($x.Text.Contains($keyVal)) { Add-Fail "KEY_LEAKED_GATE[$($badGate[0])]" }
+        }
+    } finally { Set-RealHttp $false; Stop-WireServer $w; $global:PxcT.ProcHandler = $DefaultProc; $global:PxcT.ListenHandler = $DefaultListen; Set-RestPort $Tg.Pos.Base $Tg.Pos.ProcId $Tg.Pos.ProcId; [Environment]::SetEnvironmentVariable('PROXIMA_API_KEY', $savedKey) }
+    try {
+        foreach ($mk in @(@($keyVal, 200, 'ok', 'not_verified_by_status', $true), @($keyVal, 401, 'unauthorized', 'rejected', $true),
+                @($keyVal, 503, 'unhealthy', 'not_verified_by_status', $true), @($null, 200, 'ok', 'not_verified_by_status', $false), @($null, 401, 'unauthorized', 'rejected', $false))) {
+            [Environment]::SetEnvironmentVariable('PROXIMA_API_KEY', $mk[0]); $stCode = $mk[1]
+            $global:PxcT.HttpHandler = { param($Req) @{ Status = $stCode; Body = '{"ok":true}' } }.GetNewClosure()
+            $x = Invoke-Px (New-PxArgs 'status' $Tg.L1); Assert-Calls $x @('GetProcess', 'GetTcpListener', 'Http:GET /api/status') "mock $($mk[1])"
+            if ($x.Text.Contains($keyVal)) { Add-Fail "KEY_LEAKED_MOCK[$($mk[1])]" }
+            if (-not $x.R -or "$($x.R.outcome)" -cne $mk[2] -or $x.R.data.httpStatus -ne $mk[1] -or "$($x.R.data.authentication)" -cne $mk[3]) { Add-Fail "STATUS_MOCK[$($mk[1])]" }
+            if ($x.R -and ($x.R.data.keySent -isnot [bool] -or $x.R.data.keySent -ne $mk[4])) { Add-Fail $(if ($mk[4]) { "STATUS_KEY_NOT_SENT[mock $($mk[1])]" } else { "STATUS_KEY_UNEXPECTED[mock $($mk[1])]" }) }
+            $reqH = $global:PxcT.HttpReqs[-1]['Headers']
+            if ($mk[4]) { if (-not $reqH.Contains('Authorization') -or $reqH['Authorization'] -cne "Bearer $keyVal") { Add-Fail "STATUS_KEY_NOT_SENT[mock hdr $($mk[1])]" } }
+            elseif ($reqH.Contains('Authorization')) { Add-Fail "STATUS_KEY_UNEXPECTED[mock hdr $($mk[1])]" }
+        }
+        [Environment]::SetEnvironmentVariable('PROXIMA_API_KEY', $keyVal)
+        $x = Invoke-Op @{ Action = 'status'; BasePath = $Tg.L1.Base; TargetFingerprint = (Get-Fp $Tg.L1); ProtectedRoot = $Repo; Confirm = $false }
+        if ($x.Text.Contains($keyVal)) { Add-Fail 'KEY_LEAKED_EXPORT[200]' }
+        if (-not $x.R -or $x.R.data.keySent -ne $true -or $global:PxcT.HttpReqs[-1]['Headers']['Authorization'] -cne "Bearer $keyVal") { Add-Fail 'STATUS_KEY_NOT_SENT[export]' }
+        $global:PxcT.HttpHandler = { param($Req) @{ Status = 401; Body = '{"error":"denied"}' } }
+        $x = Invoke-Op @{ Action = 'status'; BasePath = $Tg.L1.Base; TargetFingerprint = (Get-Fp $Tg.L1); ProtectedRoot = $Repo; Confirm = $false }
+        if ($x.Text.Contains($keyVal)) { Add-Fail 'KEY_LEAKED_EXPORT[401]' }
+        if (-not $x.R -or "$($x.R.outcome)" -cne 'unauthorized' -or "$($x.R.data.authentication)" -cne 'rejected' -or $x.R.data.keySent -ne $true) { Add-Fail 'STATUS_KEY_401[export]' }
+        $global:PxcT.HttpHandler = { param($Req) throw "status fail $($global:PxcT.Sentinel)" }; $global:PxcT.Sentinel = $keyVal
+        $x = Invoke-Op @{ Action = 'status'; BasePath = $Tg.L1.Base; TargetFingerprint = (Get-Fp $Tg.L1); ProtectedRoot = $Repo; Confirm = $false }
+        Assert-Code $x 'StatusUnavailable' 'export status error'; if ($x.Text.Contains($keyVal)) { Add-Fail 'KEY_LEAKED_EXPORT[error]' }
+        $x = Invoke-Px (New-PxArgs 'status' $Tg.L1); Assert-Code $x 'StatusUnavailable' 'status error'
+        if ($x.Text.Contains($keyVal)) { Add-Fail 'KEY_LEAKED_ERROR' }
+        $x = Invoke-Px (New-PxArgs 'status' $Tg.L1 @{ WhatIf = $true }); Assert-DryRun $x 'status WhatIf'
+        if ($x.Text.Contains($keyVal)) { Add-Fail 'KEY_LEAKED_WHATIF' }
+    } finally { [Environment]::SetEnvironmentVariable('PROXIMA_API_KEY', $savedKey) }
 }
 Invoke-Case 'X5-07' {
     Clear-Journal $Tg.Svc.Base; $exe = "$($Tg.Svc.Base)\runtime\Proxima.exe"
@@ -1114,11 +1164,154 @@ Invoke-Case 'X5-11' {
     }
     $global:PxcT.Chat = ''
 }
+Invoke-Case 'X5-12' {
+    $guardMark = 'PXGUARD' + [guid]::NewGuid().ToString('N')
+    $guardRes = Invoke-Guarded {
+        Microsoft.PowerShell.Utility\Write-Output "O-$guardMark"
+        Microsoft.PowerShell.Utility\Write-Warning "W-$guardMark"
+        Microsoft.PowerShell.Utility\Write-Verbose "V-$guardMark" -Verbose
+        Microsoft.PowerShell.Utility\Write-Information "I-$guardMark" -InformationAction Continue
+        throw "E-$guardMark"
+    }
+    if (-not $guardRes.Err) { Add-Fail 'GUARD_SELF_NO_ERR' }
+    foreach ($gTag in 'O', 'W', 'V', 'I', 'E') { if (-not $guardRes.Text.Contains("$gTag-$guardMark")) { Add-Fail "GUARD_STREAM_MISSING[$gTag]" } }
+    $xmlSent = 'PXXMLSENT' + [guid]::NewGuid().ToString('N'); $svcBase = $Tg.Svc.Base; $wsExe = "$svcBase\ProximaGateway.exe"; $xmlFile = "$svcBase\ProximaGateway.xml"
+    $spBase = $Tg.Sp.Base; $spExe = "$spBase\ProximaGateway.exe"; $spXml = "$spBase\ProximaGateway.xml"; $pctXml = "$($Tg.Pct.Base)\ProximaGateway.xml"
+    $hl = "$S\winsw-hardlink.xml"; $jnReal = "$S\winsw-jn-real"; $jnLink = "$S\winsw-jn-link"; $zwj = [char]0x200D; $tat = [char]0x0640
+    $assertWinSwPx = { param($pxRes, [bool]$shouldAccept, [string[]]$wantCalls, [string]$label)
+        if ($shouldAccept) {
+            Assert-Calls $pxRes $wantCalls $label
+            if (-not $pxRes.R -or "$($pxRes.R.data.serviceLayout)" -cne 'winsw') { Add-Fail "WINSW_LAYOUT_MISSING[$label]" }
+        } else {
+            if (Get-CallCount $pxRes 'ServiceControl') { Add-Fail "WINSW_ACCEPTED[$label]" } else { Assert-Code $pxRes 'ServiceIdentityUnverified' $label }
+        }
+        if ($pxRes.Text.Contains($xmlSent)) { Add-Fail "WINSW_SENTINEL_ECHOED[$label]" }
+    }
+    $buildXml = { param([hashtable]$o = @{})
+        $shape = $(if ($o.ContainsKey('Shape')) { $o['Shape'] } else { 'base' })
+        $m = [ordered]@{ id = 'ProximaGateway'; name = "ProximaGateway-$xmlSent"; description = $(if ($shape -ceq '1593') { 'Proxima service test (wp2099)' });
+            executable = '%BASE%\runtime\Proxima.exe'; arguments = $(if ($shape -ceq '1593') { '--headless' } else { '--headless --proxy-server=http://proxy.invalid:8080' });
+            workingdirectory = $(if ($shape -ceq '1593') { '%BASE%\runtime' }); startmode = $(if ($shape -ceq '1593') { 'Manual' });
+            logpath = '%BASE%\logs' }
+        if ($o.ContainsKey('Envs')) { $envs = $o['Envs'] }
+        elseif ($shape -ceq '1593') { $envs = @(@('PROXIMA_DATA_DIR', '%BASE%\profile'), @('PROXIMA_SERVICE_MODE', '1'), @('PROXIMA_SERVICE_KEY_FILE', '%BASE%\khoa\key.txt'), @('PROXIMA_REST_PORT', '19222')) }
+        else { $envs = @(@('PROXIMA_DATA_DIR', '%BASE%\profile'), @('PROXIMA_REST_PORT', '19222')) }
+        foreach ($tk in 'id', 'name', 'description', 'executable', 'arguments', 'workingdirectory', 'startmode', 'logpath') { if ($o.ContainsKey($tk)) { $m[$tk] = $o[$tk] } }
+        if ($o.ContainsKey('DropTag')) { $m[$o['DropTag']] = $null }
+        $sb = [Text.StringBuilder]::new()
+        if ($o.ContainsKey('Decl')) { $null = $sb.Append($o['Decl']) } else { $null = $sb.Append("<?xml version=`"1.0`" encoding=`"utf-8`"?>`n") }
+        if ($o.ContainsKey('Dtd')) { $null = $sb.Append($o['Dtd']) }
+        if ($o.ContainsKey('PreRoot')) { $null = $sb.Append($o['PreRoot']) }
+        $rn = $(if ($o.ContainsKey('RootName')) { $o['RootName'] } else { 'service' })
+        $ra = $(if ($o.ContainsKey('RootAttr')) { ' ' + $o['RootAttr'] } else { '' })
+        $null = $sb.Append("<$rn$ra>`n")
+        if ($o.ContainsKey('RootPre')) { $null = $sb.Append($o['RootPre']) }
+        foreach ($tk in 'id', 'name', 'description', 'executable', 'arguments', 'workingdirectory') { if ($null -ne $m[$tk]) { $null = $sb.Append("  <$tk>$($m[$tk])</$tk>`n") } }
+        foreach ($ev in $envs) { $null = $sb.Append("  <env name=`"$($ev[0])`" value=`"$($ev[1])`"/>`n") }
+        foreach ($tk in 'startmode', 'logpath') { if ($null -ne $m[$tk]) { $null = $sb.Append("  <$tk>$($m[$tk])</$tk>`n") } }
+        if (-not $o.ContainsKey('DropTag') -or $o['DropTag'] -cne 'log') {
+            $la = $(if ($o.ContainsKey('LogAttr')) { $o['LogAttr'] } else { 'mode="append"' })
+            $null = $sb.Append("  <log$(if ($la) { ' ' + $la })>$(if ($o.ContainsKey('LogBody')) { $o['LogBody'] })</log>`n")
+        }
+        if ($o.ContainsKey('ExtraXml')) { $null = $sb.Append("  $($o['ExtraXml'])`n") }
+        $null = $sb.Append("</$rn>`n")
+        if ($o.ContainsKey('PostRoot')) { $null = $sb.Append($o['PostRoot']) }
+        return $sb.ToString()
+    }
+    try {
+        Clear-Journal $svcBase; $global:PxcT.UiHandler = { 0 }; $global:PxcT.SvcHandler = { [pscustomobject]@{ Name = 'ProximaGateway'; PathName = '"' + $wsExe + '"' } }
+        foreach ($pos in @(@('H3 base', @{ Shape = 'base' }), @('H3 1593', @{ Shape = '1593' }),
+                @('literal Base paths', @{ Shape = '1593'; executable = "$svcBase\runtime\Proxima.exe"; workingdirectory = "$svcBase\runtime"; Envs = @(@('proxima_data_dir', "$svcBase\profile"), @('PROXIMA_REST_PORT', '19222')) }),
+                @('comments and empty log', @{ PreRoot = "<!-- c1 -->`n"; RootPre = "  <!-- c2 -->`n"; PostRoot = "<!-- c3 -->`n"; LogAttr = ''; arguments = '--headless' }))) {
+            $null = Write-Fixture $xmlFile (& $buildXml $pos[1])
+            foreach ($act in 'start', 'stop', 'restart') {
+                $verb = $(if ($act -ceq 'start') { 'Start' } elseif ($act -ceq 'stop') { 'Stop' } else { 'Restart' })
+                $wantCalls = $(if ($act -ceq 'stop') { @('GetService', "ServiceControl:$verb") } else { @('UiSessions', 'GetService', "ServiceControl:$verb") })
+                & $assertWinSwPx (Invoke-Px (New-PxArgs $act $Tg.Svc)) $true $wantCalls "winsw $($pos[0]) $act"
+            }
+        }
+        $global:PxcT.SvcHandler = { [pscustomobject]@{ Name = 'ProximaGateway'; PathName = $wsExe } }
+        & $assertWinSwPx (Invoke-Px (New-PxArgs 'start' $Tg.Svc)) $true @('UiSessions', 'GetService', 'ServiceControl:Start') 'winsw unquoted no spaces'
+        $null = Write-Fixture $spXml (& $buildXml @{ Shape = 'base' })
+        $global:PxcT.SvcHandler = { [pscustomobject]@{ Name = 'ProximaGateway'; PathName = '"' + $spExe + '"' } }
+        & $assertWinSwPx (Invoke-Px (New-PxArgs 'start' $Tg.Sp)) $true @('UiSessions', 'GetService', 'ServiceControl:Start') 'winsw quoted with spaces'
+        $global:PxcT.SvcHandler = { [pscustomobject]@{ Name = 'ProximaGateway'; PathName = $spExe } }
+        & $assertWinSwPx (Invoke-Px (New-PxArgs 'start' $Tg.Sp)) $false $null 'winsw unquoted spaces'
+        [IO.File]::Delete($xmlFile); $global:PxcT.SvcHandler = { [pscustomobject]@{ Name = 'ProximaGateway'; PathName = '"' + $wsExe + '"' } }
+        foreach ($act in 'start', 'stop', 'restart') {
+            $d = Invoke-Px (New-PxArgs $act $Tg.Svc @{ WhatIf = $true }); Assert-DryRun $d "winsw WhatIf $act"; Assert-NoEffect $d 'WINSW_WHATIF_SIDE_EFFECT' $act
+            if ($d.Text.Contains($xmlSent)) { Add-Fail "WINSW_SENTINEL_ECHOED[WhatIf $act]" }
+        }
+        $pendG = [guid]::NewGuid().ToString('D'); $null = Write-Fixture "$svcBase\results\px-active\$pendG.json" '{"state":"pending"}'
+        $x = Invoke-Px (New-PxArgs 'stop' $Tg.Svc); if ($x.Calls.Count) { Add-Fail 'WINSW_GATE_ORDER[pending]' } else { Assert-Code $x 'PendingRequests' 'winsw pending before service' }
+        Clear-Journal $svcBase; $global:PxcT.UiHandler = { 0; 2 }
+        $x = Invoke-Px (New-PxArgs 'start' $Tg.Svc); if ((Get-CallCount $x 'GetService') + (Get-CallCount $x 'ServiceControl')) { Add-Fail 'WINSW_GATE_ORDER[ui]' } else { Assert-Code $x 'LoginUiPresent' 'winsw ui before service' }
+        $global:PxcT.UiHandler = { 0 }
+        $badXmls = @(@('missing XML', $null), @('oversized XML', @{ PostRoot = "<!-- $('a' * 66000) -->" }),
+            @('DTD', @{ Dtd = "<!DOCTYPE service [<!ENTITY x `"$xmlSent`">]>`n" }), @('wrong root', @{ RootName = 'other' }),
+            @('root namespace', @{ RootAttr = 'xmlns="urn:example"' }), @('root xmlns prefix', @{ RootAttr = 'xmlns:p="urn:example"' }),
+            @('root attribute', @{ RootAttr = "attr=`"$xmlSent`"" }), @('PI before root', @{ PreRoot = "<?pi ${xmlSent}?>`n" }),
+            @('PI after root', @{ PostRoot = "<?pi ${xmlSent}?>`n" }), @('PI inside leaf', @{ description = "ok<?pi ${xmlSent}?>" }),
+            @('text under root', @{ RootPre = "bad-$xmlSent`n" }), @('prestart', @{ ExtraXml = "<prestart>$xmlSent</prestart>" }),
+            @('stopexecutable', @{ ExtraXml = "<stopexecutable>$xmlSent</stopexecutable>" }), @('tag case mismatch', @{ ExtraXml = "<ID>ProximaGateway</ID>" }),
+            @('nested element', @{ description = "<nested>$xmlSent</nested>" }), @('CDATA in id', @{ id = "<![CDATA[ProximaGateway]]>" }),
+            @('CDATA in leaf', @{ description = "<![CDATA[$xmlSent]]>" }), @('duplicate executable', @{ ExtraXml = '<executable>%BASE%\runtime\Proxima.exe</executable>' }),
+            @('attr on id', @{ DropTag = 'id'; ExtraXml = '<id a="1">ProximaGateway</id>' }), @('attr on log', @{ LogAttr = "bad=`"$xmlSent`"" }),
+            @('root U+200D', @{ RootName = "ser${zwj}vice" }), @('tag U+200D', @{ DropTag = 'log'; ExtraXml = "<l${zwj}og mode=`"append`"></l${zwj}og>" }),
+            @('env attr name U+200D', @{ Envs = (, @('PROXIMA_DATA_DIR', '%BASE%\profile')); ExtraXml = "<env na${zwj}me=`"PROXIMA_REST_PORT`" value=`"19222`"/>" }),
+            @('env attr value U+200D', @{ Envs = (, @('PROXIMA_DATA_DIR', '%BASE%\profile')); ExtraXml = "<env name=`"PROXIMA_REST_PORT`" val${zwj}ue=`"19222`"/>" }),
+            @('log attr mode U+200D', @{ LogAttr = "mo${zwj}de=`"append`"" }),
+            @('root U+0640', @{ RootName = "ser${tat}vice" }), @('tag U+0640', @{ DropTag = 'log'; ExtraXml = "<l${tat}og mode=`"append`"></l${tat}og>" }),
+            @('env attr name U+0640', @{ Envs = (, @('PROXIMA_DATA_DIR', '%BASE%\profile')); ExtraXml = "<env na${tat}me=`"PROXIMA_REST_PORT`" value=`"19222`"/>" }),
+            @('env attr value U+0640', @{ Envs = (, @('PROXIMA_DATA_DIR', '%BASE%\profile')); ExtraXml = "<env name=`"PROXIMA_REST_PORT`" val${tat}ue=`"19222`"/>" }),
+            @('log attr mode U+0640', @{ LogAttr = "mo${tat}de=`"append`"" }),
+            @('id wrong', @{ id = "Other-$xmlSent" }), @('id case', @{ id = 'proximagateway' }), @('id missing', @{ DropTag = 'id' }),
+            @('executable missing', @{ DropTag = 'executable' }), @('executable wrong', @{ executable = "C:\other\$xmlSent\Proxima.exe" }),
+            @('executable ws', @{ executable = ' %BASE%\runtime\Proxima.exe ' }), @('workingdirectory wrong', @{ workingdirectory = "%BASE%\$xmlSent" }),
+            @('arguments missing', @{ DropTag = 'arguments' }), @('arguments extra arg', @{ arguments = "--headless --extra-$xmlSent" }),
+            @('arguments two spaces', @{ arguments = '--headless  --proxy-server=http://proxy.invalid:8080' }),
+            @('arguments proxy empty', @{ arguments = '--headless --proxy-server=' }), @('arguments proxy percent', @{ arguments = '--headless --proxy-server=http://%PROXY%' }),
+            @('arguments proxy dquote', @{ arguments = '--headless --proxy-server="http://proxy.invalid:8080"' }),
+            @('arguments proxy squote', @{ arguments = "--headless --proxy-server='http://proxy.invalid:8080'" }),
+            @('arguments trailing nl', @{ arguments = "--headless`n" }),
+            @('env unknown NODE_OPTIONS', @{ Envs = @(@('PROXIMA_DATA_DIR', '%BASE%\profile'), @('NODE_OPTIONS', "--max-old-space-size=1 $xmlSent")) }),
+            @('env duplicate case', @{ Envs = @(@('PROXIMA_DATA_DIR', '%BASE%\profile'), @('PROXIMA_REST_PORT', '19222'), @('proxima_rest_port', '19223')) }),
+            @('env missing value', @{ Envs = (, @('PROXIMA_DATA_DIR', '%BASE%\profile')); ExtraXml = '<env name="PROXIMA_REST_PORT"/>' }),
+            @('env extra attr', @{ Envs = (, @('PROXIMA_DATA_DIR', '%BASE%\profile')); ExtraXml = '<env name="PROXIMA_REST_PORT" value="19222" extra="1"/>' }),
+            @('env text content', @{ Envs = (, @('PROXIMA_DATA_DIR', '%BASE%\profile')); ExtraXml = "<env name=`"PROXIMA_REST_PORT`" value=`"19222`">$xmlSent</env>" }),
+            @('env whitespace content', @{ Envs = (, @('PROXIMA_DATA_DIR', '%BASE%\profile')); ExtraXml = '<env name="PROXIMA_REST_PORT" value="19222">   </env>' }),
+            @('env PROXIMA_DATA_DIR missing', @{ Envs = (, @('PROXIMA_REST_PORT', '19222')) }),
+            @('env PROXIMA_DATA_DIR wrong', @{ Envs = @(@('PROXIMA_DATA_DIR', "%BASE%\$xmlSent"), @('PROXIMA_REST_PORT', '19222')) }))
+        foreach ($nc in $badXmls) {
+            if ($null -eq $nc[1]) { if ([IO.File]::Exists($xmlFile)) { [IO.File]::Delete($xmlFile) } } else { $null = Write-Fixture $xmlFile (& $buildXml $nc[1]) }
+            foreach ($act in 'start', 'stop') { & $assertWinSwPx (Invoke-Px (New-PxArgs $act $Tg.Svc)) $false $null "$($nc[0]) $act" }
+        }
+        $null = Write-Fixture $xmlFile (& $buildXml @{ Shape = 'base' })
+        $null = New-Item -ItemType HardLink -Path $hl -Value $xmlFile
+        & $assertWinSwPx (Invoke-Px (New-PxArgs 'start' $Tg.Svc)) $false $null 'hardlink'
+        [IO.File]::Delete($hl)
+        $global:PxcT.SvcHandler = { [pscustomobject]@{ Name = 'ProximaGateway'; PathName = '"' + $wsExe + '" --service' } }
+        & $assertWinSwPx (Invoke-Px (New-PxArgs 'start' $Tg.Svc)) $false $null 'PathName with args'
+        $null = Write-Fixture $pctXml (& $buildXml @{ Shape = 'base' })
+        $global:PxcT.SvcHandler = { [pscustomobject]@{ Name = 'ProximaGateway'; PathName = '"' + $Tg.Pct.Base + '\ProximaGateway.exe"' } }
+        & $assertWinSwPx (Invoke-Px (New-PxArgs 'start' $Tg.Pct)) $false $null 'base percent'
+        $null = [IO.Directory]::CreateDirectory("$jnReal\runtime"); Set-RestPort $jnReal 4111 4111; $null = Write-Fixture "$jnReal\ProximaGateway.xml" (& $buildXml @{ Shape = 'base' })
+        $null = New-Item -ItemType Junction -Path $jnLink -Value $jnReal
+        $jnTgt = New-Target 'jn' 'tgt-jn' $jnLink 4111; $global:PxcT.SvcHandler = { [pscustomobject]@{ Name = 'ProximaGateway'; PathName = '"' + $jnLink + '\ProximaGateway.exe"' } }
+        & $assertWinSwPx (Invoke-Px (New-PxArgs 'start' $jnTgt)) $false $null 'reparse base'
+    } finally {
+        foreach ($delFile in $xmlFile, $spXml, $pctXml, $hl) { if ([IO.File]::Exists($delFile)) { [IO.File]::Delete($delFile) } }
+        if ([IO.Directory]::Exists($jnLink)) { [IO.Directory]::Delete($jnLink) }
+        Clear-Journal $svcBase
+    }
+}
 Invoke-Case 'X6-01' {
     $h = Invoke-Px @{ Action = 'help' }; if (-not $h.R -or @($h.R.data).Count -lt 3) { Add-Fail 'HELP_EMPTY' }
     $x = Invoke-Px (New-PxArgs 'config' $Tg.L1); if (-not $x.R -or "$($x.R.data.basePath)" -cne $Tg.L1.Base -or $x.Calls.Count) { Add-Fail 'CONFIG_POSITIVE' }
     $x = Invoke-Px (New-PxArgs 'status' $Tg.Pos); Assert-Calls $x @('GetProcess', 'GetTcpListener', 'Http:GET /api/status') 'status'
-    if (-not $x.R -or "$($x.R.outcome)" -cne 'ok' -or "$($x.R.mode)" -cne 'Local') { Add-Fail 'STATUS_POSITIVE' }
+    $envKey = [Environment]::GetEnvironmentVariable('PROXIMA_API_KEY')
+    if ($envKey -and $x.Text.Contains($envKey)) { Add-Fail 'KEY_LEAKED_X6_STATUS' }
+    if (-not $x.R -or "$($x.R.outcome)" -cne 'ok' -or "$($x.R.mode)" -cne 'Local' -or $x.R.data.keySent -ne [bool]$envKey) { Add-Fail 'STATUS_POSITIVE' }
     $x = Invoke-Px (New-PxArgs 'models' $Tg.Pos @{ Provider = 'prov' }); Assert-Calls $x @('GetProcess', 'GetTcpListener', 'Http:GET /v1/models') 'models'
     if (-not $x.R -or (@($x.R.data.models) -join ',') -cne 'prov/m1,prov/m2,prov/Model-X,prov/TITLE' -or "$($x.R.data.modelState)" -cne 'advertised_not_execution_tested') { Add-Fail 'MODELS_POSITIVE' }
     $x = Invoke-Px (New-PxArgs 'use' $Tg.Pos @{ Provider = 'prov'; Value = 'prov/m2' }); Assert-Calls $x @('GetProcess', 'GetTcpListener', 'Http:GET /v1/models') 'use'
@@ -1128,11 +1321,14 @@ Invoke-Case 'X6-01' {
     if (-not $x.R -or "$($x.R.outcome)" -cne 'ok' -or "$($x.R.data.requestedModel)" -cne 'prov/m2' -or "$($x.R.data.reportedModel)" -cne 'prov/m1' -or "$($x.R.data.answer)" -cne 'answer-text' -or "$($x.R.data.answerTrust)" -cne 'untrusted_data') { Add-Fail 'ASK_POSITIVE' }
     elseif ((Get-RecordState $Tg.Pos.Base $x.R.data.recordId) -cne 'completed') { Add-Fail 'ASK_RECORD_NOT_COMPLETED' }
     Clear-Journal $Tg.Svc.Base; $global:PxcT.UiHandler = { 0 }
-    Assert-Calls (Invoke-Px (New-PxArgs 'start' $Tg.Svc)) @('UiSessions', 'GetService', 'ServiceControl:Start') 'start'
-    Assert-Calls (Invoke-Px (New-PxArgs 'stop' $Tg.Svc)) @('GetService', 'ServiceControl:Stop') 'stop'
-    Assert-Calls (Invoke-Px (New-PxArgs 'restart' $Tg.Svc)) @('UiSessions', 'GetService', 'ServiceControl:Restart') 'restart'
+    foreach ($svcAct in @(@('start', 'Start', @('UiSessions', 'GetService', 'ServiceControl:Start')),
+            @('stop', 'Stop', @('GetService', 'ServiceControl:Stop')), @('restart', 'Restart', @('UiSessions', 'GetService', 'ServiceControl:Restart')))) {
+        $x = Invoke-Px (New-PxArgs $svcAct[0] $Tg.Svc); Assert-Calls $x $svcAct[2] $svcAct[0]
+        if (-not $x.R -or "$($x.R.data.serviceLayout)" -cne 'direct') { Add-Fail "DIRECT_LAYOUT_MISSING[$($svcAct[0])]" }
+    }
     $fp = Get-Fp $Tg.Pos
     $x = Invoke-Op @{ Action = 'status'; BasePath = $Tg.Pos.Base; TargetFingerprint = $fp; ProtectedRoot = $Repo; Confirm = $false }; Assert-Calls $x @('GetProcess', 'GetTcpListener', 'Http:GET /api/status') 'direct export status'
+    if ($envKey -and $x.Text.Contains($envKey)) { Add-Fail 'KEY_LEAKED_X6_EXPORT_STATUS' }
     $x = Invoke-Px (New-PxArgs 'connect' $Tg.R1 @{ Credential = $Cred }); Assert-Calls $x @('NewSession', 'InvokeRemote:handshake:1') 'connect'
     if (-not $x.R -or "$($x.R.outcome)" -cne 'connected') { Add-Fail 'CONNECT_POSITIVE' }
     $x = Invoke-Px (New-PxArgs 'status' $Tg.R1); Assert-Calls $x @('InvokeRemote:status:1') 'remote status'
@@ -1189,7 +1385,14 @@ $Cx = @(@{ id = 'CX00'; file = ''; e = @(); red = @() },
     @{ id = 'CX13'; file = 'ProximaControl.psm1'; e = @('$Id.StartsWith($Provider + '':'', [StringComparison]::Ordinal)', '$Id.StartsWith($Provider + '':'', [StringComparison]::OrdinalIgnoreCase)'); red = @('X5-10:MODEL_ID_FORM_LOOSE[provider case variant]', 'X5-10:MODELS_FILTER_CASE_LOOSE') },
     @{ id = 'CX14'; file = 'ProximaControl.psm1'; e = @('if ($parsed) { $mk = Remove-PxcElicitation $answer }', 'if ($parsed) { $mk = @{ Text = $answer; State = ''none''; Removed = 0 } }'); red = @('X5-11:MARKUP_ANSWER[one block]', 'X5-11:MARKUP_STATE[one block]') },
     @{ id = 'CX15'; file = 'ProximaControl.psm1'; e = @('$i = $Text.IndexOf(''<ElicitationsGroup'', $From, [StringComparison]::Ordinal)', '$i = $Text.IndexOf(''<ElicitationsGroup'', $From, [StringComparison]::OrdinalIgnoreCase)'); red = @('X5-11:MARKUP_STATE[case variant]') },
-    @{ id = 'CX16'; file = 'ProximaControl.psm1'; e = @('if ($mk.State -cne ''removed'' -and (Test-PxcAdvertisedId $adv $reported))', 'if ((Test-PxcAdvertisedId $adv $reported))'); red = @('X5-11:MARKUP_REPORTED_MODEL[removed, model is advertised label]') })
+    @{ id = 'CX16'; file = 'ProximaControl.psm1'; e = @('if ($mk.State -cne ''removed'' -and (Test-PxcAdvertisedId $adv $reported))', 'if ((Test-PxcAdvertisedId $adv $reported))'); red = @('X5-11:MARKUP_REPORTED_MODEL[removed, model is advertised label]') },
+    @{ id = 'CX17'; file = 'ProximaControl.psm1'; e = @('$r = Invoke-PxcStep ''StatusUnavailable'' { Invoke-PxcHttp $url ''GET'' ''/api/status'' $null 10 $true }', '$r = Invoke-PxcStep ''StatusUnavailable'' { Invoke-PxcHttp $url ''GET'' ''/api/status'' $null 10 $false }'); red = @('X5-06:STATUS_KEY_NOT_SENT[') },
+    @{ id = 'CX18'; file = 'ProximaControl.psm1'; e = @('if (-not $script:WinSwTags.Contains($tag)) { return $false }', '$null = $tag'); red = @('X5-12:WINSW_ACCEPTED[prestart', 'X5-12:WINSW_ACCEPTED[stopexecutable') },
+    @{ id = 'CX19'; file = 'ProximaControl.psm1'; e = @('$exe = $null; if (-not $vals.TryGetValue(''executable'', [ref]$exe) -or -not (Test-PxcWinSwPath $exe $Base ''runtime\Proxima.exe'')) { return $false }', '$exe = $null; $null = $vals.TryGetValue(''executable'', [ref]$exe)'); red = @('X5-12:WINSW_ACCEPTED[executable wrong') },
+    @{ id = 'CX20'; file = 'ProximaControl.psm1'; e = @('$arg = $null; if (-not $vals.TryGetValue(''arguments'', [ref]$arg) -or -not $script:ReWinSwArgs.IsMatch($arg)) { return $false }', '$arg = $null; $null = $vals.TryGetValue(''arguments'', [ref]$arg)'); red = @('X5-12:WINSW_ACCEPTED[arguments extra arg', 'X5-12:WINSW_ACCEPTED[arguments proxy percent') },
+    @{ id = 'CX21'; file = 'ProximaControl.psm1'; e = @('if (-not $script:WinSwEnv.Contains($ename) -or $envs.ContainsKey($ename)) { return $false }', 'if ($envs.ContainsKey($ename)) { return $false }'); red = @('X5-12:WINSW_ACCEPTED[env unknown NODE_OPTIONS') },
+    @{ id = 'CX22'; file = 'ProximaControl.psm1'; e = @('$dd = $null; if (-not $envs.TryGetValue(''PROXIMA_DATA_DIR'', [ref]$dd) -or -not (Test-PxcWinSwPath $dd $Base ''profile'')) { return $false }', '$dd = $null; $null = $envs.TryGetValue(''PROXIMA_DATA_DIR'', [ref]$dd)'); red = @('X5-12:WINSW_ACCEPTED[env PROXIMA_DATA_DIR missing', 'X5-12:WINSW_ACCEPTED[env PROXIMA_DATA_DIR wrong') },
+    @{ id = 'CX23'; file = 'ProximaControl.psm1'; e = @('-not [string]::Equals($root.psbase.LocalName, ''service'', [StringComparison]::Ordinal)', '$root.psbase.LocalName -cne ''service'''); red = @('X5-12:WINSW_ACCEPTED[root U+0640') })
 $Report.counterexample_ids = @($Cx | ForEach-Object { $_.id })
 function Get-Kill($Rep, [string[]]$Want) {
     $hit = [Collections.Generic.List[object]]::new()

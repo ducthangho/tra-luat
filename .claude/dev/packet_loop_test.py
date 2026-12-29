@@ -171,7 +171,11 @@ def anh_doctor_ky(sd, **doi) -> str:
     return str(f)
 
 
+_DS_DAU = None   # #2114: sổ dấu của ca `ds1899_*` đang chạy; None = không phải ca ấy
+_DS_MO = "ds1899 lời gọi CLI CHƯA HOÀN TẤT"
 def run(script: Path, args, state_dir=None, env_extra=None):
+    so = _DS_DAU
+    if so is not None: so.append(mo := CliSapDo(_DS_MO))   # dấu RIÊNG của lời gọi này: chỉ chính nó gỡ, và chỉ khi kết quả có trong bảng
     cmd = [sys.executable, str(script)]
     if state_dir is not None:
         cmd += ["--state-dir", str(state_dir)]
@@ -185,6 +189,12 @@ def run(script: Path, args, state_dir=None, env_extra=None):
     p = subprocess.run(cmd, capture_output=True, env=env)
     if args and str(args[0]) == "kiem-gate":
         _kg_kiem_ket_qua(p.returncode, p.stdout, p.stderr, cmd)
+    if so is not None:
+        loi = _ds_ngoai_bang(str(args[0]), p.returncode, p.stdout, p.stderr, state_dir, [y for x, y in zip(args, args[1:]) if str(x) in ("--bien-nhan", "--bien-nhan-connector")])
+        if loi:
+            mo.args = (loi,)
+            raise mo
+        so.remove(mo)
     return p.returncode, p.stdout, p.stderr
 
 
@@ -4391,6 +4401,8 @@ DOI_CHUNG_DOCTRINE = ("doctrine_scan_sach_xanh", "ac18_nfkc_hai_cham_toan_rong",
                       "ac19_oan_claude_md_master")
 DOI_CHUNG_MAY_TRANG_THAI = ("lease_hop_le_thi_mo_duoc_luot", "transition_hop_le_rc0",
                             "cap_lan_4_thoat_3")
+# #2135: bộ chấm `ds1899_` canh mọi lời gọi `run`, nên đột biến của nó cần đối chứng KHÔNG gọi CLI; `case_ds1899_tu_kiem` đo điều ấy.
+DOI_CHUNG_KHONG_CLI = ("moc_kiem_TU_NO_co_rang", "phan_loai_dot_bien_san_pham_neo_trung_test_van_DO", "dot_bien_test_neo_chet_van_DO")
 
 
 def _cap_thay_the(tim, thay):
@@ -4435,6 +4447,8 @@ def _la_ho_doctrine(ten: str) -> bool:
 
 def _doi_chung_khac_ho(phai_chet) -> tuple:
     """Đột biến ở họ nào thì đối chứng lấy từ họ KIA."""
+    if set(phai_chet) == {"ds1899_tu_kiem"}:
+        return DOI_CHUNG_KHONG_CLI
     if all(_la_ho_doctrine(t) for t in phai_chet):
         return DOI_CHUNG_MAY_TRANG_THAI
     if not any(_la_ho_doctrine(t) for t in phai_chet):
@@ -9281,6 +9295,7 @@ MUTANTS.update({
 
 
 def chay_suite(script: Path, tmp: Path, chi_chay=None):
+    global _DS_DAU
     ket = {}
     for ten, fn in CASES:
         if chi_chay and ten not in chi_chay:
@@ -9293,20 +9308,26 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
         ma_ca = hashlib.sha256(ten.encode("utf-8")).hexdigest()[:16]
         d = tmp / f"{ten[:8]}-{ma_ca}"
         d.mkdir(parents=True, exist_ok=True)
+        cu_ds, _DS_DAU = _DS_DAU, [] if ten.startswith("ds1899_") else None
         try:
             fn(Ctx(script, d))
             ket[ten] = None
         except BoQua as ex:
             ket[ten] = (_TinDungGia(f"{type(ex).__name__}: {ex}") if _co_sap_do(ex) else
-                        ex if isinstance(ex.__cause__, OSError) else f"BỎ QUA không có OSError đo được: {ex}")
+                        ex if isinstance(ex.__cause__, OSError) else (_TinDungGia if ten.startswith("ds1899_") else str)(f"BỎ QUA không có OSError đo được: {ex}"))
         except Exception as ex:  # noqa: BLE001 — ca đỏ là dữ liệu, không phải sự cố
             if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
                 ket[ten] = (str if type(ex) is (ChotSr1985 if ten.startswith("sr1985_") else ChotB4) and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
                 continue
             if ten.startswith("wp1174_"):
                 ket[ten] = ex if isinstance(ex, AssertionError) and not _co_sap_do(ex) else CliSapDo(f"{type(ex).__name__}: {ex}")
+            elif ten.startswith("ds1899_"):
+                ket[ten] = (str if type(ex) is ChotDs and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
             else:
                 ket[ten] = (_TinDungGia if _co_sap_do(ex) else str)(f"{type(ex).__name__}: {ex}")
+        finally:
+            if _DS_DAU: ket[ten] = _TinDungGia(f"{_DS_DAU[0]} — ca kết thúc bằng: {ket.get(ten)}")   # kể cả khi ca đã bắt lỗi rồi xanh
+            _DS_DAU = cu_ds
     return ket
 
 
@@ -13049,7 +13070,7 @@ def _runtime1174(c, command, current_policy=False, service=False):
     return m,admission,state,argv,invoke,target,witness,pair
 
 
-def _current_policy1174(c, service=False, workflow_case=None):
+def _current_policy1174(c, service=False, workflow_case=None, sua=False):
     """Actual inactive canonical policy/I2 lease, sequential ordinary writers.
 
     Resolver/runtime/filesystem transport seams are fixture-only; reducers, native
@@ -13103,6 +13124,8 @@ def _current_policy1174(c, service=False, workflow_case=None):
     # Reuse this exact pending journal/head for the real human accept reducer.
     accepted=_accept_entry1174(Ctx(c.script,c.tmp/"human-chain"),chain=(m,a,pending,target,witness,pair,w),workflow_case=workflow_case)
     if workflow_case and accepted["state"]!="accepted":return
+    if sua:
+        _scoped2097(m, target, witness, pair, invoke, command, pending, accepted)
     trace.append(dict(command="accept",state=accepted["state"],flag=accepted["luat_adr0054"],revision=accepted["state_revision"],head=accepted["accepted_sha"],assurance=accepted["human_acceptance"]["assurance"],dispatch_allowed=False))
     (c.tmp/"current-policy-chain.json").write_text(json.dumps(dict(lane="service" if service else "native",canonical_policy=False,reviewer=pending["ngu_canh_lease"]["reviewer"],steps=trace),indent=2)+"\n")
 
@@ -21694,52 +21717,131 @@ MUTANTS.update({
 
 
 # --- #1899 (ADR-0071): executor `deepseek` ------------------------------------------------
-_DS4, _AG4 = ("deepseek", "api_ban_va", "machine"), ("gemini", "antigravity", "machine/local")
+_DS4, _AG4, _CX4 = ("deepseek", "api_ban_va", "machine"), ("gemini", "antigravity", "machine/local"), ("openai", "codex_cli", "machine")
 _ds_co = lambda dau, bo: [x for k, v in zip(("model-family", "execution-surface", "transport"), bo) if v for x in (f"--{dau}{k}", v)]  # noqa: E731
 _DS_LEASE = {"provider": "deepseek", "executor": "deepseek", "model_family": _DS4[0], "execution_surface": _DS4[1], "transport": _DS4[2],
              "reviewer": "google_antigravity", "reviewer_model_family": _AG4[0], "reviewer_execution_surface": _AG4[1],
              "reviewer_transport": _AG4[2], "du_kien_dong_them": 100, "chi_dinh_executor": "deepseek@ADR-0071"}
+_DS_CX = {"reviewer": "codex", "reviewer_model_family": _CX4[0], "reviewer_execution_surface": _CX4[1], "reviewer_transport": _CX4[2]}
 _DS_BEGIN = ("begin-attempt", "--provider", "deepseek")
 
 
+class ChotDs(AssertionError):
+    """Chỉ khẳng định hành vi của họ ds1899 trong tệp test được ném."""
+
+
+# #2114: BẢNG CHO PHÉP. Trong ca `ds1899_*`, mỗi lời gọi CLI phải khớp TRỌN một hàng; ngoài bảng là `CliSapDo`, tức tín dụng giả nếu ca đỏ và
+# ca đỏ nếu đang chạy bản gốc. Thêm hàng khi sản phẩm có câu mới do CHỦ Ý; đừng nới hàng sẵn có thành mẫu khớp mọi chữ.
+_DS_GATE = r"gate XANH trên [0-9a-f]{40} \(suite \d+\): [\w-]+(?: \(ubuntu-latest\))? id=\d+(?: · [\w-]+(?: \(ubuntu-latest\))? id=\d+)*"   # `accept` in câu này trước khi xét biên nhận connector
+_DS_RA = {   # lệnh → stdout khi mã 0 (stderr rỗng); riêng `status` in state, đòi đúng dạng JSON mà sản phẩm in
+    "init": r"đã khởi tạo packet 55 \(mission \d+\) — executor \w+, reviewer \w+, state awaiting_lease",
+    "record-lease": r"đã ghi lease wp55-r\d-[\w-]+ (?:từ origin/ops/wp55-spec@[0-9a-f]{12} — luat_adr0054=(?:True|False)|\(cấp bởi ducthangho, hết hạn [\dT:+-]+\)) — state leased",
+    "begin-attempt": r"bắt đầu lượt \d+/\d+ — nonce=[0-9a-f]+ — state running",
+    "record-post": r"đã ghi sổ comment \d+ cho transition reviewing",
+    "transition": r"đã chuyển running → reviewing, neo vào comment \d+",
+    "record-codex-call": r"đã ghi lời gọi codex g1 — \d+/\d+",
+    "record-review": r"đã ghi review approve bởi \w+ — 0 finding, state (?:approved_pending|accepted)",
+    "mo-lai": r"mo-lai (?:ci-do|connector) trên [0-9a-f]{40} — finding \['[\w-]+'\], state (?:running|cho_chu_kho)",
+    "accept": _DS_GATE + r"\naccepted [0-9a-f]{40} — \d+ quyết định P3, mốc connector \{'reviews': (?:None|\d+), 'review_comments': (?:None|\d+), 'issue_comments': (?:None|\d+)\}",
+}
+_DS_DT = r"\{'\w+': (?:None|'[\w/]+')(?:, '\w+': (?:None|'[\w/]+'))*\}"   # danh tính in bằng repr
+_DS_LY = (r"(?:'(?:provider|ho)-executor'|'khai `cross_approved` mà không xác định được họ model của executor'|"
+          r"[\"'](?:họ model|provider) của executor là `deepseek` mà (?:họ model|provider) là \[(?:'\w+')?\] — hai bên phải đi cùng nhau \(`ADR-0071`\)[\"'])")
+_DS_TU_CHOI = {   # mã → câu từ chối có chủ đích trên stderr; `<state>`, `<bien_nhan>` là đúng đường dẫn mà chính lời gọi ấy đã đưa vào
+    2: (r"deepseek cần model_family, execution_surface và transport", r"(?:deepseek|google_antigravity) không thể khai model_family='(?:openai|deepseek)'",
+        r"provider phải thuộc \('\w+'(?:, '\w+')*\)", r"ngữ cảnh lease dựng từ ops/leases/l\.yaml không qua lược đồ state",
+        r"reviewer (?:codex|google_antigravity) của executor deepseek cần reviewer_execution_surface và reviewer_transport: machine(?:/local)?",
+        r"lease ops/leases/l\.yaml tại [0-9a-f]{12} hỏng: sai kiểu/miền \['\w+'(?:, '\w+')*\] \+ role/identity, khác packet 55, không có write set, đường dẫn thoát gốc, hoặc granted_on_instruction không trỏ chính Packet Issue"),
+    4: (r"deepseek chỉ giữ vai executor, và reviewer của nó phải là \w+(?: hoặc \w+)* \(ADR-0071\)", r"source same-family policy required before load",
+        rf"executor của lease {_DS_DT} khác state {_DS_DT}", rf"executor runtime identity khác state: {_DS_DT} != {_DS_DT}"),
+    7: (r"I2\(H\): lease_publish check rc=10: CHAN \[10\]: lease deepseek cần chi_dinh_executor: deepseek@ADR-0071 \(ADR-0045\)",
+        r"I2\(H\): lease_publish check rc=8: CHAN \[8\]: executor deepseek cần assurance_target: cross_approved, được '\w+'",
+        r"I2\(H\): lease_publish check rc=8: CHAN \[8\]: lease deepseek cần reviewer: chuỗi không rỗng, không thừa khoảng trắng, được ' codex '",
+        r"executor deepseek phải ghi lease bằng --lease-ref: đường này không đọc điều kiện của ADR-0071"),
+    8: (r"state hỏng \(ValueError: deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease \(ADR-0071\)\) — không đoán: <state>",),
+    11: (rf"biên nhận <bien_nhan> không đủ điều kiện (?:approve|changes_requested): \[{_DS_LY}(?:, {_DS_LY})*\]", r"chốt tạm"),   # "chốt tạm": `_DS_CHOT`
+}
+
+
+def _ds_ngoai_bang(lenh, rc, o, e, sd=None, bn=()):
+    """So đầu ra THÔ, không cắt khoảng trắng: mỗi kênh rỗng hẳn hoặc đúng một câu của bảng cộng một dấu xuống dòng. Trả lời chê, hay None khi đạt."""
+    def cam(x): raise ValueError(x)   # NaN, Infinity
+    dg = {"<state>": [Path(sd or ".") / "wp55.json"] * (sd is not None), "<bien_nhan>": bn}
+    in_ra = lambda x: str(x).encode("utf-8", "backslashreplace").decode().replace("\r\n", "\n")   # dạng sản phẩm in ra (`_cung_hoa_stdout`), rồi cùng phép đổi CRLF như đầu ra  # noqa: E731
+    thay = lambda m: "(?:" + "|".join(re.escape(in_ra(x)) for x in dg[m[0]]) + ")" if dg[m[0]] else "(?!)"  # noqa: E731
+    try:
+        a, b = (x.decode("utf-8").replace("\r\n", "\n") for x in (o, e))   # Windows in CRLF
+        if rc == 0:
+            dat = not b and (type(st := json.loads(a, parse_constant=cam)) is dict and a == json.dumps(st, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+                             if lenh == "status" else re.fullmatch(_DS_RA.get(lenh, "(?!)") + r"\n", a))
+        else:
+            dat = (not a or lenh == "accept" and re.fullmatch(_DS_GATE + r"\n", a)) and any(re.fullmatch(re.sub("<state>|<bien_nhan>", thay, x) + r"\n", b) for x in _DS_TU_CHOI.get(rc, ()))
+    except ValueError:   # byte không phải UTF-8, hoặc JSON hỏng
+        dat = False
+    return None if dat else f"ds1899 kết quả NGOÀI BẢNG (`_DS_RA`, `_DS_TU_CHOI`): {lenh} rc={rc}; stdout={_txt(o)[-300:]!r}; stderr={_txt(e)[-300:]!r}"
+
+
+def _ds_nuot_loi(nguon):
+    """Mọi hàm mà ca `ds1899_*` đi tới (bắc cầu, trong tệp này) không được bắt lỗi hay tự mở tiến trình: chỗ ấy xoá được dấu sập. Trả tên hàm vi phạm."""
+    import ast
+    ten = {}
+    for n in ast.parse(nguon).body:
+        for x in [n] if isinstance(n, (ast.FunctionDef, ast.ClassDef)) else [y for t in getattr(n, "targets", ()) for y in ast.walk(t) if isinstance(y, ast.Name)]:
+            ten.setdefault(getattr(x, "name", None) or x.id, n)
+    toi = [k for k in ten if k.startswith(("_ds_", "case_ds1899_")) and k != "case_ds1899_tu_kiem"]
+    for k in toi:   # `toi` dài thêm trong lúc duyệt; bên trong `run` đã có dấu mở canh nên không đi tiếp
+        toi += ({x.id for x in ast.walk(ten[k]) if isinstance(x, ast.Name)} & ten.keys()) - set(toi) if k != "run" else ()
+    co = lambda k, *cam: any(type(x).__name__ in ("Try", "TryStar") and "try" in cam or getattr(x, "id", getattr(x, "attr", None)) in cam for x in ast.walk(ten[k]))  # noqa: E731
+    return sorted([k for k in toi if co(k, "try", "suppress") and k != "_ds_ngoai_bang"] + [k for k in toi if co(k, "subprocess", "Popen", "system") and k not in ("run", "_g")])
+
+
+def _ds_kiem(sd, msg, **muon):
+    co = {k: _st(sd).get(k) for k in muon}
+    if co != muon: raise ChotDs(f"{msg}: đòi {muon}, được {co}")
+
+
 def _ds_init(c, executor="deepseek", reviewer="google_antigravity", ex=_DS4, rv=_AG4):
-    return (rc_o_e := c.init(sd := c.sd(), executor=executor, reviewer=reviewer, lease=False,
-                             extra=(*_ds_co("executor-", ex), *_ds_co("reviewer-", rv))))[0], sd, rc_o_e[2]
+    rc, o, e = c.init(sd := c.sd(), executor=executor, reviewer=reviewer, lease=False, extra=(*_ds_co("executor-", ex), *_ds_co("reviewer-", rv)))
+    return rc, sd, e
 
 
 def _ds_doi(rc_doi, noi, kq, ten, sd=None, truoc=None):  # có `sd` thì đòi state nguyên từng byte
-    if _co_banner(kq[2]):
-        raise AssertionError(f"{ten}: đòi rc={rc_doi}, CLI sập: {_txt(kq[2]).strip().splitlines()[-1]}")
-    _doi(rc_doi, kq[0], kq[2], ten)
+    if kq[0] != rc_doi:
+        raise ChotDs(f"{ten}: đòi rc={rc_doi}, được rc={kq[0]}; stderr={_txt(kq[2])!r}")
     if noi not in _txt(kq[2]):
-        raise AssertionError(f"{ten}: thông báo phải chứa {noi!r}: {_txt(kq[2])!r}")
+        raise ChotDs(f"{ten}: thông báo phải chứa {noi!r}: {_txt(kq[2])!r}")
     if sd and (sd / "wp55.json").read_bytes() != truoc:
-        raise AssertionError(f"{ten}: state đổi")
+        raise ChotDs(f"{ten}: state đổi")
 
 
 def _ds_vong(c, bien, rc_lease=0, noi="", **doi):
     """init → record-lease --lease-ref trên lease deepseek hợp lệ (đổi thêm `doi`; None = bỏ trường). `bien` rỗng = lane ADR-0054."""
     w = _kho812(c, bien)
     _r812_doi_lease(w, {**_DS_LEASE, **doi})
-    rc, sd, e = _ds_init(c)
-    _doi(0, rc, e, "init deepseek")
+    rc, sd, e = _ds_init(c, reviewer="codex", rv=(_CX4[0], doi["reviewer_execution_surface"], _CX4[2])) if doi.get("reviewer") == "codex" else _ds_init(c)
+    _ds_doi(0, "", (rc, b"", e), "init deepseek")
     (c.tmp / "cm.json").write_text(json.dumps([{"user": {"login": "github-actions[bot]"}, "body": "lease_id: wp55-r1-g1-claude", "issue_url": _API834 + "issues/55"}]))
     r = lambda lenh, *a: run(c.script, [lenh, "--packet", 55, *a], sd, {"GITHUB_ACTOR": ""})  # noqa: E731
+    truoc = (sd / "wp55.json").read_bytes()
     _ds_doi(rc_lease, noi, r("record-lease", "--lease-ref", "origin/ops/wp55-spec", "--lease-path", "ops/leases/l.yaml",
-                             "--lease-comments", c.tmp / "cm.json", "--root", w), "record-lease")
+                             "--lease-comments", c.tmp / "cm.json", "--root", w), "record-lease", sd if rc_lease else None, truoc)
     return w, sd, r
 
 
 def case_ds1899_init(c: Ctx):
     rc, sd, e = _ds_init(c)
-    _doi(0, rc, e, "P01 init hợp lệ")
-    _doi(0, *run(c.script, ["status", "--packet", 55], sd)[::2], "P01 đọc lại state chưa có lease")
+    _ds_doi(0, "", (rc, b"", e), "P01 init hợp lệ")
+    _ds_doi(0, "", run(c.script, ["status", "--packet", 55], sd), "P01 đọc lại state chưa có lease")
     for i, ten in enumerate(("họ", "surface", "transport")):
         _ds_doi(2, "deepseek cần", _ds_init(c, ex=tuple(v for v in (*_DS4[:i], None, *_DS4[i + 1:]))), f"P02 thiếu {ten}")
     _ds_doi(2, "deepseek không thể khai model_family='openai'", _ds_init(c, ex=("openai", *_DS4[1:])), "P03 họ openai")
     _ds_doi(4, "deepseek chỉ giữ vai executor", _ds_init(c, "claude", "deepseek", (), ()), "P04 reviewer deepseek, không cờ reviewer")
     _ds_doi(4, "deepseek chỉ giữ vai executor", _ds_init(c, "claude", "deepseek", (), _DS4), "P04 reviewer deepseek, đủ cờ")
-    _ds_doi(4, "phải là google_antigravity", _ds_init(c, reviewer="claude", rv=()), "P04 executor deepseek, reviewer claude")
+    _ds_doi(4, "phải là google_antigravity hoặc codex", _ds_init(c, reviewer="claude", rv=("claude", "claude_code", "machine/local")), "P04 executor deepseek, reviewer claude đủ danh tính")
+    _ds_doi(4, "phải là google_antigravity hoặc codex", _ds_init(c, reviewer="claude", rv=()), "P04 executor deepseek, reviewer claude")
+    _ds_doi(0, "", _ds_init(c, reviewer="codex", rv=(None, *_CX4[1:])), "P01 reviewer codex, họ vắng")
+    _ds_doi(2, "reviewer_execution_surface và reviewer_transport: machine", _ds_init(c, reviewer="codex", rv=()), "P02 reviewer codex không khai gì")
+    _ds_doi(0, "", _ds_init(c, "claude", "codex", (), ()), "executor claude, reviewer codex không khai bề mặt: như trước #1992")
     _ds_doi(2, "google_antigravity không thể khai model_family='deepseek'",
             _ds_init(c, "google_antigravity", "claude", ("deepseek", *_AG4[1:]), ()), "P05 Antigravity họ deepseek")
 
@@ -21748,15 +21850,24 @@ def case_ds1899_state(c: Ctx):
     """P06 trên luồng MẶC ĐỊNH (`luat_adr0054` False): mỗi ca đổi một chỗ trong state hợp lệ rồi đọc lại bằng `status`."""
     _, sd, r = _ds_vong(c, "khong_kich_hoat")
     goc = _st(sd)
-    _kiem(sd, "fixture phải là luồng mặc định", luat_adr0054=False)
+    _ds_kiem(sd, "fixture phải là luồng mặc định", luat_adr0054=False)
     nc = goc["ngu_canh_lease"]
     ds, ag, cl = nc["executor"], nc["reviewer"], {**dict.fromkeys(nc["executor"]), "provider": "claude", "model_family": "claude"}
     ho = lambda x, f="deepseek": {**x, "model_family": f}  # noqa: E731
     doi_nc = lambda ex=ds, rv=ag: {"ngu_canh_lease": {**nc, "executor": ex, "reviewer": rv}}  # noqa: E731
     bo = lambda ex, rv: {"executor": ex["provider"], "reviewer": rv["provider"], "executor_identity": ex, "reviewer_identity": rv, **doi_nc(ex, rv)}  # noqa: E731
+    cx = dict(zip(("provider", "model_family", "execution_surface", "transport"), ("codex", *_CX4)))
+    cl_du = {**cl, "execution_surface": "claude_code", "transport": "machine/local"}
     cl_ag, ag_cl = bo(cl, ag), bo(ag, cl)   # hai gốc không nhắc deepseek
+    muc = lambda goc, a: {**goc, "ngu_canh_lease": {**goc.get("ngu_canh_lease", nc), "assurance_target": a}}  # noqa: E731
     for ten, doi in (
-            ("gốc deepseek", {}), ("gốc claude", cl_ag), ("gốc AG", ag_cl),
+            ("gốc deepseek", {}), ("gốc deepseek, reviewer codex", bo(ds, cx)), ("mọi reviewer là claude", bo(ds, cl_du)),
+            *((f"codex {k}={g} ở {cho}", {**bo(ds, cx), **doi}) for k, g in (("execution_surface", None), ("transport", "machine/local"))
+              for x in [{**cx, k: g}] for cho, doi in (("nc", doi_nc(rv=x)), ("reviewer_identity", {"reviewer_identity": x}))),
+            ("nc.reviewer chỉ khác tên", doi_nc(rv={**ag, "provider": "claude"})), ("nc.reviewer là codex", doi_nc(rv=cx)), ("reviewer_identity là codex", {"reviewer_identity": cx}),
+            *((f"reviewer {ten} assurance={a}", muc(g, a)) for ten, g in (("AG", {}), ("codex", bo(ds, cx)))
+              for a in ("human_audited", "same_provider_approved", "cross_approved_or_human_audited")),
+            ("gốc claude", cl_ag), ("gốc AG", ag_cl), ("gốc claude assurance=human_audited", muc(cl_ag, "human_audited")),
             ("claude: reviewer", {**cl_ag, "reviewer": "deepseek"}), ("claude: họ reviewer_identity", {**cl_ag, "reviewer_identity": ho(ag)}),
             ("claude: nc.reviewer", {**cl_ag, **doi_nc(cl, ds)}), ("claude: họ nc.reviewer", {**cl_ag, **doi_nc(cl, ho(ag))}),
             ("AG: họ executor_identity", {**ag_cl, "executor_identity": ho(ag)}), ("AG: họ nc.executor", {**ag_cl, **doi_nc(ho(ag), cl)}),
@@ -21769,108 +21880,159 @@ def case_ds1899_state(c: Ctx):
         _ds_doi(*((0, "") if ten.startswith("gốc") else (8, "deepseek sai vai")), r("status"), f"P06 {ten}")
 
 
+def case_ds1899_danh_tinh(c: Ctx):
+    """#1992: `init` và state đọc lại nhận ĐÚNG các (bề mặt, vận chuyển) mà `PROVIDER_HOP_DONG` của biên nhận nhận, trên mọi tổ hợp."""
+    nap = lambda ten, tep: (lambda sp: (lambda m: (sp.loader.exec_module(m), m)[1])(importlib.util.module_from_spec(sp)))(importlib.util.spec_from_file_location(ten, tep))  # noqa: E731
+    sys.path.insert(0, str(c.script.parent))
+    m, hop_dong = nap("pl1992", c.script), nap("bnv1992", ROOT / "ops/bien_nhan_v2.py").PROVIDER_HOP_DONG
+    be_mat = {s for x in m.RUNTIME_CAPABILITIES.values() for s in x} | {s for x in hop_dong.values() for s in x["be_mat"]}
+    van = {t for x in hop_dong.values() for t in x["van_chuyen"]}
+    ds, nhan = dict(zip(("provider", "model_family", "execution_surface", "transport"), ("deepseek", *_DS4))), 0
+    for ten, ho, hd in (("codex", "openai", hop_dong["openai_codex"]), ("google_antigravity", "gemini", hop_dong["google_antigravity"])):
+        for s, t in ((s, t) for s in (None, *sorted(be_mat)) for t in (None, *sorted(van))):
+            dung, rv = s in hd["be_mat"] and t in hd["van_chuyen"], {"provider": ten, "model_family": ho, "execution_surface": s, "transport": t}
+            nhan += dung
+            kq = m._ds_hop_le({"state": "leased", "executor": "deepseek", "reviewer": ten, "executor_identity": ds, "reviewer_identity": rv,
+                               "ngu_canh_lease": {"executor": ds, "reviewer": rv, "assurance_target": "cross_approved"}})
+            if kq is not dung:
+                raise ChotDs(f"state {ten} {s} {t}: đòi {dung}, được {kq}")
+            if s in m.RUNTIME_CAPABILITIES[ten] or s is None:   # bề mặt của provider khác do `_identity` chặn, không phải chốt này
+                _ds_doi(0 if dung else 2, "", _ds_init(c, reviewer=ten, rv=(ho, s, t)), f"init {ten} {s} {t}")
+    if nhan != 4:
+        raise ChotDs(f"phải có 4 danh tính được nhận, đo {nhan}")
+
+
 def case_ds1899_begin(c: Ctx):
     _, sd, r = _ds_vong(c, "")
     _ds_doi(2, "deepseek cần", r(*_DS_BEGIN), "P07 thiếu danh tính")
     _ds_doi(2, "không thể khai", r(*_DS_BEGIN, *_ds_co("", ("openai", *_DS4[1:]))), "P07 họ openai")
-    _doi(0, *r(*_DS_BEGIN, *_ds_co("", _DS4))[::2], "P07 đủ bộ bốn")
+    _ds_doi(0, "", r(*_DS_BEGIN, *_ds_co("", _DS4)), "P07 đủ bộ bốn")
 
 
 def case_ds1899_lease_sai(c: Ctx):
     """P08: cổng lease từ chối ⇒ 7; chốt hình dạng sẵn có chạy trước ⇒ 2; lease Claude hợp lệ cho packet deepseek ⇒ 4."""
     cl = dict(zip(("provider", "executor", "model_family", "execution_surface", "transport"), ("claude",) * 3 + ("claude_code", "machine/local")))
     for ten, rc, noi, doi in (("a", 7, "chi_dinh_executor", {"chi_dinh_executor": None}), ("b", 2, "role/identity", {"role": "reviewer"}),
+                              ("thua", 7, "deepseek cần reviewer: chuỗi", {**_DS_CX, "reviewer": " codex "}),
+                              *((f"{i}{k}", 7, "cần assurance_target: cross_approved", {**rv, "assurance_target": a}) for i, a in enumerate((   # #1992
+                                  "cross_approved_or_human_audited", "human_audited", "same_provider_approved")) for k, rv in (("ag", {}), ("cx", _DS_CX))),
                               ("c", 4, "khác state", {**cl, "du_kien_dong_them": None, "chi_dinh_executor": None})):
         (c.tmp / ten).mkdir()
         _, sd, _ = _ds_vong(Ctx(c.script, c.tmp / ten), "", rc, noi, **doi)
-        _kiem(sd, f"P08 {ten}", state="awaiting_lease", ngu_canh_lease=None)
+        _ds_kiem(sd, f"P08 {ten}", state="awaiting_lease", ngu_canh_lease=None)
     _, sd, _ = _ds_init(c)
     _ds_doi(7, "deepseek phải ghi lease bằng --lease-ref", c.cap_lease(sd), "P10 đường record-lease cũ")
-    _kiem(sd, "P10", state="awaiting_lease", lease=None)
+    _ds_kiem(sd, "P10", state="awaiting_lease", lease=None)
 
 
-def _ds_bn(provider="deepseek", ho="deepseek"):
-    """Phần danh tính của biên nhận packet deepseek; None = không khai trường ấy."""
+def _ds_bn(provider="deepseek", ho="deepseek", codex=False):
+    """Phần danh tính của biên nhận packet deepseek; None = không khai trường ấy. `codex` là bề mặt khi reviewer là Codex."""
     mei = {"provider": provider, "model_family": ho, "model_evidence": "do_may", "model_evidence_ref": "r"}
     return {"executor_provider": provider or ..., "model_executor_identity": {k: v for k, v in mei.items() if v},
-            "model_reviewer_identity": {"provider": "google_antigravity", "surface": "antigravity", "transport": "machine/local", "session_run_id": "s",
-                                        "model_family": "gemini", "model_evidence": "do_may", "model_evidence_ref": "r"}}
+            "model_reviewer_identity": {"provider": "openai_codex", "surface": codex, "transport": "machine", "session_run_id": "s1"} if codex else {
+                "provider": "google_antigravity", "surface": "antigravity", "transport": "machine/local", "session_run_id": "s",
+                "model_family": "gemini", "model_evidence": "do_may", "model_evidence_ref": "r"}}
 
 
-# (ca, biên nhận, mọi lý do phải có trong thông báo từ chối)
-_DS_SAI = (("họ claude", _ds_bn(ho="claude"), ("'ho-executor'", "provider của executor là `deepseek`")),
-           ("provider claude", _ds_bn("claude"), ("'provider-executor'", "họ model của executor là `deepseek`")),
-           ("họ và provider claude", _ds_bn("claude", "claude"), ("'ho-executor'", "'provider-executor'")),
-           ("không khai provider", _ds_bn(None), ("'provider-executor'", "họ model của executor là `deepseek`")),
-           ("không khai cả hai", _ds_bn(None, None), ("'ho-executor'", "'provider-executor'", "không xác định được họ model của executor")))
+# (ca, đối số của `_ds_bn`, mọi lý do phải có trong thông báo từ chối)
+_DS_SAI = (("họ claude", ("deepseek", "claude"), ("'ho-executor'", "provider của executor là `deepseek`")),
+           ("provider claude", ("claude",), ("'provider-executor'", "họ model của executor là `deepseek`")),
+           ("họ và provider claude", ("claude", "claude"), ("'ho-executor'", "'provider-executor'")),
+           ("không khai provider", (None,), ("'provider-executor'", "họ model của executor là `deepseek`")),
+           ("không khai cả hai", (None, None), ("'ho-executor'", "'provider-executor'", "không xác định được họ model của executor")))
 
 
-def _ds_tu_choi(goi, sd, ten):
+def _ds_tu_choi(goi, sd, ten, codex=False):
     """`goi(bn)` chạy một lệnh với biên nhận ấy: mọi biên nhận của `_DS_SAI` ra 11 đúng lý do, state nguyên byte."""
     truoc = (sd / "wp55.json").read_bytes()
     for ca, bn, ly_do in _DS_SAI:
-        kq = goi(bn)
+        kq = goi(_ds_bn(*bn, codex=codex))
         for noi in ly_do:
             _ds_doi(11, noi, kq, f"P09 {ten}, biên nhận {ca}", sd, truoc)
 
 
-def _ds_den(c, _den="review", lop=(), env=None, bien="", thu_sai=False):
+def _ds_den(c, _den="review", lop=(), env=None, bien="", thu_sai=False, codex=False):
     """Chuỗi lệnh THẬT tới sau `record-review` approve; trả như `_r812`. Lane mặc định không đọc biên nhận. `thu_sai` thử `_DS_SAI` trước."""
-    w, sd, r = _ds_vong(c, bien)
+    w, sd, r = _ds_vong(c, bien, **({**_DS_CX, "reviewer_execution_surface": codex} if codex else {}))
     h = _g(w, "rev-parse", "refs/remotes/origin/agent/wp55-g1-claude")
     for a in ((*_DS_BEGIN, *_ds_co("", _DS4)), ("record-post", "--for", "reviewing", "--comment-id", "9000055002"),
-              ("transition", "--to", "reviewing", "--comment-id", "9000055002", "--head-sha", h)):
-        _doi(0, *r(*a)[::2], a[0])
+              ("transition", "--to", "reviewing", "--comment-id", "9000055002", "--head-sha", h), *([("record-codex-call", "--head", h, "--run-id", "g1")] * bool(codex))):
+        _ds_doi(0, "", r(*a), a[0])
     truoc = (sd / "wp55.json").read_bytes()
 
     def goi(bn):
         if bn:
             (c.tmp / "bn.yaml").write_text(json.dumps(_bn812(w, h, _st(sd)["ngu_canh_lease"]["spec_hash"], lop, bn)))
-        return r("record-review", "--provider", "google_antigravity", *_ds_co("", _AG4), "--verdict", "approve", "--reviewed-sha", h,
+        return r("record-review", *(("--provider", "codex", *_ds_co("", (_CX4[0], codex, _CX4[2])), "--codex-call", "g1") if codex else
+                                    ("--provider", "google_antigravity", *_ds_co("", _AG4))), "--verdict", "approve", "--reviewed-sha", h,
                  *(("--bien-nhan", c.tmp / "bn.yaml", "--root", w) if bn else ()))
     if thu_sai:
-        _ds_tu_choi(goi, sd, "record-review")
-    rc, _, e = goi(None if bien else _ds_bn())
+        _ds_tu_choi(goi, sd, "record-review", codex)
+    rc, o, e = goi(None if bien else _ds_bn(codex=codex))
     return rc, sd, e, truoc
 
 
 def case_ds1899_review_0054(c: Ctx):
     rc, sd, e, _ = _ds_den(c, thu_sai=True)
-    _doi(0, rc, e, "P09 record-review lane ADR-0054")
-    _kiem(sd, "P09", state="approved_pending", pending_sha=_st(sd)["reviewing_head_sha"], executor="deepseek")
+    _ds_doi(0, "", (rc, b"", e), "P09 record-review lane ADR-0054")
+    _ds_kiem(sd, "P09", state="approved_pending", pending_sha=_st(sd)["reviewing_head_sha"], executor="deepseek")
+
+
+def case_ds1899_review_codex(c: Ctx):
+    """#1992: ba bề mặt Codex đi hết từ `init` tới approve; lời gọi vẫn vào bộ đếm Codex."""
+    for s in ("codex_cli", "codex_desktop", "codex_service"):
+        (c.tmp / s).mkdir()
+        rc, sd, e, _ = _ds_den(Ctx(c.script, c.tmp / s), codex=s)
+        _ds_doi(0, "", (rc, b"", e), f"reviewer {s}")
+        _ds_kiem(sd, f"reviewer {s}", state="approved_pending", reviewer="codex", codex_review_calls_used=1)
 
 
 def case_ds1899_review_mac_dinh(c: Ctx):
     rc, sd, e, _ = _ds_den(c, bien="khong_kich_hoat")
-    _doi(0, rc, e, "P09 record-review lane mặc định")
-    _kiem(sd, "P09", state="accepted", luat_adr0054=False, executor="deepseek")
+    _ds_doi(0, "", (rc, b"", e), "P09 record-review lane mặc định")
+    _ds_kiem(sd, "P09", state="accepted", luat_adr0054=False, executor="deepseek")
 
 
-def case_ds1899_accept(c: Ctx):
-    rc, sd, e, *_ = _r834(c, env={"GITHUB_ACTOR": ""}, nen=_ds_den)
-    _doi(0, rc, e, "P09 accept, không P3 connector")
-    _kiem(sd, "P09", state="accepted", accepted_sha=_st(sd)["pending_sha"], executor="deepseek")
+def _ds_hai_reviewer(ca):
+    """#1992: chạy `ca(c, codex, nen)` với reviewer Antigravity rồi Codex, mỗi lượt một thư mục riêng."""
+    def chay(c):
+        for codex in (False, "codex_cli"):
+            (d := c.tmp / (codex or "ag")).mkdir()
+            def nen(*a, codex=codex, **k):
+                kq = _ds_den(*a, codex=codex, **k)
+                _ds_doi(0, "", (kq[0], b"", kq[2]), f"nền approved_pending codex={codex}")
+                return kq
+            ca(Ctx(c.script, d), codex, nen)
+    return chay
 
 
-def case_ds1899_accept_connector(c: Ctx):
+@_ds_hai_reviewer
+def case_ds1899_accept(c, codex, nen):
+    rc, sd, e, _, o = _r834(c, env={"GITHUB_ACTOR": ""}, nen=nen)
+    _ds_doi(0, "", (rc, o, e), f"P09 accept, không P3 connector, codex={codex}")
+    _ds_kiem(sd, "P09", state="accepted", accepted_sha=_st(sd)["pending_sha"], executor="deepseek", reviewer="codex" if codex else "google_antigravity")
+
+
+@_ds_hai_reviewer
+def case_ds1899_accept_connector(c, codex, nen):
     """Mỗi biên nhận connector một nền approved_pending mới: năm bản sai ra 11, bản đúng ra accepted."""
-    for i, (ten, bn, noi) in enumerate((*_DS_SAI, ("đúng", _ds_bn(), ("",)))):
+    for i, (ten, bn, noi) in enumerate((*_DS_SAI, ("đúng", (), ("",)))):
         (c.tmp / str(i)).mkdir()
-        rc, sd, e, truoc, _ = _r834(Ctx(c.script, c.tmp / str(i)), lambda x, w, h: x["bnc"].update(bn), p3_cn=True, env={"GITHUB_ACTOR": ""}, nen=_ds_den)
+        rc, sd, e, truoc, o = _r834(Ctx(c.script, c.tmp / str(i)), lambda x, w, h: x["bnc"].update(_ds_bn(*bn, codex=codex)), p3_cn=True, env={"GITHUB_ACTOR": ""}, nen=nen)
         for x in noi:
-            _ds_doi(*((11, x) if x else (0, "")), (rc, b"", e), f"P09 accept có P3 connector, biên nhận {ten}", sd if x else None, truoc)
-    _kiem(sd, "P09", state="accepted", accepted_sha=_st(sd)["pending_sha"], executor="deepseek")
+            _ds_doi(*((11, x) if x else (0, "")), (rc, o, e), f"P09 accept có P3 connector, codex={codex}, biên nhận {ten}", sd if x else None, truoc)
+    _ds_kiem(sd, "P09", state="accepted", accepted_sha=_st(sd)["pending_sha"], executor="deepseek")
 
 
-def case_ds1899_mo_lai(c: Ctx):
+@_ds_hai_reviewer
+def case_ds1899_mo_lai(c, codex, nen):
     """approved_pending → `ci-do` → running → `connector` → cho_chu_kho, mỗi nguyên nhân thử biên nhận sai trước."""
-    rc, sd, e, _ = _ds_den(c)
-    _doi(0, rc, e, "nền approved_pending")
+    _, sd, _, _ = nen(c)
     for nn, lop, doi, sau in (("ci-do", LCI813, {"ci": _ci813, "xong": False}, "running"), ("connector", LCN813, {"cn": P1_813}, "cho_chu_kho")):
         goi = lambda bn: (lambda kq: (kq[0], b"", kq[1]))(_ml813(c, sd, nn, lop, them=bn, env={"GITHUB_ACTOR": ""}, **doi))  # noqa: B023, E731
-        _ds_tu_choi(goi, sd, f"mo-lai {nn}")
-        _doi(0, *goi(_ds_bn())[::2], f"P09 mo-lai {nn}")
-        _kiem(sd, f"P09 mo-lai {nn}", state=sau, executor="deepseek")
+        _ds_tu_choi(goi, sd, f"mo-lai {nn}, codex={codex}", codex)
+        _ds_doi(0, "", goi(_ds_bn(codex=codex)), f"P09 mo-lai {nn}, codex={codex}")
+        _ds_kiem(sd, f"P09 mo-lai {nn}", state=sau, executor="deepseek")
 
 
 def case_ds1899_nc_ho(c: Ctx):
@@ -21879,12 +22041,74 @@ def case_ds1899_nc_ho(c: Ctx):
     sys.path.insert(0, str(c.script.parent)), sp.loader.exec_module(m)
     nc = m._ngu_canh_lease({**_R812_LEASE, "spec_hash": "s" * 64}, "origin/x", "0" * 40, "l.yaml", "o/r")
     for ho, dung in (("claude", True), ("openai", True), ("gemini", True), ("deepseek", True), ("mistral", False), (["gemini"], False)):
-        try:
-            kq = m._nc_hop_le({**nc, "executor": {**nc["executor"], "model_family": ho}})
-        except TypeError as ex:
-            kq = ex
+        kq = m._nc_hop_le({**nc, "executor": {**nc["executor"], "model_family": ho}})   # ném ngoại lệ ⇒ ca đỏ, không phải GIẾT
         if kq is not dung:
-            raise AssertionError(f"_nc_hop_le với họ {ho!r} phải ra {dung}, được {kq!r}")
+            raise ChotDs(f"_nc_hop_le với họ {ho!r} phải ra {dung}, được {kq!r}")
+
+
+def case_ds1899_tu_kiem(c: Ctx):
+    """#2114: chỉ kết quả trong bảng cộng `ChotDs` của tệp này mới là GIẾT; sập, câu lạ, lỗi fixture đều là TÍN DỤNG GIẢ."""
+    vai, moi = "deepseek chỉ giữ vai executor, và reviewer của nó phải là codex (ADR-0071)", "đã khởi tạo packet 55 (mission 1) — executor deepseek, reviewer codex, state awaiting_lease"
+    gia = c.tmp / "gia.py"
+    gia.write_text("import sys\nrc, o, e = sys.argv[-3:]\nsys.stdout.buffer.write(bytes.fromhex(o)); sys.stderr.buffer.write(bytes.fromhex(e)); sys.exit(int(rc))\n", encoding="utf-8")
+    b = lambda x: (x if isinstance(x, bytes) else (x and x + "\n").encode("utf-8", "backslashreplace")).hex()  # noqa: E731
+    goi = lambda doi, rc, o, e, lenh="init", sd=None, bn=(): lambda _: _ds_doi(doi, "", run(gia, [lenh, *bn, rc, b(o), b(e)], sd), "tự kiểm")  # noqa: E731
+    la, st = "I2(Đ): KHÔNG_XÁC_ĐỊNH khi quét lease toàn kho: InvalidOperation: x", '{\n  "a": "x"\n}'
+    class Con(ChotDs): pass
+    def nem(x, goc=None): raise x from goc
+    class Hong:   # hỏng ngay lúc dựng lệnh
+        def __str__(self): raise RuntimeError("dựng lệnh")
+    def han(_):
+        with __import__("unittest.mock").mock.patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("x", 1)): run(gia, ["init"])
+    def nuot(hong, cach, _):   # ca bắt lỗi của `run` rồi bọc, gom hay lờ đi: dấu vẫn phải còn
+        loi = None
+        try: hong(None)
+        except Exception as ex:
+            if cach == "boc": raise ChotDs("bọc") from ex
+            loi = ex
+        if cach == "gom" and loi: raise ChotDs("tổng hợp sau khối except")
+    hong = {"ngoai_bang": goi(0, 7, "", la), "dung_lenh": lambda _: run(gia, ["init", Hong()]), "mo_tien_trinh": lambda _: run(gia, ["init"], env_extra={"A": 1}), "qua_han": han}
+    acc = f"gate XANH trên {'a' * 40} (suite 1): gate (ubuntu-latest) id=1"
+    acc += f"\naccepted {'a' * 40} — 0 quyết định P3, mốc connector {{'reviews': None, 'review_comments': 1, 'issue_comments': 2}}"
+    la_ = str(c.tmp / "a:b 'c' (d)[e]+ \\Quốc.yaml")   # chuỗi tên hợp lệ trên Linux; CLI giả không mở nó nên Windows cũng chạy được
+    hong8, hong11 = "state hỏng (ValueError: deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease (ADR-0071)) — không đoán: ", lambda x: f"biên nhận {x} không đủ điều kiện approve: ['ho-executor']"
+    dung, gia_ = {"nhan_sai": goi(4, 0, moi, ""), "crlf": goi(4, 0, (moi + "\r\n").encode(), ""), **{f"duong_{i}": goi(0, *x) for i, x in enumerate(((8, "", hong8 + str(Path(la_) / "wp55.json"), "status", la_), (11, "", hong11(la_), "accept", None, ["--bien-nhan", la_]), (11, "", hong11("x"), "accept", None, ["--bien-nhan-connector", "x"]), (11, "", hong11("a\r\nb"), "accept", None, ["--bien-nhan", "a\r\nb"]), (11, "", hong11("a\\udcffb"), "accept", None, ["--bien-nhan", "a\udcffb"])))},
+        "json": goi(4, 0, st, "", "status"), "accept": goi(4, 0, acc, "", "accept"), "accept_tu_choi": goi(0, 11, acc.split("\n")[0], "chốt tạm", "accept"), "tu_choi_sai": goi(0, 4, "", vai)}, {
+        "cau_la": goi(0, 7, "", la), "ma_tran": goi(0, 2, "", ""), "kem_loi": goi(0, 4, "", vai + ": KeyError"), "sai_ma": goi(0, 2, "", vai), "ma1": goi(0, 1, "", ""),
+        "kem_stdout": goi(0, 4, "KeyError: 'x'", vai), "stdout_trang": goi(0, 4, b" \t\n", vai), "ma0_kem": goi(4, 0, moi + "\nKeyError: 'x'", ""), "ma0_thieu_dong": goi(4, 0, moi.encode(), ""),
+        "ma0_stderr": goi(4, 0, moi, "KeyError: 'x'"), "ma0_lenh_khac": goi(4, 0, moi, "", "status"), "json_hong": goi(4, 0, "{\n  KeyError\n}", "", "status"),
+        "byte_hong": goi(4, 0, st.encode().replace(b"x", b"\xff") + b"\n", "", "status"), "assert_thuong": lambda _: nem(AssertionError("dựng kho thử")), "boqua": lambda _: nem(BoQua("bo qua")),
+        "lop_con": lambda _: nem(Con("x")), "boc": lambda _: nem(ChotDs("x"), CliSapDo("y")), **{f"json_{i}": goi(4, 0, x.encode(), "", "status") for i, x in enumerate((st, st + "\n\n", " " + st + "\n", '{\n  "a": NaN\n}\n', '{\n  "b": 1,\n  "a": 1\n}\n', "[]\n"))},
+        **{f"duong_la_{i}": goi(0, *x) for i, x in enumerate(((8, "", hong8 + str(Path(la_ + "x") / "wp55.json"), "status", la_), (8, "", hong8 + str(Path(la_ + ": KeyError") / "wp55.json"), "status", la_), (8, "", hong8 + "wp55.json", "status"),
+            (11, "", hong11("y"), "accept", None, ["--lease-path", "y", "--bien-nhan", "x"]), (11, "", hong11("xz"), "accept", None, ["--bien-nhan", "x."]), (11, "", hong11("ops/l.yaml"), "accept", None, ["--lease-path", "ops/l.yaml"]), (11, "", hong11(""), "accept"), (11, "", hong11("ab").encode().replace(b"ab", b"a\xffb") + b"\n", "accept", None, ["--bien-nhan", "a\udcffb"]), (11, "", hong11("a?b"), "accept", None, ["--bien-nhan", "a\udcffb"])))},
+        **{f"{k}_roi_tot_{x}": (lambda _, f=f, x=x: (nuot(f, "lo", _), goi(4 if x == "do" else 0, 0, moi, "")(_))) for k, f in hong.items() for x in ("do", "xanh")}, "accept_duoi": goi(4, 0, acc + " ", "", "accept"), "gate_duoi": goi(0, 11, acc.split("\n")[0] + " ", "chốt tạm", "accept"), **{f"{k}_{cach}": (lambda _, f=f, cach=cach: nuot(f, cach, _)) for k, f in hong.items() for cach in ("boc", "gom", "lo")}}
+    bd, that = "def _bieu_dien_duong(p: str, root: Path) -> set[str]:\n", [
+        ("def _ds_hop_le(st: dict) -> bool:\n", 'AssertionError("x")', case_ds1899_danh_tinh), ("def _nc_hop_le(nc) -> bool:\n", 'TypeError("unhashable type: \'list\'")', case_ds1899_nc_ho)]
+    that += [(bd, x, case_ds1899_begin) for x in ('Exception("x")', '__import__("decimal").InvalidOperation("x")', 'ValueError("x")')]
+    tay = [("ds1899_tk_" + k, f, v) for v, x in (("TIN_DUNG_GIA", gia_), ("GIET", dung)) for k, f in x.items()] + [("khac_ho_tk", goi(0, 7, "", la), "GIET")]   # họ khác: phân hạng cũ
+    goc, nhom, mong = c.script.read_text(encoding="utf-8"), [(c.script, [x[:2] for x in tay])], {k: v for k, _, v in tay}
+    for i, (neo, loi, ca) in enumerate(that):   # sập thật trong bản sao sản phẩm
+        if goc.count(neo) != 1: raise AssertionError(f"mỏ neo tự kiểm phải khớp đúng một chỗ: {neo!r}")
+        (d := c.tmp / f"b{i}").mkdir()
+        (d / "packet_loop.py").write_text(goc.replace(neo, f"{neo}    raise {loi}\n"), encoding="utf-8", newline="\n")
+        (d / "launcher.py").write_bytes((HERE / "launcher.py").read_bytes())
+        nhom.append((d / "packet_loop.py", [(f"ds1899_tk_that{i}", ca)])); mong[f"ds1899_tk_that{i}"] = "TIN_DUNG_GIA"
+    cu, path_cu, run_cu, ket, dc = CASES, sys.path[:], run, {}, _doi_chung_khac_ho(["ds1899_tu_kiem"])
+    try:
+        globals()["run"] = lambda *_, **__: nem(AssertionError("đối chứng gọi CLI"))   # #2135: đối chứng của đột biến bộ chấm phải xanh khi không có `run`
+        kq_dc = chay_suite(c.script, c.tmp / "dc", {*dc, "-"}); globals()["run"] = run_cu
+        for i, (sc, ps) in enumerate(nhom):
+            globals()["CASES"] = ps; ket.update(chay_suite(sc, c.tmp / f"r{i}"))
+    finally: globals()["CASES"], globals()["run"], sys.path[:] = cu, run_cu, path_cu
+    ro = None if _DS_DAU is None else _DS_DAU[:]
+    if ro: _DS_DAU.clear()   # để ca này đỏ bằng `ChotDs`, không thành tín dụng giả của chính nó
+    if ro != []: raise ChotDs(f"dấu của ca lồng nhau rò ra ca ngoài: {ro}")
+    for nguon, vp in ((Path(__file__).read_text(encoding="utf-8"), []), *((f"{x}\ndef giup():\n    {y}\ndef case_ds1899_x(c):\n    giup()\n", ["giup"]) for x, y in (
+            ("", "try: pass\n    except Exception: pass"), ("import contextlib", "with contextlib.suppress(Exception): pass"), ("import subprocess", "subprocess.run([])")))):
+        if (co := _ds_nuot_loi(nguon)) != vp: raise ChotDs(f"hàm nuốt lỗi: đòi {vp}, được {co}")
+    lech = {k: (v, _phan_loai_giet(ket.get(k)), str(ket.get(k))[:200]) for k, v in mong.items() if _phan_loai_giet(ket.get(k)) != v}
+    if lech: raise ChotDs(f"phân hạng sai (đòi, được, vì): {lech}")
+    if len(set(dc)) != 3 or kq_dc != dict.fromkeys(dc): raise ChotDs(f"ba đối chứng của đột biến bộ chấm phải có thật và không gọi CLI: {dc} → {kq_dc}")
 
 
 CASES += [(n[5:], f) for n, f in list(globals().items()) if n.startswith("case_ds1899_")]
@@ -21893,16 +22117,29 @@ _DS_CHOT = '    if st["executor"] == "deepseek":\n        _die(RC_BIEN_NHAN, "ch
 _DS_CA_BN = ["ds1899_review_0054", "ds1899_mo_lai", "ds1899_accept_connector"]
 _DS_LOAD = '        if not _ds_hop_le(st):\n            raise ValueError("deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease (ADR-0071)")\n'
 _DS_SAU, _DS_CROSS = '            _die(RC_PROVIDER, "source same-family policy required before load")\n', "    # Cross-provider: chặn NGAY từ init"
-_DS_VAI = 'if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer != "google_antigravity":'
-_DS_INIT = f'    {_DS_VAI}\n        _die(RC_PROVIDER, "deepseek chỉ giữ vai executor, và reviewer của nó phải là google_antigravity (ADR-0071)")\n'
-_DS_CHUA, _DS_RV = 'st.get("state") == "awaiting_lease" and not nc', '{rv[0], *((x or {}).get("provider") for x in (rv[1:2] if chua else rv[1:]))}'
+_DS_VAI = 'if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer not in REVIEWER_DEEPSEEK:'
+_DS_INIT = f"""    {_DS_VAI}\n        _die(RC_PROVIDER, f"deepseek chỉ giữ vai executor, và reviewer của nó phải là {{' hoặc '.join(REVIEWER_DEEPSEEK)}} (ADR-0071)")\n"""
+_DS_HANG = 'REVIEWER_DEEPSEEK = {"google_antigravity": ("machine/local", "cross_approved"), "codex": ("machine", "cross_approved")}'
+_DS_VC, _DS_MUC = '(a.reviewer_transport or "").strip() == REVIEWER_DEEPSEEK[a.reviewer][0]', '(chua or nc.get("assurance_target") == REVIEWER_DEEPSEEK[rv[0]][1])'
+_DS_CHUA, _DS_RV = 'st.get("state") == "awaiting_lease" and not nc', "for x in (rv[1:2] if chua else rv[1:])"
 MUTANTS.update({
     "ds_bo_provider": ('"google_antigravity": None, "deepseek": "deepseek"}', '"google_antigravity": None}', ["ds1899_init"]),
     "ds_khong_doi_du": ('if provider in ("google_antigravity", "deepseek") and not all(', 'if provider in ("google_antigravity",) and not all(', ["ds1899_init", "ds1899_begin"]),
     "ds_bo_so_ho": ("    if _ho_sai(provider, family):\n", "    if False:\n", ["ds1899_init", "ds1899_begin"]),
     "ds_ag_muon_ho": ('MODEL_FAMILIES = ("claude", "openai", "gemini")', 'MODEL_FAMILIES = ("claude", "openai", "gemini", "deepseek")', ["ds1899_init"]),
-    "ds_init_bo_vai": (_DS_VAI, 'if a.executor == "deepseek" and a.reviewer != "google_antigravity":', ["ds1899_init"]),
-    "ds_init_bo_reviewer_ag": (_DS_VAI, 'if a.reviewer == "deepseek":', ["ds1899_init"]),
+    "ds_init_bo_vai": (_DS_VAI, 'if a.executor == "deepseek" and a.reviewer not in REVIEWER_DEEPSEEK:', ["ds1899_init"]),
+    "ds_init_bo_reviewer_ag": ((_DS_VAI, 'if a.executor == "deepseek" and not (a.reviewer_ex'),
+                               ('if a.reviewer == "deepseek":', 'if a.executor == "deepseek" and a.reviewer in REVIEWER_DEEPSEEK and not (a.reviewer_ex'), ["ds1899_init"]),
+    "ds_rv_go_codex": (_DS_HANG, _DS_HANG.replace(', "codex": ("machine", "cross_approved")', ""),
+                       ["ds1899_state", "ds1899_review_codex", "ds1899_accept", "ds1899_accept_connector", "ds1899_mo_lai"]),
+    "ds_rv_them_claude": (_DS_HANG, _DS_HANG[:-1] + ', "claude": ("machine/local", "cross_approved")}', ["ds1899_init", "ds1899_state"]),
+    "ds_rv_init_chi_ag": (_DS_VAI, _DS_VAI.replace("not in REVIEWER_DEEPSEEK", '!= "google_antigravity"'), ["ds1899_review_codex"]),
+    "ds_rv_hang_lech": (_DS_HANG, _DS_HANG.replace('("machine",', '("machine/local",'), ["ds1899_danh_tinh"]),
+    "ds_rv_hang_lech_assurance": (_DS_HANG, _DS_HANG.replace('("machine", "cross_approved")', '("machine", "human_audited")'), ["ds1899_state"]),
+    "ds_rv_be_mat_la": ('"codex_service": ("machine",)},', '"codex_service": ("machine",), "codex_web": ("machine",)},', ["ds1899_danh_tinh"]),
+    "ds_rv_init_nhan_legacy": (_DS_VC, _DS_VC.replace("== REVIEWER_DEEPSEEK[a.reviewer][0]", 'in (REVIEWER_DEEPSEEK[a.reviewer][0], "machine/local")'), ["ds1899_danh_tinh"]),
+    "ds_rv_init_bo_surface": ("not (a.reviewer_execution_surface and ", "not (", ["ds1899_danh_tinh"]),
+    "ds_rv_init_siet_nham": ('if a.executor == "deepseek" and not (a.reviewer_ex', 'if a.reviewer in REVIEWER_DEEPSEEK and not (a.reviewer_ex', ["ds1899_init"]),
     "ds_init_sau_identity": ((_DS_INIT, _DS_CROSS), ("", _DS_INIT + _DS_CROSS), ["ds1899_init"]),
     "ds_load_doi_nc_tu_init": (_DS_CHUA, "False", ["ds1899_init"]),
     "ds_load_sau_same_family": ((_DS_LOAD, _DS_SAU), ("", _DS_SAU + _DS_LOAD), ["ds1899_state"]),
@@ -21911,13 +22148,15 @@ MUTANTS.update({
         ("chi_khi_executor", _DS_LOAD, _DS_LOAD.replace("if ", 'if "deepseek" in (st["executor"], (st.get("executor_identity") or {}).get("provider")) and ', 1)),
         ("bo_executor", 'ex[:2] == ["deepseek", bo_bon] and ', ""), ("bo_ten_executor", 'ex[:2] == ["deepseek", bo_bon]', "ex[1] == bo_bon"),
         ("bo_identity", 'ex[:2] == ["deepseek", bo_bon]', 'ex[0] == "deepseek"'), ("bo_ho_reviewer", " and not co(rv)", ""),
-        ("bo_reviewer_ag", _DS_RV, '{"google_antigravity"}'), ("bo_ten_reviewer", _DS_RV, _DS_RV.replace("rv[0], ", "")),
-        ("bo_nc_reviewer", _DS_RV, '{rv[0], (rv[1] or {}).get("provider")}'), ("bo_identity_reviewer", _DS_RV, _DS_RV.replace("else rv[1:]", "else rv[2:]")),
-        ("vang_duoc_qua", _DS_RV, '{rv[0], *(x["provider"] for x in rv[1:] if x)}'), ("bo_ngu_canh", "(chua or ex[2] == bo_bon)", "True"),
+        ("chi_ag", "rv[0] in REVIEWER_DEEPSEEK\n", 'rv[0] == "google_antigravity"\n'),
+        ("bo_assurance", _DS_MUC, "True"), ("siet_ngoai_deepseek", "return not co([ex, rv]) or (", 'return not co([ex, rv]) and nc.get("assurance_target") in (None, "cross_approved") or ('),
+        ("reviewer_lech_nhau", 'x.get("provider") == rv[0]\n', "True\n"), ("nhan_legacy", 'x.get("transport") == REVIEWER_DEEPSEEK[rv[0]][0]', 'x.get("transport") in (REVIEWER_DEEPSEEK[rv[0]][0], "machine/local")'),
+        ("bo_surface", ' and x.get("execution_surface") in RUNTIME_CAPABILITIES[rv[0]]', ""), ("bo_nc_reviewer", _DS_RV, "for x in rv[1:2]"),
+        ("bo_identity_reviewer", _DS_RV, _DS_RV.replace("else rv[1:]", "else rv[2:]")), ("vang_duoc_qua", _DS_RV, _DS_RV + " if x"), ("bo_ngu_canh", "(chua or ex[2] == bo_bon)", "True"),
         ("nc_vang_luon_dat", _DS_CHUA, "not nc"))},
     "ds_nc_khong_nhan_ho": ('["model_family"] in (*HO_CANON,)', '["model_family"] in MODEL_FAMILIES', ["ds1899_begin", "ds1899_nc_ho"]),
     "ds_nc_nhan_moi_ho": ('["model_family"] in (*HO_CANON,)', '["model_family"]', ["ds1899_nc_ho"]),
-    "ds_nc_bam_ho": ('["model_family"] in (*HO_CANON,)', '["model_family"] in HO_CANON', ["ds1899_nc_ho"]),
+    "ds_nc_nhan_list": ('["model_family"] in (*HO_CANON,)', '["model_family"] in (*HO_CANON, ["gemini"])', ["ds1899_nc_ho"]),
     "ds_ho_canon_thieu": (', "deepseek": "deepseek"}  # họ LEASE KHAI', "}  # họ LEASE KHAI", ["ds1899_nc_ho", "ds1899_begin"]),
     "ds_ho_canon_sai": ('"deepseek": "deepseek"}  # họ LEASE KHAI', '"deepseek": "gpt"}  # họ LEASE KHAI', ["ds1899_review_0054"]),
     "ds_bo_provider_executor": ('("provider-executor", p_chuan(', '("provider-executor", True or p_chuan(', _DS_CA_BN),
@@ -21926,7 +22165,348 @@ MUTANTS.update({
                            + '    if not st["attempt_open"]:\n        _die(RC_STATE,\n             "không có lượt nào đang mở', ["ds1899_review_mac_dinh", "ds1899_review_0054"]),
     "ds_accept_chan_lai": ('    con_mo = {("offline", s)', _DS_CHOT + '    con_mo = {("offline", s)', ["ds1899_accept", "ds1899_accept_connector"]),
     "ds_duong_cu_mo": ('    if st["executor"] == "deepseek":\n        _die(RC_GUARD', "    if False:\n        _die(RC_GUARD", ["ds1899_lease_sai"]),
+    # đột biến của chính bộ chấm; mỏ neo ghép bằng dấu cộng để không tự khớp
+    **{f"t2114_{ten}": (tim, thay, ["ds1899_tu_kiem"]) for ten, tim, thay in (
+        ("go_canh", "        if loi:\n" + "            mo.args", "        if False:\n            mo.args"), ("bo_dau_mo", "so.append(mo := " + "CliSapDo(_DS_MO))", "so = [mo := CliSapDo(_DS_MO)]"),
+        ("go_moi_dau", "        so.remove" + "(mo)\n", "        so.clear()\n"), ("khong_luu_loi", "            raise " + "mo\n", "            so.remove(mo)\n            raise mo\n"),
+        ("moi_doi_so", ' if str(x) in ("--bien-nhan", ' + '"--bien-nhan-connector")]', "]"), ("noi_duong", '"|".join(re.escape(in_ra(x)) ' + "for x in dg", '"|".join("[^\\n]*" for x in dg'),
+        ("duong_bo_dang_byte", 'str(x).encode("utf-8", ' + '"backslashreplace").decode().replace', "str(x).replace"), ("duong_bo_crlf", '"backslashreplace").decode()' + '.replace("\\r\\n", "\\n")   #', '"backslashreplace").decode()   #'), ("duong_khong_thoat", '"|".join(re.escape(in_ra(x)) ' + "for x in dg", '"|".join(str(x) for x in dg'), ("duong_vang_nhan_het", 'if dg[m[0]] ' + 'else "(?!)"', 'if dg[m[0]] else "[^\\n]*"'),
+        ("stderr_khop_mot_phan", 'any(re.fullmatch(re.sub("<state>|<bien_nhan>", thay, x) ' + '+ r"\\n", b)', 'any(re.search(re.sub("<state>|<bien_nhan>", thay, x), b)'),
+        ("bo_ma_thoat", "for x in _DS_TU_CHOI.get(rc, " + "()))", "for xs in _DS_TU_CHOI.values() for x in xs)"),
+        ("stdout_khop_dau", 're.fullmatch(_DS_RA.get(lenh, "(?!)") + ' + 'r"\\n", a)', 're.match(_DS_RA.get(lenh, "(?!)"), a)'),
+        ("bo_dong_cuoi", 're.fullmatch(_DS_RA.get(lenh, "(?!)") + r"\\n", ' + "a)", 're.fullmatch(_DS_RA.get(lenh, "(?!)"), a.strip())'),
+        ("bo_ten_lenh", 'if lenh == "status" else ' + "re.fullmatch(_DS_RA.get(lenh", 'if lenh == "status" and a[0] == "{" else any(re.fullmatch(x + r"\\n", a) for x in _DS_RA.values()) or re.fullmatch(_DS_RA.get(lenh'),
+        ("bo_dang_json", ' and a == json.dumps(st, ensure_ascii=False, ' + 'indent=2, sort_keys=True) + "\\n"', ""), ("nhan_nan", "type(st := json.loads(a, " + "parse_constant=cam)) is dict", "type(st := json.loads(a)) is dict"),
+        ("bo_doi_tuong", "type(st := json.loads(a, parse_constant=cam)) " + "is dict", "type(st := json.loads(a, parse_constant=cam)) in (dict, list)"),
+        ("giai_ma_thay_the", 'x.decode("utf-8").replace("\\r\\n", ' + '"\\n") for x in (o, e)', 'x.decode("utf-8", "replace").replace("\\r\\n", "\\n") for x in (o, e)'),
+        ("bo_crlf", '.replace("\\r\\n", ' + '"\\n") for x in (o, e)', " for x in (o, e)"), ("ma0_bo_stderr", "dat = not b " + "and ", "dat = "),
+        ("tu_choi_bo_stdout", '(not a or lenh == "accept" and ' + 're.fullmatch(_DS_GATE + r"\\n", a)) and ', ""), ("cat_trang", '(not a or lenh == "accept" and ' + "re.fullmatch", '(not a.strip() or lenh == "accept" and re.fullmatch'),
+        ("noi_duoi_accept", "'issue_comments': (?:None|" + "\\d+)\\}", "'issue_comments': [^\\n]+"), ("noi_duoi_gate", " id=\\d+(?: · [\\w-]+(?: \\(ubuntu-latest\\))? " + "id=\\d+)*", "[^\\n]+"),
+        ("bo_cam_try", '"try" ' + "in cam or", "False or"), ("bo_cam_suppress", 'co(k, "try", ' + '"suppress")', 'co(k, "try")'), ("bo_cam_tien_trinh", 'co(k, "subprocess", ' + '"Popen", "system")', "False"),
+        ("chi_ham_dau", "        toi += ({x.id for x in ast.walk(ten[k]) " + "if isinstance(x, ast.Name)} & ten.keys()) - set(toi) if k != \"run\" else ()\n", "        pass\n"),
+        ("noi_bang", '    8: (r"state ' + 'hỏng', '    7: (r".*",), 8: (r"state hỏng'), ("nhan_assert", "str if type(ex) is ChotDs " + "and not", "str if isinstance(ex, AssertionError) and not"),
+        ("nhan_lop_con", "str if type(ex) is " + "ChotDs and not", "str if isinstance(ex, ChotDs) and not"), ("bo_chuoi", "type(ex) is ChotDs and " + "not _co_sap_do(ex)", "type(ex) is ChotDs"),
+        ("bo_nhanh", '            elif ten.startswith("ds1899' + '_"):\n', "            elif False:\n"), ("bo_boqua", '(_TinDungGia if ten.startswith("ds1899' + '_") else str)', "str"),
+        ("bo_dau", "            if _DS_DAU: " + "ket[ten]", "            if False: ket[ten]"), ("dau_chi_khi_do", "            if _DS_DAU: " + "ket[ten]", "            if _DS_DAU and ket.get(ten) is not None: ket[ten]"),
+        ("dau_khong_xoa", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', '_DS_DAU, ([] if _DS_DAU is None else _DS_DAU) if ten.startswith("ds1899_") else None'), ("khong_tra_lai", "            _DS_DAU " + "= cu_ds\n", "            pass\n"), ("canh_moi_ho", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', "_DS_DAU, []"),
+        ("doi_chung_ve_cli", "        return DOI_CHUNG_" + "KHONG_CLI\n", "        return DOI_CHUNG_DOCTRINE\n"),
+        ("nc_nuot_ngoai_le", '        kq = m._nc_hop_le({**nc, "executor": {**nc["executor"], ' + '"model_family": ho}})',
+         '        try: kq = m._nc_hop_le({**nc, "executor": {**nc["executor"], "model_family": ho}})\n        except TypeError as ex: kq = ex'))},
 })
+MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2114_")}
+
+
+# #2097: chỉ sai hợp đồng mới được tính là giết đột biến.
+class Chot2097(AssertionError):
+    pass
+
+
+def _doi2097(ok, nhan):
+    if not ok:
+        raise Chot2097(nhan)
+
+
+def _nen2097(c):
+    sd = c.sd()
+    assert c.init(sd)[0] == 0
+    c.den_reviewing(sd, 55, 1)
+    assert c.review(sd, 55, ["loi-cu"])[0] == 0
+    c.den_reviewing(sd, 55, 2)
+    assert c.review(sd, 55, [], verdict="approve", luot=2)[0] == 0
+    return sd, _st(sd)
+
+
+def _co2097(h):
+    return ["--sua-sau-approve", h, "--kiem-do", "selftest", "--rc-do", "1"]
+
+
+def _mo2097(c):
+    sd, old = _nen2097(c)
+    path = sd / "wp55.json"
+    _doi2097(all(set(e) == {"event", "attempt", "nen"} for e in old["history"]
+                 if e["event"] == "begin_attempt"), "event cũ")
+    begin = ["begin-attempt", "--packet", 55, "--provider", EXECUTOR]
+    opts = _co2097(c.head(2))
+    for kind, code in (("bo-nang", -4294967295), ("selftest", 1)):
+        path.write_text(json.dumps(old))
+        args = begin + (opts if code == 1 else [f"--sua-sau-approve={c.head(2)}", "--kiem-do=bo-nang", f"--rc-do={code}"])
+        rc, _, err = run(c.script, args, sd)
+        _doi(0, rc, err, "mở sửa")
+        new = _st(sd)
+        anchor = new["attempt_anchor"]
+        _doi2097(anchor["attempt"] == 3 and anchor["consumed"] is False and
+                 anchor["nonce"] != old["attempt_anchor"]["nonce"] and len(anchor["nonce"]) == 32, "anchor mới")
+        event = dict(event="begin_attempt", attempt=3, nen=platform.system(), attempt_truoc=2,
+                     sha_da_duyet=c.head(2), kiem_do=kind, rc_do=code)
+        expected = dict(old, state="running", attempts_used=3, attempt_open=True, attempt_anchor=anchor,
+                        accepted_sha=None, reviewing_head_sha=None, history=old["history"]+[event])
+        _doi2097(json.dumps(new, sort_keys=True) == json.dumps(expected, sort_keys=True), "delta lượt sửa")
+        saved = path.read_bytes()
+        for bad in (args, begin, ["transition", "--packet", 55, "--to", "accepted", "--comment-id", "9000055004"]):
+            rc, _, err = run(c.script, bad, sd)
+            _doi(8, rc, err, "lặp hoặc đi tắt")
+            _doi2097(path.read_bytes() == saved, "lặp ghi state")
+        if code < 0:
+            assert run(c.script, ["void-attempt", "--packet", 55, "--reason", "quota", *VOID_DUYET], sd)[0] == 0
+            after = _st(sd)
+            _doi2097(after["state"] == "running" and after["accepted_sha"] is None and
+                     not after["attempt_open"] and after["review_rounds_used"] == 2, "void không hồi sinh")
+    def transition(cid, h):
+        return run(c.script, ["transition", "--packet", 55, "--to", "reviewing",
+                              "--comment-id", cid, "--head-sha", h], sd)[0]
+    _doi2097(transition("9000055004", c.head(3)) == 5, "post cũ")
+    assert run(c.script, ["record-post", "--packet", 55, "--for", "reviewing", "--comment-id", "9000055006"], sd)[0] == 0
+    _doi2097(transition("9000055006", c.head(2)) == 5, "review lại H cũ")
+    assert transition("9000055006", c.head(3)) == 0
+    assert c.review(sd, 55, [], "approve", luot=3, goi="g2")[0] == 5
+    assert c.review(sd, 55, [], "approve", luot=3, sha=c.head(2))[0] == 5
+    assert c.review(sd, 55, [], "approve", luot=3, goi="g3")[0] == 0
+    _doi2097(_st(sd)["accepted_sha"] == c.head(3) and _st(sd)["state"] == "accepted", "approve H mới")
+
+
+def _lenh2097(m, sd, args, expected):
+    import contextlib, io
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            rc = m.main(["--state-dir", str(sd), *args])
+        except SystemExit as e:
+            rc = e.code
+    if rc not in (0, 2, 3, 4, 5, 8, 10) or "Traceback" in err.getvalue():
+        raise CliSapDo(str(rc))
+    _doi2097(rc == expected, (args[:9], rc, expected, err.getvalue()[-140:]))
+    return out.getvalue(), err.getvalue()
+
+
+def _cli2097(c):
+    m = _module1174(c)
+    sd = c.sd()
+    base = ["begin-attempt", "--packet", "55", "--provider", EXECUTOR]
+    opts = _co2097(c.head(2))
+    for i in (0, 2, 4):
+        for bad in (opts[:i]+opts[i+2:], opts+[opts[i]+"="+opts[i+1]], opts[:i]+[opts[i][:-1]]+opts[i+1:]):
+            _lenh2097(m, sd, base+bad, 2)
+    for i, values in [(1, ["a"*39, "0"*40, "A"*40, "a"*41, "a"*40+"\n"]),
+                      (3, ["other", "SELFTEST"]), (5, ["0", "-0", "+1", "01", "-01", "1_0", "١", "1 ",
+                       " 1", "4294967296", "-4294967296", "1"*5000, "", "1\n"])]:
+        for value in values:
+            _lenh2097(m, sd, base+opts[:i]+[value]+opts[i+1:], 2)
+    _lenh2097(m, sd, base+["--"]+opts, 2)
+    _lenh2097(m, sd, base+opts+["--kiem-do", "selftest"], 2)
+    _lenh2097(m, sd, base+opts[:2]+["--"]+opts[2:], 2)
+    _lenh2097(m, sd, base[:1]+["--pack","55"]+base[3:]+opts, 2)
+    _lenh2097(m, sd, base[:1]+["--pack","55"]+base[3:], 8)
+    _lenh2097(m, sd, base[:-2]+["--provider=--kiem-do"], 8)
+    out, _ = _lenh2097(m, sd, base+opts[:-2]+["--admission", "fixture"], 2)
+    _doi2097(json.loads(out)["status"] == "input_rejected", "scoped syntax")
+
+
+def _chan2097(c):
+    from unittest.mock import patch
+    m = _module1174(c)
+    sd, old = _nen2097(c)
+    path = sd / "wp55.json"
+    flags = _co2097(c.head(2))
+    base = ["begin-attempt", "--packet", "55", "--provider", EXECUTOR]
+
+    def check(st, rc=8, args=None, env=None, blocked=None):
+        path.write_text(json.dumps(st))
+        before = path.read_bytes()
+        with patch.dict(os.environ, {BIEN_BC: env or anh_doctor()}):
+            _, error = _lenh2097(m, sd, args or base+flags, rc)
+        if blocked:
+            now = _st(sd)
+            _doi2097(now["history"][-1] == blocked and now == dict(st, state="blocked",
+                     history=st["history"]+[blocked]), "sai delta khi dừng")
+        elif rc:
+            _doi2097(path.read_bytes() == before, "ghi trước khi kiểm")
+        else:
+            _doi2097(_st(sd)["attempts_used"] == 3, "không mở lượt")
+        return error
+
+    check(old, args=base)
+    for missing in (None, ""):
+        # Hai sổ cùng thiếu hoặc cùng sai kiểu vẫn không phải là bằng chứng khớp.
+        def faulty(record):
+            if missing is None:
+                return {k:v for k,v in record.items() if k != "finding_ids"}
+            return dict(record, finding_ids=missing)
+        check(dict(old, history=old["history"][:-1]+[faulty(old["history"][-1])],
+                   reviews=old["reviews"][:-1]+[faulty(old["reviews"][-1])]))
+    check(dict(old, mo_lai_tu=dict(nguyen_nhan="connector", generation=1, sha=c.head(2))))
+    check(dict(old, checkpoint_day=dict(sha256="b"*64, generation=1, sha=c.head(2))))
+    check(old, args=base+_co2097(c.head(3)))
+    check(dict(old, attempt_anchor=None))
+    check(dict(old, attempt_anchor=dict(old["attempt_anchor"], consumed=True)))
+    check(dict(old, attempt_anchor=dict(old["attempt_anchor"], attempt=3)))
+    check(dict(old, attempts_used=0, attempt_anchor=dict(old["attempt_anchor"], attempt=0),
+               reviews=old["reviews"][:-1]+[dict(old["reviews"][-1], attempt=0)]))
+    for delta in (dict(event="void_attempt"), dict(reviewed_sha=c.head(3)), dict(verdict="blocked"),
+                  dict(finding_ids=["ghost"])):
+        check(dict(old, history=old["history"][:-1]+[dict(old["history"][-1], **delta)]))
+    check(dict(old, reviews=[], review_rounds_used=0, finding_counts={}))
+    check(dict(old, attempts_limit=2, accepted_sha=None))
+    check(dict(old, attempts_limit=2), 4, base[:-1]+["codex"]+flags)
+    import contextlib, io
+    with patch.object(m, "_1174_TRANSACTION", {}, create=True), contextlib.redirect_stderr(io.StringIO()):
+        try:
+            m._kiem_sua_sau_approve(old, c.head(2))
+        except SystemExit as e:
+            _doi2097(e.code == 8, "sai rc scoped")
+        else:
+            raise Chot2097("lọt hàng rào scoped")
+    check(old, args=["transition", "--packet", "55", "--to", "running", "--comment-id", "9000055004"])
+    for state in m.CHUYEN_HOP_LE:
+        if state != "accepted":
+            check(dict(old, state=state))
+    for field in ("accepted_sha", "reviewing_head_sha"):
+        check(dict(old, **{field:c.head(1)}))
+        check({k:v for k,v in old.items() if k != field})
+    for field in ("moc_connector", "quyet_dinh_p3", "pending_sha", "bien_nhan_approve", "human_acceptance",
+                  "scoped_review", "enrollment_id", "binding_sha256", "state_revision", "adoption", "luat_adr0054"):
+        check(dict(old, **{field:True}))
+    for change in [dict(attempt=True), dict(attempt=1), dict(provider="other"), dict(verdict="blocked"),
+                   dict(reviewed_sha=c.head(1))]:
+        check(dict(old, reviews=old["reviews"][:-1]+[dict(old["reviews"][-1], **change)]))
+    for change in [dict(attempt_open=True), dict(attempts_used=True), dict(attempts_used=0),
+                   dict(history=[dict(event="accept")]+old["history"]),
+                   dict(history=old["history"][:-1]), dict(hmac_key="x"),
+                   dict(posts={"1234567":{"for":"reviewing","consumed_by":None}}),
+                   dict(lease=dict(old["lease"], expires_utc="2000-01-01T00:00:00Z"))]:
+        check(dict(old, **change))
+    check(dict(old, codex_calls=old["codex_calls"]+[dict(head=c.head(3), da_dung=False, run_id="old")],
+               codex_review_calls_used=3))
+    check(old, 4, base[:-1]+["codex"]+flags)
+    check(old, 4, base+flags+["--transport", "bad"])
+    check(old, 4, base+flags+["--execution-surface", "codex_cli"])
+    check(dict(old, attempts_limit=2, lease=None))
+    check(old, 4, base+flags+["--model-family", "openai"])
+    dirty = anh_doctor(thieu_bat_buoc=["git"])
+    check(dict(old, attempts_limit=2), 10, env=dirty)
+    for ag in (False, True):
+        st = dict(old, attempts_limit=3, same_failure_limit=2, review_rounds_limit=3, codex_review_calls_limit=3)
+        if ag:
+            st.update(reviewer="google_antigravity", reviewer_identity=dict(provider="google_antigravity",
+                      model_family="gemini", execution_surface="antigravity", transport="machine/local"),
+                      reviews=[dict(r, provider="google_antigravity") for r in old["reviews"]])
+        check(st, 0)
+        for limit in (2, 1):
+            low = dict(st, codex_review_calls_limit=limit)
+            check(low, 0 if ag else 3)
+            rounds = dict(low, review_rounds_limit=limit)
+            _doi2097("vòng review" in check(rounds, 3), "ưu tiên vòng")
+            check(dict(st, review_rounds_limit=limit), 3)
+            same = dict(rounds, same_failure_limit=1)
+            check(same, 3, blocked=dict(event="blocked_same_failure", finding_ids=["loi-cu"]))
+            check(dict(same, attempts_limit=limit), 3, blocked=dict(event="blocked_attempts_exhausted", at_attempt=2))
+
+
+def _scoped2097(m, target, witness, pair, invoke, command, pending, accepted):
+    _doi2097(m._1174_CORE_WRITES["begin-attempt"] == set(
+        "attempts_used state attempt_open reviewing_head_sha attempt_anchor history".split()), "quyền ghi scoped")
+    args = ["--provider", "claude", "--execution-surface", "claude_code", "--transport", "machine/local",
+            "--bang-chung-moi-truong", anh_doctor(), *_co2097(accepted["accepted_sha"])]
+    fake = dict(accepted, human_acceptance=None)
+    bare = {k:v for k,v in fake.items() if k not in ("pending_sha", "bien_nhan_approve", "moc_connector", "quyet_dinh_p3")}
+    bare.update(scoped_review=None, history=[e for e in bare["history"] if e["event"]!="accept"])
+    for state in (pending, accepted, fake, bare):
+        for bad in ("", "witness", "revision", "generation", "lease"):
+            pair(state)
+            a = command("begin-attempt", *args)
+            if bad == "witness":
+                witness.write_bytes(b"{}")
+            elif bad == "lease":
+                pair(dict(state, lease=None))
+            elif bad:
+                a[a.index("--"+("expected-revision" if bad=="revision" else bad))+1] = "99"
+            before = target.read_bytes(), witness.read_bytes()
+            rc, result, err = invoke(a)
+            _doi2097(rc == 8 and result["dispatch_allowed"] is False and
+                     before == (target.read_bytes(), witness.read_bytes()), (bad, rc, result, err))
+
+
+def _source2097(c):
+    # Cô lập I/O của resolver, còn lại chạy parser, source command và reducer thật.
+    from unittest.mock import patch
+    m = _module1174(c)
+    sd, old = _nen2097(c)
+    image = dict(old, packet=1174, mission=1174, ngu_canh_lease={})
+    target = sd / "wp1174.json"
+    raw = m._1174_bytes(image)
+    target.write_bytes(raw)
+    (sd / "source-policy.lock").touch()
+    limits = {k: old[k] for k in ("attempts_limit", "review_rounds_limit", "codex_review_calls_limit")}
+    authority = dict(verified=dict(lease=old["lease"], context={}), authority=dict(policy=dict(limits=limits)))
+    args = ["begin-attempt", "--packet", "1174", "--provider", EXECUTOR, "--revision", "22",
+            "--generation", "19", "--source-lease-ref", "origin/ops/test", "--source-lease-path", "test.yaml",
+            "--bang-chung-moi-truong", anh_doctor(), *_co2097(c.head(2))]
+    with patch.object(m, "_1174_source_resolve", return_value=authority) as resolve, \
+            patch.object(m, "_kiem_sua_sau_approve", wraps=m._kiem_sua_sau_approve) as guard:
+        out, err = _lenh2097(m, sd, args, 8)
+        result = json.loads(out)
+        assert resolve.call_count == 2 and guard.call_count == 1, (out, err)
+        _doi2097(result["status"] == "UNKNOWN" and result["dispatch_allowed"] is False
+                 and target.read_bytes() == raw and "scoped" in err, "source mở sửa")
+
+
+def _case2097(fn):
+    def case(c):
+        try:
+            fn(c)
+        except Chot2097:
+            raise
+        except Exception as e:
+            raise CliSapDo(str(e)) from e
+    return case
+
+
+for _ten2097, _fn2097 in (("cli", _cli2097), ("mo", _mo2097), ("chan", _chan2097), ("source", _source2097),
+                          ("scoped", lambda c: _current_policy1174(c, sua=True))):
+    CASES.append(("sua2097_"+_ten2097, _case2097(_fn2097)))
+
+for _id2097, _tim2097, _thay2097, _ca2097 in [
+    ("co", "keys.count(f) != 1", "not keys.count(f)", "cli"),
+    ("tat", "self.allow_abbrev = False", "self.allow_abbrev = True", "cli"),
+    ("hex", "not SHA_RE.fullmatch(ns.sua_sau_approve)", "False", "cli"),
+    ("zero", 'ns.sua_sau_approve == "0" * 40', 'False', 'cli'),
+    ("so", 'r"-?[1-9][0-9]{0,9}"', 'r"-?[0-9]{1,10}"', 'cli'),
+    ("lon", 'abs(int(ns.rc_do)) > 4294967295', 'False', 'cli'),
+    ("state", 'st["state"] != "accepted" or n <= 0', 'n <= 0', 'chan'),
+    ("verdict", 'r.get("verdict") != "approve"\n            or last', 'False\n            or last', 'chan'),
+    ("luot", 'r.get("attempt") != n', 'False', 'chan'),
+    ("event", 'any(e.get("event") == "accept" for e in st["history"])', 'False', 'chan'),
+    ("tx", 'globals().get("_1174_TRANSACTION") is not None or _pending_human_lane(st)', '_pending_human_lane(st)', 'chan'),
+    ("attempt_zero", 'or n <= 0 or r.get("attempt")', 'or r.get("attempt")', 'chan'),
+    ("anchor", 'anchor["attempt"] != n or anchor["consumed"]', 'False', 'chan'),
+    ("last", 'last.get("event") != "record_review"', 'False', 'chan'),
+    ("last_sha", 'last.get("reviewed_sha") != head', 'False', 'chan'),
+    ("last_verdict", 'last.get("verdict") != "approve"', 'False', 'chan'),
+    ("stop", '_xet_dung(state_dir, st, "begin-attempt")  # I4', 'pass  # I4', 'chan'),
+    ("bo_dem", 'st["attempts_used"] += 1', 'st["attempts_used"] += 2 if sua else 1', 'mo'),
+    ("quen_head", 'st["reviewing_head_sha"] = None\n    st["attempt_anchor"]', 'st["reviewing_head_sha"] = sua\n    st["attempt_anchor"]', 'mo'),
+    ("quen_event", '"nen": anh["he_dieu_hanh"], **extra', '"nen": anh["he_dieu_hanh"]', 'mo'),
+    ("thieu_finding_ids", 'or type(r.get("finding_ids")) is not list', '', 'chan'),
+    ("trung_lich_su", 'last.get("finding_ids") != r.get("finding_ids")', 'False', 'chan'),
+    ("bo_dung_som", 'if sua and ex.code == RC_ARG:', 'if False:', 'chan'),
+    ("dang_do", 'any(not call["da_dung"] and call["head"] != head for call in st["codex_calls"])', 'False', 'chan'),
+    ("post", 'p["for"] == "reviewing" and p["consumed_by"] is None', 'False', 'chan'),
+    ("vong", 'if st["review_rounds_used"] >= st["review_rounds_limit"]:\n            _die', 'if False:\n            _die', 'chan'),
+    ("goi", 'if _la_codex(st) and st["codex_review_calls_used"] >= st["codex_review_calls_limit"]:', 'if False:', 'chan'),
+    ("ag", 'if _la_codex(st) and st["codex_review_calls_used"] >=', 'if st["codex_review_calls_used"] >=', 'chan'),
+    ("ghi", '_die(RC_TRAN, "mở sửa cần thêm vòng review")', '_save(state_dir, st); _die(RC_TRAN, "mở sửa cần thêm vòng review")', 'chan'),
+    ("sha", 'st["accepted_sha"] = None\n    st["attempts_used"]', 'pass\n    st["attempts_used"]', 'mo'),
+    ("rc", 'rc_do=a.rc_do)', 'rc_do=str(a.rc_do))', 'mo'),
+    ("them", 'extra = {}\n    if sua:', 'extra = {"rc_do": None}\n    if sua:', 'mo'),
+    ("lich_su", 'st["accepted_sha"] = None\n    st["attempts_used"]', 'st["history"].clear()\n        st["accepted_sha"] = None\n    st["attempts_used"]', 'mo'),
+    ("nonce", '"nonce": secrets.token_hex(16),\n                            "consumed"', '"nonce": st["attempt_anchor"]["nonce"] if sua else secrets.token_hex(16),\n                            "consumed"', 'mo'),
+    ("lap", 'e.get("sha_da_duyet") == a.head_sha', 'False', 'mo'),
+    *[(k, 'or head != '+v, 'or False', 'chan') for k,v in (("accepted",'st.get("accepted_sha")'), ("reviewing",'st["reviewing_head_sha"]'), ("reviewed",'r.get("reviewed_sha")'))],
+    *[(k, 'st.get(k) is not None for k in cam', f'st.get(k) is not None for k in cam if k != "{k}"', 'chan')
+      for k in ("moc_connector", "quyet_dinh_p3", "pending_sha", "bien_nhan_approve", "human_acceptance", "scoped_review", "mo_lai_tu", "checkpoint_day")],
+    *[("quyen_"+k, '"begin-attempt": {"attempts_used",', f'"begin-attempt": {{"{k}", "attempts_used",', 'scoped')
+      for k in ("accepted_sha", "scoped_review")],
+]:
+    MUTANTS["sua2097_"+_id2097] = (_tim2097, _thay2097, ["sua2097_"+_ca2097])
 
 
 if __name__ == "__main__":

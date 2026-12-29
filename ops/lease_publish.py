@@ -131,6 +131,8 @@ RUNTIME_CAPABILITIES = {
     "human": {"manual_audit": ("human",)},
 }
 TRAN_DONG_DEEPSEEK = 100   # ADR-0071
+# ADR-0071 điều f (#1992): reviewer model của packet deepseek → (vận chuyển, assurance_target) DUY NHẤT; giống hệt `.claude/dev/packet_loop.py`.
+REVIEWER_DEEPSEEK = {"google_antigravity": ("machine/local", "cross_approved"), "codex": ("machine", "cross_approved")}
 
 
 def _ho_sai(provider, family):
@@ -288,7 +290,8 @@ def _kiem_deepseek(lease):
     suy ra. Lease không nhắc `deepseek` ở trường danh tính nào thì trả về ngay."""
     v = {k: str(lease.get(k) or "").strip() for k in (
         "role", "provider", "executor", "reviewer", "model_family", "execution_surface", "transport", "reviewer_model_family",
-        "executor_model_family", "executor_execution_surface", "executor_transport")}
+        "executor_model_family", "executor_execution_surface", "executor_transport", "reviewer_execution_surface", "reviewer_transport",
+        "assurance_target")}
     co = lambda *khoa: any("deepseek" in v[k].casefold() for k in khoa)  # noqa: E731
     if co("reviewer") or v["role"] == "reviewer" and co("provider"):
         raise Chan(RC_LOP, "deepseek không giữ vai reviewer (ADR-0071)")
@@ -299,11 +302,21 @@ def _kiem_deepseek(lease):
         return
     if v["role"] not in ("executor", "reviewer"):
         raise Chan(RC_LOP, f"lease deepseek cần role executor hoặc reviewer, được {v['role']!r}")
-    if v["role"] == "reviewer" and v["provider"] not in ("google_antigravity", "human"):
-        raise Chan(RC_LOP, f"executor deepseek chỉ được google_antigravity hoặc human review, được provider {v['provider']!r}")
-    dau = "executor_" if v["role"] == "reviewer" else ""
+    dau, rv, ten = ("executor_", "", v["provider"]) if v["role"] == "reviewer" else ("", "reviewer_", v["reviewer"])
+    bang = {**REVIEWER_DEEPSEEK, **({"human": ("human", "human_audited")} if dau else {})}    # người chỉ có ở lease Reviewer
+    if ten not in bang:
+        raise Chan(RC_LOP, f"lease {v['role']} deepseek cần {'provider' if dau else 'reviewer'}: {' hoặc '.join(bang)}, được {ten!r}")
+    for khoa in v:    # so giá trị thô: `record-lease` so nguyên văn `role`, `assurance_target` và đòi chuỗi không rỗng ở họ, bề mặt, vận chuyển
+        if khoa in lease and (lease[khoa] != v[khoa] or not v[khoa]):
+            raise Chan(RC_NOI_DUNG, f"lease deepseek cần {khoa}: chuỗi không rỗng, không thừa khoảng trắng, được {lease[khoa]!r}")
+    if v[rv + "execution_surface"] not in RUNTIME_CAPABILITIES[ten]:
+        raise Chan(RC_NOI_DUNG, f"executor deepseek cần {rv}execution_surface: {' hoặc '.join(RUNTIME_CAPABILITIES[ten])}, được {v[rv + 'execution_surface']!r}")
     for khoa, dung in {"provider": v["provider"] if dau else "deepseek", "executor": "deepseek", dau + "model_family": "deepseek",
-                       dau + "execution_surface": "api_ban_va", dau + "transport": "machine"}.items():
+                       dau + "execution_surface": "api_ban_va", dau + "transport": "machine",
+                       # lease Reviewer không cần ba trường reviewer*; đã khai thì phải nói cùng một điều
+                       "reviewer": v["reviewer"] and ten, "reviewer_execution_surface": v["reviewer_execution_surface"] and v[rv + "execution_surface"],
+                       "reviewer_transport": v["reviewer_transport"] and bang[ten][0], rv + "transport": bang[ten][0],
+                       "assurance_target": bang[ten][1]}.items():
         if v[khoa] != dung:
             raise Chan(RC_NOI_DUNG, f"executor deepseek cần {khoa}: {dung}, được {v[khoa]!r}")
     if dau:
@@ -313,8 +326,6 @@ def _kiem_deepseek(lease):
         raise Chan(RC_NOI_DUNG, f"lease deepseek cần du_kien_dong_them là số nguyên 1..{TRAN_DONG_DEEPSEEK}, được {dong!r}")
     if lease.get("chi_dinh_executor") != "deepseek@ADR-0071":
         raise Chan(RC_LOP, "lease deepseek cần chi_dinh_executor: deepseek@ADR-0071 (ADR-0045)")
-    if v["reviewer"] != "google_antigravity":
-        raise Chan(RC_LOP, f"lease deepseek cần reviewer: google_antigravity, được {v['reviewer']!r}")
 
 
 # CHỐT THẬT — danh sách CHO PHÉP, không phải danh sách cấm.

@@ -92,6 +92,7 @@ RC_GATE = 12
 PROVIDER_FAMILIES = {"claude": "claude", "codex": "openai", "google_antigravity": None, "deepseek": "deepseek"}
 PROVIDERS = tuple(PROVIDER_FAMILIES)
 MODEL_FAMILIES = ("claude", "openai", "gemini")
+REVIEWER_DEEPSEEK = {"google_antigravity": ("machine/local", "cross_approved"), "codex": ("machine", "cross_approved")}  # ADR-0071 điều f: provider → (vận chuyển, assurance_target); giống hệt `ops/lease_publish.py`
 RUNTIME_CAPABILITIES = {
     "claude": {"claude_code": ("machine/local",)},
     # machine/local là cách khai legacy của Codex CLI/Desktop; service chỉ nhận machine.
@@ -662,14 +663,15 @@ def _state_path(state_dir: Path, packet: int) -> Path:
 
 def _ds_hop_le(st: dict) -> bool:
     """#1899 (ADR-0071): MỌI trường danh tính của state được đọc, không chỉ `executor`. Có `deepseek` ở đâu thì nó phải là executor đủ bộ bốn
-    và reviewer là Antigravity; không có thì luôn đạt. Không phụ thuộc `luat_adr0054`."""
+    và mọi chỗ ghi reviewer là CÙNG một provider của `REVIEWER_DEEPSEEK`, đúng bề mặt, vận chuyển và assurance; không có thì luôn đạt. Không phụ thuộc `luat_adr0054`."""
     nc = st["ngu_canh_lease"] if type(st.get("ngu_canh_lease")) is dict else {}
     ex, rv = ([st[vai], st.get(f"{vai}_identity"), nc.get(vai)] for vai in ("executor", "reviewer"))
     co = lambda x: "deepseek" in json.dumps(x, ensure_ascii=False).casefold()  # noqa: E731
     bo_bon = {"provider": "deepseek", "model_family": "deepseek", "execution_surface": "api_ban_va", "transport": "machine"}
     chua = st.get("state") == "awaiting_lease" and not nc  # chưa ghi lease; mọi chỗ khác thiếu là hỏng
-    return not co([ex, rv]) or (ex[:2] == ["deepseek", bo_bon] and not co(rv) and (chua or ex[2] == bo_bon)
-                                and {rv[0], *((x or {}).get("provider") for x in (rv[1:2] if chua else rv[1:]))} == {"google_antigravity"})
+    return not co([ex, rv]) or (ex[:2] == ["deepseek", bo_bon] and not co(rv) and (chua or ex[2] == bo_bon) and rv[0] in REVIEWER_DEEPSEEK
+                                and (chua or nc.get("assurance_target") == REVIEWER_DEEPSEEK[rv[0]][1]) and all(type(x) is dict and x.get("provider") == rv[0]
+                                    and x.get("transport") == REVIEWER_DEEPSEEK[rv[0]][0] and x.get("execution_surface") in RUNTIME_CAPABILITIES[rv[0]] for x in (rv[1:2] if chua else rv[1:])))
 
 
 def _load(state_dir: Path, packet: int) -> dict:
@@ -815,8 +817,10 @@ def _tieu_thu_comment_id(st: dict, comment_id: str | None, cho: str) -> dict:
 def cmd_init(a, state_dir: Path) -> int:
     if min(a.review_rounds_limit, a.codex_review_calls_limit) <= 0:  # #775 M1
         _die(RC_ARG, "--review-rounds-limit/--codex-review-calls-limit phải là số nguyên DƯƠNG")
-    if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer != "google_antigravity":
-        _die(RC_PROVIDER, "deepseek chỉ giữ vai executor, và reviewer của nó phải là google_antigravity (ADR-0071)")
+    if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer not in REVIEWER_DEEPSEEK:
+        _die(RC_PROVIDER, f"deepseek chỉ giữ vai executor, và reviewer của nó phải là {' hoặc '.join(REVIEWER_DEEPSEEK)} (ADR-0071)")
+    if a.executor == "deepseek" and not (a.reviewer_execution_surface and (a.reviewer_transport or "").strip() == REVIEWER_DEEPSEEK[a.reviewer][0]):
+        _die(RC_ARG, f"reviewer {a.reviewer} của executor deepseek cần reviewer_execution_surface và reviewer_transport: {REVIEWER_DEEPSEEK[a.reviewer][0]}")
     executor_identity = _identity(a.executor, a.executor_model_family,
                                   a.executor_execution_surface, a.executor_transport)
     reviewer_identity = _identity(a.reviewer, a.reviewer_model_family,
@@ -1044,10 +1048,45 @@ def cmd_record_lease(a, state_dir: Path) -> int:
     return RC_OK
 
 
+def _kiem_sua_sau_approve(st, head):
+    # Chỉ record-review trên đường thường. Không suy lane từ riêng cờ ADR-0054.
+    cam = ("moc_connector", "quyet_dinh_p3", "pending_sha", "bien_nhan_approve",
+           "human_acceptance", "scoped_review", "mo_lai_tu", "checkpoint_day")
+    if (globals().get("_1174_TRANSACTION") is not None or _pending_human_lane(st)
+            or st.keys() & {"enrollment_id", "binding_sha256", "adoption", "state_revision"}
+            or any(st.get(k) is not None for k in cam)
+            or any(e.get("event") == "accept" for e in st["history"])):
+        _die(RC_STATE, "không mở sửa trên lane scoped, pending hoặc human")
+    n = st["attempts_used"]
+    r = st["reviews"][-1] if st["reviews"] else {}
+    last = st["history"][-1] if st["history"] else {}
+    anchor = st.get("attempt_anchor")
+    if (not anchor or anchor["attempt"] != n or anchor["consumed"]
+            or last.get("event") != "record_review" or last.get("finding_ids") != r.get("finding_ids")
+            or type(r.get("finding_ids")) is not list):
+        _die(RC_STATE, "neo lượt hoặc lịch sử không khớp review cuối")
+    if (st["state"] != "accepted" or n <= 0 or r.get("attempt") != n
+            or not isinstance(st.get("reviewer"), str) or st["reviewer"] not in PROVIDERS
+            or r.get("provider") != st["reviewer"] or r.get("verdict") != "approve"
+            or last.get("verdict") != "approve" or last.get("reviewed_sha") != head
+            or head != st.get("accepted_sha") or head != st["reviewing_head_sha"]
+            or head != r.get("reviewed_sha")):
+        _die(RC_STATE, "thiếu approve đúng lượt và đúng head")
+    # Không sửa sổ cũ để đánh dấu đã dùng. Nếu còn chứng cứ có thể phát lại
+    # cho reviewing, không thể mở lượt mới an toàn.
+    if any(not call["da_dung"] and call["head"] != head for call in st["codex_calls"]):
+        _die(RC_STATE, "còn lời gọi chưa dùng từ lượt trước")
+    if any(p["for"] == "reviewing" and p["consumed_by"] is None for p in st["posts"].values()):
+        _die(RC_STATE, "còn post reviewing chưa dùng từ lượt trước")
+
+
 def cmd_begin_attempt(a, state_dir: Path) -> int:
     st = _load(state_dir, a.packet)
     # Lượt đầu đi từ 'leased'; lượt rework đi từ 'running' sau changes_requested.
-    if st["state"] not in ("leased", "running"):
+    sua = getattr(a, "sua_sau_approve", None)
+    if sua:
+        _kiem_sua_sau_approve(st, sua)
+    elif st["state"] not in ("leased", "running"):
         _die(RC_STATE, f"không mở được lượt từ state {st['state']!r}")
     # FAIL-CLOSED, không fail-open. Bản trước kiểm hạn CHỈ khi `lease` có mặt
     # (`if lease and lease.get("expires_utc")`), nên state thiếu `lease` bỏ qua
@@ -1072,7 +1111,12 @@ def cmd_begin_attempt(a, state_dir: Path) -> int:
             RC_PROVIDER,
             f"provider {a.provider!r} không phải executor của packet này ({st['executor']!r})",
         )
-    _check_runtime_identity(a, st, "executor")
+    try:
+        _check_runtime_identity(a, st, "executor")
+    except SystemExit as ex:
+        if sua and ex.code == RC_ARG:
+            raise SystemExit(RC_PROVIDER) from None
+        raise
     # Một lượt ĐANG MỞ thì không mở thêm được. Thiếu chốt này, gõ `begin-attempt`
     # bốn lần liên tiếp sẽ đốt sạch trần dù chưa lượt nào chạy xong — trần bị
     # tiêu bởi thao tác lặp, không phải bởi công việc thật.
@@ -1087,6 +1131,14 @@ def cmd_begin_attempt(a, state_dir: Path) -> int:
     anh = _kiem_anh_moi_truong(getattr(a, "bang_chung_moi_truong", None)
                                or os.environ.get(BIEN_BANG_CHUNG), can_sach=True)
     _xet_dung(state_dir, st, "begin-attempt")  # I4: sau khi mọi đầu vào đã được xác thực
+    extra = {}
+    if sua:
+        if st["review_rounds_used"] >= st["review_rounds_limit"]:
+            _die(RC_TRAN, "mở sửa cần thêm vòng review")
+        if _la_codex(st) and st["codex_review_calls_used"] >= st["codex_review_calls_limit"]:
+            _die(RC_TRAN, "mở sửa cần thêm lời gọi Codex")
+        extra = dict(attempt_truoc=st["attempts_used"], sha_da_duyet=sua, kiem_do=a.kiem_do, rc_do=a.rc_do)
+        st["accepted_sha"] = None
     st["attempts_used"] += 1
     st["state"] = "running"
     st["attempt_open"] = True
@@ -1096,7 +1148,7 @@ def cmd_begin_attempt(a, state_dir: Path) -> int:
     st["attempt_anchor"] = {"attempt": st["attempts_used"], "nonce": secrets.token_hex(16),
                             "consumed": False, "opened_at": time.time()}
     st["history"].append({"event": "begin_attempt", "attempt": st["attempts_used"],
-                          "nen": anh["he_dieu_hanh"]})
+                          "nen": anh["he_dieu_hanh"], **extra})
     _save(state_dir, st)
     print(f"bắt đầu lượt {st['attempts_used']}/{st['attempts_limit']} — "
           f"nonce={st['attempt_anchor']['nonce']} — state {st['state']}")
@@ -1349,6 +1401,8 @@ def cmd_transition(a, state_dir: Path) -> int:
             _die(RC_TRACE, "vào 'reviewing' phải khai --head-sha (exact head đưa ra review)")
         if not SHA_RE.match(a.head_sha):
             _die(RC_TRACE, f"--head-sha {a.head_sha!r} phải là git oid 40 ký tự hex thường")
+        if any(e.get("event") == "begin_attempt" and e.get("sha_da_duyet") == a.head_sha for e in st["history"]):
+            _die(RC_TRACE, "phải review trên head mới sau khi mở sửa")
     so = _tieu_thu_comment_id(st, a.comment_id, a.to)
     so["consumed_by"] = a.to
     truoc = st["state"]
@@ -1738,8 +1792,8 @@ def _doc_nguon_protocol(root: Path) -> list[str]:
 # Chữ của luật ở protocol, KHÔNG chép vào đây. Mỗi đơn vị có một ĐỊA CHỈ (băm đường tiêu đề của mục chứa nó + thứ tự
 # khối trong mục, 0 = trọn mục) và một băm trên BYTE THÔ của tệp. Không chuẩn hoá: chỉ dòng RỖNG (0 byte) là biên.
 INV_KHOA_PROTOCOL = (  # (nhãn, băm đường tiêu đề, thứ tự, băm byte của đơn vị)
-    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "69812a29a843e52fa5c80e08fef16a58ec04ee4016587ab17a7f68ab86eb90f1"),
-    ("K02", "378875000caedbfb13ee65bb8c5eae1786e3905b7deaf58b14350200595ccfa7", 3, "e67103c29f0a0fea824a4089291008044aad3ed9e8bc93b8fbaa5fa0398dad0a"),
+    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "ab6d8d4926cf58fdc4a13ad7cbcc8e969113ff863a879bae579cf7aa447d3cd4"),
+    ("K02", "378875000caedbfb13ee65bb8c5eae1786e3905b7deaf58b14350200595ccfa7", 3, "c53d2b1ef34cfb642fca769ae2016f442120df9886b365b93050a9989df352f0"),
     ("K03", "919d5bc058fbba64ee8f10647c2b201de7f7aec4b78db5b24e8b694ce1d01d83", 0, "22716893ace46188ae892ee1f58ac2acad8bdd731dbaaeeafed9bc9f2d5b71df"),
     ("K04", "1ffd90f8e0a0a65de259727b151c9629b38fa20bf1e6fc00266eb81addeb7206", 12, "6faf0af7b34cd8e8a5b4033a3efbd6c5b8a003d68e624e5e9290b4b289a1ee73"),
     ("K05", "a269e3af7b2d36a8183d16c912c5ddbcfae33e923d3b2d45cbd888b59b362b70", 8, "31820977356049aac3c810dbf26933fd93ee491e9f3bfda0ad875a81289776b9"),
@@ -7822,8 +7876,35 @@ def cmd_kiem_verdict(a, _state_dir: Path) -> int:
     return RC_OK
 
 
+class _PacketParser(argparse.ArgumentParser):
+    def parse_known_args(self, args=None, namespace=None):
+        if self.get_default("fn") is not cmd_begin_attempt:
+            return super().parse_known_args(args, namespace)
+        # argparse gọi subparser với phần argv sau tên lệnh, trước khi dispatch
+        # sang lane thường hoặc scoped. Các lệnh cũ giữ quy tắc viết tắt cũ.
+        tokens = list(sys.argv[1:] if args is None else args)
+        flags = ("--sua-sau-approve", "--kiem-do", "--rc-do")
+        keys = [s.partition("=")[0] for s in tokens[:tokens.index("--") if "--" in tokens else None]]
+        if not any(k.startswith("--") and any(f.startswith(k) for f in flags) for k in keys):
+            return super().parse_known_args(tokens, namespace)
+        if any(keys.count(f) != 1 for f in flags):
+            self.error("cần đủ ba cờ mở sửa, mỗi cờ đúng một lần")
+        old = self.allow_abbrev
+        try:
+            self.allow_abbrev = False
+            ns, rest = super().parse_known_args(tokens, namespace)
+        finally:
+            self.allow_abbrev = old
+        if not SHA_RE.fullmatch(ns.sua_sau_approve) or ns.sua_sau_approve == "0" * 40:
+            self.error("SHA mở sửa không hợp lệ")
+        if not re.fullmatch(r"-?[1-9][0-9]{0,9}", ns.rc_do) or abs(int(ns.rc_do)) > 4294967295:
+            self.error("mã thoát mở sửa không hợp lệ")
+        ns.rc_do = int(ns.rc_do)
+        return ns, rest
+
+
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(
+    p = _PacketParser(
         prog="packet_loop.py",
         description=(
             "Cưỡng chế vài stop condition của work packet bằng mã thoát. "
@@ -7878,6 +7959,9 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--transport")
     q.add_argument("--bang-chung-moi-truong",
                    help=f"ảnh launcher doctor --json; thiếu thì đọc ${BIEN_BANG_CHUNG}")
+    q.add_argument("--sua-sau-approve", metavar="H")
+    q.add_argument("--kiem-do", choices=("selftest", "bo-nang"))
+    q.add_argument("--rc-do", metavar="R")
     q.set_defaults(fn=cmd_begin_attempt)
 
     q = sub.add_parser("void-attempt", help="hoàn lượt vì lỗi hạ tầng/quota")

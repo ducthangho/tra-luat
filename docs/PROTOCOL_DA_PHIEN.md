@@ -14,7 +14,7 @@ Danh tính này không cấp lease: người cấp vẫn phải qua allowlist v�
 
 `deepseek` là provider riêng, chỉ giữ vai Executor. Bộ bốn duy nhất hợp lệ là `provider: deepseek`,
 `model_family: deepseek`, `execution_surface: api_ban_va`, `transport: machine`: gọi API, nhận văn bản, không có
-công cụ và không có quyền vào kho. Reviewer là `google_antigravity`; lease Reviewer nhận thêm `human`. Luật đầy đủ ở `ADR-0071`.
+công cụ và không có quyền vào kho. Reviewer là `google_antigravity` hoặc `codex`; lease Reviewer nhận thêm `human`. Luật đầy đủ ở `ADR-0071`.
 
 - **Trạng thái:** Thiết kế đã chốt qua grilling ngày 2026-08-03
 - **Protocol version:** 1
@@ -32,7 +32,7 @@ giao diện/executor có thể thay thế.
 
 Các bất biến không được hạ chuẩn:
 
-1. Mỗi work packet có đúng một executor ghi và một lease generation còn hiệu lực.
+1. Mỗi work packet khi có quyền ghi phải có đúng một Executor ghi và đúng một lease generation còn hiệu lực. Khi không còn lease hiệu lực thì cấm Executor ghi.
 2. Mỗi lần chạy có branch/worktree riêng; không có hai lease với effective write set giao nhau trên toàn repo.
 3. Worker không ghi canonical, không bump version, không deploy và không có credential LIVE.
 4. Dispatcher tuần tự là bên duy nhất chuyển state/cấp lease/merge vào mission integration branch.
@@ -56,7 +56,7 @@ Mỗi dòng là một bất biến có ID ổn định. Dòng lấy nguồn từ
 
 | INV | bất biến | nguồn | cổng |
 |---|---|---|---|
-| `INV-01` | Mỗi work packet có đúng một executor ghi và một lease generation còn hiệu lực. | §1 (1) | cổng: `.claude/dev/packet_loop.py` `record-lease --lease-ref` I2(Đ) · ca: .claude/dev/packet_loop_test.py::r812_nguoi_giu_khac · còn nợ: `CONG-TREN-DUONG-STATE-KHONG-BAT-BUOC` |
+| `INV-01` | Mỗi work packet khi có quyền ghi phải có đúng một Executor ghi và đúng một lease generation còn hiệu lực. Khi không còn lease hiệu lực thì cấm Executor ghi. | §1 (1) | cổng: `.claude/dev/packet_loop.py` `record-lease --lease-ref` I2(Đ) · ca: .claude/dev/packet_loop_test.py::r812_nguoi_giu_khac · còn nợ: `CONG-TREN-DUONG-STATE-KHONG-BAT-BUOC` |
 | `INV-02` | Mỗi lần chạy có branch/worktree riêng; không có hai lease với effective write set giao nhau trên toàn repo. | §1 (2) | cổng: `.claude/dev/packet_loop.py` `record-lease --lease-ref` I2(Đ) · ca: .claude/dev/packet_loop_test.py::r812_nguoi_giu_prefix_giao_nhau · còn nợ: `INV-02-NHANH-WORKTREE-RIENG` · còn nợ: `INV-02-TIEN-KIEM-CAP-LEASE-KHONG-CLOSURE` · còn nợ: `CONG-TREN-DUONG-STATE-KHONG-BAT-BUOC` |
 | `INV-03` | Worker không ghi canonical, không bump version, không deploy và không có credential LIVE. | §1 (3) | chưa đo |
 | `INV-04` | Canonical chỉ đổi qua operation `land apply` được người có thẩm quyền gọi cho đúng mission/head SHA; mọi skill, comment hoặc workflow chỉ là client. Deploy là cổng riêng. | §1 (5) | cổng: `.claude/dev/packet_loop.py` `kiem-merge` K0 · ca: .claude/dev/packet_loop_test.py::cong_c_k0_pr_head · còn nợ: `INV-04-UY-QUYEN-LAND-VA-DEPLOY` |
@@ -327,6 +327,26 @@ proposed → ready → leased → running → reviewing → accepted → integra
                  ↘ paused | blocked | cancelled | stale
 ```
 
+Sau approve, nếu kiểm bắt buộc ở bước 3 của ADR-0072 Q1 đỏ và cần sửa trong phạm vi,
+Executor mở đúng một lượt `accepted → running` bằng `begin-attempt` với các tham số cũ và
+`--sua-sau-approve H --kiem-do selftest --rc-do R` (dùng `bo-nang` cho kiểm bắt buộc khác).
+Điều phối đối chiếu H với HEAD, quyền, lease hiện hành trên đủ ref, write set và log lệnh trước khi gọi.
+R là mã thoát khác 0. Khi lệnh trả 0 nhưng sai hợp đồng, lưu cả hai kết quả và dùng mã lỗi của
+trình kiểm hợp đồng. Thiếu bằng chứng, lỗi hạ tầng, chập chờn hoặc đỏ sẵn thì chặn đẩy và xử lý
+theo Q3, §10.2.3. Cờ chỉ khai lý do, không xác thực log hay miễn kiểm. Không dùng `transition`
+để mở sửa. Giữ các trần và lịch sử, không tái dùng bằng chứng cũ. Sau sửa phải review và kiểm lại
+trên SHA mới. Điều phối kiểm cả trần ngoài state trước khi gọi và áp ADR-0069 khi thuộc phạm vi.
+
+Nếu còn post dành cho reviewing chưa tiêu, hoặc lời gọi Codex chưa dùng trên head khác H, kể cả
+sau void, lệnh trả 8 để chặn phát lại. Chưa có cửa thu hồi riêng. Ghi lại ID và head, dừng và
+bàn giao cho điều phối theo §7 và §12. Không sửa sổ để đánh dấu đã dùng, không đặt lại bộ đếm
+hoặc dùng approve cũ để đẩy. Chỉ ghi post khi đã có lượt cần nó.
+
+Từ commit land #2097, các vòng review bắt đầu sau mốc đó trên packet chạy bằng state có đường quay
+lại này áp dụng ADR-0072 Q1, Q2. Điều phối xác nhận bằng kiểm tập trung trên commit merge, ghi SHA,
+lệnh, log và rc tại M8 #2097. Đỏ thì chặn chuyển vận hành theo §10.2.3. Chỉ áp dụng cho đường
+thông thường. Giữ nguyên giới hạn WP1174, đường duyệt của người và các đường bị cấm.
+
 Code `MAY-ADR-0054` trong `.claude/dev/packet_loop.py` giữ nguyên nhưng ngủ, không còn đường kích hoạt sau ADR-0062. Nó gồm vị từ `_che_do_0054` / `luat_adr0054`, trạng thái `approved_pending` / `cho_chu_kho` và các cửa `accept`, `mo-lai`, `chu-kho-duyet`. Các phép đo remote lease, CI và connector của nhánh này chỉ còn để đọc lịch sử; packet chưa merge dùng ADR-0060.
 
 Mỗi phiên chỉ thực hiện một chuyển động có trách nhiệm rõ: execute một Packet, review một PR hoặc land một exact
@@ -334,6 +354,10 @@ head. “Một đơn vị công việc” không có nghĩa một micro-step: Ex
 objective/write set/acceptance của Packet. Khi xuất hiện outcome độc lập hoặc phạm vi mới, phiên ghi successor và
 dừng; phiên mới nhận Packet mới. Reviewer không chuyển vai sang sửa code trong cùng phiên, và phiên land không tạo
 feature diff.
+
+Lease Executor mới theo `ADR-0073` mục 1–2 có hạn 24 giờ từ lúc cấp, giữ qua các vòng sửa và
+kiểm tới khi nhả. Soạn đặc tả không cần lease mã. Ngay trước khi viết mã phải kiểm quyền, đặc tả
+đóng băng, nền và effective write set trên đủ ref theo §5. Không hồi tố hoặc áp cho lease Reviewer.
 
 Lease gồm:
 
@@ -353,9 +377,15 @@ branch: agent/wp<issue>-g<generation>-<executor>
 write_set_hash: <sha256>
 generation: <integer>
 heartbeat_at: <timestamp>
-lease_until: <timestamp>
+leased_at_utc: <timestamp>         # thời điểm quyết định cấp
+lease_until: <timestamp>           # khi cấp bằng leased_at_utc + 24 giờ
+lease_expires_at_utc: <timestamp>  # luôn bằng lease_until
 heartbeat_required_minutes: 360   # lease MỚI cấp sau khi ADR-0056 kích hoạt; lease đã cấp giữ số đã đóng dấu
 ```
+
+Ba mốc cấp và hạn của lease mới dùng `YYYY-MM-DDTHH:MM:SSZ`. Thiếu, lệch hay mơ hồ thì dừng ghi.
+Không nối hạn tại chỗ. Cấp kế nhiệm phải có quyền riêng, tăng generation, kiểm lại điều kiện cấp và
+đọc lại bia mộ hai chiều nếu thay lease còn sống. Cách rút cả hai hạn theo `ADR-0073` mục 4 và 6.
 
 `heartbeat_at` là lời khai: trong kho không có cổng nào đọc trực tiếp trường này.
 
@@ -378,16 +408,22 @@ Reviewer human chỉ dùng với `human_audited` hoặc fallback được khai t
 không mang họ model. Lease Executor dự kiến Reviewer AG còn khai
 `reviewer_model_family`, `reviewer_execution_surface`, `reviewer_transport` khi
 đã định tuyến. Lease Executor `deepseek` khai đủ bộ bốn, `du_kien_dong_them`, `chi_dinh_executor` và
-`reviewer: google_antigravity`; lease Reviewer có `executor: deepseek` khai thêm `executor_model_family`,
-`executor_execution_surface`, `executor_transport` (`ADR-0071`). `cross_approved` nghiêm ngặt cần cả hai actor và họ model xác định.
+`reviewer: google_antigravity | codex`; lease Reviewer có `executor: deepseek` khai thêm `executor_model_family`,
+`executor_execution_surface`, `executor_transport`. Ở cả hai, bề mặt, vận chuyển của reviewer và `assurance_target` phải đúng
+bảng của `ADR-0071` điều f. `cross_approved` nghiêm ngặt cần cả hai actor và họ model xác định.
 
-Sau 6 giờ (360 phút) không có tiến triển, dispatcher thu hồi lease, tăng generation rồi mới reroute
+Đối với lease thuộc `ADR-0073`, Dispatcher độc lập với Executor tính thời gian không tiến triển theo
+mục 3 của ADR ấy. Ngoài khoảng treo theo review bên dưới, chỉ trừ thời gian có chứng cứ khi PR chỉ chờ
+chủ kho duyệt hoặc chỉ chờ máy Windows. Không trừ trùng, không đặt lại khi ra vào hàng đợi và không
+treo hạn tuyệt đối. Không đủ bằng chứng thì thời gian đó vẫn tính.
+
+Sau 6 giờ (360 phút) không có tiến triển tính theo luật áp dụng, dispatcher thu hồi lease, tăng generation rồi mới reroute
 (`ADR-0056`; ngưỡng cũ 30 phút của `ADR-0017`). Ngưỡng này chỉ áp cho lease MỚI cấp sau khi `ADR-0056`
 kích hoạt vận hành; lease đã cấp — kể cả WP748 g19 — giữ nguyên byte và giữ `heartbeat_required_minutes`
 đã đóng dấu trong chính nó. Muốn một packet đang chạy hưởng 360 phút thì phải có lease kế nhiệm được
 cấp quyền riêng. `lease_until` tuyệt đối, fencing theo generation, bia mộ hai chiều và vô hiệu theo
 exact head KHÔNG đổi: hết `lease_until` thì lease hết dù còn trong 6 giờ. Worker cũ sống lại
-không thể heartbeat, push hợp lệ hoặc handoff. Branch/PR cũ chuyển `stale`; generation mới được đọc diff cũ nhưng
+không thể heartbeat, push hợp lệ hoặc handoff. Khi hết hạn thật hoặc thu hồi, branch/PR cũ chuyển `stale`; generation mới được đọc diff cũ nhưng
 không tự cherry-pick. Commit SHA cuối được giữ trong state projection và event journal.
 
 Khi packet vào state `reviewing`, `review_sla` là absolute timestamp do dispatcher/người giữ ghi vào lease/state
@@ -398,6 +434,11 @@ hoặc cơ sở giờ mơ hồ thì KHÔNG treo lease; đồng hồ thu-hồi-6-
 đổ về thì executor phải heartbeat trong 15 phút, không thì thu hồi như thường. Quá `review_sla` mà chưa có verdict:
 lease trở lại đồng hồ thường — phiên ấm là TỐI ƯU HOÁ, không phải quyền.
 
+Ngoại lệ nhả sớm chỉ áp sau đủ hai mốc và đúng đối tượng ở `ADR-0073` mục 1. Khi chỉ còn chờ duyệt,
+phải đủ đồng ý dừng ghi, ba điều kiện, quyết định trực tiếp và thủ tục công bố ở mục 4. Kể từ khi
+nhả, cấm heartbeat, push và handoff theo lease ấy. Riêng lần nhả hợp lệ không tăng generation ngay
+và không đánh stale PR. Sửa tiếp đòi lease thế hệ mới. Đổi head làm mất hiệu lực review, CI và duyệt cũ.
+
 Executor lease chỉ cấp quyền thi công trong write set/generation và hạn của nó. Land authority
 là quyền riêng, phải có exact SHA, phạm vi thao tác, điều kiện và hạn riêng (§13). Hết executor
 lease thì ngừng sửa code; land authority còn hạn không gia hạn lease. Hậu-merge gate hoặc
@@ -405,7 +446,7 @@ bookkeeping chỉ tiếp tục nếu chính các thao tác ấy nằm trong land
 Không có quyền tương ứng thì handoff phần còn lại, không tự hồi sinh lease.
 
 Local worktree stale được dọn khi process dừng. Remote branch, PR và thư mục làm việc của packet được dọn hai đợt
-quanh việc nhả lease ngay sau ghi sổ, phần chưa dọn được thì lịch dọn dự phòng làm, theo `ADR-0070`; `/packet preserve`
+theo `ADR-0070` và §13.1, phần chưa dọn được chuyển lịch dự phòng; `/packet preserve`
 kéo dài thời hạn giữ artifact (`ADR-0028`). Cleanup chỉ bắt đầu sau khi báo cáo cuối và final state hash trên canonical
 đã được readback khớp; artifact hết hạn không được dùng làm bằng chứng mission complete.
 
@@ -1464,10 +1505,17 @@ phạm vi/hạn, điều kiện gate và các thao tác hậu merge được ph�
 tác ghi, đọc lại exact head/base và full ref fence, giải thích mọi delta theo §5.1. Nhận fence
 mới không tự nhận candidate mới; đổi head đòi review/gate/authorization tương ứng.
 
+Khi đã nhả sớm theo §4, chỉ merge head nguyên vẹn thì không cần lease ghi mới. Theo `ADR-0073` mục 5,
+Land Operator phải hoãn merge khi còn lease sống giao effective write set. Khi hết giao, kiểm lại quyền,
+gate, đủ ref, fence và sáu kích hoạt §5.1. Cần sửa do conflict thì cấp generation mới trước khi sửa,
+review, CI và duyệt lại trên head mới. Không lấy quyền land thay quyền ghi.
+
 Sau merge, ghi merge commit/parents/tree, xác minh quan hệ với candidate/target, đọc hậu-merge
 gate bằng các identity §10.2.2, làm từng mục bookkeeping còn trong authority và đăng/readback
-receipt theo §7. Sau bookkeeping đã readback, Land Operator dọn đợt 1, nhả lease, dọn đợt 2 rồi đăng biên nhận dọn
-theo `ADR-0070`; dọn không chặn `landed`. Hết hạn hoặc thiếu quyền cho bước còn lại thì dừng bước ấy và handoff; không
+receipt theo §7. Sau khi đọc lại M8 khớp, Land Operator dọn đợt 1 hoặc ghi `chuyen_lich` kèm lý do,
+nhả lease ngay, dọn đợt 2 rồi đăng và đọc lại D10 trước `kiem-dong-wp` theo `ADR-0070`. Với lease
+thuộc `ADR-0073`, áp mục 6 của ADR ấy. Nếu lease cuối đã nhả sớm, bước nhả kiểm lại lần nhả đó và
+D10 dẫn đúng commit của lease cuối. Không đợi đóng Issue mới nhả; dọn không chặn `landed`. Hết hạn hoặc thiếu quyền cho bước còn lại thì dừng bước ấy và handoff; không
 gọi `landed`/Packet complete/Mission complete khi thiếu bằng chứng tương ứng.
 
 #### 13.2 Thay ruleset trong phạm vi được ủy quyền riêng
@@ -1754,7 +1802,7 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0025` | Issue contract và state machine | Accepted | có nhắc: `packet_loop.py`×173 (`transition`) |
 | `ADR-0026` | Rollout theo promotion gate | Accepted | chưa đo |
 | `ADR-0027` | Mission integration branch | Accepted | có nhắc: `packet_loop.py`×1 |
-| `ADR-0028` | Stale generation và retention | Accepted; phần giữ nhánh/PR 30 ngày bị `ADR-0070` D1–D7 thay | có nhắc: `packet_loop.py`×6 |
+| `ADR-0028` | Stale generation và retention | Accepted; phần giữ nhánh/PR 30 ngày bị `ADR-0070` D1–D7 thay; ngoại lệ stale khi nhả sớm theo `ADR-0073` trong phạm vi mục 1 | có nhắc: `packet_loop.py`×6 |
 | `ADR-0029` | Budget guard cho agent | Accepted | có nhắc: `packet_loop.py`×62 · `launcher.py`×44 |
 | `ADR-0030` | Definition of done của mission | Accepted | có nhắc: `packet_loop.py`×2 |
 | `ADR-0031` | Test fragment thay khóa toàn cục selftest | Accepted | có nhắc: `ci.yml`×7 · `gate_lifecycle.py`×2 |
@@ -1781,23 +1829,24 @@ Lệnh tái lập cột ấy nằm trong `ops/HOAN_THIEN_KE_HOACH_20260822.md` �
 | `ADR-0053` | Trần kích thước packet `sensitive` nâng theo chỉ thị chủ kho 16-10-2026, thay cặp số `sensitive` của `ADR-0044`; hiệu lực neo theo `spec_hash` đóng băng, không hồi tố | Accepted | **0 cổng** |
 | `ADR-0054` | Đẩy nhánh code packet khi đủ điều kiện merge, review offline neo SHA cục bộ, dừng vá khi hết P0/P1/P2 ở mọi class, review tìm theo lớp; hiệu lực neo theo `spec_hash` đóng băng, không hồi tố | Đóng băng bởi `ADR-0062` — không kích hoạt | **0 cổng** — không bộ đếm số lần đẩy |
 | `ADR-0055` | Trần trục LỜI GỌI Codex mỗi PR nâng theo chỉ thị chủ kho 25-10-2026, thay số của `ADR-0052`; trục LỜI GỌI nay bằng trục VÒNG; hiệu lực neo theo `spec_hash` đóng băng, không hồi tố | Accepted | `packet_loop.py`: cùng bộ đếm trong state như `ADR-0052` — người khởi tạo tự truyền trần; không gì đọc dòng khai `tran_loi_goi_codex:` |
-| `ADR-0056` | Ngưỡng thu hồi lease vì không tiến triển nâng từ 30 lên 360 phút theo chỉ thị chủ kho 19-10-2026, thay đúng câu 30 phút của `ADR-0017`; chỉ áp lease mới, không hồi tố; `lease_until`, generation, bia mộ, exact head và heartbeat 15 phút sau `changes_requested` giữ nguyên | Accepted — đã kích hoạt vận hành (merge PR thi công wp943) | **0 cổng** — không controller trong kho mang hằng 30 phút; không có controller ngoài, phiên điều phối áp tay |
+| `ADR-0056` | Ngưỡng thu hồi lease vì không tiến triển nâng từ 30 lên 360 phút theo chỉ thị chủ kho 19-10-2026, thay đúng câu 30 phút của `ADR-0017`; chỉ áp lease mới, không hồi tố; `lease_until`, generation, bia mộ, exact head và heartbeat 15 phút sau `changes_requested` giữ nguyên | Accepted — đã kích hoạt vận hành (merge PR thi công wp943); cách trừ thời gian chờ theo `ADR-0073` trong phạm vi mục 1 | **0 cổng** — không controller trong kho mang hằng 30 phút; không có controller ngoài, phiên điều phối áp tay |
 | `ADR-0057` | Máy Windows local của chủ kho dùng khi online theo chỉ thị chủ kho 29-10-2026; đã chạy local thì vá lỗi local do diff trước merge; cộng thêm, không thay check bắt buộc CI; phạm vi và khoá sửa bởi `ADR-0058` | Accepted | không cổng — kỷ luật executor |
 | `ADR-0058` | Máy Windows local: sửa đúng §1 Phạm vi và §3 Khoá của `ADR-0057` theo chỉ thị chủ kho 30-10-2026 — phạm vi là mọi máy Windows của chủ kho `Online` trong `list_devices`; khoá và sổ đo theo từng máy; dòng khoá có hạn không quá 2 giờ, khoá hết hiệu lực khi quá hạn, khi dòng dạng cũ quá 2 giờ, hoặc khi phiên giữ khoá tuyên bố bỏ có bằng chứng; khoá bổ sung bởi `ADR-0059` | Accepted; câu "Dọn máy là việc của chủ kho." bị `ADR-0070` D8 thu hẹp | không cổng — kỷ luật executor |
 | `ADR-0059` | Máy Windows local: chỉ bổ sung §3 Hạn khoá của `ADR-0058` và §3 Khoá của `ADR-0057` theo đặc tả chủ kho duyệt 31-10-2026 — nhịp tim của dòng khoá, tiếp nhận khoá khi còn tiến trình, lượt bị ngắt, đọc lại trước khi ghi lại, nhả khoá; luật nằm trong ADR | Accepted; câu "Dọn máy là việc của chủ kho." bị `ADR-0070` D8 thu hẹp | không cổng — kỷ luật executor |
-| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062`; M7, M8 sửa thẳng bởi `ADR-0070` (dọn hai đợt, `lease_cuoi`) | `packet_loop.py` `kiem-merge` (K0–K7 và K2b), `kiem-dong-wp` (D1–D5 và D2b); `.github/workflows/ops-kiem-dong-wp.yml` mở lại Issue packet đóng khi chưa `DAT`, chỉ ghi khi biến kho `KIEM_DONG_WP_AP_DUNG` bằng `1`, hoặc khi gọi tay `workflow_dispatch` với `ap_dung: true` |
+| `ADR-0060` | Điều kiện merge, mốc bỏ draft và làn sổ sách; luật chi tiết chỉ ở ADR ấy; độc lập với `ADR-0054`; không hồi tố | Accepted; M10 bị thay bởi `ADR-0062`; M7, M8 sửa thẳng bởi `ADR-0070` (dọn hai đợt, `lease_cuoi`); M7, M8 khi đã nhả sớm theo `ADR-0073` trong phạm vi mục 1 | `packet_loop.py` `kiem-merge` (K0–K7 và K2b), `kiem-dong-wp` (D1–D5 và D2b); `.github/workflows/ops-kiem-dong-wp.yml` mở lại Issue packet đóng khi chưa `DAT`, chỉ ghi khi biến kho `KIEM_DONG_WP_AP_DUNG` bằng `1`, hoặc khi gọi tay `workflow_dispatch` với `ap_dung: true` |
 | `ADR-0061` | Không ghi được trạng thái "credential Codex bị từ chối": chấp nhận vĩnh viễn khả năng probe lặp khi state còn đọc được mà chưa nhớ danh tính ấy (nợ #825); cả ba lối báo lỗi ghi có lý do riêng; không dựng chỗ lưu dự phòng | Accepted | có nhắc: `launcher.py`×4 (hàm/tên nợ, chưa chứng minh cổng đọc quyết định); việc chấp nhận sống bằng kỷ luật đọc |
 | `ADR-0062` | ADR-0060 mặc định cho packet chưa merge, đóng băng ADR-0054 và chuyển ba bất biến push vào protocol | Accepted | `packet_loop.py` `kiem-merge` K1 |
 | `ADR-0063` | Nguồn spec ghim OID, human audit riêng và chuyển tiếp candidate lịch sử có owner disposition | Accepted — hiệu lực từ land trên first-parent master | `packet_loop.py` `kiem-merge` K1/K4 |
 | `ADR-0064` | NLM tự nạp lại jar có điều kiện, chỉ ở phiên cloud (thay r208c ở điểm "tự nạp khi hết hạn") | Accepted | `wp1099_nlm_nap_lai` (selftest fragment) |
 | `ADR-0065` | Model/effort phục vụ của reviewer là trường ghi nếu đo được; `KHONG_DO_DUOC` không chặn assurance §8.1 hay `landed`; họ model theo identity provider; hồi tố ở packet riêng | Accepted | `ops/land_evidence_nguon.py` (L7) |
 | `ADR-0066` | Admission thu-hoi: bỏ 'S tổ tiên H', thay bằng cổng vùng bằng nhau ở mọi merge-base | Accepted — hiệu lực từ land `THU-HOI-ADMISSION-MERGE-BASE-B` | 0 cổng (đo lúc land A); sau land B: `ops/lease_publish.py` `kiem-thu-hoi-github` |
-| `ADR-0067` | Danh sách đóng E1–E5: agent chỉ hỏi chủ kho trong năm tình huống; đóng băng đặc tả sau review độc lập, audit uỷ quyền, tự merge packet không chạm E4/E5, uỷ quyền thường trực cấp lease có hạn; sổ quyết định uỷ quyền, bản tin hằng ngày, comment ghi hộ có nhãn | Accepted — cơ chế cần cổng mã có hiệu lực khi cổng ấy đổi (bảng chuyển tiếp trong ADR); `hau_merge` và ví dụ E4 sửa thẳng bởi `ADR-0070` | **0 cổng**; đo lúc land trên sáu vị trí cổng (mục Cưỡng chế của ADR) |
+| `ADR-0067` | Danh sách đóng E1–E5: agent chỉ hỏi chủ kho trong năm tình huống; đóng băng đặc tả sau review độc lập, audit uỷ quyền, tự merge packet không chạm E4/E5, uỷ quyền thường trực cấp lease có hạn; sổ quyết định uỷ quyền, bản tin hằng ngày, comment ghi hộ có nhãn | Accepted — cơ chế cần cổng mã có hiệu lực khi cổng ấy đổi (bảng chuyển tiếp trong ADR); `hau_merge` và ví dụ E4 sửa thẳng bởi `ADR-0070`; giới hạn quyền nhả và bước nha_lease trong hau_merge theo `ADR-0073` trong phạm vi mục 1 | **0 cổng**; đo lúc land trên sáu vị trí cổng (mục Cưỡng chế của ADR) |
 | `ADR-0068` | Bất biến protocol có ID và ô cổng ở bảng §1.1; review theo lớp (§8.3) là bất biến cho mọi lượt review: mã, đặc tả, kế hoạch | Accepted — đối chiếu ngữ nghĩa ô cổng và cổng verdict theo lớp có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | `packet_loop.py` `doctrine-scan` (bảy đơn vị khoá của §1, §1.1, §8, §8.3, §12: đúng địa chỉ, duy nhất, đúng băm byte); đối chiếu ngữ nghĩa ô cổng và verdict theo lớp: **0 cổng** lúc land, nợ `INV-BANG-DOI-CHIEU-NGU-NGHIA` và `INV-12-CONG-VERDICT-THEO-LOP` |
 | `ADR-0069` | Dừng sớm vòng vá cho đặc tả có dòng khai `tran_dung_som: ADR-0069`: trần trục vòng review mã, trục lời gọi Codex và trục revision đặc tả ở Q2 của ADR (dòng này không chép con số); chạm trần hay dừng cứng thì tách, không `nang_tran`, không hỏi (Q3); lớp lặp cần mục sổ `xet_lai_cach_lam` mới mỗi lượt từ ngưỡng và quá ngưỡng thì tách, ngưỡng ở Q4; bản ghi `verdict_lop.v1` (Q5) | Accepted — không hồi tố; thay đường `nang_tran` và câu E2 khi chạm trần cho đặc tả có dòng khai; máy kiểm, máy đếm có hiệu lực khi packet đổi cổng land (bảng chuyển tiếp trong ADR) | **0 cổng** lúc land; nợ `ADR-0069-TRAN-0-CONG`, `ADR-0069-THU-HEP-0-CONG`, `ADR-0069-KE-THUA-0-CONG`, `ADR-0069-VERDICT-CHEP-TAY`, `ADR-0069-LUOT-BO-SOT`, `ADR-0069-DOI-SLUG`, `ADR-0069-CAU-CU-TRONG-PROTOCOL` |
-| `ADR-0070` | Dọn rác hai đợt quanh nhả lease sau land (đợt 1 trước, đợt 2 sau nhả lease; tag `luu-tru/*` trước khi xoá nhánh `ops/**`), luật xoá nhánh D5, lịch dọn dự phòng, biên nhận `don_rac.v1`; không chặn `landed` | Accepted — không hồi tố; thay phần 30 ngày của `ADR-0028`, thu hẹp `ADR-0058`/`ADR-0059`, sửa `ADR-0060` M7/M8 và `ADR-0067` | **0 cổng** lúc land; `kiem-dong-wp` đọc D10 khi `DON-RAC-B` land |
+| `ADR-0070` | Dọn rác hai đợt quanh nhả lease sau land (đợt 1 trước, đợt 2 sau nhả lease; tag `luu-tru/*` trước khi xoá nhánh `ops/**`), luật xoá nhánh D5, lịch dọn dự phòng, biên nhận `don_rac.v1`; không chặn `landed` | Accepted — không hồi tố; thay phần 30 ngày của `ADR-0028`, thu hẹp `ADR-0058`/`ADR-0059`, sửa `ADR-0060` M7/M8 và `ADR-0067`; D1, D10 khi đã nhả sớm theo `ADR-0073` trong phạm vi mục 1 | **0 cổng** lúc land; `kiem-dong-wp` đọc D10 khi `DON-RAC-B` land |
 | `ADR-0071` | DeepSeek làm Executor chỉ soạn bản vá: bộ bốn, một vai, điều kiện lease, không tính vào tỷ lệ của `ADR-0041` | Accepted — cấp lease được từ khi packet biên nhận (#1991) land | `ops/lease_publish.py` `_kiem_deepseek`; `.claude/dev/packet_loop.py` `_ds_hop_le`, `cmd_init`, `cmd_record_lease`; `ops/bien_nhan_v2.py` `_thieu`; phần **0 cổng** liệt kê ở điều k |
 | `ADR-0072` | Lúc chạy phép kiểm tại máy: review tới approve rồi mới selftest và bộ nặng; mã nền chỉ chạy cho ca đỏ; đặc tả review tại máy rồi đẩy một lần; lời nhắc đẩy tự động không phải lệnh | Accepted — hiệu lực và packet được loại trừ ở mục *Phạm vi hiệu lực*; thay T1, T2 của `ADR-0035` | **0 cổng** — kỷ luật đọc |
+| `ADR-0073` | Lease Executor 24 giờ, tính thời gian chờ, nhả tự nguyện và kiểm lại trước merge | Accepted — chỉ lease mới theo mục 1, nhả sớm đợi cả B và phần làm rõ bất biến của #2097 | Dispatcher và Land Operator kiểm tay. `ops/lease_publish.py` đọc hạn và dấu đăng, `packet_loop.py kiem-dong-wp` kiểm D4, D5. Không có cổng tự quyết nhả sớm |
 
 ### B. ADR ngoài phạm vi protocol — thuộc `scripts/tl.py` và đường phát hành
 

@@ -81,6 +81,7 @@ import functools
 import hashlib
 import hmac
 import json
+import math
 import os
 import platform
 import re
@@ -3364,6 +3365,114 @@ def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str |
     }
 
 
+# #2118: chỉ báo dấu hiệu trong log, không quyết định retry, hoàn lượt hay verdict.
+_GIOI_HAN_CHAN_DOAN = 65536
+_NGAT_DONG = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029\x00"
+_LOI_CON = "con_thoat_loi"
+
+
+def _gia_tri_route(v: str) -> bool:
+    return (bool(v) and v == v.strip() and not any(c.isspace() and c != " " for c in v)
+            and " han_muc=" not in v and " nguon_thu_tu=" not in v)
+
+
+def _loi_dns_agy(raw: str) -> bool:
+    def khong_trung(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("khoa trung")
+        return obj
+
+    def so_nguyen(v):
+        if len(v.lstrip("-")) > 4300:
+            raise ValueError("so nguyen qua dai")
+        return int(v)
+
+    def so_huu_han(v):
+        x = float(v)
+        if not math.isfinite(x):
+            raise ValueError("so khong huu han")
+        return x
+
+    if not raw.startswith("{") or not raw.endswith("}"):
+        return False
+    try:
+        loi = json.loads(raw, object_pairs_hook=khong_trung, parse_constant=int,
+                         parse_float=so_huu_han, parse_int=so_nguyen)
+    except (ValueError, RecursionError, OverflowError):
+        return False
+    # Độ sâu mà json.loads nhận tùy bản Python. Không dùng đệ quy để
+    # kiểm lại và không suy nguyên nhân từ cây sâu hơn 64 tầng container.
+    stack = [(loi, 1)]
+    while stack:
+        node, depth = stack.pop()
+        if depth > 64:
+            return False
+        values = node.values() if isinstance(node, dict) else node
+        stack.extend((v, depth+1) for v in values if isinstance(v, (dict, list)))
+    tin = loi.get("short_error")
+    dns = "dial tcp: lookup oauth2.googleapis.com: no such host"
+    return (loi.get("status") == "UNKNOWN" and loi.get("code_kind") == "grpc"
+            and type(loi.get("error_code")) is int and loi["error_code"] == 2
+            and loi.get("retryable") is True and isinstance(tin, str)
+            and not any(c in tin for c in _NGAT_DONG)
+            and (tin == dns or tin.endswith((" " + dns, "\t" + dns))))
+
+
+def _doc_loi_agy(ma: int, data: bytearray) -> str:
+    try:
+        van = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return _LOI_CON
+    if not van.endswith("\n"):
+        return _LOI_CON
+    dong = van.replace("\r\n", "\n")[:-1].split("\n")
+    if any(c in van for c in _NGAT_DONG[2:]) or any("\r" in d for d in dong):
+        return _LOI_CON
+    dau, cuoi = dong[0], dong[-1]
+    if ma == 3:
+        a = "agy_route: bo qua sub truoc khi chay — het han muc: "
+        b = "agy_route: khong duong nao dung duoc truoc khi chay (thu tu sub, nguon: "
+        if (len(dong) == 2 and dau.startswith(a) and _gia_tri_route(dau[len(a):])
+                and cuoi.startswith(b) and cuoi.endswith(")") and _gia_tri_route(cuoi[len(b):-1])):
+            return "agy_bao_thieu_han_muc"
+        return _LOI_CON
+
+    dieu_khien = [d for d in dong if d.startswith(("agy_route:", "AGY_ERROR:"))]
+    mo = "agy_route: duong=sub nhom="
+    loi = "AGY_ERROR: "
+    if (len(dieu_khien) != 3 or not dau.startswith(mo) or not dieu_khien[1].startswith(loi)
+            or not re.fullmatch(r"agy_route: luot sub da chay va rc=-?[1-9][0-9]* — dung, khong chuyen duong", cuoi)
+            or dau.count(" han_muc=") != 1 or dau.count(" nguon_thu_tu=") != 1):
+        return _LOI_CON
+    nhom, _, duoi = dau[len(mo):].partition(" han_muc=")
+    muc, _, nguon = duoi.partition(" nguon_thu_tu=")
+    if (_gia_tri_route(nhom) and _gia_tri_route(nguon) and muc and not any(c.isspace() for c in muc)
+            and _loi_dns_agy(dieu_khien[1][len(loi):])):
+        return "agy_bao_loi_dns"
+    return _LOI_CON
+
+
+def _ghi_ly_do_con(so: dict, stderr: bytearray | None) -> None:
+    ma = so.get("ma_thoat")
+    if (so.get("provider") not in ("google_antigravity", "openai_codex", "anthropic_claude")
+            or so.get("trang_thai") != "xong" or type(ma) is not int or ma == 0
+            or so.get("ly_do_dung", False) is not None):
+        return
+    if os.name == "posix" and ma < 0:
+        so["ly_do_dung"] = "con_bi_tin_hieu"
+    elif (so["provider"] == "google_antigravity" and ma in (3, 4)
+          and so.get("launcher_trung_gian") == ".claude/dev/agy_route.py"
+          and so.get("agy_provider") == "google" and so.get("agy_kenh") == "sub"
+          and so.get("log_bam_cay_da_chet") is True and stderr is not None
+          and type(so.get("stderr_byte")) is int and len(stderr) == so["stderr_byte"]
+          and isinstance(so.get("stderr_sha256"), str)
+          and SHA256_RE.fullmatch(so["stderr_sha256"])):
+        so["ly_do_dung"] = _doc_loi_agy(ma, stderr)
+    else:
+        so["ly_do_dung"] = _LOI_CON
+
+
 @_voi_trust_tam
 def lenh_run(a) -> int:
     # Git/probes must never inherit the snapshot, including rejected resumes.
@@ -3830,6 +3939,8 @@ def lenh_run(a) -> int:
         finally:
             if dfd_kq is not None:
                 dfd_kq.dong()
+    # Cùng lượt đọc với SHA-256. Quá giới hạn thì bỏ toàn bộ mẫu, vẫn băm tới EOF.
+    mau_err = bytearray() if agy_meta and ma_that in (3, 4) else None
     ban_ghi["log_bam_luc_utc"] = _bay_gio().isoformat()   # #387: gán NGAY TRƯỚC vòng băm
     for ten, ten_bam, tep in (("stdout_byte", "stdout_sha256", "stdout.log"),
                               ("stderr_byte", "stderr_sha256", "stderr.log")):
@@ -3840,6 +3951,11 @@ def lenh_run(a) -> int:
             with duong.open("rb") as f:
                 for khoi in iter(lambda: f.read(1024 * 1024), b""):
                     bam.update(khoi)
+                    if tep == "stderr.log" and mau_err is not None:
+                        if len(mau_err) + len(khoi) > _GIOI_HAN_CHAN_DOAN:
+                            mau_err = None
+                        else:
+                            mau_err.extend(khoi)
             ban_ghi[ten_bam] = bam.hexdigest()
         except OSError:
             ban_ghi[ten] = None
@@ -3847,6 +3963,7 @@ def lenh_run(a) -> int:
     ban_ghi.update(tam.go() if tam else {})
     if ban_ghi.get("tam_trust_da_go") is False and ban_ghi["trang_thai"] == "xong":
         ban_ghi["trang_thai"], ma = "trust_tam_chua_go", MA_TRUST_TAM_CHUA_GO
+    _ghi_ly_do_con(ban_ghi, mau_err)
     _ghi_so(thu_muc, ban_ghi, khoa_ky)
     if a.json:
         print(_json_an_toan(ban_ghi))

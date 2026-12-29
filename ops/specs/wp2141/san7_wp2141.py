@@ -36,6 +36,19 @@ elif k0=="exec": tep.chmod(0o755)
 elif k0=="lk-ngoai": (dich/"lk").symlink_to(f/"mc.git" if (f/"mc.git").exists() else main)
 elif k0=="lk-td": (dich/"lk").symlink_to("../..")
 elif k0=="lk-trong": (dich/"lk").symlink_to("a")
+elif k0=="orig-moi": tep.write_text(DN); g(dich,"commit","-qam","dn"); g(dich,"reset","-q","--hard","HEAD~1"); g(dich,"reset","-q","--hard","HEAD")
+elif k0=="fetch-head": r=f/"khac"; g(f,"clone","-q",k.mc,r); (r/tep.name).write_text(DN); g(r,"commit","-qam","dn"); g(dich,"fetch","-q","--refmap=",r,"HEAD"); subprocess.run(["rm","-r",str(r)],check=True)
+elif k0 in ("rerere","merge-msg","squash","bisect","pick"):
+    g(dich,"checkout","-q","--detach"); goc_=g(dich,"rev-parse","HEAD").strip(); tep.write_text("1\n"); g(dich,"commit","-qam","1"); a1=g(dich,"rev-parse","HEAD").strip(); g(dich,"reset","-q","--hard",goc_); tep.write_text("2\n" if k0=="rerere" else "1\n"); g(dich,"commit","-qam","2"); g(dich,"push","-q",k.mc,f"{a1}:refs/heads/x_1","HEAD:refs/heads/x_2")
+    if k0=="rerere": g(dich,"config","rerere.enabled","true"); G(dich,"merge",a1); tep.write_text(DN); g(dich,"rerere"); g(dich,"merge","--abort"); print("postimage",[x.read_text() for x in Path(dich if not wt else main).glob(".git/rr-cache/*/postimage")],file=sys.stderr)
+    elif k0=="merge-msg": print(G(dich,"merge","--no-ff","--no-commit","-m",DN,a1))
+    elif k0=="squash": print(G(dich,"merge","--squash",a1))
+    elif k0=="pick": print(G(dich,"cherry-pick",a1))
+    else: g(dich,"bisect","start")
+elif k0=="refwt": tep.write_text(DN); g(dich,"commit","-qam","dn"); g(dich,"update-ref","refs/worktree/giu","HEAD"); g(dich,"reset","-q","--hard","HEAD~1")
+elif k0=="idx-hong": (Path(g(dich,"rev-parse","--absolute-git-dir").strip())/"index").write_bytes(b"x")
+elif k0=="head-hong": (Path(g(dich,"rev-parse","--absolute-git-dir").strip())/"HEAD").write_bytes(b"")
+elif k0=="ten": g(main,"worktree","move",dich,moi_:=f/'bản "thử"'); dich=moi_
 elif k0=="sach": pass
 else: raise SystemExit("?")
 def quet(d):

@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2141"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-29T08:47:56Z"
+sha: "ba4a16d2adacece4cfd6bba932a5d026a371d37c"
+spec_sha256: "c266bee02d031173145a57740428c9fcdf71233b6a4915cb5220fdc6430bb687"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2141#issuecomment-8179937996"}]
+phep_do: [{"lenh": "ops/specs/wp2141/san7_wp2141.py trên B và bản mẫu r2", "rc": 0, "ket_qua": "lop=neo-commit-bi-xoa-cung-clone loai=dac_ta luot=1 — r1 chỉ xét HEAD và refs/*; quyết: refs/worktree thì giữ, phần không tới được từ HEAD hay refs khai thành danh sách không bảo vệ như B; refwt-wt giữ, orig-moi và fetch-head như B"}, {"lenh": "ops/specs/wp2141/san7_wp2141.py trên B và bản mẫu r2", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=1 — r1 vá từng dấu autostash; quyết: một danh sách đóng DANG_DO cho mọi thao tác git đang dở; merge-msg, squash, pick, bisect giữ, B dọn mất"}, {"lenh": "ops/specs/wp2141/san7_wp2141.py trên B và bản mẫu r2", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — r1 bọc từng chỗ đọc nên luôn sót; quyết: một try duy nhất quanh từng ứng viên; idx-hong, head-hong ghi khong_do_duoc rồi đi tiếp, B dừng rc 3"}, {"lenh": "ops/specs/wp2141/san7_wp2141.py trên B và bản mẫu r2", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — script và log lệch ba bố trí; quyết: đo lại từ đúng script trong kho, thêm m14h, sửa m12f, m12m"}]
+hoan_tac: "quay về đặc tả r1"

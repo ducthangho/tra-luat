@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2172",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "7f841e955ed1d148bb83baeecf08f29bacaf42a4032829c44e02ae56e7d439eb",
+  "luc": "2026-12-29T19:33:24Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "efc2a9a59c4844dd915028a3c5b0397c",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D1-F2",
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "finding_ids": [
+        "D1-F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

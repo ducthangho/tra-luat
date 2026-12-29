@@ -295,6 +295,272 @@ def reconcile(p, pin, screens=()):
     return result
 
 
+SHADOW, AUDIT, WINDOW = "p6_shadow.v1", "p6_audit.v1", "p6_window.v1"
+DAY, KEEP, UNKNOWN, CANDIDATE = 86400, "giu", "thieu_du_lieu", "ung_vien"
+FEES = "lookup hash storage transport restore fallback".split()
+
+def bounds(p):
+    start, end = p["start"], p["end"]
+    need(start % DAY == 0 and end == start + 28 * DAY, "window")
+    return start, end, end + 7 * DAY
+
+def forecast(p, pin):
+    """Trusted review pins the entire applicable graph and both execution contracts."""
+    p = deepcopy(p)
+    data = unpack(p, pin, SHADOW)
+    fields(data, "source full contracts cost" + (" allowlist" if "allowlist" in data else ""))
+    src, allowed = data["source"], data.get("allowlist", [])
+    screen = evaluate(src, digest(src))
+    m, plan = (src["records"][k] for k in ("merge", "plan"))
+    need(bounds(src) == bounds(p) and src["observed"] <= p["observed"] <= m["decision"], "time")
+    need(isinstance(allowed, list) and all(oid(k, 64) for k in allowed), "allowlist")
+    reason, rows, graph = screen["reason"], {}, {}
+    chosen = next((r for r in screen.get("observations", []) if (r["run"], r["attempt"]) ==
+                   (screen["run"], screen["attempt"]) and r["repo"] == REPO and r["workflow"] == WF), {})
+    jobs = {digest(j["logic"]): j for j in chosen.get("jobs", [])}
+    complete = data["full"] == [digest(plan)] * 2 and type(data["cost"]) is int and data["cost"] >= 0
+    for logic in plan:
+        key = digest(logic)
+        job, name = jobs.get(key, {}), logic["yaml"]
+        proof = job.get("evidence", {})
+        stages = {s: proof.get(s) for s in ("run", "checkout", "definition", "gate")}
+        commit = screen["commits"].get(key)
+        diff = [] if commit == m["M"] else ["checkout"]
+        row = rows[key] = dict(id=digest([pin, key]), manifest=pin, time=m["decision"], target=[m["M"], logic],
+            source=[screen["run"], screen["attempt"], job.get("job"), job.get("check")], evidence=stages,
+            C=commit, ct=m["mt"] if commit else None, git={k: m[k] for k in "H B M ht mt".split()},
+            differences=diff, current_policy="giu_ci_master",
+            exact=False, prediction=UNKNOWN, reason=reason, cost=data["cost"])
+        graph.setdefault(name, set()).update(logic["needs"])
+        if reason != OK:
+            if reason in ("failed", "skipped", "cancelled", "not_run", "owner_waived", "diff"):
+                row["prediction"] = KEEP
+            continue
+        row["reason"] = "incomplete"
+        if not complete or name in logic["needs"] or not set(logic["needs"]) <= {l["yaml"] for l in plan}:
+            continue
+        contract = data["contracts"].get(key, {})
+        a, b = contract.get("source", {}), contract.get("target", {})
+        names = "steps tools mode seed flags command tests shard inputs outputs cache artifact permissions trust runner reads effects"
+        if any(set(x) != set(names.split()) or any(x[n] in (None, "") for n in x) for x in (a, b)):
+            continue
+        if not (a["steps"] and a["tests"] and type(contract.get("at")) is int and 0 <= contract["at"] <= p["observed"]
+                and oid(contract.get("review"), 64) and contract.get("executed") == digest(a)
+                and a["runner"] == m["env"] and a["artifact"] == digest(m["artifact"])):
+            continue
+        changes = sorted(n for n in a if digest(a[n]) != digest(b[n]))
+        diff.extend(changes)
+        row.update(prediction=KEEP, reason="contract", exact=not diff)
+        if changes or a["reads"] != [] or a["effects"] != [] or logic["uses_diff"] or name in (
+                "gate", "chuan-bi", "packet-loop", "aggregator", "provenance", "registry"):
+            continue
+        row["reason"] = "allowlist"
+        if contract.get("portable") is not True:
+            row["reason"] = "consumer"
+        elif key in allowed:
+            row.update(prediction=CANDIDATE, reason=OK)
+    # A blocked producer or consumer blocks the entire connected component.
+    blocked = {r["target"][1]["yaml"] for r in rows.values() if r["prediction"] != CANDIDATE}
+    while True:
+        before = len(blocked)
+        for name, deps in graph.items():
+            if name in blocked or deps & blocked:
+                blocked.update(deps | {name})
+        if len(blocked) == before:
+            break
+    for row in rows.values():
+        if row["prediction"] == CANDIDATE and row["target"][1]["yaml"] in blocked:
+            row.update(prediction=KEEP, reason="dependency")
+    known = bool(rows) and all(r["prediction"] != UNKNOWN for r in rows.values())
+    return dict(schema=SHADOW, phase="lock", snapshot=p, screen=screen, rows=rows, current_policy="giu_ci_master",
+                candidates=sum(r["prediction"] == CANDIDATE for r in rows.values()) if known else None, known=known)
+
+def audit(lock, key, p, pin):
+    need(digest(lock) == key and lock["phase"] == "lock", "decision")
+    src, screen = lock["snapshot"], lock["screen"]
+    need(digest(forecast(src, digest(src))) == key, "decision")
+    cutoff = bounds(src)[2]
+    m, plan = (src["records"]["source"]["records"][k] for k in ("merge", "plan"))
+    out = dict(schema=SHADOW, phase="audit", decision=key, actual=pin, snapshot=p, M=m["M"], time=m["time"],
+               current_policy="giu_ci_master", red=True, errors=[], appendix=[], costs=[], gross=0, net=None)
+    try:
+        data = unpack(p, pin, AUDIT)
+        fields(data, "decision actual attempts observed_contracts fees resources incidents")
+        actual, fees = data["actual"], data["fees"]
+        need(data["decision"] == key and bounds(p) == bounds(actual) == bounds(src), "decision")
+        need(cutoff <= actual["observed"] <= p["observed"], "cutoff")
+        facts = unpack(actual, digest(actual), ACTUAL)
+        fields(facts, "receipt M runs m8")
+        need(facts["M"] == m["M"] and facts["receipt"] == digest(screen), "receipt")
+        need(facts["m8"] in (None, [m["H"], m["M"]]), "m8")
+        need(actual["observed"] >= m["decision"], "window")
+        runs = unique(facts["runs"], "repo workflow run attempt")
+        unique([dict(run=r["run"], created=r["created"]) for r in runs], "run")
+        times = {(x["run"], x["attempt"]): x for x in unique(data["attempts"], "run attempt")}
+        need(times.keys() == {(r["run"], r["attempt"]) for r in runs}, "index")
+        original, errors = [], out["errors"]
+        for r in runs:
+            rid, number = r["run"], r["attempt"]
+            timing = times[rid, number]
+            need(all(type(v) is int and v > 0 for v in (rid, number, r["created"])), "id")
+            need(number == 1 or (rid, number-1) in times and
+                 times[rid, number-1]["requested"] <= timing["requested"], "missing_attempt")
+            at = timing["requested"]
+            need((r["repo"], r["workflow"], r["event"], r["head"], r["ref"], r["base"], r["pr"]) ==
+                 (REPO, WF, "push", m["M"], "refs/heads/master", m["B"], None), "identity")
+            need(type(at) is int and m["time"] <= r["created"] <= at <= p["observed"]
+                 and (number != 1 or at == r["created"]), "attempt_time")
+            if r["state"] != "success":
+                errors.append([rid, number, r["state"]])
+            if at >= cutoff:
+                out["appendix"].append([rid, number, at])
+                continue
+            jobs = unique(r["jobs"], "run attempt job check")
+            item = dict(run=rid, attempt=number, state=r["state"], seconds={}, jobs=len(jobs))
+            out["costs"].append(item)
+            if not (jobs and r["finished"] and at <= r["started"] <= r["finished"] <= cutoff
+                    and timing["logged"] is not None and r["finished"] <= timing["logged"] <= cutoff):
+                errors.append([rid, number, "unfinished"])
+                continue
+            item.update(queue=r["started"] - at, elapsed=r["finished"] - at)
+            if number == 1:
+                fields(r, "repo workflow run attempt event ref head pr base created started finished state jobs")
+                original.append(dict(r, jobs=jobs))
+            elif r["state"] == "success":
+                check_jobs(dict(r, jobs=jobs), m, [j["logic"] for j in jobs], True, {"commits": {}})
+            for j in jobs:
+                fields(j, "run attempt job check logic evidence checkout definition gate seconds")
+                start, end = timing["jobs"][str(j["job"])]
+                need(type(start) is int and type(end) is int, "clock")
+                need((j["run"], j["attempt"]) == (rid, number) and r["started"] <= start <= end <= r["finished"]
+                     and type(j["seconds"]) is int and end - start == j["seconds"], "cost")
+                need(all(e[1] <= cutoff for e in j["evidence"].values()), "future")
+                item["seconds"][str(j["job"])] = j["seconds"]
+            need(len(item["seconds"]) == len(jobs) == len(timing["jobs"]), "inventory")
+        # Reuse P6a on first attempts only. A later green attempt cannot repair a red prediction.
+        need(len(original) == sum(i["attempt"] == 1 for i in out["costs"]), "unfinished")
+        checked = {"commits": {}}
+        first = rank(original, m, True, checked)
+        check_jobs(first, m, plan, True, checked)
+        out.update(reason=OK if first["state"] == "success" else "failed", run=first["run"],
+                   exact=screen["reason"] == OK and checked["commits"] == screen["commits"])
+        need(out["reason"] == OK, out["reason"])
+        need(first["started"] == min(r["started"] for r in original) and lock["known"], "uncertain")
+        for job in first["jobs"] if screen["reason"] == OK else ():
+            k = digest(job["logic"])
+            matches = data["observed_contracts"].get(k) == digest(src["records"]["contracts"][k]["target"])
+            out["exact"] &= matches and lock["rows"][k]["exact"]
+            if lock["rows"][k]["prediction"] == CANDIDATE:
+                need(matches, "drift")
+                out["gross"] += job["seconds"]
+        out.update(resources=data["resources"], baseline=sum(sum(i["seconds"].values()) for i in out["costs"]))
+        fields(data["resources"], "source cpu_seconds peak_ram disk elapsed review_tokens measurement experiment billed")
+        need(set(fees) == set(FEES) and all(type(v) is int and v >= 0 for v in fees.values()), "fees")
+        need(data["incidents"] == [], "incident")
+        if not errors:
+            out.update(red=False, net=out["gross"] - sum(fees.values()))
+            out["simulated"] = out["baseline"] - out["net"]
+    except (KeyError, ValueError, TypeError, AttributeError, IndexError) as e:
+        out["errors"].append(str(e) if isinstance(e, Refused) else "schema")
+    return out
+
+def window(p, pin, read):
+    data = unpack(p, pin, WINDOW)
+    fields(data, "merges index" + (" previous" if "previous" in data else ""))
+    start, end, cutoff = bounds(p)
+    need(p["observed"] >= cutoff, "cutoff")
+    merges = {x["M"]: x["merged_at"] for x in unique(data["merges"], "M") if start <= x["merged_at"] < end}
+    need(merges.keys() == data["index"].keys(), "index")
+    reports, costs, gaps, groups = [], [], {}, {}
+    for mid, at in merges.items():
+        need(oid(mid) and type(at) is int, "merge")
+        key = data["index"][mid]
+        if key is None:
+            gaps[mid] = "no_ci"
+            continue
+        result = read(key)
+        lock = read(result["decision"])
+        need(digest(audit(lock, result["decision"], result["snapshot"], result["actual"])) == key
+             and result["snapshot"]["observed"] <= p["observed"], "replay")
+        need(result["phase"] == "audit" and (mid, at) == (result["M"], result["time"])
+             and bounds(lock["snapshot"]) == bounds(p), "index")
+        reports.append(result)
+        costs.extend(result["costs"])
+        if result["red"]:
+            gaps[mid] = result["errors"]
+        else:
+            env = lock["snapshot"]["records"]["source"]["records"]["merge"]["env"]
+            group = groups.setdefault(digest(env), dict(env=env, baseline=0, simulated=0, net=0))
+            for metric in ("baseline", "simulated", "net"):
+                group[metric] += result[metric]
+    need(len(unique(costs, "run attempt")) == len(costs), "duplicate")
+    seconds = [s for item in costs for s in item["seconds"].values()]
+    valid = bool(merges) and not gaps
+    net = sum(r["net"] for r in reports) if valid else None
+    delta = None
+    if "previous" in data:
+        old = read(data["previous"])
+        need(old["phase"] == "window" and bounds(old["snapshot"]) == bounds(p)
+             and old["snapshot"]["observed"] < p["observed"], "previous")
+        delta = sum(seconds) - old["lower_seconds"]
+    return dict(schema=SHADOW, phase="window", snapshot=p, current_policy="giu_ci_master", merges=len(merges),
+                groups=groups if valid else None, delta_seconds=delta, jobs=sum(i["jobs"] for i in costs),
+                runs=len({r["run"] for r in costs}), attempts=len(costs), gaps=gaps,
+                coverage=1 - len(gaps) / len(merges) if merges else None, lower_seconds=sum(seconds),
+                minutes=sum(seconds) / 60 if valid else None, gross=sum(r["gross"] for r in reports),
+                net=net, review=valid and net > 0, known=valid)
+
+def shadow_io(mode, pin, folder, mirror, *keys, stream):
+    """SCHEMA PIN DIR1 DIR2 [LOCK_PIN]. Caller provisions independent durable roots."""
+    from tempfile import gettempdir
+    roots = folder, Path(mirror).resolve(strict=True)
+    for root in roots:
+        need(root.is_dir() and not root.is_relative_to(Path(gettempdir()).resolve())
+             and not any((d / ".git").exists() or d.name.lower() in ("cache", ".cache")
+                         for d in (root, *root.parents)), "durability")
+    need(not any(a.is_relative_to(b) for a, b in (roots, roots[::-1]))
+         and not roots[1].is_relative_to(Path(__file__).resolve().parents[1]), "output")
+    need(len(keys) == int(mode == AUDIT), "mode")
+    def copies(key, obj=None):
+        need(oid(key, 64), "index")
+        missing = []
+        for root in roots:
+            path, version = root / key, 0
+            while path.exists():
+                need(path.is_file() and not path.is_symlink(), "output")
+                try:
+                    value = json.loads(path.read_text("utf-8"))
+                    if digest(value) == key:
+                        obj = value
+                        break
+                except (OSError, ValueError):
+                    pass
+                version += 1
+                path = root / f"{key}.repair{version}"
+            else:
+                missing.append(path)
+        need(obj is not None, "lost")
+        for path in missing:
+            with path.open("x", encoding="utf-8") as f:
+                json.dump(obj, f, sort_keys=True)
+            path.chmod(0o400)
+            need(digest(json.loads(path.read_text("utf-8"))) == key, "readback")
+        return obj
+    lock = copies(keys[0]) if keys else None
+    if keys:
+        need(lock["phase"] == "lock" and digest(forecast(lock["snapshot"], digest(lock["snapshot"]))) == keys[0], "decision")
+    p = json.load(stream)
+    if mode == SHADOW:
+        result = forecast(p, pin)
+    elif mode == AUDIT:
+        result = audit(lock, keys[0], p, pin)
+    else:
+        result = window(p, pin, copies)
+    key = digest(result)
+    copies(key, result)
+    return folder / key, result.get("known", not result.get("red"))
+
+
 def selftest():
     need(__debug__, "assertions required")
     b, h, sha, tree, c, d, other = [v * 40 for v in "abcdef1"]
@@ -701,10 +967,141 @@ def selftest():
             assert invoke(p)[1] is True
             assert invoke(p, "unreadable")[1] is False
     print("PASS r01_p2004 r02_p2004 r03_p2004 r04_p2004 r05_p2004 r06_xep_hang r07_thieu r08_nguon")
+    start, end, cutoff = DAY, 29 * DAY, 36 * DAY
+    pure = dict(logic, yaml="pure", uses_diff=False)
+    k = digest(pure)
+    contract = dict(steps=["setup", "test", "post"], tools="py", mode="LAND", seed=1, flags="-B", command="test",
+                    tests=["unit"], shard=1, inputs=tree, outputs=token, cache="off", artifact=digest(None),
+                    permissions="read", trust="isolated", runner=m["env"], reads=[], effects=[])
+    def pack(schema, at, **items):
+        return dict(package(schema, **items), start=start, end=end, observed=at)
+    def sample(i, n, when, duration, push=False, state="success", checkout=c, held=False):
+        r = run(i, n, end if push and n > 1 else when, when + 2, when + 2 + duration, state, checkout, push, job_logic=pure)
+        j = r["jobs"][0]
+        j["seconds"] = duration
+        if held:
+            extra = deepcopy(j)
+            extra.update(job=5, check=6, logic=logic, seconds=4)
+            extra["gate"][1] = 6
+            extra["evidence"]["gate"][2] = digest(extra["gate"])
+            r["jobs"].append(extra)
+        for job in r["jobs"]:
+            for e in job["evidence"].values():
+                e[:2] = e[0].replace("/job/3", "/job/" + str(job["job"])), r["finished"]
+        return r
+    def blind(when=end-1, runs=None, held=False, allow=True, target=contract, at=None, diff=b, **changes):
+        plan = [pure, logic] if held else [pure]
+        merge = dict(m, time=when, decision=when + 1, diff=diff)
+        src = pack(SOURCE, when, merge=merge, plan=plan, runs=runs or [sample(1, 1, 500, 5, held=held)])
+        review = dict(source=contract, target=target, review=token, executed=digest(contract), portable=True, at=at or when)
+        data = dict(source=src, full=[digest(plan)]*2, contracts={digest(l): review for l in plan}, cost=1)
+        if allow:
+            data["allowlist"] = [k]
+        obj = pack(SHADOW, when, **dict(data, **changes))
+        return forecast(obj, digest(obj))
+    def post(lock, *runs, fees=None, requested=None):
+        times = []
+        for r in runs:
+            clocks = {str(j["job"]): [r["started"], r["started"] + j["seconds"]] for j in r["jobs"]}
+            times.append(dict(run=r["run"], attempt=r["attempt"], jobs=clocks, logged=r["finished"],
+                              requested=(requested or {}).get(r["attempt"], r["started"] - 2)))
+        actual = pack(ACTUAL, cutoff+200, M=sha, runs=runs, m8=None, receipt=digest(lock["screen"]))
+        obj = pack(AUDIT, cutoff+200, decision=digest(lock), actual=actual, attempts=times, observed_contracts={k:digest(contract)},
+                   fees=dict.fromkeys(FEES, 1) if fees is None else fees, incidents=[],
+                   resources=dict(source="fixture", cpu_seconds=None, peak_ram=None, disk=None, elapsed=None,
+                                  review_tokens=None, measurement=None, experiment=None, billed=None))
+        return audit(lock, digest(lock), obj, digest(obj))
+    lock = blind()
+    key = digest(lock)
+    push = sample(3, 1, end, 120, True)
+    retry = sample(3, 2, end+200, 60, True)
+    assert lock["candidates"] == 1 and not lock["rows"][k]["exact"]
+    for change in (dict(reads=["ref"]), dict(reads=["SHA"]), dict(permissions="write"), dict(runner=["new"]),
+                   dict(mode="WORKER"), dict(artifact=token)):
+        assert blind(target=dict(contract, **change))["candidates"] == 0
+    assert blind(full=[])["candidates"] is None
+    assert not blind(runs=[alter(sample(1, 1, 500, 5), "gate", 4, "")])["known"]
+    assert post(lock, sample(3, 1, end, 120, True, "failed"), retry)["red"] and digest(lock) == key
+    print("PASS r01_p2007")
+    both = blind(held=True)
+    two = sample(3, 1, end, 120, True, held=True)
+    two["jobs"].append(two["jobs"][0])
+    expensive = post(both, two, retry, fees=dict(dict.fromkeys(FEES, 1), fallback=130))
+    assert expensive["net"] == -15 and sum(sum(i["seconds"].values()) for i in expensive["costs"]) == 184
+    missing = post(lock, push, fees={})
+    assert missing["gross"] == 120 and missing["net"] is None
+    with TemporaryDirectory() as left, TemporaryDirectory() as right, patch("tempfile.gettempdir", return_value=folder):
+        def save(obj, *keys):
+            return offline(obj["schema"], digest(obj), left, right, *keys, stream=StringIO(json.dumps(obj)))
+        with TemporaryDirectory(dir=Path(left).parent) as scratch:
+            branch = Path(scratch, "branch")
+            branch.write_text(json.dumps(lock["snapshot"]))
+            path, passed = save(json.loads(branch.read_text()))
+            branch.unlink()
+        assert not Path(scratch).exists()
+        assert passed and path.name == key
+        def corrupt(file):
+            file.chmod(0o600)
+            file.write_text("{}")
+        corrupt(path)
+        result = post(lock, push, retry, sample(3, 3, cutoff, 30, True))
+        saved, passed = save(result["snapshot"], key)
+        assert passed and saved.name == digest(result) and json.loads(Path(left, key+".repair1").read_text()) == lock
+        def period(index, merges):
+            return pack(WINDOW, cutoff+200, merges=[dict(M=x, merged_at=t) for x, t in merges], index=index)
+        index = {sha:saved.name}
+        cohort = [(sha, end-1), (d, end)]
+        summary, passed = save(period(index, cohort))
+        book = json.loads(summary.read_text())
+        for file in (Path(left, key+".repair1"), Path(right, key)):
+            corrupt(file)
+        with TestCase().assertRaisesRegex(Refused, "lost"):
+            save(period(index, cohort))
+        with TestCase().assertRaisesRegex(Refused, "index"):
+            save(period({}, cohort))
+    print("PASS r02_p2007")
+    assert passed and book["merges"] == 1 and book["lower_seconds"] == 180 and book["gross"] == 120
+    assert book["attempts"] == 2 and book["net"] == 114 and result["appendix"] == [[3, 3, cutoff]]
+    pending = dict(sample(3, 3, cutoff-10, 30, True), finished=None, state="running")
+    assert post(lock, push, retry, pending)["net"] is None
+    assert post(lock, retry)["gross"] == 0
+    assert post(lock, push, sample(4, 1, end, 120, True))["net"] is None
+    extra_run = post(lock, push, retry, sample(4, 1, end+400, 30, True))
+    assert extra_run["baseline"] == 210 and extra_run["gross"] == 120
+    assert blind(start)["known"] and not blind(end)["known"]
+    print("PASS r03_p2007")
+    broken = sample(1, 1, 500, 5)
+    del broken["jobs"][0]["evidence"]["run"]
+    assert not blind(runs=[broken])["known"] and not blind(at=end+1)["known"]
+    assert audit(lock, key, result["snapshot"], token)["red"] and key == digest(lock)
+    print("PASS r04_p2007")
+    for checkout in (sha, c):
+        held = blind(runs=[sample(1, 1, 500, 5, checkout=checkout)], allow=False)
+        assert held["rows"][k]["exact"] == (checkout == sha) and held["candidates"] == 0
+        assert held["current_policy"] == "giu_ci_master" and not held["screen"]["transfer"]
+        assert held["screen"]["authorized"] == 0 and post(held, push)["gross"] == 0
+    print("PASS r05_p2007")
+    for state in ("failed", "skipped", "cancelled", "not_run", "owner_waived", "diff"):
+        latest = blind(diff=h, contracts={}) if state == "diff" else blind(
+            runs=[sample(1, 1, 500, 5), sample(2, 1, 600, 5, state=state)], contracts={})
+        assert latest["rows"][k]["reason"] == state and latest["candidates"] == 0
+        kept = post(latest, push, retry)
+        assert kept["red"] is False and kept["gross"] == 0 and kept["baseline"] == 180 and not kept["exact"]
+        assert kept["net"] == -sum(kept["snapshot"]["records"]["fees"].values()) and kept["simulated"] == 186
+        span = period({sha:digest(kept)}, cohort)
+        report = window(span, digest(span), {digest(latest):latest, digest(kept):kept}.__getitem__)
+        assert report["known"] and not report["gaps"] and report["net"] == kept["net"]
+    empty = period({sha:None}, [(sha, start)])
+    gap = window(empty, digest(empty), None)
+    assert gap["merges"] == 1 and gap["coverage"] == 0 and gap["gaps"][sha] == "no_ci" and gap["net"] is None
+    print("PASS r06_p2007")
 
 def offline(mode, pin, directory, *args, stream=sys.stdin):
     folder = Path(directory).resolve(strict=True)
     need(not folder.is_relative_to(Path(__file__).resolve().parents[1]), "output")
+    if mode in (SHADOW, AUDIT, WINDOW):
+        need(args, "mirror")
+        return shadow_io(mode, pin, folder, *args, stream=stream)
     need(mode == HISTORY or (mode in (SOURCE, ACTUAL) and len(args) == int(mode == ACTUAL)), "mode")
     def read(key):
         need(oid(key, 64), "pin")
@@ -732,8 +1129,12 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         selftest()
     elif len(sys.argv) >= 4:
-        path, passed = offline(*sys.argv[1:])
+        try:
+            path, passed = offline(*sys.argv[1:])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as e:
+            sys.exit(str(e) if isinstance(e, Refused) else "storage/schema")
         print(path.name)
         sys.exit(int(not passed))
     else:
-        sys.exit("--selftest | SCHEMA PIN OUTSIDE_DIR [RECEIPT_PIN ...] < package.json")
+        sys.exit("--selftest | SCHEMA PIN OUTSIDE_DIR [RECEIPT_PIN ...] < package.json\n"
+                 "p6_shadow.v1|p6_audit.v1|p6_window.v1 PIN DIR1 DIR2 [LOCK_PIN for audit] < package.json")

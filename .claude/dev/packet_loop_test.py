@@ -23136,6 +23136,7 @@ def _k2g_a4_pr_lich_su_hong(c):
         if not m._ten_nhanh_hop_le(ok): raise AssertionError(f"_ten_nhanh_hop_le từ chối {ok!r}")
     for prn in (0, -1): _k2g_chay(c, lambda x, w, h, p=prn: x.update(pr_num=p) if h else None, 2)
     _k2g_chay(c, lambda x, w, h: x.update(pr_lich_su={"repo": "o/r", "pr": 55, "head_branch": "pr", "pulls": {"total_count": 1, "items": x["pr_pulls"]}, "events": {"total_count": 0, "items": []}, "thua": 1}) if h else None, 12, "KHÔNG ĐO ĐƯỢC")
+    _k2g_chay(c, lambda x, w, h: x.update(pr_pulls_trang={"total_count": 2, "items": x["pr_pulls"]}) if h else None, 12, "KHÔNG ĐO ĐƯỢC")
     _k2g_chay(c, lambda x, w, h: x.update(pr_events_trang={"total_count": 2, "items": []}) if h else None, 12, "KHÔNG ĐO ĐƯỢC")
     _k2g_chay(c, lambda x, w, h: x.update(pr_events=[{"id": 1, "event": "labeled", "created_at": "2026-02-30T10:00:00Z"}]) if h else None, 12, "KHÔNG ĐO ĐƯỢC")
     _k2g_chay(c, lambda x, w, h: x["pr_pulls"].append({**x["pr_pulls"][0], "id": 56}) if h else None, 12, "KHÔNG ĐO ĐƯỢC")
@@ -23181,6 +23182,7 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
     ("bo_loc_event", 'r.get("event") != "pull_request" or ', "", "a1_dispatch_che_pr_do"),
     ("bo_duy_nhat_pr_mo", "if len(open_prs) != 1:", "if False:", "a2_da_pr_mo_va_prs_rong"),
     ("bo_t_run_sau_mo_pr", 'if t_run < pr_ctx["pr_created_at"]:', "if False:", "a2_run_truoc_mo_pr_co_lap"),
+    ("t_run_cung_giay_mo_pr", 'if t_run < pr_ctx["pr_created_at"]:', 'if t_run <= pr_ctx["pr_created_at"]:', "a2_nhanh_tai_dung_hop_le"),
     ("bo_pr_khac_da_dong_truoc_run", 'if any(t_cl >= t_run for t_cl in pr_ctx["other_closed_times"]):', "if False:", "a2_pr_khac_dong_sau_va_cung_giay_run"),
     ("pr_khac_dong_cung_giay", 'any(t_cl >= t_run for t_cl in pr_ctx["other_closed_times"])', 'any(t_cl > t_run for t_cl in pr_ctx["other_closed_times"])', "a2_pr_khac_dong_sau_va_cung_giay_run"),
     ("bo_chan_retarget", "if t_rt >= t_run:", "if False:", "a2_retarget_sau_va_cung_giay_run"),
@@ -23207,6 +23209,7 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
     ("bo_kiem_ten_nhanh", 'def _ten_nhanh_hop_le(ten) -> bool:\n    return (', 'def _ten_nhanh_hop_le(ten) -> bool:\n    return True or (', "a4_pr_lich_su_va_dau_vao_hong"),
     ("bo_fromisoformat_utc", "datetime.fromisoformat(s[:-1])", "pass", "a4_pr_lich_su_va_dau_vao_hong"),
     ("bo_tap_khoa_pr_lich_su", 'set(d) != {"repo", "pr", "head_branch", "pulls", "events"}', 'not ({"repo", "pr", "head_branch", "pulls", "events"} <= set(d))', "a4_pr_lich_su_va_dau_vao_hong"),
+    ("bo_trang_du_pr_pulls", '_trang_du(d["pulls"], "items", "--pr-lich-su pulls")', 'd["pulls"]["items"]', "a4_pr_lich_su_va_dau_vao_hong"),
     ("bo_trang_du_pr_lich_su", '_trang_du(d["events"], "items", "--pr-lich-su events")', 'd["events"]["items"]', "a4_pr_lich_su_va_dau_vao_hong"),
     ("b4_bo_loc_pr", "    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]\n    if not ung:", "    if not ung:", "a5_k2b_khong_nhan_dispatch_va_pr_khac"),
     ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan")]})

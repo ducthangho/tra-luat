@@ -21,3 +21,14 @@ ban thu, truoc va sau khi thay tag: True git x 3 0.1 giay
 # T4, T5: chua do
 # T7 quet_env.py tren ban thu: tong 48 go nham 0
 # T8 hop_le.py tren ban thu: 13/13 ok; tren ma nen: dang bare-true lam dung ca luot rc=3
+
+# ===== r2 (29-12-2026 UTC), nen 82cec991, ban thu ban-thu-r2.patch =====
+# T1 tren ma nen: m13n1..m13n9 nhu r1; m13n10 rc=0 XANH (khoa hanh vi san co; ban thu r1 lam no do)
+# T1 tren ban thu: 10/10 XANH
+# T2 tren ban thu
+CA 105 / 105
+DOT BIEN 267 / 267 TU KIEM 25 / 25
+[]
+# T3 tren ban thu: True git x 3 0.1 giay
+# T4, T5: chua do
+# T7: tong 48 go nham 0. T8: 13/13 ok

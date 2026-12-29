@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-CHI-TIN-MAY-CHU",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "16d00f06db4a93c3f188ada1469f265fb8c4c061340d5d970681827332d26a68",
+  "luc": "2026-12-29T09:38:14Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "neo-nguon-ref-may-chu",
+      "muc": "P2"
+    },
+    {
+      "id": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P2"
+    },
+    {
+      "id": "C03",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-nguon-ref-may-chu",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "finding_ids": [
+        "C02",
+        "C03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

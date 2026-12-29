@@ -1,0 +1,12 @@
+{"layout": "normal", "mode": "baseline", "rc": 0, "kept": true, "result": ["giu", "D5.4"], "probe_seen": false, "ok": true}
+{"layout": "normal", "mode": "trial", "rc": 0, "kept": true, "result": ["giu", "D5.4"], "probe_seen": false, "ok": true}
+{"layout": "normal", "mode": "identity_probe", "rc": 0, "kept": true, "result": ["giu", "D5.4"], "probe_seen": false, "ok": true}
+{"layout": "directory", "mode": "baseline", "rc": 0, "kept": true, "result": ["giu", "D5.4"], "probe_seen": false, "ok": true}
+{"layout": "directory", "mode": "trial", "rc": 0, "kept": false, "result": ["da_lam", null], "probe_seen": false, "ok": true}
+{"layout": "directory", "mode": "identity_probe", "rc": 3, "kept": true, "result": null, "probe_seen": true, "ok": true}
+{"layout": "gitfile", "mode": "baseline", "rc": 0, "kept": true, "result": ["giu", "D5.4"], "probe_seen": false, "ok": true}
+{"layout": "gitfile", "mode": "trial", "rc": 0, "kept": false, "result": ["da_lam", null], "probe_seen": false, "ok": true}
+{"layout": "gitfile", "mode": "identity_probe", "rc": 3, "kept": true, "result": null, "probe_seen": true, "ok": true}
+{"layout": "symlink", "mode": "baseline", "rc": 0, "kept": true, "result": ["giu", "D5.4"], "probe_seen": false, "ok": true}
+{"layout": "symlink", "mode": "trial", "rc": 0, "kept": false, "result": ["da_lam", null], "probe_seen": false, "ok": true}
+{"layout": "symlink", "mode": "identity_probe", "rc": 3, "kept": true, "result": null, "probe_seen": true, "ok": true}

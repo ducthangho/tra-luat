@@ -1,0 +1,5 @@
+{"kind": "ordinary", "rc": 0, "private_oid": "e7172e1952887a23e703aca30d53beda454f2de9", "server_has_oid": false, "result": ["giu", "D8.neo"], "literal_T5_red": false, "scoped_T5_red": false}
+{"kind": "kept", "rc": 0, "private_oid": "e7172e1952887a23e703aca30d53beda454f2de9", "server_has_oid": false, "result": ["giu", "D8.giu"], "literal_T5_red": true, "scoped_T5_red": false}
+{"kind": "linked", "rc": 0, "private_oid": "348dc21ee6600d19f009c593d21ffa5f865ba6d2", "server_has_oid": false, "result": ["giu", "D8.worktree"], "literal_T5_red": true, "scoped_T5_red": false}
+{"kind": "app", "rc": 0, "private_oid": "348dc21ee6600d19f009c593d21ffa5f865ba6d2", "server_has_oid": false, "result": ["giu", "D8.app"], "literal_T5_red": true, "scoped_T5_red": false}
+{"kind": "ordinary_mutant", "rc": 0, "private_oid": "348dc21ee6600d19f009c593d21ffa5f865ba6d2", "server_has_oid": false, "result": ["se_lam", null], "literal_T5_red": true, "scoped_T5_red": true}

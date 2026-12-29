@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-CHI-THEM-LY-DO-GIU",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "6674ea0d7bdd6358a2832c6822e832c38038d47b1f2b2c32acfd4e5f31a9695b",
+  "luc": "2026-12-29T17:40:59Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "C01",
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "muc": "P2"
+    },
+    {
+      "id": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "finding_ids": [
+        "C01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "finding_ids": [
+        "C02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-0f79cfc5/doi_chieu_c01.jsonl:1-5: bốn phản chứng cũ nay đều dừng rc=3 ở cả nền và r2, giữ c2/nhánh/sao lưu (script rc=0). Nhưng /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-0f79cfc5/phan_chung.jsonl:1-4 và /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-0f79cfc5/gitdir-phu-thuoc.jsonl:1-2: root lặp, alias, gitdir phụ thuộc đều cho nền rc=3, r2 rc=0 và r2 xoá thêm c2/nhánh/sao lưu. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-0f79cfc5/phan_chung_k8.jsonl:2-3: cả hai rc=0; nền xoá origin/master và giữ zzz, r2 giữ origin/master rồi xoá zzz. Đặt kiểm sau cùng của từng mục không bảo toàn trạng thái giữa các mục."
+    },
+    {
+      "finding_id_truoc": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-0f79cfc5/t4a.log:1-6: 6/6 đạt, script rc=0; ca hỏng trước lời gọi và không gọi đều rc=4, lỗi đặt kiểm sớm rc=3. Tuy nhiên /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-0f79cfc5/thu_thuoc_k8.jsonl:1: thước r2 trả rc=0, so=1, muc=1, vi_pham=[] trên phản chứng K8 mà áp dụng thật vi phạm P. /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/review-0f79cfc5/thu_thuoc_k8_applied.jsonl:1: đổi riêng phép so trong scratch sang ap=True/da_lam, khôi phục cùng trạng thái, thước trả rc=3 với mục xoá thêm nhanh_cuc_bo zzz; hai công cụ vẫn rc=0. Giới hạn lỗi sao lưu ở spec:129 không bao phủ ca này."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+{"root": "e105d0143aefe283af658507b2e4fc4dc2b6705a", "zzz": "c3d92401a3db78faef5bd0ab4441d44b3d065ba0", "local_origin_master": "230b0e3dc3a08e3bbfc2c38a5e3567de7fcb633c"}
+{"ban": "nen", "rc": 0, "alias_con": false, "zzz_con": true, "muc": [{"loai": "nhanh_cuc_bo", "dich": "origin/master", "sha": "230b0e3dc3a08e3bbfc2c38a5e3567de7fcb633c", "trang_thai": "da_lam", "ma": null, "ban_va": null, "ghi_chu": ""}], "stderr": ""}
+{"ban": "moi", "rc": 0, "alias_con": true, "zzz_con": false, "muc": [{"loai": "nhanh_cuc_bo", "dich": "zzz", "sha": "c3d92401a3db78faef5bd0ab4441d44b3d065ba0", "trang_thai": "da_lam", "ma": null, "ban_va": null, "ghi_chu": ""}], "stderr": ""}

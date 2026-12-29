@@ -725,7 +725,8 @@ def doi_chieu_aa(a, a_phay, neo_nguon, goi_ban_do=_KHONG_CO, man_ngoai=_KHONG_CO
                 if man.get("H") != neo_nguon["sha"]: loi.append("ban-do:sha-lech-nguon")
                 if man.get("van_tay_kiem_ke") != neo_nguon["dau_kiem_ke"]: loi.append("ban-do:kiem-ke-lech-nguon")
                 if man.get("lenh") != neo_nguon["lenh"]: loi.append("ban-do:lenh-lech-nguon")
-                if man.get("so_manh") != 8 or not isinstance(man.get("ca"), list) or set(man["ca"]) != ca_chuan: loi.append("ban-do:ca-lech-nguon")
+                ca = man.get("ca")
+                if man.get("so_manh") != 8 or not isinstance(ca, list) or not all(isinstance(c, str) for c in ca) or set(ca) != ca_chuan: loi.append("ban-do:ca-lech-nguon")
         else:
             loi.append("ban-do:khong-hop-le")
     loi += [f"a:{e}" for e in kiem_duong_du(a, neo_nguon)]
@@ -1345,11 +1346,17 @@ def r04_aa():
         with contextlib.redirect_stdout(buf):
             rc = main(["doi-chieu", "--a", str(t / "a.json"), "--a-phay", str(t / "ap.json"), "--neo-nguon", str(t / "neo.json"), "--goi", str(t / "goi.json")])
         _dam(rc == 0 and json.loads(buf.getvalue())["hop_le"], f"cli doi-chieu: {rc}")
-        for args, nhan in ((["--goi", str(t / "null.json")], "F03 --goi null"), (["--manifest", str(t / "null.json"), "--neo", str(t / "null.json")], "F10 thieu --goi")):
+        for idx_f11, bad_el in enumerate(({}, [])):
+            g_f11 = json.loads(_chuan(goi)); g_f11["thanh_phan"]["manifest"]["ca"][0] = bad_el
+            r_f11 = doi_chieu_aa(a, ap, neo, goi_ban_do=g_f11)
+            _dam(not r_f11["hop_le"] and "ban-do:ca-lech-nguon" in r_f11["loi"], f"F11 api {bad_el}: {r_f11}")
+            (t / f"f11_{idx_f11}.json").write_bytes(_chuan(g_f11))
+        for args, nhan in ((["--goi", str(t / "null.json")], "F03 --goi null"), (["--manifest", str(t / "null.json"), "--neo", str(t / "null.json")], "F10 thieu --goi"),
+                           (["--goi", str(t / "f11_0.json")], "F11 ca[0]={}"), (["--goi", str(t / "f11_1.json")], "F11 ca[0]=[]")):
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
                 rc_bad = main(["doi-chieu", "--a", str(t / "a.json"), "--a-phay", str(t / "ap.json"), "--neo-nguon", str(t / "neo.json"), *args])
-            _dam(rc_bad == 1, f"{nhan} phai rc=1: {rc_bad}")
+            _dam(rc_bad == 1 and json.loads(buf.getvalue())["hop_le"] is False, f"{nhan} phai rc=1 va JSON hop_le=False: {rc_bad}")
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             rc = main(["luu", "--id", "cli-01", "--vao", str(t / "goi.json"), "--kho1", str(t / "k1"), "--kho2", str(t / "k2")])

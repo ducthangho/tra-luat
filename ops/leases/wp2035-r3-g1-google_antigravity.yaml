@@ -15,7 +15,7 @@ executor: google_antigravity
 provider: google_antigravity
 model_family: gemini
 execution_surface: antigravity
-transport: machine/cloud
+transport: machine/local
 environment: cloud
 reviewer: codex
 reviewer_model_family: openai

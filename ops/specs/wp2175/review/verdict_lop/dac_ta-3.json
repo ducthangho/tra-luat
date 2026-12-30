@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2175",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "34013eccdfc5ff8d76e66feb3350cec6b861e09ecd22867fa9b46d5ece4af695",
+  "luc": "2026-12-30T10:36:06Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2175/review/rv3/VERDICT.md (sha256 e670e6c89b6648327136f3682106603fcb72f139bc0ad6a42ee9da775a7ba830; launcher run eaa9f099 tren Desktop, rc 0)",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "VERDICT.md luot 3, muc DOI CHIEU, dong F04 (muc P3, phan 3a o E2b)"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, muc DOI CHIEU, dong F07 (3/3 diem P3 da dong)"
+    }
+  ]
+}

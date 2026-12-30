@@ -42,8 +42,8 @@ granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2167#issue
 leased_at_utc: '2026-12-30T11:23:54Z'
 heartbeat_at: '2026-12-30T11:23:54Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-31T11:23:54Z'
-lease_expires_at_utc: '2026-12-31T11:23:54Z'
+lease_until: '2026-12-30T13:47:49Z'
+lease_expires_at_utc: '2026-12-30T13:47:49Z'
 max_run_minutes: 240
 packet_attempt: 2
 depends_on: []

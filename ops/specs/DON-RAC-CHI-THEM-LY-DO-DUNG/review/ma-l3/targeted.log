@@ -1,0 +1,47 @@
+{"kind": "case", "name": "y04_ngay_cua_dung_sha", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162a_bien_moi_truong_doi_kho", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162b_guong_khong_phai_cua_no", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162c_guong_co_thu_la", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162d_git_doc_dung_thu_muc", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162e_doi_tuong_khong_phai_commit", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162f_ref_rieng_cua_worktree", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162g_nhanh_cuc_bo_hoi_ca_guong", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162i_ma_cu_dung_thi_van_dung", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "r2162h_kho_chinh_hong", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "m18a_doi_ten_cho_va_chay_kho", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "m18b_loi_doi_ten_va_khoi_phuc", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "m18c_bien_15_ngay_va_ten_cho_hong", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "m18d_sua_luc_cho_do_lai_d8", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "m18e_xoa_sau_cho_va_sao_luu_90_ngay", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "m18f_giu_va_packet_voi_thu_muc_cho", "rc": 0, "out": "", "ok": true}
+{"kind": "case", "name": "m18g_thuong_khong_cho_va_nhanh_wt_cho", "rc": 0, "out": "", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_kiem_moi_truong", "classification": "GIET", "want": "GIET", "out": "DO:r2162a_bien_moi_truong_doi_kho:['GIT_INDEX_FILE']: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_namespace", "classification": "GIET", "want": "GIET", "out": "DO:r2162a_bien_moi_truong_doi_kho:['GIT_NAMESPACE']: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_cam_ca_cau_hinh", "classification": "GIET", "want": "GIET", "out": "DO:r2162a_bien_moi_truong_doi_kho:dừng vì biến không đổi kho: DỪNG [2]: môi trường có GIT_CONFIG_COUNT: git có thể đọc kho khác; bỏ các biến này rồi chạy lại", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_kiem_guong_dung_kho", "classification": "GIET", "want": "GIET", "out": "DO:r2162b_guong_khong_phai_cua_no:thu_muc: fetch của gương ghi vào kho khác", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_kiem_guong", "classification": "GIET", "want": "GIET", "out": "DO:r2162c_guong_co_thu_la:ref_du: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_ref_la", "classification": "GIET", "want": "GIET", "out": "DO:r2162c_guong_co_thu_la:ref_du: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_ref_la_thieu_gach", "classification": "GIET", "want": "GIET", "out": "DO:r2162c_guong_co_thu_la:ref_goc_tags: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_head_roi", "classification": "GIET", "want": "GIET", "out": "DO:r2162c_guong_co_thu_la:head_roi: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_grafts", "classification": "GIET", "want": "GIET", "out": "DO:r2162c_guong_co_thu_la:grafts: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_kiem_thu_muc", "classification": "GIET", "want": "GIET", "out": "DO:r2162d_git_doc_dung_thu_muc:: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_tin_gitdir_git_bao", "classification": "GIET", "want": "GIET", "out": "DO:r2162d_git_doc_dung_thu_muc:: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_khong_xet_kieu", "classification": "GIET", "want": "GIET", "out": "DO:r2162e_doi_tuong_khong_phai_commit:[('-am', 'x', 't', 'origin/x')]: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_ref_rieng", "classification": "GIET", "want": "GIET", "out": "DO:r2162f_ref_rieng_cua_worktree:refs/worktree/a: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_hoi_lich_su", "classification": "GIET", "want": "GIET", "out": "DO:r2162f_ref_rieng_cua_worktree:refs/worktree/a: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_hoi_som", "classification": "GIET", "want": "GIET", "out": "DO:r2162i_ma_cu_dung_thi_van_dung:tag_tro_cay: rc=0, còn [True, False, False, False]", "ok": true}
+{"kind": "mutation", "name": "r2162_nhanh_cb_bo_hoi_guong", "classification": "GIET", "want": "GIET", "out": "DO:r2162g_nhanh_cuc_bo_hoi_ca_guong:che: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_nhanh_cb_giu_roi_di_tiep", "classification": "GIET", "want": "GIET", "out": "DO:r2162g_nhanh_cuc_bo_hoi_ca_guong:che: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_thu_muc_giu_roi_di_tiep", "classification": "GIET", "want": "GIET", "out": "DO:r2162e_doi_tuong_khong_phai_commit:[('-am', 'x', 't', 'origin/x')]: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_kiem_ca_luot_doi_ten", "classification": "GIET", "want": "GIET", "out": "DO:m18a_doi_ten_cho_va_chay_kho:rc=3 mong 0: DỪNG [3]: /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/don_rac_t_uimp785n/wt_a: commit 53039e5e49fa0f358f65d133ae96032ec3517837 chỉ có ở máy; đẩy nó lên máy chủ, xoá ref của nó, hay chuyển thư mục đi rồi chạy lại", "ok": true}
+{"kind": "mutation", "name": "r2162_khong_kiem_luot_xoa", "classification": "GIET", "want": "GIET", "out": "DO:r2162e_doi_tuong_khong_phai_commit:[('-am', 'x', 't', 'origin/x')]: lượt không dừng", "ok": true}
+{"kind": "mutation", "name": "r2162_bo_kiem_kho_chinh", "classification": "GIET", "want": "GIET", "out": "DO:r2162h_kho_chinh_hong:xoá nhánh của kho chứa --kho", "ok": true}
+{"kind": "control", "name": "r2162_vo_can_luon_moi_c", "classification": "TIN_DUNG_GIA", "want": "TIN_DUNG_GIA", "out": "HONG:r2162c_guong_co_thu_la:RuntimeError: lỗi vô can: clone chưa có gì riêng đã không qua chốt", "ok": true}
+{"kind": "control", "name": "r2162_vo_can_rc_sau_bien_nhan_c", "classification": "TIN_DUNG_GIA", "want": "TIN_DUNG_GIA", "out": "HONG:r2162c_guong_co_thu_la:RuntimeError: lỗi vô can: clone chưa có gì riêng đã không qua chốt", "ok": true}
+{"kind": "control", "name": "r2162_vo_can_luon_moi_d", "classification": "TIN_DUNG_GIA", "want": "TIN_DUNG_GIA", "out": "HONG:r2162d_git_doc_dung_thu_muc:RuntimeError: lỗi vô can: clone chưa có gì riêng đã không qua chốt", "ok": true}
+{"kind": "control", "name": "r2162_vo_can_rc_sau_bien_nhan_d", "classification": "TIN_DUNG_GIA", "want": "TIN_DUNG_GIA", "out": "HONG:r2162d_git_doc_dung_thu_muc:RuntimeError: lỗi vô can: clone chưa có gì riêng đã không qua chốt", "ok": true}
+{"kind": "control", "name": "r2162_vo_can_luon_moi_e", "classification": "TIN_DUNG_GIA", "want": "TIN_DUNG_GIA", "out": "HONG:r2162e_doi_tuong_khong_phai_commit:RuntimeError: lỗi vô can: clone chưa có gì riêng đã không qua chốt", "ok": true}
+{"kind": "control", "name": "r2162_vo_can_rc_sau_bien_nhan_e", "classification": "TIN_DUNG_GIA", "want": "TIN_DUNG_GIA", "out": "HONG:r2162e_doi_tuong_khong_phai_commit:RuntimeError: lỗi vô can: clone chưa có gì riêng đã không qua chốt", "ok": true}
+{"kind": "control", "name": "r2162_vo_can_luon_moi_f", "classification": "TIN_DUNG_GIA", "want": "TIN_DUNG_GIA", "out": "HONG:r2162f_ref_rieng_cua_worktree:RuntimeError: lỗi vô can: clone chưa có gì riêng đã không qua chốt", "ok": true}
+{"kind": "control", "name": "r2162_vo_can_rc_sau_bien_nhan_f", "classification": "TIN_DUNG_GIA", "want": "TIN_DUNG_GIA", "out": "HONG:r2162f_ref_rieng_cua_worktree:RuntimeError: lỗi vô can: clone chưa có gì riêng đã không qua chốt", "ok": true}
+SUMMARY 46 46

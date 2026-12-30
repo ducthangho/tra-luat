@@ -1,0 +1,13 @@
+ok  clone truoc nguong con 
+ok  clone sau nguong xoa 
+ok  clone_cho truoc nguong con 
+ok  clone_cho sau nguong xoa 
+ok  cho_xoa truoc nguong con 
+ok  cho_xoa sau nguong xoa 
+ok  thuong truoc nguong con 
+ok  thuong sau nguong xoa 
+ok  sao_luu truoc nguong con 
+ok  sao_luu sau nguong xoa 
+ok  lease truoc nguong con 
+ok  lease sau nguong xoa 
+rc=0

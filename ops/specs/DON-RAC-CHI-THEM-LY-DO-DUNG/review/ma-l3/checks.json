@@ -1,0 +1,101 @@
+[
+  {
+    "command": [
+      "git",
+      "diff",
+      "--check",
+      "9dbca2751c5aef61d3ad2f127313a064a1f289ab",
+      "HEAD"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--select",
+      "F",
+      "ops/don_rac.py",
+      "ops/don_rac_test.py"
+    ],
+    "rc": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "python3",
+      ".claude/dev/packet_loop.py",
+      "doctrine-scan",
+      "--root",
+      "."
+    ],
+    "rc": 0,
+    "stdout": "doctrine-scan: sạch — đã quét 21 tệp, 0 chỗ chép doctrine\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "python3",
+      ".claude/dev/packet_loop.py",
+      "adr-song",
+      "--root",
+      "."
+    ],
+    "rc": 0,
+    "stdout": "adr-song: sạch — 72 ADR trên đĩa, 72 dòng trong §20, khớp 1–1 (tha thiếu trạng thái: ['0016'])\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "--no-optional-locks",
+      "diff",
+      "--exit-code"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "--no-optional-locks",
+      "diff",
+      "--cached",
+      "--exit-code"
+    ],
+    "rc": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD",
+      "HEAD^{tree}"
+    ],
+    "rc": 0,
+    "stdout": "287fb35560af55962bd53a344800e33770422dfb\n2dd9be803ffdd86dee580ca05d32c10f1bd5721c\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "git",
+      "--no-optional-locks",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=all",
+      "--ignored=matching"
+    ],
+    "rc": 0,
+    "stdout": "!! .claude/dev/__pycache__/\n!! .codex/\n",
+    "stderr": ""
+  }
+]

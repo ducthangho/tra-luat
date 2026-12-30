@@ -1,0 +1,100 @@
+[
+  {
+    "name": "r2162g_nhanh_cuc_bo_hoi_ca_guong",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/do_don_dieu.py",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/thu/ops",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/nen/don_rac.py",
+      "--con",
+      "r2162g_nhanh_cuc_bo_hoi_ca_guong"
+    ],
+    "rc": 0,
+    "measure": [
+      {
+        "giong": 1,
+        "dung_som": 2,
+        "luot_ap_dung": 3,
+        "viec_xoa": 4
+      },
+      [],
+      [],
+      {
+        "r2162g_nhanh_cuc_bo_hoi_ca_guong": [
+          "giong",
+          "dung_som",
+          "dung_som"
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "name": "r2162i_ma_cu_dung_thi_van_dung",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/do_don_dieu.py",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/thu/ops",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/nen/don_rac.py",
+      "--con",
+      "r2162i_ma_cu_dung_thi_van_dung"
+    ],
+    "rc": 0,
+    "measure": [
+      {
+        "giong": 8,
+        "dung_som": 0,
+        "luot_ap_dung": 4,
+        "viec_xoa": 31
+      },
+      [],
+      [],
+      {
+        "r2162i_ma_cu_dung_thi_van_dung": [
+          "giong",
+          "giong",
+          "giong",
+          "giong",
+          "giong",
+          "giong",
+          "giong",
+          "giong"
+        ]
+      }
+    ],
+    "ok": true
+  },
+  {
+    "name": "m18a_doi_ten_cho_va_chay_kho",
+    "command": [
+      "/usr/local/bin/python3",
+      "-B",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/do_don_dieu.py",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/thu/ops",
+      "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/e8bdc01f/nen/don_rac.py",
+      "--con",
+      "m18a_doi_ten_cho_va_chay_kho"
+    ],
+    "rc": 0,
+    "measure": [
+      {
+        "giong": 3,
+        "dung_som": 0,
+        "luot_ap_dung": 2,
+        "viec_xoa": 40
+      },
+      [],
+      [],
+      {
+        "m18a_doi_ten_cho_va_chay_kho": [
+          "giong",
+          "giong",
+          "giong"
+        ]
+      }
+    ],
+    "ok": true
+  }
+]

@@ -1,0 +1,119 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2176",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "44911ec56cb16a0c04644c6164f7977592f7bec82b871c25416293faa493ea49",
+  "luc": "2026-12-30T11:55:19Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2176 dac_ta luot 2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P1"
+    },
+    {
+      "id": "F07",
+      "class_slug": "lien-ket-mission",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P1"
+    },
+    {
+      "id": "F09",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F10",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "boqua-thieu-nguon",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [
+        "F06",
+        "F08",
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "lien-ket-mission",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên T, M.chay với ba đột biến đăng ký trùng root, goc.mkdir() ném CliSapDo hoặc RuntimeError và một đối chứng sản phẩm trả rc 1, TỔNG 3 lỗi. Cả ba đều là TÍN DỤNG GIẢ. Đột biến BoQua trần thật vẫn in ok trong A3."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy t2114_doi_chung_ve_cli và thay return DOI_CHUNG_KHONG_CLI bằng return (). M.chay trả rc 0, cả hai in 3 đối chứng khác họ còn sống. Trên T, bỏ 5 đối chứng r1187 hoặc 2 đối chứng m1174 trong kết quả đều rc 1 và nêu đủ tên."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "boqua-thieu-nguon",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Linux, chay_suite cho luong_canonical_chay_that trả BoQua, __cause__ None, phân hạng BO_QUA. Dòng 88 đã ghi ngoại lệ theo nền. cham2176_boqua đạt cả ma trận 6 họ × 7 kiểu ném, B chỉ thêm ca bị đỏ."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự thay điều kiện thành == 2, giới hạn kiểm ở bộ lọc một tên, hoặc chấp nhận not ex.__suppress_context__. Chạy lại 6 ca ghi Chot2176 lần lượt ở bộ 9, bộ 2 và BoQua tran. Ba t2176 tương ứng đều bị giết, rc 0."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "M.chay với 13 tên cũ vẫn in 13 ok rồi rc 1, đếm 0 lượt sản phẩm. Chạy đúng do.py ca tại dòng 117 trên T trả rc 0, nền 6/6, bỏ qua 0, đúng 22 dòng đột biến ok gồm 18 t2176, ba tên đổi màu và đối chứng sản phẩm."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "_cham_mot2176 trả rc 1 với ba chữ ký khác nhau cho cùng ID. Log nhỏ đổi chữ ký trả 1, cùng đỏ trả 3, mất dòng trả 2. Nhưng doc bỏ qua MẢNH và rc cuối. Bỏ hai CA_DAI trong phép thử tập trung cho TỔNG ĐẠT rồi 0/2 ca, rc 1. Log nhỏ như vậy hoặc cắt sau TỔNG đều được so nhận rc 0. Trên đủ tên sau khi chỉ cho regex đọc dấu gạch nối trong bộ nhớ cũng rc 0. Hai tên #2177 đỏ cùng chữ ký ba lần mỗi bên."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "lien-ket-mission",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "PyYAML đọc trường mission_issue ở dòng 11 thành None. §3.2 dòng 229 yêu cầu số. Đã đối chiếu tiền lệ wp1978 có lease null và phê duyệt riêng. Chưa thấy căn cứ cho phép ngoại lệ riêng của wp2176 trong hồ sơ được giao. H1 qua _spec_merge chỉ kiểm định danh và băm."
+    }
+  ]
+}

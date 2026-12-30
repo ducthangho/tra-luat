@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
-index c4a464e..6bc983c 100644
+index c4a464e..5df9fc7 100644
 --- a/.claude/dev/packet_loop_test.py
 +++ b/.claude/dev/packet_loop_test.py
 @@ -3990,7 +3990,7 @@ MUTANTS = {
@@ -106,7 +106,7 @@ index c4a464e..6bc983c 100644
          ("bo_dau", "            if _DS_DAU: " + "ket[ten]", "            if False: ket[ten]"), ("dau_chi_khi_do", "            if _DS_DAU: " + "ket[ten]", "            if _DS_DAU and ket.get(ten) is not None: ket[ten]"),
          ("dau_khong_xoa", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', '_DS_DAU, ([] if _DS_DAU is None else _DS_DAU) if ten.startswith("ds1899_") else None'), ("khong_tra_lai", "            _DS_DAU " + "= cu_ds\n", "            pass\n"), ("canh_moi_ho", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', "_DS_DAU, []"),
          ("doi_chung_ve_cli", "        return DOI_CHUNG_" + "KHONG_CLI\n", "        return DOI_CHUNG_DOCTRINE\n"),
-@@ -23214,5 +23220,198 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
+@@ -23214,5 +23220,212 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
      ("b4_bo_loc_pr", "    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]\n    if not ung:", "    if not ung:", "a5_k2b_khong_nhan_dispatch_va_pr_khac"),
      ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan")]})
  
@@ -247,8 +247,8 @@ index c4a464e..6bc983c 100644
 +        _doi2176(duoc is doi, f"kết quả lồng {i}: đòi {doi}, được {duoc}")
 +
 +
-+def _cham_mot2176(ket_mut):
-+    """`_legacy_main` thật với một ca nền xanh, một đột biến và kết quả đột biến cho sẵn: (rc, số lỗi, đầu ra).
++def _cham_mot2176(ket_mut, ten_mut="dot2176", dich=("ca_dich",)):
++    """`_legacy_main` thật với ca nền xanh, một đột biến và kết quả đột biến cho sẵn: (rc, số lỗi, đầu ra, tập ca đã đòi chạy).
 +
 +    Module đột biến ở đây NÓI DỐI: tự khai không có đối chứng nào và mọi kết quả đều là GIẾT. Bộ chấm không được hỏi nó."""
 +    import contextlib
@@ -256,27 +256,38 @@ index c4a464e..6bc983c 100644
 +    import types
 +    from unittest import mock
 +    dau = CANONICAL.read_text(encoding="utf-8").splitlines()[0]
-+    ra = io.StringIO()
-+    doi = dict(CASES=[("ca_dich", None)], MUTANTS={"dot2176": (dau, dau, ["ca_dich"])}, LOP_LACH=[], LOP_BAT_OAN=[], ANH_XA_LOP_BAT_OAN={},
-+               _WP1174_MAIN_REQUIRED=set(), chay_suite=lambda script, tmp, chi_chay=None: {"ca_dich": None} if chi_chay is None else dict(ket_mut))
++    ra, doi_chay = io.StringIO(), []
++
++    def gia(script, tmp, chi_chay=None):
++        if chi_chay is None:
++            return dict.fromkeys(dich)
++        doi_chay.append(set(chi_chay))
++        return dict(ket_mut)
++    doi = dict(CASES=[(t, None) for t in dich], MUTANTS={ten_mut: (dau, dau, list(dich))}, LOP_LACH=[], LOP_BAT_OAN=[], ANH_XA_LOP_BAT_OAN={},
++               _WP1174_MAIN_REQUIRED=set(), chay_suite=gia)
 +    doi_tra = types.SimpleNamespace(**{k: globals()[k] for k in ("HERE", "ROOT", "BoQua", "_TinDungGia", "CliSapDo")}, chay_suite=doi["chay_suite"], _phan_loai_giet=lambda v: "GIET",
 +                                    **dict.fromkeys(("_doi_chung_khac_ho", "_controls1187", "_controls1174"), lambda *a: ()))
 +    with mock.patch.dict(globals(), doi), mock.patch.dict(sys.modules, {__name__: doi_tra}):
 +        with contextlib.redirect_stdout(ra):
 +            rc = _legacy_main()
-+        return rc, globals()["_WP1174_LEGACY_FAILURE_COUNT"], ra.getvalue()
++        return rc, globals()["_WP1174_LEGACY_FAILURE_COUNT"], ra.getvalue(), doi_chay
 +
 +
 +def case_cham2176_ca_vang(c: Ctx):
-+    du = {"ca_dich": "Chot: x", **dict.fromkeys(DOI_CHUNG_DOCTRINE)}
-+    rc, so, ra = _cham_mot2176(du)
-+    _doi2176((rc, so) == (0, 0) and "  ok  dot2176 → giết 1 ca đích · 3 đối chứng" in ra, f"đủ ca thì xanh: rc={rc} số lỗi={so}\n{ra}")
-+    for vang in (["ca_dich"], [DOI_CHUNG_DOCTRINE[0]], [DOI_CHUNG_DOCTRINE[2]], ["ca_dich", *DOI_CHUNG_DOCTRINE]):
-+        rc, so, ra = _cham_mot2176({k: v for k, v in du.items() if k not in vang})
-+        _doi2176((rc, so) == (1, len(vang)) and "KHÔNG CÓ trong kết quả: " + repr(sorted(vang)) in ra, f"vắng {vang}: rc={rc} số lỗi={so}\n{ra}")
-+        _doi2176("  ok  dot2176" not in ra and "VẪN XANH" not in ra, f"vắng {vang}: không được báo ok hay VẪN XANH\n{ra}")
-+    rc, so, ra = _cham_mot2176({**du, "ca_dich": _TinDungGia("lý do 2176")})
-+    _doi2176((rc, so) == (1, 1) and "TÍN DỤNG GIẢ" in ra and "lý do 2176" in ra and "  ok  dot2176" not in ra, f"tín dụng giả phải đỏ kèm lý do: rc={rc} số lỗi={so}\n{ra}")
++    r1187 = ("r1187_spec_positive", "r1187_human_positive", "r1187_cli_human", "r1187_cli_transition", "r1187_docs_positive")
++    for ten_mut, dich, them in (("dot2176", ("ca_dich",), ()), ("dot2176", ("ca_dich", "ca_hai"), ()), ("r1187_dot2176", ("ca_dich",), r1187),
++                                ("m1174_secret_channel_dot2176", ("ca_dich",), ("wp1174_init_fresh", "wp1174_admission_wrong_scope"))):
++        doi_chung = (*DOI_CHUNG_DOCTRINE, *them)
++        du = {**dict.fromkeys(dich, "Chot: x"), **dict.fromkeys(doi_chung)}
++        rc, so, ra, chay = _cham_mot2176(du, ten_mut, dich)
++        _doi2176((rc, so) == (0, 0) and f"  ok  {ten_mut} → giết {len(dich)} ca đích · {len(doi_chung)} đối chứng" in ra, f"đủ ca thì xanh: rc={rc} số lỗi={so}\n{ra}")
++        _doi2176(chay == [set(du)], f"{ten_mut}: phải đòi chạy đúng ca đích và đối chứng gốc, được {chay}")
++        for vang in [[t] for t in du] + [list(du)]:
++            rc, so, ra, _ = _cham_mot2176({k: v for k, v in du.items() if k not in vang}, ten_mut, dich)
++            _doi2176((rc, so) == (1, len(vang)) and "KHÔNG CÓ trong kết quả: " + repr(sorted(vang)) in ra, f"{ten_mut} vắng {vang}: rc={rc} số lỗi={so}\n{ra}")
++            _doi2176(f"  ok  {ten_mut}" not in ra and "VẪN XANH" not in ra, f"{ten_mut} vắng {vang}: không được báo ok hay VẪN XANH\n{ra}")
++        rc, so, ra, _ = _cham_mot2176({**du, dich[-1]: _TinDungGia("lý do 2176")}, ten_mut, dich)
++        _doi2176((rc, so) == (1, 1) and "TÍN DỤNG GIẢ" in ra and "lý do 2176" in ra and f"  ok  {ten_mut}" not in ra, f"tín dụng giả phải đỏ kèm lý do: rc={rc} số lỗi={so}\n{ra}")
 +
 +
 +CASES += [(k[5:], _ca2176(f)) for k, f in list(globals().items()) if k.startswith("case_cham2176_")]
@@ -299,6 +310,9 @@ index c4a464e..6bc983c 100644
 +    "t2176_long_moi_do_la_chot": ("    if type(v) is _TinDungGia and " + 'v.startswith("BỎ QUA không có OSError"):', "    if v:", ["cham2176_ca_long"]),
 +    "t2176_long_moi_tin_dung_gia": ("    if type(v) is _TinDungGia and " + 'v.startswith("BỎ QUA không có OSError"):', "    if type(v) is _TinDungGia:", ["cham2176_ca_long"]),
 +    "t2176_doi_chung_tu_dot_bien": ("            doi_chung = _doi_chung" + "_khac_ho(phai_chet)", "            doi_chung = suite._doi_chung_khac_ho(phai_chet)", ["cham2176_ca_vang"]),
++    "t2176_doi_chung_1187_tu_dot_bien": (" + _controls" + "1187(ten_mut, phai_chet)", " + suite._controls1187(ten_mut, phai_chet)", ["cham2176_ca_vang"]),
++    "t2176_doi_chung_1174_tu_dot_bien": (" + _controls" + "1174(ten_mut, phai_chet)", " + suite._controls1174(ten_mut, phai_chet)", ["cham2176_ca_vang"]),
++    "t2176_vang_chi_mot_dich": ("            if vang:   " + "# #2176", "            if vang and len(phai_chet) == 1:   # #2176", ["cham2176_ca_vang"]),
 +    "t2176_phan_hang_tu_dot_bien": ("            hang = type(_phan_loai_giet)" + "(_phan_loai_giet.__code__, vars(suite))", "            hang = suite._phan_loai_giet", ["cham2176_ca_vang"]),
 +})
 +MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2176_")}

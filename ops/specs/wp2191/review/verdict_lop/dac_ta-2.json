@@ -1,0 +1,152 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2191",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "bfb58656f7c1594a0e9c37517388f86d1f0ab53e1ec2bb973f28efbec1e42746",
+  "luc": "2026-12-30T19:16:25Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "87fa5333740546b88aee2e603fb679c3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "muc": "P1"
+    },
+    {
+      "id": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P1"
+    },
+    {
+      "id": "F09",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ke-thua-lop",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Mô phỏng M1 qua _c1106 trên 60404e6. A13 và A14 cho rc 12, bỏ từng chốt cho 0. Với A2 và U là cha phụ đổi workflow, ghi U vào shallow, GIT_SHALLOW_FILE rỗng. Trước bước 0 Git báo false nhưng P sau bước 0 mất U. M1 cho 0, cùng fixture đọc nhất quán ngoài scope cho 12, bỏ shallow cho 12. GIT_DIR của clone có origin còn ở B cũng làm 12 thành 0."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "tap_trung_test.py đạt 17/17. Module thật trong bản sao mô phỏng M1, M2, A2 và A3, giữ 32 đột biến cũ đúng từng trường. Riêng k2g2156_bo_loc_event ném BoQua từ OSError ở đích. --ky-vong in HET_DO_SAN rồi ca=27 tin_dung=2 giu_mau=32 do_san=2 loi=0 rc=0. Module giả có BoQua thuộc bản harness đột biến cũng cho 0, cùng lỗi ở module gốc cho CU_SONG rc 1."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A12 cho 0, chỉ P cho 12. Tiêm đúng một lần từng vế A16 cho đúng bảy dòng lỗi K2, bỏ kiểm chuyển sang chặn thường cùng rc 12. Q thực có một đối số H..M sau rev-list, trái dòng 235. A18 giết cả bốn đột biến nhưng không bắt isinstance(ex, ChotWp2191) thay type(ex) is ChotWp2191. Thêm ca lớp con thì bắt được, tap_trung từ 1 về 0."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Trên bytes thật của _c1106, M3 nhận đúng dòng THIẾU của A3 và bắt đổi luồng. Mô phỏng A3 cho CLI con thoát 2 với hai luồng rỗng dưới đột biến, helper ném ChotWp2191 và tap_trung vẫn cấp tin_dung=1, rc 0. Thử TextIOWrapper CRLF để lại CR trong dòng khi tách LF. dat nhận cả dòng có miễn. Chưa chạy Windows."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Mô phỏng N4 với sáu context, hai workflow bắt sai attempt, run, liên kết khác tên, thiếu trang, trùng ID, sai PR. Job kiem-lease-pr trỏ check 405 thay 505 cùng tên và suite vẫn đạt. Check sai head, id lệch URL, có check mới hơn đỏ cũng đạt. _kiem_ci với sáu context thử nghiệm trả 12 từng ca. R2 numstat hai đầu cho 16 tệp hồ sơ so với 0 khi để trống, Ruff F841 tăng 3 lên 4."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Kiểm sáu log ở mục 9. Chỉ bốn có giờ cuối tệp. tap_trung_test.log và nen-r2.log có 18:57:13Z và 18:58:57Z ở dòng thứ ba từ cuối, sau đó là tổng và rc=0. Nguồn d1/d2 khớp wp2182 lượt 3. Hai băm hồ sơ r1 và giờ 18:47:29Z khớp comment 8231247579."
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A11 qua _c1106 với --base=merge-base(H,B), hai trường PR bằng B, origin/master=M trả rc 0, stderr rỗng, không miễn. Lệnh gộp và chỉ Q đều 12 chỉ thiếu K2 CI. Đổi riêng --base thành B trả 12 thiếu cả K0 và K6."
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "ke-thua-lop",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đếm theo lượt không approve của ba verdict wp2182 tại 3f968075255282e67b861eda6d61583ee4398310 và verdict wp2191 lượt 1. Đủ bảy lớp kế thừa, năm lớp tới lần 3. Đối chiếu hai chiều chín cặp slug và số lần với mục 7 cho hiệu rỗng. Đọc comment 8231254504 thấy đủ năm slug của lượt 1."
+    }
+  ]
+}

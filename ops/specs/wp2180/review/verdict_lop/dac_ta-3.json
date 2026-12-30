@@ -1,0 +1,100 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2180",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "c7e4ec658a77bfa3a119c7ae7a73fb5b7c04b96372e5f8385b682c8b14a7a419",
+  "luc": "2026-12-30T15:49:33Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2180 dac_ta luot 3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F07",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F13",
+      "class_slug": "acceptance-observation",
+      "muc": "P3"
+    },
+    {
+      "id": "F14",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F07",
+        "F12",
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đổi sorted(trung) thành sorted(trung)[:3] làm trung2180_ca_dang_ky đỏ bằng Chot2180 ngay khi nối đôi sổ thật gồm 2115 tên."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tạo cache timestamp cùng kích thước, cùng thời điểm sửa rồi khôi phục blob f352b1d. Nạp T trực tiếp với -B in cả PROBE oldguard skipped và PROBE G2 skipped. Hai lượt do.py trên commit aff02010f682cb165c72a2362cee0cf94546d045, sạch và có cache cũ tại T, đều rc 0, nền 80/80, bỏ qua 0, đột biến 25/25 và không có dấu PROBE trong bản sao."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "acceptance-observation",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Gộp cặp bằng dict.fromkeys(cases) vô điều kiện bị Chot2180 bắt ở aa, chung=True. Chỉ gộp khi script khác CANONICAL vẫn qua cả hai ca. Với cùng cặp ac18_mui_ten_dai đăng ký hai lần, M.chay chọn bo_gap_mui_ten trên T trả rc 1, tín dụng giả. Bản gộp riêng pha đột biến trả rc 0, in ok và tính giết."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Loại WINDOWS_ONLY khỏi trung và bỏ wp1174_ khỏi danh sách trả về đều làm G2 đỏ Chot2180. Đối chứng T có 2115 tên trước lọc, 2114 sau lọc Linux. G2 thử thêm từng tên đủ 2115 tên riêng."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Điều kiện chi_chay is None or ten in chi_chay bị bắt tại aa với set(). Đổi _TinDungGia thành CliSapDo cũng đỏ Chot2180 tại aa, lọc None."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã đếm 1206 lần thử G1, 2118 lần G2 trên mã gốc và hai phép tự kiểm. Bỏ riêng wp1174_windows_claim_rejected làm G1 trực tiếp đỏ, qua M.chay Linux đạt 1/1. --dot-bien 11/16 giới hạn một đột biến sản phẩm cho rc 0 và không gọi G2. Các giới hạn này đúng phạm vi r3 dòng 77, 96 và 97. F14 liên quan đến mã thoát khi giàn gặp lỗi."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chuyển nhánh if trung xuống sau T.main() làm G2 đỏ bằng Chot2180. T gốc qua kiểm số lần gọi 0 khi trùng và 1 khi sổ sạch."
+    }
+  ]
+}

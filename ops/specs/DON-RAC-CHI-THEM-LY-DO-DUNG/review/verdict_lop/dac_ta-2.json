@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "DON-RAC-CHI-THEM-LY-DO-DUNG",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "9eef2794ff736b0759a6de0a6992fa35304f059a658c554d1839b04b86c5c05f",
+  "luc": "2026-12-30T11:13:31Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "stdout",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "C02",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "finding_ids": [
+        "C02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "C01",
+      "class_slug": "don-dieu-quyen-don-toan-luot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đặc tả r2 dòng 31 đã sửa mô tả chốt 7 ngày và bổ sung đúng chốt 15 ngày. Reviewer tự chạy /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/probe_clock.py (rc=0): 6/6 quan sát trên kho Git thật; nền 9dbca2751c5aef61d3ad2f127313a064a1f289ab và bản thử đều giữ khi giờ biên nhận là T, dù sau tiền kiểm đồng hồ là T+2 và đã vượt ngưỡng. Đột biến đọc giờ muộn xoá ở cả hai chốt. Log clock.log dòng 1–7 cùng thư mục; đối chiếu nền don_rac.py:116,401,723 và bản thử main:1085–1088. T4 rc=0, T4a 9/9 và T4b 12/12; chưa tìm thấy biểu hiện mới cùng cơ chế trong phạm vi P đã khai."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{"gate": "7_ngay", "version": "base", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "later_time": "2030-01-01T00:00:02Z", "kept": true, "result": ["giu", "D6.tuoi"], "passed": true}
+{"gate": "7_ngay", "version": "candidate", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "later_time": "2030-01-01T00:00:02Z", "kept": true, "result": ["giu", "D6.tuoi"], "passed": true}
+{"gate": "7_ngay", "version": "mutant", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "later_time": "2030-01-01T00:00:02Z", "kept": false, "result": ["da_lam", null], "passed": true}
+{"gate": "15_ngay", "version": "base", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "later_time": "2030-01-01T00:00:02Z", "kept": true, "result": ["giu", "D8.cho_xoa"], "passed": true}
+{"gate": "15_ngay", "version": "candidate", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "later_time": "2030-01-01T00:00:02Z", "kept": true, "result": ["giu", "D8.cho_xoa"], "passed": true}
+{"gate": "15_ngay", "version": "mutant", "rc": 0, "receipt_time": "2030-01-01T00:00:00Z", "later_time": "2030-01-01T00:00:02Z", "kept": false, "result": ["da_lam", null], "passed": true}
+PASS 6/6: base and candidate keep at receipt time; both late-clock mutants fail the keep invariant

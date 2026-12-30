@@ -1,0 +1,15 @@
+{"version": "candidate", "kind": "hong", "rc": 3, "other_refs_unchanged": true, "stderr": "DỪNG [3]: gương /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/tmp/don_rac_t_vcggr3n0/guong hỏng hay chứa kho khác: git không đọc đúng nó; xoá thư mục này để công cụ dựng lại"}
+{"version": "candidate", "kind": "thu_muc", "rc": 3, "other_refs_unchanged": true, "stderr": "DỪNG [3]: gương /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/tmp/don_rac_t_p82w8o81/guong hỏng hay chứa kho khác: git không đọc đúng nó; xoá thư mục này để công cụ dựng lại"}
+{"version": "candidate", "kind": "tep", "rc": 3, "other_refs_unchanged": true, "stderr": "DỪNG [3]: gương /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/tmp/don_rac_t_xq0w67ba/guong hỏng hay chứa kho khác: git không đọc đúng nó; xoá thư mục này để công cụ dựng lại"}
+{"version": "mutant_without_K2", "kind": "hong", "rc": 3, "other_refs_unchanged": true, "stderr": "DỪNG [3]: gương /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/tmp/don_rac_t_7k3n9er1/guong có thứ không phải của máy chủ: ['HEAD rời']; xoá thư mục gương để công cụ dựng lại"}
+{"version": "mutant_without_K2", "kind": "thu_muc", "rc": 0, "other_refs_unchanged": false, "stderr": ""}
+{"version": "mutant_without_K2", "kind": "tep", "rc": 0, "other_refs_unchanged": false, "stderr": ""}
+{"original_mutation_category": "GIET", "original_failure": "DO:r2162b_guong_khong_phai_cua_no:hong: không dừng, rc=3"}
+{"reordered_test": "candidate", "rc": 0, "detail": ""}
+{"reordered_test": "mutant_without_K2", "rc": 3, "detail": "DO:r2162b_guong_khong_phai_cua_no:thu_muc: fetch của gương ghi vào kho khác"}
+PASS: six real-repository observations, original oracle and reordered positive/negative controls
+{"wording_only_original_test_rc": 3, "detail": "DO:r2162b_guong_khong_phai_cua_no:thu_muc: không dừng, rc=3"}
+{"contractual_oracle": "candidate", "rc": 0, "detail": ""}
+{"contractual_oracle": "wording_only", "rc": 0, "detail": ""}
+{"contractual_oracle": "without_K2", "rc": 3, "detail": "DO:r2162b_guong_khong_phai_cua_no:thu_muc: fetch của gương ghi vào kho khác"}
+PASS: contractual oracle accepts alternate wording and detects wrong-repository fetch

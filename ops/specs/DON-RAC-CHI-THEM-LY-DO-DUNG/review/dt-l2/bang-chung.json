@@ -1,0 +1,211 @@
+{
+  "run_id": "94433a84",
+  "role": "reviewer_dac_ta",
+  "revision": 2,
+  "generation": "not_applicable_no_code_execution_lease",
+  "reviewed_sha": "27cb69797e28a1b3a9539847156e35a90391acb3",
+  "reviewed_tree": "3f7e09997b6501e526186782e63ae4b808ee790b",
+  "base_sha": "9dbca2751c5aef61d3ad2f127313a064a1f289ab",
+  "base_tree": "791f4b4319e5387ff853f9ae931c5d1d8ae85957",
+  "spec_sha256": "9eef2794ff736b0759a6de0a6992fa35304f059a658c554d1839b04b86c5c05f",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai",
+    "execution_surface": "codex_service",
+    "transport": "machine",
+    "serving_model": "KHONG_DO_DUOC",
+    "serving_effort": "KHONG_DO_DUOC"
+  },
+  "environment": {
+    "os": "Linux",
+    "python": "3.13.18",
+    "git": "git version 2.43.0",
+    "sandbox": "workspace-write; source treated read-only; reviewer artifacts in assigned nhap directory",
+    "python_bytecode_disabled": true,
+    "tmpdir": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/tmp",
+    "external_network_calls": false,
+    "github_api": "fake stateful fixture only",
+    "max_parallel_test_workers": 3,
+    "harness_adjustment": "Scratch copies only reduce T4 pool 5→2 and T4a outer pool 4→1; assertions and fixture logic unchanged."
+  },
+  "review_class": "sensitive",
+  "effective_product_write_set": [
+    "ops/don_rac.py",
+    "ops/don_rac_test.py"
+  ],
+  "reviewer_product_write_set": [],
+  "numstat": "59\t0\tops/don_rac.py\n212\t1\tops/don_rac_test.py\n",
+  "checks": [
+    {
+      "command": "git apply --check <source>/ops/specs/DON-RAC-CHI-THEM-LY-DO-DUNG/ban-thu-r2.patch",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "patch applied cleanly to exact base in thu/"
+    },
+    {
+      "command": "python3 -B /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/do_don_dieu.py /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/thu/ops /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/nen/don_rac.py \"\" /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/t4-coverage.json",
+      "rc": 0,
+      "status": "passed",
+      "evidence": {
+        "rc": 0,
+        "ca": 114,
+        "ca_co_goi": 89,
+        "giong": 197,
+        "dung_som": 22,
+        "luot_ap_dung": 109,
+        "viec_xoa": 470,
+        "vi_pham": [],
+        "khong_do_duoc": []
+      },
+      "log": "t4.log"
+    },
+    {
+      "command": "python3 -B /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/do_don_dieu_thu.py /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/thu/ops /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/nen/don_rac.py",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "9/9 expected outcomes, including rc 4 with zero calls",
+      "log": "t4a.log"
+    },
+    {
+      "command": "python3 -B /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/do_bien_gio.py /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/thu/ops /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/nen/don_rac.py",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "12/12 paired boundary observations",
+      "log": "t4b.log"
+    },
+    {
+      "command": "python3 -B /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/probe_clock.py",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "6/6; base/candidate retain at receipt time, late-clock mutants delete",
+      "log": "clock.log"
+    },
+    {
+      "command": "python3 -B /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/probe_focused.py",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "T1: 9 candidate passes; base 8 rc3 gate signals, r2162i rc0. Classifier outputs 21/21 GIET and 8/8 TIN_DUNG_GIA; C02 qualifies the cause for K2.",
+      "log": "focused.log"
+    },
+    {
+      "command": "python3 -B /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/probe_refs_paths.py",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "38/38 extra checks",
+      "log": "refs-paths.log"
+    },
+    {
+      "command": "python3 -B /tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/probe_k2_oracle.py",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "C02 reproduced; six real Git scenarios; unchanged refs with K3 stop is still labelled GIET by old oracle; revised contract oracle positive/negative controls pass.",
+      "log": "k2-oracle.log"
+    },
+    {
+      "command": "git diff --check",
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/thu",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "no whitespace diagnostics"
+    },
+    {
+      "command": "python3 -B -m ruff check --no-cache --select F ops/don_rac.py ops/don_rac_test.py",
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/thu",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "All checks passed!"
+    },
+    {
+      "command": "python3 -B .claude/dev/packet_loop.py doctrine-scan --root .",
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/thu",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "21 files, 0 doctrine duplication"
+    },
+    {
+      "command": "python3 -B .claude/dev/packet_loop.py adr-song --root .",
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/nhap/94433a84/thu",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "72 ADRs, 72 entries, one-to-one; inherited missing-status exception 0016"
+    },
+    {
+      "command": "git diff --no-index <r1.md> <r2.md>",
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/kho",
+      "rc": 1,
+      "status": "passed",
+      "evidence": "expected diff-found exit code, stored spec-r1-r2.diff"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 -B .claude/dev/packet_loop.py kiem-verdict /tmp/claude-0/s/017973176297/scratchpad/rvc/runs/94433a84/ket-qua.json --truoc ops/specs/DON-RAC-CHI-THEM-LY-DO-DUNG/review/verdict_lop/dac_ta-1.json",
+      "cwd": "/tmp/claude-0/s/017973176297/scratchpad/rvc/kho",
+      "rc": 0,
+      "status": "passed",
+      "evidence": "kiem-verdict HỢP LỆ: DON-RAC-CHI-THEM-LY-DO-DUNG dac_ta-2 ket_luan=approve"
+    }
+  ],
+  "failed": [],
+  "intentional_negative_outcomes": "T1 old baseline, mutants, T4a negative controls and C02 probe; see per-case logs",
+  "skipped": [],
+  "skipped_limit": "No intentional skips; harness does not produce a separate exhaustive skip manifest.",
+  "not_run": [
+    "305 preexisting mutants",
+    "7 preexisting selfchecks",
+    "T2 full combined invocation",
+    "Windows T5/T6",
+    "CI",
+    "repository full selftest/release gates",
+    "Ruff pin/probe contract"
+  ],
+  "not_measured": [
+    "UNC and subst path identity",
+    "current Desktop wrapper/task state",
+    "GitHub authority and live leases",
+    "independent serving model/session identity",
+    "proof that no write ever occurred between snapshots"
+  ],
+  "source_snapshot_equal": true,
+  "snapshot_limit": "Tracked content digest, HEAD/tree, index/diff, untracked and ignored path listing equal. Preexisting ignored launcher bytecode content was not hashed at the initial snapshot.",
+  "measured_at": "2026-12-30T11:13:00Z",
+  "artifact_hashes": {
+    "focused-results.json": "d972abb190e23ee0ccacd3eb8f8bfbb3c1942d80fd92c84f9446d618d46786c0",
+    "do_bien_gio.py": "8ac7875456c2d31f6bde33a1838d61225004cc1c8828324d3ebad99c156cba52",
+    "probe_refs_paths.py": "83a56e98be06712f207f0b9d87f07eeaa72c32a60a8819b362e1a98a78bbdbd3",
+    "probe_k2_oracle.py": "e2b30fedfe5051f929a093bfc574df36dceb05091051ad117c1e92108564e722",
+    "k2-oracle.log": "4130f40fb78204d29056cdeb229fa4543af3979cdbaaf20b002d0fe83d0354aa",
+    "refs-paths-results.json": "7347afeeb91b4378c493fd5868b2d4a3ca8010cd24e6f686484c2091cedaade2",
+    "t4.log": "91073031231025c519737f49a4802f85acf5c4a97d0145c1217dfbbd1febc4be",
+    "probe_focused.py": "d98525272f013f426b835ede743d142d05b65b5d481a4d1f380f1eb161b876d2",
+    "prototype.diff": "95a729d45787be799c0f2240ffb49b10787fecd5211ee89ffb3b071c22e4bbc5",
+    "source-before.json": "f0626f89ba43657bedad64cd7529586dfff0a4741e636d75cbf2596c2e1d3eb1",
+    "clock.log": "7b31df8ea23d5be2ecf93a045e6671154b6a0b885970bfecdf2ec654346c2810",
+    "pham-vi.json": "6e3ddeaaf4a6e1e02cf3afb32822dc776ecca09d460d0076b48570e9e5f7b435",
+    "do_don_dieu.py": "811804440b10afda17a74faae0e558ad8e14c6199d8b177df903b68311dc197d",
+    "t4-coverage.json": "3c5503c87915f584a7136d0d5ae918c2c272001fb854869d88d0995796d0e5c6",
+    "refs-paths.log": "16866499f778764b0993e77c10d1a5a5193cf2d72b79c20f4293f956c1b77305",
+    "do_ca.py": "49137e6548930a7a630fb4ab6274889ddf519d7ab6b819ebe1591462cc5215cd",
+    "focused.log": "c2b48741bbe7894164436100d3ad67b0ad85e705713145fb99c831d97d8876f5",
+    "t4b.log": "88d36585b2e1cfc508d4dca63ca34ee4aaeac59a87bc2d68992e3c28abc59f4c",
+    "pham-vi.md": "3d53e3bd512ea4f6c892c0e96cf187a360b5bb2fc3561326ec7624c2b889db94",
+    "probe_clock.py": "fa2ff517978d75943a28eb86dc3dc5b41671ff476c3dd119b4aeb98408f5d24f",
+    "do_don_dieu_thu.py": "9f55507b3062351d4c7646b0d8553c9f0f04dea27e0d94268761f03c47642217",
+    "spec-r1-r2.diff": "8196f3b1d04a22878f836ab1af5bd6538a13fdaffe4929a22d52e68056d43922",
+    "source-after.json": "f0626f89ba43657bedad64cd7529586dfff0a4741e636d75cbf2596c2e1d3eb1",
+    "t4a.log": "56846c0f7b8fefcf51b56425760c7af6c6e7a938599458e558ba3e9fa2ad260e",
+    "do_dot_bien.py": "826a370795414fcd8cb0be8ae226798e862bebdbc276fc08909f35bff3e4892b"
+  },
+  "verdict_json": {
+    "path": "/tmp/claude-0/s/017973176297/scratchpad/rvc/runs/94433a84/ket-qua.json",
+    "sha256": "acb51704c65892f6ec06ef786dfb0052d9cfe30624d88c201af604def6a66a1a",
+    "q5_note": "Retain closed previous class for C01 as required by Q5 cross-constraint 3 and validator; other clean classes stay only in human-readable scope table."
+  },
+  "findings": [
+    {
+      "id": "C02",
+      "muc": "P3",
+      "class_slug": "oracle-dot-bien-dung-nguyen-nhan",
+      "scope": "prototype test only; specification describes the contractual outcome correctly",
+      "evidence": "k2-oracle.log:4-14"
+    }
+  ]
+}

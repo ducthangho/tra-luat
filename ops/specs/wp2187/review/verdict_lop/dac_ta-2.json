@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2187",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "711edf085f6d1f31b34f5720ad230753c4bea059bbec80274a0bfe9e54f0089e",
+  "luc": "2026-12-30T16:44:12Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2187/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 dòng 50 bỏ lời khai GIT_OBJECT_DIRECTORY làm đổi kho. Bảng dòng 128–138 khớp log cả chín cấu hình, hai vế và ba lượt mỗi vế trên các kho mới. GIT_OBJECT_DIRECTORY giữ nguyên byte ở cả hai vế, mã 0 khi giữ lọc và mã 4 khi bỏ lọc. x22 tự chạy trên T trả 0 và kiểm cả byte lẫn mã thoát."
+    }
+  ]
+}

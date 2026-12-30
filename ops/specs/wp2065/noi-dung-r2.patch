@@ -1,0 +1,208 @@
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c4a464e..22dcb90 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -27,6 +27,7 @@ import os
+ import platform
+ import re
+ import subprocess
++import shutil
+ import sys
+ import tempfile
+ import time
+@@ -9297,7 +9298,7 @@ MUTANTS.update({
+ })
+ 
+ 
+-def chay_suite(script: Path, tmp: Path, chi_chay=None):
++def _chay_mot_luot(script: Path, tmp: Path, chi_chay=None):
+     global _DS_DAU
+     ket = {}
+     for ten, fn in CASES:
+@@ -9319,7 +9320,7 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
+             ket[ten] = (_TinDungGia(f"{type(ex).__name__}: {ex}") if _co_sap_do(ex) else
+                         ex if isinstance(ex.__cause__, OSError) else (_TinDungGia if ten.startswith("ds1899_") else str)(f"BỎ QUA không có OSError đo được: {ex}"))
+         except Exception as ex:  # noqa: BLE001 — ca đỏ là dữ liệu, không phải sự cố
+-            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
++            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_", "gd2065_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
+                 ket[ten] = (str if type(ex) is (ChotSr1985 if ten.startswith("sr1985_") else ChotB4) and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
+                 continue
+             if ten.startswith("wp1174_"):
+@@ -9334,6 +9335,41 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
+     return ket
+ 
+ 
++# #2065: MỘT lượt đỏ không phân biệt được đột biến với sự cố hạ tầng, dù sự cố đi đường nào. Ca `sr1985_` chỉ GIẾT khi kẹp M–G–M đạt:
++# đỏ trên đột biến, xanh trên bản gốc chạy NGAY SAU, rồi đỏ lại trên đột biến. Sự cố một lần không lặp lại ở M thứ hai; sự cố kéo dài
++# phủ cả hai M thì phủ luôn G ở giữa. Không liệt kê đường lỗi nào, không so thông điệp. Hai lượt sau chỉ khác nội dung tệp script.
++def _gd_kep(script: Path, tmp: Path, ten: str, v1):
++    try:
++        goc, mut, ra = CANONICAL.read_bytes(), Path(script).read_bytes(), []
++        if goc == mut:
++            return _TinDungGia(f"sản phẩm nguyên vẹn, không có gì để giết: {v1}")
++        for vai, b in (("g", goc), ("m", mut)):
++            d = Path(tempfile.mkdtemp(prefix=f"k{vai}-", dir=tmp))
++            for p in Path(script).parent.glob("*.py"):
++                shutil.copyfile(p, d / p.name)
++            (d / Path(script).name).write_bytes(b)
++            ra.append(_chay_mot_luot(d / Path(script).name, d / "c", {ten})[ten])
++    except Exception as ex:  # noqa: BLE001 — chính bước kẹp hỏng: không có đối chứng thì không cấp điểm
++        return _TinDungGia(f"kẹp M–G–M hỏng: {type(ex).__name__}: {ex}; lượt đầu: {v1}")
++    if ra[0] is not None:
++        return _TinDungGia(f"bản gốc cũng đỏ: {ra[0]}; lượt đầu: {v1}")
++    if _phan_loai_giet(ra[1]) != "GIET" or not str(ra[1]).startswith("ChotSr1985: "):
++        return _TinDungGia(f"đỏ không lặp lại: {ra[1]}; lượt đầu: {v1}")
++    return f"{ra[1]} · lượt đầu: {v1}"
++
++
++def chay_suite(script: Path, tmp: Path, chi_chay=None):
++    ket = _chay_mot_luot(script, tmp, chi_chay)
++    for ten, v in ket.items():
++        if not ten.startswith(("sr1985_", "gd2065_")) or _phan_loai_giet(v) != "GIET":
++            continue
++        if not str(v).startswith(("ChotSr1985: ", "ChotB4: ")):   # `BoQua` không có OSError: không phải tín hiệu của chốt, khỏi kẹp
++            ket[ten] = _TinDungGia(v)
++        elif ten.startswith("sr1985_"):
++            ket[ten] = _gd_kep(script, tmp, ten, v)
++    return ket
++
++
+ 
+ # --- #1106 ADR-0060 packet C: `kiem-merge` (K0–K6) · `kiem-dong-wp` (D1–D4). Kho thật: L đưa ADR-0060 vào master, L2 sau nó; H rẽ từ L2,
+ # đẩy lên `refs/pull/55/head`. Mỗi ca đổi đúng một yếu tố, đòi rc + tên điều kiện; CLI sập ⇒ TÍN DỤNG GIẢ.
+@@ -21668,7 +21704,7 @@ CASES += [
+ 
+ 
+ def _sr_cham_ha_tang(c):
+-    """#1985 HT: tiêm một lỗi hạ tầng trong tiến trình (hoàn nguyên trong `finally`), chạy từng ID qua `chay_suite` của chính tệp này,
++    """#1985 HT: tiêm một lỗi hạ tầng trong tiến trình (hoàn nguyên trong `finally`), chạy từng ID qua `_chay_mot_luot` (đo riêng lớp phân loại một lượt, không qua kẹp #2065),
+     đòi `_phan_loai_giet` của kết quả (Q8). Lỗi hạ tầng không bao giờ được thành GIẾT."""
+     import pathlib
+     N2, I, G, D, T = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_dung", {"TIN_DUNG_GIA"}
+@@ -21689,7 +21725,7 @@ def _sr_cham_ha_tang(c):
+         for i in ids:
+             try:
+                 _ = sua and sua(i)
+-                ket = chay_suite(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
++                ket = _chay_mot_luot(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
+             finally:
+                 globals().update(_g=g, run=r)
+                 tempfile.mkdtemp, pathlib.Path.write_text = mk, wt
+@@ -21700,6 +21736,117 @@ def _sr_cham_ha_tang(c):
+         raise ChotSr1985("sr1985_cham_ha_tang", "HT lệch: " + "; ".join(lech))
+ 
+ 
++_GD_CON = """import os, pathlib, subprocess
++that, chay = pathlib.Path.read_bytes, subprocess.run
++def hong(ma):
++    open(os.environ["GD_DAU"], "a").close()
++    raise OSError(ma, "gd")
++pathlib.Path.read_bytes = lambda p: hong(5) if os.environ["GD_KIEU"] == "doc_tep" and p.name == "cmt.json" else that(p)
++subprocess.run = lambda argv, *a, **k: hong(24) if os.environ["GD_KIEU"] == "git_con" and "check-ref-format" in argv else chay(argv, *a, **k)
++"""
++_GD_B02, _GD_D10 = ("if rc != 0 or loai.strip()", "if loai.strip()"), ('thieu.append(f"D4 spec_ref: {ly_do}")', 'thieu.append(f"D4 spec_ref: {ly_do} thừa")')
++_GD_A02, _GD_G = ('if "spec_ref" not in ls:', 'if not ls.get("spec_ref"):'), ("if (ly_do := _kiem_spec_ref(root, ls)) is not None:", "if (ly_do := _kiem_spec_ref(root, ls) or _kiem_spec_ref(root, ls)) is not None:")
++
++
++def _gd_tiem(kieu, luot, dem):
++    """Cài sự cố `kieu` cho các lượt ca có số thứ tự thuộc `luot` (1 = M, 2 = G, 3 = M); trả hàm gỡ. `dem["trung"]`: các lượt sự cố ĐÃ xảy ra."""
++    mot, chay, nap, ch, sao = _chay_mot_luot, subprocess.run, _sr_nap, run, shutil.copyfile
++
++    def dem_luot(*a, **k):
++        dem["luot"] += 1
++        return mot(*a, **k)
++
++    def den():
++        return dem["luot"] in luot and dem["luot"] not in dem["trung"] and not dem["trung"].append(dem["luot"])
++
++    def git(argv, *a, **k):
++        if sys._getframe(1).f_code.co_name == "_git_do" and "ls-tree" in argv and den():
++            raise OSError(24, "EMFILE")
++        return chay(argv, *a, **k)
++
++    def nap_thu(c):
++        if kieu == "boqua" and den():
++            raise BoQua("gd")
++        G, P = nap(c)
++        cu = G._chay
++        G._chay = lambda *a, **k: _sr_nem(OSError(24, "EMFILE")) if kieu == "bo_thu" and den() else cu(*a, **k)
++        return G, P
++
++    def con(script, ds, sd=None, env_extra=None):
++        if not den():
++            return ch(script, ds, sd, env_extra)
++        d = Path(tempfile.mkdtemp(prefix="gd-", dir=Path(sd).parent))
++        (d / "sitecustomize.py").write_text(_GD_CON, encoding="utf-8", newline="\n")
++        ra = ch(script, ds, sd, dict(env_extra or {}, PYTHONPATH=str(d), GD_DAU=str(d / "dau"), GD_KIEU=kieu))
++        if not (d / "dau").exists():
++            raise CliSapDo("gd: sự cố không xảy ra trong CLI con")
++        return ra
++    globals().update(_chay_mot_luot=dem_luot, **({"_sr_nap": nap_thu} if kieu in ("boqua", "bo_thu") else {"run": con} if kieu in ("doc_tep", "git_con") else {}))
++    if kieu == "git":
++        subprocess.run = git
++    if kieu == "sao":
++        shutil.copyfile = lambda *a, **k: _sr_nem(OSError(28, "ENOSPC")) if not dem["trung"].append(1) else None
++
++    def go():
++        globals().update(_chay_mot_luot=mot, _sr_nap=nap, run=ch)
++        subprocess.run, shutil.copyfile = chay, sao
++    return go
++
++
++def _gd_mot_hang(c, goc, ten, cap, ca, kieu, luot, doi):
++    """Chạy một hàng; trả None khi đúng, chuỗi lệch khi sai. Fixture hay CLI sập ⇒ `CliSapDo`: giàn hỏng không phải kết quả của chốt."""
++    d = Path(tempfile.mkdtemp(prefix="h-", dir=c.tmp))
++    (d / "packet_loop.py").write_text(goc if cap is None else goc.replace(*cap) if cap[0] else goc + "\n# trung tính\n", encoding="utf-8", newline="\n")
++    (d / "launcher.py").write_bytes((HERE / "launcher.py").read_bytes())
++    dem = {"luot": 0, "trung": []}
++    go = _gd_tiem(kieu, luot, dem)
++    try:
++        v = chay_suite(d / "packet_loop.py", d / "t", {ca}).get(ca)
++    finally:
++        go()
++    if "CliSapDo" in str(v):
++        raise CliSapDo(f"gd {ten}: giàn hỏng: {v}")
++    trung = [] if kieu is None else [1] if kieu in ("sao", "boqua") or cap is None else list(luot)
++    return None if (_phan_loai_giet(v), dem["trung"]) == (doi, trung) else f"{ten}: đòi {doi}/{trung}, được {_phan_loai_giet(v)}/{dem['trung']} — {str(v)[:200]}"
++
++
++def _gd_kep_mgm(c):
++    """#2065: bảng của chốt kẹp M–G–M, đo qua `chay_suite` + `_phan_loai_giet`. Mỗi hàng: (tên, sửa sản phẩm, ca, sự cố, lượt dính, đòi).
++    Hàng `sach` lệch, hay một lệch không lặp lại khi đo lần hai, là sự cố của giàn: ca vẫn ĐỎ nhưng không cho đột biến nào điểm."""
++    N2, I, G, D, K = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_dung", "sr1985_n1_mien_kep"
++    tt, gia, goc, lech = ("", ""), "TIN_DUNG_GIA", c.script.read_text(encoding="utf-8"), []
++    for cap in (_GD_A02, _GD_B02, _GD_G, _GD_D10):
++        if goc.count(cap[0]) != 1:
++            raise CliSapDo(f"gd: mỏ neo phải khớp đúng một chỗ: {cap[0]!r}")
++    bang = [("sach", tt, I, None, (), "SONG"), ("git_mot_lan", tt, I, "git", (1,), gia), ("git_keo_dai", tt, I, "git", (1, 2, 3), gia),
++            ("nguyen_ven", None, I, "git", (1, 3), gia), ("bo_thu_mot_lan", tt, N2, "bo_thu", (1,), gia), ("boqua_hai_lan", tt, I, "boqua", (1, 3), gia),
++            ("git_con_mot_lan", tt, D, "git_con", (1,), gia), ("doc_tep_mot_lan", tt, K, "doc_tep", (1,), gia), ("doc_tep_keo_dai", tt, K, "doc_tep", (1, 2, 3), gia),
++            ("kep_hong", _GD_B02, I, "sao", (), gia), ("that_git_mot_lan", _GD_B02, I, "git", (1,), "GIET"),
++            ("that_n2", _GD_A02, N2, None, (), "GIET"), ("that_g", _GD_G, G, None, (), "GIET"), ("that_n1", _GD_D10, K, None, (), "GIET")]
++    for hang in bang:
++        if (x := _gd_mot_hang(c, goc, *hang)) is None:
++            continue
++        if hang[0] == "sach" or _gd_mot_hang(c, goc, *hang) is None:
++            raise CliSapDo(f"gd: lệch do giàn, không do chốt: {x}")
++        lech.append(x)
++    if lech:
++        raise ChotB4("gd2065_kep_mgm", "gd kẹp lệch: " + "; ".join(lech))
++
++
++CASES += [("gd2065_kep_mgm", _gd_kep_mgm)]
++MUTANTS.update({
++    "gd2065_t_bo_nguyen_ven": ("        if goc == mut:\n", "        if False:\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_goc": ("    if ra[0] is not None:\n", "    if False:\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_lap": ("    if _phan_loai_giet(ra[1]) != \"GIET\" or", "    if False and", ["gd2065_kep_mgm"]),
++    "gd2065_t_boqua_giet": ("        if not str(v).startswith((\"ChotSr1985: \"", "        if False and str(v).startswith((\"ChotSr1985: \"", ["gd2065_kep_mgm"]),
++    "gd2065_t_kep_hong_van_giet": ("        return _TinDungGia(f\"kẹp M–G–M hỏng", "        return str(f\"kẹp M–G–M hỏng", ["gd2065_kep_mgm"]),
++    "gd2065_t_khong_kep": ("            ket[ten] = _gd_kep(script, tmp, ten, v)\n", "            pass\n", ["gd2065_kep_mgm"]),
++    "gd2065_sp_n2": (*_GD_A02, ["sr1985_n2_dong_nhat_bo_thu"]), "gd2065_sp_i": (*_GD_B02, ["sr1985_tiem_loi_git"]),
++    "gd2065_sp_g": (*_GD_G, ["sr1985_goi_d4"]), "gd2065_sp_n1": (*_GD_D10, ["sr1985_n1_mien_kep"]),
++})
++MUTANTS_NHAM_TEST |= {k for k in MUTANTS if k.startswith("gd2065_t_")}
++
++
+ def _mc_bang_phu_thuoc(c):
+     """Đặc tả r6 D2: bảng phụ thuộc phải khớp mã. Đọc mã THẬT của `c.script`: mọi gán `phu[...] = ...` trong `cmd_kiem_merge` phải
+     đúng tập {K5←K3, K6←K1, K2b←K2}; hai phụ thuộc tự nhiên còn lại phải còn trong mã (K4 ném khi spec None, K2b gọi `k7_run`)."""

@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2188",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "ea47118b1a4a237e9779768a6f52629b3227defcf99fc767eee9d8d846ed075c",
+  "luc": "2026-12-30T17:33:44Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2188 dac_ta luot 2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Gộp sổ tại nap() khi có PACKET_LOOP_MANH làm trung2188_hai_cua đỏ với sổ aab. Mảnh 2/16 thật với biến môi trường trả rc 0, 1/1 trên bản hỏng và báo trùng trên T. R2 đã gọi đúng giao diện môi trường. F05 kiểm lớp dữ liệu và chỉ số mảnh khác."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đếm theo cặp tên đăng ký và __name__ làm cả 2/2 ca đỏ. Tự đếm 4.964 lời gọi hàm, gồm 2.115 lượt thêm cùng hàm và 2.115 lượt thêm hàm khác tên Python."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Ba đột biến sắp lại ở hàm chung, G1 và G2 bị phát hiện 3/3, lần lượt 2, 1, 1 ca đỏ. Sổ sạch zxa làm lộ thứ tự sai ở cả hai cửa."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Định nghĩa async thứ hai, import alias và gán trần bị AST bắt 3/3. Wrapper globals() gộp theo PACKET_LOOP_MANH bị ca hành vi bắt. Dòng 96 đã nêu giới hạn của AST."
+    }
+  ]
+}

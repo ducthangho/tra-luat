@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2159",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "832d4a28c258d07fd3467e1c953a6f96e1c2d52cededa7f9b70638237ff94904",
+  "luc": "2026-12-29T19:35:03Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2159/review/rv3/VERDICT.md (sha256 54b34f6e5b73eb864e3c946a52c1b4ed69642fc7b34ff177c38a21b9c8819b37; run 5c9df64a) cung phu luc ops/specs/wp2159/review/rv3b/PHU-LUC.md (sha256 47e0f6381b9931dfcda7d969f4d5b66544aec8160914b7d62883424c0b2f7dc8; run c6004e55); ca hai tren Desktop, rc 0",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "m1-ngoai-le-khong-bao-phu-du-duong-lenh-run",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "PHU-LUC.md luot 3, muc Quyet dinh cho F01 (lua chon a, muc P3); VERDICT.md luot 3 muc DOI CHIEU dong F01"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "tieu-chi-nghiem-thu-bo-sot-chot-muc-tieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, muc DOI CHIEU, dong F04 va bang doi chieu tung bieu hien"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "mau-thuan-nho-cau-chu-va-bien-du-tran",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md luot 3, muc DOI CHIEU, dong F07 va bang doi chieu tung bieu hien"
+    }
+  ]
+}

@@ -337,7 +337,7 @@ def _cay_tam(goc: Path) -> Path:
     for p in pham_vi(goc):
         dich = d / p.relative_to(goc)
         dich.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(p, dich)
+        shutil.copyfile(p, dich)
     return d
 
 

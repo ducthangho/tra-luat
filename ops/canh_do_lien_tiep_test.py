@@ -682,9 +682,9 @@ def chay_dot_bien(ca, sua):
         g = pathlib.Path(td)
         for r in (P, Y, T, ".claude/dev/ci_dang_ky_test.py"):
             (g / r).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(ROOT / r, g / r)
+            shutil.copyfile(ROOT / r, g / r)
         for p in (ROOT / ".github/workflows").glob("*.yml"):
-            shutil.copy(p, g / ".github/workflows" / p.name)
+            shutil.copyfile(p, g / ".github/workflows" / p.name)
         if any(tep == Y for tep, _, _ in sua):  # đột biến YAML sửa văn bản CỐ ĐỊNH `_chuan()`, không sửa tệp thật
             (g / Y).write_text(_chuan(), encoding="utf-8")
         for tep, cu, moi in sua:

@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
-index c4a464e..974b0b2 100644
+index c4a464e..fb618b2 100644
 --- a/.claude/dev/packet_loop_test.py
 +++ b/.claude/dev/packet_loop_test.py
 @@ -31,6 +31,7 @@ import sys
@@ -27,7 +27,7 @@ index c4a464e..974b0b2 100644
      ket = {}
      for ten, fn in CASES:
          if chi_chay and ten not in chi_chay:
-@@ -23214,5 +23223,99 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
+@@ -23214,5 +23223,116 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
      ("b4_bo_loc_pr", "    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]\n    if not ung:", "    if not ung:", "a5_k2b_khong_nhan_dispatch_va_pr_khac"),
      ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan")]})
  
@@ -62,31 +62,41 @@ index c4a464e..974b0b2 100644
 +
 +
 +def case_trung2188_ham(c: Ctx):
-+    """`doi_ten_rieng`: mọi sổ dài 0..5 trên ba tên, rồi mọi tên đang đăng ký, kể cả tên bị lọc theo nền; bản trùng chung một hàm hoặc mỗi bản một hàm."""
++    """`doi_ten_rieng`: mọi sổ dài 0..5 trên ba tên, rồi mọi tên đang đăng ký, kể cả tên bị lọc theo nền: nối đôi, và thêm một bản
++    cho LẦN LƯỢT từng tên. Bản trùng chung một hàm hoặc mỗi bản một hàm."""
 +    import itertools
 +    ham, that = globals().get("doi_ten_rieng"), [*dict.fromkeys([*(t for t, _ in CASES), *sorted(WINDOWS_ONLY | WP1174_REQUIRED | _WP1303_LINUX_CASES)])]
-+    for so in [*(so for n in range(6) for so in itertools.product("abc", repeat=n)), that, that + that, that[-1:] + that]:
++    for so in [*(so for n in range(6) for so in itertools.product("abc", repeat=n)), that, that + that, ["a"] * 50]:
 +        for chung in (True, False):
 +            _doi2188(_ra2188(ham, [(t, None if chung else object()) for t in so]), _mong2188(so, None), f"sổ {len(so)} ca {str(so)[:60]} chung={chung}")
++    for i, x in enumerate(that):
++        _doi2188(_ra2188(ham, [(t, None if i % 2 else object()) for t in (*that, x)]), ("thoát", f"ĐỎ: tên ca đăng ký {'trùng'}: {[x]}"), f"thêm một bản của {x}")
 +
 +
 +def _cau_dau2188(nguon, ham):
-+    """Câu lệnh đầu tiên của `ham`, bỏ qua docstring và khai báo `global`."""
++    """Câu lệnh đầu tiên của `ham`, bỏ qua docstring và khai báo `global`. `ham` phải được định nghĩa đúng một lần, không decorator,
++    và cả tệp không gán lại tên của nó hay của `doi_ten_rieng`."""
 +    import ast
-+    dn = [n for n in ast.parse(nguon).body if isinstance(n, ast.FunctionDef) and n.name == ham]
-+    return [ast.unparse(n) for d in dn for n in d.body if not isinstance(n, ast.Global) and not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))][:1] if len(dn) == 1 else dn
++    cay = ast.parse(nguon)
++    dn = [n for n in ast.walk(cay) if isinstance(n, ast.FunctionDef) and n.name == ham]
++    gan = [n.lineno for n in ast.walk(cay) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store) and n.id in (ham, "doi_ten_rieng")]
++    if len(dn) != 1 or dn[0].decorator_list or gan:
++        return f"{len(dn)} định nghĩa, {[len(d.decorator_list) for d in dn]} decorator, gán lại ở dòng {gan}"
++    return next(ast.unparse(n) for n in dn[0].body if not isinstance(n, ast.Global) and not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)))
 +
 +
 +def case_trung2188_hai_cua(c: Ctx):
 +    """Hai cửa gọi `doi_ten_rieng` VÔ ĐIỀU KIỆN ở câu lệnh đầu tiên; gọi thật qua từng cửa thì trùng là thoát, chưa ca nào chạy."""
 +    global CASES
 +    import types
++    from unittest import mock
 +    manh = types.ModuleType("manh2188")
 +    manh.__file__ = str(HERE / "packet_loop_test_manh.py")
 +    nguon = Path(manh.__file__).read_text(encoding="utf-8")
 +    exec(compile(nguon, manh.__file__, "exec"), manh.__dict__)
-+    _doi2188(_cau_dau2188(Path(__file__).read_text(encoding="utf-8"), "chay_suite"), ["doi_ten_rieng(CASES)"], "câu đầu của chay_suite")
-+    _doi2188(_cau_dau2188(nguon, "ca_dang_ky"), ["T.doi_ten_rieng(T.CASES)"], "câu đầu của ca_dang_ky")
++    manh.chay = lambda *_: (0, [], False, 0)   # chốt mà lọt thì `main()` đi tới đây và TRẢ về, không sập
++    _doi2188(_cau_dau2188(Path(__file__).read_text(encoding="utf-8"), "chay_suite"), "doi_ten_rieng(CASES)", "câu đầu của chay_suite")
++    _doi2188(_cau_dau2188(nguon, "ca_dang_ky"), "T.doi_ten_rieng(T.CASES)", "câu đầu của ca_dang_ky")
 +    goc = CASES
 +    try:
 +        for so in ("", "ab", "aab", "aba", "bba", "aaaaab", "aabbc"):
@@ -110,6 +120,13 @@ index c4a464e..974b0b2 100644
 +                T.main = main_gia
 +                mong = _mong2188(so, [t for t in so + "n" if t != "b"])
 +                _doi2188((_ra2188(manh.ca_dang_ky, T), len(goi), T.chay_suite), (mong, int(mong[0] == "trả"), len), f"ca_dang_ky sổ {so!r} chung={chung}")
++                if mong[0] == "thoát":   # đúng hai đường CI gọi, từ `main()` của bộ chia mảnh qua `nap()`
++                    for co in (["--manh", "0/16"], ["--gom", str(c.tmp), "--n", "16"]):
++                        T.CASES = so_ca + [("n", None)]
++                        with mock.patch.dict(sys.modules, packet_loop_test=T), mock.patch.dict(os.environ, PACKET_LOOP="chay"):
++                            for bien in ("PACKET_LOOP_MANH", "PACKET_LOOP_RA", "PACKET_LOOP_DOT_BIEN"):
++                                os.environ.pop(bien, None)
++                            _doi2188(_ra2188(manh.main, co), mong, f"{co[0]} sổ {so!r}")
 +    finally:
 +        CASES = goc
 +

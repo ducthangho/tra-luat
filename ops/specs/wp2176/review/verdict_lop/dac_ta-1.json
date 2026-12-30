@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2176",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "d1cdc9611b971a93e81a3c304a717947c9070cf255f766751db6b37549f40fd1",
+  "luc": "2026-12-30T11:22:22Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2176 dac_ta luot 1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "acceptance-observation",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "acceptance-observation",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "boqua-thieu-nguon",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P1"
+    },
+    {
+      "id": "F07",
+      "class_slug": "lien-ket-mission",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F01",
+        "F02",
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "boqua-thieu-nguon",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [
+        "F05",
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "lien-ket-mission",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

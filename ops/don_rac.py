@@ -695,6 +695,71 @@ def ref_tin(ten):
     return {f"refs/heads/{t}" for t in ten if "\ufffd" not in t}
 
 
+def xoa_chi_doc(tep):
+    """Windows: xoá đúng tên `tep` dù nó chỉ đọc, qua handle của chính nó, KHÔNG đổi thuộc tính nào (tên khác của cùng nội dung giữ nguyên cờ).
+    Liên kết thì xoá chính liên kết; thư mục và junction bị Windows từ chối. Tên thật của handle phải đúng là `tep`: thư mục cha vừa
+    bị đổi thành liên kết ra nơi khác thì không xoá. Không xoá được thì ném lỗi (wp2056, wp2153)."""
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateFileW.argtypes, k.CreateFileW.restype = [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE], w.HANDLE
+    k.SetFileInformationByHandle.argtypes, k.CloseHandle.argtypes = [w.HANDLE, ctypes.c_int, w.LPVOID, w.DWORD], [w.HANDLE]
+    k.GetFinalPathNameByHandleW.argtypes = [w.HANDLE, w.LPWSTR, w.DWORD, w.DWORD]
+    tran = lambda x: os.path.normcase(re.sub(r"^\\\\\?\\(UNC(?=\\))?", lambda m: "\\" if m[1] else "", x))     # bỏ `\\?\` và `\\?\UNC`
+    h = k.CreateFileW(tep, 0x10000, 7, None, 3, 0x200000, None)     # DELETE; chia sẻ đủ; OPEN_EXISTING; OPEN_REPARSE_POINT
+    if h == w.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        that = ctypes.create_unicode_buffer(32768)
+        if not 0 < k.GetFinalPathNameByHandleW(h, that, 32768, 0) < 32768 or tran(that.value) != tran(tep):
+            raise OSError(f"tên thật của handle khác tên cần xoá: {that.value!r}")
+        if not k.SetFileInformationByHandle(h, 21, ctypes.byref(w.DWORD(0x13)), 4):     # DispositionInfoEx: DELETE | POSIX | IGNORE_READONLY
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        k.CloseHandle(h)
+
+
+def dem_tep(p):
+    """Đếm tệp còn dưới `p`, không đi qua symlink hay junction (`0xA0000003`); `lstat` lỗi cũng không đi vào thư mục ấy (wp2100)."""
+    n = 0
+    for thu, ds, ts in os.walk(p):
+        giu = []
+        for d in ds:
+            try:
+                if getattr(os.lstat(os.path.join(thu, d)), "st_reparse_tag", 0) != 0xA0000003:
+                    giu.append(d)
+            except OSError:
+                pass
+        ds[:] = giu
+        n += len(ts)
+    return n
+
+
+def go_clone(p):
+    """Gỡ clone `p` đã qua D8; thay đổi chưa commit, nếu có, đã sao lưu và đọc lại. `rmtree` vốn định xoá đúng tên đang chặn và
+    `xoa_chi_doc` không đổi thuộc tính nào nên không xét vị trí; giữ điều kiện dưới `p` vì bộ bọc ngoài kho đổi tên thư mục trước,
+    lỗi nêu tên khác. Thử lại không quá số tệp còn lúc vướng lần đầu (wp2100)."""
+    goc, da_thu, con = str(p) + os.sep, set(), None
+    while True:
+        try:
+            return shutil.rmtree(p)
+        except PermissionError as ex:
+            tep = ex.filename
+            if os.name != "nt" or not isinstance(tep, str) or not tep.startswith(goc) or tep in da_thu:
+                raise
+            try:     # mọi lỗi của bước phụ (đếm, nạp ctypes, xoá) trả lại lỗi quyền gốc: một clone lỗi không làm mất biên nhận cả lượt
+                con = dem_tep(p) if con is None else con
+                if len(da_thu) < con:
+                    da_thu.add(tep)
+                    xoa_chi_doc(tep)
+                    continue
+            except Exception as phu:
+                raise ex from phu
+            raise
+        except Exception as ex:     # `rmtree` ném gì khác thì cũng chỉ là lỗi của riêng clone này (wp2153)
+            raise ex if isinstance(ex, OSError) else OSError(f"{type(ex).__name__}: {ex}") from ex
+
+
 def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
     head = git_ra(p, "rev-parse", "HEAD").strip()
     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
@@ -743,7 +808,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
             if rc != 0:
                 raise OSError(e.decode("utf-8", "replace")[:200])
         else:
-            shutil.rmtree(p)
+            go_clone(p)
     except OSError as ex:
         bn.them("thu_muc", p, "loi", head, ban_va=ban_va, ghi_chu=str(ex)[:300])
         return

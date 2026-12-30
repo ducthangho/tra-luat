@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2101"
+revision: 4
+loai: "khac"
+luc: "2026-12-30T15:07:26Z"
+sha: "5228f088581ebb937d99d727de51ddf3447bb153"
+spec_sha256: "a626b6170edde9c8a20ec8ef1ee98ff7f37519e4af56f4507cfc84613c496e94"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2101#issuecomment-8224758521"}]
+phep_do: [{"lenh": "đếm revision đã review theo ADR-0069 Q2: r1, r2, r3", "rc": 0, "ket_qua": "hết trần 3 revision, lượt 3 còn 1 P2 lớp co-lap-moi-truong-git-bo-kiem (lần 2). Thu hẹp theo Q3 mục 1: r4 bỏ mục tiêu G7 (sửa m14f, m18g cho Windows), chuyển sang packet kế nhiệm; không thêm mục tiêu. Chủ kho đồng ý trong phiên ngày 30-12-2026"}]
+hoan_tac: "tách theo ADR-0069 Q3 mục 2"

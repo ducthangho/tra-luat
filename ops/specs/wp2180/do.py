@@ -1,18 +1,21 @@
 """Phép đo tập trung của wp2180. Dùng: python do.py <gốc cây>. Không có lựa chọn nào khác.
 
-Đo đúng một nội dung: hai tệp kiểm thử phải có blob ghi dưới đây, nên thân của mọi ca và đột biến cũng cố định. Ca và đột biến gọi bằng tên đầy đủ.
-rc 0: blob khớp, mọi ca đạt, không ca nào bị bỏ qua, mỗi đột biến có đúng một dòng `ok`. rc 1: có đỏ hay bỏ qua. rc 2: không đo được, gồm lệch
-blob và thiếu tên. Chỉ đọc cây được đo; không phải mã sản phẩm, không vào write set."""
+Đo đúng một nội dung: cây phải sạch so với commit của nó, hai tệp kiểm thử phải có blob ghi dưới đây, và mã được dịch mới từ nguồn, không đọc
+`.pyc` có sẵn. Ca và đột biến gọi bằng tên đầy đủ. rc 0: mọi ca đạt, không ca nào bị bỏ qua, mỗi đột biến có đúng một dòng `ok`. rc 1: có đỏ hay
+bỏ qua. rc 2: không đo được, gồm cây bẩn, lệch blob và thiếu tên. Chỉ đọc cây được đo; không phải mã sản phẩm, không vào write set."""
 import contextlib
 import hashlib
 import io
+import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 BLOB = {
-    "packet_loop_test.py": "b1677b1828096f930ef946eb1081a408ae778929",
-    "packet_loop_test_manh.py": "948461d7b7baa4861a81f7ed7d929861b02ec2f8",
+    "packet_loop_test.py": "d9ed3858083ff88e750d52f8206b54fe7f3d5de2",
+    "packet_loop_test_manh.py": "07103ca81c1d6ad09e8393197af92ca0cf5063c3",
 }
 CA_MOI = "trung2180_chay_suite trung2180_ca_dang_ky".split()
 # Mọi ca có sẵn gọi `chay_suite` từ bên trong, trừ các họ dựng cả harness (wp1174_, wp1303_, wp1315_: CI của PR chạy).
@@ -39,8 +42,8 @@ CA_CU = """
     cong_b4_gt6_sap cong_b4_gt6_dung cong_b4_gt6_han cong_b4_gt6_ca_khac sr1985_cham_ha_tang ds1899_tu_kiem
 """.split()
 DOT_BIEN_MOI = """
-    t2180_khong_kiem t2180_chi_khi_chay_het t2180_chi_khi_co_loc t2180_dung_hai t2180_chi_nhom_dau t2180_bo_mot_ho t2180_sau_chot_windows
-    t2180_truoc_bo_loc t2180_la_giet
+    t2180_khong_kiem t2180_chi_khi_chay_het t2180_chi_khi_co_loc t2180_bo_mot_ho t2180_sau_chot_windows t2180_truoc_bo_loc t2180_la_giet
+    t2180_sai_kieu t2180_chi_nhom_dau t2180_dung_hai t2180_gop_ban_giong
 """.split()
 # Mọi đột biến có sẵn sửa thân `chay_suite`.
 DOT_BIEN_CU = """
@@ -70,6 +73,12 @@ def main(goc):
         khong_do(repr(ex))
     if blob != BLOB:
         khong_do(f"blob lệch bản đã ghim: {blob}")
+    git = [subprocess.run(["git", "-C", goc, *a], capture_output=True, text=True) for a in (
+        ("rev-parse", "HEAD", "HEAD^{tree}"), ("status", "--porcelain", "--untracked-files=all"))]
+    if any(k.returncode for k in git) or git[1].stdout:
+        khong_do(f"cây không sạch hay không phải kho git: {git[1].stdout[:300]}{git[1].stderr[:300]}")
+    print("ĐO trên commit, tree:", *git[0].stdout.split())
+    os.environ["PYTHONPYCACHEPREFIX"] = sys.pycache_prefix = tempfile.mkdtemp(prefix="wp2180-pyc-")   # thư mục mới, trống
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(thu_muc))
     import packet_loop_test_manh as M

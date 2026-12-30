@@ -1,0 +1,106 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2180",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "255e8948c4435cc41839fab78acabae4dc1fb4433fdb2f864bd9c9c6d9a34506",
+  "luc": "2026-12-30T14:31:02Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2180 dac_ta luot 2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "acceptance-observation",
+      "muc": "P3"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "acceptance-observation",
+      "muc": "P3"
+    },
+    {
+      "id": "F10",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P3"
+    },
+    {
+      "id": "F11",
+      "class_slug": "acceptance-observation",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F03",
+        "F07",
+        "F08",
+        "F09",
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [
+        "F06",
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Thêm một wp1174_windows_claim_rejected hoặc hai wp1174_x trên Linux. B giữ nguyên 2112 tên. T thoát nêu đúng tên ở ca_dang_ky, --manh và lenh_gom khi chay. G1 trên sổ gốc trả TÊN CA ĐĂNG KÝ TRÙNG 2 lần."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Ba đột biến chỉ xét nhóm trùng đầu, loại cong_d2b_ khi đếm và đặt chốt trước lọc đều làm trung2180_chay_suite đỏ Chot2180. Đối chứng T trả TIN_DUNG_GIA cho đủ ba nhóm. F07 và F09 là các đầu vào và kiểu kết quả khác."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "acceptance-observation",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đổi so thành so[2:] khi dựng trung gây 92/1086 sổ sai. Cắt thông báo còn hai tên gây 90/1086 sổ sai. Tuy nhiên cắt ngay danh sách đã sắp còn ba tên vẫn làm ca xanh và abcdabcd thiếu d. Cùng lỗi báo thiếu tên nên giữ F03."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Thay r1187_failure_oldguard bằng r1187_failure_khac thân rỗng và t2180_dung_hai bằng t2180_khac lặp bỏ chốt. do.main trả rc 2 trước khi chạy, cả khi ghép với ba lỗi còn lại của lượt 1. F06 là đường nạp bytecode cũ khi cả hai blob vẫn khớp."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Duyệt mã và đo lồng cho 70 ca trực tiếp, một ca qua module đột biến. Quét vị trí thay của 112 đột biến nhắm test được 12 cũ và 9 mới trong chay_suite, hiệu đối xứng rỗng. cong_c_k4v_doc_mot_lan gọi lồng 0 lần, t2114_bo_dau_mo sửa dòng 178. Cả hai đã ra khỏi A2."
+    }
+  ]
+}

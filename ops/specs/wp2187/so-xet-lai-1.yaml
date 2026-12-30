@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2187"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-30T16:38:42Z"
+sha: "74612135fb59ea435d984227fc5c3cb0aca4ad66"
+spec_sha256: "eed4955dcab8082c611bfec4e7c3fb16a0233eb655dd7eadf0935119cca23382"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2187#issuecomment-8227655288"}]
+phep_do: [{"lenh": "python3 dc5.py (ops/specs/wp2187/doi-chung-x22.py) ở bản sao cây T", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — gốc là câu số đo chép tay từ phép đo cũ dùng chung một kho cho mọi cấu hình; quyết: mỗi cấu hình đo trên một kho mới, lặp 3 lần, bảng trong đặc tả do chương trình chép từ log, văn xuôi không nhắc lại kết quả từng biến"}]
+hoan_tac: "quay về đặc tả r1"

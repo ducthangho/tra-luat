@@ -1,0 +1,10 @@
+| cau hinh | giu bo loc (3 lan) | bo ve cua nhom (3 lan) | tep doi |
+| GIT_INDEX_FILE | giu rc=0, giu rc=0, giu rc=0 | DOI rc=3, DOI rc=3, DOI rc=3 | ['.git/index'] 1 |
+| GIT_DIR | giu rc=0, giu rc=0, giu rc=0 | DOI rc=4, DOI rc=4, DOI rc=4 | ['.git/config', '.git/index'] 2 |
+| GIT_DIR + GIT_WORK_TREE | giu rc=0, giu rc=0, giu rc=0 | giu rc=4, giu rc=4, giu rc=4 | [] 0 |
+| GIT_OBJECT_DIRECTORY | giu rc=0, giu rc=0, giu rc=0 | giu rc=4, giu rc=4, giu rc=4 | [] 0 |
+| GIT_TRACE | giu rc=0, giu rc=0, giu rc=0 | DOI rc=0, DOI rc=0, DOI rc=0 | ['vet'] 1 |
+| DON_RAC_TEST_CAS | giu rc=0, giu rc=0, giu rc=0 | DOI rc=3, DOI rc=3, DOI rc=3 | ['.git/COMMIT_EDITMSG', '.git/logs/HEAD'] 5 |
+| DON_RAC_TEST_PUSH_LOI | giu rc=0, giu rc=0, giu rc=0 | giu rc=3, giu rc=3, giu rc=3 | [] 0 |
+| DON_RAC_TEST_LS_DOI | giu rc=0, giu rc=0, giu rc=0 | giu rc=3, giu rc=3, giu rc=3 | [] 0 |
+| DON_RAC_TEST_LS_THEM | giu rc=0, giu rc=0, giu rc=0 | giu rc=3, giu rc=3, giu rc=3 | [] 0 |

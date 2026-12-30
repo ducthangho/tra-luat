@@ -1,0 +1,113 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2176",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "980028e336ffa6eccb06462a30ca2fe694aa5bcf48bc5544c60b3a7424e30d7d",
+  "luc": "2026-12-30T12:13:52Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2176 dac_ta luot 3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "pham-vi-mien-cua-chu-kho",
+      "muc": "P1"
+    },
+    {
+      "id": "F13",
+      "class_slug": "pham-vi-mien-cua-chu-kho",
+      "muc": "P2"
+    },
+    {
+      "id": "F14",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P3"
+    },
+    {
+      "id": "F15",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [
+        "F06",
+        "F14",
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lien-ket-mission",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-mien-cua-chu-kho",
+      "finding_ids": [
+        "F12",
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã bỏ so log. Ép thiếu hai CA_DAI cho TỔNG: ĐẠT rồi 0/2 ca, M.chay rc 1 và do.py rc 1. Cắt đầu ra sau TỔNG nhưng giữ rc 1 vẫn bị bác. Mất/lặp ok đều rc 1. Còn hở kiểm phân hoạch ở do.py:42–46. Trên T, - @nham -1/124 và 123/123 cùng chọn t2176_phan_hang_tu_dot_bien như 123/124 và đều trả 0, 2/2 kể cả KEM. Với cham2176_ten_trung t2176_ 21/21, rc 0 dù đo 0/0 đột biến. Mỗi nhóm sai vẫn phải bị bác độc lập với yêu cầu kiểm hợp 124 tên."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "lien-ket-mission",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "PyYAML đọc mission_issue là số nguyên 2176, trùng packet_issue và có giải thích packet độc lập ở dòng 32–33. _spec_merge đọc đúng blob r2 theo H1. Đối chiếu origin/ops/wp2159-r1-spec và lease g2 thấy cùng mission_issue 2159 và cùng SHA-256 4f78afa22b469f64243bfb8375084833ae12bb9ef6cd4682005ab870cc494c9e. Đây là đặc tả chờ chủ kho duyệt theo E5."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy thật bốn ID pl_f01_bo_bo-dem, pl_f01_bo_loi-goi, pl_f01_bo_dem-goi, pl_f01_bo_dem-vong cùng KEM cho 5/5 ok, rc 0. Với đầu ra mô phỏng theo đủ 2413 tên thật, do.py trả 0. Bỏ riêng dòng pl_f01_bo_bo-dem trả 1 và nêu đúng tên."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Ba phản chứng cũ đều làm cham2176_ca_vang ném Chot2176. Đặt vang=[] khi len(phai_chet)>1 làm ca hai đích thiếu một báo ok sai, nhưng nay bị ca mới bắt. Dùng suite._controls1187 hay suite._controls1174 bị bắt khi thiếu 5 hoặc 2 đối chứng. Chỉ truyền chi_chay=set(phai_chet) cũng bị bắt. F11 là các biểu hiện khác cùng lớp ở nhánh nạp module kiểm thử thật và ở thứ tự kiểm WINDOWS_ONLY."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy cham2176_ten_trung,khong_co_ca_2176 và t2176_,khongco cho đột biến đều rc 2, nêu đúng tiền tố hụt. Trên Linux, luong_canonical_chay_that ghi nền 0/0, bỏ qua 1, rc 3. luong_canonical_chay_that_dao_os_name cũng rc 3, ghi chính xác ID bị bỏ qua. Mục rỗng mở rộng tập chọn là F15."
+    }
+  ]
+}

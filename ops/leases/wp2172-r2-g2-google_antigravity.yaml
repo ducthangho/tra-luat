@@ -64,8 +64,8 @@ generation_truoc_ghi_chu: g1 ghi land_obligations không có nháy nên dấu th
 leased_at_utc: '2026-12-30T10:12:44Z'
 heartbeat_at: '2026-12-30T10:12:44Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-31T09:18:33Z'
-lease_expires_at_utc: '2026-12-31T09:18:33Z'
+lease_until: '2026-12-30T11:44:07Z'
+lease_expires_at_utc: '2026-12-30T11:44:07Z'
 packet_attempt: 1
 windows: required
 windows_ghi_chu: _phan_loai_windows trả required và _cham_m9 trả True trên cây thử (ba tệp test .py). Chỉ miễn theo đường E protocol §10.2.3 bằng câu mới của chủ kho nêu đúng H (đặc tả mục 6).

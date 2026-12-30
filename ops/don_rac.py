@@ -33,6 +33,9 @@ TRAN_CHUA_THEO_DOI = 30 * 1024 * 1024          # D8.lon
 TUOI_GIU = timedelta(hours=24)                   # D8.tuoi — hằng số, không có cờ đổi
 TUOI_NHANH = timedelta(days=7)                   # D6.tuoi — chỉ lượt quét toàn kho; hằng số, không có cờ đổi
 GIU_SAO_LUU = timedelta(days=90)                 # H17
+CHO_XOA = timedelta(days=15, seconds=1)          # D8.cho_xoa, không có cờ đổi; đếm từ mốc ngay trước lúc đổi tên, 1 giây bù phần lẻ bị cắt
+DAU_CHO_XOA = ".don-rac-cho-"
+RE_DUOI_CHO = re.compile(r"^([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{8}\Z")
 RE_SAO_LUU = re.compile(r"^(\d{8}T\d{6}Z)-[0-9a-f]{8}$")
 RE_SHA40 = re.compile(r"^[0-9a-f]{40}\Z")   # không dùng `$`: `$` nhận cả LF ở cuối
 RE_M8 = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/issues/\d+#issuecomment-\d+$")
@@ -684,6 +687,46 @@ def sao_luu_thuong(a, thu: Path):
     return goc
 
 
+def doi_ten_hay_go(kho, loai, p, dich):
+    if loai == "worktree":
+        rc, _, e = git(kho, "worktree", *(["move", p, dich] if dich is not None else ["remove", "--force", p]))
+        if rc != 0:
+            raise OSError(e.decode("utf-8", "replace").strip()[:200])
+    elif dich is not None:
+        os.rename(p, dich)
+    else:
+        go_clone(p)
+
+
+def ten_cho(p: Path) -> Path:
+    """Mốc lấy ngay trước lúc đổi tên từng mục, không phải đầu lượt."""
+    return p.parent / f"{p.name}{DAU_CHO_XOA}{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}"
+
+
+def tach_cho(ten: str, bay_gio: datetime):
+    if DAU_CHO_XOA not in ten:
+        return None
+    goc_ten, _, duoi = ten.partition(DAU_CHO_XOA)
+    m = None if goc_ten in ("", ".", "..") else RE_DUOI_CHO.match(duoi)
+    if not m:
+        return "hong", "", None
+    try:
+        luc = datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return "hong", "", None
+    if luc > bay_gio:
+        return "hong", "", None
+    return ("cho" if bay_gio - luc < CHO_XOA else "du"), goc_ten, luc
+
+
+def cay_git_dung(p: Path) -> bool:
+    if not (p / ".git").exists():
+        return False
+    rc, o, _ = git(p, "rev-parse", "--show-toplevel")
+    s = o.decode("utf-8", "replace").rstrip("\r\n")
+    return rc == 0 and bool(s) and Path(s).resolve() == p
+
+
 def lenh_may(a, bn):
     td = TienDo(a, can_lease=a.packet is not None)
     kho = Path(a.kho).resolve()
@@ -711,9 +754,19 @@ def lenh_may(a, bn):
     for p, _ in ung:
         if sao_luu == p or p in sao_luu.parents:
             raise Dung(2, f"--sao-luu nằm trong ứng viên {p}")
+    bay_gio = datetime.strptime(bn.d["luc_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     giu = doc_giu(a)
     for p, loai in ung:
-        if loai == "thuong":
+        cho = tach_cho(p.name, bay_gio)
+        if cho is not None:
+            kieu, goc_ten, luc = cho
+            if kieu == "hong":
+                bn.them("thu_muc", p, "khong_do_duoc", ma="D8.cho_xoa")
+            elif kieu == "cho":
+                bn.them("thu_muc", p, "giu", ma="D8.cho_xoa", ghi_chu=f"chờ tới {(luc + CHO_XOA).strftime('%Y-%m-%dT%H:%M:%SZ')}")
+            else:
+                xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p.parent / goc_ten)
+        elif loai == "thuong":
             xu_ly_thuong(a, bn, td, p, giu)
         else:
             xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho)
@@ -721,12 +774,12 @@ def lenh_may(a, bn):
     xu_ly_sao_luu_cu(a, bn, sao_luu)
 
 
-def _giu_theo_danh_sach(giu, p, ten_nhanh=(), shas=()):
+def _giu_theo_danh_sach(giu, p, ten_nhanh=(), shas=(), p_goc=None):
     if giu is None:
         return None
     if giu == "hong":
         return "khong_do_duoc"
-    return "giu" if ({str(p)} | set(ten_nhanh) | set(shas)) & giu else None
+    return "giu" if ({str(p)} | ({str(p_goc)} if p_goc is not None else set()) | set(ten_nhanh) | set(shas)) & giu else None
 
 
 def ref_tin(ten):
@@ -801,12 +854,10 @@ def go_clone(p):
 
 
 def chot_them(td, p: Path, la_worktree: bool) -> None:
-    """#2167: hỏi sau khi MỌI chốt cũ đã cho gỡ, ngay trước khi gỡ. Không đạt ⇒ DỪNG cả lượt, không giữ
-    rồi đi tiếp: mục sau có thể phụ thuộc mục này đã bị gỡ hay chưa."""
-    rc, o, _ = git(p, "rev-parse", "--show-toplevel")
-    cay = Path(o.decode("utf-8", "replace").rstrip("\r\n"))
-    if not dung_kho(p, gitdir_cua(p)) or rc != 0 or not cay.is_dir() or not cay.samefile(p):
-        raise Dung(3, f"{p}: git không đọc đúng kho của thư mục này (`.git` hỏng, hay core.worktree trỏ chỗ khác); sửa hoặc chuyển nó đi rồi chạy lại")
+    """#2167: hỏi ở lượt xoá thật, sau khi MỌI chốt cũ đã cho xoá, trước khi sao lưu. Không đạt ⇒ DỪNG cả lượt, không giữ
+    rồi đi tiếp: mục sau có thể phụ thuộc mục này đã bị xoá hay chưa. Lượt đổi tên (#2165) không hỏi: đổi tên không làm mất gì."""
+    if not dung_kho(p, gitdir_cua(p)):
+        raise Dung(3, f"{p}: git không đọc đúng kho của thư mục này (`.git` hỏng); sửa hoặc chuyển nó đi rồi chạy lại")
     rieng = ["refs/worktree/", "refs/bisect/", "refs/rewritten/"] if la_worktree else ["refs"]
     may_chu = set(git_ra(td.g, "for-each-ref", "--format=%(objectname)", "refs/heads/", "refs/tags/").split())
     for dong in git_ra(p, "for-each-ref", "--format=%(objecttype) %(objectname)", *rieng).splitlines():
@@ -815,7 +866,10 @@ def chot_them(td, p: Path, la_worktree: bool) -> None:
             raise Dung(3, f"{p}: {kieu} {sha} chỉ có ở máy; đẩy nó lên máy chủ, xoá ref của nó, hay chuyển thư mục đi rồi chạy lại")
 
 
-def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p_goc=None):
+    if p_goc is not None and not cay_git_dung(p):
+        bn.them("thu_muc", p, "khong_do_duoc", ma="D8.cho_xoa")
+        return
     head = git_ra(p, "rev-parse", "HEAD").strip()
     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
     if nhanh_n is not None:
@@ -830,7 +884,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
     if "/.claude/worktrees/" in p.as_posix() + "/":
         bn.them("thu_muc", p, "giu", head, "D8.app")
         return
-    kq = _giu_theo_danh_sach(giu, p, nhanh_cb + ([wt[p]] if wt.get(p) else []), [head])
+    kq = _giu_theo_danh_sach(giu, p, nhanh_cb + ([wt[p]] if wt.get(p) else []), [head], p_goc)
     if kq:
         bn.them("thu_muc", p, kq, head, "D8.giu")
         return
@@ -851,24 +905,25 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
         bn.them("thu_muc", p, "chuyen_lich" if a.ap_dung else "giu", head, "D8.lon")
         return
     ban = git_ra(p, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored").strip()
-    chot_them(td, p, loai == "worktree")
+    if p_goc is not None:
+        chot_them(td, p, loai == "worktree")
+    ban = bool(ban) and p_goc is not None     # lượt đổi tên còn nguyên mọi thứ: chỉ sao lưu ngay trước khi xoá thật
+    ma_lam = "D8.doi_ten" if p_goc is None else None
     if not a.ap_dung:
-        bn.them("thu_muc", p, "se_lam", head, ghi_chu="sao lưu chưa thử" if ban else "")
+        bn.them("thu_muc", p, "se_lam", head, ma_lam, ghi_chu="đổi tên chờ xoá" if p_goc is None else "sao lưu chưa thử" if ban else "")
         return
     ban_va = None
+    dich = ten_cho(p) if p_goc is None else None
     try:
         if ban:
             ban_va = sao_luu_git(a, p)
-        if loai == "worktree":
-            rc, _, e = git(kho, "worktree", "remove", "--force", p)
-            if rc != 0:
-                raise OSError(e.decode("utf-8", "replace")[:200])
-        else:
-            go_clone(p)
+        if dich is not None and os.path.lexists(dich):
+            raise FileExistsError(f"đích đã tồn tại: {dich}")
+        doi_ten_hay_go(kho, loai, p, dich)
     except OSError as ex:
-        bn.them("thu_muc", p, "loi", head, ban_va=ban_va, ghi_chu=str(ex)[:300])
+        bn.them("thu_muc", p, "loi", head, ma_lam, ban_va=ban_va, ghi_chu=str(ex)[:300])
         return
-    bn.them("thu_muc", p, "da_lam", head, ban_va=ban_va)
+    bn.them("thu_muc", p, "da_lam", head, ma_lam, ban_va=ban_va, ghi_chu=f"đổi tên thành {dich.name}" if dich else "")
 
 
 def xu_ly_thuong(a, bn, td, p, giu):
@@ -936,7 +991,10 @@ def xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n):
         rc, _, e = git(kho, "update-ref", "-d", f"refs/heads/{ten}", sha)
         bn.them("nhanh_cuc_bo", ten, "da_lam" if rc == 0 else "loi", sha, ghi_chu="" if rc == 0 else e.decode()[:200])
     if a.ap_dung:
-        git(kho, "worktree", "prune")
+        # worktree đang chờ mà mất `.git` (hay bị dời tay) thì prune sẽ xoá index, reflog và ref riêng của nó
+        con = [Path(d[9:]) for d in git_ra(kho, "worktree", "list", "--porcelain").splitlines() if d.startswith("worktree ")]
+        if not any(DAU_CHO_XOA in p.name and not (p / ".git").exists() for p in con):
+            git(kho, "worktree", "prune")
 
 
 def xu_ly_sao_luu_cu(a, bn, sao_luu: Path):

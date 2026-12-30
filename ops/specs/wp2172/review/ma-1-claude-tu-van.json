@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2172",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "05df836582744cb2e756bd89cc11ba0947ad005a",
+  "luc": "2026-12-30T10:03:26Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "launcher run 993617e4f7d74c339951564afb8136d3",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

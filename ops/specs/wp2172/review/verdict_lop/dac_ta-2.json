@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2172",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "5e70d5f18bd36cc53df03cb72bd56e57fce4890599bf2fb28d722e31b2807520",
+  "luc": "2026-12-29T19:46:49Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "04897785eddb4c7b90b4f314c9c36ffb",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "D1-F2",
+      "class_slug": "hop-dong-packet-thieu-mission",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên 0acde9e8325fa0477055a4abf2878204a8f735cd, ops/specs/wp2172.md:74–80,92–99,199–200 khớp ADR-0060 M8, ADR-0070 D1/D10 và ADR-0073 §4–6. Sau M8 đọc lại và dọn đợt 1, chỉ rút hai hạn theo M7 khi lease cuối chưa nhả và đủ điều kiện công bố. Nếu đã nhả sớm, xác minh biên nhận và commit, không đặt lại hạn. D10 sau đợt 2 dẫn lần nhả của lease cuối. python3 -B /tmp/wp2172-d1/d5_cli.py rc 0, năm ca kiem-dong-wp lần lượt 0/0/12/0/12, D2b đạt cả năm. Fixture r2 d5_r2.py rc 0 kiểm thêm generation 2 nhả sớm, dẫn nhầm generation 1 và dẫn M8 sai Issue, lần lượt 0/12/12. K1 nhận đúng blob r2, bác cả năm lần thay riêng từng trường phái sinh giữ băm cũ, kể cả land_obligations. Mục sổ #2172 issuecomment-8197527354 đạt ADR-0069 Q6."
+    }
+  ]
+}

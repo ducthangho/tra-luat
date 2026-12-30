@@ -1,0 +1,51 @@
+nền: 80/80 đạt · BỎ QUA: 0
+
+AC 19 — ánh xạ lớp lách → ca bắt-oan:
+  ok  0/0 lớp lách đều có ca bắt-oan (0 ca riêng biệt)
+
+tự chứng minh suite KHÔNG RỖNG (ca đích ĐỎ · đối chứng khác họ XANH):
+  ok  c1106_k6_bo_rc_diff → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  c1106_k6_id_tuy_y → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  c1106_k5_bo_chu_kho → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  c1106_k5_tap_con → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  c1106_k6_rong_van_dat → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  wp1954_k6_required_khong_ap_luat → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  wp1954_k6_win_thay_chu_kho → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  wp1954_k6_bo_kiem_sha → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  wp1954_k6_bo_mau_thuan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  c1106_k6_buoc1_bo_duoi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  c1106_k6_buoc1_bo_mode → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k4v_khong_day_p3 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k4v_day_slug → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  k4v_doi_tien_to → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  m9_mien_strip → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  m9_mien_tien_to_sha → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  m9_mien_splitlines → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  m9_mien_chi_lf → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  m9_bo_kiem_nguoi_mien → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_k5_luon_bo_qua → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_k6_khong_phu → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_k2b_khong_phu → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_sai_khong_chan → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_bo_neo → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_mien_in_nhu_dat → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_k0_khong_canh_bao → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_d1_khong_phu → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_thua_khong_in → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_ma_trung_lot → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_tac_gia_bo → giết 2 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_bang_bo_k6 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  mc_mdw_khong_mien → giết 1 ca đích · 3 đối chứng khác họ còn sống
+
+AC 18 — mỗi LỚP LÁCH phải có đột biến của nó:
+  ok  0 lớp lách đều có đột biến giết · 0 đột biến PHỐI HỢP · 0 ngoại lệ
+
+SỐ LIỆU (đếm bằng máy — chép vào hồ sơ TỪ ĐÂY, đừng gõ tay):
+  ca               : 80
+  đột biến         : 32
+  lớp lách         : 0
+  ca bắt-oan       : 35
+  ngoại lệ AC 18   : 0
+TAP_TRUNG: ca_dich=77 doi_chung=3 dot_bien=32 ok=32 do_san=0 loi=0 rc_goc=0 rc=0
+rc=0
+18:25:05Z

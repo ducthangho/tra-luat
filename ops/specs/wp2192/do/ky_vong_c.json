@@ -1,0 +1,477 @@
+{
+ "ca": [
+  "ac18_nfkc_hai_cham_toan_rong",
+  "ac19_oan_claude_md_master",
+  "cong_c_k4v_p3_khong_mien",
+  "cong_c_k4v_p3_mien",
+  "cong_c_k5_offline",
+  "cong_c_k5_p3_khong_mien",
+  "cong_c_k5_p3_mien",
+  "cong_c_k5_phu_dinh",
+  "cong_c_k5_sai_nguoi",
+  "cong_c_k5_thua",
+  "cong_c_k6_dev_thieu",
+  "cong_c_k6_dev_xanh",
+  "cong_c_k6_diff_loi",
+  "cong_c_k6_land_py_unknown",
+  "cong_c_k6_luu_tru",
+  "cong_c_k6_md_chu_khoa",
+  "cong_c_k6_mien",
+  "cong_c_k6_ps1_docs",
+  "cong_c_k6_rong",
+  "cong_c_k6_skipped",
+  "cong_c_k6_symlink",
+  "cong_c_k6_thieu_id",
+  "cong_c_k6_tu_khoa_py",
+  "cong_c_k6_unknown_chot",
+  "cong_c_k6_unknown_chot_sha_khac",
+  "cong_c_k6_unknown_hai_chot",
+  "cong_c_k6_unknown_required_khong_win",
+  "cong_c_k6_unknown_required_mien",
+  "cong_c_k6_unknown_required_win",
+  "cong_c_k6_unknown_win_failed",
+  "cong_c_k6_unknown_win_id_rong",
+  "cong_c_k6_unknown_win_khong_chot",
+  "cong_c_k6_unknown_win_linux",
+  "cong_c_k6_unknown_win_rong",
+  "cong_c_k6_unknown_win_sha_khac",
+  "cong_c_k6_unknown_win_trung_id",
+  "cong_m9_mien_crlf",
+  "cong_m9_mien_dau_khoang_trang",
+  "cong_m9_mien_duoi_tab",
+  "cong_m9_mien_ky_tu_tach",
+  "cong_m9_mien_sai_nguoi",
+  "cong_m9_mien_sha_khac",
+  "cong_m9_mien_sha_rut_gon",
+  "doctrine_scan_sach_xanh",
+  "mc_bang_phu_thuoc",
+  "mc_gach_noi",
+  "mc_k1_thieu_k6",
+  "mc_k2_thieu_k2b",
+  "mc_k3_he_qua",
+  "mc_k3_thieu_k5",
+  "mc_khong_dong_dat",
+  "mc_khong_dong_k2_k4",
+  "mc_khong_dong_k3",
+  "mc_ma_cong_khac",
+  "mc_ma_la",
+  "mc_ma_trung",
+  "mc_mien_k0",
+  "mc_mien_k0_canh_bao",
+  "mc_mien_k1",
+  "mc_mien_k2",
+  "mc_mien_k2b",
+  "mc_mien_k3",
+  "mc_mien_k4",
+  "mc_mien_k5",
+  "mc_mien_k6",
+  "mc_mien_k7",
+  "mc_mot_dong_hong",
+  "mc_sai_sha",
+  "mc_sai_tac_gia",
+  "mc_thieu_ly_do",
+  "mc_thua",
+  "mdw_d1_thieu_d2",
+  "mdw_gach_noi",
+  "mdw_khong_dong",
+  "mdw_ma_cong_khac",
+  "mdw_mien_d1",
+  "mdw_mien_d2",
+  "mdw_mien_d3",
+  "mdw_mien_d4",
+  "mdw_sai_tac_gia"
+ ],
+ "dot_bien": {
+  "c1106_k6_bo_rc_diff": {
+   "tim": "b966c43dd63cfea414d455c8c981e68dcb10762793d6992595ede874aac7c439",
+   "thay": "c00959087915ad75f09c469948a8725ae0211e475ca58486f33049f67947616e",
+   "dich": [
+    "cong_c_k6_diff_loi"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "c1106_k6_id_tuy_y": {
+   "tim": "5ea7a53c7bb9c6ca7de4a75104e90df45f32716a9db764b7f75b9a83c9f44fdc",
+   "thay": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dich": [
+    "cong_c_k6_thieu_id"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "c1106_k5_bo_chu_kho": {
+   "tim": "628e22f63b47099f4cf2f733fe4f6f4b252b4ea38d6aeb15fd74da865cd87bc9",
+   "thay": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dich": [
+    "cong_c_k5_sai_nguoi"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "c1106_k5_tap_con": {
+   "tim": "d0c045e4a3bc1e29256ff6b9cd05f06e55c710379678e2bfde56f7b42ee76efc",
+   "thay": "8efec7d7d1044dd7f612111081bb4c758ee96f3d75c09e8f03f86750abe4a385",
+   "dich": [
+    "cong_c_k5_thua"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "c1106_k6_rong_van_dat": {
+   "tim": "7cddfaf328b35fba1de98686492f25c228e967e8500e9492f96a6b76292f2795",
+   "thay": "749f12712590696b936dc9d5bfedc26c6b0749963b822f6f12cd4c324bd1bf31",
+   "dich": [
+    "cong_c_k6_rong"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "wp1954_k6_required_khong_ap_luat": {
+   "tim": "ea7f48307d3fb08ab6ca47553b945155a550e356a06832f5f17e92923fcde464",
+   "thay": "7078765a444909aaa39de5b52ebd66a7193c7062488ad0ab8df09fc2c1dc7df2",
+   "dich": [
+    "cong_c_k6_unknown_required_khong_win"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "wp1954_k6_win_thay_chu_kho": {
+   "tim": "3342c05ba18bc9c53391bc65d037edf274dc139d2799fd616fe9f615d8c2abe4",
+   "thay": "639fce912429e0cc57bce7686317ce3192063a4456774c6197330847c11630a3",
+   "dich": [
+    "cong_c_k6_unknown_win_khong_chot"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "wp1954_k6_bo_kiem_sha": {
+   "tim": "0d36200cdf69db8a95f3a9184fd8155e72632c4d86d27fbd703007d84c1af090",
+   "thay": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dich": [
+    "cong_c_k6_unknown_win_sha_khac"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "wp1954_k6_bo_mau_thuan": {
+   "tim": "b0dafc5ba670516c6d486e7705095cf287ef2b309b821a534d2691304ae7baff",
+   "thay": "194a0d18cf9a08c17557bfab16cd5ae133288672dd6ecc4756ec78647eda0de0",
+   "dich": [
+    "cong_c_k6_unknown_hai_chot"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "c1106_k6_buoc1_bo_duoi": {
+   "tim": "838ee924226eef5ac7a205734f74eda6513aac6d1677ca2393696ea09745fcfd",
+   "thay": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dich": [
+    "cong_c_k6_land_py_unknown"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "c1106_k6_buoc1_bo_mode": {
+   "tim": "3a495f7adf848e58d8f83d0a08977784584237464477fa6a277c1654f4545c11",
+   "thay": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dich": [
+    "cong_c_k6_symlink"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "k4v_khong_day_p3": {
+   "tim": "101d229ba56547e970c6b85ca97b9943fef0360269b6f364945d4570c1209217",
+   "thay": "6dfdb18bcf773b6e58c6c29875c27e0614040a9544dd4d844dd37d290f05342a",
+   "dich": [
+    "cong_c_k4v_p3_khong_mien"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "k4v_day_slug": {
+   "tim": "cd81c1c32537c4d4609995a435842c3458965950fb459a504ed9cef6405d1632",
+   "thay": "1d2d93a058ecc5ea57c25023bb773de9d119790856345e4f5aec63403fc1ff7c",
+   "dich": [
+    "cong_c_k4v_p3_khong_mien",
+    "cong_c_k4v_p3_mien"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "k4v_doi_tien_to": {
+   "tim": "cd81c1c32537c4d4609995a435842c3458965950fb459a504ed9cef6405d1632",
+   "thay": "b7e4e2310395fad64698ef3f3774b2732443179b7b9265117041c113df4ecd90",
+   "dich": [
+    "cong_c_k4v_p3_khong_mien",
+    "cong_c_k4v_p3_mien"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "m9_mien_strip": {
+   "tim": "35b7b4c07d583e0aa5531cfd5a52ef84d216bed8b62db5194eb762f558fd02ac",
+   "thay": "3f553a5ee32a10776b92793983d91d17c2c167352d6f1164379654ef5e306f2f",
+   "dich": [
+    "cong_m9_mien_dau_khoang_trang",
+    "cong_m9_mien_duoi_tab"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "m9_mien_tien_to_sha": {
+   "tim": "1416ff863d007b3d2986eeb63364709ed1579e0b2ba3b8115e0b463eb62ae00b",
+   "thay": "42e94f7a32bd1c8d49c586c2c0f5d6d402364220ada560438c43735fafe73d21",
+   "dich": [
+    "cong_m9_mien_sha_rut_gon"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "m9_mien_splitlines": {
+   "tim": "ca9c788ddc260dc4bfe5c5a67518546c62f96c498109a577a30fad08af6f4976",
+   "thay": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dich": [
+    "cong_m9_mien_ky_tu_tach"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "m9_mien_chi_lf": {
+   "tim": "b652e676e68f800eb7541bed0c796fa4827127fef3b24dde24042116d30ab2c6",
+   "thay": "a921fa6f22510d7662a702de7717b0f703912e944c00844dd52cc8f69399b107",
+   "dich": [
+    "cong_m9_mien_crlf"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "m9_bo_kiem_nguoi_mien": {
+   "tim": "628e22f63b47099f4cf2f733fe4f6f4b252b4ea38d6aeb15fd74da865cd87bc9",
+   "thay": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dich": [
+    "cong_m9_mien_sai_nguoi"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_k5_luon_bo_qua": {
+   "tim": "710e9b2a81bdad49888cab097b99cf55db16c5914c9d8ec493ddfb7dacdc6ec3",
+   "thay": "94f819369ae4df8dbc166881ac958de5cda1e9afa8de128ddf860d90f78bff53",
+   "dich": [
+    "mc_k3_he_qua"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_k6_khong_phu": {
+   "tim": "4e8b9fa72cb5f5cf478cb1bcf37b63be13a1a005849411c8aa46dac27175c9cb",
+   "thay": "0b35470fd90e318ed51e754d5837ebd51e1adb2bb11ee5c4d4fb7ce4345d7673",
+   "dich": [
+    "mc_k1_thieu_k6"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_k2b_khong_phu": {
+   "tim": "f9587c9e4da5fcd30349a85d830a0e199053697aca73089520b4ae617428f6dd",
+   "thay": "0b35470fd90e318ed51e754d5837ebd51e1adb2bb11ee5c4d4fb7ce4345d7673",
+   "dich": [
+    "mc_k2_thieu_k2b"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_sai_khong_chan": {
+   "tim": "14f21812ea86e5c3419ef27eee2ad65fd9c9dd1515fd95db89fa028cf33f7003",
+   "thay": "8c42600c669d37de59f5ec1a0a3adcc9ef2cf7423a67de07bfaa8b04f8d57af8",
+   "dich": [
+    "mc_gach_noi",
+    "mc_mot_dong_hong"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_bo_neo": {
+   "tim": "bd4bd94f1bd9dbdac8667c129622b8cdded2b5b2c4b3e7b78232b0211ad33567",
+   "thay": "fc65a8a60f2ea129b08a3e53441b410b50957f2468ce3eedff3fecd9f9deac87",
+   "dich": [
+    "mc_sai_sha"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_mien_in_nhu_dat": {
+   "tim": "472b7aadf87b2a394e715c40c16d00847a05640abe288f5f01b3ee18a14ee888",
+   "thay": "ada1832629d01c1b629fe9c87965ba03d039e7befe1324f440cfdc9e13d178e4",
+   "dich": [
+    "mc_mien_k3"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_k0_khong_canh_bao": {
+   "tim": "ac13e9d8fe18bed858da41c46fe74f09dbd482c359ef9b5e81d59212c38531a7",
+   "thay": "a1f6cfe2d6283e8666d14b5fe0515fc2bc1291fb8ae284956b99e8ef94240b12",
+   "dich": [
+    "mc_mien_k0_canh_bao"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_d1_khong_phu": {
+   "tim": "9ae0c1c385543f2e6296abde09b34262649b65e9e866e33b2d2ffc5fceb6497a",
+   "thay": "022a76fd0022ab495ed14eac5834ec951ad09d29da27e29002e1e54ff017cdab",
+   "dich": [
+    "mdw_d1_thieu_d2"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_thua_khong_in": {
+   "tim": "414209f55ea98bbebb0f20471f470d07f230fd78ea9bd348bc024ca99d8c2d1d",
+   "thay": "e9072f9798092fe201911b7c71c4a4ff1740c9bc077b0b4b012caac8e6196a7c",
+   "dich": [
+    "mc_thua"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_ma_trung_lot": {
+   "tim": "5cb4aecbc1f32878dd718f91d000fc85d44bffc315d81ee7a7690be9c6c1e0c4",
+   "thay": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "dich": [
+    "mc_ma_trung"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_tac_gia_bo": {
+   "tim": "553ad30a23b21d51a6479562972be44498243f3d5916def4e784842530d6f444",
+   "thay": "9e9aa5a590a83f64f42b963dc8a3da3bdf86d5b05a539863cd4dad7408df74c8",
+   "dich": [
+    "mc_sai_tac_gia",
+    "mdw_sai_tac_gia"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_bang_bo_k6": {
+   "tim": "4e8b9fa72cb5f5cf478cb1bcf37b63be13a1a005849411c8aa46dac27175c9cb",
+   "thay": "38efb3c1a0e18957a8ff3156684237ebe83127d7014a82a5aa0c4eacdf0355fc",
+   "dich": [
+    "mc_bang_phu_thuoc"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  },
+  "mc_mdw_khong_mien": {
+   "tim": "4359d5ac63fe9415c6da0832ba7e513e7a6bbe2a6b34ad4d931ebaf76449d862",
+   "thay": "4f15c162d9cad5d7692afbc5a335858db15212c5251818498e6713691c9856e7",
+   "dich": [
+    "mdw_mien_d2"
+   ],
+   "doi_chung": [
+    "ac18_nfkc_hai_cham_toan_rong",
+    "ac19_oan_claude_md_master",
+    "doctrine_scan_sach_xanh"
+   ]
+  }
+ },
+ "do_san": [],
+ "thay_the": {}
+}

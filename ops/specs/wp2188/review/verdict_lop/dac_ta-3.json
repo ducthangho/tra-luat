@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2188",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "5b3b1f693e6ae233400f963fc5761272cce99481751b1f6a4ce10c32af3198ac",
+  "luc": "2026-12-30T18:16:48Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2188 dac_ta luot 3",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã chạy lại hai phản chứng của baa450fe38ba9bc1d01afefac60ef05a4e830c59 trên r3 c19d3bda04e39a1afbe06de90a3d7bfcc8c36516, cây thử e340df420e7da9cd2f659ff24672c1a430271015. T đạt 2/2 ca, đúng 28/28 lượt sổ sạch và 28/28 lượt có tên trùng. Lọc CA_DAI trước G2 làm lọt 14/28, gộp riêng mảnh khác 0 làm lọt 16/28. Cả hai làm trung2188_hai_cua đỏ vì đổi khung. Khi cập nhật riêng băm trong bản thử, phần hành vi vẫn bắt cả hai ở mảnh 0/16 và 2/16. A3 đúng 8/8 mã thoát và tên, bắt đủ 3/3 bản hỏng. F01–F04 không tái mở."
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c4a464e..b1677b1 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -9299,10 +9299,13 @@ MUTANTS.update({
+ 
+ def chay_suite(script: Path, tmp: Path, chi_chay=None):
+     global _DS_DAU
+-    ket = {}
++    ket, so_ten = {}, [t for t, _ in CASES]
+     for ten, fn in CASES:
+         if chi_chay and ten not in chi_chay:
+             continue
++        if so_ten.count(ten) > 1:   # #2180: hai ca cùng tên thì ca sau ghi đè ca trước; không chạy bản nào, ĐỎ và nêu tên
++            ket[ten] = _TinDungGia(f"TÊN CA ĐĂNG KÝ TRÙNG {so_ten.count(ten)} lần — không bản nào được chạy")
++            continue
+         if ten in WINDOWS_ONLY and platform.system() != "Windows":
+             ket[ten] = BoQua("chỉ đo lệnh pwsh trên Windows")
+             continue
+@@ -23214,5 +23217,129 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
+     ("b4_bo_loc_pr", "    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]\n    if not ung:", "    if not ung:", "a5_k2b_khong_nhan_dispatch_va_pr_khac"),
+     ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan")]})
+ 
++# --- #2180: hai ca đăng ký cùng tên -------------------------------------------------------------------------------------------
++class Chot2180(AssertionError):
++    """Chỉ khẳng định của ca `trung2180_*` ném; mọi ngoại lệ khác là lỗi giàn, thành `CliSapDo`, tức tín dụng giả."""
++
++
++def _doi2180(dung, nhan):
++    if not dung:
++        raise Chot2180(nhan)
++
++
++def _ca2180(fn):
++    def ca(c):
++        try:
++            fn(c)
++        except Chot2180:
++            raise
++        except Exception as ex:
++            raise CliSapDo(f"giàn trung2180: {type(ex).__name__}: {ex}") from ex
++    return ca
++
++
++def _moi_so2180(dai):
++    """MỌI sổ ca dài 1..`dai` trên ba tên, tức mọi số lần, mọi thứ tự, liền kề hay không, một hay nhiều nhóm trùng."""
++    import itertools
++    return [so for n in range(1, dai + 1) for so in itertools.product(("a", "b", "c"), repeat=n)]
++
++
++def case_trung2180_chay_suite(c: Ctx):
++    """So với phép tính độc lập: tên trùng trong bộ lọc là tín dụng giả kèm số lần, không bản nào chạy; ca khác chạy; ngoài bộ lọc thì không có mặt."""
++    global CASES
++    da, goc = [], CASES
++
++    def ca(ten, hong):
++        def chay(_):
++            da.append(ten)
++            if hong:
++                raise RuntimeError("bản hỏng")
++        return chay
++
++    def do(so, loc, d):
++        global CASES
++        da.clear()
++        CASES = [(t, ca(t, so.count(t) > 1 and so.index(t) == i)) for i, t in enumerate(so)]   # tên trùng: bản đầu hỏng, bản sau lành
++        ket = chay_suite(c.script, c.tmp / d, loc)
++        chon = {t: so.count(t) for t in so if not loc or t in loc}
++        don = [t for t, n in chon.items() if n == 1]
++        _doi2180(set(ket) == set(chon) and da == don, f"lọc {str(loc)[:60]}: kết quả {str(sorted(ket))[:80]}, đã chạy {str(da)[:80]}, đáng ra {str(don)[:80]}")
++        sai = {t: ket[t] for t, n in chon.items() if (ket[t] is not None if n == 1 else _phan_loai_giet(ket[t]) != "TIN_DUNG_GIA" or f"TRÙNG {n} lần" not in str(ket[t]))}
++        _doi2180(not sai, f"sổ {str(so)[:60]}, lọc {str(loc)[:60]}: sai ở {str(sai)[:200]}")
++    try:
++        for so in _moi_so2180(4):
++            for loc in (None, {"a"}, {"a", "b"}, {"c"}):
++                do(so, loc, "nho")
++        # MỌI tên đang đăng ký, mỗi tên hai bản: không họ nào, kể cả ca chỉ chạy trên Windows, có nhánh đi vòng qua chốt trùng.
++        that = list(dict.fromkeys(t for t, _ in goc))
++        for loc in (None, {*that[::2], "rieng"}, {"rieng"}):
++            do(that + that + ["rieng"], loc, "that")
++    finally:
++        CASES = goc
++
++
++def _manh2180(nguon):
++    import types
++    m = types.ModuleType("manh2180")
++    m.__file__ = str(HERE / "packet_loop_test_manh.py")
++    exec(compile(nguon, m.__file__, "exec"), m.__dict__)
++    return m
++
++
++def _so_ca2180(m, T):
++    """`ca_dang_ky` của bộ chia mảnh `m` trên `T`: (danh sách trả về hoặc None, thông điệp thoát)."""
++    try:
++        return m.ca_dang_ky(T), ""
++    except SystemExit as ex:
++        return None, str(ex.code)
++
++
++def case_trung2180_ca_dang_ky(c: Ctx):
++    """So với phép tính độc lập trên sổ giả có `main()` lọc bớt tên `c`; rồi trên chính harness này với tên bị lọc nền."""
++    import types
++    goc = (HERE / "packet_loop_test_manh.py").read_text(encoding="utf-8")
++    manh = _manh2180(goc)
++
++    def dung(m, so):
++        t = types.SimpleNamespace(CASES=[(x, None) for x in so], chay_suite="gốc")
++
++        def main():
++            t.CASES = [x for x in t.CASES if x[0] != "c"]
++            t.chay_suite(None, None)
++        t.main = main
++        nhom = sorted({x for x in so if so.count(x) > 1})
++        return _so_ca2180(m, t) == ((None, f"ĐỎ: tên ca đăng ký trùng: {nhom}") if nhom else ([x for x in so if x != "c"], "")) and t.chay_suite == "gốc"
++    cac_so = [so for so in _moi_so2180(6) if set(so) != {"c"}]
++    sai = [so for so in cac_so if not dung(manh, so)]
++    _doi2180(not sai, f"{len(sai)}/{len(cac_so)} sổ sai, vd {sai[:2]}: trùng thì thoát lỗi, nêu ĐỦ tên; không trùng thì giữ đúng thứ tự")
++    spec = importlib.util.spec_from_file_location("packet_loop_test_2180", HERE / "packet_loop_test.py")
++    T = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(T)
++    that = T.CASES
++    _doi2180(_so_ca2180(manh, T)[0] and T.CASES is that, "sổ thật không trùng thì phải trả danh sách")
++    for ten in ("wp1174_windows_claim_rejected", "wp1174_khong_co", that[0][0]):   # hai tên đầu bị `main()` thật lọc khỏi lượt chạy trên Linux
++        T.CASES = that + [(ten, None)] * 2
++        _doi2180(_so_ca2180(manh, T) == (None, f"ĐỎ: tên ca đăng ký trùng: {[ten]}"), f"main() thật: phải nêu {ten} dù nó có bị lọc nền hay không")
++    # Bảng MUTANTS chỉ sửa được packet_loop.py và tệp này, nên răng của chốt bên bộ chia mảnh đo ngay tại đây.
++    for cu, moi in (("    if trung:", "    if False:"), ("    if trung:", "    if len(trung) > 1:"), ("so.count(t) > 1", "so.count(t) == 2"),
++                    ("for t in so if", "for t in so[2:] if"), ("trùng: {trung}", "trùng: {trung[:2]}"), ("so = [t for t, _ in T.CASES]", "so = [t for t, _ in T.CASES if t != 'c']")):
++        hong = _manh2180(goc.replace(cu, moi))
++        _doi2180(goc.count(cu) == 1 and not all(dung(hong, so) for so in cac_so), f"đổi {cu!r} thành {moi!r} mà phép đo ở trên vẫn đạt, hoặc mỏ neo không khớp đúng một chỗ")
++
++
++CASES += [(k[5:], _ca2180(f)) for k, f in list(globals().items()) if k.startswith("case_trung2180_")]
++MUTANTS.update({"t2180_" + t: (a, b, ["trung2180_chay_suite"]) for t, a, b in [   # mỏ neo ghép bằng dấu cộng để không tự khớp
++    ("khong_kiem", "        if so_ten.count(ten) " + "> 1:", "        if False:"),
++    ("chi_khi_chay_het", "        if so_ten.count(ten) " + "> 1:", "        if not chi_chay and so_ten.count(ten) > 1:"),
++    ("chi_khi_co_loc", "        if so_ten.count(ten) " + "> 1:", "        if chi_chay and so_ten.count(ten) > 1:"),
++    ("dung_hai", "        if so_ten.count(ten) " + "> 1:", "        if so_ten.count(ten) == 2:"),
++    ("chi_nhom_dau", "        if so_ten.count(ten) " + "> 1:", "        if so_ten.count(ten) > 1 and ten == next(t for t in so_ten if so_ten.count(t) > 1):"),
++    ("bo_mot_ho", "        if so_ten.count(ten) " + "> 1:", '        if so_ten.count(ten) > 1 and not ten.startswith("cong_d2b_"):'),
++    ("sau_chot_windows", "        if so_ten.count(ten) " + "> 1:", '        if ten in WINDOWS_ONLY:\n            ket[ten] = BoQua("x")\n            continue\n        if so_ten.count(ten) > 1:'),
++    ("truoc_bo_loc", "        if chi_chay and ten not in chi_chay:\n            continue\n        if so_ten" + ".count(ten) > 1:",
++     "        if chi_chay and ten not in chi_chay and so_ten.count(ten) == 1:\n            continue\n        if so_ten.count(ten) > 1:"),
++    ("la_giet", '_TinDungGia(f"TÊN CA ĐĂNG KÝ ' + "TRÙNG", 'str(f"TÊN CA ĐĂNG KÝ TRÙNG')]})
++MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2180_")}
++
+ if __name__ == "__main__":
+     sys.exit(main())
+diff --git a/.claude/dev/packet_loop_test_manh.py b/.claude/dev/packet_loop_test_manh.py
+index 4f97d3b..948461d 100644
+--- a/.claude/dev/packet_loop_test_manh.py
++++ b/.claude/dev/packet_loop_test_manh.py
+@@ -33,6 +33,10 @@ def nap(thu_muc=Path(__file__).resolve().parent):
+ 
+ def ca_dang_ky(T):
+     """Tên ca mà `main()` GỐC sẽ chạy trên nền này (đã qua bộ lọc nền của chính nó), theo thứ tự đăng ký."""
++    so = [t for t, _ in T.CASES]
++    trung = sorted({t for t in so if so.count(t) > 1})
++    if trung:   # #2180: xét trên sổ GỐC, trước khi `main()` lọc nền hay ta gộp tên; ca bị che thì không mảnh nào biết
++        sys.exit(f"ĐỎ: tên ca đăng ký trùng: {trung}")
+     goc, ten = T.chay_suite, []
+ 
+     def chi_ghi(script, tmp, chi_chay=None):

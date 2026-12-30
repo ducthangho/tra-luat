@@ -1,0 +1,63 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2180",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "8af08520b2a0ee1b2fce1ba2a4234dd5e0ea400c7da835b2d2bf86c254b7139b",
+  "luc": "2026-12-30T14:10:28Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2180 dac_ta luot 1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "acceptance-observation",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F01",
+        "F02",
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [
+        "F04",
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

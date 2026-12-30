@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2101"
+revision: 4
+loai: "khac"
+luc: "2026-12-30T16:25:55Z"
+sha: "1f990bf9b09cf71bd6c7e94fb4805a0d8ec65fe4"
+spec_sha256: "fee367ce092b63a2bb25613962535b208af4d21ef2032441d9062daf4e784cef"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2101#issuecomment-8225508057"}]
+phep_do: [{"lenh": "đếm revision đã review theo ADR-0069 Q2 và Q3 mục 1: r1, r2, r3, r4", "rc": 0, "ket_qua": "r4 là revision cuối và chưa approve (1 P2, lớp mo-rong-pham-vi-khi-thu-hep). Tách theo Q3 mục 2: toàn bộ việc còn lại của wp2101, gồm phần sửa m14f, m18g đã bỏ ở r4, sang #2187. Chủ kho đồng ý trong phiên ngày 30-12-2026"}]
+hoan_tac: "mở lại #2101 và đóng #2187"

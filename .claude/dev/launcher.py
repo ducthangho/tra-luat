@@ -2521,10 +2521,10 @@ def _doc_so(thu_muc: Path) -> dict | None:
 
 
 def _doc_so_an_toan(thu_muc: Path) -> dict | None:
-    """`_doc_so` cho đường dọn dẹp: UTF-8 hỏng hay JSON không phải `dict` cũng là `None`, không ném."""
+    """`_doc_so` cho đường dọn dẹp: UTF-8 hỏng hay JSON không phải `dict`/lồng quá sâu cũng là `None`, không ném."""
     try:
         so = _doc_so(thu_muc)
-    except (OSError, ValueError):   # gồm UnicodeDecodeError
+    except (OSError, ValueError, RecursionError):   # gồm UnicodeDecodeError; JSON lồng quá sâu ném RecursionError
         return None
     return so if isinstance(so, dict) else None
 
@@ -3543,8 +3543,12 @@ def _cai_tin_hieu(ctx: dict) -> None:
             else:
                 ctx["tin_hieu_dau"] = _ten
                 raise KeyboardInterrupt()
-        signal.signal(sig, _xu_ly)
-        ctx["da_cai"].append((sig, cu))
+        ctx["da_cai"].append((sig, cu))   # TRƯỚC khi cài: tín hiệu tới ngay sau khi cài vẫn được hoàn nguyên
+        try:
+            signal.signal(sig, _xu_ly)
+        except Exception:   # chưa cài được; KeyboardInterrupt thì có thể đã cài, phải giữ mục
+            ctx["da_cai"].pop()
+            raise
 
 
 def _tra_tin_hieu(ctx: dict) -> None:
@@ -3934,10 +3938,6 @@ def lenh_run(a) -> int:
         _gan_truong_tin_hieu(ban_ghi, ctx)
         _ghi_so(thu_muc, ban_ghi, khoa_ky)
         _dong_bo_so(thu_muc, ban_ghi, khoa_ky, ctx)
-        f_out.close(); f_err.close()
-        _dong_dfd_luot(ctx)
-        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH như dfd_luot, không chờ traceback được giải phóng
-            dfd_kq.dong()
         raise Chan(MA_THAM_SO, f"khong chay duoc lenh: {e}")
     else:
         # Once a child has started, a timeout/nonzero exit does not prove its cause.
@@ -3962,6 +3962,8 @@ def lenh_run(a) -> int:
         sinh_xong = True
     finally:
         _tat_hoan_phat_lai(ctx, co_loi=not sinh_xong)   # F07: chưa xong ở đây tức là khối thoát bằng ngoại lệ
+        if not sinh_xong:   # M01: kể cả khi chính `_ghi_so` ném; #1695 M05: đóng TƯỜNG MINH, không chờ traceback
+            _dong_tai_nguyen_tin_hieu(ctx)
     _phat_lai_tin_hieu(ctx)
     if not a.json:
         print(f"short_id  : {sid}")

@@ -10362,7 +10362,7 @@ def _r2186_gui(sig=signal.SIGTERM):
 
 
 def _r2186_so(rr: Path):
-    with contextlib.suppress(ValueError):   # sổ hỏng: ca tự đọc byte
+    with contextlib.suppress(ValueError, RecursionError):   # sổ hỏng: ca tự đọc byte
         return next((json.loads(f.read_text(encoding="utf-8")) for f in rr.glob("*/run.json")), None)
 
 
@@ -10409,16 +10409,23 @@ def _r2186_nem(m, repo, rr, lenh, *, chup=False, them=()):
         with contextlib.redirect_stdout(out := io.StringIO()), contextlib.redirect_stderr(err := io.StringIO()):
             rc = m.lenh_run(a)
     except (Exception, KeyboardInterrupt) as e:
+        ctx = getattr(a, "_tin_hieu", None) or {}
+        if (p := ctx.get("p")) is not None and p.returncode is None:   # M04: chưa thu hồi nên PID còn là của ta; bản nạp mới không dính mock của ca
+            with contextlib.suppress(Exception):
+                (sach := _tai_launcher_thu())._giet_cay(p.pid, ctx["khoa"] or sach._khoa_danh_tinh(p.pid), None)
+                p.wait(timeout=5)
         return e
     return rc, _r2186_so(rr), out.getvalue(), err.getvalue()
 
 
-def _r2186_chay(m, repo, rr, *a, **k):
-    if isinstance(kq := _r2186_nem(m, repo, rr, *a, **k), BaseException):
-        with contextlib.suppress(Exception):
-            os.kill(_r2186_so(rr)["pid"], signal.SIGKILL)
-        bang(False, f"ngoai le lot ra ngoai lenh_run: {kq!r}")
+def _r2186_chay(*a, **k):
+    bang(not isinstance(kq := _r2186_nem(*a, **k), BaseException), f"ngoai le lot ra ngoai lenh_run: {kq!r}")
     return kq
+
+
+def _r2186_con_mo(mo):
+    """`mo`: bản chép `ctx` lúc bốn tay cầm phải đang mở (thiếu cái nào cũng tính là hỏng); cho ra tên những cái nay còn mở."""
+    return [k for k in ("f_out", "f_err", "dfd_luot", "dfd_kq") if (x := mo.get(k)) is None or (not x.closed if k[0] == "f" else os.path.exists(f"/dev/fd/{int(x)}"))]
 
 
 @ca
@@ -10449,7 +10456,7 @@ def r2186_a1_tin_hieu_luc_cho_con():
 def r2186_a2_nhanh_trong_va_hoan_phat_lai():
     if LA_WINDOWS: return "BO QUA tin hieu POSIX"
     with _r2186_san() as (m, s, repo):
-        goc_chup, goc_phong, goc_khoa, goc_tra, goc_ghi = m._chup_an_toan, m._phong, m._khoa_danh_tinh, m._tra_tin_hieu, m._ghi_so
+        goc_chup, goc_phong, goc_khoa, goc_cai, goc_ghi = m._chup_an_toan, m._phong, m._khoa_danh_tinh, m._cai_tin_hieu, m._ghi_so
         gui, ky = _r2186_gui, _r2186_ky(s)
         lan = lambda n, sig, goc, dem: lambda *a, **k: (dem.append(1), len(dem) == n and gui(sig), goc(*a, **k))[2]   # gửi TRƯỚC lần gọi thứ n
         for ten, sig in (("SIGINT", signal.SIGINT), ("SIGTERM", signal.SIGTERM)):
@@ -10476,18 +10483,21 @@ def r2186_a2_nhanh_trong_va_hoan_phat_lai():
                 sys.settrace(vet if khe else None)
                 try: rc, so, _, _ = _r2186_chay(m, repo, s / nhanh, [PY, "-c", "import time; time.sleep(6)"], them=ky)
                 finally: sys.settrace(None)
-            bang(rc == 130 and not khe and so["trang_thai"] == "bi_ngat" and so["pid"] and so["khoa_danh_tinh"] and so.get("failure_class") == "unknown" and "void_reason" not in so
+            bang(rc == 130 and not khe and (so["trang_thai"], so["ma_thoat"]) == ("bi_ngat", 130) and so["pid"] and so["khoa_danh_tinh"] and so.get("failure_class") == "unknown" and "void_reason" not in so
                  and so.get("void_reason_requested") == "infrastructure" and so.get("tin_hieu_nhan") == (None if s1 == signal.SIGINT else "SIGTERM")
                  and so.get("tin_hieu_lap", 0) == bool(s1 and s2) and not m._con_song_dung_khoa(so["pid"], so["khoa_danh_tinh"]), f"A2 {nhanh}: {rc} {khe} {so}")
-        loi, ctxs = OSError("loi gia"), []
+        loi, ctxs, mo = OSError("loi gia"), [], {}
         def ngat_loi(*_a, **_k):
+            mo.update(ctxs[-1])
             gui()
             raise loi
-        for nhanh, doi in (("ii", dict(_phong=ngat_loi)), ("iii", dict(_ghi_so=lambda tm, bg, *k: (ngat_loi if bg["pid"] else goc_ghi)(tm, bg, *k)))):
-            with mock.patch.multiple(m, _tra_tin_hieu=lambda c: (ctxs.append(dict(c)), goc_tra(c)), **doi):
-                e = _r2186_nem(m, repo, s / nhanh, [PY, "-c", "pass"])
+        for nhanh, doi in (("ii", dict(_phong=ngat_loi)), ("iii", dict(_ghi_so=lambda tm, bg, *k: (ngat_loi if bg["pid"] else goc_ghi)(tm, bg, *k))),   # M01: iii/iv là sổ PID/sổ lỗi ghi hỏng
+                           ("iv", dict(_phong=mock.Mock(side_effect=OSError("khac")), _ghi_so=lambda tm, bg, *k: (ngat_loi if bg["trang_thai"] == "hong" else goc_ghi)(tm, bg, *k)))):
+            with mock.patch.multiple(m, _cai_tin_hieu=lambda c: (ctxs.append(c), goc_cai(c)), **doi):
+                e = _r2186_nem(m, repo, s / nhanh, [PY, "-c", "pass", "{KET_QUA_FILE}"], chup=True)
             so, c = _r1252_so(s / nhanh)[0], ctxs[-1]
-            bang((c["tin_hieu_cho"], c["tin_hieu_dau"], c["tin_hieu_lap"]) == (None, None, 1) and (e is loi and so["trang_thai"] == "dang_chay" if nhanh == "iii" else
+            bang(not _r2186_con_mo(mo), f"A2 M01 {nhanh}: con mo {_r2186_con_mo(mo)} {e!r}")
+            bang((c["tin_hieu_cho"], c["tin_hieu_dau"], c["tin_hieu_lap"]) == (None, None, 1) and (e is loi and so["trang_thai"] == "dang_chay" if nhanh != "ii" else
                  isinstance(e, m.Chan) and e.ma == m.MA_THAM_SO and so["trang_thai"] == "hong" and so.get("tin_hieu_lap") == 1), f"A2 F07 {nhanh}: {e!r} {c} {so}")
 
 
@@ -10503,38 +10513,37 @@ def r2186_a2_decorator_ngoai_cung():
             iso = lambda x: _r2186_sua(rr, None if b1 else "dang_chay") if _r2186_so(rr) else goc_iso(x)
             with mock.patch.multiple(m, _khoa_danh_tinh=khoa, _doc_iso=iso, _phong=goc_phong if song else phong_r):
                 rc, so, _, err = _r2186_chay(m, repo, rr, [PY, "-c", "import time; time.sleep(60)" if song else "pass"])
-            bang(rc == 130 and (len(goi) >= 2 if song else len(goi) == 1) and (so is None and "CANH BAO:" in err if b1 else
-                 so["trang_thai"] == "bi_ngat" and so.get("giet_tron_ven") is song and so.get("tin_hieu_nhan") == "SIGTERM")
+            bang(rc == 130 and (len(goi) >= 2 if song else len(goi) == 1) and (so is None and re.fullmatch(r"CANH BAO: khong doc duoc run\.json.*\n", err) if b1 else
+                 (so["trang_thai"], so["ma_thoat"]) == ("bi_ngat", 130) and so.get("giet_tron_ven") is song and so.get("tin_hieu_nhan") == "SIGTERM")
                  and ("cay da sach" if song else "tu choi giet: khong co khoa danh tinh") in (err if b1 else so["ly_do_dung"]), f"A2 {che_do}: rc={rc} goi={goi} so={so} err={err!r}")
-        goc_ghi, goc_cai, ky, tay = m._ghi_so, m._cai_tin_hieu, _r2186_ky(s), ("f_out", "f_err", "dfd_luot", "dfd_kq")
-        for nd, tam in ((b"\xff", False), (b"\xff", True), (b"[1]", False), (b"[1]", True), (b"[]", False), (b"[]", True), ("dang_chay", True)):
-            rr, ctx, d0, mo, ghi = s / f"hong_{nd}_{tam}", [], {}, [], []
+        goc_ghi, goc_cai, ky = m._ghi_so, m._cai_tin_hieu, _r2186_ky(s)
+        for i, tam, nd in [(i, tam, nd) for i, nd in enumerate((b"\xff", b"[1]", b"[]", b"[" * 100000 + b"]" * 100000)) for tam in (False, True)] + [(4, True, "dang_chay")]:   # M02: i=3 lồng sâu
+            rr, ctx, d0, mo, ghi = s / f"hong_{i}_{tam}", [], {}, {}, []
             def pha(x):   # con còn sống, mọi tay cầm đang mở
                 if (d := _r2186_so(rr) or {}).get("pid"):
                     d0.update(d)
-                    mo.extend(ctx[0][k] for k in tay)
+                    mo.update(ctx[0])
                     _r2186_sua(rr, nd)
                 return goc_iso(x)
             with (_r2186_trust(m, repo) if tam else contextlib.nullcontext(())) as co, mock.patch.multiple(
                     m, _doc_iso=pha, _cai_tin_hieu=lambda c: (ctx.append(c), goc_cai(c)), _ghi_so=lambda tm, bg, *k: (ghi.append((bg["trang_thai"], bg.get("tam_trust_da_go"), *k)), goc_ghi(tm, bg, *k))):
                 kq = _r2186_nem(m, repo, rr, [PY, "-c", "import time; time.sleep(20)", "{KET_QUA_FILE}"], chup=True, them=(*ky, *co))
             song = m._con_song_dung_khoa(d0["pid"], d0["khoa_danh_tinh"])
-            con_mo = [k for k, x in zip(tay, mo) if (not x.closed if k[0] == "f" else os.path.exists(f"/dev/fd/{int(x)}"))]
-            bang(isinstance(kq, tuple) and kq[0] == 130 and not song and len(mo) == 4 and None not in mo and not con_mo, f"A2 so hong {nd} tam={tam}: {kq!r} song={song} {con_mo}/{mo}")
-            bang(next(rr.glob("*/run.json")).read_bytes() == nd and kq[3].startswith("CANH BAO: khong doc duoc run.json") and kq[3].count("\n") == 1 and not any(g[1] for g in ghi) if nd != "dang_chay" else
-                 kq[1]["trang_thai"] == "bi_ngat" and kq[1]["chu_ky"] == m.ky_ban_ghi_luot(kq[1], "3"*64)
-                 and [g for g in ghi if g[1]] == [("dang_chay", True, "3"*64), ("bi_ngat", True, "3"*64)], f"A2 so hong {nd} tam={tam}: {kq} {ghi}")
+            bang(isinstance(kq, tuple) and kq[0] == 130 and not song and not _r2186_con_mo(mo), f"A2 so hong {nd[:9]} tam={tam}: {kq!r} song={song} {_r2186_con_mo(mo)}/{mo}")
+            bang(next(rr.glob("*/run.json")).read_bytes() == nd and re.fullmatch(r"CANH BAO: khong doc duoc run\.json.*\n", kq[3]) and not any(g[1] for g in ghi) if nd != "dang_chay" else
+                 (kq[1]["trang_thai"], kq[1]["ma_thoat"]) == ("bi_ngat", 130) and kq[1]["chu_ky"] == m.ky_ban_ghi_luot(kq[1], "3"*64)
+                 and [g for g in ghi if g[1]] == [("dang_chay", True, "3"*64), ("bi_ngat", True, "3"*64)], f"A2 so hong {nd[:9]} tam={tam}: {kq} {ghi}")
         def phong_ngat(*a, stdout, **k):   # tín hiệu tới trong `finally:` của `p.wait`
             stdout.close = lambda dong=stdout.close: (dong(), _r2186_gui())
             return goc_phong(*a, stdout=stdout, **k)
         with mock.patch.object(m, "_phong", phong_ngat):
             rc, so, _, _ = _r2186_chay(m, repo, s / "b2_fin", [PY, "-c", "pass"])
-        bang(rc == 130 and so["trang_thai"] == "bi_ngat" and so.get("tin_hieu_nhan") == "SIGTERM", f"B2 finally p.wait: {so}")
+        bang(rc == 130 and (so["trang_thai"], so["ma_thoat"]) == ("bi_ngat", 130) and so.get("tin_hieu_nhan") == "SIGTERM", f"B2 finally p.wait: {so}")
         for tt in ("dang_chay", "da_dung", "qua_han", "ghi_workspace"):   # B2 khi chưa sinh con, rồi B3
             with mock.patch.object(m, "_nam_trong", side_effect=lambda *_a: _r2186_sua(s / f"b3_{tt}", tt)):
                 rc, so, _, _ = _r2186_chay(m, repo, s / f"b3_{tt}", [PY, "-c", "pass"])
             bang(rc == 130 and ([so[k] for k in ("trang_thai", "ma_thoat", "ly_do_dung", "tin_hieu_nhan")] == ["bi_ngat", 130, "bi ngat truoc khi sinh con", "SIGTERM"]
-                 if tt == "dang_chay" else so["trang_thai"] == tt), f"B2 nochild/B3 {tt}: rc={rc} {so}")
+                 if tt == "dang_chay" else (so["trang_thai"], so["ma_thoat"]) == (tt, None) and "tin_hieu_nhan" not in so), f"B2 nochild/B3 {tt}: rc={rc} {so}")
         for nhanh, tt, them in (("b1", None, ()), ("b2", "dang_chay", ()), ("b3", "da_dung", ()), ("lech", "hong", ("--agent", "claude"))):
             rr, fds, dong, da = s / f"fd_{nhanh}", [], [], []
             def vet(fr, ev, _a):   # F09: đúng khe đã xoá tham chiếu trong ctx mà chưa `os.close`
@@ -10546,9 +10555,9 @@ def r2186_a2_decorator_ngoai_cung():
             dem_dong = lambda f: (sys._getframe(1).f_code.co_name.startswith("_dong_") and dong.append(f), goc_dong(f))[1]
             with _r2186_trust(m, repo), mock.patch.multiple(m, _mo_thu_muc_luot=lambda d: (fds.append(goc_mo(d)), fds[-1])[1], _chup_bien_profile=lambda *_a: object()), mock.patch.object(os, "close", dem_dong):
                 sys.settrace(vet)
-                try: rc, so, _, _ = _r2186_chay(m, repo, rr, [PY, "-c", "pass"], chup=True, them=them)
+                try: rc, so, _, err = _r2186_chay(m, repo, rr, [PY, "-c", "pass"], chup=True, them=them)
                 finally: sys.settrace(None)
-            bang(rc == 130 and da and dong == fds and len(fds) == 1 and not os.path.exists(f"/dev/fd/{fds[0]}") and (so and so["trang_thai"]) == {"dang_chay": "bi_ngat"}.get(tt, tt), f"A2 F09 {nhanh}: rc={rc} da={da} {dong}/{fds} {so}")
+            bang(rc == 130 and da and dong == fds and len(fds) == 1 and not os.path.exists(f"/dev/fd/{fds[0]}") and ((so["trang_thai"], so["ma_thoat"]) == {"dang_chay": ("bi_ngat", 130)}.get(tt, (tt, m.MA_PROBE if tt == "hong" else None)) if tt else so is None and re.fullmatch(r"CANH BAO: khong doc duoc run\.json.*\n", err)), f"A2 F09 {nhanh}: rc={rc} da={da} {dong}/{fds} {so}")
 
 
 @ca
@@ -10563,7 +10572,7 @@ def r2186_a3_tin_hieu_lap_va_hoan_chot_so():
             with mock.patch.object(m, "_giet_cay", side_effect=lambda *a, _s2=s2, **k: (_r2186_gui(_s2), goc_giet(*a, **k))[1]):
                 rc, so, _, _ = _r2186_chay(m, repo, rr, [PY, "-c", "import time; time.sleep(60)"])
             t.join(timeout=5)
-            bang(rc == 130 and so["trang_thai"] == "bi_ngat" and so.get("tin_hieu_lap") == 1 and so.get("tin_hieu_nhan") == (None if s1 == signal.SIGINT else "SIGTERM")
+            bang(rc == 130 and (so["trang_thai"], so["ma_thoat"]) == ("bi_ngat", 130) and so.get("tin_hieu_lap") == 1 and so.get("tin_hieu_nhan") == (None if s1 == signal.SIGINT else "SIGTERM")
                  and not m._con_song_dung_khoa(so["pid"], so["khoa_danh_tinh"]), f"A3 lap {s1}->{s2}: {so}")
         for ten_h, chen, lap, lan_ghi in (("_doc_so", (), 1, 1), ("_ghi_ly_do_con", (), 1, 2), ("_ghi_ly_do_con", (2,), 2, 3), ("_ghi_ly_do_con", range(2, 99), 8, 9)):
             dem = []
@@ -10601,8 +10610,7 @@ def r2186_a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi():
             kq = luong_phu.submit(_r2186_nem, m, repo, s / "thr", [PY, "-c", "pass"]).result(timeout=15)
         bang(isinstance(kq, tuple) and kq[0] == 0 and kq[1].get("tin_hieu_khong_cai") == "khong_phai_main_thread", f"A4 thread: {kq!r}")
         da = []
-        sg = argparse.Namespace(**{k: getattr(signal, k) for k in ("SIGINT", "SIGTERM", "SIG_DFL", "default_int_handler", "getsignal")},
-                                signal=lambda sig, h: (da.append(sig), goc_ss(sig, h))[1])
+        sg = argparse.Namespace(**{k: v for k, v in vars(signal).items() if k != "SIGHUP"} | {"signal": lambda sig, h: (da.append(sig), goc_ss(sig, h))[1]})
         with mock.patch.object(m, "signal", sg):
             rc, _, _, _ = _r2186_chay(m, repo, s / "nohup", [PY, "-c", "pass"])
         bang(rc == 0 and signal.SIGINT in da and signal.SIGTERM in da, f"A4 nohup: {da}")
@@ -10610,9 +10618,11 @@ def r2186_a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi():
             bang(m._voi_tin_hieu(lambda a: hasattr(a, "_tin_hieu"))(argparse.Namespace()), "A4 nonposix: ctx phai gan truoc khi goi ham")
             rc, so, _, _ = _r2186_chay(m, repo, s / "nonposix", [PY, "-c", "pass"])
         bang(rc == 0 and so["trang_thai"] == "xong" and not any(k.startswith("tin_hieu_") for k in so), f"A4 nonposix: {so}")
+        ss_ngat = lambda sig, h: (goc_ss(sig, h), sig == signal.SIGTERM and hasattr(h, "__code__") and _r2186_gui())[0]   # SIGTERM tới lúc vừa cài, trước khi `signal.signal` trả về
         truoc = {sig: goc_gs(sig) for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
         for ten, doi, loi in (("xong", dict(_la_codex=m._la_codex), tuple), ("chan", dict(_phong=mock.Mock(side_effect=OSError("x"))), m.Chan),
-                              ("bi_ngat", dict(_nam_trong=lambda *_a: _r2186_gui()), tuple)):
+                              ("bi_ngat", dict(_nam_trong=lambda *_a: _r2186_gui()), tuple),
+                              ("khe_cai", dict(signal=argparse.Namespace(**vars(signal) | {"signal": ss_ngat})), tuple)):   # M03
             with mock.patch.multiple(m, **doi):
                 e = _r2186_nem(m, repo, s / f"r_{ten}", [PY, "-c", "pass"])
             bang(isinstance(e, loi) and {sig: goc_gs(sig) for sig in truoc} == truoc, f"A4 restore {ten}: {e!r}")
@@ -10629,46 +10639,30 @@ def r2186_a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi():
         bang(isinstance(e, KeyboardInterrupt) and not list((s / "pre_so").glob("*/run.json")), "A4 pre_so")
 
 
-R2186_DOT_BIEN = [("r2186_" + k, cap, ["r2186_" + dich], ("posix", "tin hieu POSIX")) for k, cap, dich in (
-    ("bo_cai", ("    _cai_tin_hieu(ctx)\n", "    pass\n"), "a1_tin_hieu_luc_cho_con"),
-    ("bo_sighup", ('    if (sighup := getattr(signal, "SIGHUP", None)) is not None:\n        tap.append(("SIGHUP", sighup, signal.SIG_DFL))', '    if False:\n        tap.append(("SIGHUP", None, signal.SIG_DFL))'), "a1_tin_hieu_luc_cho_con"),
-    ("khong_nem", ('                ctx["tin_hieu_dau"] = _ten\n                raise KeyboardInterrupt()', '                ctx["tin_hieu_dau"] = _ten'), "a1_tin_hieu_luc_cho_con"),
-    ("ghi_sigint", ('if ctx["tin_hieu_dau"] in ("SIGTERM", "SIGHUP"):', 'if ctx["tin_hieu_dau"] in ("SIGINT", "SIGTERM", "SIGHUP"):'), "a1_tin_hieu_luc_cho_con"),
-    ("bo_tin_hieu_nhan", ('        ban_ghi["tin_hieu_nhan"] = ctx["tin_hieu_dau"]', '        pass'), "a1_tin_hieu_luc_cho_con"),
-    ("bo_gan_chup_truoc", ('            _gan_truong_tin_hieu(ban_ghi, ctx)\n            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()', '            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()'), "a2_nhanh_trong_va_hoan_phat_lai"),
-    ("h2_lech_ghi_workspace", ('if ngat_khi_cho and ban_ghi["trang_thai"] == "xong":', 'if ngat_khi_cho and ban_ghi["trang_thai"] in ("xong", "ghi_workspace"):'), "a2_nhanh_trong_va_hoan_phat_lai"),
-    ("bo_hoan_phat_lai", ('    ctx["hoan_phat_lai"], sinh_xong = True, False', '    sinh_xong = False'), "a2_nhanh_trong_va_hoan_phat_lai"),
-    ("phat_lai_khi_chan", ('    if co_loi and ctx["tin_hieu_cho"] is not None:\n        ctx["tin_hieu_lap"] += 1\n        ctx["tin_hieu_cho"] = None', '    if co_loi and ctx["tin_hieu_cho"] is not None:\n        raise KeyboardInterrupt()'), "a2_nhanh_trong_va_hoan_phat_lai"),
-    ("tat_hoan_sau_khi_kiem", [('    ctx["hoan_phat_lai"] = False\n    if co_loi and', '    if co_loi and'), ('        ctx["tin_hieu_cho"] = None\n        raise KeyboardInterrupt()\n', '        ctx["tin_hieu_cho"] = None\n        raise KeyboardInterrupt()\n    ctx["hoan_phat_lai"] = False\n')], "a2_nhanh_trong_va_hoan_phat_lai"),
-    ("bo_chan_khi_dang_cho", ('if ctx["tin_hieu_dau"] is not None or ctx["tin_hieu_cho"] is not None:   # F07', 'if ctx["tin_hieu_dau"] is not None:   # F07'), "a2_nhanh_trong_va_hoan_phat_lai"),
-    ("so_hong_bo_value_error", ('    except (OSError, ValueError):   # gồm UnicodeDecodeError', '    except OSError:'), "a2_decorator_ngoai_cung"),
-    ("so_hong_bo_isinstance", ('    return so if isinstance(so, dict) else None\n\n\ndef _tim_luot(', '    return so\n\n\ndef _tim_luot('), "a2_decorator_ngoai_cung"),
-    ("bo_dong_dfd", ('                      ("dfd_luot", os.close), ("dfd_kq", lambda x: x.dong())):', '                      ):'), "a2_decorator_ngoai_cung"),
-    ("bo_dong_bo_so", ('        if not ctx or ctx["tin_hieu_lap"] == ban_ghi.get("tin_hieu_lap", 0):', '        if True:'), "a3_tin_hieu_lap_va_hoan_chot_so"),
-    ("bo_tu_do_khoa", ('    if khoa is None and p is not None and p.returncode is None:\n        khoa = _khoa_danh_tinh(pid)', '    if False:\n        khoa = _khoa_danh_tinh(pid)'), "a2_decorator_ngoai_cung"),
-    ("bo_dk_returncode", ('if khoa is None and p is not None and p.returncode is None:', 'if khoa is None and p is not None:'), "a2_decorator_ngoai_cung"),
-    ("bo_giet_b1", ('_giet_con_khi_ngat(ctx, so) if so is None or dang_chay else None', '_giet_con_khi_ngat(ctx, so) if dang_chay else None'), "a2_decorator_ngoai_cung"),
-    ("de_trang_thai_da_chot", ('so is not None and so.get("trang_thai") == "dang_chay"', 'so is not None'), "a2_decorator_ngoai_cung"),
-    ("bo_giet_b2", ('_giet_con_khi_ngat(ctx, so) if so is None or dang_chay else None', '_giet_con_khi_ngat(ctx, so) if so is None else None'), "a2_decorator_ngoai_cung"),
-    ("lap_van_nem", ('is not None:   # F07: tín hiệu đầu đã nhận hoặc đang chờ phát lại\n                ctx["tin_hieu_lap"] += 1', 'is not None:\n                raise KeyboardInterrupt()'), "a3_tin_hieu_lap_va_hoan_chot_so"),
-    ("chi_chan_cung_ten", ('if ctx["tin_hieu_dau"] is not None or ctx["tin_hieu_cho"]', 'if ctx["tin_hieu_dau"] == _ten or ctx["tin_hieu_cho"]'), "a3_tin_hieu_lap_va_hoan_chot_so"),
-    ("bo_cai_sigint", ('tap = [("SIGINT", signal.SIGINT, signal.default_int_handler), ("SIGTERM", signal.SIGTERM, signal.SIG_DFL)]', 'tap = [("SIGTERM", signal.SIGTERM, signal.SIG_DFL)]'), "a3_tin_hieu_lap_va_hoan_chot_so"),
-    ("bo_hoan_chot_cuoi", ('    ctx["hoan"] = True\n    so_moi = _doc_so(thu_muc) or {}', '    so_moi = _doc_so(thu_muc) or {}'), "a3_tin_hieu_lap_va_hoan_chot_so"),
-    ("bo_hoan_truoc_tam_chot", ('            if (ctx := getattr(a, "_tin_hieu", None)) is not None:\n                ctx["hoan"] = True\n            if ly_do is not None:\n                a.trust_tam.chot()', '            if ly_do is not None:\n                a.trust_tam.chot()'), "a3_tin_hieu_lap_va_hoan_chot_so"),
-    ("bo_tin_hieu_lap", ('    if ctx["tin_hieu_lap"] > 0:\n        ban_ghi["tin_hieu_lap"] = ctx["tin_hieu_lap"]', '    if False:\n        ban_ghi["tin_hieu_lap"] = ctx["tin_hieu_lap"]'), "a3_tin_hieu_lap_va_hoan_chot_so"),
-    ("cai_de_sig_ign", ('        if cu is not mac_dinh:\n            ctx["tin_hieu_bo_qua_san"].append(ten)\n            continue', '        if cu is None:\n            ctx["tin_hieu_bo_qua_san"].append(ten)\n            continue'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("cai_khi_none", ('        if cu is not mac_dinh:\n            ctx["tin_hieu_bo_qua_san"].append(ten)\n            continue', '        if cu is not mac_dinh and cu is not None:\n            ctx["tin_hieu_bo_qua_san"].append(ten)\n            continue'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("danh_sach_cam", ('        if cu is not mac_dinh:\n            ctx["tin_hieu_bo_qua_san"].append(ten)\n            continue', '        if cu in (signal.SIG_IGN, None):\n            ctx["tin_hieu_bo_qua_san"].append(ten)\n            continue'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("cai_ngoai_main", ('if threading.current_thread() is not threading.main_thread():', 'if False:'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("bo_ctx_non_posix", ('        a._tin_hieu = ctx\n        if not _la_posix():\n            return ham(a)', '        if not _la_posix():\n            return ham(a)\n        a._tin_hieu = ctx'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("bo_tra", ('        finally:\n            ctx["hoan_phat_lai"] = False\n            _tra_tin_hieu(ctx)', '        finally:\n            ctx["hoan_phat_lai"] = False'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("chi_tra_duong_thanh_cong", [('        if not _la_posix():\n            return ham(a)\n        try:\n            return ham(a)', '        if not _la_posix():\n            return ham(a)\n        try:\n            kq_ham = ham(a)\n            _tra_tin_hieu(ctx)\n            return kq_ham'), ('        finally:\n            ctx["hoan_phat_lai"] = False\n            _tra_tin_hieu(ctx)', '        finally:\n            ctx["hoan_phat_lai"] = False')], "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("tra_khong_doc_lap", ('    for sig, cu in ctx["da_cai"]:\n        try:\n            signal.signal(sig, cu)\n        except Exception as e:\n            with contextlib.suppress(OSError):\n                print(f"CANH BAO: khong tra duoc trinh xu ly tin hieu {sig}: {e}", file=sys.stderr)', '    try:\n        for sig, cu in ctx["da_cai"]:\n            signal.signal(sig, cu)\n    except Exception as e:\n        with contextlib.suppress(OSError):\n            print(f"CANH BAO: khong tra duoc trinh xu ly tin hieu: {e}", file=sys.stderr)'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("bo_canh_bao_tra", ('                print(f"CANH BAO: khong tra duoc trinh xu ly tin hieu {sig}: {e}", file=sys.stderr)', '                pass'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("thu_muc_thay_da_ghi", ('if not ctx["da_ghi_dang_chay"]:', 'if ctx["thu_muc"] is None:'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("bo_bo_qua_san", ('    if ctx["tin_hieu_bo_qua_san"]:\n        ban_ghi["tin_hieu_bo_qua_san"] = list(ctx["tin_hieu_bo_qua_san"])', '    if False:\n        ban_ghi["tin_hieu_bo_qua_san"] = []'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-    ("bo_khong_cai", ('    if ctx["tin_hieu_khong_cai"]:\n        ban_ghi["tin_hieu_khong_cai"] = ctx["tin_hieu_khong_cai"]', '    if False:\n        ban_ghi["tin_hieu_khong_cai"] = ""'), "a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi"),
-)]
+R2186_DOT_BIEN = [("r2186_" + k, cap, ["r2186_" + dich], ("posix", "tin hieu POSIX")) for dich, nhom in (
+    ("a1_tin_hieu_luc_cho_con", (
+        ("bo_sighup", ('    if (sighup := getattr(signal, "SIGHUP", None)) is not None:\n        tap.append(("SIGHUP", sighup, signal.SIG_DFL))', '    if False:\n        tap.append(("SIGHUP", None, signal.SIG_DFL))')), ("khong_nem", ('                ctx["tin_hieu_dau"] = _ten\n                raise KeyboardInterrupt()', '                ctx["tin_hieu_dau"] = _ten')), ("bo_tin_hieu_nhan", ('        ban_ghi["tin_hieu_nhan"] = ctx["tin_hieu_dau"]', '        pass')),
+        ("ghi_sigint", ('if ctx["tin_hieu_dau"] in ("SIGTERM", "SIGHUP"):', 'if ctx["tin_hieu_dau"] in ("SIGINT", "SIGTERM", "SIGHUP"):')), ("bo_cai", ("    _cai_tin_hieu(ctx)\n", "    pass\n")),)),
+    ("a2_nhanh_trong_va_hoan_phat_lai", (
+        ("tat_hoan_sau_khi_kiem", [('    ctx["hoan_phat_lai"] = False\n    if co_loi and', '    if co_loi and'), ('        ctx["tin_hieu_cho"] = None\n        raise KeyboardInterrupt()\n', '        ctx["tin_hieu_cho"] = None\n        raise KeyboardInterrupt()\n    ctx["hoan_phat_lai"] = False\n')]), ("h2_lech_ghi_workspace", ('if ngat_khi_cho and ban_ghi["trang_thai"] == "xong":', 'if ngat_khi_cho and ban_ghi["trang_thai"] in ("xong", "ghi_workspace"):')),
+        ("bo_gan_chup_truoc", ('            _gan_truong_tin_hieu(ban_ghi, ctx)\n            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()', '            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()')), ("bo_chan_khi_dang_cho", ('if ctx["tin_hieu_dau"] is not None or ctx["tin_hieu_cho"] is not None:   # F07', 'if ctx["tin_hieu_dau"] is not None:   # F07')),
+        ("phat_lai_khi_chan", ('    if co_loi and ctx["tin_hieu_cho"] is not None:\n        ctx["tin_hieu_lap"] += 1\n        ctx["tin_hieu_cho"] = None', '    if co_loi and ctx["tin_hieu_cho"] is not None:\n        raise KeyboardInterrupt()')), ("bo_hoan_phat_lai", ('    ctx["hoan_phat_lai"], sinh_xong = True, False', '    sinh_xong = False')), ("m01_bo_dong_khi_loi", ('        if not sinh_xong:   # M01', '        if False:   # M01')),)),
+    ("a2_decorator_ngoai_cung", (
+        ("bo_tu_do_khoa", ('    if khoa is None and p is not None and p.returncode is None:\n        khoa = _khoa_danh_tinh(pid)', '    if False:\n        khoa = _khoa_danh_tinh(pid)')), ("bo_giet_b2", ('_giet_con_khi_ngat(ctx, so) if so is None or dang_chay else None', '_giet_con_khi_ngat(ctx, so) if so is None else None')), ("bo_giet_b1", ('_giet_con_khi_ngat(ctx, so) if so is None or dang_chay else None', '_giet_con_khi_ngat(ctx, so) if dang_chay else None')),
+        ("so_hong_bo_isinstance", ('    return so if isinstance(so, dict) else None\n\n\ndef _tim_luot(', '    return so\n\n\ndef _tim_luot(')), ("bo_dong_dfd", ('                      ("dfd_luot", os.close), ("dfd_kq", lambda x: x.dong())):', '                      ):')), ("bo_dk_returncode", ('if khoa is None and p is not None and p.returncode is None:', 'if khoa is None and p is not None:')),
+        ("so_hong_bo_value_error", ('except (OSError, ValueError, RecursionError):', 'except (OSError, RecursionError):')), ("m02_bo_recursion", ('except (OSError, ValueError, RecursionError):', 'except (OSError, ValueError):')), ("de_trang_thai_da_chot", ('so is not None and so.get("trang_thai") == "dang_chay"', 'so is not None')),)),
+    ("a3_tin_hieu_lap_va_hoan_chot_so", (
+        ("bo_hoan_truoc_tam_chot", ('            if (ctx := getattr(a, "_tin_hieu", None)) is not None:\n                ctx["hoan"] = True\n            if ly_do is not None:\n                a.trust_tam.chot()', '            if ly_do is not None:\n                a.trust_tam.chot()')), ("lap_van_nem", ('is not None:   # F07: tín hiệu đầu đã nhận hoặc đang chờ phát lại\n                ctx["tin_hieu_lap"] += 1', 'is not None:\n                raise KeyboardInterrupt()')),
+        ("bo_cai_sigint", ('tap = [("SIGINT", signal.SIGINT, signal.default_int_handler), ("SIGTERM", signal.SIGTERM, signal.SIG_DFL)]', 'tap = [("SIGTERM", signal.SIGTERM, signal.SIG_DFL)]')), ("bo_tin_hieu_lap", ('    if ctx["tin_hieu_lap"] > 0:\n        ban_ghi["tin_hieu_lap"] = ctx["tin_hieu_lap"]', '    if False:\n        ban_ghi["tin_hieu_lap"] = ctx["tin_hieu_lap"]')), ("bo_dong_bo_so", ('        if not ctx or ctx["tin_hieu_lap"] == ban_ghi.get("tin_hieu_lap", 0):', '        if True:')),
+        ("chi_chan_cung_ten", ('if ctx["tin_hieu_dau"] is not None or ctx["tin_hieu_cho"]', 'if ctx["tin_hieu_dau"] == _ten or ctx["tin_hieu_cho"]')), ("bo_hoan_chot_cuoi", ('    ctx["hoan"] = True\n    so_moi = _doc_so(thu_muc) or {}', '    so_moi = _doc_so(thu_muc) or {}')),)),
+    ("a4_dieu_kien_cai_hoan_nguyen_va_ranh_gioi", (
+        ("tra_khong_doc_lap", ('    for sig, cu in ctx["da_cai"]:\n        try:\n            signal.signal(sig, cu)\n        except Exception as e:\n            with contextlib.suppress(OSError):\n                print(f"CANH BAO: khong tra duoc trinh xu ly tin hieu {sig}: {e}", file=sys.stderr)', '    try:\n        for sig, cu in ctx["da_cai"]:\n            signal.signal(sig, cu)\n    except Exception as e:\n        with contextlib.suppress(OSError):\n            print(f"CANH BAO: khong tra duoc trinh xu ly tin hieu: {e}", file=sys.stderr)')),
+        ("chi_tra_duong_thanh_cong", [('        if not _la_posix():\n            return ham(a)\n        try:\n            return ham(a)', '        if not _la_posix():\n            return ham(a)\n        try:\n            kq_ham = ham(a)\n            _tra_tin_hieu(ctx)\n            return kq_ham'), ('        finally:\n            ctx["hoan_phat_lai"] = False\n            _tra_tin_hieu(ctx)', '        finally:\n            ctx["hoan_phat_lai"] = False')]),
+        ("m03_ghi_sau_khi_cai", [('        ctx["da_cai"].append((sig, cu))   # TRƯỚC', '        # TRƯỚC'), ('            ctx["da_cai"].pop()\n            raise\n', '            raise\n        ctx["da_cai"].append((sig, cu))\n')]), ("bo_bo_qua_san", ('    if ctx["tin_hieu_bo_qua_san"]:\n        ban_ghi["tin_hieu_bo_qua_san"] = list(ctx["tin_hieu_bo_qua_san"])', '    if False:\n        ban_ghi["tin_hieu_bo_qua_san"] = []')), ("cai_de_sig_ign", ('if cu is not mac_dinh:', 'if cu is None:')),
+        ("bo_ctx_non_posix", ('        a._tin_hieu = ctx\n        if not _la_posix():\n            return ham(a)', '        if not _la_posix():\n            return ham(a)\n        a._tin_hieu = ctx')), ("bo_khong_cai", ('    if ctx["tin_hieu_khong_cai"]:\n        ban_ghi["tin_hieu_khong_cai"] = ctx["tin_hieu_khong_cai"]', '    if False:\n        ban_ghi["tin_hieu_khong_cai"] = ""')), ("cai_ngoai_main", ('if threading.current_thread() is not threading.main_thread():', 'if False:')),
+        ("bo_tra", ('        finally:\n            ctx["hoan_phat_lai"] = False\n            _tra_tin_hieu(ctx)', '        finally:\n            ctx["hoan_phat_lai"] = False')), ("bo_canh_bao_tra", ('                print(f"CANH BAO: khong tra duoc trinh xu ly tin hieu {sig}: {e}", file=sys.stderr)', '                pass')), ("m03_go_ca_khi_ngat", ('        except Exception:   # chưa cài được', '        except BaseException:   # chưa cài được')),
+        ("thu_muc_thay_da_ghi", ('if not ctx["da_ghi_dang_chay"]:', 'if ctx["thu_muc"] is None:')), ("cai_khi_none", ('if cu is not mac_dinh:', 'if cu is not mac_dinh and cu is not None:')), ("danh_sach_cam", ('if cu is not mac_dinh:', 'if cu in (signal.SIG_IGN, None):')),)),
+) for k, cap in nhom]
 
 
 R1737_DOT_BIEN = [
@@ -19175,7 +19169,7 @@ DOT_BIEN = [
     ("r1695_bo_thoat_ghim", ('        except OSError:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim', '        except OSError:\n            pass\n        if False:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim'), ["r1695_ket_thuc_som"]),
     ("r1695_ghim_loi_dir_fd_none", [('        except OSError:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim', '        except OSError:\n            pass\n        if False:\n            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim'),
                                     ('        if dfd is not None:\n            try:\n                fd = os.open(_TEN_KET_QUA', '        if dfd is not None or _CO_DIR_FD:\n            try:\n                fd = os.open(_TEN_KET_QUA')], ["r1695_ket_thuc_som"]),
-    ("r1695_bo_dong_fd_phong", ('        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH', '        if False:   # #1695 M05: đóng TƯỜNG MINH'), ["r1695_ket_thuc_som"], ("posix", "khong dir_fd thi dfd_kq luon None (#1695 M06)")),
+    ("r1695_bo_dong_fd_phong", (', ("dfd_kq", lambda x: x.dong())):', '):'), ["r1695_ket_thuc_som"], ("posix", "khong dir_fd thi dfd_kq luon None (#1695 M06)")),
     ("r1695_doi_ly_do_ghim", ('ly_do_dung="khong ghim duoc thu muc luot cho {KET_QUA_FILE}",', 'ly_do_dung="ghim loi",'), ["r1695_ket_thuc_som"]),
     ("r1695_ghim_bo_moc_chup", ('                           ket_thuc_utc=_bay_gio().isoformat(),\n                           **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))\n            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()\n            raise Chan(MA_THAM_SO, "khong ghim',
                                 '                           **_khoa_chup_som(ban_ghi["chup_workspace"], None))\n            _ghi_so(thu_muc, ban_ghi, khoa_ky)\n            f_out.close(); f_err.close()\n            raise Chan(MA_THAM_SO, "khong ghim'), ["r1695_ket_thuc_som"]),
@@ -21262,7 +21256,7 @@ DOT_BIEN = [
     *R1884_DOT_BIEN,   # wp1884 §3.5: K1–K7 trên chốt trust của `run`
     *R1906_DOT_BIEN,   # wp1906 §5 A6
     *R1885_DOT_BIEN,   # wp1885 §3.2: K8–K9c trên chốt F19 trôi profile
-    *R2186_DOT_BIEN,   # wp2186 r2: 38 đột biến trình xử lý tín hiệu POSIX
+    *R2186_DOT_BIEN,   # wp2186 r2: 42 đột biến trình xử lý tín hiệu POSIX
 ]
 
 

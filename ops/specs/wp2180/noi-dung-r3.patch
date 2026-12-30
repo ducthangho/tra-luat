@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
-index c4a464e..d9ed385 100644
+index c4a464e..f352b1d 100644
 --- a/.claude/dev/packet_loop_test.py
 +++ b/.claude/dev/packet_loop_test.py
 @@ -31,6 +31,7 @@ import sys
@@ -32,7 +32,7 @@ index c4a464e..d9ed385 100644
          if ten in WINDOWS_ONLY and platform.system() != "Windows":
              ket[ten] = BoQua("chỉ đo lệnh pwsh trên Windows")
              continue
-@@ -23214,5 +23223,117 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
+@@ -23214,5 +23223,118 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
      ("b4_bo_loc_pr", "    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]\n    if not ung:", "    if not ung:", "a5_k2b_khong_nhan_dispatch_va_pr_khac"),
      ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan")]})
  
@@ -72,7 +72,7 @@ index c4a464e..d9ed385 100644
 +        rieng = [(t, lambda _, t=t: da.append(t)) for t in so]
 +        chinh = dict(rieng)
 +        CASES = [(t, chinh[t]) for t in so] if chung else rieng
-+        ket = chay_suite(c.script, c.tmp / "x", loc)
++        ket = chay_suite(CANONICAL if chung else c.tmp / "dot_bien.py", c.tmp / "x", loc)   # lượt nền, rồi như ở pha đột biến
 +        chon = [t for t in dem if not loc or t in loc]
 +        mong = [(t, None if dem[t] == 1 else (_TinDungGia, f"TÊN CA ĐĂNG KÝ TRÙNG {dem[t]} lần — không bản nào được chạy")) for t in chon]
 +        co = [(t, v if v is None else (type(v), str(v))) for t, v in ket.items()]
@@ -114,8 +114,8 @@ index c4a464e..d9ed385 100644
 +        m.__file__ = str(HERE / "packet_loop_test_manh.py")
 +        exec(compile(nguon, m.__file__, "exec"), m.__dict__)
 +        ten = [t for t, _ in that]
-+        # Nối cả sổ hai lần; từng tên đang đăng ký thêm MỘT bản; một tên bị lọc nền chưa đăng ký; rồi sổ nguyên.
-+        for them in [that, *([(t, None)] for t in ten), [("wp1174_khong_co", None)] * 2, []]:
++        # Nối cả sổ hai lần; từng tên đang đăng ký thêm MỘT bản; một tên bị lọc nền, ba bản; rồi sổ nguyên.
++        for them in [that, *([(t, None)] for t in ten), [("wp1174_khong_co", None)] * 3, []]:
 +            goi.clear()
 +            T.CASES, nhom = that + them, sorted({t for t, _ in them})
 +            try:
@@ -138,9 +138,10 @@ index c4a464e..d9ed385 100644
 +    ("khong_kiem", "        if ten in " + "trung:", "        if False:"),
 +    ("chi_khi_chay_het", "        if ten in " + "trung:", "        if ten in trung and not chi_chay:"),
 +    ("chi_khi_co_loc", "        if ten in " + "trung:", "        if ten in trung and chi_chay:"),
++    ("chi_luot_nen", "        if ten in " + "trung:", "        if ten in trung and script == CANONICAL:"),
 +    ("bo_mot_ho", "        if ten in " + "trung:", '        if ten in trung and not ten.startswith("cong_d2b_"):'),
-+    ("sau_chot_windows", "        if ten in " + "trung:", '        if ten in WINDOWS_ONLY:\n            ket[ten] = BoQua("x")\n            continue\n        if ten in trung:'),
-+    ("truoc_bo_loc", "        if chi_chay and ten not in chi_chay:\n            continue\n        if ten in " + "trung:", "        if chi_chay and ten not in chi_chay and ten not in trung:\n            continue\n        if ten in trung:"),
++    ("sau_chot_windows", "        if ten in " + "trung:", '        if ten in WINDOWS_ONLY:\n            ket[ten] = BoQua("x")\n            continue\n        if ten in ' + "trung:"),
++    ("truoc_bo_loc", "        if chi_chay and ten not in chi_chay:\n            continue\n        if ten in " + "trung:", "        if chi_chay and ten not in chi_chay and ten not in trung:\n            continue\n        if ten in " + "trung:"),
 +    ("la_giet", '_TinDungGia(f"TÊN CA ĐĂNG KÝ ' + "TRÙNG", 'str(f"TÊN CA ĐĂNG KÝ TRÙNG'),
 +    ("sai_kieu", '_TinDungGia(f"TÊN CA ĐĂNG KÝ ' + "TRÙNG", 'CliSapDo(f"TÊN CA ĐĂNG KÝ TRÙNG'),
 +    ("chi_nhom_dau", "ket, trung = {}, " + "ten_trung(CASES)", "ket, trung = {}, dict(list(ten_trung(CASES).items())[:1])"),

@@ -1,12 +1,12 @@
-"""Phép đo tập trung của wp2180. Dùng: python do.py <gốc cây>. Không có lựa chọn nào khác.
+"""Phép đo tập trung của wp2180. Dùng: python do.py <gốc kho git>. Không có lựa chọn nào khác.
 
-Đo đúng một nội dung: cây phải sạch so với commit của nó, hai tệp kiểm thử phải có blob ghi dưới đây, và mã được dịch mới từ nguồn, không đọc
-`.pyc` có sẵn. Ca và đột biến gọi bằng tên đầy đủ. rc 0: mọi ca đạt, không ca nào bị bỏ qua, mỗi đột biến có đúng một dòng `ok`. rc 1: có đỏ hay
-bỏ qua. rc 2: không đo được, gồm cây bẩn, lệch blob và thiếu tên. Chỉ đọc cây được đo; không phải mã sản phẩm, không vào write set."""
+Đo COMMIT, không đo thư mục: lấy HEAD của kho ấy ra một bản sao mới tạo cạnh nó rồi chạy từ bản sao, nên tệp chưa commit, tệp bị ignore và `.pyc`
+có sẵn không lọt vào. Hai tệp kiểm thử của commit phải có blob ghi dưới đây. Ca và đột biến gọi bằng tên đầy đủ. rc 0: mọi ca đạt, không ca nào bị
+bỏ qua, mỗi đột biến có đúng một dòng `ok`. rc 1: có đỏ hay bỏ qua. rc 2: không đo được, gồm lệch blob, thiếu tên và Python chạy với -O.
+Không phải mã sản phẩm, không vào write set."""
 import contextlib
 import hashlib
 import io
-import os
 import re
 import subprocess
 import sys
@@ -14,11 +14,11 @@ import tempfile
 from pathlib import Path
 
 BLOB = {
-    "packet_loop_test.py": "d9ed3858083ff88e750d52f8206b54fe7f3d5de2",
+    "packet_loop_test.py": "f352b1dc75f1f6c9234a81a9c9256b6dd8f60650",
     "packet_loop_test_manh.py": "07103ca81c1d6ad09e8393197af92ca0cf5063c3",
 }
 CA_MOI = "trung2180_chay_suite trung2180_ca_dang_ky".split()
-# Mọi ca có sẵn gọi `chay_suite` từ bên trong, trừ các họ dựng cả harness (wp1174_, wp1303_, wp1315_: CI của PR chạy).
+# Mọi ca có sẵn gọi `chay_suite` từ bên trong, trừ `wp1174_gate_required_skip`: ca ấy dựng cả harness, CI của PR chạy.
 CA_CU = """
     windows_only_skip_khoa dot_bien_test_khai_bao_chay_va_giet_dung_ca kg_t_ho_sap kg_m6_tin_dung_giet cong_d2b_tu_kiem_phan_hang r1187_crash_credit
     r1187_failure_target_spec_TypeError r1187_failure_target_spec_KeyError r1187_failure_target_spec_AttributeError
@@ -41,9 +41,15 @@ CA_CU = """
     r1187_transition_dispatch_RuntimeError r1187_transition_dispatch_TimeoutExpired r1187_docs_actual_cli_crash r1187_overflow_crash_credit
     cong_b4_gt6_sap cong_b4_gt6_dung cong_b4_gt6_han cong_b4_gt6_ca_khac sr1985_cham_ha_tang ds1899_tu_kiem
 """.split()
+# Mọi ca có sẵn đọc sổ ca hay bảng đột biến, vì bản vá thêm dòng vào cả hai; trừ họ wp1174_ và wp1303_ (CI của PR hay lượt đêm chạy).
+CA_SO = """
+    moc_dot_bien_phai_khop_DUNG_MOT_CHO phan_loai_dot_bien_san_pham_neo_trung_test_van_DO dot_bien_test_neo_chet_van_DO kg_t6_ban_sua kg_t_ma_tran
+    kg_m5_kiem_ke r1619_go_chot_kieu_khong_sap
+""".split()
 DOT_BIEN_MOI = """
     t2180_khong_kiem t2180_chi_khi_chay_het t2180_chi_khi_co_loc t2180_bo_mot_ho t2180_sau_chot_windows t2180_truoc_bo_loc t2180_la_giet
     t2180_sai_kieu t2180_chi_nhom_dau t2180_dung_hai t2180_gop_ban_giong
+    t2180_chi_luot_nen
 """.split()
 # Mọi đột biến có sẵn sửa thân `chay_suite`.
 DOT_BIEN_CU = """
@@ -65,25 +71,34 @@ def khong_do(vi_sao):
     raise SystemExit(2)
 
 
+def git(cay, *doi):
+    k = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-C", str(cay), *doi], capture_output=True, text=True)
+    return k.stdout.strip() if k.returncode == 0 else khong_do(f"git {doi[0]}: {k.stderr.strip()[:300]}")
+
+
 def main(goc):
-    thu_muc = Path(goc) / ".claude/dev"
-    try:
-        blob = {t: hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest() for t in BLOB for b in [(thu_muc / t).read_bytes()]}
-    except OSError as ex:
-        khong_do(repr(ex))
+    if sys.flags.optimize:
+        khong_do("Python chạy với -O: `assert` bị gỡ, ca chạy mà không đo")
+    goc = Path(goc).resolve()
+    if Path(git(goc, "rev-parse", "--show-toplevel")).resolve() != goc:
+        khong_do("đối số không phải gốc của một kho git")
+    commit, tree = git(goc, "rev-parse", "HEAD", "HEAD^{tree}").split()
+    with tempfile.TemporaryDirectory(prefix="wp2180-ban-sao-", dir=goc.parent, ignore_cleanup_errors=True) as sao:
+        git(goc, "clone", "-q", "--shared", "--no-checkout", str(goc), sao)
+        git(sao, "checkout", "-q", "--detach", commit)
+        print(f"ĐO commit {commit} tree {tree}")
+        return do(Path(sao) / ".claude/dev")
+
+
+def do(thu_muc):
+    blob = {t: hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest() for t in BLOB for b in [(thu_muc / t).read_bytes()]}
     if blob != BLOB:
         khong_do(f"blob lệch bản đã ghim: {blob}")
-    git = [subprocess.run(["git", "-C", goc, *a], capture_output=True, text=True) for a in (
-        ("rev-parse", "HEAD", "HEAD^{tree}"), ("status", "--porcelain", "--untracked-files=all"))]
-    if any(k.returncode for k in git) or git[1].stdout:
-        khong_do(f"cây không sạch hay không phải kho git: {git[1].stdout[:300]}{git[1].stderr[:300]}")
-    print("ĐO trên commit, tree:", *git[0].stdout.split())
-    os.environ["PYTHONPYCACHEPREFIX"] = sys.pycache_prefix = tempfile.mkdtemp(prefix="wp2180-pyc-")   # thư mục mới, trống
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(thu_muc))
     import packet_loop_test_manh as M
     T = M.nap()
-    ca, db = CA_MOI + CA_CU, DOT_BIEN_MOI + DOT_BIEN_CU + KEM
+    ca, db = CA_MOI + CA_CU + CA_SO, DOT_BIEN_MOI + DOT_BIEN_CU + KEM
     thieu = (set(ca) - set(M.ca_dang_ky(T))) | (set(db) - set(T.MUTANTS))
     if thieu or len(set(ca)) != len(ca) or len(set(db)) != len(db):
         khong_do(f"tên không có trên nền này, hoặc ghi lặp: {sorted(thieu)}")
@@ -101,5 +116,8 @@ def main(goc):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) != 2:
-        khong_do("cần đúng một đối số là gốc cây")
-    sys.exit(main(sys.argv[1]))
+        khong_do("cần đúng một đối số là gốc kho git")
+    try:
+        sys.exit(main(sys.argv[1]))
+    except Exception as ex:   # lỗi giàn, không phải kết quả đo
+        khong_do(repr(ex))

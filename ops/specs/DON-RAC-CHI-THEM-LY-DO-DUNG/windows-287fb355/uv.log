@@ -1,0 +1,5 @@
+CA 111 / 114 484
+ DO m14f_chi_clone_di_qua_go_clone 3 _chu': "[WinError 5] Access is denied: 'C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\don_rac_t_uszg08wb\\\\kho_chinh\\\\work\\\\c2.don-rac-cho-20200101T000000Z-0123abcd\\\\.git\\\\objects\\\\53\\\\3790e525dfeb785a02edfceeb1c7d120972c0d'"}] | 
+ DO m16_thu_muc_thuong 3 DO:m16_thu_muc_thuong:gói thiếu dữ liệu | 
+ DO m18g_thuong_khong_cho_va_nhanh_wt_cho 3 DO:m18g_thuong_khong_cho_va_nhanh_wt_cho:rc=3 mong 0: DỪNG [3]: git rev-parse HEAD rc=128: fatal: cannot change to 'C:\Users\<user>\AppData\Local\Temp\don_rac_t_9092q_kl\w_bo': No such file or directory |  | 
+DOT BIEN 21 / 21 TU KIEM 8 / 8 707

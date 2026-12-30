@@ -1,0 +1,10 @@
+﻿T6 mau nen rc=0 giay=818 
+T6 mau uv rc=0 giay=720 
+T6 mau so: nen 4 uv 4 giong Counter({'se_lam': 4})
+  F:\tl-win\session_015GtxragebH5TKh1kG9v1BE.t6.wt_du.don-rac-cho-20200101T000000Z-0123abcd se_lam  
+  F:\tl-win\session_015GtxragebH5TKh1kG9v1BE.t6.wt_moi se_lam D8.doi_ten đổi tên chờ xoá
+  F:\tl-win\session_015GtxragebH5TKh1kG9v1BE.t6\c_du.don-rac-cho-20200101T000000Z-0123abcd se_lam  sao lưu chưa thử
+  F:\tl-win\session_015GtxragebH5TKh1kG9v1BE.t6\c_moi se_lam D8.doi_ten đổi tên chờ xoá
+rig git=C:\Program Files\Git\cmd\git.exe py=C:\Program Files\Python312\python.exe gh=F:\tl-win\session_015GtxragebH5TKh1kG9v1BE\rig\bin\gh.exe
+T5 uv rc=0 giay=708 head=287fb35560af55962bd53a344800e33770422dfb ban=0 CA 111 / 114 484 DOT BIEN 21 / 21 TU KIEM 8 / 8 707
+T5 nen rc=0 giay=482 head=9dbca2751c5aef61d3ad2f127313a064a1f289ab ban=0 CA 102 / 105 481 DOT BIEN 0 / 0 TU KIEM 0 / 0 481

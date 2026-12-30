@@ -1,0 +1,48 @@
+{
+ "schema": "don_rac.v1",
+ "packet": null,
+ "dot": null,
+ "luc_utc": "2026-12-30T12:41:21Z",
+ "lenh": "may",
+ "che_do": "chay_kho",
+ "ban_ghi_m8": null,
+ "nha_lease": null,
+ "muc": [
+  {
+   "loai": "thu_muc",
+   "dich": "F:\\tl-win\\session_015GtxragebH5TKh1kG9v1BE.t6.wt_du.don-rac-cho-20200101T000000Z-0123abcd",
+   "sha": "8a708cf9621fb98a629caab792706d7e286efff1",
+   "trang_thai": "se_lam",
+   "ma": null,
+   "ban_va": null,
+   "ghi_chu": ""
+  },
+  {
+   "loai": "thu_muc",
+   "dich": "F:\\tl-win\\session_015GtxragebH5TKh1kG9v1BE.t6.wt_moi",
+   "sha": "8a708cf9621fb98a629caab792706d7e286efff1",
+   "trang_thai": "se_lam",
+   "ma": "D8.doi_ten",
+   "ban_va": null,
+   "ghi_chu": "đổi tên chờ xoá"
+  },
+  {
+   "loai": "thu_muc",
+   "dich": "F:\\tl-win\\session_015GtxragebH5TKh1kG9v1BE.t6\\c_du.don-rac-cho-20200101T000000Z-0123abcd",
+   "sha": "8a708cf9621fb98a629caab792706d7e286efff1",
+   "trang_thai": "se_lam",
+   "ma": null,
+   "ban_va": null,
+   "ghi_chu": "sao lưu chưa thử"
+  },
+  {
+   "loai": "thu_muc",
+   "dich": "F:\\tl-win\\session_015GtxragebH5TKh1kG9v1BE.t6\\c_moi",
+   "sha": "8a708cf9621fb98a629caab792706d7e286efff1",
+   "trang_thai": "se_lam",
+   "ma": "D8.doi_ten",
+   "ban_va": null,
+   "ghi_chu": "đổi tên chờ xoá"
+  }
+ ]
+}

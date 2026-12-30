@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2101",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a626b6170edde9c8a20ec8ef1ee98ff7f37519e4af56f4507cfc84613c496e94",
+  "luc": "2026-12-30T14:53:06Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2101/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "co-lap-moi-truong-git-bo-kiem",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "co-lap-moi-truong-git-bo-kiem",
+      "finding_ids": ["F01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy db-a2.py từ T trên nguyên đặc tả r3, được 15 ca, 64/64 đột biến bị giết đúng lý do và 15/15 tự kiểm. Ba đột biến của r2162a đều GIET, ca r2162a riêng rc 0. Log tự chạy khớp từng byte log điều phối. VERDICT.md đối chiếu thêm đủ ba lớp đã đóng ở lượt 2."
+    }
+  ]
+}

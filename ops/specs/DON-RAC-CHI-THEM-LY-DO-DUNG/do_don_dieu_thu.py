@@ -3,8 +3,8 @@ import shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 OPS, NEN, THUOC = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), Path(__file__).with_name("do_don_dieu.py").resolve()
-CHOT = '    chot_them(td, p, loai == "worktree")\n'
-GIU = '    try:\n        chot_them(td, p, loai == "worktree")\n    except Dung:\n        bn.them("thu_muc", p, "giu", head, "D8.neo")\n        return\n'
+CHOT = '        chot_them(td, p, loai == "worktree")\n'
+GIU = '        try:\n            chot_them(td, p, loai == "worktree")\n        except Dung:\n            bn.them("thu_muc", p, "giu", head, "D8.neo")\n            return\n'
 K8 = '            raise Dung(3, f"nhánh cục bộ {ten}'
 HEAD = '    head = git_ra(p, "rev-parse", "HEAD").strip()\n    nhanh_cb'
 TUOI = '    if con_moi(p):\n        bn.them("thu_muc", p, "giu", head, "D8.tuoi")'

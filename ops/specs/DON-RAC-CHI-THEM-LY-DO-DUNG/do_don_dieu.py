@@ -15,6 +15,8 @@ vi_pham, khong_do, phu = [], [], {}
 os.environ["GIT_AUTHOR_DATE"] = os.environ["GIT_COMMITTER_DATE"] = f"@{int(time.time())} +0000"
 SACH = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
 
+CHO = lambda x: re.sub(r"\.don-rac-cho-\d{8}T\d{6}Z-(?!0123abcd)[0-9a-f]{8}", ".don-rac-cho-*", x)     # tên chờ công cụ vừa đặt có giờ và mã ngẫu nhiên
+
 
 class MaTheoLuong(dict):
     def __getitem__(self, k):
@@ -37,8 +39,8 @@ def trang_thai(k):
         if p == k.t: ds[:], tep = [x for x in ds if x not in bo], [x for x in tep if x not in bo and not x.startswith("bn")]
         if ".git" in ds or ".git" in tep: ngoai.append(p) if p != k.t else None
         ds[:] = [x for x in ds if x != ".git"]
-        s.update(("tep", re.sub(r"^sao_luu/\d{8}T\d{6}Z-[0-9a-f]{8}(?=/|$)", lambda m: m[0] if m[0].startswith("sao_luu/2020") else "sao_luu/*", (r / x).as_posix())) for x in [*ds, *tep])
-    for p in ngoai: ref(p / ".git", p.relative_to(k.t).as_posix())
+        s.update(("tep", re.sub(r"^sao_luu/\d{8}T\d{6}Z-[0-9a-f]{8}(?=/|$)", lambda m: m[0] if m[0].startswith("sao_luu/2020") else "sao_luu/*", CHO((r / x).as_posix()))) for x in [*ds, *tep])
+    for p in ngoai: ref(p / ".git", CHO(p.relative_to(k.t).as_posix()))
     d = json.loads(k.st_p.read_text())
     s.update(("gh", loai, n, v.get("state")) for loai in ("pulls", "issues") for n, v in d[loai].items())
     return s
@@ -54,7 +56,7 @@ def lam(k, a, kw, ma, anh, truoc):
     try:
         rc, d, e = goc(k, *a, **{**kw, "rc_mong": None, "cho_sap": True})
         sau = trang_thai(k)
-        return rc, d and [(m["loai"], m["dich"], m["trang_thai"], m["ma"]) for m in d["muc"]], truoc - sau, sau - truoc, e[-200:]
+        return rc, d and [(m["loai"], CHO(m["dich"]), m["trang_thai"], m["ma"]) for m in d["muc"]], truoc - sau, sau - truoc, e[-200:]
     finally:
         tl.ma = MOI; dung_lai(k, anh)
 

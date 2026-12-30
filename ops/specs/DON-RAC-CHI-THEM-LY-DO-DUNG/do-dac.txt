@@ -26,3 +26,37 @@ ok  sao_luu sau nguong xoa
 ok  lease truoc nguong con 
 ok  lease sau nguong xoa 
 # T5, T6: chua do
+
+# ===== r2, nen 9dbca275, ban thu ban-thu-r2.patch (cong cu do ban r2) =====
+# T1 tren ma nen: r2162a..h rc=3 (DO, tin hieu chot), r2162i rc=0; tren ban thu: 9/9 rc=0
+# T2
+CA 114 / 114
+DOT BIEN 326 / 326 TU KIEM 15 / 15
+[]
+# T4 (do phu: do_phu_t4-r2.json)
+{"rc": 0, "ca": 114, "ca_co_goi": 89, "giong": 197, "dung_som": 22, "luot_ap_dung": 109, "viec_xoa": 470, "vi_pham": [], "khong_do_duoc": []}
+# T4a
+ok  khong_hong_gi 0 {"rc": 0, "ca": 3, "
+ok  thu_muc_giu_roi_di_tiep 3 ng": 1, "d
+ok  nhanh_giu_roi_di_tiep 3 3, "ca": 1, 
+ok  hoi_som_roi_di_tiep 3 /work/c1.don-r
+ok  bo_mot_chot_cu 3 ')"], ""]], "khong_
+ok  dung_ngoai_danh_sach 3 {"rc": 3, "ca
+ok  sai_ma_thoat 3 {"rc": 3, "ca": 1, "c
+ok  ca_hong_truoc_loi_goi 4 {"rc": 4, "c
+ok  khong_goi_lan_nao 4 {"rc": 4, "ca": 
+rc=0
+# T4b
+ok  clone truoc nguong con 
+ok  clone sau nguong xoa 
+ok  clone_cho truoc nguong con 
+ok  clone_cho sau nguong xoa 
+ok  cho_xoa truoc nguong con 
+ok  cho_xoa sau nguong xoa 
+ok  thuong truoc nguong con 
+ok  thuong sau nguong xoa 
+ok  sao_luu truoc nguong con 
+ok  sao_luu sau nguong xoa 
+ok  lease truoc nguong con 
+ok  lease sau nguong xoa 
+# T5, T6: chua do

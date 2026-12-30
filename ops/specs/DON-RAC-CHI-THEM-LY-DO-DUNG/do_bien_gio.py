@@ -1,4 +1,4 @@
-"""do_bien_gio.py OPS MA_NEN: bốn chốt đọc đồng hồ, đồng hồ GHIM một giây trước và một giây sau ngưỡng. Đòi: trước ngưỡng cả hai bản giữ, sau ngưỡng
+"""do_bien_gio.py OPS MA_NEN: sáu chỗ đọc đồng hồ (`clone`: đổi tên; `clone_cho`, `cho_xoa`: xoá thật thư mục đã đổi tên), đồng hồ GHIM một giây trước và một giây sau ngưỡng. Đòi: trước ngưỡng cả hai bản giữ, sau ngưỡng
 cả hai bản xoá, và biên nhận như nhau. Tức với cùng giá trị đồng hồ thì hai bản quyết như nhau, và bản thử không xoá sớm hơn ngưỡng."""
 import os, sys
 from datetime import datetime, timedelta, timezone
@@ -15,6 +15,8 @@ def nap_gia():
     lp = nap(); lp.datetime = DongHo; return lp
 m.nap_lease_publish = nap_gia""" % MOC.timestamp()
 
+T.m_cho = lambda t: t.strftime(".don-rac-cho-%Y%m%dT%H%M%SZ-0123abcd")
+
 
 def dung(k, kieu, lech):
     """Trả (lệnh, thứ phải theo dõi còn không). `lech`: số giây còn thiếu tới ngưỡng (âm: đã quá)."""
@@ -22,7 +24,10 @@ def dung(k, kieu, lech):
         duong, nd = k.lease("l", 7, "cu", lease_expires_at_utc=(MOC + timedelta(seconds=lech)).strftime("%Y-%m-%dT%H:%M:%SZ"))
         k.nhanh("cu", tep={duong: nd}); k.gop("cu")
         return (lambda: k.chay("nhanh", ap=True, rc_mong=None, chen=GHIM)), lambda: k.con("cu")
-    k.nhanh("x"); goc, c = T.dung_may(k, "c1", "x")
+    ten = "c1"
+    if kieu in ("clone_cho", "cho_xoa"):
+        ten += T.m_cho(MOC - (timedelta(days=15, seconds=1) - timedelta(seconds=lech) if kieu == "cho_xoa" else timedelta(days=99)))
+    k.nhanh("x"); goc, c = T.dung_may(k, ten, "x")
     luc = (MOC - timedelta(days=1) + timedelta(seconds=lech)).timestamp()
     if kieu == "thuong":
         c = goc / "work" / "t"; c.mkdir(); (c / ".don-rac.json").write_text('{"packet_issue": 7}')
@@ -30,13 +35,13 @@ def dung(k, kieu, lech):
     elif kieu == "sao_luu":
         c = k.t / "sao_luu" / ((MOC - timedelta(days=90) + timedelta(seconds=lech)).strftime("%Y%m%dT%H%M%SZ") + "-0123abcd")
         (c / "x").mkdir(parents=True); (c / "x" / "manifest.json").write_text("{}")
-    if kieu != "sao_luu":
+    if kieu not in ("sao_luu", "cho_xoa"):
         for p in [c, *c.rglob("*")]: os.utime(p, (luc, luc), follow_symlinks=False)
     return (lambda: T.chay_may(k, goc, ap=True, rc_mong=None, chen=GHIM)), c.exists
 
 
 hong = 0
-for kieu in ("clone", "thuong", "sao_luu", "lease"):
+for kieu in ("clone", "clone_cho", "cho_xoa", "thuong", "sao_luu", "lease"):
     for lech in (1, -1):
         kq = []
         for ma in (NEN, MOI):

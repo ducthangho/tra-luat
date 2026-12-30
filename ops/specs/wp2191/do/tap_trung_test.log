@@ -1,0 +1,20 @@
+dung_chuan rc=0 ky_vong=0 nhan=- nhan_mong=- DAT
+moi_runtime rc=1 ky_vong=1 nhan=KHONG_GIET nhan_mong=KHONG_GIET DAT
+moi_boqua rc=1 ky_vong=1 nhan=KHONG_GIET nhan_mong=KHONG_GIET DAT
+moi_sai_ten rc=1 ky_vong=1 nhan=KHONG_GIET nhan_mong=KHONG_GIET DAT
+moi_assert_thuong rc=1 ky_vong=1 nhan=KHONG_GIET nhan_mong=KHONG_GIET DAT
+moi_song rc=1 ky_vong=1 nhan=KHONG_GIET nhan_mong=KHONG_GIET DAT
+doi_chung_chet rc=1 ky_vong=1 nhan=DOI_CHUNG_CHET nhan_mong=DOI_CHUNG_CHET DAT
+cu_song rc=1 ky_vong=1 nhan=CU_SONG nhan_mong=CU_SONG DAT
+cu_song_do_san rc=0 ky_vong=0 nhan=- nhan_mong=- DAT
+do_san_duoc_sua rc=0 ky_vong=0 nhan=- nhan_mong=- DAT
+nen_boqua rc=1 ky_vong=1 nhan=NEN_DO nhan_mong=NEN_DO DAT
+mat_neo rc=1 ky_vong=1 nhan=MAT_NEO nhan_mong=MAT_NEO DAT
+lech_phan_thay rc=1 ky_vong=1 nhan=LECH_KY_VONG nhan_mong=LECH_KY_VONG DAT
+ky_vong_rong rc=1 ky_vong=1 nhan=LOI_KY_VONG nhan_mong=LOI_KY_VONG DAT
+ky_vong_thieu_ca rc=1 ky_vong=1 nhan=LECH_KY_VONG nhan_mong=LECH_KY_VONG DAT
+tien_to_rong rc=1 ky_vong=1 nhan=LOI_TIEN_TO nhan_mong=LOI_TIEN_TO DAT
+harness_thieu_doi_chung rc=1 ky_vong=1 nhan=THIEU_ID nhan_mong=THIEU_ID DAT
+2026-12-30T18:57:13Z
+TAP_TRUNG_TEST: 17/17
+rc=0

@@ -1,4 +1,5 @@
-"""wp2191: cột quyết định là `luat_b` (tập commit = giao của `rev-list --ancestry-path B..M` và `rev-list H..M`); hai ca d1, d2 là phản chứng của review wp2182 lượt 3, B ghi tường minh. Bản gốc (r3 của wp2182):
+"""wp2191 r2: thêm nguồn đồ thị (từ chối info/grafts, đọc với --no-replace-objects), ca d3 (loại tổ tiên H), e1 graft, e2 replace, e3 worktree; đột biến chi_P, bo_kiem_graft, bo_no_replace. Vòng chính chỉ đo luat_b (bỏ các cột r1..r3 cũ). Dòng cuối của log là giờ UTC.
+wp2191 r1: cột quyết định là `luat_b` (tập commit = giao của `rev-list --ancestry-path B..M` và `rev-list H..M`); hai ca d1, d2 là phản chứng của review wp2182 lượt 3, B ghi tường minh. Bản gốc (r3 của wp2182):
 r3: cột quyết định là `luat_b` (luật B của đặc tả r3); các cột nen, r1, r2, r2b, r3 (r2b ∧ luật B), r3a giữ để so. rc 0 khi luat_b đúng mọi ca và mỗi đột biến đổi màu ít nhất một ca.
 Thử thiết kế K2 r2 trên kho git nhỏ dựng tại chỗ: so `<wf>` theo từng cạnh cha thứ nhất của nhánh đích.
 Dùng: python3 k2_canh.py <thư mục tạm rỗng>. In một dòng mỗi ca: tên, kết quả mã nền, kết quả r1 (--first-parent kèm đường dẫn),
@@ -14,8 +15,8 @@ ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COM
        "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
 
 
-def g(w, *a, ok=True):
-    r = subprocess.run(["git", "-C", str(w), *a], capture_output=True, env=ENV)
+def g(w, *a, ok=True, nr=False):
+    r = subprocess.run(["git", *(["--no-replace-objects"] if nr else []), "-C", str(w), *a], capture_output=True, env=ENV)
     if ok and r.returncode:
         raise SystemExit(f"git {a}: {r.stderr.decode()}")
     return r
@@ -100,7 +101,23 @@ def r3a(w, h, m, b=None):  # chi dieu kien B, khong r2b
 
 
 def luat_b(w, h, m, b=None, bien=None):
-    """r3 M1: mọi C trong `rev-list --ancestry-path B..m ^h` phải có ban(C) == ban(B). bien = tên đột biến."""
+    """wp2191 r2 M1: nguồn đồ thị trước (bước 0), rồi mọi C trong giao P ∩ Q phải có ban(C) == ban(B). bien = tên đột biến."""
+    global out, blob
+    if bien != "bo_kiem_graft":
+        chung = Path(out(w, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+        if os.path.lexists(chung / "info" / "grafts"):
+            return "khong_do_duoc"
+    out0, blob0 = out, blob
+    if bien != "bo_no_replace":
+        out = lambda w2, *a: out0(w2, "--no-replace-objects", *a) if False else g(w2, *a, nr=True).stdout.decode().strip()
+        blob = lambda w2, c: g(w2, "ls-tree", "-z", c, "--", WF, nr=True).stdout
+    try:
+        return _luat_b(w, h, m, b, bien)
+    finally:
+        out, blob = out0, blob0
+
+
+def _luat_b(w, h, m, b, bien):
     b = b or out(w, "rev-parse", f"{h}^1")
     bb = blob(w, b)
     if bien == "chi_hai_dau":
@@ -109,6 +126,8 @@ def luat_b(w, h, m, b=None, bien=None):
         ds = out(w, "rev-list", f"{h}..{m}").split()
     elif bien == "quay_lai_lenh_gop":
         ds = out(w, "rev-list", "--ancestry-path", f"{b}..{m}", f"^{h}").split()
+    elif bien == "chi_P":
+        ds = out(w, "rev-list", "--ancestry-path", f"{b}..{m}").split()
     else:
         tap_h = set(out(w, "rev-list", f"{h}..{m}").split())
         ds = [c for c in out(w, "rev-list", "--ancestry-path", f"{b}..{m}").split() if c in tap_h]
@@ -127,7 +146,7 @@ def luat_b(w, h, m, b=None, bien=None):
     return "dat"
 
 
-BIEN = ["chi_hai_dau", "bo_ancestry", "bo_commit_gop", "chi_blob", "tha_vang", "quay_lai_lenh_gop"]
+BIEN = ["chi_hai_dau", "bo_ancestry", "bo_commit_gop", "chi_blob", "tha_vang", "quay_lai_lenh_gop", "chi_P", "bo_kiem_graft", "bo_no_replace"]
 
 
 def kho(ten):
@@ -303,13 +322,52 @@ def d2_lay_thua_z():  # phan chung moi 2: A chung; H, B re tu A; Z con H; M = go
     return w, h, out(w, "rev-parse", "master")
 
 
+@ca("dat")
+def d3_bo_q_to_tien_h():  # review wp2191 lượt 1 F06: B -- V(đổi) -- R(khôi phục) -- H; R -- M (M không đổi wf)
+    w = kho("d3"); cm(w, "ci"); b = out(w, "rev-parse", "HEAD"); cm(w, "v"); cm(w, "ci", "ci\n"); r = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "m", tep="m.txt")
+    B_CA["d3_bo_q_to_tien_h"] = b
+    return w, h, out(w, "rev-parse", "master")
+
+
+@ca("khong_do_duoc")
+def e1_graft():  # review wp2191 lượt 1 F03: B -- U(đổi) -- M(khôi phục); info/grafts khai cha của M là B
+    w = kho("e1"); cm(w, "ci"); b = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "u"); cm(w, "ci", "ci\n"); m = out(w, "rev-parse", "HEAD")
+    (w / ".git" / "info").mkdir(exist_ok=True); (w / ".git" / "info" / "grafts").write_text(f"{m} {b}\n")
+    B_CA["e1_graft"] = b
+    return w, h, m
+
+
+@ca("chan")
+def e2_replace():  # F03: replace ref làm U đọc thành bản có wf của B
+    w = kho("e2"); cm(w, "ci"); b = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "u"); u = out(w, "rev-parse", "HEAD"); cm(w, "ci", "ci\n"); m = out(w, "rev-parse", "HEAD")
+    gia = out(w, "commit-tree", out(w, "rev-parse", f"{b}^{{tree}}"), "-p", b, "-m", "u")
+    g(w, "replace", u, gia)
+    B_CA["e2_replace"] = b
+    return w, h, m
+
+
+@ca("dat")
+def e3_worktree():  # đối chứng F03: .git là TỆP (worktree) vẫn đo được; đồ thị như a1
+    w0 = kho("e3"); cm(w0, "v1"); s0 = out(w0, "rev-parse", "HEAD"); cm(w0, "v2")
+    g(w0, "checkout", "-qb", "pr"); cm(w0, "x", tep="x.txt"); h = out(w0, "rev-parse", "HEAD")
+    g(w0, "checkout", "-qb", "side", s0); cm(w0, "s", tep="s.txt"); g(w0, "merge", "-q", "--no-edit", "master")
+    g(w0, "checkout", "-q", "master"); g(w0, "merge", "-q", "--no-ff", "--no-edit", "side"); g(w0, "checkout", "-q", "--detach")
+    w = GOC / "e3-wt"; g(w0, "worktree", "add", "-q", str(w), "master")
+    assert (w / ".git").is_file()
+    return w, h, out(w, "rev-parse", "master")
+
+
 B_CA = {}
 dat = 0
 for ten, f, ky in CA:
     w, h, m = f()
-    k = (nen(w, h, m), r1(w, h, m), r2(w, h, m), r2b(w, h, m), r3(w, h, m), r3a(w, h, m))
-    dat += k[4] == ky
-    print(f"{ten}\tnen={k[0]}\tr1={k[1]}\tr2={k[2]}\tr2b={k[3]}\tr3={k[4]}\tr3a={k[5]}\tky_vong={ky}\t{'DAT' if k[4] == ky else 'SAI'}")
+    print(f"{ten}\tnen={nen(w, h, m)}\tky_vong={ky}")
     bb = B_CA.get(ten)
     bd = {bn: luat_b(w, h, m, b=bb, bien=bn) for bn in BIEN}
     lb = luat_b(w, h, m, b=bb)
@@ -317,7 +375,7 @@ for ten, f, ky in CA:
     dat_b = globals().setdefault("DAT_B", [0]); dat_b[0] += lb == ky
     for bn, v in bd.items():
         if v != lb: globals().setdefault("GIET", {}).setdefault(bn, []).append(ten)
-print(f"K2_CANH: {dat}/{len(CA)} (r3)  LUAT_B: {DAT_B[0]}/{len(CA)}")
+print(f"LUAT_B: {DAT_B[0]}/{len(CA)}")
 for bn in BIEN:
     print(f"DOT_BIEN {bn}: doi mau o {GIET.get(bn, [])}")
 sys.exit(0 if DAT_B[0] == len(CA) and all(GIET.get(bn) for bn in BIEN) else 1)

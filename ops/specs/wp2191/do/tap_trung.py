@@ -1,134 +1,188 @@
-"""Chạy tập trung packet_loop_test.py (wp2191, wp2192; kế nhiệm bộ chạy r3 của wp2182).
+"""Bộ chạy tập trung r2 cho packet_loop_test.py (wp2191; dùng lại cho wp2192). Không đọc dòng in của `_legacy_main`.
 
-Dùng:
-  python3 tap_trung.py --ghi-ky-vong TEP <packet_loop_test.py> <tiền tố> [...]   # trên base: ghi kỳ vọng rồi chạy
-  python3 tap_trung.py --ky-vong TEP <packet_loop_test.py> <tiền tố> [...]       # trên H: đối chiếu kỳ vọng
+Dùng (ở gốc một clone sạch, `git config core.abbrev 7`):
+  python3 tap_trung.py --ghi-ky-vong TEP  <tệp test> --tin-dung P [P…] [--giu-mau P [P…]]
+  python3 tap_trung.py --ky-vong TEP      <tệp test> --tin-dung P [P…] [--giu-mau P [P…]]
 
-1. Nạp tệp test làm module. Ca ĐÍCH = ca có tên bắt đầu bằng một tiền tố. Đột biến chọn = mọi đột biến mà mọi ca đích của nó nằm trong
-   tập ca đích. Ca ĐỐI CHỨNG = hợp `_doi_chung_khac_ho`, `_controls1187`, `_controls1174` của từng đột biến chọn. Sổ chạy = đích ∪
-   đối chứng. Tắt chốt toàn sổ AC 18/19.
-2. Tệp kỳ vọng (JSON): `ca` (danh sách ID), `dot_bien` ({tên: {"tim": sha256, "thay": sha256, "dich": [ID…], "doi_chung": [ID…]}}),
-   `do_san` (tên đột biến được phép KHÔNG in `ok`, ví dụ đỏ sẵn của nền), `thay_the` ({tên cũ: tên mới}). `--ghi-ky-vong` ghi `ca`,
-   `dot_bien` của lượt này, `do_san` = các đột biến không in `ok` ở lượt này, `thay_the` rỗng.
-3. `--ky-vong`: mỗi ID của `ca` phải có trong sổ chạy; mỗi đột biến của `dot_bien` (trừ khoá của `thay_the`) phải có mặt với đúng
-   `tim`, `thay`, `dich`, `doi_chung`; khoá đột biến tên mới trong `thay_the` phải có mặt. Lệch thì in `LECH_KY_VONG <tên> <trường>`.
-4. Bọc `chay_suite`: lời gọi nào không trả đủ ID được đòi thì in `THIEU_ID`; lượt nền có ca `BoQua` thì in `BO_QUA <ID>`.
-5. Đọc chính dòng in của `_legacy_main` (bắt stdout): mỗi đột biến chọn không thuộc `do_san` phải có đúng dòng `  ok  <tên> → giết`;
-   thiếu thì in `KHONG_OK <tên>`. Mọi dòng `  BỎ QUA  đột biến` làm lượt hỏng (`BO_QUA_DOT_BIEN <tên>`). Đột biến thuộc `do_san` mà
-   in `ok` thì in `HET_DO_SAN <tên>` (thông tin, không làm hỏng).
-6. Dòng cuối: `TAP_TRUNG: ca_dich=<a> doi_chung=<b> dot_bien=<m> ok=<k> do_san=<d> loi=<t> rc_goc=<r0> rc=<rc>`. `rc_goc` là mã của
-   `_legacy_main`; `rc` = 0 khi và chỉ khi `loi` = 0 và mọi dòng `  ĐỎ  ` của `_legacy_main` đều nhắc một đột biến thuộc `do_san`.
-Không sửa tệp nào. Đột biến sửa chính tệp test nạp module mới nên lời gọi của nó không qua bộ bọc ở bước 4; bước 5 vẫn đọc dòng in.
+Hợp đồng:
+1. Nạp tệp test làm module `m`. T = ca có tên bắt đầu bằng một tiền tố `--tin-dung`; G = ca theo `--giu-mau`, trừ T. Mỗi tiền tố
+   phải khớp ít nhất một ca; ở `--ky-vong` T khác rỗng (`--ghi-ky-vong` cho phép T rỗng để đo nền khi nhóm mới chưa tồn tại). Đột biến nhóm `tin_dung` = tập đích khác rỗng và nằm trong T; nhóm `giu_mau` = tập đích
+   khác rỗng và nằm trong G. Đột biến khác không thuộc phép đo này.
+2. Mỗi đột biến áp bằng chính `m._cap_thay_the`, `m._phan_loai_dot_bien` như `_legacy_main`: thiếu mỏ neo là lỗi; đột biến sửa tệp
+   test thì nạp module mới từ bản đã sửa và dùng `chay_suite`, `_doi_chung_khac_ho`, `_controls1187`, `_controls1174` của module đó.
+   Mọi ID trong (đích ∪ đối chứng) phải có trong kết quả; mọi đối chứng phải `None`.
+   - `tin_dung`: mỗi đích phải có giá trị kiểu đúng `str` và bắt đầu bằng `ChotWp2191: (` + repr(tên ca). Còn lại (None, BoQua,
+     `_TinDungGia`, `CliSapDo`, str của lớp khác, sai tên ca) là `KHONG_GIET`.
+   - `giu_mau`: mỗi đích phải khác `None` và không phải `BoQua` (chỉ khẳng định đột biến cũ vẫn chết, không khẳng định chết đúng lý
+     do). Đột biến thuộc `do_san` phải còn đúng chữ ký đã đo: mọi đích `None`; nay chết thì in `HET_DO_SAN` (thông tin, không lỗi).
+3. Lượt nền: `m.chay_suite(m.CANONICAL, …, chi_chay=T ∪ G ∪ mọi đối chứng)`. Mỗi ID phải có trong kết quả và có giá trị `None`.
+4. Tệp kỳ vọng (JSON): `ca` (ID của lượt nền), `dot_bien` ({tên: {nhom, tim, thay, dich, doi_chung}}, `tim`/`thay` là sha256 UTF-8),
+   `do_san` (tên), `thay_the` ({tên cũ: tên mới}). `--ky-vong`: đủ bốn khoá, `ca` và `dot_bien` khác rỗng; tập `ca` bằng TUYỆT ĐỐI
+   tập ID đo được; tập khoá `dot_bien` trừ khoá của `thay_the` bằng tuyệt đối tập đột biến đo được; mỗi giá trị của `thay_the` là
+   một đột biến `tin_dung` có mặt; mọi trường của từng đột biến bằng nhau; mỗi tên `do_san` là đột biến `giu_mau` có mặt.
+   `--ghi-ky-vong` ghi tệp từ lượt đo, `do_san` = đột biến `giu_mau` còn sống, `thay_the` rỗng (điền tay; tệp ấy là đối tượng review).
+5. Mỗi lỗi in một dòng có nhãn (`LOI_TIEN_TO`, `LOI_KY_VONG`, `LECH_KY_VONG`, `THIEU_ID`, `NEN_DO`, `MAT_NEO`, `DOI_CHUNG_CHET`,
+   `KHONG_GIET`, `CU_SONG`, `DO_SAN_LECH`). Hai dòng cuối: giờ UTC, rồi
+   `TAP_TRUNG: ca=<n> tin_dung=<a> giu_mau=<b> do_san=<d> loi=<t> rc=<0|1>`. Thiếu dòng cuối ⇒ KHÔNG ĐO ĐƯỢC.
+Không sửa tệp nào ngoài tệp kỳ vọng ở chế độ ghi; bản đột biến nằm trong thư mục tạm. Mọi module (gốc và đột biến) được biên dịch
+thẳng từ mã nguồn bằng `compile`, không đọc, không ghi `.pyc`: `.pyc` cũ cùng (mtime theo giây, kích thước) làm chạy mã của bản trước.
 """
-import contextlib
+import datetime
 import hashlib
-import importlib.util
-import io
 import json
-import re
 import sys
+import tempfile
+import types
 from pathlib import Path
 
-av = sys.argv[1:]
-che_do, tep_kv = (av[0], Path(av[1])) if av[:1] in (["--ghi-ky-vong"], ["--ky-vong"]) else (None, None)
-if che_do is None:
-    sys.exit("thiếu --ghi-ky-vong hoặc --ky-vong")
-av = av[2:]
-duong, tien_to = Path(av[0]).resolve(), tuple(av[1:])
-if not tien_to:
-    sys.exit("thiếu tiền tố")
-sys.path.insert(0, str(duong.parent))
-spec = importlib.util.spec_from_file_location("packet_loop_test", duong)
-m = importlib.util.module_from_spec(spec)
-sys.modules["packet_loop_test"] = m
-spec.loader.exec_module(m)
-
-sha = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()
-dich = {t for t, _ in m.CASES if t.startswith(tien_to)}
-m.MUTANTS = {t: v for t, v in m.MUTANTS.items() if v[2] and set(v[2]) <= dich}
-mo_ta, doi_chung = {}, set()
-for ten, (tim, thay, phai_chet) in m.MUTANTS.items():
-    dc = set(m._doi_chung_khac_ho(phai_chet)) | set(m._controls1187(ten, phai_chet)) | set(m._controls1174(ten, phai_chet))
-    doi_chung |= dc
-    mo_ta[ten] = {"tim": sha(tim), "thay": sha(thay), "dich": sorted(phai_chet), "doi_chung": sorted(dc)}
-can = dich | doi_chung
-loi = []
+sys.dont_write_bytecode = True
 
 
-def bao(nhan, *x):
-    loi.append((nhan, *x))
-    print(nhan, *x)
+def nap(ten, duong):
+    mod = types.ModuleType(ten)
+    mod.__file__ = str(duong)
+    sys.modules[ten] = mod
+    exec(compile(duong.read_text(encoding="utf-8"), str(duong), "exec"), mod.__dict__)
+    return mod
 
 
-for t in sorted(can - {t for t, _ in m.CASES}):
-    bao("THIEU_ID", "so_ca", t)
-m.CASES = [(t, f) for t, f in m.CASES if t in can]
-m.LOP_LACH, m.ANH_XA_LOP_BAT_OAN = [], {}
+def chay(argv):
+    che_do = argv[0] if argv[:1] in (["--ghi-ky-vong"], ["--ky-vong"]) else None
+    if che_do is None or len(argv) < 5:
+        print("dùng: --ghi-ky-vong|--ky-vong TEP <tệp test> --tin-dung P… [--giu-mau P…]")
+        return 2
+    tep_kv, duong, td, gm, cur = Path(argv[1]), Path(argv[2]).resolve(), [], [], None
+    for x in argv[3:]:
+        if x in ("--tin-dung", "--giu-mau"):
+            cur = td if x == "--tin-dung" else gm
+        elif cur is None:
+            print("dùng: thiếu --tin-dung")
+            return 2
+        else:
+            cur.append(x)
+    loi = []
 
-kv = json.loads(tep_kv.read_text(encoding="utf-8")) if che_do == "--ky-vong" else None
-if kv:
-    for t in sorted(set(kv["ca"]) - can):
-        bao("LECH_KY_VONG", t, "ca")
-    for ten, gt in sorted(kv["dot_bien"].items()):
-        if ten in kv.get("thay_the", {}):
-            continue
-        if ten not in mo_ta:
-            bao("LECH_KY_VONG", ten, "vang")
-            continue
-        for k in ("tim", "thay", "dich", "doi_chung"):
-            if mo_ta[ten][k] != gt[k]:
-                bao("LECH_KY_VONG", ten, k)
-    for moi in sorted(kv.get("thay_the", {}).values()):
-        if moi not in mo_ta:
-            bao("LECH_KY_VONG", moi, "thay_the_vang")
+    def bao(*x):
+        loi.append(x)
+        print(*x)
 
-goc_chay, so_goi = m.chay_suite, [0]
+    sys.path.insert(0, str(duong.parent))
+    m = nap("packet_loop_test", duong)
+    sha = lambda s: hashlib.sha256(s.encode("utf-8")).hexdigest()
+    ten_ca = [t for t, _ in m.CASES]
+    for p in td + gm:
+        if not any(t.startswith(p) for t in ten_ca):
+            bao("LOI_TIEN_TO", p)
+    T = {t for t in ten_ca if td and t.startswith(tuple(td))}
+    G = {t for t in ten_ca if gm and t.startswith(tuple(gm))} - T
+    if not T and che_do == "--ky-vong":
+        bao("LOI_TIEN_TO", "tin_dung_rong")
+    nhom = {}
+    for ten, (tim, thay, dich) in m.MUTANTS.items():
+        if dich and set(dich) <= T:
+            nhom[ten] = "tin_dung"
+        elif dich and set(dich) <= G:
+            nhom[ten] = "giu_mau"
+
+    goc = m.CANONICAL.read_text(encoding="utf-8")
+    goc_test = duong.read_text(encoding="utf-8")
+    mo_ta, ket_mut = {}, {}
+    with tempfile.TemporaryDirectory(prefix="tap_trung_") as tmp:
+        tmp = Path(tmp)
+        for ten in sorted(nhom):
+            tim, thay, dich = m.MUTANTS[ten]
+            mo_ta[ten] = {"nhom": nhom[ten], "tim": sha(tim), "thay": sha(thay), "dich": sorted(dich), "doi_chung": None}
+            cap = m._cap_thay_the(tim, thay)
+            than, dbt, thieu = m._phan_loai_dot_bien(ten, cap, goc, goc_test)
+            if thieu:
+                bao("MAT_NEO", ten)
+                continue
+            d = tmp / ("m_" + sha(ten)[:12])
+            d.mkdir()
+            for t, th in cap:
+                than = than.replace(t, th, 1)
+            (d / "packet_loop.py").write_text(goc if dbt else than, encoding="utf-8", newline="\n")
+            lch = m.CANONICAL.parent / "launcher.py"
+            if lch.exists():
+                (d / "launcher.py").write_text(lch.read_text(encoding="utf-8"), encoding="utf-8")
+            suite = m
+            if dbt:
+                (d / "packet_loop_test.py").write_text(than, encoding="utf-8", newline="\n")
+                suite = nap("packet_loop_test_" + sha(ten)[:12], d / "packet_loop_test.py")
+                suite.HERE, suite.ROOT = m.HERE, getattr(m, "ROOT", None)
+            dc = sorted(set(suite._doi_chung_khac_ho(dich)) | set(suite._controls1187(ten, dich))
+                        | set(suite._controls1174(ten, dich)))
+            mo_ta[ten]["doi_chung"] = dc
+            can = set(dich) | set(dc)
+            ket = suite.chay_suite(d / "packet_loop.py", d, chi_chay=can)
+            for t in sorted(can - set(ket)):
+                bao("THIEU_ID", ten, t)
+            ket_mut[ten] = ket
+            for t in dc:
+                if t in ket and ket[t] is not None:
+                    bao("DOI_CHUNG_CHET", ten, t)
+        can_nen = T | G | {t for v in mo_ta.values() for t in (v["doi_chung"] or [])}
+        nen = m.chay_suite(m.CANONICAL, tmp / "nen", chi_chay=can_nen)
+        for t in sorted(can_nen):
+            if t not in nen:
+                bao("THIEU_ID", "nen", t)
+            elif nen[t] is not None:
+                bao("NEN_DO", t, type(nen[t]).__name__, str(nen[t])[:160])
+
+    kv = None
+    if che_do == "--ky-vong":
+        try:
+            kv = json.loads(tep_kv.read_text(encoding="utf-8"))
+            if not (isinstance(kv, dict) and set(kv) >= {"ca", "dot_bien", "do_san", "thay_the"} and kv["ca"] and kv["dot_bien"]):
+                raise ValueError("thiếu khoá hoặc rỗng")
+        except Exception as ex:  # noqa: BLE001 — tệp kỳ vọng hỏng là lỗi đo, không phải sự cố
+            bao("LOI_KY_VONG", type(ex).__name__, str(ex)[:80])
+            kv = None
+    if kv:
+        do_san = set(kv["do_san"])
+    elif che_do == "--ky-vong":
+        do_san = set()
+    else:
+        do_san = {t for t in ket_mut if nhom[t] == "giu_mau" and all(ket_mut[t].get(x) is None for x in m.MUTANTS[t][2])}
+    for ten in sorted(ket_mut):
+        ket, dich = ket_mut[ten], m.MUTANTS[ten][2]
+        if nhom[ten] == "tin_dung":
+            for t in dich:
+                v = ket.get(t)
+                if not (type(v) is str and v.startswith("ChotWp2191: (" + repr(t))):
+                    bao("KHONG_GIET", ten, t, type(v).__name__, str(v)[:120])
+        elif ten in do_san:
+            if not all(ket.get(t) is None for t in dich):
+                print("HET_DO_SAN", ten)
+        else:
+            for t in dich:
+                if ket.get(t) is None or isinstance(ket.get(t), m.BoQua):
+                    bao("CU_SONG", ten, t, type(ket.get(t)).__name__)
+    if kv:
+        if set(kv["ca"]) != can_nen:
+            bao("LECH_KY_VONG", "ca", sorted(set(kv["ca"]) ^ can_nen)[:20])
+        cu = set(kv["thay_the"])
+        if set(kv["dot_bien"]) - cu != set(mo_ta):
+            bao("LECH_KY_VONG", "dot_bien", sorted((set(kv["dot_bien"]) - cu) ^ set(mo_ta))[:20])
+        for moi in kv["thay_the"].values():
+            if nhom.get(moi) != "tin_dung":
+                bao("LECH_KY_VONG", "thay_the", moi)
+        for ten in sorted(set(mo_ta) & set(kv["dot_bien"])):
+            for k in ("nhom", "tim", "thay", "dich", "doi_chung"):
+                if kv["dot_bien"][ten].get(k) != mo_ta[ten][k]:
+                    bao("LECH_KY_VONG", ten, k)
+        for ten in sorted(do_san):
+            if nhom.get(ten) != "giu_mau":
+                bao("DO_SAN_LECH", ten)
+    elif che_do == "--ghi-ky-vong":
+        tep_kv.write_text(json.dumps({"ca": sorted(can_nen), "dot_bien": mo_ta, "do_san": sorted(do_san), "thay_the": {}},
+                                     ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    rc = 1 if loi else 0
+    print(datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    print(f"TAP_TRUNG: ca={len(can_nen)} tin_dung={sum(v == 'tin_dung' for v in nhom.values())} "
+          f"giu_mau={sum(v == 'giu_mau' for v in nhom.values())} do_san={len(do_san)} loi={len(loi)} rc={rc}")
+    return rc
 
 
-def chay_suite_boc(script, tmp, chi_chay=None):
-    ket = goc_chay(script, tmp, chi_chay=chi_chay)
-    so_goi[0] += 1
-    for t in sorted((set(chi_chay) if chi_chay else {t for t, _ in m.CASES}) - set(ket)):
-        bao("THIEU_ID", f"loi_goi_{so_goi[0]}", t)
-    if so_goi[0] == 1:
-        for t in sorted(t for t, v in ket.items() if isinstance(v, m.BoQua)):
-            bao("BO_QUA", t)
-    return ket
-
-
-m.chay_suite = chay_suite_boc
-dem = io.StringIO()
-
-
-class Tee(io.TextIOBase):
-    def write(self, s):
-        sys.__stdout__.write(s)
-        dem.write(s)
-        return len(s)
-
-
-with contextlib.redirect_stdout(Tee()):
-    rc_goc = m._legacy_main()
-ra = dem.getvalue().splitlines()
-ok = {x.group(1) for x in (re.match(r"  ok  (\S+) → giết", d) for d in ra) if x}
-do_dong = [d for d in ra if d.startswith("  ĐỎ  ")]
-do_san = set(kv.get("do_san", [])) if kv else {t for t in m.MUTANTS if t not in ok}
-for d in ra:
-    x = re.match(r"  BỎ QUA  đột biến (\S+):", d)
-    if x:
-        bao("BO_QUA_DOT_BIEN", x.group(1))
-for ten in sorted(m.MUTANTS):
-    if ten not in ok and ten not in do_san:
-        bao("KHONG_OK", ten)
-    if ten in ok and ten in do_san:
-        print("HET_DO_SAN", ten)
-do_la = [d for d in do_dong if not any(f"đột biến {t}:" in d for t in do_san)]
-for d in do_la:
-    bao("DO_LA", d.strip()[:160])
-if che_do == "--ghi-ky-vong":
-    tep_kv.write_text(json.dumps({"ca": sorted(can), "dot_bien": mo_ta, "do_san": sorted(do_san), "thay_the": {}},
-                                 ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-rc = 0 if not loi else 1
-print(f"TAP_TRUNG: ca_dich={len(dich)} doi_chung={len(doi_chung - dich)} dot_bien={len(m.MUTANTS)} ok={len(ok)} "
-      f"do_san={len(do_san)} loi={len(loi)} rc_goc={rc_goc} rc={rc}")
-sys.exit(rc)
+if __name__ == "__main__":
+    sys.exit(chay(sys.argv[1:]))

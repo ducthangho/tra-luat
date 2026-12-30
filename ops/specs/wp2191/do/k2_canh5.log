@@ -1,0 +1,58 @@
+a1_gop_master_vao_nhanh_phu	nen=chan	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=- bo_ancestry=DOI bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a2_ours	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=DOI bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a3_doi_roi_doi_lai	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=DOI bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a4_gop_thuong_tai_bien	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a4b_gop_thuong_co_commit_khac	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a4c_fast_forward	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a5_ff_toi_gop_dao_cha	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=DOI bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a5b_ours_dao_cha	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=DOI bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a6_pr_da_gop_master	nen=dat	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=DOI bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+a7_dong_chinh_doi_tep_khac	nen=dat	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+c1_codex_ff_toi_ours	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=DOI chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+c4_codex_ff_toi_q_sach	nen=chan	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=- bo_ancestry=DOI bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+c5_pr_cu_gop_vao_master	nen=chan	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=- bo_ancestry=DOI bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+c2_doi_roi_khoi_phuc_qua_ff	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=DOI bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+c6_ours_nhanh_re_truoc_b	nen=chan	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=- bo_ancestry=DOI bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+c7_doi_mode	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=- chi_blob=DOI tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+c8_xoa_roi_them_lai	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=DOI bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=DOI quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+d1_bo_sot_qua_v	nen=chan	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=DOI chi_P=- bo_kiem_graft=- bo_no_replace=-
+d2_lay_thua_z	nen=chan	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=- bo_ancestry=DOI bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=DOI chi_P=- bo_kiem_graft=- bo_no_replace=-
+d3_bo_q_to_tien_h	nen=dat	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=DOI bo_kiem_graft=- bo_no_replace=-
+e1_graft	nen=dat	ky_vong=khong_do_duoc
+  luat_b=khong_do_duoc	DAT	chi_hai_dau=- bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=DOI bo_no_replace=-
+e2_replace	nen=dat	ky_vong=chan
+  luat_b=chan	DAT	chi_hai_dau=DOI bo_ancestry=- bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=DOI
+e3_worktree	nen=chan	ky_vong=dat
+  luat_b=dat	DAT	chi_hai_dau=- bo_ancestry=DOI bo_commit_gop=- chi_blob=- tha_vang=- quay_lai_lenh_gop=- chi_P=- bo_kiem_graft=- bo_no_replace=-
+LUAT_B: 23/23
+DOT_BIEN chi_hai_dau: doi mau o ['a2_ours', 'a3_doi_roi_doi_lai', 'a5_ff_toi_gop_dao_cha', 'a5b_ours_dao_cha', 'a6_pr_da_gop_master', 'c2_doi_roi_khoi_phuc_qua_ff', 'c8_xoa_roi_them_lai', 'e2_replace']
+DOT_BIEN bo_ancestry: doi mau o ['a1_gop_master_vao_nhanh_phu', 'c4_codex_ff_toi_q_sach', 'c5_pr_cu_gop_vao_master', 'c6_ours_nhanh_re_truoc_b', 'd2_lay_thua_z', 'e3_worktree']
+DOT_BIEN bo_commit_gop: doi mau o ['c1_codex_ff_toi_ours']
+DOT_BIEN chi_blob: doi mau o ['c7_doi_mode']
+DOT_BIEN tha_vang: doi mau o ['c8_xoa_roi_them_lai']
+DOT_BIEN quay_lai_lenh_gop: doi mau o ['d1_bo_sot_qua_v', 'd2_lay_thua_z']
+DOT_BIEN chi_P: doi mau o ['d3_bo_q_to_tien_h']
+DOT_BIEN bo_kiem_graft: doi mau o ['e1_graft']
+DOT_BIEN bo_no_replace: doi mau o ['e2_replace']
+rc=0
+2026-12-30T18:52:49Z

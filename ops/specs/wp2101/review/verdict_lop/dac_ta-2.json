@@ -1,0 +1,69 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2101",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "7b58bdcaca8de84e3ef58321309a4cee5ad16201ce7275d90b15f3b3a1e6acf8",
+  "luc": "2026-12-30T14:40:22Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2101/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khoi-dong-khi-thieu-git",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "co-lap-moi-truong-git-bo-kiem",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khai-sai-lich-su-lop-ke-thua",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "khoi-dong-khi-thieu-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy ci1_mau_dang_ky_duong_va_am bằng Python tuyệt đối và PATH không có Git, B và T đều rc 0. Lỗi ở B, G2 và A2 đã ghi đây là kiểm hồi quy."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "co-lap-moi-truong-git-bo-kiem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy x22 và r2162a trên T, cả hai rc 0. Năm bộ biến x22 bảo toàn byte kho đối chứng, còn biến do r2162a đặt vẫn tới K1 qua Kho.chay. Đã đối chiếu năm cấu hình bỏ lọc trong log."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "khai-sai-lich-su-lop-ke-thua",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu trực tiếp F02, F07, F08 trong verdict nguồn wp2056 lượt 3 với wp2101-r2.md:115, dem_tep ở wp2161 và quyết định miễn đo được giao. Tự tính lại từ ba bản ghi nguồn và mục kế thừa, khớp mười slug."
+    }
+  ]
+}

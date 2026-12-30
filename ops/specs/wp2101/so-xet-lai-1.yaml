@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2101"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-30T14:41:30Z"
+sha: "21553edaba655213762c5dd738615c04885205de"
+spec_sha256: "7b58bdcaca8de84e3ef58321309a4cee5ad16201ce7275d90b15f3b3a1e6acf8"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/issues/2101#issuecomment-8224388626"}]
+phep_do: [{"lenh": "đọc danh sách ca trong gạch đầu dòng A2 của wp2101-r3.md rồi lọc DOT_BIEN theo ca đích", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — gốc là tập đột biến đã đo do người soạn chép tay, thêm ca vào A2 mà quên thêm vào tập đo; quyết: không chép tay nữa, tập đo suy bằng chương trình từ chính A2 (15 ca, 64 đột biến)"}]
+hoan_tac: "quay về đặc tả r2"

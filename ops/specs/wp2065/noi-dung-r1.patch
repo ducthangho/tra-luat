@@ -1,0 +1,185 @@
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index c4a464e..0335f6c 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -27,6 +27,7 @@ import os
+ import platform
+ import re
+ import subprocess
++import shutil
+ import sys
+ import tempfile
+ import time
+@@ -9297,7 +9298,7 @@ MUTANTS.update({
+ })
+ 
+ 
+-def chay_suite(script: Path, tmp: Path, chi_chay=None):
++def _chay_mot_luot(script: Path, tmp: Path, chi_chay=None):
+     global _DS_DAU
+     ket = {}
+     for ten, fn in CASES:
+@@ -9334,6 +9335,40 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
+     return ket
+ 
+ 
++# #2065: MỘT lượt đỏ không phân biệt được đột biến với sự cố hạ tầng, dù sự cố đi đường nào. Ca `sr1985_` chỉ GIẾT khi kẹp M–G–M đạt:
++# đỏ trên đột biến, xanh trên bản gốc chạy NGAY SAU, rồi đỏ lại trên đột biến với cùng dấu hiệu. Sự cố một lần không lặp lại ở M thứ
++# hai; sự cố kéo dài phủ cả hai M thì phủ luôn G ở giữa. Không liệt kê đường lỗi nào. Hai lượt sau khác nhau đúng nội dung tệp script.
++_gd_dau = lambda v: re.sub(r"[0-9a-f]{12,64}", "<hex>", str(v))  # noqa: E731 — OID commit của fixture đổi theo giờ chạy
++
++
++def _gd_kep(script: Path, tmp: Path, ten: str, v1):
++    try:
++        goc, mut, ra = CANONICAL.read_bytes(), Path(script).read_bytes(), []
++        if goc == mut:
++            return _TinDungGia(f"sản phẩm nguyên vẹn, không có gì để giết: {v1}")
++        for vai, b in (("g", goc), ("m", mut)):
++            d = Path(tempfile.mkdtemp(prefix=f"k{vai}-", dir=tmp))
++            for p in Path(script).parent.glob("*.py"):
++                shutil.copyfile(p, d / p.name)
++            (d / Path(script).name).write_bytes(b)
++            ra.append(_chay_mot_luot(d / Path(script).name, d / "c", {ten})[ten])
++    except Exception as ex:  # noqa: BLE001 — chính bước kẹp hỏng: không có đối chứng thì không cấp điểm
++        return _TinDungGia(f"kẹp M–G–M hỏng: {type(ex).__name__}: {ex}; lượt đầu: {v1}")
++    if ra[0] is not None:
++        return _TinDungGia(f"bản gốc cũng đỏ: {ra[0]}; lượt đầu: {v1}")
++    if type(ra[1]) is not type(v1) or _gd_dau(ra[1]) != _gd_dau(v1):
++        return _TinDungGia(f"đỏ không lặp lại cùng dấu hiệu: {ra[1]}; lượt đầu: {v1}")
++    return v1
++
++
++def chay_suite(script: Path, tmp: Path, chi_chay=None):
++    ket = _chay_mot_luot(script, tmp, chi_chay)
++    for ten, v in ket.items():
++        if ten.startswith("sr1985_") and _phan_loai_giet(v) == "GIET":
++            ket[ten] = _gd_kep(script, tmp, ten, v)
++    return ket
++
++
+ 
+ # --- #1106 ADR-0060 packet C: `kiem-merge` (K0–K6) · `kiem-dong-wp` (D1–D4). Kho thật: L đưa ADR-0060 vào master, L2 sau nó; H rẽ từ L2,
+ # đẩy lên `refs/pull/55/head`. Mỗi ca đổi đúng một yếu tố, đòi rc + tên điều kiện; CLI sập ⇒ TÍN DỤNG GIẢ.
+@@ -21689,7 +21724,7 @@ def _sr_cham_ha_tang(c):
+         for i in ids:
+             try:
+                 _ = sua and sua(i)
+-                ket = chay_suite(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
++                ket = _chay_mot_luot(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
+             finally:
+                 globals().update(_g=g, run=r)
+                 tempfile.mkdtemp, pathlib.Path.write_text = mk, wt
+@@ -21700,6 +21735,113 @@ def _sr_cham_ha_tang(c):
+         raise ChotSr1985("sr1985_cham_ha_tang", "HT lệch: " + "; ".join(lech))
+ 
+ 
++_GD_CON = """import os, pathlib
++that = pathlib.Path.read_bytes
++def doc(p):
++    if p.name == "cmt.json":
++        open(os.environ["GD_DAU"], "a").close()
++        raise OSError(5, "EIO")
++    return that(p)
++pathlib.Path.read_bytes = doc
++"""
++_GD_B02, _GD_D10 = ("if rc != 0 or loai.strip()", "if loai.strip()"), ('thieu.append(f"D4 spec_ref: {ly_do}")', 'thieu.append(f"D4 spec_ref: {ly_do} thừa")')
++_GD_A02, _GD_G = ('if "spec_ref" not in ls:', 'if not ls.get("spec_ref"):'), ("if (ly_do := _kiem_spec_ref(root, ls)) is not None:", "if (ly_do := _kiem_spec_ref(root, ls) or _kiem_spec_ref(root, ls)) is not None:")
++
++
++def _gd_tiem(kieu, luot, dem):
++    """Cài sự cố `kieu` cho các lượt ca có số thứ tự thuộc `luot` (1 = M, 2 = G, 3 = M); trả hàm gỡ. `dem["trung"]`: các lượt sự cố ĐÃ xảy ra."""
++    GIO = ("GIT_AUTHOR_DATE", "GIT_COMMITTER_DATE")
++    cu_gio = {k: os.environ.get(k) for k in GIO}
++    mot, chay, nap, ch, sao = _chay_mot_luot, subprocess.run, _sr_nap, run, shutil.copyfile
++
++    def dem_luot(*a, **k):
++        dem["luot"] += 1
++        if kieu == "gio":   # OID commit của fixture khác nhau giữa các lượt mà không cần chờ đồng hồ sang giây
++            os.environ.update({k: f"2026-01-0{dem['luot']}T00:00:00Z" for k in GIO})
++        return mot(*a, **k)
++
++    def den():
++        return dem["luot"] in luot and dem["luot"] not in dem["trung"] and not dem["trung"].append(dem["luot"])
++
++    def git(argv, *a, **k):
++        if sys._getframe(1).f_code.co_name == "_git_do" and "ls-tree" in argv and den():
++            raise OSError(24, "EMFILE")
++        return chay(argv, *a, **k)
++
++    def nap_thu(c):
++        if kieu == "boqua" and den():
++            raise BoQua("gd")
++        G, P = nap(c)
++        cu = G._chay
++        G._chay = lambda *a, **k: _sr_nem(OSError(24, "EMFILE")) if kieu == "bo_thu" and den() else cu(*a, **k)
++        return G, P
++
++    def con(script, ds, sd=None, env_extra=None):
++        if not den():
++            return ch(script, ds, sd, env_extra)
++        d = Path(tempfile.mkdtemp(prefix="gd-", dir=Path(sd).parent))
++        (d / "sitecustomize.py").write_text(_GD_CON, encoding="utf-8", newline="\n")
++        ra = ch(script, ds, sd, dict(env_extra or {}, PYTHONPATH=str(d), GD_DAU=str(d / "dau")))
++        if not (d / "dau").exists():
++            raise CliSapDo("gd: sự cố đọc tệp không xảy ra trong CLI con")
++        return ra
++    globals().update(_chay_mot_luot=dem_luot, **({"_sr_nap": nap_thu} if kieu in ("boqua", "bo_thu") else {"run": con} if kieu == "doc_tep" else {}))
++    if kieu == "git":
++        subprocess.run = git
++    if kieu == "sao":
++        shutil.copyfile = lambda *a, **k: _sr_nem(OSError(28, "ENOSPC")) if not dem["trung"].append(1) else None
++
++    def go():
++        globals().update(_chay_mot_luot=mot, _sr_nap=nap, run=ch)
++        subprocess.run, shutil.copyfile = chay, sao
++        for k, v in cu_gio.items():
++            _ = os.environ.pop(k, None) if v is None else os.environ.update({k: v})
++    return go
++
++
++def _gd_kep_mgm(c):
++    """#2065: bảng của chốt kẹp M–G–M, đo qua `chay_suite` + `_phan_loai_giet`. Mỗi hàng: (tên, sửa sản phẩm, ca, sự cố, lượt dính, đòi)."""
++    N2, I, G, K = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_mien_kep"
++    tt, gia, goc, lech = ("", ""), "TIN_DUNG_GIA", c.script.read_text(encoding="utf-8"), []
++    bang = [("sach", tt, I, None, (), "SONG"), ("git_mot_lan", tt, I, "git", (1,), gia), ("git_keo_dai", tt, I, "git", (1, 2, 3), gia),
++            ("nguyen_ven", None, I, "git", (1, 3), gia), ("git_o_dot_bien_that", _GD_A02, N2, "git", (1,), gia),
++            ("bo_thu_mot_lan", tt, N2, "bo_thu", (1,), gia), ("boqua_mot_lan", tt, N2, "boqua", (1,), gia), ("doc_tep_mot_lan", tt, K, "doc_tep", (1,), gia),
++            ("doc_tep_keo_dai", tt, K, "doc_tep", (1, 2, 3), gia), ("kep_hong", _GD_B02, I, "sao", (), gia),
++            ("that_n2", _GD_A02, N2, None, (), "GIET"), ("that_i_khac_gio", _GD_B02, I, "gio", (), "GIET"), ("that_i", _GD_B02, I, None, (), "GIET"), ("that_g", _GD_G, G, None, (), "GIET"), ("that_n1", _GD_D10, K, None, (), "GIET")]
++    for ten, cap, ca, kieu, luot, doi in bang:
++        (d := c.tmp / ten).mkdir()
++        if cap and cap[0] and goc.count(cap[0]) != 1:
++            raise AssertionError(f"gd {ten}: mỏ neo phải khớp đúng một chỗ: {cap[0]!r}")
++        (d / "packet_loop.py").write_text(goc if cap is None else goc.replace(*cap) if cap[0] else goc + "\n# trung tính\n", encoding="utf-8", newline="\n")
++        (d / "launcher.py").write_bytes((HERE / "launcher.py").read_bytes())
++        dem = {"luot": 0, "trung": []}
++        go = _gd_tiem(kieu, luot, dem)
++        try:
++            v = chay_suite(d / "packet_loop.py", d / "t", {ca}).get(ca)
++        finally:
++            go()
++        mong_trung = [] if kieu is None else [1] if kieu == "sao" or ten == "nguyen_ven" else list(luot)
++        if _phan_loai_giet(v) != doi or dem["trung"] != mong_trung:
++            lech.append(f"{ten}: đòi {doi}/{mong_trung}, được {_phan_loai_giet(v)}/{dem['trung']} — {str(v)[:200]}")
++    if lech:
++        raise AssertionError("gd kẹp lệch: " + "; ".join(lech))
++
++
++CASES += [("gd2065_kep_mgm", _gd_kep_mgm)]
++MUTANTS.update({
++    "gd2065_t_bo_nguyen_ven": ("        if goc == mut:\n", "        if False:\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_goc": ("    if ra[0] is not None:\n", "    if False:\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_lap": ("    if type(ra[1]) is not type(v1) or _gd_dau(ra[1]) != _gd_dau(v1):\n", "    if False:\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_dau": (" or _gd_dau(ra[1]) != _gd_dau(v1):\n", ":\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_dau_tho": ("_gd_dau = lambda v: re.sub(r\"", "_gd_dau = lambda v: (lambda *x: x[-1])(r\"", ["gd2065_kep_mgm"]),
++    "gd2065_t_kep_hong_van_giet": ("        return _TinDungGia(f\"kẹp M–G–M hỏng", "        return str(f\"kẹp M–G–M hỏng", ["gd2065_kep_mgm"]),
++    "gd2065_t_khong_kep": ("            ket[ten] = _gd_kep(script, tmp, ten, v)\n", "            pass\n", ["gd2065_kep_mgm"]),
++    "gd2065_sp_n2": (*_GD_A02, ["sr1985_n2_dong_nhat_bo_thu"]), "gd2065_sp_i": (*_GD_B02, ["sr1985_tiem_loi_git"]),
++    "gd2065_sp_g": (*_GD_G, ["sr1985_goi_d4"]), "gd2065_sp_n1": (*_GD_D10, ["sr1985_n1_mien_kep"]),
++})
++MUTANTS_NHAM_TEST |= {k for k in MUTANTS if k.startswith("gd2065_t_")}
++
++
+ def _mc_bang_phu_thuoc(c):
+     """Đặc tả r6 D2: bảng phụ thuộc phải khớp mã. Đọc mã THẬT của `c.script`: mọi gán `phu[...] = ...` trong `cmd_kiem_merge` phải
+     đúng tập {K5←K3, K6←K1, K2b←K2}; hai phụ thuộc tự nhiên còn lại phải còn trong mã (K4 ném khi spec None, K2b gọi `k7_run`)."""

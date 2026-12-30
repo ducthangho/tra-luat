@@ -1,0 +1,99 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2172
+packet_id: wp2172
+revision: 2
+generation: 2
+lease_id: wp2172-r2-g2-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+environment_ghi_chu: Antigravity trên DESKTOP-T9R33P2 hoặc ASUS-LAPTOP, điều khiển qua dkmt từ phiên điều phối cloud; đọc KHOA.txt trước khi ghi trên máy.
+reviewer: openai_codex
+reviewer_provider: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+reviewer_independence: Codex CLI chỉ đọc trên bản sao riêng ở exact head; executor không tự review.
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2170
+spec_ref: refs/heads/ops/wp2172-spec-r1@0acde9e8325fa0477055a4abf2878204a8f735cd
+spec_path: ops/specs/wp2172.md
+spec_hash: 5e70d5f18bd36cc53df03cb72bd56e57fce4890599bf2fb28d722e31b2807520
+spec_sha256_required: 5e70d5f18bd36cc53df03cb72bd56e57fce4890599bf2fb28d722e31b2807520
+write_set:
+- .claude/dev/idiom_py_test.py
+- ops/gate_output_doi_chieu_test.py
+- ops/canh_do_lien_tiep_test.py
+write_set_hash: 111ee12b200c446af8fa59414eaf296098a373b7ae508b6d081c3802794f27e6
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-30T09:18:33Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin (ls-remote so for-each-ref, thiếu 0)
+  ket_qua: 0 người giữ cho cả ba tệp (ai-dang-giu). Ba tệp không đổi từ 5cba795 tới c2bd2a8; bản vá áp sạch, T(H) trên c2bd2a8 là 7b87c993b8fa9f41cc76b0163c26e8db709fbb4b.
+truong_phai_sinh_do_luc_cap: Năm trường của đặc tả mục 1.1 đo lại trên c2bd2a8 khớp đặc tả - tệp policy canonical vắng; ruleset 20856202 sáu context, updated_at 2026-11-20T10:57:33.837Z; effective_review_class sensitive.
+branch: agent/wp2172-r2-g1-google_antigravity
+branch_ghi_chu: Giữ nhánh thi công của g1; commit H 05df836582744cb2e756bd89cc11ba0947ad005a đã được Codex review mã lượt 1 approve trên nhánh ấy (chưa push).
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: c2bd2a89bdcf2641c8a816a8fa221de77752a7d9
+start_from_sha: c2bd2a89bdcf2641c8a816a8fa221de77752a7d9
+reviewed_sha_required: c2bd2a89bdcf2641c8a816a8fa221de77752a7d9
+t_h_tren_base: 7b87c993b8fa9f41cc76b0163c26e8db709fbb4b
+granted_by: ducthangho
+granted_on_instruction: "https://github.com/ducthangho/tra-luat/issues/2172#issuecomment-8216193562"
+granted_on_instruction_note: Chủ kho nói nguyên văn "Cấp lease wp2172" sau khi Mission gh-2170 running và đặc tả r2 đã đóng băng. Duyệt merge và lời miễn neo H riêng.
+freeze_receipt: "https://github.com/ducthangho/tra-luat/issues/2172#issuecomment-8216055368"
+recorded_by: anthropic_claude
+recorder_is_executor: false
+thay_the_cho:
+- wp2172-r2-g1-google_antigravity
+generation_truoc: wp2172-r2-g1-google_antigravity
+generation_truoc_ghi_chu: g1 ghi land_obligations không có nháy nên dấu thăng trong '#2172' bị đọc thành chú thích, hai nghĩa vụ bị cụt, và năm chuỗi lệch đặc tả (review mã lượt 1 của Codex, mục Bàn giao riêng cho điều phối). g2 chép nguyên văn sáu nghĩa vụ từ đặc tả r2 mục 1.1 trong nháy kép; write set, base, đặc tả, nhánh, hạn giữ nguyên.
+leased_at_utc: '2026-12-30T10:12:44Z'
+heartbeat_at: '2026-12-30T10:12:44Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-31T09:18:33Z'
+lease_expires_at_utc: '2026-12-31T09:18:33Z'
+packet_attempt: 1
+windows: required
+windows_ghi_chu: _phan_loai_windows trả required và _cham_m9 trả True trên cây thử (ba tệp test .py). Chỉ miễn theo đường E protocol §10.2.3 bằng câu mới của chủ kho nêu đúng H (đặc tả mục 6).
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ nghiệm thu N1–N3 của đặc tả trên đúng head theo lịch đo mục 5, Codex approve theo ADR-0068, không quá 5 lời gọi review mã (ADR-0069 Q2).
+- id: M-2
+  dieu_kien: N4 (CI PR và sáu check bắt buộc xanh trên H), connector, kiem-merge từ origin/master và chủ kho duyệt neo H (ADR-0060 M7). Windows và full_mutant_audit chỉ miễn bằng dòng windows/full_mutant_audit <H> mien do chủ kho xác nhận nêu H.
+land_obligations:
+- "bản ghi M8 trên #2172 theo ADR-0060 M8, gồm đủ bốn mốc moc_10_2_2 của CI master; M8 ghi lease cuối và dẫn biên nhận nhả sớm nếu có"
+- "sau M8 đọc lại khớp: dọn đợt 1 hoặc ghi chuyen_lich kèm lý do theo ADR-0070 D1, rồi xử lý lease cuối cùng theo ADR-0073 mục 6"
+- "ADR-0073 mục 6, lease cuối chưa nhả: rút cả hai trường hạn theo quy tắc và phép kiểm công bố của ADR-0073 mục 4, dẫn quyền hậu merge M7"
+- "ADR-0073 mục 6, lease cuối đã nhả sớm: chỉ kiểm lại biên nhận và commit nhả ấy, không sửa lại hạn; đã cấp lại thì xử lý lease cuối cùng, không dùng lần nhả trước"
+- "dọn đợt 2 theo ADR-0070, giữ điều kiện tạo tag và xoá ref; đăng và đọc lại biên nhận D10 dẫn đúng commit nhả của lease cuối"
+- "kiem-dong-wp rc 0 từ origin/master rồi đóng #2172"
+pham_vi_e: Không chạm E4, E5. E4 đã dùng một lần cho mission start gh-2170.

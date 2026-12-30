@@ -93,3 +93,5 @@ land_obligations:
 - dọn đợt 2 theo ADR-0070, giữ điều kiện tạo tag và xoá ref; đăng và đọc lại biên nhận D10 dẫn đúng commit nhả của lease cuối
 - kiem-dong-wp rc 0 từ origin/master rồi đóng #2172
 pham_vi_e: Không chạm E4, E5. E4 đã dùng một lần cho mission start gh-2170.
+da_bi_thay_the: wp2172-r2-g2-google_antigravity
+da_bi_thay_the_ly_do: Lease này còn hạn lúc ghi bia mộ; g2 sửa land_obligations (nháy kép, chép nguyên văn đặc tả) theo review mã lượt 1 của Codex. Bia mộ hai chiều là đường thu hồi.

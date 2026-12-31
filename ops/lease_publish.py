@@ -523,6 +523,94 @@ def _yaml_theo_blob(cache: dict, oid: str, noi_dung):
     return copy.deepcopy(cache[oid])
 
 
+_NGAT_DONG_YAML = re.compile(r"[\n\r\x85\u2028\u2029]")
+_CHU_THICH_CUNG_DONG = re.compile(r"[ \t]+(#.*)$")
+_DAU_SO_ISSUE = re.compile(r"^#\d")
+
+
+def _kiem_cat_chuoi_dau_thang(noi_dung: str) -> None:
+    """wp2184 r1 M1: chặn cắt cụt chuỗi YAML âm thầm do dấu `#` không nháy ở `_doc_yaml`.
+
+    Luật 1: trong `land_obligations`, mọi chú thích cùng dòng `#...` cắt scalar plain (kể cả phần tử
+    rỗng, anchor/tag, alias hoặc dòng nối tiếp) đều bị chặn (`RC_NOI_DUNG`).
+    Luật 2: ở mọi trường khác, chú thích cùng dòng bắt đầu bằng `#<chữ số ASCII>` cắt scalar plain
+    đều bị chặn (`RC_NOI_DUNG`); chú thích chú giải thường (`# CHỦ KHO`) được giữ nguyên.
+    """
+    import yaml
+
+    try:
+        toks = list(yaml.scan(noi_dung, Loader=yaml.SafeLoader))
+    except Exception as e:
+        raise Chan(RC_NOI_DUNG, f"YAML hỏng, không đọc được: {str(e).splitlines()[0][:200]}") from None
+
+    bang_scalar: dict[int, tuple[int, int, str]] = {}
+    bang_rong: dict[int, list[tuple[int, int, str]]] = {}
+    chi_bao = (yaml.BlockEntryToken, yaml.ValueToken, yaml.AnchorToken, yaml.TagToken)
+    for i, tok in enumerate(toks):
+        nxt_tok = toks[i + 1] if i + 1 < len(toks) else None
+        nxt_idx = nxt_tok.start_mark.index if nxt_tok is not None else len(noi_dung)
+        cung_dong = _NGAT_DONG_YAML.split(noi_dung[tok.end_mark.index:nxt_idx], maxsplit=1)[0]
+        m = _CHU_THICH_CUNG_DONG.search(cung_dong)
+        if not m:
+            continue
+        cmt = m.group(1)
+        if isinstance(tok, yaml.ScalarToken) and tok.plain:
+            bang_scalar[tok.end_mark.index] = (tok.start_mark.index, tok.end_mark.line + 1, cmt)
+        elif isinstance(tok, chi_bao):
+            bang_rong.setdefault(tok.end_mark.line, []).append((tok.end_mark.index, tok.end_mark.line + 1, cmt))
+            if isinstance(nxt_tok, yaml.ScalarToken) and nxt_tok.plain:
+                bang_scalar.setdefault(nxt_tok.end_mark.index, (nxt_tok.start_mark.index, tok.end_mark.line + 1, cmt))
+    if not bang_scalar and not bang_rong:
+        return
+
+    try:
+        goc = yaml.compose(noi_dung, Loader=yaml.SafeLoader)
+    except Exception as e:
+        raise Chan(RC_NOI_DUNG, f"YAML hỏng, không đọc được: {str(e).splitlines()[0][:200]}") from None
+    if goc is None:
+        return
+
+    dang_duyet: set[int] = set()
+
+    def duyet(nut, duong: list[str]) -> None:
+        nid = id(nut)
+        if nid in dang_duyet:
+            return
+        dang_duyet.add(nid)
+        try:
+            if isinstance(nut, yaml.MappingNode):
+                for k, v in nut.value:
+                    duyet(v, duong + [str(k.value)])
+            elif isinstance(nut, yaml.SequenceNode):
+                for idx, muc in enumerate(nut.value):
+                    duyet(muc, duong + [f"[{idx}]"])
+            elif isinstance(nut, yaml.ScalarNode):
+                trung = None
+                rec = bang_scalar.get(nut.end_mark.index)
+                if rec is not None and rec[0] >= nut.start_mark.index:
+                    trung = (rec[1], rec[2])
+                if trung is None and not nut.style and nut.value == "" and nut.start_mark.line == nut.end_mark.line:
+                    for tidx, so_dong, cmt in bang_rong.get(nut.end_mark.line, ()):
+                        if tidx <= nut.end_mark.index:
+                            trung = (so_dong, cmt)
+                if trung is not None:
+                    so_dong, cmt = trung
+                    dau = duong[0] if duong else ""
+                    if dau == "land_obligations" or _DAU_SO_ISSUE.match(cmt):
+                        ten_truong = ".".join(duong) or "<root>"
+                        raise Chan(
+                            RC_NOI_DUNG,
+                            f"chuỗi YAML bị cắt cụt bởi dấu `#` không nháy tại {ten_truong} "
+                            f"(dòng {so_dong}, phần bị cắt {_repr_an_toan(cmt, 80)}) — "
+                            f"hãy bọc chuỗi trong nháy kép/nháy đơn hoặc block scalar `|`/`>`, "
+                            f"hoặc tách chú thích YAML ra dòng riêng",
+                        )
+        finally:
+            dang_duyet.remove(nid)
+
+    duyet(goc, [])
+
+
 def _doc_yaml(duong_dan: str) -> dict:
     p = Path(duong_dan)
     if not p.is_file():
@@ -532,13 +620,15 @@ def _doc_yaml(duong_dan: str) -> dict:
     except ImportError:  # pragma: no cover - môi trường thiếu pyyaml
         raise Chan(RC_THAM_SO, "thiếu PyYAML — `pip install pyyaml`") from None
     try:
-        d = _yaml_safe_load(p.read_text(encoding="utf-8"))
+        noi_dung = p.read_text(encoding="utf-8")
+        d = _yaml_safe_load(noi_dung)
     except Exception as e:  # YAMLError và cả lỗi decode
         # KHÔNG để traceback thô rơi ra ngoài: workflow đọc stderr, và một cái
         # traceback dài che mất dòng nói lý do thật.
         raise Chan(RC_NOI_DUNG, f"YAML hỏng, không đọc được: {str(e).splitlines()[0][:200]}") from None
     if not isinstance(d, dict):
         raise Chan(RC_NOI_DUNG, f"lease phải là một ánh xạ YAML, đọc ra {type(d).__name__}")
+    _kiem_cat_chuoi_dau_thang(noi_dung)
     return d
 
 

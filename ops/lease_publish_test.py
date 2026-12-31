@@ -19994,6 +19994,215 @@ def t314_wp1992_cau_hinh_reviewer_cua_deepseek_khop_bien_nhan():
     bang(ket.startswith("M executor codex codex_cli machine/local cross_approved:"), f"biên nhận nới một mình phải đỏ: {ket[:200]}")
 
 
+def _yaml_lease_r2184(them: str) -> str:
+    """Dựng văn bản YAML lease hợp lệ theo `lease_mau()` rồi nối thêm đoạn `them` (wp2184)."""
+    import yaml
+    return yaml.safe_dump(lease_mau(packet_issue=2184, lease_id="wp2184-r1-g1-test"),
+                          allow_unicode=True, sort_keys=False) + them
+
+
+def _kiem_r2184(mod) -> None:
+    """Oracle hành vi cho wp2184 r1 (A1, A2, F4, và 10 đột biến A4)."""
+    import yaml
+
+    def _chan(nhanh: str, them: str, duong: str, *, kiem_dong: int | None = None) -> None:
+        van = _yaml_lease_r2184(them)
+        d = yaml.safe_load(van)
+        chot(isinstance(d, dict), f"{nhanh}: fixture phải là YAML hợp lệ")
+        with San() as s:
+            tep = s / "l.yaml"
+            tep.write_text(van, encoding="utf-8")
+            try:
+                mod._doc_yaml(str(tep))
+            except mod.Chan as ex:
+                chot(ex.ma == RC_NOI_DUNG, f"{nhanh}: cần rc=8, được {ex.ma}: {ex}")
+                chot("bị cắt cụt" in str(ex) and duong in str(ex),
+                     f"{nhanh}: thiếu đường dẫn {duong!r} trong lỗi: {ex}")
+                if kiem_dong is not None:
+                    chot(f"dòng {kiem_dong}" in str(ex), f"{nhanh}: thiếu dòng {kiem_dong}: {ex}")
+                return
+            chot(False, f"{nhanh}: không bị chặn bởi _doc_yaml")
+
+    def _qua(nhanh: str, them: str) -> dict:
+        van = _yaml_lease_r2184(them)
+        with San() as s:
+            tep = s / "l.yaml"
+            tep.write_text(van, encoding="utf-8")
+            try:
+                return mod._doc_yaml(str(tep))
+            except mod.Chan as ex:
+                chot(False, f"{nhanh}: bị chặn oan (rc={ex.ma}): {ex}")
+        raise AssertionError("unreachable")
+
+    # A1: tái hiện 6 mục wp2172-r2-g1 ([0] và [5]) + mọi biến thể cắt cụt land_obligations
+    lo6 = (
+        "land_obligations:\n"
+        "- bản ghi M8 trên #2172 theo ADR-0060 M8\n"
+        "- sau M8 đọc lại khớp\n"
+        "- ADR-0073 mục 6 chưa nhả\n"
+        "- ADR-0073 mục 6 đã nhả\n"
+        "- dọn đợt 2 theo ADR-0070\n"
+        "- kiem-dong-wp rc 0 từ origin/master rồi đóng #2172\n"
+    )
+    _chan("A1_wp2172_0", lo6, "land_obligations.[0]")
+    _chan("A1_wp2172_5", lo6.replace("- bản ghi M8 trên #2172 theo ADR-0060 M8",
+                                      '- "bản ghi M8 trên #2172 theo ADR-0060 M8"'),
+          "land_obligations.[5]")
+    _chan("A1_luat1_chu", "land_obligations:\n  - muc # ghi chu\n", "land_obligations.[0]")
+    _chan("A1_rong_entry", "land_obligations:\n  - #2172 bi cut\n", "land_obligations.[0]")
+    _chan("A1_rong_anchor", "land_obligations:\n  - &a #2172 x\n", "land_obligations.[0]")
+    _chan("A1_rong_tag", "land_obligations:\n  - !!str #2172 x\n", "land_obligations.[0]")
+    _chan("A1_anchor_khong_rong", "land_obligations:\n  - &a M8 tren #2172\n", "land_obligations.[0]")
+    _chan("A1_tag_khong_rong", "land_obligations:\n  - !!str M8 tren #2172\n", "land_obligations.[0]")
+    # Chiều dương (0 dương tính giả) — chạy trước A1_alias để M7 chết đúng ở POS_chu_thich_thuong
+    _qua("POS_chu_thich_thuong", "note_khac: ducthangho  # CHỦ KHO\nposted_comment_id: 5368151109 # workflow ghi\n")
+    _chan("A1_alias", "base: &b [\n  muc # ghi chu\n]\nland_obligations: *b\n", "land_obligations.[0]")
+    _chan("A1_nhieu_dong", "land_obligations:\n  - dong 1\n    dong 2 #2172\n", "land_obligations.[0]")
+    _chan("A1_flow_seq", "land_obligations: [\n  M8 tren #2172\n]\n", "land_obligations.[0]")
+    _chan("A1_flow_map", "land_obligations:\n  - {\n    muc: dong #2172\n  }\n", "land_obligations.[0].muc")
+    _chan("A1_chuoi_truc_tiep", "land_obligations: dong #2172\n", "land_obligations")
+    _chan("F4_noi_tiep_land", "land_obligations:\n  - #2172 ban ghi M8\n    tiep theo\n", "land_obligations.[0]")
+    _chan("F4_noi_tiep_anchor", "land_obligations:\n  - &a #2172 ban ghi\n    tiep theo\n", "land_obligations.[0]")
+
+    # A2: trường ngoài land_obligations có #<số>
+    _chan("A2_luat2_so", "ghi_chu: xong PR #2172 roi\n", "ghi_chu")
+    _chan("A2_rong_val", "ghi_chu: #2172\n", "ghi_chu")
+    _chan("A2_rong_anchor", "ghi_chu: &x #2172\n", "ghi_chu")
+    _chan("A2_anchor_khong_rong", "ghi_chu: &x xong PR #2172\n", "ghi_chu")
+    _chan("A2_tag_khong_rong", "ghi_chu: !!str xong #2172\n", "ghi_chu")
+    _chan("A2_flow_seq", "cam_tuyet_doi: [\n  Khong cham #668\n]\n", "cam_tuyet_doi.[0]")
+    _chan("F4_noi_tiep_val", "ghi_chu: #2172 da xong,\n  con lai cho sau\n", "ghi_chu")
+
+    d_ok = _qua("POS_nhay_va_block", (
+        'land_obligations: # danh sach\n'
+        '  # chu thich rieng dong #2172\n'
+        '  - "bản ghi M8 trên #2172" # ghi chu\n'
+        "  - 'kiem-dong-wp rồi đóng #2172'\n"
+        '  - |-\n'
+        '    block scalar #2172\n'
+    ))
+    chot("#2172" in d_ok["land_obligations"][0] and "#2172" in d_ok["land_obligations"][2],
+         "POS_nhay_va_block: mất #2172 trong chuỗi đã nháy/block")
+    _qua("POS_nhay_co_cmt", 'ghi_chu: "ok" #2172\nghi_chu_2: &a "ok" #2172\n')
+    _qua("POS_null_thuong", "other: # trong\nx: 1\n")
+    _qua("POS_flow_map_nhay", "x: {commit: 7b169f1, quyet_dinh: 'phan con lai #7'}\n")
+    _qua("POS_url_hash", "url_doc: https://example.com#2172\n")
+    _qua("POS_anchor_alias", "a: &ok 'dong #2172'\nb: *ok\n")
+    _qua("POS_crlf", 'land_obligations:\r\n  - "M8 #2172"\r\n')
+
+
+@ca
+def r2184_a1_cat_cut_land_obligations():
+    """#2184 A1: tái hiện lỗi wp2172-r2-g1 và mọi dạng cắt cụt trong land_obligations qua _doc_yaml, check, body."""
+    _kiem_r2184(_nap_cong())
+    with San() as s:
+        bad = s / "bad.yaml"
+        bad.write_text(_yaml_lease_r2184("land_obligations:\n  - bản ghi M8 trên #2172 theo ADR\n"), encoding="utf-8")
+        for cmd in ("check", "body"):
+            rc, o, e = chay(cmd, str(bad))
+            bang(rc == RC_NOI_DUNG and "land_obligations.[0]" in e and "dòng " in e,
+                 f"CLI {cmd} không chặn cắt cụt: rc={rc}, out={o!r}, err={e!r}")
+        good = s / "good.yaml"
+        good.write_text(_yaml_lease_r2184('land_obligations:\n  - "bản ghi M8 trên #2172 theo ADR"\n'), encoding="utf-8")
+        rc, o, e = chay("check", str(good))
+        bang(rc == RC_OK and "ĐĂNG ĐƯỢC" in o, f"CLI check chặn oan chuỗi đã nháy: rc={rc}, out={o!r}, err={e!r}")
+
+
+@ca
+def r2184_a2_truong_khac_va_khong_bao_oan():
+    """#2184 A2: chặn #<số> không nháy trên mọi trường qua CLI check và xác nhận 0 dương tính giả."""
+    with San() as s:
+        bad = s / "other_bad.yaml"
+        bad.write_text(_yaml_lease_r2184("ghi_chu: xong PR #2172 roi\n"), encoding="utf-8")
+        rc, _, e = chay("check", str(bad))
+        bang(rc == RC_NOI_DUNG and "ghi_chu" in e, f"CLI check không chặn #2172 ở ghi_chu: rc={rc}, err={e!r}")
+        ok = s / "other_ok.yaml"
+        ok.write_text(_yaml_lease_r2184(
+            "note_khac: ducthangho  # CHỦ KHO\n"
+            "x: {commit: 7b169f1, quyet_dinh: 'phan con lai #7'}\n"
+            "url_doc: https://example.com#2172\n"
+        ), encoding="utf-8")
+        rc, o, e = chay("check", str(ok))
+        bang(rc == RC_OK and "ĐĂNG ĐƯỢC" in o, f"CLI check báo oan ca dương A2: rc={rc}, out={o!r}, err={e!r}")
+
+
+@ca
+def r2184_a3_thu_tu_rc8_rc9_boc_loi_va_offline():
+    """#2184 A3: thứ tự rc 8 trước rc 9, bọc ngoại lệ scan/compose thành rc 8, và ai-dang-giu trên lease lịch sử."""
+    import yaml
+    mod = _nap_cong()
+    # 1. Thứ tự rc 8 trước rc 9 (lease đã đăng trên Issue nhưng tệp có vết cắt cụt #2172)
+    with San() as s:
+        bad = s / "posted_bad.yaml"
+        bad.write_text(_yaml_lease_r2184("land_obligations:\n  - dong #2172\n"), encoding="utf-8")
+        # lenh_kiem_github gọi _doc_yaml trước kiem_github -> phải ra Chan(RC_NOI_DUNG) trước khi chạm GitHub
+        rc, _, e = chay("kiem-github", str(bad), env=dict(os.environ, GITHUB_REPOSITORY="o/r"))
+        bang(rc == RC_NOI_DUNG and "land_obligations.[0]" in e,
+             f"kiem-github phải trả rc=8 trước rc=9: rc={rc}, err={e!r}")
+        # 2. Bọc lỗi scan/compose thành Chan(RC_NOI_DUNG), không rò traceback
+        ok_tep = s / "ok.yaml"
+        ok_tep.write_text(_yaml_lease_r2184("ghi_chu: #2172\n"), encoding="utf-8")
+        for ten_fn in ("scan", "compose"):
+            goc_fn = getattr(yaml, ten_fn)
+            try:
+                setattr(yaml, ten_fn, lambda *a, **kw: (_ for _ in ()).throw(RuntimeError(f"loi_{ten_fn}")))
+                try:
+                    mod._doc_yaml(str(ok_tep))
+                    bang(False, f"không bọc lỗi yaml.{ten_fn}")
+                except mod.Chan as ex:
+                    bang(ex.ma == RC_NOI_DUNG and "YAML hỏng" in str(ex),
+                         f"bọc lỗi yaml.{ten_fn} sai: rc={ex.ma}, {ex}")
+            finally:
+                setattr(yaml, ten_fn, goc_fn)
+        # 3. ai-dang-giu không vỡ trên kho có lease lịch sử chứa `#1506` trong land_obligations
+        goc_remote = s / "origin.git"
+        kho_lich_su = s / "kho"
+        subprocess.run(["git", "init", "--bare", str(goc_remote)], check=True, capture_output=True)
+        kho_lich_su.mkdir()
+        for args in (("init", "-b", "master"), ("config", "user.email", "t@e.invalid"),
+                     ("config", "user.name", "t"), ("remote", "add", "origin", str(goc_remote))):
+            subprocess.run(["git", *args], cwd=kho_lich_su, check=True, capture_output=True)
+        (kho_lich_su / "ops" / "leases").mkdir(parents=True)
+        (kho_lich_su / "ops" / "leases" / "old.yaml").write_text(
+            _yaml_lease_r2184("land_obligations:\n  - Mission #1506 phu_thuoc_merge\n"), encoding="utf-8"
+        )
+        subprocess.run(["git", "add", "."], cwd=kho_lich_su, check=True, capture_output=True)
+        subprocess.run(["git", "commit", "-m", "old"], cwd=kho_lich_su, check=True, capture_output=True)
+        subprocess.run(["git", "push", "origin", "master"], cwd=kho_lich_su, check=True, capture_output=True)
+        rc, o, e = chay("ai-dang-giu", "ops/lease_publish.py", "--root", str(kho_lich_su))
+        bang(rc == RC_OK and "NGƯỜI_GIỮ 0: không có" in o,
+             f"ai-dang-giu bị vỡ trên lease lịch sử có #1506: rc={rc}, out={o!r}, err={e!r}")
+
+
+@ca
+def r2184_a4_dot_bien_10_chot():
+    """#2184 A4: 10 đột biến nhắm đích (9 đột biến A4 + 1 đột biến nhánh F4) — 0 sống, 0 tín dụng giả."""
+    _dot_bien_wp1846("wp2184", _kiem_r2184, [
+        ("M1_go_goi_chot", "    _kiem_cat_chuoi_dau_thang(noi_dung)\n    return d",
+         "    return d", "A1_wp2172_0:"),
+        ("M2_tat_luat1", 'if dau == "land_obligations" or _DAU_SO_ISSUE.match(cmt):',
+         'if _DAU_SO_ISSUE.match(cmt):', "A1_luat1_chu:"),
+        ("M3_tat_luat2", 'if dau == "land_obligations" or _DAU_SO_ISSUE.match(cmt):',
+         'if dau == "land_obligations":', "A2_luat2_so:"),
+        ("M4_tat_nut_rong", "elif isinstance(tok, chi_bao):",
+         "elif False and isinstance(tok, chi_bao):", "A1_rong_entry:"),
+        ("M5_bo_tok_plain", "if isinstance(tok, yaml.ScalarToken) and tok.plain:",
+         "if isinstance(tok, yaml.ScalarToken):", "POS_nhay_va_block:"),
+        ("M6_quet_duoi_dong_tho", "cung_dong = _NGAT_DONG_YAML.split(noi_dung[tok.end_mark.index:nxt_idx], maxsplit=1)[0]",
+         "cung_dong = _NGAT_DONG_YAML.split(noi_dung[tok.end_mark.index:], maxsplit=1)[0]", "POS_flow_map_nhay:"),
+        ("M7_mo_rong_luat2", 'if dau == "land_obligations" or _DAU_SO_ISSUE.match(cmt):',
+         'if True:', "POS_chu_thich_thuong:"),
+        ("M8_da_tham_toan_cuc", "        finally:\n            dang_duyet.remove(nid)",
+         "        finally:\n            pass", "A1_alias:"),
+        ("M9_khoa_start_end",
+         "if rec is not None and rec[0] >= nut.start_mark.index:",
+         "if rec is not None and rec[0] == nut.start_mark.index:",
+         "A1_anchor_khong_rong:"),
+        ("M10_bo_nhanh_f4_noi_tiep", "if isinstance(nxt_tok, yaml.ScalarToken) and nxt_tok.plain:",
+         "if False and isinstance(nxt_tok, yaml.ScalarToken) and nxt_tok.plain:", "F4_noi_tiep_land:"),
+    ])
+
+
 def main(chon=None, nen=None, so=None) -> int:
     """`chon`/`nen`/`so` là SEAM của ca meta (`_chay_main_meta`): danh sách ca, nền, sổ bỏ ca — không vá
     `CA`/`os.name` toàn cục. Chạy thật (`sys.exit(main())`) thì cả ba là None ⇒ argv, `os.name`, `SO_BO_QUA`."""

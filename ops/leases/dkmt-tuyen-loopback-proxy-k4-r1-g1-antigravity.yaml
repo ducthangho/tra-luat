@@ -1,0 +1,77 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2166
+packet_id: dkmt-tuyen-loopback-proxy-k4
+revision: 1
+generation: 1
+lease_id: dkmt-tuyen-loopback-proxy-k4-r1-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 1867
+spec_hash: bb0292247ea492d13c100c7536c4b21960a2a4daf3af2f2ef2f9b2ad67492d14
+spec_sha256_required: bb0292247ea492d13c100c7536c4b21960a2a4daf3af2f2ef2f9b2ad67492d14
+spec_visibility_note: 'Kho công khai: đặc tả và verdict lưu cục bộ theo chỉ thị bảo
+  mật, chỉ đăng công khai sau khi bản vá vào master.'
+write_set:
+- .agents/skills/dieu-khien-may-tinh/references/devtunnel.md
+- .agents/skills/dieu-khien-may-tinh/references/setup.md
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-router.py
+- .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
+write_set_hash: ce6d5407f63ee8ad9ffe821c67e615faf56e2f30f84194da4e3402935b9b1b53
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-31T08:19:46Z'
+  goc_quet: origin/ops/* (không có phiên ngoài nào giữ tệp trong .agents/skills/dieu-khien-may-tinh/)
+  ket_qua: '0 phiên ngoài giữ write_set. 5 gói đợt 1 (#2061, #2079, #2143, #2166,
+    #2088) cùng do phiên 399700df-6225-49c3-837a-8781c4562093 sở hữu sau khi đã xong
+    mã, mở PR nháp kiểm CI và sẽ merge tuần tự từng gói một (ADR-0073 §5).'
+branch: agent/dkmt-tuyen-loopback-proxy-k4-r1-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: f99f9a6e69b9ecd56f935a75f0cb0c349a645b57
+start_from_sha: f99f9a6e69b9ecd56f935a75f0cb0c349a645b57
+reviewed_sha_required: 9ba6d20de53ceb82f140fd51cdfaf9a4c1e54471
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2166#issuecomment-8248650219
+granted_on_instruction_note: Chủ kho duyệt gom đợt 1 ngày 31-12-2026 (ADR-0073 §2,
+  lease 24h) để push nhánh và mở PR nháp; chưa cấp quyền merge.
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2166#issuecomment-8248650219
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-31T08:19:46Z'
+heartbeat_at: '2026-12-31T08:19:46Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-01T08:19:46Z'
+lease_expires_at_utc: '2027-01-01T08:19:46Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ review độc lập offline approve trên đúng HEAD, bước 3 Linux (ADR-0072
+    Q1) và đối chứng Windows M3 (ADR-0060 M3).
+- id: M-2
+  dieu_kien: CI PR xanh trên đúng HEAD, kiem-merge rc=0 và chủ kho duyệt merge neo
+    SHA riêng.
+land_obligations:
+- 'bản ghi M8 trên #2166 theo ADR-0060 M8 sau merge, đọc lại khớp'
+- nhả lease theo ADR-0073 §6 và dọn đợt 1/đợt 2 theo ADR-0070
+- 'kiem-dong-wp rc 0 rồi đóng #2166'

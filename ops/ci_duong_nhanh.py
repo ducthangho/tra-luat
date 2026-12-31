@@ -143,6 +143,32 @@ PHU_THUOC_PACKET_LOOP = (".agents/skills/", ".claude/dev/fixtures/", ".claude/de
                          "AGENTS.md", "CLAUDE.md", "CONTEXT.md", "docs/PROTOCOL_DA_PHIEN.md", "docs/adr/", "ops/KE_HOACH_THI_CONG_CLAUDE_CODEX.md", "ops/bien_nhan_v2.py", "ops/land/pr1270-wp1179-provenance/", "ops/lease_publish.py")
 # #2151: tap kich hoat cua output `launcher`; dieu kien day du nam o `phan_loai_launcher`. So BANG, khong tien to.
 PHU_THUOC_LAUNCHER = (".claude/dev/launcher.py", ".claude/dev/launcher_test.py", ".github/workflows/ci.yml")
+# wp-ci-nghi-buoc: bang NHOM SELFTEST duoc nghi khi PR khong dung vao phan no kiem. Khoa = the trong output `nghi` (buoc nao mang the nao: xem
+# `ci.yml`, ca y17 khoa hai chieu); gia tri = TIEN TO cua moi tep ma selftest ay THUC SU doc (cach do o dac ta). Bo sung tep phu thuoc
+# moi cua mot selftest = them vao day, CUNG PR. Lop bu: luat nay khong ap cho push vao master.
+NGHI_CHUNG = (".github/workflows/ci.yml", "ops/cai_", "ops/ci_duong_nhanh.py", "ops/cong_cu.")   # cham mot tep nay => khong nhom nao nghi
+_GOI = ("scripts/", "references/", "templates/", "agents/", ".github/checks/", "VERSION", "SKILL.md", "CHANGELOG.md", "requirements", "tl-setup", "tra_luat_config",
+        "RELEASE_MANIFEST.json", ".gitattributes", ".editorconfig", ".gitignore", "AGENTS.md", "CONTEXT.md", "INSTALL.md", "README.md")
+# Muc cap mot da biet cua kho, so BANG ca ten (khong tien to; thu muc mang `/` cuoi). Tep doi o muc LA (goi phat hanh nhan theo danh sach LOAI TRU
+# nen no co the vao goi) => khong nhom nao nghi.
+CAP_MOT_DA_BIET = frozenset((".agents/", ".claude/", ".githooks/", ".github/", "agents/", "changelog.d/", "docs/", "ops/", "rasoat/", "references/", "scripts/", "templates/",
+                             ".editorconfig", ".gitattributes", ".gitignore", ".mcp.json", "AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTEXT.md", "README.md", "INSTALL.md",
+                             "RELEASE_MANIFEST.json", "SKILL.md", "VERSION", "requirements.txt", "tl-setup.cmd", "tl-setup.ps1", "tra_luat_config.example.json"))
+NHOM_NGHI = {
+    "phan_loai": ("ops/ci_duong_nhanh", "ops/lease_publish", ".github/workflows/", ".claude/dev/packet_loop", ".claude/dev/ci_dang_ky_test.py",
+                  "ops/kiem_ho_so_land", "ops/land_evidence_nguon", "ops/cong_cu_test.py", "ops/bash_nen.py", ".claude/dev/launcher.py", "ops/bien_dich_py311.py",
+                  "ops/specs/wp1448-r2/", "ops/reviews/wp461-review-1-codex-verdict", "ops/land/pr1614-wp1604", "ops/land/pr909-wp748"),
+    "bien_nhan": ("ops/bien_nhan_v2", "docs/PROTOCOL_DA_PHIEN.md", "AGENTS.md", "ops/KE_HOACH_THI_CONG_DA_PROVIDER.md", ".claude/dev/launcher.py", "ops/reviews/",
+                  "ops/land/pr933-wp929-provenance/"),
+    "lease": ("ops/lease_publish", "ops/chay_lease_publish_test.sh", "ops/environment/", ".github/workflows/", ".claude/dev/launcher.py",
+              ".claude/dev/launcher_test.py", ".claude/dev/packet_loop.py", "ops/bien_nhan_v2.py", "ops/bash_nen.py", "ops/NO_KY_THUAT.md", "AGENTS.md",
+              "docs/PROTOCOL_DA_PHIEN.md", "ops/leases/", "ops/reviews/", "ops/prompts/", "ops/specs/", "ops/acceptance/wp1160-perf/"),
+    "vong_doi_gate": (".claude/dev/gate_lifecycle",),
+    "eol": _GOI + (".githooks/",),
+    "phat_hanh": _GOI,
+    "tl": _GOI + ("docs/", "rasoat/", "CLAUDE.md", ".claude/agents/", ".github/workflows/", ".claude/dev/launcher.py", ".claude/dev/packet_loop.py", "ops/bash_nen.py",
+                  "ops/bien_nhan_v2.py", "ops/lease_publish"),
+}
 MA_CHAY_CA = (
     "import runpy, sys\nm = runpy.run_path(sys.argv[1])\n"
     "for ten in sys.argv[2:]:\n    m[ten]()\n    print('DAT', ten)\n")
@@ -443,6 +469,23 @@ def phan_loai_launcher(su_kien, doi, nhanh_dich=None, mac_dinh=None):
     if cham:
         return PL_CHAY, "LAUNCHER: chay vi diff cham " + ", ".join(map(repr, cham))
     return PL_BO_QUA, f"LAUNCHER: bo_qua vi {len(doi)} tep doi khong cham launcher"
+
+
+def phan_loai_nghi(su_kien, doi, nhanh_dich=None, mac_dinh=None):
+    """(gia tri output `nghi`, ly do). Gia tri = `,the,the,` cac nhom cua `NHOM_NGHI` ma khong tep doi nao dung vao, hoac rong. Rong (chay HET) khi: khong
+    phai pull_request VAO NHANH MAC DINH (cung ly do voi `phan_loai_launcher`), diff rong / khong do duoc / co duong dan la, cham `NGHI_CHUNG`, hoac cham
+    mot muc cap mot chua biet."""
+    if su_kien != "pull_request" or not (mac_dinh and nhanh_dich == mac_dinh):
+        return "", f"NGHI: khong nhom nao vi khong phai PR vao nhanh mac dinh (su_kien={su_kien!r}, nhanh_dich={nhanh_dich!r})"
+    if not doi or not all(type(x) is str and _duong_dan_sach(x) for x in doi):
+        return "", "NGHI: khong nhom nao (diff rong / KHONG DO DUOC / duong dan la => fail-closed)"
+    chung = sorted(x for x in doi if x.startswith(NGHI_CHUNG) or x[:x.find("/") + 1] + x * ("/" not in x) not in CAP_MOT_DA_BIET)
+    if chung:
+        return "", f"NGHI: khong nhom nao vi diff cham {chung[0]!r}"
+    cham = {k: min((x for x in doi if x.startswith(p)), default=None) for k, p in NHOM_NGHI.items()}
+    nghi = [k for k, x in cham.items() if x is None]
+    ly_do = f"NGHI: {len(nghi)}/{len(cham)} nhom nghi vi {len(doi)} tep doi khong cham: {' '.join(nghi) or '-'}"
+    return f",{','.join(nghi)}," if nghi else "", ly_do + "".join(f"; {k} chay vi {x!r}" for k, x in cham.items() if x is not None)
 
 
 def phan_loai(env=os.environ, chay=subprocess.run, kho=ROOT, tra_env=False, ra_doi=None):
@@ -1208,15 +1251,20 @@ def main(argv=None, env=os.environ, chay=subprocess.run, kho=ROOT, ra=None) -> i
         che_do, ly_do, env2 = phan_loai(env, chay, kho, tra_env=True, ra_doi=doi)
         pl, ly_do_pl = phan_loai_packet_loop(env.get(BIEN_SU_KIEN) or "", doi[0] if doi else None)
         la, ly_do_la = phan_loai_launcher(env.get(BIEN_SU_KIEN) or "", doi[0] if doi else None, env.get(BIEN_NHANH_DICH), env.get(BIEN_NHANH_MAC_DINH))
+        ng, ly_do_ng = phan_loai_nghi(env.get(BIEN_SU_KIEN) or "", doi[0] if doi else None, env.get(BIEN_NHANH_DICH), env.get(BIEN_NHANH_MAC_DINH))
+        if ng and kiem_symlink_treo_ca_cay(kho):   # t82 cua lease-publish selftest chep CA cay: symlink treo o bat ky dau lam no do
+            ng, ly_do_ng = "", "NGHI: khong nhom nao vi cay co symlink treo"
     except Exception as e:
         # Lỗi nội bộ KHÔNG được làm PR kẹt đỏ oan, cũng không được mở đường nhanh: fail-close ⇒ đầy đủ.
         che_do, ly_do = DAY_DU, f"DUONG_NHANH: LOI NOI BO ({type(e).__name__}) - fail-close ve DAY_DU"
         pl, ly_do_pl = PL_CHAY, "PACKET_LOOP: chay (loi noi bo => fail-closed)"
         la, ly_do_la = PL_CHAY, "LAUNCHER: chay (loi noi bo => fail-closed)"
+        ng, ly_do_ng = "", "NGHI: khong nhom nao (loi noi bo => fail-closed)"
     print(ly_do, file=ra)
     print(f"che_do={che_do}", file=ra)
     print(f"{ly_do_pl}\npacket_loop={pl}", file=ra)
     print(f"{ly_do_la}\nlauncher={la}", file=ra)
+    print(f"{ly_do_ng}\nnghi={ng}", file=ra)
     # wp1113: cap (goc, dau, merge) DA DUNG de phan loai, de `kiem-re` doc lai DUNG cap ay o moi su kien. Chi xuat khi
     # duong nhanh; day du thi rong (kiem-re khong chay).
     cap = {k: (env2 or {}).get(b, "") if che_do == DUONG_NHANH else ""
@@ -1225,7 +1273,7 @@ def main(argv=None, env=os.environ, chay=subprocess.run, kho=ROOT, ra=None) -> i
     if tep_ra:
         try:
             with open(tep_ra, "a", encoding="utf-8", newline="\n") as f:
-                f.write(f"che_do={che_do}\n" + "".join(f"{k}={v}\n" for k, v in cap.items()) + f"packet_loop={pl}\nlauncher={la}\n")
+                f.write(f"che_do={che_do}\n" + "".join(f"{k}={v}\n" for k, v in cap.items()) + f"packet_loop={pl}\nlauncher={la}\nnghi={ng}\n")
         except OSError as e:
             print(f"DUONG_NHANH: khong ghi duoc GITHUB_OUTPUT ({type(e).__name__}) - DO", file=sys.stderr)
             return 1

@@ -89,6 +89,9 @@ jobs:
       hop: ${{ steps.phan-loai.outputs.hop }}
       packet_loop: ${{ steps.phan-loai.outputs.packet_loop }}
       launcher: ${{ steps.phan-loai.outputs.launcher }}
+      # `,nhom,nhom,` cac nhom selftest duoc nghi (bang NHOM_NGHI cua ops/ci_duong_nhanh.py); rong / vang => khong buoc nao nghi. Chi khac rong khi buoc
+      # `nguon-hai` (khong doc ma cua PR) xac nhan day la PR va PR KHONG sua bo phan loai hay ci.yml: ma PR vua sua khong tu mien cho chinh no.
+      nghi: ${{ steps.nguon-hai.outputs.cho_nghi == 'co' && steps.phan-loai.outputs.nghi || '' }}
     steps:
       # `continue-on-error` o HAI buoc phan loai la CO CHU DICH, khong phai nuot loi: khong phan loai duoc thi phai roi
       # ve `day_du` (chay day du), khong lam `chuan-bi` do. Do 29-09 (Issue #674 comment 5889459132, 4 luot that):
@@ -116,6 +119,19 @@ jobs:
           CI_DUONG_NHANH_NHANH_MAC_DINH: ${{ github.event.repository.default_branch }}
           CI_DUONG_NHANH_NHANH_DICH: ${{ github.event.pull_request.base.ref }}
         run: python3 ops/ci_duong_nhanh.py
+      - name: nguon thu hai cua output nghi (shell, khong doc ma cua PR)
+        id: nguon-hai
+        if: ${{ github.event_name == 'pull_request' }}
+        continue-on-error: true
+        timeout-minutes: 2
+        shell: bash
+        env:
+          DAU: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^2)" = "$DAU"
+          test -n "$(git diff --name-only HEAD^1 HEAD)"
+          if git diff --quiet HEAD^1 HEAD -- .github/workflows/ci.yml 'ops/ci_duong_nhanh*'; then echo "cho_nghi=co" >> "$GITHUB_OUTPUT"; else echo "NGHI: khong nhom nao vi PR sua bo phan loai hoac ci.yml"; fi
 
   gate:
     needs: chuan-bi
@@ -233,6 +249,11 @@ jobs:
           echo "DUONG_NHANH: bo qua tl_boot smoke vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua cài Python 3.11 cho launcher_test vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua launcher_test tron bo (Python 3.11, PR cham launcher) vi diff chi gom ops/{land,leases,reviews,specs}/**"
+      - name: NGHI - in nhom selftest duoc nghi
+        shell: bash
+        env:
+          NGHI: ${{ needs.chuan-bi.outputs.nghi }}
+        run: echo "nhom selftest nghi vi PR khong cham (rong = chay het) = ${NGHI}"
       # Kiểm CHÍNH head của PR, không dùng GITHUB_SHA vì trên pull_request đó là synthetic merge.
       # `cat-file` và `merge-base` đều không có nhánh bỏ qua: thiếu object/fetch/lỗi git phải đỏ.
       - name: PR head contains required EOL base
@@ -285,7 +306,7 @@ jobs:
       # thì guard chỉ là tài liệu (bài học r225). Chạy trên CẢ ubuntu lẫn windows vì cả lớp hỏng
       # này là lớp hỏng theo NỀN TẢNG.
       - name: eol-policy selftest
-        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        if: ${{ !contains(needs.chuan-bi.outputs.nghi, ',eol,') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python .githooks/eol_policy_test.py
       - name: pre-push selftest
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
@@ -311,7 +332,7 @@ jobs:
       # sinh, thuộc F2-C, nên ở A nó chưa mang `wp49`. Cùng hạng với hai bước eol ở trên — A/B/C
       # là MỘT đơn vị land, đo ở HEAD cuối mới là phép đo thật.
       - name: bundled-fragment check (topology gói)
-        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        if: ${{ !contains(needs.chuan-bi.outputs.nghi, ',phat_hanh,') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python .github/checks/bundle_fragment_check.py --json
       - name: gen_instructions selftest
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
@@ -356,7 +377,7 @@ jobs:
       # push/handoff: chờ CI tạo full evidence exact-head"). Lượt PR vẫn chạy
       # selftest, chỉ không giả vờ sinh ra chứng cho một commit không có trong lịch sử.
       - name: tl selftest (luot PR — khong sinh bang chung)
-        if: ${{ github.event_name == 'pull_request' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        if: ${{ github.event_name == 'pull_request' && !contains(needs.chuan-bi.outputs.nghi, ',tl,') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python scripts/tl.py --selftest
       - name: tl selftest (co bang chung exact-identity)
         if: ${{ github.event_name != 'pull_request' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
@@ -404,14 +425,14 @@ jobs:
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python scripts/tl.py workflow-audit --strict --json
       - name: golden-test
-        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        if: ${{ !contains(needs.chuan-bi.outputs.nghi, ',phat_hanh,') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python scripts/tl.py golden-test --json
       # r225: r218 dựng cổng kiểm trích dẫn, r219 nối vào `/gate` (đường TAY) mà QUÊN CI (đường TỰ ĐỘNG)
       # — đúng loại hỏng r219 tự mô tả: "guard không nối vào đường chạy tự động thì guard chỉ là tài liệu".
       - name: doc-claims-check strict
         run: python scripts/tl.py doc-claims-check --strict --json
       - name: determinism-audit strict
-        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        if: ${{ !contains(needs.chuan-bi.outputs.nghi, ',phat_hanh,') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python scripts/tl.py determinism-audit --strict --json
       # r246 — NOI BANG PHU THUOC VAO DUONG CHAY TU DONG (M7, Issue #254).
       # Hai tep `.github/checks/ci_phamvi*.py` land 22-08 (#251, master 26856f9) ma
@@ -497,7 +518,7 @@ jobs:
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python .github/checks/ci_phamvi.py --kiem-bam
       - name: ci-phamvi selftest (phan chung — cong co rang)
-        if: ${{ runner.os != 'Windows' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        if: ${{ runner.os != 'Windows' && !contains(needs.chuan-bi.outputs.nghi, ',phat_hanh,') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python .github/checks/ci_phamvi_test.py
       - name: release-check full
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
@@ -769,7 +790,7 @@ jobs:
         run: bash ops/cai_cong_cu.sh rg
       # packet #674: khối này chỉ có ở đường nhanh (che_do == duong_nhanh). Danh sách bước bỏ KHỚP TỪNG CHỮ tên bước
       # mang `if:` theo `che_do` của job này; bước kiểm rẻ bù ngay dưới. Bước gọi test của chính packet KHÔNG có `if:`
-      # theo `che_do` — đó là cổng DUY NHẤT canh các `if:` cấp job/bước sau G5 (nợ Q6-i, xem ops/ci_duong_nhanh_test.py).
+      # theo `che_do`, chỉ nghỉ theo `nghi` khi PR không chạm phần nó kiểm — đó là cổng DUY NHẤT canh các `if:` cấp job/bước sau G5 (nợ Q6-i, xem ops/ci_duong_nhanh_test.py).
       - name: DUONG_NHANH - liet ke buoc bo qua (job gate-ops)
         if: ${{ needs.chuan-bi.outputs.che_do == 'duong_nhanh' }}
         run: |
@@ -793,10 +814,16 @@ jobs:
           set -euo pipefail
           python .claude/dev/packet_loop.py doctrine-scan --root .
           python ops/ci_duong_nhanh.py kiem-re
+      - name: NGHI - in nhom selftest duoc nghi
+        shell: bash
+        env:
+          NGHI: ${{ needs.chuan-bi.outputs.nghi }}
+        run: echo "nhom selftest nghi vi PR khong cham (rong = chay het) = ${NGHI}"
       # Phản chứng của bộ phân loại + của chính các `if:` ở trên (đột biến trên bản sao tạm). Chỉ Linux: bộ phân
-      # loại chạy ở `chuan-bi` (ubuntu-latest); test dựng kho git tạm và chạy tiến trình con. KHÔNG có `if:` theo `che_do`.
+      # loại chạy ở `chuan-bi` (ubuntu-latest); test dựng kho git tạm và chạy tiến trình con. KHÔNG có `if:` theo `che_do`; nghỉ theo
+      # `nghi`, và `nguon-hai` ở `chuan-bi` bắt nó chạy ở mọi PR sửa `ci.yml` hay `ops/ci_duong_nhanh*`.
       - name: ci-duong-nhanh selftest (phan loai diff + khoa cau truc if)
-        if: runner.os == 'Linux'
+        if: ${{ runner.os == 'Linux' && !contains(needs.chuan-bi.outputs.nghi, ',phan_loai,') }}
         env:
           CI_DUONG_NHANH_CHE_DO: ${{ needs.chuan-bi.outputs.che_do }}
         run: python ops/ci_duong_nhanh_test.py
@@ -807,6 +834,7 @@ jobs:
       # Noi vao day vi guard khong nam tren duong TU DONG thi guard chi la tai lieu (r225) —
       # va do chinh la bai hoc `ops/kiem_trang_quyet_dinh.sh` con dang no.
       - name: bien-nhan v2 selftest
+        if: ${{ !contains(needs.chuan-bi.outputs.nghi, ',bien_nhan,') }}
         run: python ops/bien_nhan_v2_test.py
       # CỔNG ĐĂNG LEASE — cùng doctrine với hai bước ngay trên: guard không nối vào
       # đường TỰ ĐỘNG thì guard chỉ là tài liệu (bài học r225).
@@ -844,7 +872,7 @@ jobs:
       # này thật sự được GitHub gọi. Branch protection phải require status của job `gate`;
       # t34 chỉ còn canh lời gọi thẳng tệp `.py`, không giả làm bộ phân tích shell.
       - name: lease-publish selftest (đo lại setup sau G5)
-        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        if: ${{ !contains(needs.chuan-bi.outputs.nghi, ',lease,') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         shell: bash
         env:
           AL_VER: 1.7.7
@@ -937,7 +965,7 @@ jobs:
       # "PHẠM VI CỦA CHÍNH LỚP CGROUP" trong `gate_lifecycle.py` và
       # `ops/NO_KY_THUAT.md` mục 1. Bước này chặn thoát VÔ TÌNH, không chặn cố ý.
       - name: bo ca gate chay TRONG cgroup duoc uy quyen (Linux)
-        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        if: ${{ runner.os == 'Linux' && !contains(needs.chuan-bi.outputs.nghi, ',vong_doi_gate,') && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: |
           set -euo pipefail
           MOUNT="$(awk '{for(i=1;i<=NF;i++) if($i=="-" && $(i+1)=="cgroup2"){print $5; exit}}' /proc/self/mountinfo)"

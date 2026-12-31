@@ -1,5 +1,5 @@
 """Durable handoff envelopes shared by direct delivery and GitHub Issue comments.
-The sent marker is keyed by receipt path and envelope; choosing a new --receipt deliberately starts a new delivery."""
+Delivery state lives beside the receipt, keyed only by envelope; placing --receipt in a new directory deliberately starts a new delivery."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -138,6 +138,11 @@ def _utc_now():
     return datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
 
 
+def strict(raw):
+    def bad(name): raise ValueError(f'invalid JSON constant: {name}')
+    return json.loads(raw, parse_constant=bad)
+
+
 def gh_api(endpoint, *, data=None, method=None):
     verb = method or ('POST' if data is not None else 'GET')
     args = ['gh', 'api', endpoint]
@@ -150,46 +155,21 @@ def gh_api(endpoint, *, data=None, method=None):
     raw = result.stdout
     require(raw, 'delivery_unknown: empty gh api response')
     try:
-        value = json.loads(raw, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(f'invalid JSON constant: {c}')))
+        value = strict(raw.decode())
     except ValueError as exc:
         raise HandoffError(f'delivery_unknown: invalid JSON response: {exc}') from None
     return Response(verb, endpoint, value, raw, result.returncode, at)
 
 
-def evidence_dir(receipt_path):
-    path = Path(receipt_path)
-    return path.with_name(digest(path.name.encode('utf-8'))[:32] + '.evidence')
+def delivery_dir(receipt_path, envelope):
+    return Path(receipt_path).parent / (envelope[:32] + '.delivery')
 
 
-def save_evidence(receipt_path, responses, envelope):
-    ev_dir = evidence_dir(receipt_path)
-    entries = []
-    for r in responses:
-        sha = digest(r.raw)
-        freeze(ev_dir / sha, r.raw)
-        entries.append({'method': r.method, 'endpoint': r.endpoint, 'sha256': sha, 'rc': r.rc, 'at': r.at})
-    attempt = canonical({'envelope': envelope, 'responses': entries})
-    sha = digest(attempt)
-    freeze(ev_dir / (sha + '.attempt'), attempt)
+def save_evidence(where, responses):
+    data = canonical([r._replace(value=None, raw=r.raw.decode())._asdict() for r in responses])
+    sha = digest(data)
+    freeze(Path(where) / sha, data)
     return sha
-
-
-def check_evidence(receipt_path, sha, envelope):
-    require(isinstance(sha, str) and SHA256.fullmatch(sha) is not None, 'invalid receipt: bad evidence reference')
-    ev_dir, bad = evidence_dir(receipt_path), 'conflict: delivery evidence missing or damaged'
-    try:
-        att_p = ev_dir / (sha + '.attempt')
-        raw = att_p.read_bytes() if att_p.is_file() else b''
-        require(att_p.is_file() and digest(raw) == sha, bad)
-        att = json.loads(raw)
-        entries = att.get('responses') if isinstance(att, dict) and att.get('envelope') == envelope else None
-        require(isinstance(entries, list) and entries, bad)
-        for e in entries:
-            rsha = e.get('sha256') if isinstance(e, dict) else None
-            rpath = ev_dir / rsha if isinstance(rsha, str) and SHA256.fullmatch(rsha) else None
-            require(rpath is not None and rpath.is_file() and digest(rpath.read_bytes()) == rsha, bad)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        raise exc if isinstance(exc, HandoffError) else HandoffError(bad) from None
 
 
 class Issue:
@@ -209,17 +189,54 @@ class Issue:
         require(obj.get('html_url') in (f'https://github.com/{self.repo}/issues/{self.issue}#issuecomment-{object_id}',
                 f'https://github.com/{self.repo}/pull/{self.issue}#issuecomment-{object_id}'), 'wrong comment URL')
 
-    def _fetch(self, object_id):
-        require(positive(object_id), 'invalid GitHub object ID')
-        resp = self.api(f'{self.base}/comments/{object_id}')
-        obj = resp.value
+    def _fact(self, obj, object_id):
         self._check_comment(obj, object_id)
         require(obj['user']['login'] in self.actors, 'conflict: unauthorized GitHub actor')
         require(obj.get('created_at') and obj['created_at'] == obj['updated_at'], 'conflict: edited fact')
         wire = obj['body']
         info = receipt(wire)
         require((info['repo'], info['issue']) == (self.repo, self.issue), 'wrong envelope address')
-        return wire, {**info, 'id': object_id, 'actor': obj['user']['login'], 'url': obj['html_url']}, resp
+        return wire, {**info, 'id': object_id, 'actor': obj['user']['login'], 'url': obj['html_url']}
+
+    def _fetch(self, object_id):
+        require(positive(object_id), 'invalid GitHub object ID')
+        resp = self.api(f'{self.base}/comments/{object_id}')
+        return *self._fact(resp.value, object_id), resp
+
+    def _replay(self, raw, sha):
+        require(digest(raw) == sha, 'digest differs')
+        saved = [Response(**row) for row in strict(raw)]
+        require(saved, 'incomplete responses')
+        full = [r._replace(value=strict(r.raw), raw=r.raw.encode()) for r in saved]
+        oid = full[-1].value['id']
+        get_key = ('GET', f'{self.base}/comments/{oid}')
+        require([(r.method, r.endpoint) for r in saved] in ([get_key], [('POST', f'{self.base}/{self.issue}/comments'), get_key]), 'incomplete responses')
+        if len(full) == 2:
+            self._check_comment(full[0].value, oid)
+        for r in saved:
+            require(type(r.rc) is int and r.rc == 0 and isinstance(r.at, str), 'bad metadata')
+            datetime.fromisoformat(r.at)
+        require(all(r.value is None for r in saved) and raw == canonical([r._asdict() for r in saved]), 'bad encoding')
+        return self._fact(full[-1].value, oid)[1]
+
+    def previous(self, path):
+        try:
+            raw = Path(path).read_bytes()
+            old = strict(raw)
+            require(isinstance(old, dict), 'not an object')
+            if 'evidence' in old:
+                ev, sha = old['evidence'], old['sha256']
+                require(all(isinstance(x, str) and SHA256.fullmatch(x) for x in (ev, sha)), 'bad evidence reference')
+                want = self._replay((delivery_dir(path, sha) / ev).read_bytes(), ev)
+            else:
+                want = {'repo': self.repo, 'issue': self.issue, **{k: old[k] for k in ('event_id', 'to', 'work_id', 'sha256', 'id', 'actor', 'url')}}
+                pack({k: want[k] for k in ('repo', 'issue', 'event_id', 'to', 'work_id')}, '')
+                self._check_comment({'id': want['id'], 'html_url': want['url'], 'issue_url': f'https://api.github.com/{self.base}/{self.issue}'}, want['id'])
+                require(isinstance(want['sha256'], str) and SHA256.fullmatch(want['sha256']) and want['actor'] in self.actors, 'bad receipt field')
+            require(raw == canonical({**want, 'evidence': old['evidence']} if 'evidence' in old else want), 'fields differ')
+            return old, want
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError) as exc:
+            raise HandoffError(f'invalid receipt or evidence: {exc}') from None
 
     def fetch(self, object_id):
         return self._fetch(object_id)[:2]
@@ -266,7 +283,7 @@ class Issue:
                 events[event_id] = self._reconcile(event_id, listed, oid, store)[1]
         return [f for f in events.values() if f['to'] == role and (work is None or f['work_id'] == work)]
 
-    def _reconcile(self, event, expected=None, known=None, store=None):
+    def _reconcile(self, event, expected=None, known=None, store=None, prior=None):
         require(identifier(event), 'invalid event ID')
         require(known is None or positive(known), 'invalid GitHub object ID')
         before = self.scan(event)
@@ -290,6 +307,8 @@ class Issue:
                 found = (wire, fact, resp)
         if found and expected is not None:
             require(expected == found[0], 'conflict: expected event bytes differ')
+        if prior is not None:
+            require(found and found[1] == prior, 'conflict: previous receipt differs')
         if found and store is not None:
             persist(store, found[0])
         return found
@@ -300,17 +319,18 @@ class Issue:
         found = self._reconcile(event, expected, known, store)
         return found[:2] if found else None
 
-    def _post(self, wire, known=None, save=None, sent=None):
+    def _post(self, wire, known=None, where=None, prior=None):
         header, _ = unpack(wire)
         require((header['repo'], header['issue']) == (self.repo, self.issue), 'wrong delivery address')
-        found = self._reconcile(header['event_id'], wire, known, self.store)
+        found = self._reconcile(header['event_id'], wire, known, self.store, prior)
         if found:
             return found[1], [found[2]]
-        if sent is not None:
-            require(freeze(sent, wire.encode()), 'delivery_unknown: earlier POST not visible on the Issue; check it before using a new --receipt')
+        if where is not None:
+            require(freeze(Path(where) / 'sent', wire.encode()),
+                    'delivery_unknown: earlier POST not visible on the Issue; check it before using a --receipt in a new directory')
         posted = self.api(f'{self.base}/{self.issue}/comments', data={'body': wire})
-        if save is not None:
-            save([posted])
+        if where is not None:
+            save_evidence(where, [posted])
         require(isinstance(posted.value, dict) and positive(posted.value.get('id')), 'delivery_unknown: invalid comment ID')
         self._check_comment(posted.value, posted.value['id'])
         found = self._reconcile(header['event_id'], wire, posted.value['id'], self.store)
@@ -360,28 +380,21 @@ def main():
     target = Issue(a.repo, a.issue, a.actor, store=getattr(a, 'inbox', None))
     if a.cmd == 'inbox':
         return target.inbox(a.to, a.work_id)
-    old = None
-    if a.receipt.exists():
-        old = json.loads(a.receipt.read_bytes())
-        require(isinstance(old, dict) and positive(old.get('id')), 'invalid receipt: missing or invalid id')
-        if 'evidence' in old:
-            check_evidence(a.receipt, old['evidence'], old.get('sha256'))
-    known = old['id'] if old is not None else None
+    old, prior = target.previous(a.receipt) if a.receipt.exists() else (None, None)
+    known = prior['id'] if prior is not None else None
     if a.cmd == 'post':
         wire = Path(a.envelope).read_bytes().decode()
         env_sha = digest(wire.encode())
-        fact, responses = target._post(wire, known, save=lambda rs: save_evidence(a.receipt, rs, env_sha),
-                                       sent=evidence_dir(a.receipt) / (env_sha + '.sent'))
+        require(prior is None or prior['sha256'] == env_sha, 'conflict: previous receipt differs')
+        fact, responses = target._post(wire, known, delivery_dir(a.receipt, env_sha), prior)
     else:
-        found = target._reconcile(a.event_id, known=known, store=a.inbox)
+        require(prior is None or prior['event_id'] == a.event_id, 'conflict: previous receipt differs')
+        found = target._reconcile(a.event_id, known=known, store=a.inbox, prior=prior)
         require(found, 'delivery_unknown: no verified Issue fact')
         wire, fact, get_resp = found
         responses = [get_resp]
-    if old is not None:
-        require({k: v for k, v in old.items() if k != 'evidence'} == fact, 'conflict: previous receipt differs')
-    if a.cmd == 'reconcile':
         freeze(a.out, wire.encode())
-    attempt_sha = save_evidence(a.receipt, responses, fact['sha256'])
+    attempt_sha = save_evidence(delivery_dir(a.receipt, fact['sha256']), responses)
     if old is not None:
         return old
     fact = {**fact, 'evidence': attempt_sha}

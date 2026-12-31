@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp1996"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-31T18:21:51Z"
+sha: "ce6628695ef40fd98770a7ac7d1718ffc7bde2dc"
+spec_sha256: "0f5dfd0f8f90112117db071ecfc7f6af7b0751e647ea056d0da4d83f25f761d4"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp1996/review/dac-ta-1/VERDICT.md"}]
+phep_do: [{"lenh": "python3 -B ops/don_rac_test.py --mot-ca <ca r1996>", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=1 — gốc là câu hứa tổng quát \"B giữ thì T giữ\" rộng hơn mã; quyết: bỏ câu ấy, nêu đúng hai chỗ T có thể dọn thứ B không dọn; mã không đổi"}]
+hoan_tac: "quay về đặc tả r1"

@@ -1,0 +1,113 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1996",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "1d10fc93fe0d21f69dc76ba9f4bb6d9014f7ff1a7a5df905e72992f8b6311f76",
+  "luc": "2026-12-31T19:00:20Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1996/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-ten-thu-co-the-ghi-de",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "don-ban-sao-luu-do-khong-an-toan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy A2 a/b/c mã 0, kiểu mot_phan qua file trực tiếp đạt; script 12 BAT và đối chứng SOT. Đọc T:741–752 xác nhận phép dò theo mẫu khoá, hỏi cả promisor=false. Tên gốc bị chiếm với kho mượn tên gốc và kho nguồn trong worktree vẫn chịu giới hạn như B. F01 ghi phần lời bảo đảm rộng hơn phép đo."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r1996e và m12d tự chạy mã 0. Đo wp1997 B/T thấy ngoại lệ đổi tên kho mượn đúng. Từ đường hong ở B/T và bố trí gitfile dùng gitdir trong nguồn, một thư mục tới sau cũng có thể được T xoá khi B giữ. Ba nơi đọc worktree dùng NUL nhưng còn tác động tới danh sách nhánh và prune."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r1996d mã 0, giữ theo hai cờ ẩn, mode và status có mục khác; đối chứng tệp vắng và sửa thường đạt. T giữ thẳng trước khi sao lưu. m14/m14c mã 0, thân hàm xác minh bản sao lưu bằng B. Giới hạn so theo cấu hình Git và theo đường dẫn vẫn áp."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "doi-ten-thu-co-the-ghi-de",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đóng theo ranh giới r2. r1996b đo tên gốc đã bị chiếm, r1996f đo lỗi hoàn tên, đều mã 0. Đọc hai chiều os.rename xác nhận giới hạn ghi song song áp; T có thêm cửa sổ và có thể tệ hơn B trong bố trí đã loại. Va chạm đích tạm hiếm ghi #2133."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r1996f tự chạy mã 0, mục loi và tên đang mang có trong biên nhận. m18c/r1997a đạt. Git trả mã khác 0 được lấy làm dữ liệu hoặc bỏ qua ở config, trái lời khai ném tiếp. Đã đối chiếu finally, lỗi chồng lỗi, Ctrl+C và điều kiện biên nhận của main."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "don-ban-sao-luu-do-khong-an-toan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã bỏ L6/G6 cũ và ghi nợ #2133. So thân hàm cấp gốc, sao lưu Git và thư mục thường, xác minh và dọn bản cũ: B/T bằng nhau. m14 và m14c tự chạy mã 0. Các đường để lại bản sao dở như B, đường r1 dọn nhầm gốc không còn."
+    }
+  ]
+}

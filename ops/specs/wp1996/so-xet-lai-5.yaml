@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp1996"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-31T19:02:03Z"
+sha: "8443301505c283bf26ffd81795c6bdf7401837aa"
+spec_sha256: "1d10fc93fe0d21f69dc76ba9f4bb6d9014f7ff1a7a5df905e72992f8b6311f76"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp1996/review/dac-ta-2/VERDICT.md"}]
+phep_do: [{"lenh": "python3 -B ops/don_rac_test.py --mot-ca <ca r1996>", "rc": 0, "ket_qua": "lop=kho-muon-doi-tuong-khong-duoc-giu loai=dac_ta luot=2 — gốc chung của ba lớp là đặc tả vừa hứa kết quả vừa tả mã bằng câu tổng quát, nên câu nào rộng hơn phép đo cũng thành khai sai; quyết: mã giữ nguyên, r3 chỉ hứa kết quả ở các bố trí mà ca A2 dựng, phần còn lại tả từng bước của mã và nói rõ không hứa gì thêm; ở lớp này: bỏ câu hứa phát hiện mọi kho mượn; nêu đúng hai câu hỏi, dữ liệu được so và các kiểu bỏ sót hay giữ oan theo mã"}]
+hoan_tac: "quay về đặc tả r2"

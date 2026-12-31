@@ -1,0 +1,77 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2210",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "f1249e039c1beaf1d7fb766a4963fbc00f7ac73e106756e575b7d1c1e58d507b",
+  "luc": "2026-12-31T07:47:31Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2cb08-0dc5-7032-86a0-8f9552c8a1be",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F38",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F40",
+      "class_slug": "don-thu-muc-tam",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F38"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F39"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "don-thu-muc-tam",
+      "finding_ids": [
+        "F40"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F37",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A13(ii) trên Git 2.43.0 với GIT_ICASE_PATHSPECS=1 cho ls-remote rc 0, ls-tree có đường dẫn rc 128. M1 mô phỏng trả 12 đúng phai2. danh_sach_cu và bo_sach_tip cùng trả 12 nhưng mất phai2, cả hai bị A13 bắt. A13(i) vẫn bắt bo_full_tree."
+    },
+    {
+      "finding_id_truoc": "F38",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "A20 chạy riêng dưới chi_giu_chi_so_0. Tiêu chí (h) trả 0 với COUNT=1 và 1 với COUNT=0. Tuy nhiên doi_chung.py:28–34 coi mọi kết quả A19 khác None là đỏ, kể cả thiếu ID. Tự đo với A20 đạt, A19 bị BO_QUA hoặc CLI sập được bộ chấm phân loại TIN_DUNG_GIA, và mô phỏng thiếu ID A19, cả ba vẫn rc 0 nen=d dot_bien=s. Thử đòi đủ ID và đúng GIET ở A19 cho rc 1 cả ba, đối chứng chuẩn vẫn rc 0."
+    }
+  ]
+}

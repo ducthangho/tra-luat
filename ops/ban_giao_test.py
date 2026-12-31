@@ -304,21 +304,21 @@ class TransportTests(unittest.TestCase):
             rem2 = Comments()
             post_args = ('post', '--repo', rem2.repo, '--issue', 42, '--actor', rem2.actor, '--envelope', a_env, '--receipt', rcpt)
             rec = self._cli(rem2, *post_args)
-            probe = ('import hashlib, json, pathlib, sys\np = pathlib.Path(sys.argv[1]); r = json.loads(p.read_bytes()); d = p.with_name(p.name + ".evidence")\n'
-                     'ab = (d / r["evidence"]).read_bytes(); assert hashlib.sha256(ab).hexdigest() == r["evidence"]\n'
-                     'rs = json.loads(ab)["responses"]; assert [x["method"] for x in rs] == ["POST", "GET"]\n'
+            ev_dir = ban_giao.evidence_dir(rcpt)
+            probe = ('import hashlib, json, pathlib, sys\np, d = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]); r = json.loads(p.read_bytes())\n'
+                     'ab = (d / (r["evidence"] + ".attempt")).read_bytes(); assert hashlib.sha256(ab).hexdigest() == r["evidence"]\n'
+                     'att = json.loads(ab); rs = att["responses"]; assert att["envelope"] == r["sha256"] and [x["method"] for x in rs] == ["POST", "GET"]\n'
                      'for x in rs:\n rb = (d / x["sha256"]).read_bytes(); assert hashlib.sha256(rb).hexdigest() == x["sha256"] and x["rc"] == 0 and x["at"].endswith("Z") and json.loads(rb)["id"] == r["id"]\n')
-            subprocess.run([sys.executable, '-c', probe, str(rcpt)], check=True)
-            ev_dir, before_bytes = rcpt.with_name(rcpt.name + '.evidence'), rcpt.read_bytes()
-            before_files = set(ev_dir.iterdir())
+            subprocess.run([sys.executable, '-c', probe, str(rcpt), str(ev_dir)], check=True)
+            before_bytes, before_files = rcpt.read_bytes(), set(ev_dir.iterdir())
             self.assertEqual((self._cli(rem2, *post_args), rcpt.read_bytes(), rem2.posts), (rec, before_bytes, 1))
             added = list(set(ev_dir.iterdir()) - before_files)
-            self.assertEqual((len(added), digest(added[0].read_bytes()), [x['method'] for x in json.loads(added[0].read_bytes())['responses']]), (1, added[0].name, ['GET']))
+            self.assertEqual((len(added), digest(added[0].read_bytes()) + '.attempt', [x['method'] for x in json.loads(added[0].read_bytes())['responses']]), (1, added[0].name, ['GET']))
             legacy, bad_old = root/'legacy.json', root/'bad_old.json'
             legacy_bytes = canonical({k: v for k, v in rec.items() if k != 'evidence'})
-            legacy.write_bytes(legacy_bytes); bad_old.write_bytes(canonical({**rec, 'sha256': '0' * 64}))
+            legacy.write_bytes(legacy_bytes); bad_old.write_bytes(canonical({**json.loads(legacy_bytes), 'sha256': '0' * 64}))
             self._cli(rem2, 'reconcile', '--repo', rem2.repo, '--issue', 42, '--actor', rem2.actor, '--event-id', 'E1', '--out', root/'leg_out', '--receipt', legacy, '--inbox', inbox)
-            self.assertEqual((legacy.read_bytes(), any(legacy.with_name(legacy.name + '.evidence').iterdir())), (legacy_bytes, True))
+            self.assertEqual((legacy.read_bytes(), any(ban_giao.evidence_dir(legacy).iterdir())), (legacy_bytes, True))
             self._cli(rem2, 'post', '--repo', rem2.repo, '--issue', 42, '--actor', rem2.actor, '--envelope', a_env, '--receipt', bad_old, success=False, regex='previous receipt differs')
             ok = subprocess.CompletedProcess(['gh'], 0, b'[]', b'')
             for i, (rc, out) in enumerate(((1, b'{"id":1}'), (0, b''), (0, b'{bad'))):
@@ -338,10 +338,11 @@ class TransportTests(unittest.TestCase):
                 return rem.api(path, data=data, method=method)
             post_args = ('post', '--repo', rem.repo, '--issue', 42, '--actor', rem.actor, '--envelope', env, '--receipt', rcpt)
             self._cli(mock.Mock(api=fail_get), *post_args, success=False, regex='gh api rc=1')
-            ev_dir = rcpt.with_name(rcpt.name + '.evidence')
+            ev_dir = ban_giao.evidence_dir(rcpt)
             before = {p: p.read_bytes() for p in ev_dir.iterdir()}
-            attempts = [json.loads(b) for b in before.values() if 'responses' in json.loads(b)]
-            self.assertEqual((rcpt.exists(), rem.posts, len(before), len(attempts)), (False, 1, 2, 1))
+            attempts = [json.loads(b) for p, b in before.items() if p.suffix == '.attempt']
+            self.assertEqual((rcpt.exists(), rem.posts, len(before), len(attempts)), (False, 1, 3, 1))
+            self.assertEqual(before[ev_dir / (digest(self.wire.encode()) + '.sent')], self.wire.encode())
             rs = attempts[0]['responses']
             self.assertEqual([x['method'] for x in rs], ['POST'])
             raw_sha = rs[0]['sha256']
@@ -359,6 +360,96 @@ class TransportTests(unittest.TestCase):
             for rc, out, msg in ((1, b'{"id":1}', 'gh api rc=1'), (0, b'', 'empty gh api response'), (0, b'{bad', 'invalid JSON response')):
                 with self.subTest(gh_api=(rc, out)), mock.patch.object(ban_giao.subprocess, 'run', return_value=subprocess.CompletedProcess(['gh'], rc, out, b'')), self.assertRaisesRegex(HandoffError, msg):
                     ban_giao.gh_api('repos/x')
+
+    def test_a7_retry_never_posts_twice(self):
+        with tempfile.TemporaryDirectory() as name:
+            root, env_sha = Path(name), digest(self.wire.encode())
+            env_a, env_b = root/'env_a', root/'env_b'
+            env_a.write_bytes(self.wire.encode()); env_b.write_bytes(pack({**self.header, 'event_id': 'E2'}, 'second\n').encode())
+            pargs = lambda r, e, rc: ('post', '--repo', r.repo, '--issue', 42, '--actor', r.actor, '--envelope', e, '--receipt', rc)
+            def make_remote(rcpt, *, get_err=None, post_timeout=False):
+                rem, sent_p = Comments(), ban_giao.evidence_dir(rcpt) / (env_sha + '.sent')
+                st = {'fail_get': get_err, 'timeout': post_timeout, 'hide': 0, 'sent_at_post': []}
+                def api(path, *, data=None, method=None):
+                    if data is not None:
+                        st['sent_at_post'].append(sent_p.is_file() and sent_p.read_bytes() == self.wire.encode())
+                        resp = rem.api(path, data=data, method=method)
+                        if st['timeout']: raise subprocess.TimeoutExpired(['gh'], 60)
+                        return resp
+                    if '?' in path and st['hide'] > 0:
+                        st['hide'] -= 1; return rem._resp('GET', path, [])
+                    if '?' not in path and st['fail_get']: raise HandoffError(st['fail_get'])
+                    return rem.api(path, method=method)
+                return rem, mock.Mock(api=api), st
+            for i, (msg, to) in enumerate((('delivery_unknown: gh api rc=1', False), ('delivery_unknown: empty gh api response', False),
+                                           ('delivery_unknown: invalid JSON response: bad', False), (None, True))):
+                with self.subTest(retry=i):
+                    rcpt = root / f'a_{i}.json'; rem, fake, st = make_remote(rcpt, get_err=msg, post_timeout=to); args = pargs(rem, env_a, rcpt)
+                    if to:
+                        with mock.patch.object(ban_giao, 'gh_api', fake.api), mock.patch.object(sys, 'argv', ['ban_giao.py', *map(str, args)]), self.assertRaises(subprocess.TimeoutExpired):
+                            ban_giao.main()
+                    else:
+                        self._cli(fake, *args, success=False, regex=msg)
+                    st['fail_get'], st['timeout'], st['hide'] = None, False, 2
+                    self._cli(fake, *args, success=False, regex='earlier POST not visible')
+                    self.assertEqual((self._cli(fake, *args)['id'], rem.posts, st['sent_at_post']), (1, 1, [True]))
+            rcpt_c = root/'c.json'; rem_c, fake_c, _ = make_remote(rcpt_c, get_err='delivery_unknown: gh api rc=1')
+            self._cli(fake_c, *pargs(rem_c, env_a, rcpt_c), success=False, regex='gh api rc=1')
+            self.assertEqual((self._cli(rem_c, *pargs(rem_c, env_b, rcpt_c))['event_id'], rem_c.posts, rcpt_c.exists()), ('E2', 2, True))
+
+    def test_a8_receipt_and_evidence_guards(self):
+        with tempfile.TemporaryDirectory() as name:
+            root, env, calls, repo = Path(name), Path(name)/'env', [], self.remote.repo
+            env.write_bytes(self.wire.encode())
+            spy = mock.Mock(api=lambda path, *, data=None, method=None: calls.append(path))
+            pargs = lambda r, rc: ('post', '--repo', r.repo, '--issue', 42, '--actor', r.actor, '--envelope', env, '--receipt', rc)
+            rargs = lambda r, rc, o, i: ('reconcile', '--repo', r.repo, '--issue', 42, '--actor', r.actor, '--event-id', 'E1', '--out', o, '--receipt', rc, '--inbox', i)
+            null_r, out_a, in_a = root/'null.json', root/'out_a', root/'in_a'; null_r.write_bytes(b'null')
+            self._cli(spy, *pargs(self.remote, null_r), success=False, regex='invalid receipt'); self._cli(spy, *rargs(self.remote, null_r, out_a, in_a), success=False, regex='invalid receipt')
+            self.assertEqual((calls, out_a.exists(), in_a.exists()), ([], False, False))
+            for i, url in enumerate(('', 'https://github.com/other/repo/issues/42#issuecomment-1',
+                                     f'https://github.com/{repo}/issues/99#issuecomment-1', f'https://github.com/{repo}/issues/42#issuecomment-99')):
+                with self.subTest(bad_post_url=i):
+                    rem, rcpt, bad = Comments(), root / f'u_{i}.json', []
+                    uapi = lambda path, *, data=None, method=None, r=rem, u=url, b=bad: (lambda resp: resp if data is None else (b.append(canonical({**resp.value, 'html_url': u})) or r._resp('POST', path, {**resp.value, 'html_url': u})))(r.api(path, data=data, method=method))
+                    self._cli(mock.Mock(api=uapi), *pargs(rem, rcpt), success=False, regex='wrong comment URL')
+                    self.assertEqual((rcpt.exists(), (ban_giao.evidence_dir(rcpt) / digest(bad[0])).read_bytes()), (False, bad[0]))
+            rem_p, rcpt_p = Comments(), root/'u_pull.json'
+            self.assertEqual(self._cli(mock.Mock(api=lambda path, *, data=None, method=None: rem_p._resp('POST', path, {**rem_p.api(path, data=data, method=method).value, 'html_url': f'https://github.com/{repo}/pull/42#issuecomment-1'}) if data is not None else rem_p.api(path, method=method)), *pargs(rem_p, rcpt_p))['id'], 1)
+            rem_t, rcpt_t = Comments(), root/'id_true.json'
+            self._cli(mock.Mock(api=lambda path, *, data=None, method=None: rem_t._resp('POST', path, {'id': True}) if data is not None else rem_t.api(path, method=method)), *pargs(rem_t, rcpt_t), success=False, regex='invalid comment ID')
+            self.assertEqual((rcpt_t.exists(), (ban_giao.evidence_dir(rcpt_t) / digest(canonical({'id': True}))).read_bytes()), (False, canonical({'id': True})))
+            rem_d, rcpt_d = Comments(), root/'d.json'; post_d, rec_d_args = pargs(rem_d, rcpt_d), rargs(rem_d, rcpt_d, root/'out_d', root/'in_d')
+            rec_d, ev_d = self._cli(rem_d, *post_d), ban_giao.evidence_dir(rcpt_d)
+            rcpt_raw, att_p = rcpt_d.read_bytes(), ev_d / (rec_d['evidence'] + '.attempt'); att_raw = att_p.read_bytes()
+            post_p = ev_d / json.loads(att_raw)['responses'][0]['sha256']; post_raw = post_p.read_bytes()
+            for kind, break_fn in (('bad_hash', lambda: rcpt_d.write_bytes(canonical({**rec_d, 'evidence': '0' * 64}))),
+                                   ('null_ev', lambda: rcpt_d.write_bytes(canonical({**rec_d, 'evidence': None}))),
+                                   ('no_att', att_p.unlink), ('bad_att', lambda: att_p.write_bytes(att_raw + b'x')),
+                                   ('no_post', post_p.unlink), ('bad_post', lambda: post_p.write_bytes(post_raw + b'x'))):
+                with self.subTest(corrupt=kind):
+                    try:
+                        calls.clear(); break_fn()
+                        self._cli(spy, *post_d, success=False, regex='evidence'); self._cli(spy, *rec_d_args, success=False, regex='evidence')
+                        self.assertEqual(calls, [])
+                    finally:
+                        rcpt_d.write_bytes(rcpt_raw); att_p.write_bytes(att_raw); post_p.write_bytes(post_raw)
+            self.assertEqual((self._cli(rem_d, *post_d), self._cli(rem_d, *rec_d_args)), (rec_d, rec_d))
+            raw_crlf = b'{\r\n  "id": 1\r\n}\r\n'
+            with mock.patch.object(ban_giao.subprocess, 'run', return_value=subprocess.CompletedProcess(['gh'], 0, raw_crlf, b'')):
+                self.assertEqual((ban_giao.gh_api('repos/x').raw, ban_giao.gh_api('repos/x').value), (raw_crlf, {'id': 1}))
+            rem_e, rcpt_e = Comments(), root/'raw.json'
+            raw_api = lambda path, *, data=None, method=None: (lambda r: ban_giao.Response(r.method, r.endpoint, r.value, b' ' + r.raw + b'\r\n', 0, r.at))(rem_e.api(path, data=data, method=method))
+            rec_e, ev_e = self._cli(mock.Mock(api=raw_api), *pargs(rem_e, rcpt_e)), ban_giao.evidence_dir(rcpt_e)
+            saved_list = [(ev_e / x['sha256']).read_bytes() for x in json.loads((ev_e / (rec_e['evidence'] + '.attempt')).read_bytes())['responses']]
+            self.assertEqual(saved_list, [b' ' + canonical(json.loads(b)) + b'\r\n' for b in saved_list])
+            with mock.patch.object(ban_giao.subprocess, 'run', return_value=subprocess.CompletedProcess(['gh'], 0, b'{"id":NaN}', b'')), self.assertRaisesRegex(HandoffError, 'invalid JSON response'):
+                ban_giao.gh_api('repos/x')
+            s = str(root.resolve()); base = Path('\\\\?\\' + s) if os.name == 'nt' and not s.startswith('\\\\?\\') else Path(s)
+            for n in (247, 255):
+                with self.subTest(long_receipt=n):
+                    rem_g, rcpt_g = Comments(), base / ('r' * (n - 5) + '.json'); rec_g = self._cli(rem_g, *pargs(rem_g, rcpt_g))
+                    self.assertTrue(len(rcpt_g.name) == n and rcpt_g.is_file() and (ban_giao.evidence_dir(rcpt_g) / (rec_g['evidence'] + '.attempt')).is_file())
 
 
 if __name__ == '__main__':

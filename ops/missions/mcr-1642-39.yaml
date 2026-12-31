@@ -1,0 +1,41 @@
+schema_version: 1
+change_request_id: mcr-1642-39
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'E2. #1643 cho #1693, ma #1693 da dung han nen Mission khong tien duoc. Cac ban va lien quan da co tren master (#1623, #1730, wp1803).
+  Het suat review 41/41. Khong tim thay ho so r37; chu kho bao bo qua va lam tiep.'
+proposed_changes:
+- Chuyen nen Mission va fast-forward mission/1642/integration tu 93a53ff220234bb0d1636807483ebdb171c763f9 len 6504f7156defc7ff10f3270a222bd521b6aab081.
+  Nen cu la to tien cua nen moi.
+- 'Bo phu thuoc #1693 cua wp1643. #1693/#1738/#1748 giu nguyen bang chung, khong con chan packet nao.'
+- 'wp1643 r13/g10: ghep 692b6adc95affda515b3b502c63bc02fd6be3d31 voi nen moi, tree 6d08ad361ddc53e9efa4a7a7a0d40d4abdcbcce3, khong goi model Executor,
+  them dung mot lan push len PR #1652.'
+- 'Them 2 suat review Codex (thue bao hien huu): review 41 -> 43, tran 100 -> 102. Giu 8 Executor bao luu. Chi them 0 USD.'
+- wp1643 r13 nang tran kich thuoc len 6 tep/+580 dong (do duoc +566/-2), nhu da duyet o r8 va r9.
+- r37/MCR-38 khong cai, khong goi A0.
+- 'wp1644-wp1647: phai co dac ta r5 theo nen moi truoc khi cap lease; MCR nay khong cap.'
+affected_packets:
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+- wp1693
+- wp1738
+- wp1748
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 36
+proposed_revision: 38
+prior_plan_sha256: 93bc8a49ae10ff19a657a733fa02b7391b393ae7dd2519c66a624a39df3c2d06
+plan_sha256: 55437ad8bb19a3b48254030c115e8a72f95fc1045e8dbb9513af20d725bb146a
+plan_hash: abf8df63a5ea04cb6d7c2a02faaf8058187adaac68e0f362672d52a0f8abd3e1
+spec_sha256:
+  wp1643-r13: 350973c07e1d3ee780f293401dd12df40ff942781e0004bb8065f06aaa6e1fb2
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'master troi thi van dung dung OID neu tren; integration khac OID cu, tree lech, co nguoi giu write set hoac review het 2 suat: dung va
+  bao chu kho.'

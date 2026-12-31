@@ -1,0 +1,6 @@
+graft goc: thua_ke=1 sach=2
+graft worktree/sub: thua_ke=1 sach=2
+replace: thua_ke=1 sach=2
+shallow_file: thua_ke=true sach=false
+ls_remote voi shallow_file thua ke: rc=0 tip=bf02e7701154884363813c164c5d336ee536d018 M=bf02e7701154884363813c164c5d336ee536d018
+git=2.43.0 xong_utc=2026-12-31T03:24:32Z

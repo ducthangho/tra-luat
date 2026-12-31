@@ -2398,11 +2398,15 @@ def x23_tat_auto_maintenance_va_gc_trong_env_git():
         for khoa, mong in (("maintenance.auto", "false"), ("gc.auto", "0")):
             p = PopenGhim(["git", "-C", str(c), "config", "--default", "__MISSING__", "--get", khoa], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             o, e = p.communicate(timeout=30)
-            bang(p.returncode == 0 and o.decode().strip() == mong, f"PopenGhim {khoa}: rc={p.returncode} out={o!r} err={e!r}")
+            if p.returncode != 0:
+                raise RuntimeError(f"PopenGhim {khoa}: rc={p.returncode} err={e!r}")
+            bang(o.decode().strip() == mong, f"PopenGhim {khoa}: out={o!r}")
         env_song = {**os.environ, **ENV_GIT, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "a.b", "GIT_CONFIG_VALUE_0": "c"}
         for khoa, mong in (("maintenance.auto", "false"), ("gc.auto", "0"), ("a.b", "c")):
             r = subprocess.run([GIT_THAT, "-C", str(c), "config", "--default", "__MISSING__", "--get", khoa], capture_output=True, env=env_song, timeout=30)
-            bang(r.returncode == 0 and r.stdout.decode().strip() == mong, f"song hành GIT_CONFIG_COUNT {khoa}: rc={r.returncode} out={r.stdout!r}")
+            if r.returncode != 0:
+                raise RuntimeError(f"song hành GIT_CONFIG_COUNT {khoa}: rc={r.returncode} err={r.stderr!r}")
+            bang(r.stdout.decode().strip() == mong, f"song hành GIT_CONFIG_COUNT {khoa}: out={r.stdout!r}")
         try:
             dat_gio(k.t / "khong_ton_tai_2209", time.time())
         except FileNotFoundError:

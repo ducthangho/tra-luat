@@ -1,0 +1,22 @@
+# phép đo trước lease theo đầu vào (wp2232 r3, đầu tệp), mỗi trường hợp là một commit cục bộ trên clone sạch của a1d97f0
+## khối lệnh
+A=a1d97f0f331f205068ac2c3eb6a8a5702f3bcc43; T=$(mktemp -d)
+git diff --quiet "$A" HEAD -- .claude/dev/packet_loop.py .claude/dev/packet_loop_test_manh.py; r1=$?
+git diff "$A" HEAD -- .claude/dev/packet_loop_test.py > "$T/d"; r2=$?
+if [ ! -s "$T/d" ]; then t=giong_a; elif [ "$(git patch-id --stable < "$T/d" | cut -c1-40)" = 6655eca33a3094992c4576f7cea4fdc49a349cd2 ]; then t=ban_va_2195; else t=khac; fi
+rm -r "$T"; echo "hai_tep=$r1 diff_test=$r2 packet_loop_test=$t"
+## (1) a1d97f0, không đổi gì
+hai_tep=0 diff_test=0 packet_loop_test=giong_a
+## (2) áp ops/specs/wp2195/noi-dung-r3.patch ở 23f1ef8 (sha256 1a59e19e6b9b70a5efde1139271e9b6813eb1cc7078976f642e0fa049a53aeb3)
+hai_tep=0 diff_test=0 packet_loop_test=ban_va_2195
+## (3) như (2), thêm đổi tên đột biến bo_loc_event_push thành bo_loc_event_push_v2
+hai_tep=0 diff_test=0 packet_loop_test=khac
+## (4) xoá dòng đăng ký bo_full_history (F47 lượt 2 của wp2232, biểu hiện 2)
+0	1	.claude/dev/packet_loop_test.py
+hai_tep=0 diff_test=0 packet_loop_test=khac
+## (5) nối tim và thay của bo_kiem_duong_dan_wf qua dòng kiểm kho nông (F47 lượt 2 của wp2232, biểu hiện 1)
+1	1	.claude/dev/packet_loop_test.py
+hai_tep=0 diff_test=0 packet_loop_test=khac
+## (6) thêm một dòng trống vào cuối packet_loop.py
+hai_tep=1 diff_test=0 packet_loop_test=giong_a
+xong_utc=2026-12-31T18:19:21Z

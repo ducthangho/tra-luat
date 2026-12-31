@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp1997"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2026-12-31T10:43:37Z"
+sha: "2775cf5a02ac669e01bdcfacffc46009514280c7"
+spec_sha256: "bf973f029c4f734535baf591a4520262267aa1dbfa58e7c890f8501052fdba2a"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp1997/review/dac-ta-2/VERDICT.md"}]
+hoan_tac: "quay về đặc tả r2"
+phep_do: [{"lenh": "python3 ops/specs/wp1997/do-chot-g1.py <don_rac.py của B, của T>", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — gốc là đặc tả tả cùng một chốt bằng nhiều cách nói (lỗi đầu tiên, thư mục hỏng, thư mục không đọc được); quyết: một định nghĩa duy nhất 'chạm chốt G1', mọi câu khác chỉ dùng tên ấy, và bảng đo lỗi nào chạm chốt chép từ log; bản vá không đổi; 12 bố trí, mục đủ hạn còn hay mất giống B ở cả 12"}]

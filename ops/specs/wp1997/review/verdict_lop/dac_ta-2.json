@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1997",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "bf973f029c4f734535baf591a4520262267aa1dbfa58e7c890f8501052fdba2a",
+  "luc": "2026-12-31T10:41:40Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1997/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy do-bo-tri.py trên B/T. ref-thieu ghi D8.neo và cả hai vẫn xoá clone chờ b, mã 0; guong-loi vẫn xoá gói cũ. G3 đã nói rõ trạng thái trả về nhưng Giới hạn đã biết tiếp tục hứa chặn xoá khi còn thư mục hỏng và nói quá về --giu."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Hàng đợi đã bỏ. Tự chạy do-bo-tri.py trên B/T: b-truoc-loi xoá b, b-sau-loi giữ b ở cả hai cây; thu-tu và đối chứng đều giữ b và commit chỉ có qua reflog. Mã gọi handler ngay tại vị trí xét như B."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2211",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "9846d3810a66a0cac9373d09cf21776f4075e76c0eb07b9820ff44b9523c2afd",
+  "luc": "2026-12-31T09:09:37Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "d234cee76e6445c0954d02395c1d007e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F45",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F39"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "finding_ids": [
+        "F45"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp2211.md:348–360,428 và do/kiem_r3_log.py:94–141. Đã đủ bốn vế. Thiếu --ke, thiếu tệp kê, dòng KE_CA thiếu hay thừa ID, thiếu log đều rc 2. Lời khai mới mỗi lỗi một ca tự kiểm rộng hơn 27 ca thực đo. Bảy ca chờ rc 2 không chạy nhánh sai đối số của __main__. Trên bản sao chỉ thay sys.exit(2) ở dòng 140 thành sys.exit(1), --tu-kiem vẫn 27/27 rc 0 nhưng gọi thiếu --ke trả rc 1. Đổi len(t) != 2 thành len(t) < 2 cũng vẫn 27/27, dòng KE_CA X Y lọt qua bước đọc. Cần kiểm CLI từ tiến trình con và đối chiếu từng lỗi với ca thực có."
+    },
+    {
+      "finding_id_truoc": "F45",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "R3, wp2211.md:347–363, do/kiem_r3_log.py:21–55,57–82, packet_loop_test_manh.py:114–148,173–176. Đã bác log lặp, 16 tên riêng lặp nội dung, nền 0/0 đứng một mình và 16 bản cùng log (rc 1). A11 BoQua ở mảnh 10 cũng ra 1. Nhưng k2=41 lấy từ tệp kê. Trên mô phỏng f99f9a6 và f2745ad, bỏ hoặc đổi ID A11 trong sổ CI thì cả 16 mảnh rc 0, GOM: ĐẠT và KIEM_R3: rc=0 log=16 k2=41 dù JSON chỉ chứa 40/41 ID mong đợi. Đối chứng lịch sử thật PR #2207 run 52893349362 attempt 2, head 93db604e87aa8392ebc9040f594a8249d417687a, có 22 ID K2 vẫn ra chuỗi ấy. Thay một byte trong ID A11 bị bỏ qua bằng 0xff cũng cho rc 0. Cần đối chiếu tập và số lần từng ID K2 từ JSON mảnh cùng run/attempt với KE_CA, so số ca và ID bỏ qua theo mảnh, từ chối ID hỏng và lưu nguồn từng log."
+    }
+  ]
+}

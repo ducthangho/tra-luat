@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2232",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "af9123c9da8170b4d4a2ffe52469d25e4ea32eaca3ad88e83e3a6b162b9b513b",
+  "luc": "2026-12-31T18:14:36Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2cd45-3c60-7c31-b337-251fb9105b03",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F47",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F48",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F47"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F48"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F47",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "c18380bd6e0b4a8883047e19c3fedfedf3581d97 · Đo nguyên khối dòng 31–35 trên clone sạch a1d97f0, core.abbrev=7. Nền và patch wp2195 đều đạt 22/22, 37/37, cmp 0/0/0. Đổi a3_kho_nong thành a3_kho_nong_r2 bị bắt với cmp 1/0/0. Tuy nhiên, khi chỉ nối cùng phần đuôi qua dòng kiểm kho nông vào tim và thay của k2g2156_bo_kiem_duong_dan_wf (1 thêm, 1 xoá), mọi điều kiện trước lease vẫn đạt, NEN_LECH 87/0/34. M1 thêm sach=True làm mất mỏ neo thứ năm ngoài bốn tên được đổi ở mục 4. Chạy lại trên mô phỏng cho 41/41, 67 đột biến, 66 lượt, rc 1, diff 0/1/1, thiếu đúng tên này. Bỏ riêng bo_full_history cũng lọt với 36 đột biến, 85/0/33. So đủ bộ tên, tim, thay, đích của k2g2156_ bắt cả hai và vẫn nhận wp2195."
+    },
+    {
+      "finding_id_truoc": "F48",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "c18380bd6e0b4a8883047e19c3fedfedf3581d97 · Đã kiểm patch wp2195 đúng sha256 và patch-id, áp vào a1d97f0 được +282/−7 và cmp 0/0/0. tt_manh_nen.log không ghi SHA base, bảng mục 9 ghi đúng nguồn. don_g.sh dùng lệnh giả, tái lập rc 0/1/12 và không còn thư mục. Nhưng cột “r1 xử thế nào” ở dòng 394 gán phép đo vô điều kiện và cmp tại dòng 398 cho r1. git show fb2a455:ops/specs/wp2232.md dòng 25–27 chỉ đo có điều kiện và so số, không có cmp trong tệp. git diff fb2a455 HEAD cho thấy chính r2 mới thêm khối đó và sửa ô của bảng từ dấu gạch ngang."
+    }
+  ]
+}

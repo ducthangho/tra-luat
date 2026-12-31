@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1997",
+  "loai": "dac_ta",
+  "luot": 5,
+  "doi_tuong": "9c532911aa3abd40c4737d12ec3fbe3d9ae1961eece98313be5b52b020f196ef",
+  "luc": "2026-12-31T11:17:04Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1997/review/dac-ta-5/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "ma-thoat-khi-ghi-luong-loi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "ma-thoat-khi-ghi-luong-loi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy do-luong.py trên B/T, 18 tổ hợp mỗi cây, rc script 0 và log khớp bản ghim từng byte. fd 2 /dev/full cho mã tiến trình 120/1 (mặc định/không đệm), trên T cả tệp và stdout vẫn chứa JSON dung.ma=3. Đích stdout /dev/full cho T 120/1, B 3/3 vì không ghi khi dừng. fd 2 mở riêng, đóng hay gộp cho 3/3; JSON của T đứng đầu khi gộp stdout. Đoạn Mã thoát và bảng phân biệt mã thoát tiến trình với dung.ma. Đối chứng bổ sung do-bo-tri và do-chot-g1 kiểm cả đích tệp hỏng."
+    }
+  ]
+}

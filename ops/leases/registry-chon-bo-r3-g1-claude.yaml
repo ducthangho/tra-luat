@@ -54,8 +54,8 @@ thay_the_cho: []
 leased_at_utc: '2026-12-31T12:54:28Z'
 heartbeat_at: '2026-12-31T12:54:28Z'
 heartbeat_required_minutes: 360
-lease_until: '2027-01-01T12:54:28Z'
-lease_expires_at_utc: '2027-01-01T12:54:28Z'
+lease_until: '2026-12-31T15:27:46Z'
+lease_expires_at_utc: '2026-12-31T15:27:46Z'
 packet_attempt: 1
 windows: required
 requires_live: false
@@ -83,3 +83,7 @@ land_obligations:
 - A9 canary và A10 lượt đủ sau land
 - M8, dọn hai đợt, rút lease ngay sau land, D10 và kiểm đóng
 pham_vi_e: E4 và E5, chủ kho đã duyệt băm kèm bốn điểm lệch §10.1; merge duyệt riêng.
+thu_hoi_bang_rut_han:
+  ly_do: PR #2226 đã merge vào master (8bd1021c655162fa8d6641519eba51a5e683ef53); packet đã land
+  han_cu: '2027-01-01T12:54:28Z'
+  han_moi: '2026-12-31T15:27:46Z'

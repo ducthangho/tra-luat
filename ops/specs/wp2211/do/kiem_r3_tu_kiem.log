@@ -1,0 +1,24 @@
+TU_KIEM dat: đạt ok
+TU_KIEM dat_tien_to_gio: đạt ok
+TU_KIEM bo_qua_ngoai_k2: đạt ok
+TU_KIEM bo_qua_dot_bien_khong_tinh: đạt ok
+TU_KIEM bo_qua_k2: ca K2 bị bỏ qua: ['k2g2210_bien_thua_ke'] ok
+TU_KIEM bo_qua_k2_tien_to_gio: ca K2 bị bỏ qua: ['k2g2156_a3_kho_nong'] ok
+TU_KIEM thieu_dong_nen: 0 dòng nền (cần đúng 1) ok
+TU_KIEM hai_dong_nen: 2 dòng nền (cần đúng 1) ok
+TU_KIEM nen_do: nền 140/141 ok
+TU_KIEM dem_lech: BỎ QUA khai 1, đếm được 0 dòng ok
+m0.log: đạt
+KIEM_R3: rc=0 log=1 truot=0 k2=1
+TU_KIEM dau_vao_dung: rc=0 mong=0 ok
+KIEM_R3: rc=2 có 1 log, cần 16
+TU_KIEM sai_so_log: rc=2 mong=2 ok
+KIEM_R3: rc=2 thiếu /tmp/tmps56eqp_a/khong.log
+TU_KIEM thieu_tep: rc=2 mong=2 ok
+TU_KIEM: 13/13
+rc=0
+## log nền thật tt_manh_nen_f2745ad.log, một log:
+tt_manh_nen_f2745ad.log: đạt
+KIEM_R3: rc=0 log=1 truot=0 k2=41
+rc=0
+2026-12-31T08:33:13Z

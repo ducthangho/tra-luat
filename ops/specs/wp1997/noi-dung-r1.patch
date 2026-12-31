@@ -1,5 +1,5 @@
 diff --git a/ops/don_rac.py b/ops/don_rac.py
-index 68743b3..805dfe0 100644
+index 68743b3..2db46a3 100644
 --- a/ops/don_rac.py
 +++ b/ops/don_rac.py
 @@ -24,6 +24,7 @@ import subprocess
@@ -10,23 +10,33 @@ index 68743b3..805dfe0 100644
  from datetime import datetime, timedelta, timezone
  from pathlib import Path
  
-@@ -756,8 +757,12 @@ def lenh_may(a, bn):
+@@ -756,6 +757,17 @@ def lenh_may(a, bn):
              raise Dung(2, f"--sao-luu nằm trong ứng viên {p}")
      bay_gio = datetime.strptime(bn.d["luc_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
      giu = doc_giu(a)
--    for p, loai in ung:
-+    hong = []
-+    # Mục chỉ có thể bị đổi tên đi trước, mục có thể bị xoá đi sau: thư mục không đọc được phải lộ ra trước khi xoá bất cứ thứ gì (wp1997)
-+    for p, loai in sorted(ung, key=lambda x: x[1] == "thuong" or tach_cho(x[0].name, bay_gio) is not None):
++    hong, xoa = [], []
++
++    def xet_xoa(ham, p, *them):     # xét khô đúng thứ tự tên; xoá thật để cuối, khi mọi mục đã xét xong (wp1997)
++        a_xet = argparse.Namespace(**{**vars(a), "ap_dung": False})
++        thu = BienNhan(a_xet)
++        ham(a_xet, thu, td, p, *them)
++        if a.ap_dung and any(m["trang_thai"] == "se_lam" or m["ma"] == "D8.lon" for m in thu.d["muc"]):
++            xoa.append((ham, p, them))
++        else:
++            bn.d["muc"] += thu.d["muc"]
++
+     for p, loai in ung:
          cho = tach_cho(p.name, bay_gio)
-+        if hong and (cho is not None or loai == "thuong"):
-+            break
          if cho is not None:
-             kieu, goc_ten, luc = cho
-             if kieu == "hong":
-@@ -769,7 +774,18 @@ def lenh_may(a, bn):
+@@ -765,11 +777,24 @@ def lenh_may(a, bn):
+             elif kieu == "cho":
+                 bn.them("thu_muc", p, "giu", ma="D8.cho_xoa", ghi_chu=f"chờ tới {(luc + CHO_XOA).strftime('%Y-%m-%dT%H:%M:%SZ')}")
+             else:
+-                xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p.parent / goc_ten)
++                xet_xoa(xu_ly_git, p, loai, giu, nhanh_n, wt, kho, p.parent / goc_ten)
          elif loai == "thuong":
-             xu_ly_thuong(a, bn, td, p, giu)
+-            xu_ly_thuong(a, bn, td, p, giu)
++            xet_xoa(xu_ly_thuong, p, giu)
          else:
 -            xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho)
 +            try:
@@ -41,10 +51,12 @@ index 68743b3..805dfe0 100644
 +                hong.append(str(p))
 +    if hong:     # kho hỏng có thể đang dùng chung đối tượng với mục sắp xoá: đổi tên thì lùi lại được, xoá thì không (#2167)
 +        raise Dung(3, f"{len(hong)} thư mục không đọc được nên lượt này không xoá gì: {hong[:5]}; sửa, chuyển đi hay ghi vào tệp --giu rồi chạy lại")
++    for ham, p, them in xoa:
++        ham(a, bn, td, p, *them)
      xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n)
      xu_ly_sao_luu_cu(a, bn, sao_luu)
  
-@@ -1086,15 +1102,34 @@ def main(argv=None) -> int:
+@@ -1086,15 +1111,37 @@ def main(argv=None) -> int:
      try:
          kiem_moi_truong()
          {"nhanh": lenh_nhanh, "pr": lenh_pr, "may": lenh_may}[a.lenh](a, bn)
@@ -56,12 +68,12 @@ index 68743b3..805dfe0 100644
 +        if a.lenh != "may" and not dung:
 +            raise
 +        ma, ly_do = (e.ma, e.ly_do) if dung else (3, f"{type(e).__name__}: {e}")
++        if a.lenh == "may" and bn.d["muc"]:     # lượt dừng giữa chừng có thể đã đổi tên hay xoá: để lại dấu trước, stderr có thể hỏng (wp1997)
++            bn.d["dung"] = {"ma": ma, "ly_do": ly_do}
++            ghi_bien_nhan(a, bn)
 +        if not dung:
 +            traceback.print_exc()
 +        print(f"DỪNG [{ma}]: {ly_do}", file=sys.stderr)
-+        if a.lenh == "may" and bn.d["muc"]:     # lượt dừng giữa chừng có thể đã đổi tên hay xoá: vẫn phải để lại dấu (wp1997)
-+            bn.d["dung"] = {"ma": ma, "ly_do": ly_do}
-+            ghi_bien_nhan(a, bn)
 +        return ma
 +    if not ghi_bien_nhan(a, bn):
 +        return 3
@@ -80,17 +92,20 @@ index 68743b3..805dfe0 100644
 +            Path(a.bien_nhan).write_text(ra, encoding="utf-8")
 +            return True
 +        except (OSError, UnicodeError) as ex:
-+            print(f"KHÔNG GHI ĐƯỢC BIÊN NHẬN {a.bien_nhan}: {ex}; nội dung ở stdout", file=sys.stderr)
++            loi = f"KHÔNG GHI ĐƯỢC BIÊN NHẬN {a.bien_nhan}: {ex}; nội dung ở stdout"
 +    sys.stdout.write(ra)
++    if a.bien_nhan:
++        sys.stdout.flush()
++        print(loi, file=sys.stderr)
 +    return not a.bien_nhan
  
  
  if __name__ == "__main__":
 diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
-index 16eb235..acadd17 100644
+index 16eb235..0bd6de7 100644
 --- a/ops/don_rac_test.py
 +++ b/ops/don_rac_test.py
-@@ -1604,6 +1604,75 @@ def r2162h_kho_chinh_hong():
+@@ -1604,6 +1604,96 @@ def r2162h_kho_chinh_hong():
          bang(rc == 3 and str(goc) in e, f"phải dừng và nêu --kho, rc={rc}: {e[-200:]}")
  
  
@@ -144,51 +159,70 @@ index 16eb235..acadd17 100644
 +@ca
 +def r1997c_dung_giua_chung_van_co_bien_nhan():
 +    """Sau khi đã đổi tên hay xoá mà lượt dừng, bằng `Dung` hay bằng lỗi lạ, thì biên nhận vẫn được ghi; tệp không ghi được thì in ra stdout."""
-+    for kieu in ("dung", "la", "khong_ghi_duoc"):
++    for kieu in ("dung", "la", "khong_ghi_duoc", "stderr_hong"):
 +        with kho() as k:
 +            goc, c1, h, con = _dung_1997(k)
 +            shutil.rmtree(h)
 +            ra = k.t / "stdout.txt"
-+            chen = {"dung": "def f(*a): raise m.Dung(3, 'gia')\nm.xu_ly_sao_luu_cu = f",
++            hong_err = "class E:\n    def write(s, x): raise OSError('err')\n    def flush(s): pass\nsys.stderr = E()\n"
++            chen = {"stderr_hong": hong_err + "def f(*a): raise ValueError('gia')\nm.xu_ly_sao_luu_cu = f",
++                    "dung": "def f(*a): raise m.Dung(3, 'gia')\nm.xu_ly_sao_luu_cu = f",
 +                    "la": "def f(*a): raise ValueError('gia')\nm.xu_ly_sao_luu_cu = f",
 +                    "khong_ghi_duoc": f"goc_ghi = m.Path.write_text\ndef f(p, *a, **kw):\n    if p.name.startswith('bn'): raise PermissionError('gia')\n"
 +                                      f"    return goc_ghi(p, *a, **kw)\nm.Path.write_text = f\nsys.stdout = open({str(ra)!r}, 'w', encoding='utf-8')"}[kieu]
-+            rc, d, e = chay_may(k, goc, ap=True, rc_mong=None, chen=chen, cho_sap=kieu == "la")
++            rc, d, e = chay_may(k, goc, ap=True, rc_mong=None, chen=chen, cho_sap=kieu in ("la", "stderr_hong"))
 +            if kieu == "khong_ghi_duoc":
 +                bang(d is None and ra.stat().st_size > 0, f"{kieu}: không in biên nhận ra stdout")
 +                d = json.loads(ra.read_text(encoding="utf-8"))
 +            else:
 +                bang(d is not None and "dung" in d and d["dung"]["ma"] == 3 and "gia" in d["dung"]["ly_do"], f"{kieu}: {d}")
-+            bang(rc == 3, f"{kieu}: rc={rc} {e[-200:]}")
++            bang(rc == 3 or kieu == "stderr_hong" and rc, f"{kieu}: rc={rc} {e[-200:]}")
 +            bang(tt(d, "thu_muc", c1) == ("da_lam", "D8.doi_ten") and not c1.exists() and len(d["muc"]) >= 4, f"{kieu}: {d['muc']}")
++
++
++@ca
++def r1997d_xet_dung_thu_tu_va_chi_xoa_khi_da_xet_het():
++    """Mục chờ xoá `b1` làm lượt dừng (tag chỉ có ở máy): mục đủ hạn xoá đứng trước còn nguyên, mục đứng sau chưa bị đụng.
++    Bỏ `b1` đi thì mọi thứ được xoá, sau khi mọi mục khác đã xét."""
++    with kho() as k:
++        goc, c1, h, con = _dung_1997(k)
++        shutil.rmtree(h)
++        b1 = dung_may(k, f"b1{DUOI_CU}", "x")[1]
++        g(b1, "tag", "-am", "x", "rieng"), lam_cu(b1)
++        rc, d, e = chay_may(k, goc, ap=True, rc_mong=None)
++        bang(all(con()), f"đã xoá trước khi xét hết: còn {con()}")
++        bang(rc == 3 and "chỉ có ở máy" in e and c1.exists() and b1.exists(), f"rc={rc} c1={c1.exists()} {e[-200:]}")
++        shutil.rmtree(b1)
++        rc, d, e = chay_may(k, goc, ap=True, rc_mong=None)
++        bang(rc == 0 and not any(con()) and not c1.exists(), f"rc={rc} còn {con()} {e[-200:]}")
++        ten = [Path(m["dich"]).name for m in d["muc"] if m["loai"] == "thu_muc"]
++        bang(sorted(ten) == sorted({*ten}) and ten.index("c1") < ten.index(f"a0{DUOI_CU}") < ten.index("t0"), f"{ten}")
 +
 +
  @ca
  def m13e_tuoi_24_gio():
      with kho() as k:
-@@ -3208,6 +3277,25 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+@@ -3208,6 +3298,23 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
      ("cho_nuot_loi_worktree_move", "don_rac", "        if rc != 0:\n            raise OSError(e.decode", "        if False:\n            raise OSError(e.decode", "m18b_loi_doi_ten_va_khoi_phuc"),
      ("cho_clone_khong_doi_ten", "don_rac", "        os.rename(p, dich)", "        pass", "m18a_doi_ten_cho_va_chay_kho"),
      ("cho_bo_ghi_chu_da_doi_ten", "don_rac", 'ghi_chu=f"đổi tên thành {dich.name}" if dich else ""', 'ghi_chu=""', "m18a_doi_ten_cho_va_chay_kho"),
-+    ('hong_dung_ngay', 'don_rac', '            except (Dung, OSError, UnicodeError) as ex:\n                if a.packet is not None:', '            except (Dung, OSError, UnicodeError) as ex:\n                if True:', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
-+    ('hong_khong_sap_thu_tu', 'don_rac', 'sorted(ung, key=lambda x: x[1] == "thuong" or tach_cho(x[0].name, bay_gio) is not None)', 'ung', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
-+    ('hong_thuong_di_truoc', 'don_rac', 'x[1] == "thuong" or tach_cho', 'tach_cho', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
-+    ('hong_cho_xoa_di_truoc', 'don_rac', 'x[1] == "thuong" or tach_cho(x[0].name, bay_gio) is not None)', 'x[1] == "thuong")', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
-+    ('hong_van_xoa_muc_sau', 'don_rac', '        if hong and (cho is not None or loai == "thuong"):', '        if False:', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
-+    ('hong_van_xoa_thuong', 'don_rac', '        if hong and (cho is not None or loai == "thuong"):', '        if hong and cho is not None:', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
-+    ('hong_van_xoa_cho', 'don_rac', '        if hong and (cho is not None or loai == "thuong"):', '        if hong and cho is None and loai == "thuong":', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
++    ('hong_dung_ngay', 'don_rac', '                if a.packet is not None:\n                    raise\n                if _giu', '                raise\n                if _giu', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
++    ('xoa_ngay_khi_xet', 'don_rac', 'if a.ap_dung and any(m["trang_thai"] == "se_lam" or m["ma"] == "D8.lon" for m in thu.d["muc"]):\n            xoa.append((ham, p, them))', 'if a.ap_dung and any(m["trang_thai"] == "se_lam" or m["ma"] == "D8.lon" for m in thu.d["muc"]):\n            ham(a, bn, td, p, *them)', 'r1997d_xet_dung_thu_tu_va_chi_xoa_khi_da_xet_het'),
++    ('xet_kho_bo_qua', 'don_rac', '        ham(a_xet, thu, td, p, *them)\n', '        thu.d["muc"].append({"trang_thai": "se_lam", "ma": None})\n', 'r1997d_xet_dung_thu_tu_va_chi_xoa_khi_da_xet_het'),
++    ('xoa_truoc_khi_chan', 'don_rac', '    if hong:     # kho', '    for ham, p, them in xoa:\n        ham(a, bn, td, p, *them)\n    xoa = []\n    if hong:     # kho', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
 +    ('hong_khong_dung_cuoi', 'don_rac', '    if hong:     # kho', '    if False:     # kho', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
 +    ('hong_khong_ghi_muc', 'don_rac', '                bn.them("thu_muc", p, "khong_do_duoc", ma="D8.doc_loi", ghi_chu=str(ex)[:300])\n', '', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
 +    ('hong_khong_neu_ten', 'don_rac', '{hong[:5]}; sửa', '; sửa', 'r1997a_thu_muc_hong_thi_doi_ten_tiep_nhung_khong_xoa'),
-+    ('hong_packet_cung_di_tiep', 'don_rac', '                if a.packet is not None:\n                    raise\n', '', 'm12f_git_loi_khong_phai_head_roi'),
++    ('hong_packet_cung_di_tiep', 'don_rac', '                if a.packet is not None:\n                    raise\n                if _giu', '                if _giu', 'm12f_git_loi_khong_phai_head_roi'),
 +    ('hong_bo_qua_giu', 'don_rac', 'if _giu_theo_danh_sach(giu, p) == "giu":', 'if False:', 'r1997b_neu_trong_giu_thi_khong_chan'),
 +    ('hong_giu_hong_khong_chan', 'don_rac', 'if _giu_theo_danh_sach(giu, p) == "giu":', 'if _giu_theo_danh_sach(giu, p):', 'r1997b_neu_trong_giu_thi_khong_chan'),
 +    ('dung_khong_bien_nhan', 'don_rac', 'if a.lenh == "may" and bn.d["muc"]:', 'if False:', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
 +    ('dung_bien_nhan_ca_khi_chua_lam', 'don_rac', 'if a.lenh == "may" and bn.d["muc"]:', 'if a.lenh == "may":', 'm12f_git_loi_khong_phai_head_roi'),
 +    ('dung_khong_ghi_ly_do', 'don_rac', '            bn.d["dung"] = {"ma": ma, "ly_do": ly_do}\n', '', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
++    ('dung_in_truoc_khi_ghi', 'don_rac', '            bn.d["dung"] = {"ma": ma, "ly_do": ly_do}\n', '            print("x", file=sys.stderr)\n            bn.d["dung"] = {"ma": ma, "ly_do": ly_do}\n', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
 +    ('loi_la_khong_bat', 'don_rac', '        if a.lenh != "may" and not dung:', '        if not dung:', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
 +    ('khong_ghi_duoc_ma_0', 'don_rac', '    return not a.bien_nhan\n', '    return True\n', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
-+    ('khong_ghi_duoc_khong_in', 'don_rac', '    sys.stdout.write(ra)\n    return not', '    a.bien_nhan or sys.stdout.write(ra)\n    return not', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
++    ('khong_ghi_duoc_khong_in', 'don_rac', '    sys.stdout.write(ra)\n    if a.bien_nhan:', '    a.bien_nhan or sys.stdout.write(ra)\n    if a.bien_nhan:', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
  )
  TU_KIEM = (   # (tên, tệp, gốc, thay, ca đích, hạng mong đợi)
      # Lỗi vô can không được tính là giết: chốt 24 giờ luôn chặn; dừng sau khi đã ghi biên nhận

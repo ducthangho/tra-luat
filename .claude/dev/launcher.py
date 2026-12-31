@@ -376,7 +376,7 @@ TY_LE_DOT_BIEN_TOI_THIEU_PHAN_MUOI = 7
 
 # Trạng thái CUỐI của một lượt chạy — `stop` không được ghi đè lên chúng.
 TRANG_THAI_KET_THUC = {"xong", "qua_han", "bi_ngat", "hong", "da_dung",
-                       "ghi_workspace", "khong_do_duoc_workspace"} | {"trust_tam_chua_go"}   # #1252 (Codex F4), wp1906
+                       "ghi_workspace", "khong_do_duoc_workspace"} | {"trust_tam_chua_go"} | {"mo_coi"}   # #1252 (Codex F4), wp1906, wp2175
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 # git@host:owner/repo.git  —  dạng kiểu scp, KHÔNG phải URL nên urlparse đọc sai
@@ -1983,6 +1983,45 @@ def _doc_so_trust(nha: Path) -> list[tuple[Path, dict | None]]:
             dung = False
         ra.append((d / ten, so if dung else None))
     return ra
+
+
+def _launcher_song(so: dict) -> bool | None:
+    """Trạng thái tiến trình launcher: True (sống), False (đã chết), None (không đo được)."""
+    pid = so.get("launcher_pid")
+    if type(pid) is not int or not (0 < pid < 2**31):
+        return None
+    khoa = so.get("launcher_khoa_danh_tinh")
+    if not isinstance(khoa, str) or not khoa:
+        return None
+    may, hien_may = so.get("launcher_may"), platform.node()
+    if not isinstance(may, str) or not may or not hien_may or may != hien_may:
+        return None
+    if platform.system() != "Linux":
+        return None
+    if re.fullmatch(r"linux:[0-9]+", khoa) is None:
+        return None
+    try:
+        noi_dung = Path(f"/proc/{pid}/stat").read_text(encoding="latin-1")
+    except (FileNotFoundError, ProcessLookupError):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except OSError:
+            return None
+        return None
+    except OSError:
+        return None
+    try:
+        sau = noi_dung[noi_dung.rindex(")") + 2:].split()
+        trang_thai, starttime = sau[0], sau[19]
+    except (ValueError, IndexError):
+        return None
+    if trang_thai == "Z":
+        return False
+    if f"linux:{starttime}" != khoa:
+        return False
+    return True
 
 
 def _launcher_da_chet(so: dict) -> bool:
@@ -3761,6 +3800,11 @@ def lenh_run(a) -> int:
         **_khoa_chup_som(bool(getattr(a, "chup_workspace", False)), None),   # F8 kiến trúc: mọi đường thoát sớm đủ khoá
         **(tam.so if tam else {}),
     }
+    _lpid = os.getpid()
+    _lkhoa = _khoa_danh_tinh(_lpid)
+    ban_ghi.update(launcher_pid=_lpid, launcher_khoa_danh_tinh=_lkhoa, launcher_may=platform.node())
+    if _lkhoa is None:
+        ban_ghi["launcher_khoa_thieu_ly_do"] = "khong doc duoc khoa danh tinh launcher"
     if tam: tam.luot = (thu_muc, khoa_ky)   # noqa: E701
     co_kq = any(_CHO_GIU_KET_QUA in str(x) for x in a.lenh)   # #1695 (1a)/(1d): bốn khoá vào bản ghi TỪ lúc thay chỗ giữ
     if co_kq:
@@ -4072,8 +4116,8 @@ def lenh_run(a) -> int:
     # sổ nói lượt chạy kết thúc bình thường trong khi thực tế nó bị dừng.
     ctx["hoan"] = True
     so_moi = _doc_so(thu_muc) or {}
-    if so_moi.get("trang_thai") == "da_dung":
-        ban_ghi["trang_thai"] = "da_dung"
+    if so_moi.get("trang_thai") in ("da_dung", "mo_coi"):
+        ban_ghi["trang_thai"] = so_moi["trang_thai"]
         ban_ghi["ly_do_dung"] = so_moi.get("ly_do_dung") or ban_ghi.get("ly_do_dung")
     else:
         # "xong" nghĩa là CHẠY HẾT. Bản trước để Ctrl-C rơi vào nhánh này: lượt
@@ -4195,6 +4239,8 @@ def lenh_status(a) -> int:
         so = _doc_so(thu_muc)
         if so is None:
             raise Chan(MA_THAM_SO, f"so luot chay hong: {thu_muc}")
+        if so.get("trang_thai") == "dang_chay":
+            so = {**so, "launcher_song": _launcher_song(so)}
         _in_an_toan(_json_an_toan(so, indent=2))   # #1252 F7: không để stdout thay byte lạ bằng "?"
         return MA_OK
     ds = []
@@ -4205,9 +4251,12 @@ def lenh_status(a) -> int:
                 continue
             so = _doc_so(p)
             if so:
-                ds.append({k: so.get(k) for k in
-                           ("short_id", "ten", "trang_thai", "ma_thoat", "bat_dau_utc",
-                            "thoi_luong_giay", "stdout_byte", "stderr_byte")})
+                muc = {k: so.get(k) for k in
+                       ("short_id", "ten", "trang_thai", "ma_thoat", "bat_dau_utc",
+                        "thoi_luong_giay", "stdout_byte", "stderr_byte")}
+                if so.get("trang_thai") == "dang_chay":
+                    muc["launcher_song"] = _launcher_song(so)
+                ds.append(muc)
             elif (p / "run.json").exists():
                 # Sổ hỏng mà im lặng bỏ qua là fail-open: danh sách rỗng trông
                 # hệt như "không có lượt nào". Nói ra, và trả mã khác 0.
@@ -4226,6 +4275,7 @@ def lenh_stop(a) -> int:
     if so is None:
         raise Chan(MA_THAM_SO, f"so luot chay hong: {thu_muc}")
     pid, khoa = so.get("pid"), so.get("khoa_danh_tinh")
+    song = _launcher_song(so) if so.get("trang_thai") == "dang_chay" else None
     if not pid:
         raise Chan(MA_THAM_SO, "so khong co pid")
     if khoa is None:
@@ -4246,10 +4296,13 @@ def lenh_stop(a) -> int:
         print(f"KET LUAN  : luot chay da ket thuc tu truoc "
               f"(trang_thai={so['trang_thai']}); {ket.mo_ta}")
     else:
-        so.update(trang_thai="da_dung", ly_do_dung=ket.mo_ta,
+        mo_coi = song is False
+        tt = "mo_coi" if mo_coi else "da_dung"
+        ly_do = ("launcher mat truoc khi chot so; " + ket.mo_ta) if mo_coi else ket.mo_ta
+        so.update(trang_thai=tt, ly_do_dung=ly_do,
                   giet_tron_ven=ket.tron_ven, ket_thuc_utc=_bay_gio().isoformat())
         _ghi_so(thu_muc, so)
-        print(f"KET LUAN  : {ket.mo_ta}")
+        print(f"KET LUAN  : {ly_do}")
     if ket.tron_ven:
         return MA_OK
     # TỪ CHỐI giết (10) KHÁC đã-giết-mà-chưa-trọn-vẹn (125). Bản trước trả 10 cho

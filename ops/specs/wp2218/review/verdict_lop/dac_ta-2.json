@@ -1,0 +1,101 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2218",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "489ee15150aedbeb988e955ab2289e6c1d5902bf6813cbef8ce3c50b3d6ee846",
+  "luc": "2026-12-31T10:58:59Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2218/review/rv2/VERDICT.md (sha256 043c0231aca4006672b41f31047afad1538a9223a25527ee1e9f7cc3bbb88028; launcher run 8048b71e tren Desktop, rc 0)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-01",
+      "class_slug": "khuon-goi-deepseek-bo-sot",
+      "muc": "P3"
+    },
+    {
+      "id": "F-02",
+      "class_slug": "tieu-chi-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F-03",
+      "class_slug": "khong-neo-ban-sao-script",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khuon-goi-deepseek-bo-sot",
+      "finding_ids": [
+        "F-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tieu-chi-xanh-gia",
+      "finding_ids": [
+        "F-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "khong-neo-ban-sao-script",
+      "finding_ids": [
+        "F-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tuan-thu-soan-spec-l7-e-code",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ten-bo-danh-tinh-adr0071",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F-01",
+      "class_slug": "khuon-goi-deepseek-bo-sot",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp2218-r2.md:101-103 khai đủ dạng bỏ sót nhưng nói vỏ shell không bị chặn và không khai agent thì ghi local_process; trái launcher.py:214,267-270 và GOI_AGENT_DA_NEN.md:627 (VO_SHELL gồm env bị chặn mã 2 nếu thiếu --agent)."
+    },
+    {
+      "finding_id_truoc": "F-02",
+      "class_slug": "tieu-chi-xanh-gia",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A2/A5 đã sạch, nhưng A1 (wp2218-r2.md:78,82) theo fixture hai bản ở root và ws cộng 'như t08' làm ds_resolve_theo_hint_khong_theo_con sống (đo Python ra True khi ws có tệp); A3 bỏ not so_ghi dù giàn giả mock _ghi_so/_phong trong RAM (launcher_agy_run_test.py:55,65)."
+    },
+    {
+      "finding_id_truoc": "F-03",
+      "class_slug": "khong-neo-ban-sao-script",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "M5 (wp2218-r2.md:74-75) đã khai đúng, nhưng chua_do_duoc (wp2218-r2.md:138) thêm rằng head và worktree_sach cho biết cây nào đã chạy; launcher.py:2394-2408 chỉ đo workspace, không đo kho chứa launcher."
+    },
+    {
+      "finding_id_truoc": "F-04",
+      "class_slug": "tuan-thu-soan-spec-l7-e-code",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp2218-r2.md:29-31 gắn mã E2 ở các câu chờ duyệt, dòng 108 ghi rõ Không chạm E4 không chạm E5, dòng 130-131 đủ gói mang theo của E3; không còn câu chờ chủ kho khác."
+    },
+    {
+      "finding_id_truoc": "F-05",
+      "class_slug": "ten-bo-danh-tinh-adr0071",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp2218-r2.md:13 sửa thành bộ ba provider, execution_surface, transport của ADR-0071 điều a (không ghi model_family); kiểm các dòng 67, 73, 82, 86, 99 nhất quán."
+    }
+  ]
+}

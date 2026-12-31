@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2218",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "1ef069192a34c83cce9934a57267cf9257ec0889d1d074a4edf4317b0cc8559c",
+  "luc": "2026-12-31T10:49:19Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp2218/review/rv1/VERDICT.md (sha256 4c6a5f9331ebdeee82f279dbc3047f468d292b36212b2796e056da6ad720b7f2; launcher run 2328965c tren Desktop, rc 0)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F-01",
+      "class_slug": "khuon-goi-deepseek-bo-sot",
+      "muc": "P2"
+    },
+    {
+      "id": "F-02",
+      "class_slug": "tieu-chi-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F-03",
+      "class_slug": "khong-neo-ban-sao-script",
+      "muc": "P3"
+    },
+    {
+      "id": "F-04",
+      "class_slug": "tuan-thu-soan-spec-l7-e-code",
+      "muc": "P3"
+    },
+    {
+      "id": "F-05",
+      "class_slug": "ten-bo-danh-tinh-adr0071",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khuon-goi-deepseek-bo-sot",
+      "finding_ids": [
+        "F-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tieu-chi-xanh-gia",
+      "finding_ids": [
+        "F-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "khong-neo-ban-sao-script",
+      "finding_ids": [
+        "F-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tuan-thu-soan-spec-l7-e-code",
+      "finding_ids": [
+        "F-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ten-bo-danh-tinh-adr0071",
+      "finding_ids": [
+        "F-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -56,8 +56,8 @@ thay_the_cho: []
 leased_at_utc: '2026-12-31T10:53:32Z'
 heartbeat_at: '2026-12-31T10:53:32Z'
 heartbeat_required_minutes: 360
-lease_until: '2026-12-31T18:53:32Z'
-lease_expires_at_utc: '2026-12-31T18:53:32Z'
+lease_until: '2026-12-31T16:50:38Z'
+lease_expires_at_utc: '2026-12-31T16:50:38Z'
 packet_attempt: 1
 windows: required
 requires_live: false
@@ -87,3 +87,7 @@ land_obligations:
 - M8, dọn hai đợt, nhả lease sau đợt 1, D10 và kiểm đóng
 - Lưu CI hậu merge dù miễn, xử lý đỏ. Không nhập nhánh đặc tả hay lease.
 pham_vi_e: E5, chủ kho duyệt riêng. Không E4.
+thu_hoi_bang_rut_han:
+  ly_do: 'PR #2221 đã merge vào master (c1a018839ce381536be8330ded708785b876ce40); packet đã land mã, chủ kho giao nhả lease sau merge'
+  han_cu: '2026-12-31T18:53:32Z'
+  han_moi: '2026-12-31T16:50:38Z'

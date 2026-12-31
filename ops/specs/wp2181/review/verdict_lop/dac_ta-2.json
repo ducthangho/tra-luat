@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2181",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "e1448cdca16d9a1b297a50b0552b0caedc4d81050e0e4cd3e77e15467edad935",
+  "luc": "2026-12-31T02:12:26Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2181 dac_ta luot 2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên T, bốn phản chứng r1 cho 0 lượt giết, 3 VẪN XANH do ca thật đã ra khỏi sổ lồng và 1 TÍN DỤNG GIẢ từ _nem2181, rc bộ chia mảnh 1. A3 nguyên văn cho 7/7 lỗi giàn là tín dụng giả. A2 giết đủ 17 t2181_*."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "A2 nguyên văn đạt 87/87 và 56 ID, rc 0. Lặp t2181_vang_bo_dich thay t2181_vang_bo_doi_chung bị bác cả khi chạy thu nhỏ và phát lại log thật. A3 mới (đặc tả dòng 188–203) vẫn báo ĐẠT, đúng cột T · 11 dòng · rc 1 khi _Pha.items giữ tên nhưng dùng thân thu_gian_boqua thay thu_gian_sap và thu_gian_khong_do thay thu_gian_chi_dot_bien. Chỉ còn 5/7 kiểu lỗi giàn. So chéo 110 phép thay một dòng giữ tên trên T thấy 4 trường hợp lọt thuộc hai cặp ấy."
+    }
+  ]
+}

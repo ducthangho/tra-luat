@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
-index ba54545388589a7665eac8d19b59bfffec3cd701..e2995a4da8e79dbc5903d867d16bf61e261e97ca 100644
+index ba54545388589a7665eac8d19b59bfffec3cd701..09df15470ff56d7ff64b0bfd33b3b6d031f3e7ff 100644
 --- a/.claude/dev/packet_loop_test.py
 +++ b/.claude/dev/packet_loop_test.py
 @@ -3991,7 +3991,7 @@ MUTANTS = {
@@ -122,7 +122,7 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..e2995a4da8e79dbc5903d867d16bf61e
          ("bo_dau", "            if _DS_DAU: " + "ket[ten]", "            if False: ket[ten]"), ("dau_chi_khi_do", "            if _DS_DAU: " + "ket[ten]", "            if _DS_DAU and ket.get(ten) is not None: ket[ten]"),
          ("dau_khong_xoa", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', '_DS_DAU, ([] if _DS_DAU is None else _DS_DAU) if ten.startswith("ds1899_") else None'), ("khong_tra_lai", "            _DS_DAU " + "= cu_ds\n", "            pass\n"), ("canh_moi_ho", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', "_DS_DAU, []"),
          ("doi_chung_ve_cli", "        return DOI_CHUNG_" + "KHONG_CLI\n", "        return DOI_CHUNG_DOCTRINE\n"),
-@@ -23379,5 +23384,243 @@ MUTANTS.update({"t2188_" + t: (a, b, ["trung2188_" + ca]) for t, a, b, ca in [
+@@ -23379,5 +23384,245 @@ MUTANTS.update({"t2188_" + t: (a, b, ["trung2188_" + ca]) for t, a, b, ca in [
  MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2188_")}
  # --- hết #2188 -----------------------------------------------------------------------------------------------------------------
  
@@ -190,7 +190,7 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..e2995a4da8e79dbc5903d867d16bf61e
 +        except Exception as ex:
 +            co = [type(ex), *(None if x is None else type(x) for x in (ex.__cause__, ex.__context__))] if str(ex) == "x" else ex
 +        if co != khai:
-+            raise CliSapDo(f"giàn cham2181: kiểu ném {i} ra {co!r}, khai {khai}")
++            raise CliSapDo(f"giàn cham2181: kiểu ném {i} ra {co!r}, khai {[x and x.__name__ for x in khai]}")
 +    ho = ("thuong", "cong_b4_x", "cong_d2b_x", "cong_c_k4v_x", "sr1985_x", "wp1174_x", "ds1899_x", "r1187_x", *sorted(WINDOWS_ONLY))
 +    _doi2181(WINDOWS_ONLY, {"luong_canonical_chay_that"}, "tên ca được bỏ qua mà không cần OSError")
 +    goc = CASES
@@ -309,9 +309,11 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..e2995a4da8e79dbc5903d867d16bf61e
 +            sys.modules.pop(__name__, None)
 +    ra = ra.getvalue().splitlines()
 +    dong = [d for d in ra if any(f" {k}" in d for k in bang)]
-+    if ("nền: 5/5 đạt · BỎ QUA: 0" not in ra or any(not d.startswith("  ok  ") and "KHÔNG CÓ trong kết quả" not in d for d in dong)
-+            or any("_lanh: " in d for d in dong)):
-+        raise CliSapDo("giàn cham2181: ca giả không cho kết cục đã khai: " + " / ".join(ra)[:900])
++    nen = "nền: 5/5 đạt · BỎ QUA: 0"
++    la = [d for d in ra if (d.startswith("nền: ") and d != nen) or ((d in dong or d.startswith("  ĐỎ  ")) and not d.startswith("  ok  ")
++                                                                      and ("KHÔNG CÓ trong kết quả" not in d or "_lanh: " in d))]
++    if la or nen not in ra:   # nêu dòng lạ đầu tiên, để mỗi kiểu hỏng giàn ra một lý do riêng
++        raise CliSapDo(f"giàn cham2181: dòng ngoài dự kiến: {(la or ['không có dòng nền'])[0].strip()}")
 +    _doi2181((rc, so_loi, dong), (1, sum(len(v) for _, v in bang.values()), mong), "một lượt đủ hai loại đột biến")
 +
 +

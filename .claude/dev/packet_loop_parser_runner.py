@@ -12,8 +12,10 @@ import errno
 import hashlib
 import json
 import math
+import ntpath
 import os
 import platform
+import posixpath
 import queue
 import re
 import socket
@@ -69,16 +71,20 @@ def opened(path, access, share, mode=3, flags=0x02200000):
 def shut(handle):
     """Close one reference. True only when the OS itself says that it closed."""
     return bool(K.CloseHandle(handle)) if WINDOWS else os.close(handle) is None
+def let(handle):
+    """Close a reference that is on no list: the OS's own no is a failure of the step that held it, never passed over."""
+    ok(shut(handle))
 def bounded(limit, step):
     """Run one OS call that may stall off the calling thread and wait for it no longer than `limit`. True only when it has completed by then: a call that was merely started in time, or failed, is no completion."""
     done = []
     def run():
         with contextlib.suppress(OSError, ValueError):
-            done.append((step(),))
+            step()
+            done.append(now())
     worker = threading.Thread(target=run, daemon=True)
     worker.start()
     worker.join(max(0.0, limit - now()))
-    return bool(done)
+    return bool(done) and done[0] < limit
 def identity(handle):
     """Volume and file ID of an open object, in the encoding the wrapper and the stage module already use."""
     if WINDOWS:
@@ -93,20 +99,58 @@ def plain(handle):
         return stat.S_ISDIR(os.fstat(handle).st_mode)
     tag = ctypes.create_string_buffer(8)  # FILE_ATTRIBUTE_TAG_INFO: the attributes come first.
     return bool(K.GetFileInformationByHandleEx(handle, 9, tag, 8)) and struct.unpack_from("<L", tag)[0] & 0x410 == 0x10
-def created(path, access=0x80, share=7):
-    """A new plain directory, held from its creation: the publication directory, the run region and every stage are made here and nowhere else. Windows gets the reference from the creating call itself, so no name is opened a second time to learn what was made. POSIX has no such call: the parent is held first and must be this principal's alone to write, the directory is made and then opened through that held parent, and so nothing else can put another object at the name in between. What cannot be shown is refused before anything is issued; whatever a failed attempt made stays where it is, for controlled recovery."""
+_STATES, _UNISSUED = [], []
+is_held = lambda h: any(h in (s.get("kept"), s.get("stage"), s.get("dir"), s.get("held"), *(s.get("members") or {}).values()) for s in _STATES)
+def unwind(handle, exc):
+    try:
+        let(handle)
+    except BaseException as c_exc:
+        raise OSError(f"{exc}; close failed: {c_exc}") from exc
+def with_state(fn):
+    def wrapped(state, request):
+        _STATES.append(state)
+        try:
+            return fn(state, request)
+        finally:
+            _STATES.pop()
+    return wrapped
+def unissued(fn):
+    def wrapped(*a, **kw):
+        _UNISSUED.append(box := [])
+        try:
+            return fn(*a, **kw)
+        except BaseException as exc:
+            _ = box and unwind(box.pop(), exc)
+            raise
+        finally:
+            _UNISSUED.pop()
+    return wrapped
+@unissued
+def created(path, access=0x80, share=7, parent_id=None):
     if WINDOWS:
-        handle = opened(path, access, share, 1, 0x03200010)  # CREATE_NEW of a directory: FILE_ATTRIBUTE_DIRECTORY with backup and POSIX semantics. An existing name fails the call.
+        above = opened_as(os.path.dirname(path), 0x81, 3, parent_id, "the parent is not the object its creator holds") if parent_id else None
+        try:
+            _UNISSUED[-1].append(handle := opened(path, access, share, 1, 0x03200010))
+        except BaseException as exc:
+            _ = above and unwind(above, exc)
+            raise
+        else:
+            if above:
+                let(above)
     else:
         parent = os.open(os.path.dirname(path), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
         try:
+            if parent_id and identity(parent) != parent_id:
+                raise OSError("the parent is not the object its creator holds")
             owner = os.fstat(parent)
             if owner.st_uid != os.geteuid() or owner.st_mode & 0o022:
                 raise OSError("exclusive creation cannot be shown: the held parent is not this principal's alone to write")
             os.mkdir(os.path.basename(path), 0o755, dir_fd=parent)
-            handle = os.open(os.path.basename(path), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent)
-        finally:
-            os.close(parent)
+            _UNISSUED[-1].append(handle := os.open(os.path.basename(path), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent))
+        except BaseException as exc:
+            unwind(parent, exc)
+            raise
+        os.close(parent)
     if not plain(handle):
         raise OSError("the directory was not created as a plain directory")
     return handle
@@ -123,30 +167,65 @@ def token_sid(kind, process=None):
     """A SID from a process token, read through the OS: kind 1 is the user, 25 the mandatory integrity label."""
     api, token, size, text = ctypes.WinDLL("advapi32", use_last_error=True), H(), D(), ctypes.c_wchar_p()
     ok(api.OpenProcessToken(H(process or K.GetCurrentProcess()), 8, ctypes.byref(token)))
-    api.GetTokenInformation(token, kind, None, 0, ctypes.byref(size))
-    data = ctypes.create_string_buffer(size.value)
-    ok(api.GetTokenInformation(token, kind, data, size, ctypes.byref(size)))
-    ok(api.ConvertSidToStringSidW(ctypes.c_void_p.from_buffer(data), ctypes.byref(text)))
+    try:
+        api.GetTokenInformation(token, kind, None, 0, ctypes.byref(size))
+        data = ctypes.create_string_buffer(size.value)
+        ok(api.GetTokenInformation(token, kind, data, size, ctypes.byref(size)))
+        ok(api.ConvertSidToStringSidW(ctypes.c_void_p.from_buffer(data), ctypes.byref(text)))
+    finally:
+        let(token.value)
     return text.value
 def lower(process, level=LOW):
-    """Drop a Windows process token to a lower integrity level. The controller does it to every lowered role while that is still suspended: the OS then denies the role every write-up from its first instruction. A reader is dropped once more, to Untrusted, once it has loaded. False when the OS did not apply it."""
+    """Drop a Windows process token to a lower integrity level. The controller does it to every lowered role while that is still suspended: the OS then denies the role every write-up from its first instruction. A reader is dropped once more, to Untrusted, once it has loaded. False when the OS did not apply it, or did not close the token again."""
     api, token, sid = ctypes.WinDLL("advapi32", use_last_error=True), H(), ctypes.c_void_p()
     label = api.ConvertStringSidToSidW(level, ctypes.byref(sid)) and struct.pack("PLL", sid.value, 0x20, 0)  # TOKEN_MANDATORY_LABEL: the SID with SE_GROUP_INTEGRITY.
-    return bool(label and api.OpenProcessToken(H(process), 0x88, ctypes.byref(token)) and api.SetTokenInformation(token, 25, label, len(label)))  # TOKEN_ADJUST_DEFAULT | TOKEN_QUERY
+    if not (label and api.OpenProcessToken(H(process), 0x88, ctypes.byref(token))):  # TOKEN_ADJUST_DEFAULT | TOKEN_QUERY
+        return False
+    done = api.SetTokenInformation(token, 25, label, len(label))
+    return bool(shut(token.value) and done)
 def labelled(handle, level=LOW):
     """Give a directory this launcher created and holds (with WRITE_OWNER) a low mandatory label, inherited by everything made below it: the one place a role of that level may write (the run region: Low, the worker and not the readers). Set on the held handle itself by the kernel's own call, which needs no right but WRITE_OWNER, reads nothing back and opens no name. False when the OS did not apply it; no other object's rights are touched."""
     api, descriptor = ctypes.WinDLL("advapi32", use_last_error=True), ctypes.c_void_p()
     parsed = api.ConvertStringSecurityDescriptorToSecurityDescriptorW(f"S:(ML;OICI;NW;;;{level})", 1, ctypes.byref(descriptor), None)
     return bool(parsed and api.SetKernelObjectSecurity(H(handle), 0x10, descriptor))  # LABEL_SECURITY_INFORMATION, with the label ACE of the parsed descriptor.
-def proven(handle, expected, what):
-    """Custody continues only on the object itself: an open handle must be the object that was issued, sealed or held."""
+def proven(handle, expected, what, own=None):
+    try:
+        return handle if identity(handle) == expected else (_ for _ in ()).throw(OSError(what))
+    except BaseException as exc:
+        _ = (not is_held(handle) if own is None else own) and unwind(handle, exc)
+        raise
+def guard_opened_as(fn):
+    max_ln = max(ln for _, _, ln in fn.__code__.co_lines() if ln)
+    def wrapped(*a, **kw):
+        called, seen, orig = [], [], globals()["shut"]
+        globals()["shut"] = lambda h: (called.append(h), seen.append(r := orig(h)), r)[2]
+        try:
+            return fn(*a, **kw)
+        except BaseException as exc:
+            globals()["shut"], tb = orig, exc.__traceback__
+            while tb and tb.tb_frame.f_code is not fn.__code__:
+                tb = tb.tb_next
+            if called and (not seen or not seen[0]):
+                raise OSError(f"{a[4] if len(a) > 4 else kw.get('what', exc)}; close failed: {exc}") from exc
+            _ = not called and tb and "handle" in tb.tb_frame.f_locals and tb.tb_lineno < max_ln - 1 and unwind(tb.tb_frame.f_locals["handle"], exc)
+            raise
+        finally:
+            globals()["shut"] = orig
+    return wrapped
+@guard_opened_as
+def opened_as(path, access, share, expected, what):
+    handle = opened(path, access, share)
     if identity(handle) != expected:
+        shut(handle)
         raise OSError(what)
     return handle
-def dispose(handle):
-    """Delete the object behind a Windows handle that has delete access, by handle and never by name, then close it. On POSIX the caller has already unlinked the names that were this object."""
-    if WINDOWS and not K.SetFileInformationByHandle(handle, 21, struct.pack("<L", 3), 4):  # FileDispositionInfoEx: delete with POSIX semantics. Else the classic disposition.
-        ok(K.SetFileInformationByHandle(handle, 4, b"\1", 1))
+def dispose(handle, own=None):
+    try:
+        if WINDOWS and not K.SetFileInformationByHandle(handle, 21, struct.pack("<L", 3), 4):
+            ok(K.SetFileInformationByHandle(handle, 4, b"\1", 1))
+    except BaseException as exc:
+        _ = (not is_held(handle) if own is None else own) and unwind(handle, exc)
+        raise
     ok(shut(handle))  # The classic disposition takes effect with this close: one that failed affirms nothing.
 def admin_only(target, extra=()):
     """Mockable OS observation: may only the administrator (plus `extra` Windows trustees) change this object?"""
@@ -180,7 +259,7 @@ def profile(config, pinned):
         name, serial, held = ctypes.create_unicode_buffer(64), D(), opened(store, 0x80, 7)
         ok(K.GetVolumeInformationByHandleW(H(held), None, 0, ctypes.byref(serial), None, None, name, 64))  # Asked of the store's own handle: the volume that actually holds the region answers, also behind a mount point or junction.
         volume, who = f"{name.value}:{serial.value:08X}:{K.GetDriveTypeW(Path(store).anchor)}", token_sid(1)  # Drive type 3 is a fixed local disk.
-        shut(held)
+        let(held)
     else:
         device, who = os.stat(store).st_dev, f"uid:{os.geteuid()}"
         kinds = {row.split()[2]: row.split(" - ")[1].split()[0] for row in Path("/proc/self/mountinfo").read_text().splitlines()}
@@ -311,12 +390,70 @@ def strict_json(data):
     def refuse(constant):
         raise ValueError(f"not a JSON number: {constant}")
     return json.loads(bytes(data).decode("utf-8"), object_pairs_hook=pairs, parse_constant=refuse)
+def wrapper_word(data):
+    """The receipt inside its own sealed bytes: an object, read strictly, or an empty one."""
+    try:
+        return seen if isinstance(seen := strict_json(data), dict) else {}
+    except (RecursionError, ValueError):
+        return {}
+TEXT, WHOLE, NUMBER = lambda value: isinstance(value, str) and value != "", lambda value: type(value) is int, lambda value: type(value) in (int, float) and abs(value) < 1e15  # A mark on a clock: a number that is not finite, or an integer no float can hold, is none.
+ID = lambda value, windows=None: isinstance(value, str) and re.fullmatch(f"[0-9A-F]{{{48 if (WINDOWS if windows is None else windows) else 32}}}", value) is not None  # As `identity` writes it: 16 bytes on POSIX, 24 on Windows.
+PID = lambda value, windows=None: WHOLE(value) and value > 0 and (value < (1 << 32) or not (WINDOWS if windows is None else bool(windows)))
+HASH, HEX, LIST = lambda value: isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) is not None, lambda value: isinstance(value, str) and re.fullmatch("(?:[0-9a-f]{2})+", value) is not None, lambda value: isinstance(value, list)
+def exactly(*wanted):
+    """One of these very values, of the same type."""
+    return lambda value: any(type(value) is type(want) and value == want for want in wanted)
+def maybe(test):
+    return lambda value, windows=None: value is None or (test(value, windows) if test is ID else test(value))
+# The forms of everything that is said on a channel, member by member. What a run says is taken only when it has exactly the members of its form, each with a value of the kind a working step gives; one more, one less or another kind, an `error` included, is no step of a healthy run.
+REQUESTS = {  # By the wrapper, on its one channel; each with its `op` and `seq`.
+    "hello": dict(nonce=TEXT), "stage": dict(path=TEXT, parent=ID), "seal": dict(identity=ID, ledger=HASH), "release": dict(identity=ID, ledger=maybe(HASH), cutoff=NUMBER),
+    "publish": dict(data=lambda value: isinstance(value, str) and re.fullmatch("(?:[0-9A-Fa-f]{2})+", value) is not None, cutoff=NUMBER), "abandon": dict(cutoff=maybe(NUMBER))}
+ANSWERS = {  # By a role, to the request it was asked; each with its `seq`. More than one form: the step has more than one good end.
+    "loaded": [dict(pid=lambda value: WHOLE(value) and 0 < value < (1 << 32))], "enter": [dict(pid=lambda value: WHOLE(value) and value > 0, rights=LIST, principal=TEXT)], "ready": [dict(role=TEXT, pid=PID, wrote=maybe(exactly(True)), denied=maybe(LIST))],
+    "stage": [dict(path=TEXT, identity=ID)], "seal-stage": [dict(custody=exactly("sealed"), identity=ID, members=lambda value: WHOLE(value) and value > 0, inventory=HASH)], "release": [dict(custody=exactly("gone"), identity=ID, inventory=maybe(HASH))],
+    "seal": [dict(id=ID, sha256=HASH, dir=ID, ms=lambda value: LIST(value) and all(WHOLE(part) for part in value))], "give": [dict(handle=maybe(lambda value: WHOLE(value) and value > 0), to=PID)], "adopt": [dict(id=maybe(ID), pid=PID)], "held": [dict(id=ID, pid=PID)], "install": [dict(installed=exactly(True))], "read": [dict(id=exactly(None), sha256=exactly(None)), dict(id=ID, sha256=HASH)], "read:observer": [dict(id=ID, sha256=HASH, hex=HEX)],
+    "revoke": [dict(revoked=exactly(True), id=ID), dict(revoked=exactly(False))], "close": [dict(refs=LIST, object=exactly("none", "held", "gone"), made=maybe(ID), closed=LIST)], "absent": [dict(path=TEXT, absent=exactly(True), note=TEXT)], "holding": [dict(holding=LIST, free=LIST, probes=LIST)]}
+RECORDS = {  # By the controller itself: a record of its own, or the end of a role as it saw it.
+    "claim": dict(fresh=exactly(True)), "ready": dict(fine=exactly(True), owned=exactly(True), readers=TEXT), "handoff": dict(role=TEXT, refused=PID), "permit": {}, "abandon": {}, "recovery": dict(outcome=TEXT, left_ms=WHOLE), "released": dict(refs=LIST, closed=LIST)}
+STOPPED = dict(gone=exactly(True), running=WHOLE, holding=maybe(LIST), released=LIST)
+def shaped(said, form, windows=None, **more):
+    """Is this message of exactly this form?"""
+    form = dict(form, **more)
+    return isinstance(said, dict) and set(said) == set(form) and all(test(said[key], windows) if test.__code__.co_argcount == 2 else test(said[key]) for key, test in form.items())
+def asked_well(request):
+    """A request of the wrapper in the form of its kind."""
+    op = request.get("op") if isinstance(request, dict) else None
+    return isinstance(op, str) and op in REQUESTS and shaped(request, REQUESTS[op], op=TEXT, seq=WHOLE)
+def in_turn(request, count, asked, cutoff):
+    """Does this request also say what the ones before it settled? Its own number on the channel, the stage that was issued and the ledger that was sealed (`asked`: the custodian's last answers), and the one cutoff once it was named."""
+    issued, sealed = asked.get("stage") or {}, asked.get("seal-stage") or {}
+    return request["seq"] == count and ("cutoff" not in request or cutoff is None or request["cutoff"] == cutoff) and ("identity" not in request or request["identity"] == issued.get("identity")) and (request["op"] != "release" or not sealed or request["ledger"] == sealed.get("inventory"))
+def answered_well(op, reply, role=None, windows=None):
+    """In a form of this question; where a role is asked for more than the others are, in its own."""
+    return any(shaped(reply, form, windows, seq=lambda value: WHOLE(value) and value > 0) for form in ANSWERS.get(f"{op}:{role}") or ANSWERS.get(op, ()))
+def recorded_well(note, windows=None):
+    """One record of the trace: the controller's own, or what a role answered; an answer that never came is recorded as none, and what that means is for the place where it is missing."""
+    event, common = note.get("event") if isinstance(note, dict) else None, dict(event=TEXT, n=WHOLE, at=NUMBER)
+    if isinstance(event, str) and event in RECORDS and ("role" not in note or event == "handoff"):
+        return shaped(note, RECORDS[event], windows, **common)
+    return TEXT(event) and shaped(note, dict(role=TEXT, reply=lambda reply: shaped(reply, STOPPED, windows) if event == "stopped" else reply is None or answered_well(event, reply, note.get("role"), windows)), windows, **common)
+def signal(role, line, holds=(), seen=(), sent=None, answered=0):
+    """What an actor says unasked: the wrapper's exit once, from the provisioner alone, or a granted fixture hold of its open request entered then ended."""
+    (name, value), *more = line.items()
+    if more or name in seen:
+        return False
+    if role == "namespace" and name == "exit":
+        return WHOLE(value)
+    kind, _, rest = name.partition(":")
+    found = rest.isascii() and (kind == "mark" and re.fullmatch(rf"({role}\.([a-z-]+))#([1-9]\d*)", rest) or kind == "done" and re.fullmatch(rf"({role}\.([a-z-]+))#([1-9]\d*)", rest))
+    op = (sent or {}).get(int(found[3])) if found and NUMBER(value) and found[1] in holds else None
+    if not op or int(found[3]) != answered + 1 or found[2] not in (op, *(["ack"] * (op == "install")), *(["verify"] * (op == "read"))):
+        return False
+    return not any(f"done:{k[5:]}" not in seen for k in seen if k.startswith("mark:")) and (found[2] != op or f"mark:{role}.{'ack' if op == 'install' else 'verify'}#{found[3]}" not in seen) if kind == "mark" else f"mark:{rest}" in seen
 def payload_run(data):
     """The run a receipt names at the root of its own sealed bytes, or None."""
-    try:
-        return strict_json(data).get("run_id")
-    except (AttributeError, RecursionError, ValueError):
-        return None
+    return wrapper_word(data).get("run_id")
 def settling_line(st):
     E = st.get("E") or {}
     return f"parser profile: settling — {E.get('outcome')}; C {st['C']}; D {st['D']}; run {st['run_id']}; ban_giao {ban_giao(E)}; H {st['H']}; quyet_luc {st['quyet_luc']}"
@@ -407,8 +544,10 @@ def bound_evidence(inf, st, key, platform_name):
     exit_at = E.get("exit_at")
     if not isinstance(exit_at, float) or us(exit_at) is None or not luc <= us(exit_at) <= decided:
         return "E.exit_at"
+    if E.get("os") != platform_name:
+        return "E.os"
     want = "wrapper" if platform_name == "windows" else "namespace"
-    if E.get("wrapper") != want or want not in (E.get("holders") or ()):
+    if E.get("wrapper") != want or not isinstance(E.get("holders"), list) or want not in E["holders"]:
         return "E.wrapper"
     trace = E.get("trace")
     if not isinstance(trace, list) or [note.get("n") if isinstance(note, dict) else None for note in trace] != list(range(1, len(trace) + 1)):
@@ -1004,14 +1143,27 @@ class NativeFs:
         return f"tick:{round(time.time() - K.GetTickCount64() / 1000, -1):.0f}"
 class Actor:
     """One supervised process per file-touching role (on Windows also the wrapper), owned with all its descendants before it can act: POSIX starts it in its own session and process group; Windows starts it suspended, confirms it inside its own kill-on-close Job, lowers every role in LOWERED (the wrapper included: it never runs with the launcher's rights over pin, registry or checkout) to Low integrity and only then resumes it. `job` is None when that was not confirmed: on Windows the process then never ran. The controller exchanges bounded messages with it and may stop it at any time."""
-    def __init__(self, role, argv=None, **options):
-        self.role, self.replies, self.late, self.seq, self.signs, self.kin, inside = role, queue.Queue(), [], 0, {}, [], WINDOWS and B()
-        pipes, start = {} if argv else dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE), dict(creationflags=4) if WINDOWS else dict(start_new_session=True)  # Windows: CREATE_SUSPENDED.
+    whole, stuck, lowered, holds, sent = False, False, False, (), None
+    def __init__(self, role, argv=None, holds=(), **options):
+        self.role, self.holds, self.replies, self.late, self.asked, self.sent, self.seq, self.signs, self.kin, inside = role, set(holds), queue.Queue(), [], {}, {}, 0, {}, [], WINDOWS and B()
+        pipes, start = {} if argv else dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE), dict(creationflags=4) if WINDOWS else dict(start_new_session=True)
         self.process = process = subprocess.Popen(argv or [sys.executable, "-I", "-B", str(SELF), "actor", role], **pipes, **start, **options)
         self.job, handle = (K.CreateJobObjectW(None, None), int(process._handle)) if WINDOWS else (os.getpgid(process.pid) == process.pid or None, None)
-        fine = not WINDOWS or (self.job and K.SetInformationJobObject(self.job, 9, struct.pack("<16xL124x", 0x2000), 144) and K.AssignProcessToJobObject(self.job, handle) and K.IsProcessInJob(handle, self.job, ctypes.byref(inside)) and inside.value and (role not in LOWERED or lower(handle)))  # JOBOBJECT_EXTENDED_LIMIT_INFORMATION carrying KILL_ON_JOB_CLOSE, no breakaway, then membership as the OS reports it.
-        self.job = self.job if fine and not (WINDOWS and ctypes.WinDLL("ntdll").NtResumeProcess(H(handle))) else process.kill()  # Windows, unconfirmed or not resumed: stopped while still suspended, and no job.
-        threading.Thread(target=self.pump, daemon=True).start()
+        fine = not WINDOWS or (self.job and K.SetInformationJobObject(self.job, 9, struct.pack("<16xL124x", 0x2000), 144) and K.AssignProcessToJobObject(self.job, handle) and K.IsProcessInJob(handle, self.job, ctypes.byref(inside)) and inside.value and (role not in LOWERED or lower(handle)))
+        self.job = self.job if fine and not (WINDOWS and ctypes.WinDLL("ntdll").NtResumeProcess(H(handle))) else process.kill()
+        self.lowered = bool(WINDOWS and self.job and role in LOWERED)
+        self.reader = threading.Thread(target=self.pump, daemon=True)
+        self.reader.start()
+    def keep(self, reply):
+        """An answer that is not the one now waited for, with the request it belongs to; none when no open request has its number."""
+        op, about = self.asked.pop(reply["seq"], (None, None))
+        self.late.append(dict(op=op, about=about, reply=reply))
+    def heard(self, limit):
+        """Once the group is gone: whatever it still said before that is read to its end and kept as late evidence. False when that end was not seen by `limit`, or when a line before it was no answer."""
+        self.reader.join(max(0.0, limit - now()))
+        while not self.replies.empty():
+            self.keep(self.replies.get())
+        return self.whole and not self.reader.is_alive()
     def left(self):
         """Processes the OS still shows in the owned group: on Windows the Job's active count (at least one until the root's own exit is seen), on POSIX the process group. -1 when it cannot be observed."""
         data, alive = ctypes.create_string_buffer(48), int(self.process.poll() is None or any(K.WaitForSingleObject(handle, 0) for handle in self.kin))  # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION: ActiveProcesses at byte 40. `kin` (Windows, set when a stop begins): a process whose own object is not yet signalled still counts as left, whatever the Job's accounting says.
@@ -1029,22 +1181,38 @@ class Actor:
     def member(self, pid):
         """The process `pid` only when the OS itself shows it inside this actor's owned group, else None. The root this controller started need not be the process that works: an interpreter started through a virtual environment's launcher runs as that launcher's child, in the same Job and under the same lowered token. So whoever answers as a role says which process it is, that word is only where to look, and only what the OS confirms here is ever named as the receiver of a handoff. Windows returns a process handle, which keeps the ID from naming any other process until the caller closes it; POSIX returns the ID once the OS places it in the actor's own process group."""
         if not WINDOWS:
-            with contextlib.suppress(OSError, TypeError):
-                return pid if os.getpgid(pid) == self.process.pid else None
+            with contextlib.suppress(OSError, OverflowError, TypeError):
+                if PID(pid, False):
+                    return pid if os.getpgid(pid) == self.process.pid else None
             return None
-        inside, handle = B(), K.OpenProcess(0x1400, False, pid) if self.job and isinstance(pid, int) else None  # PROCESS_QUERY_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION: enough to ask for Job membership and for the token's label, and for nothing else.
+        inside, handle = B(), K.OpenProcess(0x101400, False, pid) if self.job and PID(pid, True) else None  # PROCESS_QUERY_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION: enough to ask for Job membership and for the token's label, and for nothing else.
         if handle and not (K.IsProcessInJob(handle, self.job, ctypes.byref(inside)) and inside.value):
-            handle = shut(handle) and None
+            self.stuck, handle = not shut(handle) or self.stuck, None  # One the OS did not close is remembered: this actor's stop is then never seen complete.
         return handle or None
     def pump(self):
+        with contextlib.suppress(AttributeError, OSError, RecursionError, TypeError, ValueError):
+            self.listen()
+            self.whole = self.role != "namespace" or "exit" in self.signs  # End reached, every line valid, and namespace reported the wrapper's exit once.
+    def listen(self):
+        answered = 0
         for line in self.process.stdout or ():  # The wrapper keeps the launcher's own output and sends nothing here.
-            reply = json.loads(line)  # Without "seq" it is unsolicited: the wrapper's exit code from the namespace agent, or one occurrence of a fixture hold entered ("mark:<point>#<request>") or self-ended ("done:"). The controller keeps the time at which it received a hold signal itself, outside the held actor.
-            self.replies.put(reply) if "seq" in reply else self.signs.update(reply if "exit" in reply else dict.fromkeys(reply, now()))
+            if not bytes(line).endswith(b"\n"):
+                raise ValueError("unterminated actor line")
+            reply = strict_json(line)  # Without "seq" it is unsolicited: the wrapper's exit code from the namespace agent, or one occurrence of a fixture hold entered ("mark:<point>#<request>") or self-ended ("done:"). The controller keeps the time at which it received a hold signal itself, outside the held actor.
+            ans = isinstance(reply, dict) and WHOLE(reply.get("seq")) and not any(f"done:{k[5:]}" not in self.signs for k in self.signs if k.startswith("mark:"))
+            if not isinstance(reply, dict) or not reply or not ans and not signal(self.role, reply, self.holds, self.signs, self.sent, answered):  # Neither an answer nor a signal: nobody knows what was meant.
+                raise ValueError("a line of an actor is an answer or a signal")
+            if ans and isinstance(reply["seq"], int):
+                if reply["seq"] <= answered:
+                    raise ValueError("answer sequence must increase")
+                answered = reply["seq"]
+            self.replies.put(reply) if ans else self.signs.update(reply if "exit" in reply else dict.fromkeys(reply, now()))
     def ask(self, limit, **message):
         """Send one request and wait for its own reply until `limit`, which bounds the sending too: an actor that stopped reading its pipe cannot hold the controller. Older replies are kept as late evidence and never used."""
         if self.process.poll() is not None or now() >= limit:
             return None
         self.seq += 1
+        self.sent, self.asked[self.seq] = {**(self.sent or {}), self.seq: message["op"]}, (message["op"], message.get("pid"))
         line = json.dumps(dict(message, seq=self.seq)).encode() + b"\n"
         if not bounded(limit, lambda: (self.process.stdin.write(line), self.process.stdin.flush())):
             return None
@@ -1053,31 +1221,48 @@ class Actor:
                 reply = self.replies.get(timeout=left)
             except queue.Empty:
                 break
-            if reply.get("seq") == self.seq:
+            if reply["seq"] == self.seq:
+                self.asked.pop(self.seq)
                 return reply
-            self.late.append(reply)
+            self.keep(reply)
         return None
 def hold(request, point):
-    """Fixture-only pause. For as long as this one occurrence lasts the actor keeps a gate of its own, a file nobody else can open (Windows) or lock (POSIX): the OS frees it when the hold ends or the process dies, so the witness role observes entry, persistence and release without asking the held actor. The actor's own signals to the controller stay a raw log, never the evidence. Two requests held at the same point never share a gate."""
-    wait, sign = (request.get("holds") or {}).get(point), f"{point}#{request.get('seq')}"
-    if wait is not None:
-        until, mark = now() + wait if wait >= 0 else float("inf"), os.path.join(request["marks"], sign)
-        gate = opened(mark, 0x40000000, 0, 2, 0x80) if WINDOWS else os.open(mark, os.O_CREAT | os.O_RDWR, 0o644)  # Windows: created for writing and shared with nobody.
-        if not WINDOWS:
-            fcntl.flock(gate, fcntl.LOCK_EX)
-        emit({"mark:" + sign: now()})
-        while now() < until:
-            time.sleep(0.005)
-        shut(gate)
-        emit({"done:" + sign: now()})
+    guard, request = request if isinstance(request, tuple) else (None, request)
+    try:
+        if (wait := (request.get("holds") or {}).get(point)) is not None:
+            until, sign, closed = (now() + wait if wait >= 0 else float("inf")), f"{point}#{request.get('seq')}", False
+            gate = opened(os.path.join(request["marks"], sign), 0x40000000, 0, 2, 0x80) if WINDOWS else os.open(os.path.join(request["marks"], sign), os.O_CREAT | os.O_RDWR, 0o644)
+            try:
+                _ = WINDOWS or fcntl.flock(gate, fcntl.LOCK_EX)
+                emit({"mark:" + sign: now()})
+                while now() < until:
+                    time.sleep(0.005)
+                closed = True
+                let(gate)
+                emit({"done:" + sign: now()})
+            except BaseException as exc:
+                _ = closed or unwind(gate, exc)
+                raise
+    except BaseException as exc:
+        _ = guard is not None and unwind(guard, exc)
+        raise
 def folder(state, request):
-    """Hold the publication directory once per actor and prove that it is the provisioned object. POSIX names inside it are then resolved through that held descriptor, never through the path again."""
     if "dir" not in state:
-        state["dir"] = proven(request.get("fd") or (opened(request["dir"], 0x81, 3) if WINDOWS else os.open(request["dir"], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)), request["dir_id"], "publication directory is not the provisioned object")
+        own, handle = request.get("fd") is None, request.get("fd") or (opened(request["dir"], 0x81, 3) if WINDOWS else os.open(request["dir"], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW))
+        try:
+            got = identity(handle)
+        except BaseException as exc:
+            _ = own and unwind(handle, exc)
+            raise
+        if got != request["dir_id"]:
+            let(handle)
+            raise OSError("publication directory is not the provisioned object")
+        state["dir"] = handle
     return Path(request["dir"] if WINDOWS else f"/proc/self/fd/{state['dir']}")
 def cells(role, request):
     """The negative cells of one lowered role, each asked for every write right: the publication directory, every guarded authority object (the pin files, the registry file and their directory; on Windows the pinned checkout) and, for a reader, also what only the worker may have rights on: the run region and, on WSL2, the checkout copy its identity owns."""
     return [request["dir"], *(request.get("guard") or ()), *(filter(None, (request.get("region"), request.get("checkout"))) if role in READERS else ())]
+@with_state
 def perform(state, request):
     """Worker side of the publication and custody roles. Every operation here may stall, which is why none runs in the controller."""
     op, role = request["op"], state["role"]
@@ -1122,12 +1307,13 @@ def perform(state, request):
             return dict(refused="preclaimed")
         marks.append(now())  # The publication directory held and proven, and both names looked up.
         with open(base / TMP, "xb", buffering=0) as stream:
+            state["object"] = "held"  # From this instant on there is something to dispose, whatever becomes of the steps below or of the answer.
+            state["made"] = made = identity(msvcrt.get_osfhandle(stream.fileno()) if WINDOWS else stream.fileno())  # Which object that is, from the creating reference itself.
             marks.append(now())  # Created exclusively.
             stream.write(bytes.fromhex(request["data"]))
             marks.append(now())  # Written.
             os.fsync(stream.fileno())
             marks.append(now())  # Flushed: the OS has answered for the device.
-            made = identity(msvcrt.get_osfhandle(stream.fileno()) if WINDOWS else stream.fileno())
         state["kept"] = proven(opened(base / TMP, 0x80010000, 1) if WINDOWS else os.open(base / TMP, os.O_RDONLY | os.O_NOFOLLOW), made, "the sealed object changed before the keeper held it")
         marks.append(now())  # Identified, closed for writing, opened again for read and delete, and proven to be the same object.
         return dict(id=made, sha256=digest(content(state["kept"])), dir=identity(state["dir"]), ms=[round((after - before) * 1000) for before, after in zip(marks, [*marks[1:], now()])])  # `ms`: what this role itself spent on each step, in milliseconds: directory proof and name lookup, exclusive creation, write, flush, the change from writer to holder, and the hash. A raw observation for whoever reads a seal that missed C-3 s (it arrives with the late reply): it says where the time went, and it decides nothing.
@@ -1135,11 +1321,16 @@ def perform(state, request):
         copy = ctypes.c_void_p()
         if WINDOWS:
             target = ok(K.OpenProcess(0x40, False, request["pid"]))  # PROCESS_DUP_HANDLE
-            ok(K.DuplicateHandle(K.GetCurrentProcess(), state["kept"], target, ctypes.byref(copy), 0, False, 2))
-            shut(target)
+            try:
+                ok(K.DuplicateHandle(K.GetCurrentProcess(), state["kept"], target, ctypes.byref(copy), 0, False, 2))
+            finally:
+                let(target)
         return dict(handle=copy.value, to=request["pid"])  # `to`: the process this copy was made in, as the keeper was told.
     if op in ("adopt", "held"):  # Acknowledge with the identity seen on what was actually received or is still kept, never with the value that was announced, and with the process that holds it: a copy made in any other process is not in this one's table.
-        state["kept"] = state["kept"] if op == "held" else request["handle"] if WINDOWS else os.open(folder(state, request) / TMP, os.O_RDONLY | os.O_NOFOLLOW)
+        with contextlib.suppress(FileNotFoundError) if op == "adopt" else contextlib.nullcontext():  # A POSIX role that looks only after the keeper has removed the name finds nothing: said as an answer, and no acknowledgment.
+            state["kept"] = state["kept"] if op == "held" else request["handle"] if WINDOWS else os.open(folder(state, request) / TMP, os.O_RDONLY | os.O_NOFOLLOW)
+        if "kept" not in state:
+            return dict(id=None, pid=os.getpid())
         return dict(id=identity(state["kept"]), pid=os.getpid())
     if op == "install":  # Never replaces a name. Windows renames the held object itself; POSIX links the name that still is that object.
         base = folder(state, request)
@@ -1155,49 +1346,83 @@ def perform(state, request):
         hold(request, f"{role}.ack")
         return dict(installed=True)
     if op == "read":  # By the announced name only, read-only, sharing delete with the keeper. Observed values, never expected ones. One open: the caller is given the very bytes that were hashed here, as "hex".
-        handle = opened(request["path"], 0x80000000, 7) if WINDOWS else os.open(request["path"], os.O_RDONLY | os.O_NOFOLLOW)
-        seen = dict(id=identity(handle), sha256=digest(data := content(handle)), **(dict(hex=data.hex()) if request.get("whole") else {}))
-        hold(request, f"{role}.verify")
-        shut(handle)
-        fake = dict(id=dict(id="00"), digest=dict(sha256="00"), partial=dict(sha256=None))  # Mocked observations of the fixture.
+        try:
+            handle = opened(request["path"], 0x80000000, 7) if WINDOWS else os.open(request["path"], os.O_RDONLY | os.O_NOFOLLOW)
+        except FileNotFoundError:  # No such name: an answer of its own, which confirms nothing.
+            return dict(id=None, sha256=None)
+        try:
+            seen = dict(id=identity(handle), sha256=digest(data := content(handle)), **(dict(hex=data.hex()) if request.get("whole") else {}))
+        except BaseException as exc:
+            unwind(handle, exc)
+            raise
+        hold((handle, request), f"{role}.verify")
+        let(handle)
+        fake = dict(id=dict(id="00" * (24 if WINDOWS else 16)), digest=dict(sha256="00" * 32), partial=dict(sha256=digest(b"")))  # Mocked observations of the fixture.
         return {**seen, **fake.get(request.get("tamper"), {})}
+    if op == "revoke" and "kept" not in state:  # Nothing is held here to dispose: said as an answer, for it is no failure of this step. What became of an object made on the way is said at the close.
+        return dict(revoked=False)
     if op == "revoke":  # Through the kept object only: Windows disposes by handle, POSIX unlinks the names that still are that object, under the held directory.
         for name in () if WINDOWS else (TMP, FINAL):
             with contextlib.suppress(FileNotFoundError):
                 if os.stat(folder(state, request) / name, follow_symlinks=False).st_ino == os.fstat(state["kept"]).st_ino:
                     os.unlink(folder(state, request) / name)
-        return dict(revoked=True, id=(identity(state["kept"]), dispose(state.pop("kept")))[0])  # Affirmed with the identity of the object this role actually held and disposed.
+        was = (identity(state["kept"]), dispose(state["kept"]))[0]
+        state.pop("kept")
+        state["object"] = "gone"  # Only now: a disposal that failed on the way leaves it held, and the close below says so.
+        return dict(revoked=True, id=was)  # Affirmed with the identity of the object this role actually held and disposed.
     if op == "close":  # The final handle close: the OS's own answer for each reference this role still held, an empty list when it held none. One that raises is an error reply, never a close.
-        return dict(closed=[shut(handle) for handle in filter(None, [state.pop(key, None) for key in ("kept", "dir", "stage")] + list(state.pop("members", {}).values()))])
+        kept = [(key, state.pop(key)) for key in ("kept", "dir", "stage") if state.get(key)] + [(f"member:{path}", handle) for path, handle in state.pop("members", {}).items()]
+        return dict(refs=[key for key, _ in kept], object=state.get("object", "none"), made=state.get("made"), closed=[shut(handle) for _, handle in kept])  # `object`: what became of the one object this role may have made: never made, still held, or disposed; `made`: which one that was. `refs` names each reference beside its own answer, so that the predicate can hold them against what this role had to close.
     if op == "absent":  # Only a definite lookup miss is absence. Access, sharing and pending-delete errors stay inconclusive.
         try:
             return dict(path=request["path"], absent=not os.stat(request["path"], follow_symlinks=False))
         except OSError as exc:
             return dict(path=request["path"], absent=True if isinstance(exc, FileNotFoundError) else None, note=str(exc))
-    if op == "stage":  # Windows custody: the keeper creates the stage inside the proven run directory and holds the created object from that very call. No name is opened a second time to learn what was made, so nothing can be swapped in between creation and the identity it issues. The grant is the launcher's: `region` and `region_id` name the object the launcher itself created and holds, and the peer's path only says which run directory inside it to look at.
-        run = os.path.join(request["region"], os.path.basename(os.path.dirname(request["path"])))
-        parents = [opened(path, 0x81, 3) for path in (request["region"], run)]  # Listed and not shared for delete: neither can be renamed or replaced while the stage is made, so the run directory proven here is a child of the granted region itself.
-        try:
-            if [identity(parent) for parent in parents] != [request["region_id"], request["parent"]] or not plain(parents[1]) or not re.fullmatch("packet-loop-[a-f0-9]{32}", os.path.basename(run)):  # A plain child by its own name: no link, and no way back out of the region.
-                raise OSError("stage parent is not a run directory of the granted region")
-            state["root"] = os.path.join(run, "stage")
-            state["stage"] = created(state["root"])
-        finally:
-            for parent in parents:
-                shut(parent)
-        return dict(path=state["root"], identity=identity(state["stage"]))
-    if op == "release" and "pin" not in state:  # From here the keeper itself holds the root against rename and delete, with the right to dispose it last; the wrapper has traded its own pin away.
-        state["pin"] = state["stage"] = (opened(state["root"], 0x10081, 3), shut(state["stage"]))[0]
+    if op == "stage":
+        return stage_win(state, request)
+    if op == "release" and "pin" not in state:
+        release_pin(state, request)
     proven(state["stage"], request["identity"], "stage is not the issued object")
     held = state.setdefault("members", {})
     reply = accounted(state, request, inventory(state["root"], None, held), state["stage"])
     if reply:  # A refusal keeps the stage and everything in it as they are, strangers included; a seal answers typed.
         return reply
     for path in reversed(list(held)):  # Children first. A deny-delete handle must close before a delete handle can open, so each name is reopened and disposed only while it still is the object that was held.
-        was = (identity(held[path]), shut(held.pop(path)))[0]
+        was = (identity(held[path]), let(held.pop(path)))[0]
         dispose(proven(opened(os.path.join(state["root"], path), 0x10080, 7), was, f"stage member changed between custody and disposal: {path}"))
+    was = identity(state["stage"])
     dispose(state.pop("stage"))  # The emptied root goes last, through the handle that has held it since this release began.
-    return dict(custody="gone", inventory=state.get("sealed"))  # The same digest the seal answered with (none when no seal preceded): the wrapper ties what was removed to what both parser starts were given.
+    return dict(custody="gone", identity=was, inventory=state.get("sealed"))  # The object that was removed, and the same digest the seal answered with (none when no seal preceded): the wrapper ties what was removed to what both parser starts were given.
+def release_pin(state, request=None):
+    pin = opened_as(state["root"], 0x10081, 3, identity(state["stage"]), "the stage name no longer holds the object the custodian made")
+    try:
+        let(state["stage"])
+    except BaseException as exc:
+        unwind(pin, exc)
+        raise
+    state["pin"] = state["stage"] = pin
+def stage_win(state, request):
+    parent, parents = None, []
+    try:
+        run, parents = os.path.join(request["region"], os.path.basename(os.path.dirname(request["path"]))), []
+        try:
+            for path in (request["region"], run):
+                parents.append(opened(path, 0x81, 3))
+            if [identity(parent) for parent in parents] != [request["region_id"], request["parent"]] or not plain(parents[1]) or not re.fullmatch("packet-loop-[a-f0-9]{32}", os.path.basename(run)):
+                raise OSError("stage parent is not a run directory of the granted region")
+            state["root"] = os.path.join(run, "stage")
+            state["stage"] = created(state["root"])
+        finally:
+            for parent in parents:
+                let(parent)
+        return dict(path=state["root"], identity=identity(state["stage"]))
+    except BaseException as exc:
+        for rest in parents[parents.index(parent) + 1:] if parent in parents else ():
+            try:
+                let(rest)
+            except BaseException as c_exc:
+                exc = OSError(f"{exc}; close failed: {c_exc}")
+        raise exc
 def inventory(root, top, held):
     """What a custodian itself finds below a held stage root once the writer has finished: sorted rows of relative path, object ID and content hash for every file, and of relative path, object ID and no hash for every plain directory, so that a directory replaced by another object is a difference even when every byte below it is the same. Top-down, each entry is opened once, kept in `held` (on Windows sharing neither write nor delete) and typed, identified and read through that handle only. A link or reparse point is never entered. `top` is the held root descriptor on POSIX, where every name resolves through a held descriptor; Windows lists below `root`, which the caller holds."""
     rows, tree = [], [("", top)]
@@ -1220,6 +1445,7 @@ def accounted(state, request, rows, root):
         return None
     state["sealed"] = ledger
     return dict(custody="sealed", identity=identity(root), members=len(rows), inventory=ledger)
+@with_state
 def namespace(state, request):
     """Trusted WSL2 provisioner inside the run's own mount and PID namespaces. It keeps every reference it issues."""
     op, libc, stage = request["op"], ctypes.CDLL(None, use_errno=True), state.get("stage")
@@ -1231,33 +1457,55 @@ def namespace(state, request):
         mount(None, "/", None, 0x44000)  # MS_REC | MS_PRIVATE: no mount made for this run reaches the host.
         mount(request["checkout"], request["checkout"], None, 0x5000)  # MS_BIND | MS_REC: the pinned checkout onto itself, inside this run's namespace only...
         mount(None, request["checkout"], None, 0x1021)  # ...then MS_REMOUNT | MS_BIND | MS_RDONLY: the run identity owns the copy it reads but cannot change a byte of it. Nothing on the checkout itself is altered.
-        spaces, uid = os.open("/proc/self/ns", os.O_RDONLY | os.O_DIRECTORY), request["uid"]  # Stays readable after the child remounts /proc.
-        state.update(uid=uid, stage=request["stage"])
-        report, told = os.pipe2(os.O_CLOEXEC)
-        pid = os.fork()
-        if not pid:
-            try:  # PID 1 of the new namespace: its own /proc, the launcher's stdout, then the controller UID for good. The run identity is measured here, by itself and in the namespaces it will work in: it may write the run region; the checkout's whole filesystem shows read-only to it; and it may write neither the checkout nor any guarded authority object. Only then does it become the wrapper.
-                mount("proc", "/proc", "proc", 14)
-                os.dup2(request["stdout"], 1)
-                os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
-                os.setgroups([])
-                os.setgid(uid)
-                os.setuid(uid)
-                rights = [os.access(request["region"], os.W_OK), bool(os.statvfs(request["checkout"]).f_flag & os.ST_RDONLY), *(not os.access(path, os.W_OK) for path in (request["checkout"], *request["guard"]))]
-                os.write(told, json.dumps(rights).encode())
-                if all(rights):
-                    os.execve(request["argv"][0], request["argv"], request["env"])
+        spaces, uid, pipes = os.open("/proc/self/ns", os.O_RDONLY | os.O_DIRECTORY), request["uid"], []
+        try:
+            try:
+                state.update(uid=uid, stage=request["stage"])
+                pipes[:] = report, told = os.pipe2(os.O_CLOEXEC)
+                pid = os.fork()
+                if not pid:
+                    try:
+                        mount("proc", "/proc", "proc", 14)
+                        os.dup2(request["stdout"], 1)
+                        os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
+                        os.setgroups([])
+                        os.setgid(uid)
+                        os.setuid(uid)
+                        rights = [os.access(request["region"], os.W_OK), bool(os.statvfs(request["checkout"]).f_flag & os.ST_RDONLY), *(not os.access(path, os.W_OK) for path in (request["checkout"], *request["guard"]))]
+                        os.write(told, json.dumps(rights).encode())
+                        if all(rights):
+                            os.execve(request["argv"][0], request["argv"], request["env"])
+                    finally:
+                        os._exit(126)
+                pipes.pop()
+                os.close(told)
+                rights = json.loads(os.read(report, 1 << 16) or b"[]")
+                pipes.pop()
+                os.close(report)
+                if not (rights and all(rights)):
+                    raise OSError(f"the run identity's rights inside its own namespace are not the granted ones: {rights}")
+                threading.Thread(target=lambda: emit(dict(exit=os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))), daemon=True).start()
+                return dict(pid=pid, rights=rights, principal="|".join([str(uid)] + [os.readlink(name, dir_fd=spaces) for name in ("pid_for_children", "mnt")]))
             finally:
-                os._exit(126)
-        os.close(told)
-        rights = json.loads(os.read(report, 1 << 16) or b"[]")
-        os.close(report)
-        if not (rights and all(rights)):
-            raise OSError(f"the run identity's rights inside its own namespace are not the granted ones: {rights}")
-        threading.Thread(target=lambda: emit(dict(exit=os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))), daemon=True).start()
-        return dict(pid=pid, rights=rights, principal="|".join([str(uid)] + [os.readlink(name, dir_fd=spaces) for name in ("pid_for_children", "mnt")]))
+                for fd in reversed(pipes):
+                    with contextlib.suppress(OSError):
+                        os.close(fd)
+        finally:
+            os.close(spaces)
     if op == "stage":  # Created, mounted and held in the launcher's own directory, where no run principal can rename. Exec is allowed; setuid and devices are not.
-        made = created(stage)  # Exclusive creation under the held parent, which only the provisioner can write: the bare directory this request has just made, held before anything is mounted on its name.
+        region = os.open(request["region"], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            if not plain(region) or identity(region) != request["region_id"] or len(names := [name for name in os.listdir(region) if re.fullmatch("packet-loop-[0-9a-f]{32}", name)]) != 1:
+                raise OSError("stage parent is not a run directory of the granted region")
+            run_dir = os.open(names[0], os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=region)
+            try:
+                if not plain(run_dir) or identity(run_dir) != request["parent"]:
+                    raise OSError("stage parent is not a run directory of the granted region")
+            finally:
+                os.close(run_dir)
+        finally:
+            os.close(region)
+        made = created(stage, parent_id=request["dir_id"])  # Exclusive creation under the held parent, which only the provisioner can write: the bare directory this request has just made, held before anything is mounted on its name.
         try:
             mount("tmpfs", stage, "tmpfs", 6, f"size={STAGE_MIB}m,mode=700,uid={state['uid']},gid={state['uid']}")  # MS_NOSUID | MS_NODEV
             state["held"] = os.open(stage, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -1276,12 +1524,19 @@ def namespace(state, request):
     reply = accounted(state, request, inventory(None, state["held"], state.setdefault("members", {})), state["held"])  # Read through the held object: the same recursive rows and the same decision as the Windows keeper.
     if reply:
         return reply
+    was = identity(state["held"])
+    err = None
     for handle in (*state.pop("members").values(), state.pop("held")):  # `release`: the whole stage filesystem is detached. A busy mount is reported, never forced.
-        os.close(handle)
+        try:
+            os.close(handle)
+        except OSError as exc:
+            err = err or exc
+    if err:
+        raise err
     if libc.umount2(os.fsencode(stage), 0):
         raise OSError(ctypes.get_errno(), "stage is still in use")
     os.rmdir(stage)
-    return dict(custody="gone", inventory=state.get("sealed"))
+    return dict(custody="gone", identity=was, inventory=state.get("sealed"))
 def emit(reply):
     os.write(1, json.dumps(reply).encode() + b"\n")  # One unbuffered write per line, also from the waiting thread.
 def actor(role):
@@ -1292,105 +1547,281 @@ def actor(role):
         try:
             hold(request, f"{role}.{request['op']}")
             reply = serve(state, request)
-        except (OSError, KeyError, ValueError) as exc:
+        except Exception as exc:  # Whatever went wrong is said: a role that died of it would only look silent.
             reply = dict(error=f"{type(exc).__name__}: {exc}")
         emit(dict(reply, seq=request["seq"]))
     return 0
+class Broken(Exception):
+    """The records are not what one healthy run leaves."""
+def due(evidence, asked, given):
+    """The references the launcher must have opened for a run with these holders, by name: known from the holders it declared, the roles that answered and the handoffs that were made, never from the list it closed. So a reference that was never put on that list is missing here (DT1-04)."""
+    holders, names = evidence["holders"], ["store"] + ["region"] * ("worker" in evidence["holders"])
+    if evidence.get("os") != "windows":
+        return sorted(names + ["stdout"] * ("namespace" in holders))
+    return sorted(names + ["marks"] * ("witness" in holders) + [f"job:{role}" for role in holders] + [f"loaded:{role}" for role in READERS] + [f"proof:{role}" for role in asked] + [f"handoff:{role}" for role in given])
 def judge(evidence, final=True):
-    """The one terminal predicate: the lifecycle's outcome and the arbiter's health decision both come from here, and only from records the controller stamped when it received them. Every required record must exist exactly once, name the sealed object where it concerns one, and fall inside its own window of the one cutoff C; the roles' own answers must prove them ready, the worker's write included; at the end every holder must have been seen gone, once, and a wrapper's observed exit must not pass C. Missing, wrong, duplicate and out-of-window records all give "unconfirmed". `final=False` is the same predicate before the holders are closed: the confirmation at C-1 s and the recovery at C-0.25 s."""
-    trace, cutoff, sealed, names, receivers = evidence.get("trace") or [], evidence.get("cutoff") or 0.0, evidence.get("sealed") or {}, evidence.get("names") or [], evidence.get("receivers") or {}  # `receivers`: per role, the process the OS showed inside that role's own owned group when it answered ready.
-    def got(event, role, before=float("inf"), **want):  # The one record of this kind (for a lookup: of this name), received inside its window and carrying every wanted value; None when it is missing, duplicated, late or different.
-        found = [note for note in trace if (note.get("event"), note.get("role"), (note.get("reply") or {}).get("path")) == (event, role, want.get("path"))]
-        fits = len(found) == 1 and found[0].get("at", before) < before and all((found[0].get("reply") or {}).get(key) == value for key, value in want.items())
-        return found[0] if fits else None
-    def freed(stage):  # An issued stage is accounted for by three records, each present exactly once: its custodian's seal of that very object, the same custodian's release of that same inventory inside C-3 s, and the launcher's own observer seeing the stage's name absent. Only a run in which no seal was ever asked for (a stager that failed) has a release without one: of the failed writer's own ledger, which the custodian compared before it removed anything. A seal that was asked and not given, or given twice, frees nothing.
-        made, role = stage.get("reply") or {}, stage.get("role")
-        seal = (got("seal-stage", role, custody="sealed", identity=made.get("identity")) or {}).get("reply") or {}
-        known = bool(seal.get("inventory")) or not any(note.get("event") == "seal-stage" for note in trace)
-        return bool(made.get("path")) and known and got("release", role, cutoff - START, custody="gone", inventory=seal.get("inventory")) and got("absent", "observer", cutoff, path=made["path"], absent=True)
-    def let_go(before):  # The keeper's one close, answered inside its window: the OS closed every reference the keeper still held, at least the sealed object's directory when there was a sealed object. A keeper that never answered is dead at the end, but nobody has seen what it held let go.
-        marks = ((got("close", ROLES[1], before) or {}).get("reply") or {}).get("closed")
-        return isinstance(marks, list) and bool(marks or not sealed) and all(mark is True for mark in marks)
-    if not cutoff or len(set(names)) != 2:  # Without the cutoff, or without exactly the two distinct names of the publication directory, nothing can be decided.
+    """The one terminal predicate: the lifecycle's outcome and the arbiter's health decision both come from here, and only from records the controller stamped when it received them. Anything but the records of one healthy run is "unconfirmed". `final=False` is the same predicate before the holders are closed: the confirmation at C-1 s and the recovery at C-0.25 s."""
+    try:
+        return replay(evidence, final)
+    except (Broken, AttributeError, LookupError, TypeError, ValueError):  # Also a record of another shape.
         return "unconfirmed"
-    if cutoff > evidence.get("deadline", cutoff) or [note.get("n") for note in trace] != list(range(1, len(trace) + 1)):  # The cutoff never passes the deadline fixed at admission, and every observation carries its own number in the order the controller made it: a lost, repeated, inserted or reordered record leaves a gap that nothing below can explain away.
-        return "unconfirmed"
-    holders = {*ROLES, *(evidence.get("holders") or ()), *(note.get("role") for note in trace if note.get("event") == "stopped")}  # The roles that always exist, the holders the controller declared, and whoever else left a stop record.
-    ready = [note for note in trace if note.get("event") == "ready" and "role" not in note]  # The controller's one conclusion on readiness. It is not taken on its word: each asked role's own answer must show the same.
-    def delivered(shown):  # The bytes the caller is handed are the ones the observer read, they hash to the sealed digest, and the keeper sealed them in the very directory the launcher made (Astra-4).
-        try:
-            return evidence.get("hex") == shown["reply"].get("hex") and digest(bytes.fromhex(evidence["hex"])) == sealed["sha256"] and bool(evidence.get("dir_id")) and told(evidence, "seal", "keeper").get("dir") == evidence["dir_id"]
-        except (KeyError, TypeError, ValueError):
-            return False
-    def able(role):  # The positive proof of one role, in its own single answer before C: it is the role it was started as; a worker probe has itself written in its region; and where the OS separates the principals, every write right a lowered role asked for was denied.
-        reply = (got("ready", role, cutoff) or {}).get("reply") or {}
-        return reply.get("role") == role and (role != "worker" or reply.get("wrote") is True) and (role not in LOWERED or ready[0].get("readers") != "os-verified" or bool(reply.get("denied")) and all(mark is True for mark in reply["denied"]))
-    if len(ready) != 1 or ready[0].get("fine") is not True or not all(able(role) for role in holders if role in ROLES or role == "worker"):  # No health without that proof: roles that were not shown contained, separated and able leave the lifecycle unconfirmed, whatever else its records say and whatever label it carries.
-        return "unconfirmed"
-    last, stages = got("released", None, cutoff) or {}, [note for note in trace if note.get("event") == "stage"]
-    closed = not final or (
-        all(got("stopped", role, cutoff, gone=True) for role in holders)
-        and bool(last.get("closed")) and all(mark is True for mark in last["closed"]) and let_go(cutoff)
-        and len(stages) < 2 and all(freed(note) for note in stages) and not any(note.get("event") == "retained" for note in trace)
-        and evidence.get("exit_at", 0.0) <= cutoff)  # At the end, inside the same C: every holder seen gone, every reference the keeper and the controller held closed with success, the one issued stage freed and reported retained by nobody, and the wrapper's observed exit.
-    if not any(note.get("event") == "seal" for note in trace):  # Nothing was claimed: both names must be observed absent.
-        return "idle" if closed and all(got("absent", "observer", cutoff, path=name, absent=True) for name in names) else "unconfirmed"
-    handed = all(got("adopt", role, cutoff - START, id=sealed.get("id"), pid=receivers.get(role, "unproven")) for role in ("recovery", "publisher"))  # Both handoffs acknowledged with the sealed identity before the permit window closed, each by the very process that was proven to be that role: an acknowledgment from any other process, or for a role whose receiver was never proven, is no handoff.
-    if closed and handed and len(sealed) == 2 and sealed.get("sha256") == evidence.get("expected") and got("permit", None, cutoff - START) and got("install", "publisher", cutoff - CONFIRM, installed=True) and got("read", "verifier", cutoff - CONFIRM, **sealed) and got("held", "keeper", cutoff - CONFIRM, id=sealed.get("id")) and (not final or delivered(got("read", "observer", cutoff, **sealed))):
+def replay(evidence, final):
+    """Reads the trace once, from its first record to its last, as the controller made it. At every step the records already read say which record must come next, from whom, with which values and inside which window of the one cutoff C; a record that is missing, repeated, moved, foreign, late or different is Broken there, and so is one more record after the last (DT1-02)."""
+    trace, cutoff, sealed, names, receivers, holders = evidence["trace"], evidence["cutoff"], evidence["sealed"], evidence["names"], evidence["receivers"], set(evidence["holders"])  # `receivers`: per role, the process the OS showed inside that role's own owned group when it answered ready. `holders`: every actor the controller started.
+    def need(fine):
+        if not fine:
+            raise Broken
+    need(type(final) is bool)
+    need(evidence["os"] in ("posix", "windows"))
+    need(LIST(names) and len(names) == len(set(names)) == 2 and all(TEXT(name) for name in names) and ID(evidence["dir_id"], windows := evidence["os"] == "windows"))
+    wrapper, run = "wrapper" if windows else "namespace", bool(holders & {"namespace", "wrapper"})
+    need(holders == {*ROLES, "worker", wrapper} if run else set(ROLES) <= holders <= {*ROLES, "worker", "witness"})
+    need((run or not ({"deadline", "exit_at", "exit_code"} & set(evidence))) and (final or "exit_code" not in evidence or WHOLE(evidence["exit_code"])))
+    deadline, exit_at = evidence.get("deadline", cutoff), evidence.get("exit_at", 0.0)
+    need(all(NUMBER(mark) for mark in (cutoff, deadline, exit_at)) and cutoff <= deadline)
+    need(isinstance(evidence["cells"], dict) and set(evidence["cells"]) == {*LOWERED, "namespace"} and all(WHOLE(count) and count > 0 for count in evidence["cells"].values()))
+    need([note.get("n") for note in trace] == list(range(1, len(trace) + 1)) and LIST(evidence["holders"]) and len(evidence["holders"]) == len(holders))
+    need(isinstance(roots := evidence.get("roots"), dict) and set(roots) == holders and all(PID(pid, windows) for pid in roots.values()))
+    need("stage_in" in evidence and maybe(TEXT)(evidence.get("stage_in")) and (not run or TEXT(evidence.get("stage_in"))) and isinstance(evidence.get("late"), dict) and all(LIST(answers) for answers in evidence["late"].values()))
+    need(((LIST(hv := evidence.get("held")) and all(TEXT(x) for x in hv)) if "held" in evidence else not final) and ((isinstance(sv := evidence.get("signs"), dict) and all(TEXT(k) and (WHOLE(v) if k == "exit" else NUMBER(v)) for k, v in sv.items())) if "signs" in evidence else not final))
+    need(not (run and final) or "deadline" in evidence and "exit_at" in evidence and WHOLE(evidence.get("exit_code")))
+    need(all(recorded_well(note, windows) for note in trace))  # Each record has the form of its kind before anything is concluded from it.
+    rest = [note for note in reversed(trace) if not ("witness" in holders and (note["event"], note.get("role")) == ("holding", "witness"))]  # Next record last. What a fixture's witness saw of a hold is raw observation: it decides nothing.
+    w_obs = [note for note in trace if "witness" in holders and note["event"] == "holding" and note.get("role") == "witness"]
+    need(bool(trace) and (not w_obs or w_obs[-1] is not trace[-1] and all(NUMBER(note.get("at")) and note["at"] < cutoff for note in w_obs)))
+    start, confirm, tail = cutoff - START, cutoff - CONFIRM, cutoff - TAIL
+    def ahead(event, role=None):
+        return bool(rest) and (rest[-1]["event"], rest[-1].get("role")) == (event, role)
+    def step(event, role=None, before=float("inf")):  # The next record: of this kind, from this role, received inside its window. Returns the whole note.
+        need(ahead(event, role) and rest[-1]["at"] < before)
+        return rest.pop()
+    def answer(event, role, before=float("inf")):
+        return step(event, role, before).get("reply") or {}
+    def stopped(role, before):
+        step("stopped", role, before)
+        holders.discard(role)
+    def absent(path, before):
+        need(answer("absent", "observer", before).get("path") == path)
+    def shut_all(entry, *wanted):  # Exactly these references, by name, and the OS's own yes for each of them.
+        need(sorted(entry["refs"]) in wanted and len(entry["closed"]) == len(entry["refs"]) and all(mark is True for mark in entry["closed"]))
+    def let_go(before, state, own, *wanted):  # The keeper's one close: the OS closed exactly the references it had to hold at that point, and the one object it may have made is the one the records above speak of, in the state they left it in.
+        reply = answer("close", "keeper", before)
+        need((reply["object"], reply["made"]) == (state, own))
+        shut_all(reply, *wanted)
+    copies = [note["reply"] for note in trace if note["event"] == "give"] + [said["reply"] for answers in evidence["late"].values() for said in answers if said["op"] == "give"]
+    need(all((reply["handle"] is None) is (evidence["os"] != "windows") for reply in copies if reply))  # A copy has a number in its receiver's own table on Windows; a POSIX role is given none.
+    installed, asked, given, handed = False, [*ROLES, *(["worker"] if "worker" in holders else [])], [], []  # `given`: roles a copy was made for; `handed`: those that acknowledged it.
+    if "namespace" in holders:
+        entered = answer("enter", "namespace")
+        need(len(entered["rights"]) == evidence["cells"]["namespace"] and all(mark is True for mark in entered["rights"]))
+    if run:  # A run has a wrapper, and it claimed its grant exactly once, before any role was started (G3-CLAIM-1). A second `hello` leaves a second record, which fits nowhere.
+        step("claim")
+    ready = {role: answer("ready", role, cutoff) for role in asked}
+    whole = step("ready", None, cutoff)
+    need(whole["readers"] == "os-verified" if run or windows else whole["readers"] in ("os-verified", "same principal: fixture only"))  # Only a POSIX fixture may keep its readers under one principal.
+    need(isinstance(receivers, dict) and all(PID(pid, windows) for pid in receivers.values()) and len(receivers) == len(set(receivers.values())) == len(asked) and ("namespace" not in holders or entered["pid"] not in receivers.values()))  # Each role answers from its own proven process, apart from the wrapper, and no foreign role is listed.
+    for role, reply in ready.items():  # The controller's conclusion is not taken on its word: each role is the one it was started as, answered from the process that was proven to be it, and, where the OS separates the principals, was denied every one of the write rights the controller had it ask for (`cells`: how many, counted by the controller); the worker probe has itself written in its region.
+        need(reply["role"] == role and reply["pid"] == receivers.get(role) and reply["wrote"] is (True if role == "worker" else None))
+        need((reply["denied"] is None) is (role not in LOWERED))
+        need(role not in LOWERED or len(reply["denied"]) == evidence["cells"][role] and all(mark is True if whole["readers"] == "os-verified" else type(mark) is bool for mark in reply["denied"]))
+    custodian, stage, made, inventory = "namespace" if "namespace" in holders else "keeper", None, {}, None
+    if ahead("stage", custodian):  # At most one stage, its seal by its custodian, and the release of that same inventory inside C-3 s. A stager that failed asks for no seal; the custodian then compared the failed writer's own ledger before it removed anything.
+        made = answer("stage", custodian)
+        stage, mod = made["path"], ntpath if windows else posixpath
+        place = mod.dirname(stage) if not windows else mod.dirname(mod.dirname(stage))  # The provisioner's own directory, or one run directory below the region.
+        need(mod.basename(stage) == "stage" and place == evidence["stage_in"] and stage[len(place):len(place) + 1] in ("/", "\\") and "//" not in stage and (not windows or "\\\\" not in stage and not ("/" in stage and "\\" in stage)) and made["identity"] != evidence["dir_id"] and (not windows or re.fullmatch("packet-loop-[0-9a-f]{32}", mod.basename(mod.dirname(stage))) is not None))
+        if ahead("seal-stage", custodian):
+            seal = answer("seal-stage", custodian)
+            inventory = seal["inventory"]
+            need(seal["identity"] == made["identity"])
+        freed = answer("release", custodian, start)
+        need((freed["identity"], freed["inventory"]) == (made["identity"], inventory))
+    def lates(own):  # What came too late granted nothing, and still has to be what a working step answers: to a request that was made, in its form, and about the very objects and processes of this run. `own`: the object the keeper disposed of when nothing was sealed in time.
+        slots = {role: [(note["event"], note["reply"]["seq"] if note["reply"] else None) for note in trace if note.get("role") == role and "reply" in note and note["event"] != "stopped"] for role in evidence["holders"]}
+        for role, answers in evidence["late"].items():
+            need(role in slots)
+            for said in answers:
+                op, reply = said["op"], said["reply"]
+                need(answered_well(op, reply, role, windows) and set(said) == {"op", "about", "reply"})
+                at = next((index for index, item in enumerate(slots[role]) if item == (op, None)), None)
+                need(at is not None)  # To a question whose record was left without its answer. `loaded` has no record: a reader that was not taken down for want of it was never ready.
+                slots[role][at] = (op, reply["seq"])
+                need(op != "adopt" or all(note["reply"] for note in trace if note["event"] == "give"))
+                need(op not in ("seal", "revoke") or "id" not in reply or reply["id"] == (sealed["id"] if sealed else own))
+                need(reply.get("id") is not None or "id" not in reply or op == "adopt" and role == "recovery" and evidence["os"] != "windows" or op == "read" and not installed)  # Nothing found. A POSIX recovery looks for the name itself, and the keeper had removed it by then; a verifier finds none where nobody installed it.
+                need(op != "revoke" or role != "recovery" or reply["revoked"])
+                need(op not in ("adopt", "held") or reply["pid"] == receivers[role])
+                need(op != "seal" or reply["dir"] == evidence["dir_id"])
+                need(op != "give" or PID(said["about"], windows))
+                need(reply["to"] == said["about"] == receivers[given[-1]] if op == "give" else said["about"] is None)
+        need(all((nums := [seq for _, seq in items if seq is not None]) == sorted(set(nums)) for items in slots.values()))  # Each answer of one role to a question of its own, in the order they were asked.
+    finishing = lambda: need(not run or all(note["at"] >= exit_at for note in rest))  # Every record left by `finish` after the launcher saw the wrapper exit carries `at >= exit_at`.
+    def ended(state=None, own=None, *refs):  # What follows on every path once the wrapper has gone, inside C: the stage's name seen absent, the keeper's close unless recovery already had it, every holder still running seen gone, and every reference of the launcher's own closed.
+        if stage:
+            absent(stage, cutoff)
+        if state:
+            let_go(cutoff, state, own, *refs)
+        while holders:  # The order of these stops says nothing.
+            need(rest and rest[-1].get("role") in holders)
+            stopped(rest[-1]["role"], cutoff)
+        shut_all(step("released", None, cutoff), due(evidence, asked, given))
+        need(not rest)
+    if not ahead("seal", "keeper"):  # Nothing was published: both names are observed absent, and the keeper held nothing.
+        need(final and sealed == {})
+        if run:  # Said by the wrapper itself; one that merely ended left no idle run.
+            step("abandon")
+        finishing()
+        for name in names:
+            absent(name, cutoff)
+        lates(None)
+        ended("none", None, [])
+        return "idle"
+    kept = step("seal", "keeper")
+    reply = kept.get("reply") or {}
+    need({key: reply[key] for key in ("id", "sha256") if reply} == sealed)
+    need(not sealed or kept["at"] < start and reply["dir"] == evidence["dir_id"] and sealed["id"] != evidence["dir_id"])  # Sealed in time, in the very directory the launcher made, as another object; or not known to be sealed at all, and then nobody is given anything below.
+    need(HASH(evidence.get("expected")))
+    granted, confirmed = bool(sealed) and sealed["sha256"] == evidence["expected"], False
+    for role in ("recovery", "publisher"):  # The handoffs, recovery first. The first one that is refused or not acknowledged with the sealed identity ends them; one that is must have gone to the proven process of that role and come back from it before C-3 s.
+        if granted and ahead("handoff", role):
+            need(rest.pop()["refused"] in receivers.values())
+            granted = False
+        elif granted:
+            give, adopt = step("give", "keeper"), step("adopt", role)
+            to, got, receiver = (give.get("reply") or {}).get("to"), adopt.get("reply") or {}, receivers[role]
+            granted = got.get("id") == sealed["id"]
+            need(not got or got["id"])  # In time, the keeper still holds the name.
+            need(to in (None, receiver) and got.get("pid") in (None, receiver) and (not got or to) and all(note["at"] < start for note in (give, adopt) if note["reply"]))  # An answer that is here was here in time, whatever became of the handoff.
+            given.append(role)
+            handed += [role] if granted else []
+    if granted and ahead("permit"):  # The single install permit, only after both acknowledgments and inside its window. What follows it either confirms the publication by C-1 s or sends it to recovery.
+        step("permit", None, start)
+        notes = [step("install", "publisher"), step("read", "verifier"), step("held", "keeper")]
+        install, read, held = [note.get("reply") or {} for note in notes]
+        need(all(note["at"] < confirm for note in notes if note["reply"]))
+        installed = bool(install) or any(said["op"] == "install" and said["reply"].get("installed") is True for said in evidence["late"].get("publisher") or ())
+        confirmed = bool(install) and {key: read.get(key) for key in sealed} == sealed and held.get("id") == sealed["id"]
+        need(not read or read["id"] or not installed)  # The announced name is missing only when nobody said that it was installed.
+        need(held.get("pid") in (None, receivers["keeper"]))  # Whatever it said, it was said by the process proven to be the keeper.
+    elif granted:  # Everything was acknowledged and still no permit: only because its window had passed.
+        need(rest and rest[-1]["at"] >= start)
+    if confirmed:
+        if final:  # The bytes the caller is handed are the ones the observer read through its one open, and they hash to the sealed digest (Astra-4).
+            finishing()
+            shown = answer("read", "observer", cutoff)
+            need({key: shown.get(key) for key in sealed} == sealed and evidence["hex"] == shown["hex"] and digest(bytes.fromhex(shown["hex"])) == sealed["sha256"])
+            ended("held", sealed["id"], ["dir", "kept"])
+        need(not rest)
+        lates(None)
         return "published"
-    limit = cutoff - TAIL
-    quiet = [got("stopped", role, limit, gone=True) for role in ROLES[:4]]
-    affirmed = [note for note in (got("revoke", role, limit, revoked=True, id=sealed.get("id")) for role in ROLES[:2]) if note]
-    if sealed:  # A sealed object needs the affirmed disposition of exactly one contender, for that object, asked only after publisher and verifier were both seen gone; recovery counts only through a handoff it acknowledged. A run whose announced receipt then failed its final observation is revoked, but never healthy.
-        undone = len(affirmed) == 1 and all(quiet[2:]) and max(note["at"] for note in quiet[2:]) <= affirmed[0]["at"] and (affirmed[0]["role"] == ROLES[1] or bool(got("adopt", ROLES[0], id=sealed.get("id"), pid=receivers.get(ROLES[0], "unproven"))))
-    else:
-        undone = not got("permit", None)
-    return "recovered" if closed and undone and not any((note.get("event"), note.get("role")) == ("read", "observer") for note in trace) and all(quiet) and let_go(limit) and all(got("absent", "observer", limit, path=name, absent=True) for name in names) else "unconfirmed"
+    for role in ("publisher", "verifier"):  # Recovery, inside C-0.25 s. Both users of the names are gone before any disposition is asked.
+        stopped(role, tail)
+    affirmed, own = False, None
+    if "recovery" in handed:  # Recovery first, through the copy it acknowledged, and only then.
+        reply = answer("revoke", "recovery", tail)
+        affirmed = bool(reply.get("id"))
+        need(not reply or affirmed)  # It held the object: it cannot have had nothing to dispose of.
+        need(not affirmed or reply["id"] == sealed["id"])
+    if not affirmed:  # The keeper disposes through its original. With a sealed object that must be affirmed, for that object; without one the names below and the references the keeper lets go of show that nothing is left.
+        reply = answer("revoke", "keeper", tail)
+        own = reply.get("id")
+        need(own == sealed["id"] if sealed else reply)
+        need(own != evidence["dir_id"])
+    let_go(tail, *(("gone", own, ["dir"]) if own else ("held", sealed["id"], ["dir", "kept"]) if sealed else ("none", None, [], ["dir"])))  # An object made too late to be answered for is not one that was never made: it counts only as disposed, and what was disposed is what the keeper made.
+    lates(own)
+    for role in ("recovery", "keeper"):
+        stopped(role, tail)
+    for name in names:
+        absent(name, tail)
+    if final:
+        need(step("recovery", None, tail)["outcome"] == "recovered")
+        finishing()
+        ended()
+    need(not rest)
+    return "recovered"
 class Lifecycle:
-    """Controller and watchdog of one publication directory. This thread only exchanges bounded messages and polls process exits; every file operation, close and lookup runs in an actor it can stop."""
+    principals, wrapper_peer = {}, None
     def __init__(self, directory, reader=None, held=None, worker=None, **fixture):
         self.fixture, self.reader, self.worker, self.trace, self.outcome, self.cutoff, self.sealed, self.expected, self.handed, self.actors, self.peers = fixture, reader, worker or {}, [], "idle", None, {}, None, [], {}, {}
-        self.publish_started = False  # Set once, before the first publication starts; neither cleanup nor recovery resets it, nor `cutoff`, which only fixing H on the first cutoff request sets.
+        self.publish_started, self.principals, self.wrapper_peer = False, dict(fixture.get("principals") or {}), None
         self.held = held = held or (opened(directory, 0x80, 7) if WINDOWS else os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW))  # The controller's own reference, on `run` the one its creating call returned: its identity is the object every role must find.
         self.marks = f"{directory}-holds" if fixture.get("holds") else None  # Fixture only: where a held actor keeps its gate, beside the publication directory and never in it.
-        self.common, self.names, self.owned = dict(dir=str(directory), dir_id=identity(held), fd=None if WINDOWS else held, holds=fixture.get("holds"), marks=self.marks, **self.worker), [str(Path(directory) / name) for name in (FINAL, TMP)], [held]  # `owned`: every reference the launcher itself opened for this run; all are closed, and each close judged, at the end. No role exists yet: `ready` starts them, on `run` only after the claim.
+        self.common, self.names, self.owned = dict(dir=str(directory), dir_id=identity(held), fd=None if WINDOWS else held, holds=fixture.get("holds"), marks=self.marks, **self.worker), [str(Path(directory) / name) for name in (FINAL, TMP)], [("store", held)]  # `owned`: every reference the launcher itself opened for this run, by name; all are closed, and each close judged, at the end. No role exists yet: `ready` starts them, on `run` only after the claim.
         if self.marks and WINDOWS:  # Labelled, so that a lowered reader can keep a gate there too.
-            self.owned.append(created(self.marks, 0x80081, 3))
-            labelled(self.owned[-1], UNTRUSTED)
+            self.owned.append(("marks", created(self.marks, 0x80081, 3)))
+            labelled(self.owned[-1][1], UNTRUSTED)
         elif self.marks:
             os.mkdir(self.marks)
-    def note(self, event, **data):
-        self.trace.append(dict(event=event, n=len(self.trace) + 1, at=round(now(), 4), **data))  # `n`: this observation's own number, in the order the controller made it.
+    def note(self, event, at=None, **data):
+        self.trace.append(dict(event=event, n=len(self.trace) + 1, at=now() if at is None else at, **data))  # `n`: this observation's own number, in the order the controller made it.
     def evidence(self, **observed):
-        return dict(trace=self.trace, cutoff=self.cutoff, sealed=self.sealed, expected=self.expected, names=self.names, dir_id=self.common["dir_id"], holders=sorted(self.actors), receivers=self.peers, roots={role: actor.process.pid for role, actor in self.actors.items()}, **observed)  # `holders`: declared by the controller from the actors it started, so a stop record that is missing cannot go unnoticed. `receivers`: the proven process of each role; `roots`, the processes the controller itself started, only show a reader of the log whether a launcher stood in between.
+        return dict(trace=self.trace, os="windows" if WINDOWS else "posix", cells={role: len(WRITES) * len(cells(role, self.common)) for role in LOWERED} | dict(namespace=3 + len(self.common.get("guard") or ())), cutoff=self.cutoff, sealed=self.sealed, expected=self.expected, names=self.names, dir_id=self.common["dir_id"], stage_in=self.common.get("region") if WINDOWS else self.common["dir"], holders=sorted(self.actors), receivers=self.peers, late={role: list(actor.late) for role, actor in self.actors.items() if actor.late}, roots={role: actor.process.pid for role, actor in self.actors.items()}, **observed)  # `holders`: declared by the controller from the actors it started, so a stop record that is missing cannot go unnoticed. `receivers`: the proven process of each role; `roots`, the processes the controller itself started, only show a reader of the log whether a launcher stood in between.
+    def late(self, role, message, reply):
+        """In hand, but not in time: kept with the request it answers, and no answer from here on."""
+        self.actors[role].late.append(dict(op=message["op"], about=message.get("pid"), reply=reply))
     def ask(self, role, limit, **message):
         reply = self.actors[role].ask(limit, **self.common, **message) if role in self.actors else None  # A role that was never started answers nothing.
         if reply and role in ROLES[2:4] and self.fixture.get("tamper") == dict(install="lost", read="late").get(message["op"], 0):  # Mocked observations: a dropped acknowledgment, or a confirmation that only arrives after C-1 s. Kept as late evidence, never used.
-            reply = self.actors[role].late.append(dict(mocked=reply))
-        self.note(message["op"], role=role, reply=reply)
+            reply = self.late(role, message, reply)
+        at = now()
+        if reply and at >= limit:  # Received, but not before its limit by the very clock the record is stamped with: late evidence, like every answer after it.
+            reply = self.late(role, message, reply)
+        self.note(message["op"], at=at, role=role, reply=reply)
         return reply or {}
     def ready(self, limit):
         """The file-touching roles start here and nowhere earlier: on `run` only once the single claim has been accepted. No role is asked anything unless every one of them, and the wrapper, is confirmed inside its own owned group. Then every role answers before any permit: the OS denies each lowered role every write right, asked one by one, on each of its own `cells`; the worker probe, which carries the wrapper's own policy, has written in the run region, where both readers are denied; and the OS shows every lowered process, the wrapper included, under the principal that was measured."""
-        uid, apart, trusted = self.worker.get("runs_as"), dict(user=self.reader, group=self.reader, extra_groups=[]) if self.reader else {}, dict(pass_fds=[] if WINDOWS else [self.held])
-        self.actors.update({role: Actor(role, **(apart if role in READERS else trusted)) for role in ROLES})
+        uid, apart, trusted, holds = self.worker.get("runs_as"), dict(user=self.reader, group=self.reader, extra_groups=[]) if self.reader else {}, dict(pass_fds=[] if WINDOWS else [self.held]), {p for p, w in (self.fixture.get("holds") or {}).items() if w is not None}
+        self.actors.update({role: Actor(role, holds=holds, **(apart if role in READERS else trusted)) for role in ROLES})
         if self.worker:  # Not the wrapper, but a process made the same way under the same policy, which the OS confirms for both below.
-            self.actors["worker"] = Actor("worker", **(dict(user=uid, group=uid, extra_groups=[]) if uid else {}))
+            self.actors["worker"] = Actor("worker", holds=holds, **(dict(user=uid, group=uid, extra_groups=[]) if uid else {}))
         if self.marks:  # Fixture only: the observer of holds, apart from every role that can be held.
-            self.actors["witness"] = Actor("witness")
-        owned, split = all(actor.job for actor in self.actors.values()) and not self.fixture.get("uncontained"), bool(WINDOWS or self.reader)  # The fixture knob mocks a containment that could not be confirmed.
-        asked, principal = [role for role in self.actors if role in ROLES or role == "worker"], {**dict.fromkeys(READERS, self.reader), "worker": uid}
-        for loaded in filter(None, [self.actors[role].member((self.actors[role].ask(limit, op="loaded") or {}).get("pid")) for role in READERS] if WINDOWS and owned else []):  # A process created at Untrusted could not load the system libraries, so the controller takes a reader there once it runs: from outside, and only the process the OS shows in that role's own group. Whether it worked is read from the token below, never assumed.
-            self.owned.append(loaded)
-            lower(loaded, UNTRUSTED)
+            self.actors["witness"] = Actor("witness", holds=holds)
+        owned, split = all(actor.job for actor in self.actors.values()) and not self.fixture.get("uncontained"), bool(WINDOWS or self.reader)
+        me = None if WINDOWS else os.geteuid()
+        asked, principal = [role for role in self.actors if role in ROLES or role == "worker"], {**dict.fromkeys(READERS, self.reader if split else me), "worker": uid if uid is not None else (-1 if "namespace" in self.actors or split else me), **self.principals}
+        lowered = []
+        for role, loaded in [(role, self.actors[role].member(said["pid"] if answered_well("loaded", said := self.actors[role].ask(limit, op="loaded")) else None)) for role in READERS] if WINDOWS and owned else []:
+            if loaded:
+                self.owned.append((f"loaded:{role}", loaded))
+                lowered.append(bool(lower(loaded, UNTRUSTED)))
+            else:
+                lowered.append(False)
         fine = owned and all((reply := self.ask(role, limit, op="ready")).get("role") == role and (reply.get("denied") == [True] * len(WRITES) * len(cells(role, self.common)) or not split or role not in LOWERED) and (role != "worker" or reply.get("wrote") is True) for role in asked)
-        answered = {note["role"]: (note["reply"] or {}).get("pid") for note in self.trace if note["event"] == "ready" and note.get("role")}  # Which process says it answered as each role...
-        proofs = {role: self.actors[role].member(pid) for role, pid in answered.items()}  # ...and whether the OS shows that very process inside the role's own owned group.
-        self.peers.update({role: answered[role] for role in asked if proofs.get(role)})  # Only a proven process is a role's receiver: every later handoff names it and proves it again, and the predicate holds each acknowledgment against it.
-        self.owned += [proof for proof in proofs.values() if proof] if WINDOWS else []  # Kept to the end, so that no proven ID can come to name another process during the run; closed and judged with the controller's other references.
-        fine = fine and all(role in self.peers for role in asked) and all(token_sid(25, int(proofs.get(role) or actor.process._handle)) == (UNTRUSTED if role in READERS else LOW) if WINDOWS else principal.get(role) in (None, os.stat(f"/proc/{actor.process.pid}").st_uid) for role, actor in self.actors.items() if role in LOWERED and actor.process.poll() is None)  # Windows: Untrusted integrity for a reader, Low for the worker, asked of the token of the process that answered as the role (of the root for the wrapper, which answers nothing here). WSL2: on `run`, the reader UID and the run UID. A process that has already ended can no longer act; whatever it failed to answer is missing above.
+        answered = {note["role"]: (note["reply"] or {}).get("pid") for note in self.trace if note["event"] == "ready" and note.get("role")}
+        proofs = {role: self.actors[role].member(pid) for role, pid in answered.items()}
+        self.peers.update({role: answered[role] for role in asked if proofs.get(role)})
+        self.owned += [(f"proof:{role}", proof) for role, proof in proofs.items() if proof] if WINDOWS else []
+        fine = fine and all(lowered) and all(role in self.peers and self.actors[role].process.poll() is None for role in asked) and all(role not in LOWERED or role == "wrapper" and actor.process.poll() is not None or (token_sid(25, int(proofs.get(role) or actor.process._handle)) == (UNTRUSTED if role in READERS else LOW) if WINDOWS else principal.get(role) in (None, os.stat(f"/proc/{proofs[role]}").st_uid)) for role, actor in self.actors.items()) and self.verified(proofs, me, uid)
         self.note("ready", fine=fine, owned=owned, readers="os-verified" if split else "same principal: fixture only")
         self.outcome = "idle" if fine else "not_ready" if owned else "uncontained"
         return fine
+    def verified(self, proofs, me, uid):
+        def safe(fn, *a):
+            with contextlib.suppress(OSError):
+                return fn(*a)
+        if WINDOWS:
+            def win_role(role, actor):
+                if not TEXT(want := self.principals.get(role, me_sid)):
+                    return False
+                if actor.process.poll() is not None:
+                    return role == "wrapper" and actor.lowered and safe(token_sid, 1, int(actor.process._handle)) == want
+                ref = proofs.get(role) if role not in ("wrapper", "witness") else actor.member(actor.process.pid)
+                live = bool(ref) and K.WaitForSingleObject(ref, 0) == 258 and safe(token_sid, 1, int(ref)) == want
+                return bool(shut(ref)) and live if role in ("wrapper", "witness") and ref else live
+            return TEXT(me_sid := safe(token_sid, 1)) and all(win_role(r, a) for r, a in self.actors.items())
+        def proc_ok(actor, pid, want):
+            if not (PID(pid, False) and WHOLE(want) and want >= 0 and actor.member(pid) == pid) or (pfd := safe(os.open, f"/proc/{pid}", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)) is None:
+                return False
+            sfd, ok_p = None, False
+            with contextlib.suppress(IndexError, OSError, ValueError):
+                if (st := os.fstat(pfd)).st_ino == os.stat(f"/proc/{pid}").st_ino and st.st_uid == want and b") " in (raw := os.read(sfd := os.open("stat", os.O_RDONLY, dir_fd=pfd), 512)):
+                    parts = raw.rsplit(b") ", 1)[1].split()
+                    ok_p = len(parts) >= 3 and parts[0] not in (b"Z", b"X", b"x") and int(parts[2]) == actor.process.pid
+            return all((sfd is None or shut(sfd) is True, shut(pfd) is True, ok_p))
+        want_u = lambda r: self.principals.get(r, self.reader if r in READERS and ("namespace" in self.actors or self.reader is not None) else uid if r == "worker" and ("namespace" in self.actors or uid is not None) else me)
+        ns, wp, wwant = self.actors.get("namespace"), self.wrapper_peer or {}, self.principals.get("wrapper", uid)
+        ok_all = WHOLE(me) and me >= 0 and all((r in proofs or a.process.poll() is None) and (t := proofs.get(r) if r in proofs else a.process.pid) and proc_ok(a, t, want_u(r)) for r, a in self.actors.items())
+        return bool(ok_all and (not ns or PID(wpid := wp.get("pid"), False) and wpid != ns.process.pid and WHOLE(wwant) and wwant >= 0 and wwant != want_u("namespace") and wp.get("rights") == [True] * (3 + len(self.common.get("guard") or ())) and ("exit" in ns.signs and wwant == uid or proc_ok(ns, wpid, wwant))))
     def halt(self, role, limit):
         """Stop one actor's whole owned group and observe that the OS shows no process of it left: a dead process holds no handle. Recorded with it: what was still running in the group when the stop began; the hold occurrences of this role whose gates the witness found held at that moment, asked of the OS and not of the actor; and, as a second observation once the group is gone, which of those gates the OS then showed free. A witness that gave no answer in time is recorded as `holding: null` and proves nothing. A fixture may mock a slow observation."""
         actor, visible, before = self.actors[role], now() + self.fixture.get("quiesce", {}).get(role, 0), self.actors[role].left()
@@ -1403,9 +1834,9 @@ class Lifecycle:
             (K.TerminateJobObject(actor.job, 1) if WINDOWS else os.killpg(actor.process.pid, 9)) if actor.job else actor.process.kill()
         while now() < limit and (actor.left() or now() < visible):
             time.sleep(0.002)
-        gone = whole and actor.left() == 0 and now() >= visible
-        while actor.kin:  # The references taken for this stop are closed whatever it showed.
-            shut(actor.kin.pop())
+        gone = whole and actor.left() == 0 and now() >= visible and not actor.stuck and actor.heard(limit)
+        while actor.kin:  # The references taken for this stop are closed whatever it showed, and one the OS did not close leaves the stop unconfirmed.
+            gone = shut(actor.kin.pop()) is True and gone
         after = witness("free") if holding else None  # After it: the release, observed apart from the entry.
         released = sorted(set(holding or ()) & set(after or ()))  # Only a gate the witness answered for both times, held before the stop and opened by the witness after it, was ended by the stop. A gate that is missing from either answer, or met any other error, leaves the hold unproven.
         self.note("stopped", role=role, reply=dict(gone=gone, running=before, holding=holding, released=released))
@@ -1425,10 +1856,10 @@ class Lifecycle:
             if granted and not proof:
                 self.note("handoff", role=role, refused=receiver)
             granted = bool(proof) and self.ask(role, cutoff - START, op="adopt", handle=self.ask("keeper", cutoff - START, op="give", pid=receiver).get("handle")).get("id") == sealed["id"]
-            self.owned += [proof] if WINDOWS and proof else []
+            self.owned += [(f"handoff:{role}", proof)] if WINDOWS and proof else []
             self.handed += [role] if granted else []
-        if granted and now() < cutoff - START:
-            self.note("permit")  # The single install permit. The acknowledgment below is an observation, never the proof.
+        if granted and (at := now()) < cutoff - START:
+            self.note("permit", at=at)  # The single install permit. The acknowledgment below is an observation, never the proof.
             for role, request in (("publisher", dict(op="install")), ("verifier", dict(op="read", path=self.names[0], tamper=self.fixture.get("tamper"))), ("keeper", dict(op="held"))):
                 self.ask(role, cutoff - CONFIRM, **request)
             if judge(self.evidence(), final=False) == "published":  # Decided from the stamped records alone: a reply received at or after C-1 s confirms nothing.
@@ -1454,8 +1885,8 @@ class Lifecycle:
         limit = cleanup_limit
         if evidence_cutoff != self.cutoff:  # H is fixed in one place only; a caller that names another one is no evidence of it.
             self.outcome = "unconfirmed"
-        if "observer" not in self.actors:  # The wrapper ended without a claim: nothing was granted, and the roles start only now, under the same limit, to observe that no name exists.
-            self.ready(limit)
+        if "observer" not in self.actors:  # The wrapper ended without an accepted claim: nothing was granted, no role was started, and none is started now. Never healthy (G3-CLAIM-1).
+            self.outcome = "unclaimed"
         seen = self.ask("observer", limit, op="read", path=self.names[0], whole=True) if self.outcome == "published" else self.sealed  # The reader role's one open yields identity, digest and the very bytes that are later delivered to the caller.
         if any(seen.get(key) != value for key, value in self.sealed.items()):
             self.recover(limit)
@@ -1466,17 +1897,17 @@ class Lifecycle:
             self.ask("keeper", min(limit, now() + SLICE), op="close")
         for role in [role for role in self.actors if role not in {note.get("role") for note in self.trace if note["event"] == "stopped"}]:
             self.halt(role, limit)
-        mine, closed = [handle for handle in self.owned + [actor.job for actor in self.actors.values()] if handle] if WINDOWS else list(self.owned), []
-        bounded(limit, lambda: [closed.append(shut(handle)) for handle in mine])  # Off the decision thread, like every other close: closing a directory reference is a file operation, and it can wait behind a holder's unfinished one on the same directory. Awaited no longer than C; nothing is waited for after it.
-        self.note("released", closed=(done := list(closed)) + [None] * (len(mine) - len(done)))  # Every reference the launcher opened for this run (publication directory, run region) and every Job handle, closed last, in this order; each result is recorded and judged. None: not shown closed by C, which is judged like a close that failed.
-        result, late = self.evidence(**observed, hex=seen.get("hex")), {role: actor.late for role, actor in self.actors.items() if actor.late}
+        mine, closed = self.owned + [(f"job:{role}", actor.job) for role, actor in self.actors.items() if WINDOWS and actor.job], []
+        bounded(limit, lambda: [closed.append(shut(handle)) for _, handle in mine])  # Off the decision thread, like every other close: closing a directory reference is a file operation, and it can wait behind a holder's unfinished one on the same directory. Awaited no longer than C; nothing is waited for after it.
+        self.note("released", refs=[name for name, _ in mine], closed=(done := list(closed)) + [None] * (len(mine) - len(done)))  # Every reference the launcher opened for this run (publication directory, run region) and every Job handle, closed last, in this order; each result is recorded and judged. None: not shown closed by C, which is judged like a close that failed.
+        held = sorted({hold.split("#")[0] for note in self.trace if note["event"] == "stopped" for hold in note["reply"]["released"]})
+        result = dict(self.evidence(**observed, hex=seen.get("hex")), held=held, signs={sign: at for actor in self.actors.values() for sign, at in actor.signs.items()})
         self.outcome = judge(result) if self.outcome in HEALTHY else self.outcome
-        held = sorted({hold.split("#")[0] for note in self.trace if note["event"] == "stopped" for hold in note["reply"]["released"]})  # Hold points with an occurrence the witness saw held when its actor's forced stop began and free once that actor was gone: only the stop ended it.
-        return dict(result, outcome=self.outcome, held=held, late=late, signs={sign: at for actor in self.actors.values() for sign, at in actor.signs.items()})
+        return dict(result, outcome=self.outcome)
 class Channel:
     """The one typed channel to the controller wrapper, under the name the launcher chose for this run. Its peer is identified through the OS. On WSL2 the launcher listens on a socket it hands to the run UID. On Windows the lowered wrapper cannot write to an object the launcher makes, so the wrapper serves the pipe (an object of its own integrity level) and the launcher connects to it, then asks the OS which process serves the end it reached: another process that took the name first is a peer mismatch, and the claim is refused."""
     def __init__(self, path, run_id, uid):
-        self.lines, self.peer, self.name = queue.Queue(), None, f"wp1663-{run_id}" if WINDOWS else str(path)
+        self.lines, self.peer, self.ended, self.name = queue.Queue(), None, None, f"wp1663-{run_id}" if WINDOWS else str(path)
         if not WINDOWS:
             self.server = socket.socket(socket.AF_UNIX)
             self.server.bind(self.name)
@@ -1484,8 +1915,9 @@ class Channel:
             self.server.listen(1)
         threading.Thread(target=self.pump, daemon=True).start()
     def pump(self):
-        """Off the decision thread: reach one peer, record who the OS says it is, then forward its lines."""
-        with contextlib.suppress(OSError, EOFError, ValueError):
+        """Off the decision thread: reach one peer, record who the OS says it is, then forward its lines. `ended` is set after the last of them: "whole" when the peer's end is gone and every byte it sent was a line that is now in the queue, else "cut". Until then more may come, however empty the queue is."""
+        rest, whole = b"", True
+        try:
             if WINDOWS:
                 link, pid = None, D()
                 while link is None:  # Until the wrapper has made its pipe. A wrapper that never does is seen by the controller as a wrapper that exits without a claim.
@@ -1498,11 +1930,23 @@ class Channel:
             else:
                 link = self.server.accept()[0]
                 self.peer, self.write = struct.unpack("3i", link.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[:2], link.sendall
-            rest = b""
-            while chunk := link.recv_bytes() if WINDOWS else link.recv(1 << 16):
+            while (chunk := link.recv_bytes() if WINDOWS else link.recv(1 << 16)) or WINDOWS:  # An empty read ends a socket; on a pipe it is only an empty message, and the end is EOFError.
                 *lines, rest = (rest + chunk).split(b"\n")
                 for line in lines:
-                    self.lines.put(json.loads(line))
+                    if not isinstance(request := strict_json(line), dict):
+                        raise ValueError("a request is an object")
+                    self.lines.put(request)
+        except EOFError:  # The peer closed its end. Whatever it had sent was read before the OS said so.
+            pass
+        except (OSError, RecursionError, ValueError):  # Any other failure to read, a connection that was reset included, or a line that is no request: nobody knows what else there was.
+            whole = False
+        if not WINDOWS:  # One wrapper, one connection: whoever else reached the socket has said something that nobody read.
+            with contextlib.suppress(BlockingIOError):
+                self.server.setblocking(False)
+                self.server.accept()
+                whole = False
+            self.server.close()
+        self.ended = "whole" if whole and not rest else "cut"
 def claim(grant, nonce, peer, expected):
     """One grant per nonce, to the peer the OS identified as the wrapper this launcher started, before expiry. A failed claim spends it."""
     fresh = not grant["claims"] and nonce == grant["nonce"] and peer == expected and now() < grant["expires"]
@@ -1524,12 +1968,12 @@ def supervise(config, run_id, key, forward, deadline, guard=(), fixed=None):
     """Effects start here, after the inflight marker, in this order: the publication directory and the run region, each held from the call that made it; the channel; the wrapper; its single claim; and only then the roles, the stage, publication and the final observation. Nothing gets a deadline of its own: every limit below is `deadline`, fixed at admission, or the one cutoff inside it. The evidence it returns names this run, profile and deadline and carries the wrapper's observed exit."""
     store = Path(config["store"]).resolve() / f"packet-loop-{run_id}"  # The parent name under which the stage module recognises a stage issued for a run (WSL2: <store>/packet-loop-<run ID>/stage).
     work, held = store / "work", created(store)
-    region = created(work, 0x80081, 3)  # Held for the whole run, on Windows listed and not shared for delete, so nobody renames or replaces it: the grant names this object's ID, and the wrapper must make its run directory directly under it.
+    region = created(work, 0x80081, 3, parent_id=identity(held))  # Held for the whole run, on Windows listed and not shared for delete, so nobody renames or replaces it: the grant names this object's ID, and the wrapper must make its run directory directly under it.
     if WINDOWS and not labelled(region):  # The lowered wrapper may write here and nowhere else.
         raise OSError("the run region could not be labelled for the lowered worker")
     uid, reader = (None, None) if WINDOWS else config["uids"]
     cycle, channel = Lifecycle(store, reader=reader, held=held, worker=dict(region=str(work), region_id=identity(region), checkout=None if WINDOWS else str(HERE.parents[1]), runs_as=uid, guard=[str(path) for path in guard])), Channel(store / "channel", run_id, uid)
-    cycle.owned.append(region)  # Closed and judged with the controller's other references.
+    cycle.owned.append(("region", region))  # Closed and judged with the controller's other references.
     grant, entered = dict(nonce=os.urandom(16).hex(), expires=deadline, claims=0), {}
     env = dict(os.environ, TEMP=str(work), TMP=str(work), TMPDIR=str(work))
     argv = wrapper_argv(config, channel.name, grant["nonce"], deadline, forward)
@@ -1540,13 +1984,17 @@ def supervise(config, run_id, key, forward, deadline, guard=(), fixed=None):
         (work / ".gitconfig").write_text("[core]\n\tautocrlf = false\n\teol = lf\n\tabbrev = 7\n")
         os.chown(work / ".gitconfig", uid, uid), os.chown(region, uid, uid)  # The region through the held descriptor, not through its name.
         out, custodian = os.dup(1), "namespace"
-        cycle.owned.append(out)
+        cycle.owned.append(("stdout", out))
         cycle.actors[custodian] = wrapper = Actor(custodian, pass_fds=[out])
         entered = cycle.ask(custodian, min(now() + 30, deadline), op="enter", uid=uid, stage=str(store / "stage"), argv=argv, env=dict(env, HOME=str(work), GIT_CONFIG_GLOBAL=str(work / ".gitconfig")), stdout=out)
         peer, principal = (entered.get("pid"), uid), entered.get("principal")
-    shown, cutoff, abandoned, late = None, None, False, False
-    while wrapper.process.poll() is None and (WINDOWS or "pid" in entered and "exit" not in wrapper.signs) or not channel.lines.empty():
-        if now() > (cutoff or deadline):  # The wrapper outlived its own cutoff or, having named none, the deadline fixed at admission: stop it (Windows: its whole Job), record the overrun and serve nothing more. Its exit is then not awaited here; the final halt observes it, and this run is never healthy.
+    shown, cutoff, named, count, abandoned, late, gone = None, None, None, 0, False, False, None  # `named`: the cutoff as the wrapper first wrote it; `count`: the requests it has sent.
+    # `gone`: when this controller first saw the wrapper ended.
+    while (alive := wrapper.process.poll() is None and (WINDOWS or "pid" in entered and "exit" not in wrapper.signs)) or channel.peer and not channel.ended or not channel.lines.empty():  # After the wrapper has gone, on until its channel is read to the end: a request it sent last is still a request.
+        gone = gone or (None if alive else now())
+        if gone and now() > cleanup_limit(cutoff, gone, deadline):  # Whoever still holds the channel open after the wrapper cannot keep this loop: what was not read to its end by the cleanup limit stays cut.
+            break
+        if not gone and now() > (cutoff or deadline):  # The wrapper outlived its own cutoff or, having named none, the deadline fixed at admission: stop it (Windows: its whole Job), record the overrun and serve nothing more. Its exit is then not awaited here; the final halt observes it, and this run is never healthy.
             late = True
             (wrapper.job and K.TerminateJobObject(wrapper.job, 1)) if WINDOWS else os.kill(entered["pid"], 9)
             break
@@ -1555,18 +2003,29 @@ def supervise(config, run_id, key, forward, deadline, guard=(), fixed=None):
         except queue.Empty:
             continue
         op, live = request.get("op"), grant["claims"] == 1 and now() < grant["expires"]
-        if live and request.get("cutoff"):  # The one cutoff H of stage release, publication and recovery: fixed by the first request that names it, never beyond the 10 s cleanup ceiling or the run deadline C − D whatever the wrapper claims. The only place that sets the lifecycle's cutoff; a later request does not move it.
-            cutoff = cycle.cutoff = take_cutoff(cutoff, request["cutoff"], deadline)
-        if op == "hello":
+        count += 1
+        well = asked_well(request) and in_turn(request, count, {note["event"]: note["reply"] for note in cycle.trace if note.get("role") == custodian}, named) and (request["op"] != "stage" or WINDOWS or request["path"] == str(store / "stage"))
+        if well and live and request.get("cutoff") is not None:  # The one cutoff H of stage release, publication and recovery: fixed by the first request that names it, never beyond the 10 s cleanup ceiling or the run deadline C − D whatever the wrapper claims. The only place that sets the lifecycle's cutoff; a later request does not move it.
+            named, cutoff = request["cutoff"], take_cutoff(cutoff, request["cutoff"], deadline)
+            cycle.cutoff = cutoff
+        if not well:  # Not a request in the form of its kind: it is answered, and it stays on record.
+            reply = dict(error="unknown or malformed request")
+            cycle.note("strange")
+        elif op == "hello":
             fresh = claim(grant, request.get("nonce"), channel.peer, peer)
+            cycle.note("claim", fresh=fresh)  # Every `hello` leaves its record: the predicate wants exactly one, accepted (G3-CLAIM-1).
+            cycle.wrapper_peer = None if WINDOWS else dict(pid=entered.get("pid"), rights=entered.get("rights"), peer=channel.peer)
             if fresh and not cycle.ready(min(now() + 30, deadline)):  # The claim comes first and is bound to the held region; only then do the roles start and answer for their rights. If they are not contained and separated as measured, the grant is spent: no stage, no work, no later request.
                 fresh, grant["claims"] = False, 2
             reply = dict(run_id=run_id, expires=grant["expires"], principal=principal, region=identity(region), stage=None if WINDOWS else str(store / "stage")) if fresh else dict(error=f"grant unknown, replayed, expired or claimed by another peer, or the roles are {cycle.outcome}")  # WSL2 names the provisioner's own stage path up front, so a stage that fails half-way is still looked up where it was made.
         elif not live:
             reply = dict(error="no valid grant")
+            cycle.note("strange")
         elif op in ("stage", "seal", "release"):  # Stage work under a named cutoff ends by C-3 s, the last start of publication.
             fields = {key: request.get(key) for key in ("path", "parent", "identity", "ledger")}  # `ledger`: the digest of the writer's own record, which the custodian compares with what it finds.
             reply = cycle.ask(custodian, min(now() + 10, (cutoff or deadline) - START), op={"seal": "seal-stage"}.get(op, op), **fields) or dict(error="provisioner did not answer in time")
+            if op == "stage" and reply.get("path") != request["path"] or op == "seal" and reply.get("inventory") != request["ledger"]:  # What the custodian answered must match the path or ledger the wrapper asked for.
+                cycle.note("strange")
         elif op == "publish" and cutoff and not cycle.publish_started:  # One publication: a release first leaves it open, a second publish is refused.
             payload = bytes.fromhex(request["data"])
             if foreign := payload_run(payload) != run_id:  # The receipt names its run inside the bytes that are sealed; one that names another run, or none, is never published for this one (Y2).
@@ -1577,18 +2036,22 @@ def supervise(config, run_id, key, forward, deadline, guard=(), fixed=None):
             reply = shown or dict(error="receipt of another run" if foreign else f"publication {cycle.outcome}")
         else:
             abandoned, reply = op == "abandon", {} if op == "abandon" else dict(error="unknown or repeated request")
-        line = json.dumps(dict(reply, seq=request.get("seq"))).encode() + b"\n"
-        bounded(cutoff or deadline, lambda: channel.write(line))  # A wrapper that stopped reading cannot keep this loop from its own limit.
+            cycle.note("abandon" if abandoned else "strange")  # What the wrapper said last, and whatever it asked that no healthy run asks.
+        line = json.dumps(dict(reply, seq=request["seq"] if WHOLE(request.get("seq")) else None)).encode() + b"\n"
+        if not bounded(cutoff or deadline, lambda: channel.write(line)) and op != "abandon":  # Nobody took this answer, so nobody acted on it; only after its last word may the wrapper be gone already.
+            cycle.note("unheard")
+        # A wrapper that stopped reading cannot keep this loop from its own limit.
+    if channel.peer and channel.ended != "whole":  # Not read to its end: nobody can say what else was asked.
+        cycle.note("cut")
     if fixed is not None:  # The one cutoff H as fixed at the first request, handed to the ledger on its own: `settle` binds the evidence's cutoff to it and never reads H from the evidence.
         fixed["H"] = cutoff
-    exited, code = now(), wrapper.process.returncode if WINDOWS else wrapper.signs.get("exit")  # The wrapper's actual exit as this controller observed it, on the one clock: the predicate holds it against C too.
-    result = cycle.finish(cleanup_limit(cutoff, exited, deadline), cutoff, exit_at=exited, run_id=run_id, profile=key, deadline=deadline, wrapper="wrapper" if WINDOWS else custodian)  # Cleanup under H, or without a cutoff request under the 10 s ceiling from the observed exit, never past C − D; the evidence keeps H or None. `wrapper`: the holder whose stop record stands for the wrapper's whole group.
-    silent = result["outcome"] == "idle" and grant["claims"] and not abandoned  # A claimed grant that ends without a publication or an explicit abandon left no verdict.
-    outcome = "uncontained" if not (wrapper.job and (WINDOWS or "pid" in entered)) else "exit_late" if late or exited > (cutoff or deadline) else "silent_exit" if silent else result["outcome"]  # A wrapper whose containment was not confirmed never ran: an explicit failure, not an idle run.
+    exited, code = gone or now(), wrapper.process.returncode if WINDOWS else wrapper.signs.get("exit")  # The wrapper's actual exit as this controller observed it, on the one clock: the predicate holds it against C too.
+    result = cycle.finish(cleanup_limit(cutoff, exited, deadline), cutoff, exit_at=exited, exit_code=code, run_id=run_id, profile=key, deadline=deadline, wrapper="wrapper" if WINDOWS else custodian)  # Cleanup under H, or without a cutoff request under the 10 s ceiling from the observed exit, never past C − D; the evidence keeps H or None. `wrapper`: the holder whose stop record stands for the wrapper's whole group.
+    outcome = "uncontained" if not (wrapper.job and (WINDOWS or "pid" in entered)) else "exit_late" if late or exited > (cutoff or deadline) else result["outcome"]  # A wrapper whose containment was not confirmed never ran: an explicit failure, not an idle run.
     if outcome == "published":  # Announced here and nowhere earlier: after the final observation, by the launcher that made it. The caller consumes the delivered bytes, which the reader role read through its one open while the keeper still held the object.
         print(f"  biên nhận parser: {shown['path']}", flush=True)
         print(f"  {ban_giao_line(run_id, result)}", flush=True)  # From the evidence alone: every reference of this run is closed by now.
-    return outcome, 1 if code is None else code, dict(result, exit_code=code, outcome=outcome)
+    return outcome, 1 if code is None else code, dict(result, outcome=outcome)
 RUN_ID = re.compile(r"[0-9a-f]{32}")
 def seconds(value, what="C"):
     """A mark handed over on the command line: six decimals on the shared counter."""
@@ -1752,7 +2215,10 @@ def fixture(directory, payload=b'{"fixture": true}\n', lead=4.0, preclaim=False,
     if zone:
         knobs.setdefault("worker", dict(region=f"{directory}-work"))
     cycle = Lifecycle(directory, **knobs)
-    cycle.owned += [zone] if zone else []
+    if zone is None and (path := (knobs.get("worker") or {}).get("region")):
+        with contextlib.suppress(OSError):
+            zone = opened(path, 0x80, 7) if WINDOWS else os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    cycle.owned += [("region", zone)] if zone is not None else []
     fine = cycle.ready(cutoff or now() + 5)
     cutoff = cycle.cutoff = cutoff or now() + (lead if fine else 5)  # The fixture's own first cutoff request: the one place its lifecycle's cutoff is set.
     shown = cycle.publish(payload, cutoff) if fine else None

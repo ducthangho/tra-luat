@@ -1,0 +1,63 @@
+schema_version: 2
+event: reviewer_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 43
+plan_hash: a9480745dac221dc71832ae003aeed821e6d450976fa95d2ad39664944f59814
+packet_issue: 1643
+packet_id: wp1643
+revision: 18
+generation: 15
+lease_id: wp1643-r18-g15-review-8cac20e5e565
+role: reviewer
+executor: google_antigravity
+provider: codex
+model_family: openai
+execution_surface: codex_cli
+transport: machine/local
+environment: local
+executor_model_family: gemini
+executor_execution_surface: antigravity
+executor_transport: machine/local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-only
+branch: agent/wp1643-g2-agy
+target_branch: mission/1642/integration
+base_sha: 6504f7156defc7ff10f3270a222bd521b6aab081
+start_from_sha: 8cac20e5e565b157c8e6fc410789e945522d767f
+reviewed_sha_required: 8cac20e5e565b157c8e6fc410789e945522d767f
+spec_ref: refs/heads/ops/gh1642-r38@13a5d5e6d9132f9a9dff9759ecda7723ca02048a
+spec_path: ops/specs/wp1643-r18.md
+spec_hash: b90489afe03f540c74f093253a1db2142e1d7b57e5cfdb06044fd744b00fc71f
+prompt_path: ops/specs/wp1643-r18.md
+prompt_sha256_required: b90489afe03f540c74f093253a1db2142e1d7b57e5cfdb06044fd744b00fc71f
+write_set: []
+effective_write_set: []
+write_set_hash: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Dispatcher, Claude Code session_015GtxrYNBJ2pLr8drY5bAws
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-8253917566
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-8253918834
+leased_at_utc: '2026-12-31T17:48:48Z'
+heartbeat_at: '2026-12-31T17:48:48Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-01T13:48:48Z'
+lease_expires_at_utc: '2027-01-01T13:48:48Z'
+thay_the_cho: []
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: r17 da dung +940/-2; duyet cung MCR-1642-44
+  tran_cu: 6 tep va +960 dong, chi cho wp1643 r17
+  tran_moi: 6 tep va +960 dong, chi cho wp1643 r18, khong cong them
+  decision_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-8253917566
+review_toi_da: 2
+review_da_dung: 0
+excluded: Khong sua, khong push, khong merge

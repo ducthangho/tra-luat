@@ -1,0 +1,116 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "m9-hang-tuan",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "1baab6bd068435fa2af63261bb430509cc6458a246dd09a1781518f0dbac3b9b",
+  "luc": "2026-12-31T14:20:00Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/m9-hang-tuan/review/VERDICT-dac_ta-1.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "cham-ma-khong-co-luot-du",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "canh-luot-tuan-sai-ma",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "cong-don-ba-goi",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F06",
+      "class_slug": "dac-ta-dang-mo",
+      "muc": "P3"
+    },
+    {
+      "id": "F07",
+      "class_slug": "ca-co-mat-khong-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F08",
+      "class_slug": "tieu-chi-rong-hon-phep-do",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "cham-ma-khong-co-luot-du",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "finding_ids": [
+        "F02",
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "canh-luot-tuan-sai-ma",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cong-don-ba-goi",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dac-ta-dang-mo",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ca-co-mat-khong-do",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tieu-chi-rong-hon-phep-do",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

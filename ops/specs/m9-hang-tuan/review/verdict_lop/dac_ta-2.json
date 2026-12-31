@@ -1,0 +1,163 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "m9-hang-tuan",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "cf4135026a87ffc4f6bec1813e2d2b0024109ed2954c2772107df07cba604622",
+  "luc": "2026-12-31T16:50:00Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/m9-hang-tuan/review/VERDICT-dac_ta-2.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F09",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F10",
+      "class_slug": "con-so-cu",
+      "muc": "P3"
+    },
+    {
+      "id": "F11",
+      "class_slug": "canh-luot-tuan-sai-ma",
+      "muc": "P3"
+    },
+    {
+      "id": "F12",
+      "class_slug": "luat-24-gio-chua-du-neo",
+      "muc": "P3"
+    },
+    {
+      "id": "F13",
+      "class_slug": "he-qua-chua-noi-du",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "con-so-cu",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "canh-luot-tuan-sai-ma",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "luat-24-gio-chua-du-neo",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "he-qua-chua-noi-du",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "cham-ma-khong-co-luot-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cong-don-ba-goi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dac-ta-dang-mo",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ca-co-mat-khong-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tieu-chi-rong-hon-phep-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "cham-ma-khong-co-luot-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "gỡ từng tệp trong bốn tệp vùng thì cong_m9_pham_vi_git đỏ"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "gọi lap_lich với pretooluse_guard.py, ci_provenance.py, .claude/settings.json: bộ tương ứng ra day_du"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "canh-luot-tuan-sai-ma",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "chạy _danh_gia: khung_do, slot_cu_chua_dong, khung_xanh khớp mục 1 và 6.4"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "cong-don-ba-goi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ci_dang_ky_test.py vào vùng; đột biến m9_bo_so_dang_ky chết"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "SKILL.md có vế che_do_dich; k2b gọi k7_run đúng như thế"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "dac-ta-dang-mo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "M4 và câu cuối M9 đều nói tiêu chí viện dẫn M9 theo M9 mới"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "ca-co-mat-khong-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "tắt nhánh run xanh, gỡ dòng miễn thì ca tương ứng đỏ"
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "tieu-chi-rong-hon-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "bốn cách nới vùng đều chết; A5 ghi rõ chạy từ origin/master"
+    }
+  ]
+}

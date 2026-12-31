@@ -1,0 +1,171 @@
+diff --git a/.claude/dev/packet_loop.py b/.claude/dev/packet_loop.py
+index 17b4a8c..3b3d39d 100644
+--- a/.claude/dev/packet_loop.py
++++ b/.claude/dev/packet_loop.py
+@@ -3582,6 +3582,7 @@ CHU_KHO, MOC_10_2_2, DAT_MOC = "ducthangho", ("run", "checkout", "workflow_defin
+ WIN_TU_KHOA = ("os.name", "sys.platform", "platform.system", "subprocess", "encoding=", "os.sep", "pathlib")
+ DUOI_MA, DUOI_THU_DONG = (".py", ".ps1", ".sh", ".cmd", ".bat"), (".md", ".yaml", ".yml", ".json", ".txt", ".log")
+ DOT_BIEN_DU_TEP = ".github/workflows/ci-dot-bien-du.yml"  # #1120 K7: nguồn `full_mutant_audit` của ADR-0060 M9
++VUNG_M9 = (DOT_BIEN_DU_TEP, ".claude/dev/ci_dang_ky_test.py", "ops/nhanh_don_duoc.py", "ops/nhanh_don_duoc_test.py")  # PR chạm thứ CHỈ lượt đủ kiểm trọn
+ 
+ 
+ def _yaml_cay(b: bytes):
+@@ -3633,8 +3634,8 @@ def _diff_raw(root: Path, b: str, h: str) -> list:
+ 
+ 
+ def _cham_m9(root: Path, b: str, h: str) -> bool:
+-    """#1120 ADR-0060 M9: diff chạm `.claude/dev/**`, `ops/**/*.py` hoặc `.github/workflows/**`."""
+-    return any(p.startswith((".claude/dev/", ".github/workflows/")) or (p.startswith("ops/") and p.endswith(".py")) for _, p in _diff_raw(root, b, h))
++    """ADR-0060 M9 (bản m9-hang-tuan): diff chạm đúng một tệp của `VUNG_M9`; mã khác được audit mỗi tuần một lần theo lịch của workflow ấy."""
++    return any(p in VUNG_M9 for _, p in _diff_raw(root, b, h))
+ 
+ 
+ def _phan_loai_windows(root: Path, b: str, h: str, spec: bytes) -> str:
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 09df154..2180d45 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -10198,7 +10198,7 @@ def _m9_k6_diff_rong(c):
+ 
+ 
+ def _m9_pham_vi_git(c):
+-    """Phạm vi M9 trên lịch sử git THẬT, mỗi bước một commit (lượt 2 F15/F16, lượt 3 F22–F24): xoá · `.PY` · rename từ ngoài VÀO · symlink · chỉ đổi mode."""
++    """Phạm vi M9 trên lịch sử git THẬT, mỗi bước một commit (lượt 2 F15/F16, lượt 3 F22–F24): tệp mã `.claude/dev`, `ops` và workflow khác KHÔNG kéo audit; bốn tệp `VUNG_M9` thì có; workflow audit ở mọi dạng: thêm, chỉ đổi mode, rename RA, rename VÀO, xoá, symlink."""
+     m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location("pl1120p", c.script))
+     sys.path.insert(0, str(c.script.parent)), sp.loader.exec_module(m)
+     w = Path(tempfile.mkdtemp(prefix="m9pv-", dir=c.tmp))
+@@ -10208,24 +10208,26 @@ def _m9_pham_vi_git(c):
+             (w / p).parent.mkdir(parents=True, exist_ok=True), (w / p).write_text("a\n", encoding="utf-8", newline="\n"), _g(w, "add", p)
+         _ = [_g(w, *x) for x in lenh]
+         return _g(w, "commit", "-qm", "b"), _g(w, "rev-parse", "HEAD")
+-    sha = [buoc(tep=("ops/x.py", "docs/a.txt", ".github/workflows/w.yml"))[1], buoc(("rm", "-q", "ops/x.py"))[1], buoc(tep=("ops/y.PY",))[1],
+-           buoc(("mv", "docs/a.txt", ".claude/dev/a.txt"))[1], buoc(("update-index", "--add", "--cacheinfo", f"120000,{_g(w, 'hash-object', '-w', '.claude/dev/a.txt')},ops/l.py"))[1],
+-           buoc(("update-index", "--chmod=+x", ".github/workflows/w.yml"))[1]]
++    a, ngoai = ".github/workflows/ci-dot-bien-du.yml", "docs/a.txt"
++    sha = [buoc(tep=("docs/b.txt",))[1], buoc(tep=("ops/x.py", ".claude/dev/packet_loop.py", ".github/workflows/ci.yml", ".github/workflows/canh-tuoi-audit.yml"))[1], buoc(tep=(a,))[1], buoc(("update-index", "--chmod=+x", a))[1],
++           buoc(("mv", a, ngoai))[1], buoc(("mv", ngoai, a))[1], buoc(("rm", "-qf", a))[1],
++           buoc(("update-index", "--add", "--cacheinfo", f"120000,{_g(w, 'hash-object', '-w', 'ops/x.py')},{a}"))[1],
++           *(buoc(tep=(p,))[1] for p in (".claude/dev/ci_dang_ky_test.py", "ops/nhanh_don_duoc.py", "ops/nhanh_don_duoc_test.py"))]
+     kq = tuple(m._cham_m9(w, a, b) for a, b in zip(sha, sha[1:]))
+-    if kq != (True, False, True, True, True):
+-        raise AssertionError(f"phạm vi M9 (xoá · .PY · rename vào · symlink ops/l.py · chỉ mode) phải là (True, False, True, True, True), được {kq!r}")
++    if kq != (False, *(True,) * 9):
++        raise AssertionError(f"phạm vi M9 (mã khác · thêm · chỉ mode · rename ra · rename vào · xoá · symlink · ba tệp còn lại) phải là (False, True ×9), được {kq!r}")
+ 
+ 
+ _KHONG_DD = lambda x, w, h: h and x.update(ddr=None)  # noqa: E731
+ _DD = lambda k, i=0, **v: lambda x, w, h: h and x[k][i].update(v)  # noqa: E731
+-_GH = {".github/workflows/x.yml": "on: push\n"}
++_GH = {".github/workflows/ci-dot-bien-du.yml": "on: push\n"}   # một tệp của VUNG_M9
+ CASES += [
+     ("cong_m9_docs_khong_readback", _c1106_ca(0, them={"docs/x.md": "x\n"}, doi=_KHONG_DD)),
+     ("cong_m9_ops_md_khong", _c1106_ca(0, them={"ops/x.md": "x\n"}, doi=_KHONG_DD)),
+-    ("cong_m9_dev_khong_run", _c1106_ca(12, "K7 full_mutant_audit", them=_DEV, doi=lambda x, w, h: (_WIN([{"id": "a", "ket_qua": "passed"}])(x, w, h), _KHONG_DD(x, w, h)))),
+-    ("cong_m9_dev_run_xanh", _c1106_ca(0, them=_DEV, doi=_WIN([{"id": "a", "ket_qua": "passed"}]))),
+-    ("cong_m9_dev_mien", _c1106_ca(0, them=_DEV, doi=lambda x, w, h: (_CMT("windows: H mien", "full_mutant_audit: H mien")(x, w, h), _KHONG_DD(x, w, h)))),
+-    ("cong_m9_pham_vi_ops_py", _c1106_ca(12, "K7 full_mutant_audit", them={"ops/a/b.py": "a = 1\n"}, doi=lambda x, w, h: (_CMT("windows: H not_required")(x, w, h), _KHONG_DD(x, w, h)))),
++    ("cong_m9_dev_khong_run", _c1106_ca(0, them=_DEV, doi=lambda x, w, h: (_WIN([{"id": "a", "ket_qua": "passed"}])(x, w, h), _KHONG_DD(x, w, h)))),
++    ("cong_m9_dev_run_xanh", _c1106_ca(0, them=_GH, doi=_CMT("windows: H mien"))),
++    ("cong_m9_dev_mien", _c1106_ca(0, them=_GH, doi=lambda x, w, h: (_CMT("windows: H mien", "full_mutant_audit: H mien")(x, w, h), _KHONG_DD(x, w, h)))),
++    ("cong_m9_pham_vi_ops_py", _c1106_ca(0, them={"ops/a/b.py": "a = 1\n"}, doi=lambda x, w, h: (_CMT("windows: H not_required")(x, w, h), _KHONG_DD(x, w, h)))),
+     ("cong_m9_pham_vi_workflow", _c1106_ca(12, "K7 full_mutant_audit", them=_GH, doi=lambda x, w, h: (_CMT("windows: H mien")(x, w, h), _KHONG_DD(x, w, h)))),
+     ("cong_m9_run_head_khac", _c1106_ca(12, "K7 full_mutant_audit", them=_GH, doi=lambda x, w, h: (_CMT("windows: H mien")(x, w, h), _DD("ddr", head_sha="0" * 40)(x, w, h)))),
+     ("cong_m9_run_do", _c1106_ca(12, "K7 full_mutant_audit", them=_GH, doi=lambda x, w, h: (_CMT("windows: H mien")(x, w, h), _DD("ddr", conclusion="failure")(x, w, h)))),
+@@ -10273,8 +10275,8 @@ CASES += [
+     ("cong_m9_mien_crlf", _c1106_ca(0, them=_GH, doi=lambda x, w, h: (_KHONG_DD(x, w, h), h and x.update(cmt={"user": {"login": "ducthangho"}, "body": f"windows: {h} mien\r\nfull_mutant_audit: {h} mien\r\n"})))),
+     ("cong_m9_run_thieu_attempt_truoc", _c1106_ca(0, them=_GH, doi=lambda x, w, h: (_CMT("windows: H mien")(x, w, h), h and x["ddr"].insert(0, {k: v for k, v in {**x["ddr"][0], "id": 698}.items() if k != "run_attempt"})))),
+     # lượt 5: F30 tệp M9 KHÔNG đứng đầu diff · F31 job ở GIỮA lô ba · F32 nhóm jobs của run khác đỏ vẫn đạt · F33 ranh giới prefix/đuôi
+-    ("cong_m9_pham_vi_tep_sau", _c1106_ca(12, "K7 full_mutant_audit", them={".a.txt": "x\n", "ops/x.py": "a = 1\n"},
+-                                          doi=lambda x, w, h: (_CMT("windows: H not_required")(x, w, h), _KHONG_DD(x, w, h)))),
++    ("cong_m9_pham_vi_tep_sau", _c1106_ca(12, "K7 full_mutant_audit", them={".a.txt": "x\n", **_GH},
++                                          doi=lambda x, w, h: (_CMT("windows: H mien")(x, w, h), _KHONG_DD(x, w, h)))),
+     ("cong_m9_job_giua_dang_chay", _c1106_ca(12, "K7 full_mutant_audit", them=_GH, doi=lambda x, w, h: (
+         _CMT("windows: H mien")(x, w, h), h and (x["ddj"].append({**x["ddj"][0], "id": 802}), x["ddj"][1].update(status="in_progress"))))),
+     ("cong_m9_job_giua_float", _c1106_ca(12, "K7 full_mutant_audit", them=_GH, doi=lambda x, w, h: (
+@@ -10282,8 +10284,8 @@ CASES += [
+     ("cong_m9_nhom_khac_do_van_dat", _c1106_ca(0, them=_GH, doi=lambda x, w, h: (_CMT("windows: H mien")(x, w, h), h and x.update(
+         ddr=[x["ddr"][0], {**x["ddr"][0], "id": 701, "conclusion": "failure"}],
+         ddj_them=[[{**x["ddj"][0], "id": 901, "run_id": 701, "conclusion": "failure"}]])))),
+-    ("cong_m9_ranh_gioi_pham_vi", _c1106_ca(0, them=dict.fromkeys((".claude/developer/x.txt", ".github/workflows-old/x.txt", "ops-old/x.py", "ops/x.pyc"), "x\n"),
+-                                            doi=lambda x, w, h: (_CMT("windows: H not_required")(x, w, h), _KHONG_DD(x, w, h)))),
++    ("cong_m9_ranh_gioi_pham_vi", _c1106_ca(0, them=dict.fromkeys((".github/workflows/ci-dot-bien-du.yml.bak", "ops/NHANH_DON_DUOC.py", "docs/.github/workflows/ci-dot-bien-du.yml", "docs/ci-dot-bien-du.yml"), "x\n"),
++                                            doi=lambda x, w, h: (_CMT("windows: H mien")(x, w, h), _KHONG_DD(x, w, h)))),
+     ("cong_m9_job_dau_dang_chay", _c1106_ca(12, "K7 full_mutant_audit", them=_GH, doi=lambda x, w, h: (_CMT("windows: H mien")(x, w, h), _DD("ddj", 0, status="in_progress")(x, w, h)))),
+ ]
+ MUTANTS.update({
+@@ -10305,7 +10307,9 @@ MUTANTS.update({
+     "m9_bool_run_attempt": ('if type(r.get("run_attempt")) is int else None', 'if isinstance(r.get("run_attempt"), int) else None', ["cong_m9_run_attempt_bool"]),
+     "m9_mien_tien_to_sha": ('f"full_mutant_audit: {h} mien" in _dong_chu_kho(a.chu_kho_comment, tho=True)', 'any(x in (f"full_mutant_audit: {h} mien", f"full_mutant_audit: {h[:7]} mien") for x in _dong_chu_kho(a.chu_kho_comment, tho=True))', ["cong_m9_mien_sha_rut_gon"]),
+     "m9_git_loi_co_output": ('    if rc:\n        raise ValueError("không đo được diff base..head")', '    if rc and not raw:\n        raise ValueError("không đo được diff base..head")', ["cong_m9_git_loi_co_output"]),
+-    "m9_pham_vi_py_hoa": ('(p.startswith("ops/") and p.endswith(".py"))', '(p.startswith("ops/") and p.lower().endswith(".py"))', ["cong_m9_pham_vi_git"]),
++    "m9_moi_ma": ("p in VUNG_M9 for", 'p in VUNG_M9 or p.startswith((".claude/dev/", "ops/")) for', ["cong_m9_pham_vi_git", "cong_m9_dev_khong_run", "cong_m9_pham_vi_ops_py"]),
++    "m9_moi_workflow": ("p in VUNG_M9 for", 'p.startswith(".github/workflows/") for', ["cong_m9_pham_vi_git"]),
++    "m9_khong_vung": ("p in VUNG_M9 for", "False for", ["cong_m9_pham_vi_git", "cong_m9_pham_vi_workflow"]),
+     "m9_pham_vi_bo_tep_xoa": ("for _, p in _diff_raw(root, b, h))", 'for _, p in _diff_raw(root, b, h) if _git_do(root, "cat-file", "-e", f"{h}:{p}")[0] == 0)', ["cong_m9_pham_vi_git"]),
+     "m9_mien_splitlines": ('re.split(r"\\r?\\n", d["body"]) if tho else ', "", ["cong_m9_mien_ky_tu_tach"]),
+     "m9_chi_run_dau": ("        for r in runs:\n", "        for r in runs[:1]:\n", ["cong_m9_run_xanh_o_giua"]),
+@@ -10326,14 +10330,14 @@ MUTANTS.update({
+     "m9_xanh_chi_hai_dau": ("and js and all(map(xanh, js))", "and js and all(map(xanh, js[:1] + js[-1:]))", ["cong_m9_job_giua_dang_chay"]),
+     "m9_kieu_chi_hai_dau": ("is int for j in js) or len(khoa)", "is int for j in js[:1] + js[-1:]) or len(khoa)", ["cong_m9_job_giua_float"]),
+     "m9_xanh_moi_nhom": ("and js and all(map(xanh, js))", "and js and all(xanh(j) for g in nhom.values() for j in g)", ["cong_m9_nhom_khac_do_van_dat"]),
+-    "m9_dev_bo_gach": ('p.startswith((".claude/dev/", ".github/workflows/"))', 'p.startswith((".claude/dev", ".github/workflows/"))', ["cong_m9_ranh_gioi_pham_vi"]),
+-    "m9_workflow_bo_gach": ('p.startswith((".claude/dev/", ".github/workflows/"))', 'p.startswith((".claude/dev/", ".github/workflows"))', ["cong_m9_ranh_gioi_pham_vi"]),
+-    "m9_ops_bo_gach": ('(p.startswith("ops/") and p.endswith(".py"))', '(p.startswith("ops") and p.endswith(".py"))', ["cong_m9_ranh_gioi_pham_vi"]),
+-    "m9_duoi_chuoi_con": ('(p.startswith("ops/") and p.endswith(".py"))', '(p.startswith("ops/") and ".py" in p)', ["cong_m9_ranh_gioi_pham_vi"]),
++    "m9_tien_to": ("p in VUNG_M9 for", "p.startswith(VUNG_M9) for", ["cong_m9_ranh_gioi_pham_vi"]),
++    "m9_hoa_thuong": ("p in VUNG_M9 for", "p.lower() in VUNG_M9 for", ["cong_m9_ranh_gioi_pham_vi"]),
++    "m9_chi_workflow": ("p in VUNG_M9 for", "p == DOT_BIEN_DU_TEP for", ["cong_m9_pham_vi_git"]),
++    "m9_bo_so_dang_ky": ('(DOT_BIEN_DU_TEP, ".claude/dev/ci_dang_ky_test.py", ', "(DOT_BIEN_DU_TEP, ", ["cong_m9_pham_vi_git"]),
++    "m9_bo_nhanh_don_duoc_test": (', "ops/nhanh_don_duoc_test.py")', ")", ["cong_m9_pham_vi_git"]),
++    "m9_hau_to": ("p in VUNG_M9 for", "p.endswith(VUNG_M9) for", ["cong_m9_ranh_gioi_pham_vi"]),
+     "m9_k6_nhan_diff_rong": ('    if not tep:\n        raise ValueError("không đo được diff base..head")', '    if False:\n        raise ValueError("không đo được diff base..head")', ["cong_m9_k6_diff_rong"]),
+     "m9_bo_kiem_nguoi_mien": ('d["user"].get("login") != CHU_KHO or ', "", ["cong_m9_mien_sai_nguoi"]),
+-    "m9_bo_pham_vi_workflow": ('p.startswith((".claude/dev/", ".github/workflows/"))', 'p.startswith((".claude/dev/",))', ["cong_m9_pham_vi_workflow"]),
+-    "m9_bo_pham_vi_ops_py": (' or (p.startswith("ops/") and p.endswith(".py"))', "", ["cong_m9_pham_vi_ops_py"]),
+     "m9_git_loi_la_khong_cham": ('    if rc:\n        raise ValueError("không đo được diff base..head")', '    if False:\n        raise ValueError("không đo được diff base..head")', ["cong_m9_git_loi"]),
+ })
+ 
+diff --git a/.claude/skills/land-packets/SKILL.md b/.claude/skills/land-packets/SKILL.md
+index dbfd88b..e3c4409 100644
+--- a/.claude/skills/land-packets/SKILL.md
++++ b/.claude/skills/land-packets/SKILL.md
+@@ -61,7 +61,7 @@ Phiên Claude Code trên web nhận 403 cho GraphQL, nên `WorkflowRun.file` ph
+ Cú pháp lệnh đưa cho chủ kho và cách đối chiếu: mục *"Lệnh `gh api graphql` đưa cho chủ kho chạy"* của `CLAUDE.md`.
+ Đọc mục ấy từ `origin/master` ngay trước khi soạn lệnh — phiên mở từ trước có thể đang giữ bản cũ.
+ Đường chính, không cần chủ kho: gọi `ops-do-workflow-definition.yml` (input `run_id`) qua MCP `actions_run_trigger`, rồi `python3 ops/ci_provenance.py thu ... --wd-run <id lượt ấy>` nhập artifact `workflow-definition-<run_id>` và tự tính lại blob/sha256; đường `gh api graphql` trên giữ làm dự phòng.
+-Packet áp ADR-0060: trước khi bỏ draft chạy `python3 .claude/dev/packet_loop.py kiem-merge …` (K0–K7 và K2b; K7 = M9 `full_mutant_audit`: `--dot-bien-du-runs` + `--dot-bien-du-jobs` của lượt `ci-dot-bien-du.yml` đúng head, hoặc dòng `full_mutant_audit: <head> mien` của chủ kho); trước khi đóng WP chạy `kiem-dong-wp --bien-ban <YAML M8> --lease <lease cuối>` (D1–D5 và D2b). Cả hai nhận `--chu-kho-comment <readback JSON>` chứa dòng `mien_cong: <head|merge_commit> <mã,…> — <lý do>` của chủ kho (ADR-0060 *Quyền miễn của chủ kho*).
++Packet áp ADR-0060: trước khi bỏ draft chạy `python3 .claude/dev/packet_loop.py kiem-merge …` (K0–K7 và K2b; K7 = M9 `full_mutant_audit`, chỉ đòi khi diff chạm một trong bốn tệp `VUNG_M9`, hoặc khi K2b chạy lớp `che_do_dich`: `--dot-bien-du-runs` + `--dot-bien-du-jobs` của lượt `ci-dot-bien-du.yml` đúng head, hoặc dòng `full_mutant_audit: <head> mien` của chủ kho); trước khi đóng WP chạy `kiem-dong-wp --bien-ban <YAML M8> --lease <lease cuối>` (D1–D5 và D2b). Cả hai nhận `--chu-kho-comment <readback JSON>` chứa dòng `mien_cong: <head|merge_commit> <mã,…> — <lý do>` của chủ kho (ADR-0060 *Quyền miễn của chủ kho*).
+ 
+ ## Dọn hậu merge (`ADR-0070` D1, D4, D10)
+ 
+diff --git a/docs/adr/0060-dieu-kien-merge-va-moc-ready.md b/docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+index 016fc02..2b645c7 100644
+--- a/docs/adr/0060-dieu-kien-merge-va-moc-ready.md
++++ b/docs/adr/0060-dieu-kien-merge-va-moc-ready.md
+@@ -161,8 +161,15 @@ mới trỏ bản cũ. Bản ghi dẫn hiện vật bằng permalink SHA, không
+ và `ops/land/**`; không chứa `ops/leases/**` hay `ops/specs/**`. Nó không cross-review bằng model, không chạy Windows,
+ và không chặn việc đóng WP. Lease và đặc tả đi làn thường.
+ 
+-**M9 — CI.** Giữ CI trên PR và CI trên master sau merge; gate local không thay CI. `full_mutant_audit` bắt buộc khi
+-diff chạm `.claude/dev/**`, `ops/**/*.py` hoặc `.github/workflows/**`; còn lại không bắt buộc.
++**M9 — CI.** Giữ CI trên PR và CI trên master sau merge; gate local không thay CI. `full_mutant_audit`
++(`ci-dot-bien-du.yml`) chạy đủ mỗi tuần một lần theo lịch của workflow ấy, trên `master`. Trước merge nó chỉ bắt buộc khi diff
++chạm một trong bốn tệp: `.github/workflows/ci-dot-bien-du.yml`, `.claude/dev/ci_dang_ky_test.py`, `ops/nhanh_don_duoc.py`,
++`ops/nhanh_don_duoc_test.py`. Bộ khác trong `gate-registry` có tệp nguồn hay tệp test bị chạm vẫn chạy đột biến ở CI của PR;
++`packet_loop` và `launcher` theo workflow riêng của chúng. Lượt tuần đỏ là lỗi của `master`: phiên điều phối mở gói vá trong 24
++giờ, dò các merge từ SHA xanh gần nhất, và đóng khung cũ bằng `KHUNG_DONG_TAY` của `ops/canh_tuoi_audit.py` khi lỗi nằm trong mã.
++Đặc tả đòi audit vì viện dẫn M9 thì theo bản này; đặc tả có lý do riêng thì vẫn theo đặc tả ấy. *(Sửa theo lời chủ kho
++31-12-2026: kiểm đúng chỗ bị chạm, lượt đủ "một tuần một lần thôi". Trước đó bắt buộc với mọi diff chạm `.claude/dev/**`,
++`ops/**/*.py`, `.github/workflows/**`.)*
+ 
+ **M10 — Hiệu lực.** Luật này áp cho một packet khi và chỉ khi blob đặc tả mà `spec_hash` của lease trỏ tới có
+ **đúng một** dòng khớp `^dieu_kien_merge: ADR-0060@([0-9a-f]{40})$`, và OID bắt được qua ba phép đo của `ADR-0053`
+@@ -226,7 +233,7 @@ Cả hai cổng dưới đây đọc dòng `mien_cong:` theo mục *Quyền mi
+ bỏ draft/merge K0–K7 và K2b) và `kiem-dong-wp` (đóng WP D1–D5 và D2b), không đọc state. K2b (#1462) là làn G5, chỉ chạy khi K2 không đỏ; D2b (#1236 đợt C) đối chiếu lời
+ khai `gate_output` dương của biên bản M8 với hiện vật tại `oid` trên remote (tệp đánh giá khi `passed`, readback miễn
+ khi `owner_waived`), chỉ chạy khi D1 đạt và `gate_output` là `passed` hoặc `owner_waived`.
+-K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm vùng M9 thì phải có một run
++K7 (packet `KIEM-MERGE-M9`, #1120) cưỡng chế M9: diff chạm một trong bốn tệp ấy thì phải có một run
+ `ci-dot-bien-du.yml` `success` đúng head với mọi job `success` (`--dot-bien-du-runs`, `--dot-bien-du-jobs`), hoặc dòng
+ `full_mutant_audit: <head> mien` của chủ kho. Đo trên đủ tám vị trí cổng mà §20 của protocol liệt kê bằng
+ `rg -c 'ADR-0060|dieu_kien_merge' <tệp>`:

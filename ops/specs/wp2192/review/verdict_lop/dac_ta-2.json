@@ -1,0 +1,119 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2192",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "3c38038bd45332de936d50f1ce3758ee65a53b4fa07f24316d3575c5d4a065de",
+  "luc": "2026-12-31T17:53:11Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/issues/2192#issuecomment-8261495169",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P2"
+    },
+    {
+      "id": "F6",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F1",
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tuong-thich-gop-comment",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "pham-vi-ca-test",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã cập nhật mc_tac_gia_bo nhưng thiếu mc_sai_khong_chan (N1)"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "tuong-thich-gop-comment",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "§3.1 khai rõ fail-closed 1 comment và có ca A3 #8"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A4.1 đã nối _controls2192 vào doi_chung"
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "A4.2 đặt count==1 vào đối chứng dương và lệch thụt lề §3.3 (N2)"
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tập THIEU/MIEN bỏ sót K2b và A1 #3 có nhánh bất khả thi (N3)"
+    },
+    {
+      "finding_id_truoc": "F6",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A4.1 còn dùng số dòng splitlines 11333/12784/12922 (N4)"
+    },
+    {
+      "finding_id_truoc": "F7",
+      "class_slug": "pham-vi-ca-test",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bỏ kiểm git diff khỏi unit test A1 #1"
+    }
+  ]
+}

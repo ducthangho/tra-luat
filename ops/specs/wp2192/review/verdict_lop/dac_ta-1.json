@@ -1,0 +1,96 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2192",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "d5fd21465a2fa12d8b006dc8f0123730fc9325f37dde694585d124f255128904",
+  "luc": "2026-12-31T17:37:58Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/issues/2192#issuecomment-8261222656",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P1"
+    },
+    {
+      "id": "F2",
+      "class_slug": "tuong-thich-gop-comment",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F5",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P2"
+    },
+    {
+      "id": "F6",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F7",
+      "class_slug": "pham-vi-ca-test",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F1",
+        "F3",
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "tuong-thich-gop-comment",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "pham-vi-ca-test",
+      "finding_ids": [
+        "F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2192",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "8f462b03cc60e80b4d5be7b21b1d208dcf47d34d8c70d1b566a89ea002eb11da",
+  "luc": "2026-12-31T18:20:29Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/issues/2192#issuecomment-8262096229",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "R3-F1",
+      "class_slug": "tuong-thich-gop-comment",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tuong-thich-gop-comment",
+      "finding_ids": [
+        "R3-F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "N1: §3.3 dùng return ({}, True), _moc_khop_sai=0 lỗi trên 2421+8"
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "N2: bỏ A4.2 trùng ca 723, thân §3.2-§3.3 nguyên văn khớp 8/8 tim"
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "N3: chốt 1 đáp án thực chứng cho mọi ca A1-A3, rõ K2b và raw stderr"
+    },
+    {
+      "finding_id_truoc": "F6",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "N4: cả 20 mốc dòng khớp rg -n"
+    }
+  ]
+}

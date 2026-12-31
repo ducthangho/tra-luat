@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2192",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "d43d56281412307b08f16e9bf7c825f4e67a2b443ac4701bb344e6b95b65b786",
+  "luc": "2026-12-31T18:33:23Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/wp2192/review/VERDICT.md (run 3605c5bc)",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "tuong-thich-gop-comment",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "R3-F1",
+      "class_slug": "tuong-thich-gop-comment",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Phương án (a) khai nhất quán ở objective, §3.1 (2) và ca khóa A2 #7 (c); đo thực chứng rc=12 THIEU={K5,K6}"
+    }
+  ]
+}

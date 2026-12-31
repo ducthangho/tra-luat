@@ -80,7 +80,7 @@ KE_DOT_BIEN k2g2210_bo_giu_van_chuyen -> k2g2210_giu_van_chuyen,k2g2210_giu_van_
 KE_DOT_BIEN k2g2210_bo_graft_file -> k2g2210_graft
 KE_DOT_BIEN k2g2210_bo_kiem_goc -> k2g2210_wf_vang_tai_b
 KE_DOT_BIEN k2g2210_bo_no_replace -> k2g2210_replace
-KE_DOT_BIEN k2g2210_bo_sach -> k2g2210_bien_chon_kho,k2g2210_bien_thua_ke,k2g2210_graft,k2g2210_replace
+KE_DOT_BIEN k2g2210_bo_sach -> k2g2210_bien_chon_kho,k2g2210_bien_thua_ke,k2g2210_graft,k2g2210_replace,k2g2210_thu_muc_con
 KE_DOT_BIEN k2g2210_bo_sach_ban -> k2g2210_replace
 KE_DOT_BIEN k2g2210_bo_sach_ls_remote -> k2g2210_bien_chon_kho
 KE_DOT_BIEN k2g2210_bo_sach_merge_base -> k2g2210_bien_thua_ke
@@ -94,7 +94,7 @@ KE_DOT_BIEN k2g2210_chi_giu_chi_so_0 -> k2g2210_giu_van_chuyen
 KE_DOT_BIEN k2g2210_chi_giu_mot_chu_so -> k2g2210_giu_van_chuyen
 KE_DOT_BIEN k2g2210_chi_hai_dau -> k2g2210_ours_nhanh_re_tu_b
 KE_DOT_BIEN k2g2210_danh_sach_cu -> k2g2210_thu_muc_con
-KE_DOT_BIEN k2g2210_giu_bien_git -> k2g2210_bien_chon_kho,k2g2210_bien_thua_ke
+KE_DOT_BIEN k2g2210_giu_bien_git -> k2g2210_bien_chon_kho,k2g2210_bien_thua_ke,k2g2210_thu_muc_con
 KE_DOT_BIEN k2g2210_giu_git_dir -> k2g2210_bien_chon_kho
 KE_DOT_BIEN k2g2210_giu_git_namespace -> k2g2210_bien_chon_kho
 KE_DOT_BIEN k2g2210_giu_git_shallow_file -> k2g2210_bien_thua_ke

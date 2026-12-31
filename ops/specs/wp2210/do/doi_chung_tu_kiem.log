@@ -1,13 +1,25 @@
-# tự kiểm doi_chung.py trên base f99f9a6 bằng đột biến k2g2156_bo_kiem_shallow (đích k2g2156_a3_kho_nong)
-## đối chứng đúng (ca không đích):
-nen: k2g2156_a1_dispatch_che_pr_do=đạt k2g2156_a3_kho_nong=đạt
-dot_bien: k2g2156_a1_dispatch_che_pr_do=đạt k2g2156_a3_kho_nong=đỏ
-2026-12-31T07:35:45Z
-DOI_CHUNG: rc=0 nen=d dot_bien=s
+# tự kiểm doi_chung.py r3 trên base f99f9a6
+## hàm kết luận trên kết quả dựng sẵn:
+TU_KIEM dung: rc=0 mong=0 ok
+TU_KIEM doi_chung_chet: rc=1 mong=1 ok
+TU_KIEM dich_bo_qua: rc=1 mong=1 ok
+TU_KIEM dich_tin_dung_gia: rc=1 mong=1 ok
+TU_KIEM dich_vang: rc=1 mong=1 ok
+TU_KIEM dich_song: rc=1 mong=1 ok
+TU_KIEM nen_do: rc=1 mong=1 ok
+TU_KIEM nen_vang: rc=1 mong=1 ok
+TU_KIEM: 8/8
 rc=0
-## phản chứng: đổi vai (đối chứng là ca đích):
-nen: k2g2156_a3_kho_nong=đạt k2g2156_a1_dispatch_che_pr_do=đạt
-dot_bien: k2g2156_a3_kho_nong=đỏ k2g2156_a1_dispatch_che_pr_do=đạt
-2026-12-31T07:35:48Z
-DOI_CHUNG: rc=1 nen=d dot_bien=x
+## đối chứng đúng, đột biến k2g2156_bo_kiem_shallow (đích k2g2156_a3_kho_nong):
+nen: k2g2156_a1_dispatch_che_pr_do=SONG k2g2156_a3_kho_nong=SONG
+dot_bien: k2g2156_a1_dispatch_che_pr_do=SONG k2g2156_a3_kho_nong=GIET
+2026-12-31T07:51:02Z
+DOI_CHUNG: rc=0 nen=SONG,SONG dot_bien=SONG,GIET
+rc=0
+## phản chứng: đổi vai:
+nen: k2g2156_a3_kho_nong=SONG k2g2156_a1_dispatch_che_pr_do=SONG
+dot_bien: k2g2156_a3_kho_nong=GIET k2g2156_a1_dispatch_che_pr_do=SONG
+2026-12-31T07:51:05Z
+DOI_CHUNG: rc=1 nen=SONG,SONG dot_bien=GIET,SONG
 rc=1
+## dọn thư mục tạm (TMPDIR riêng): dc2210-*=0 .git=0 khác=tl-doctor-_swcu8k6,tl-doctor-pg2zn5ie, (mỗi thư mục tl-doctor-* chứa một doctor.json 68 byte do ca của base sinh qua launcher, không phải script này)

@@ -528,7 +528,7 @@ const KEEP: Duration = Duration::from_secs(7 * 24 * 3600);
 const KEEP_SECRET: Duration = Duration::from_secs(24 * 3600);
 
 type LocalPending = BTreeMap<PathBuf, u64>;
-type StoreSlot = (LocalPending, BTreeSet<PathBuf>);
+type StoreSlot = (LocalPending, BTreeSet<PathBuf>, BTreeMap<PathBuf, PathBuf>);
 static STORES: OnceLock<Mutex<BTreeMap<PathBuf, Arc<Mutex<StoreSlot>>>>> = OnceLock::new();
 static PROC_NONCE: OnceLock<String> = OnceLock::new();
 
@@ -536,7 +536,7 @@ fn canon_key(p: &Path) -> PathBuf {
     let raw = real_path(p).unwrap_or_else(|_| match fs::read_link(p) { Ok(t) => canon_key(&p.parent().filter(|_| t.is_relative()).map_or(t.clone(), |d| d.join(&t))), Err(_) => p.parent().zip(p.file_name()).map_or_else(|| p.to_path_buf(), |(d, n)| canon_key(d).join(n)) });
     if cfg!(windows) { PathBuf::from(raw.to_string_lossy().to_lowercase()) } else { raw }
 }
-fn store_slot(root: &Path) -> Arc<Mutex<StoreSlot>> { lock(STORES.get_or_init(Mutex::default)).entry(canon_key(root)).or_insert_with(|| Arc::new(Mutex::new((BTreeMap::new(), BTreeSet::new())))).clone() }
+fn store_slot(root: &Path) -> Arc<Mutex<StoreSlot>> { lock(STORES.get_or_init(Mutex::default)).entry(canon_key(root)).or_insert_with(|| Arc::new(Mutex::new((BTreeMap::new(), BTreeSet::new(), BTreeMap::new())))).clone() }
 
 #[cfg(target_os = "linux")]
 fn proc_token(pid: u32) -> Option<u64> {
@@ -630,6 +630,7 @@ impl Backup {
         }
     }
 
+    fn in_store(&self, path: &Path) -> bool { path.starts_with(&self.root) || canon_key(path).starts_with(canon_key(&self.root)) }
     fn rel_key(&self, path: &Path) -> PathBuf {
         let rel = path.strip_prefix(&self.root).ok().map(Path::to_path_buf)
             .or_else(|| canon_key(path).strip_prefix(canon_key(&self.root)).ok().map(Path::to_path_buf))
@@ -645,21 +646,29 @@ impl Backup {
     fn defer_release(&self, key: &Path, path: &Path) {
         let slot = store_slot(&self.root);
         let mut st = lock(&slot);
-        let (local, deferred) = &mut *st;
+        let (local, deferred, deferred_w) = &mut *st;
         deferred.insert(key.to_path_buf());
+        deferred_w.remove(key);
         if let Some(n) = path.file_name().filter(|n| n.to_string_lossy().starts_with(".dkmt-tmp-")) {
-            for k in local.keys().filter(|k| k.file_name() == Some(n)) { deferred.insert(k.clone()); }
+            for k in local.keys().filter(|k| k.file_name() == Some(n)) { deferred.insert(k.clone()); deferred_w.remove(k); }
         }
+    }
+    fn defer_withdraw(&self, key: &Path, path: &Path) {
+        let slot = store_slot(&self.root);
+        let mut st = lock(&slot);
+        let (_, deferred, deferred_w) = &mut *st;
+        if !deferred.contains(key) { deferred_w.insert(key.to_path_buf(), path.to_path_buf()); }
     }
 
     fn with_store<R>(&self, create: bool, f: impl FnOnce(&mut LocalPending, &LocalPending) -> R) -> Result<R, String> {
         if create { self.make_dir(&self.root)?; }
         let slot = store_slot(&self.root);
         let mut st = lock(&slot);
-        let (local, deferred) = &mut *st;
+        let (local, deferred, deferred_w) = &mut *st;
         if !create && !self.root.exists() {
-            for k in deferred.iter() { local.remove(k); }
+            for k in deferred.iter().chain(deferred_w.keys()) { local.remove(k); }
             deferred.clear();
+            deferred_w.clear();
             let all = local.clone();
             return Ok(f(local, &all));
         }
@@ -677,6 +686,14 @@ impl Backup {
         for it in saved.iter().filter(|it| it.0 != my_pid && it.1 != 0 && proc_token(it.0) == Some(it.1)) { all.insert(it.3.clone(), it.4); ext.push(it.clone()); }
         let mut next = local.clone();
         for k in deferred.iter() { next.remove(k); }
+        let mut done_w = Vec::new();
+        for (k, p) in deferred_w.iter() {
+            if match self.unlink(p) { Ok(()) => true, Err(e) if e.kind() == io::ErrorKind::NotFound => true, Err(_) => false } {
+                Self::drop_temp_alias(&mut next, p);
+                next.remove(k);
+                done_w.push(k.clone());
+            }
+        }
         all.extend(next.iter().map(|(k, &n)| (k.clone(), n)));
         let out = f(&mut next, &all);
         #[cfg(test)]
@@ -701,19 +718,23 @@ impl Backup {
         }
         *local = next;
         deferred.clear();
+        for k in done_w { deferred_w.remove(&k); }
         Ok(out)
     }
 
     #[cfg(test)]
     fn pending_stats(&self) -> (usize, u64) { self.with_store(false, |_, all| (all.len(), all.values().sum())).unwrap_or((0, 0)) }
     fn withdraw(&self, path: &Path) -> io::Result<()> {
+        if !self.in_store(path) {
+            return match self.unlink(path) { Ok(()) => Ok(()), Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()), Err(e) => Err(e) };
+        }
         let key = self.rel_key(path);
         let mut unlinked = false;
         match self.with_store(false, |local, _| { Self::drop_temp_alias(local, path); let gone = self.unlink(path); if gone.is_ok() || gone.as_ref().is_err_and(|e| e.kind() == io::ErrorKind::NotFound) { unlinked = true; } local.remove(&key); gone }) {
             Ok(Ok(())) => Ok(()),
             Ok(Err(e)) if e.kind() == io::ErrorKind::NotFound => Ok(()),
             Ok(Err(e)) => Err(e),
-            Err(e) => { if unlinked { self.defer_release(&key, path); } Err(io::Error::other(e)) }
+            Err(e) => { if unlinked { self.defer_release(&key, path); } else { self.defer_withdraw(&key, path); } Err(io::Error::other(e)) }
         }
     }
     fn release_temp(&self, path: &Path) { let k = self.rel_key(path); if self.with_store(false, |local, _| { Self::drop_temp_alias(local, path); local.remove(&k); }).is_err() { self.defer_release(&k, path); } }
@@ -3229,12 +3250,15 @@ mod tests {
         b.prune(SystemTime::now() + KEEP * 2);
         assert!(ext_copy.exists(), "other process reservation must stay protected after interrupted update");
 
-        // 2. Withdraw/keep whose ledger write fails must not leak pending quota once store recovers (k2-ma-03 / 5109410566).
+        // 2. Withdraw/keep whose ledger write fails twice in a row must keep deferred release until persistence succeeds (k2-ma-03 / k2-ma-07).
         let w_copy = b.save(&f, &[&f], SystemTime::now()).unwrap().0;
         b.steal_lock_on_ledger_write.store(true, Ordering::SeqCst);
         assert!(b.withdraw(&w_copy).is_err() && !w_copy.exists(), "withdraw must unlink and propagate ledger error");
         let _ = fs::remove_file(b.root.join(".store.lock"));
-        assert_eq!(b.pending_stats(), (1, 4), "recovered store must drop already-unlinked reservation and keep only ext_copy");
+        b.steal_lock_on_ledger_write.store(true, Ordering::SeqCst);
+        b.prune(SystemTime::now());
+        let _ = fs::remove_file(b.root.join(".store.lock"));
+        assert_eq!(b.pending_stats(), (1, 4), "recovered store must drop already-unlinked reservation after repeated ledger failure");
 
         // 3. Malformed or truncated ledger must fail-closed (never treated as empty).
         for bad in [&b""[..], &b"[{\"broken"[..]] {
@@ -3259,6 +3283,7 @@ mod tests {
         b.keep(&kept_copy, SystemTime::now());
         let active_copy = b.save(&f, &[&f], SystemTime::now()).unwrap().0;
         let withdraw_copy = b.save(&f, &[&f], SystemTime::now()).unwrap().0;
+        let outside_tmp = r.file(".dkmt-tmp-outside", "out");
         let tmp_copy = active_copy.with_file_name(".dkmt-tmp-held");
         fs::write(&tmp_copy, "tmp").unwrap();
         b.with_store(true, |local, _| { local.insert(b.rel_key(&tmp_copy), 0); }).unwrap();
@@ -3289,17 +3314,14 @@ mod tests {
         assert!(kept_copy.exists() && fs::read(&ledger).unwrap() == before_ledger, "keep must not mutate files/ledger while lock is held");
         assert!(b.withdraw(&withdraw_copy).is_err(), "withdraw must fail while lock is held");
         assert!(withdraw_copy.exists() && fs::read(&ledger).unwrap() == before_ledger, "withdraw must not delete file or rewrite ledger while lock is held");
+        assert!(b.withdraw(&outside_tmp).is_ok() && !outside_tmp.exists() && fs::read(&ledger).unwrap() == before_ledger, "outside-store temp unlink must not block on store lock");
         b.release_temp(&tmp_copy);
         assert_eq!(fs::read(&ledger).unwrap(), before_ledger, "release_temp must not rewrite ledger while lock is held");
 
-        // Release lock, run maintenance, and verify deferred keep/release_temp no longer consume pending quota (5109410566),
-        // while withdraw_copy (whose unlink did not run while locked) remains protected until explicitly withdrawn.
+        // Release lock, run maintenance, and verify deferred keep, release_temp, and withdraw all finish cleanly under lock (5109992037).
         drop(holder);
         let _ = fs::remove_file(&lock_path);
         b.prune(SystemTime::now());
-        assert_eq!(b.pending_stats(), (1, 4), "deferred keep/release_temp must release quota after maintenance; only un-withdrawn copy stays pending");
-        assert!(active_copy.exists() && withdraw_copy.exists());
-        b.withdraw(&withdraw_copy).unwrap();
-        assert!(!withdraw_copy.exists() && b.pending_stats() == (0, 0));
+        assert!(!withdraw_copy.exists() && active_copy.exists() && b.pending_stats() == (0, 0), "maintenance must unlink deferred withdraw and release all deferred pending quota");
     }
 }

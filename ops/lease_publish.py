@@ -543,7 +543,7 @@ def _kiem_cat_chuoi_dau_thang(noi_dung: str) -> None:
     except Exception as e:
         raise Chan(RC_NOI_DUNG, f"YAML hỏng, không đọc được: {str(e).splitlines()[0][:200]}") from None
 
-    bang_scalar: dict[int, tuple[int, int, str]] = {}
+    bang_scalar: dict[int, list[tuple[int, int, str]]] = {}
     bang_rong: dict[int, list[tuple[int, int, str]]] = {}
     chi_bao = (yaml.BlockEntryToken, yaml.ValueToken, yaml.AnchorToken, yaml.TagToken)
     for i, tok in enumerate(toks):
@@ -555,11 +555,15 @@ def _kiem_cat_chuoi_dau_thang(noi_dung: str) -> None:
             continue
         cmt = m.group(1)
         if isinstance(tok, yaml.ScalarToken) and tok.plain:
-            bang_scalar[tok.end_mark.index] = (tok.start_mark.index, tok.end_mark.line + 1, cmt)
+            bang_scalar.setdefault(tok.end_mark.index, []).append((tok.start_mark.index, tok.end_mark.line + 1, cmt))
         elif isinstance(tok, chi_bao):
             bang_rong.setdefault(tok.end_mark.line, []).append((tok.end_mark.index, tok.end_mark.line + 1, cmt))
-            if isinstance(nxt_tok, yaml.ScalarToken) and nxt_tok.plain:
-                bang_scalar.setdefault(nxt_tok.end_mark.index, (nxt_tok.start_mark.index, tok.end_mark.line + 1, cmt))
+            j = i + 1
+            while j < len(toks) and isinstance(toks[j], (yaml.AnchorToken, yaml.TagToken)):
+                j += 1
+            t_sau = toks[j] if j < len(toks) else None
+            if isinstance(t_sau, yaml.ScalarToken) and t_sau.plain:
+                bang_scalar.setdefault(t_sau.end_mark.index, []).append((t_sau.start_mark.index, tok.end_mark.line + 1, cmt))
     if not bang_scalar and not bang_rong:
         return
 
@@ -601,17 +605,16 @@ def _kiem_cat_chuoi_dau_thang(noi_dung: str) -> None:
                 for idx, muc in enumerate(nut.value):
                     duyet(muc, duong + [f"[{idx}]"])
             elif isinstance(nut, yaml.ScalarNode):
-                trung = None
-                rec = bang_scalar.get(nut.end_mark.index)
-                if rec is not None and rec[0] >= nut.start_mark.index:
-                    trung = (rec[1], rec[2])
-                if trung is None and not nut.style and nut.value == "" and nut.start_mark.line == nut.end_mark.line:
+                ung_vien: list[tuple[int, str]] = []
+                for s_idx, so_dong, cmt in bang_scalar.get(nut.end_mark.index, ()):
+                    if s_idx >= nut.start_mark.index:
+                        ung_vien.append((so_dong, cmt))
+                if not ung_vien and not nut.style and nut.value == "" and nut.start_mark.line == nut.end_mark.line:
                     for tidx, so_dong, cmt in bang_rong.get(nut.end_mark.line, ()):
                         if tidx <= nut.end_mark.index:
-                            trung = (so_dong, cmt)
-                if trung is not None:
-                    so_dong, cmt = trung
-                    dau = duong[0] if duong else ""
+                            ung_vien.append((so_dong, cmt))
+                dau = duong[0] if duong else ""
+                for so_dong, cmt in ung_vien:
                     if dau == "land_obligations" or _DAU_SO_ISSUE.match(cmt):
                         ten_truong = ".".join(duong) or "<root>"
                         raise Chan(

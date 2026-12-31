@@ -20106,6 +20106,14 @@ def _kiem_r2184(mod) -> None:
          'a: &a\n  land_obligations:\n    - muc # x\nb: &b\n  land_obligations:\n    - "ok"\n<<: *a\n<<: *b\n')
     _qua("POS_merge_long_ghi_de",
          'c: &c\n  land_obligations:\n    - "ok"\na: &a\n  <<: *c\nb: &b\n  land_obligations:\n    - muc # x\n<<: [*a, *b]\n')
+    _chan("A2_noi_tiep_sau_co_chu_thich_thuong",
+          "ghi_chu: #2172 da xong,\n  con lai cho sau # ghi chu\n",
+          "ghi_chu")
+    _chan("A2_noi_tiep_qua_anchor_co_chu_thich",
+          "ghi_chu: #2172 da xong,\n  &anc # chu thich giua\n  con lai cho sau # ghi chu\n",
+          "ghi_chu")
+    _qua("POS_noi_tiep_chi_chu_thich_thuong",
+         "ghi_chu: # chu thich dau,\n  con lai cho sau # ghi chu cuoi\n")
 
     # A3: khoá thứ tự rc 8 trước rc 9 bằng trạng thái đã đăng thật (GhGia + 0 lời gọi GitHub)
     import argparse
@@ -20114,10 +20122,11 @@ def _kiem_r2184(mod) -> None:
         comments={2184: [{"id": 1, "body": "**Lease `wp2184-r1-g1-test`**",
                           "user": {"login": "github-actions[bot]"}}]},
     )
-    goc_gh, goc_repo = mod.GOI_GH, os.environ.get("GITHUB_REPOSITORY")
+    goc_gh, goc_repo, goc_actor = mod.GOI_GH, os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_ACTOR")
     try:
         mod.GOI_GH = gh_gia
         os.environ["GITHUB_REPOSITORY"] = "o/r"
+        os.environ.pop("GITHUB_ACTOR", None)
         with San() as s:
             bad = s / "posted_bad.yaml"
             bad.write_text(_yaml_lease_r2184("land_obligations:\n  - dong #2172\n"), encoding="utf-8")
@@ -20142,6 +20151,10 @@ def _kiem_r2184(mod) -> None:
             os.environ.pop("GITHUB_REPOSITORY", None)
         else:
             os.environ["GITHUB_REPOSITORY"] = goc_repo
+        if goc_actor is None:
+            os.environ.pop("GITHUB_ACTOR", None)
+        else:
+            os.environ["GITHUB_ACTOR"] = goc_actor
 
 
 @ca
@@ -20241,11 +20254,11 @@ def r2184_a4_dot_bien_12_chot():
         ("M8_da_tham_toan_cuc", "        finally:\n            dang_duyet.remove(nid)",
          "        finally:\n            pass", "A1_alias:"),
         ("M9_khoa_start_end",
-         "if rec is not None and rec[0] >= nut.start_mark.index:",
-         "if rec is not None and rec[0] == nut.start_mark.index:",
+         "if s_idx >= nut.start_mark.index:",
+         "if s_idx == nut.start_mark.index:",
          "A1_anchor_khong_rong:"),
-        ("M10_bo_nhanh_f4_noi_tiep", "if isinstance(nxt_tok, yaml.ScalarToken) and nxt_tok.plain:",
-         "if False and isinstance(nxt_tok, yaml.ScalarToken) and nxt_tok.plain:", "F4_noi_tiep_land:"),
+        ("M10_bo_nhanh_f4_noi_tiep", "if isinstance(t_sau, yaml.ScalarToken) and t_sau.plain:",
+         "if False and isinstance(t_sau, yaml.ScalarToken) and t_sau.plain:", "F4_noi_tiep_land:"),
         ("M11_doi_thu_tu_rc8_rc9",
          '    lease, _ = kiem_github(_doc_yaml(a.tep), a.tep, getattr(a, "goc", None))',
          '    _nd = Path(a.tep).read_text(encoding="utf-8"); lease, _ = kiem_github(_yaml_safe_load(_nd), a.tep, getattr(a, "goc", None)); _kiem_cat_chuoi_dau_thang(_nd)',
@@ -20262,6 +20275,10 @@ def r2184_a4_dot_bien_12_chot():
          "                cuoi = {\n                    (k.tag, k.value): idx_k\n                    for idx_k, (k, _) in enumerate(nut.value)\n                    if isinstance(k, yaml.ScalarNode)\n                }",
          "                cuoi = {}\n                for idx_k, (k, _) in enumerate(nut.value):\n                    if isinstance(k, yaml.ScalarNode):\n                        cuoi.setdefault((k.tag, k.value), idx_k)",
          "A1_merge_long_bi_cat:"),
+        ("M15_ghi_de_bang_scalar",
+         "            bang_scalar.setdefault(tok.end_mark.index, []).append((tok.start_mark.index, tok.end_mark.line + 1, cmt))",
+         "            bang_scalar[tok.end_mark.index] = [(tok.start_mark.index, tok.end_mark.line + 1, cmt)]",
+         "A2_noi_tiep_sau_co_chu_thich_thuong:"),
     ])
 
 

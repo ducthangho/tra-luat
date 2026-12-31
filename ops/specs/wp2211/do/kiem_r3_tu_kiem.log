@@ -1,24 +1,41 @@
-TU_KIEM dat: đạt ok
-TU_KIEM dat_tien_to_gio: đạt ok
-TU_KIEM bo_qua_ngoai_k2: đạt ok
-TU_KIEM bo_qua_dot_bien_khong_tinh: đạt ok
-TU_KIEM bo_qua_k2: ca K2 bị bỏ qua: ['k2g2210_bien_thua_ke'] ok
-TU_KIEM bo_qua_k2_tien_to_gio: ca K2 bị bỏ qua: ['k2g2156_a3_kho_nong'] ok
-TU_KIEM thieu_dong_nen: 0 dòng nền (cần đúng 1) ok
-TU_KIEM hai_dong_nen: 2 dòng nền (cần đúng 1) ok
-TU_KIEM nen_do: nền 140/141 ok
-TU_KIEM dem_lech: BỎ QUA khai 1, đếm được 0 dòng ok
-m0.log: đạt
-KIEM_R3: rc=0 log=1 truot=0 k2=1
-TU_KIEM dau_vao_dung: rc=0 mong=0 ok
-KIEM_R3: rc=2 có 1 log, cần 16
-TU_KIEM sai_so_log: rc=2 mong=2 ok
-KIEM_R3: rc=2 thiếu /tmp/tmps56eqp_a/khong.log
-TU_KIEM thieu_tep: rc=2 mong=2 ok
-TU_KIEM: 13/13
+# tự kiểm kiem_r3_log.py r3
+TU_KIEM dung: rc=0 mong=0 ok
+TU_KIEM dung_dao_thu_tu: rc=0 mong=0 ok
+TU_KIEM dung_tien_to_gio: rc=0 mong=0 ok
+TU_KIEM bo_qua_ngoai_k2: rc=0 mong=0 ok
+TU_KIEM bo_qua_k2: rc=1 mong=1 ok
+TU_KIEM bo_qua_k2_tien_to_gio: rc=1 mong=1 ok
+TU_KIEM log_lap_cung_chi_so: rc=1 mong=1 ok
+TU_KIEM mot_log_lap_n_lan: rc=1 mong=1 ok
+TU_KIEM log_gia_chi_dong_nen: rc=1 mong=1 ok
+TU_KIEM thieu_dong_manh: rc=1 mong=1 ok
+TU_KIEM hai_dong_manh: rc=1 mong=1 ok
+TU_KIEM sai_mau_so: rc=1 mong=1 ok
+TU_KIEM log_ngoai_bo: rc=1 mong=1 ok
+TU_KIEM manh_rc_khac_0: rc=1 mong=1 ok
+TU_KIEM manh_thieu_ca: rc=1 mong=1 ok
+TU_KIEM nen_khong_khop_manh: rc=1 mong=1 ok
+TU_KIEM thieu_dong_nen: rc=1 mong=1 ok
+TU_KIEM dem_bo_qua_lech: rc=1 mong=1 ok
+TU_KIEM manh_co_dot_bien: rc=1 mong=1 ok
+TU_KIEM thieu_mot_log: rc=2 mong=2 ok
+TU_KIEM cli_dung: rc=0 mong=0 ok
+KIEM_R3: rc=2 không đọc được /tmp/tmpc3uhnk4z/khong.log: FileNotFoundError
+TU_KIEM cli_thieu_log: rc=2 mong=2 ok
+KIEM_R3: rc=2 không đọc được /tmp/tmpc3uhnk4z/khong_ke.txt: FileNotFoundError
+TU_KIEM cli_thieu_ke: rc=2 mong=2 ok
+KIEM_R3: rc=2 dòng KE_CA hỏng: 'KE_CA'
+TU_KIEM cli_ke_dong_thieu_id: rc=2 mong=2 ok
+KIEM_R3: rc=2 tập K2 rỗng
+TU_KIEM cli_ke_rong: rc=2 mong=2 ok
+KIEM_R3: rc=2 --so-manh 'x' không phải số nguyên dương
+TU_KIEM cli_so_manh_khong_so: rc=2 mong=2 ok
+KIEM_R3: rc=2 --so-manh '0' không phải số nguyên dương
+TU_KIEM cli_so_manh_0: rc=2 mong=2 ok
+TU_KIEM: 27/27
 rc=0
-## log nền thật tt_manh_nen_f2745ad.log, một log:
-tt_manh_nen_f2745ad.log: đạt
-KIEM_R3: rc=0 log=1 truot=0 k2=41
-rc=0
-2026-12-31T08:33:13Z
+## log mảnh THẬT: python3 .claude/dev/packet_loop_test_manh.py --manh 15/16 trên clone sạch f2745ad (rc 0, 140 s), tệp manh15_f2745ad.log
+that: (15, None)
+that_bom_k2_bi_bo_qua: (15, "ca K2 bị bỏ qua: ['k2g2156_a2_le_truong_pr']")
+that_lap_16_lan: 1
+2026-12-31T08:55:55Z

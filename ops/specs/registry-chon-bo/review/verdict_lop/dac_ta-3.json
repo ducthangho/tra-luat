@@ -1,0 +1,69 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "registry-chon-bo",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "e65014fc49880ef48a4f34215bb8154c97784400b9bb025d95e22befde4a08b5",
+  "luc": "2026-12-31T12:00:00Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/registry-chon-bo/review/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "T-01",
+      "class_slug": "loi-khai-tuyet-doi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bang-phu-thuoc-khai-thieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lech-protocol-khai-thieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "neo-dot-bien-trung-khoa",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "loi-khai-tuyet-doi",
+      "finding_ids": [
+        "T-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "N-01",
+      "class_slug": "neo-dot-bien-trung-khoa",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "canh_do_lien_tiep_test 122/122 và danh_gia_gate_test 31/31 trên cây đã vá"
+    },
+    {
+      "finding_id_truoc": "F-01",
+      "class_slug": "bang-phu-thuoc-khai-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "strace land_evidence_nguon.py: tệp trích dẫn chỉ bị stat; mục 3 (đ) khai"
+    },
+    {
+      "finding_id_truoc": "F-04",
+      "class_slug": "lech-protocol-khai-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu protocol dòng 1095-1116: nhóm fallback, T3, T4 đều có ở mục 8"
+    }
+  ]
+}

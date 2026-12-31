@@ -10513,7 +10513,7 @@ def r2186_a2_decorator_ngoai_cung():
             bang(rc == 130 and (len(goi) >= 2 if song else len(goi) == 1) and (so is None and re.fullmatch(r"CANH BAO: khong doc duoc run\.json.*\n", err) if b1 else
                  (so["trang_thai"], so["ma_thoat"]) == ("bi_ngat", 130) and so.get("giet_tron_ven") is song and so.get("tin_hieu_nhan") == "SIGTERM")
                  and ("cay da sach" if song else "tu choi giet: khong co khoa danh tinh") in (err if b1 else so["ly_do_dung"]), f"A2 {che_do}: rc={rc} goi={goi} so={so} err={err!r}")
-        kieu = (b"\xff", b"[1]", b"[]", b"[" * 100000 + b"]" * 100000, b',"x":' + b"[" * 1100 + b"0" + b"]" * 1100 + b"}", b',"n":1e400}', "dang_chay")
+        kieu = (b"\xff", b"[1]", b"[]", b"[" * 100000 + b"]" * 100000, b',"x":' + (b"[" * 1100 + b"0" + b"]" * 1100 if sys.version_info >= (3, 12) else b"0") + b"}", b',"n":1e400}', "dang_chay")
         for i, tam, nd in [(i, tam, nd) for i, nd in enumerate(kieu) for tam in (False, True)]:   # M02: i=3 không đọc được; i=4, 5 nối vào sổ thật, đọc được mà không ghi/ký lại được
             rr, ctx, mo, ghi, duoi = s / f"hong_{i}_{tam}", [], {}, [], i in (4, 5)
             def pha(x):   # con còn sống, mọi tay cầm đang mở
@@ -10522,7 +10522,7 @@ def r2186_a2_decorator_ngoai_cung():
                     _r2186_sua(rr, mo["tho"])
                 return goc_iso(x)
             with (_r2186_trust(m, repo) if tam else contextlib.nullcontext(())) as co, mock.patch.multiple(
-                    m, _doc_iso=pha, _cai_tin_hieu=lambda c: (ctx.append(c), goc_cai(c)), _ghi_so=lambda tm, bg, *k: (ghi.append((bg["trang_thai"], bg.get("tam_trust_da_go"), *k)), goc_ghi(tm, bg, *k))):
+                    m, _doc_iso=pha, _cai_tin_hieu=lambda c: (ctx.append(c), goc_cai(c)), _ghi_so=lambda tm, bg, *k: (ghi.append((bg["trang_thai"], bg.get("tam_trust_da_go"), *k)), (_ for _ in ()).throw(RecursionError("sau")) if i == 4 and sys.version_info < (3, 12) and bg.get("x") == 0 else goc_ghi(tm, bg, *k))):
                 kq = _r2186_nem(m, repo, rr, [PY, "-c", "import time; time.sleep(20)", "{KET_QUA_FILE}"], chup=True, them=(*ky, *co))
             song = m._con_song_dung_khoa(mo["so"]["pid"], mo["so"]["khoa_danh_tinh"])
             bang(isinstance(kq, tuple) and kq[0] == 130 and not song and not _r2186_con_mo(mo), f"A2 so hong {nd[:9]} tam={tam}: {kq if isinstance(kq, BaseException) else (kq[0], kq[3])!r} song={song} {_r2186_con_mo(mo)}/{list(mo)}")   # không in sổ: repr của 1.100 tầng cũng ném

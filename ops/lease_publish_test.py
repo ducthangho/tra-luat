@@ -20057,6 +20057,9 @@ def _kiem_r2184(mod) -> None:
     # Chiều dương (0 dương tính giả) — chạy trước A1_alias để M7 chết đúng ở POS_chu_thich_thuong
     _qua("POS_chu_thich_thuong", "note_khac: ducthangho  # CHỦ KHO\nposted_comment_id: 5368151109 # workflow ghi\n")
     _chan("A1_alias", "base: &b [\n  muc # ghi chu\n]\nland_obligations: *b\n", "land_obligations.[0]")
+    _chan("A1_merge_key", "base: &b\n  land_obligations:\n    - muc # ghi chu\n<<: *b\n", "land_obligations.[0]")
+    _chan("A1_merge_key_flow", "<<: {\n  land_obligations: [\n    muc # ghi chu\n  ]\n}\n", "land_obligations.[0]")
+    _chan("A1_merge_key_seq", "base: &b\n  land_obligations:\n    - muc # ghi chu\n<<: [*b]\n", "land_obligations.[0]")
     _chan("A1_nhieu_dong", "land_obligations:\n  - dong 1\n    dong 2 #2172\n", "land_obligations.[0]")
     _chan("A1_flow_seq", "land_obligations: [\n  M8 tren #2172\n]\n", "land_obligations.[0]")
     _chan("A1_flow_map", "land_obligations:\n  - {\n    muc: dong #2172\n  }\n", "land_obligations.[0].muc")
@@ -20089,6 +20092,44 @@ def _kiem_r2184(mod) -> None:
     _qua("POS_url_hash", "url_doc: https://example.com#2172\n")
     _qua("POS_anchor_alias", "a: &ok 'dong #2172'\nb: *ok\n")
     _qua("POS_crlf", 'land_obligations:\r\n  - "M8 #2172"\r\n')
+    _qua("POS_cr_only", 'land_obligations:\r  # comment\r  - "M8 #2172"\r')
+
+    # A3: khoá thứ tự rc 8 trước rc 9 bằng trạng thái đã đăng thật (GhGia + 0 lời gọi GitHub)
+    import argparse
+    gh_gia = GhGia(
+        loai={2184: "issue"},
+        comments={2184: [{"id": 1, "body": "**Lease `wp2184-r1-g1-test`**",
+                          "user": {"login": "github-actions[bot]"}}]},
+    )
+    goc_gh, goc_repo = mod.GOI_GH, os.environ.get("GITHUB_REPOSITORY")
+    try:
+        mod.GOI_GH = gh_gia
+        os.environ["GITHUB_REPOSITORY"] = "o/r"
+        with San() as s:
+            bad = s / "posted_bad.yaml"
+            bad.write_text(_yaml_lease_r2184("land_obligations:\n  - dong #2172\n"), encoding="utf-8")
+            try:
+                mod.lenh_kiem_github(argparse.Namespace(tep=str(bad), goc=None))
+                chot(False, "A3_rc8_truoc_rc9: lenh_kiem_github không chặn lease đã đăng có vết #2172")
+            except mod.Chan as ex:
+                chot(ex.ma == RC_NOI_DUNG and "land_obligations.[0]" in str(ex),
+                     f"A3_rc8_truoc_rc9: cần rc=8 kèm land_obligations.[0], được rc={ex.ma}: {ex}")
+                chot(len(gh_gia.calls) == 0,
+                     f"A3_rc8_truoc_rc9: phải chặn trước khi gọi GitHub, đã gọi {len(gh_gia.calls)} lần")
+            # Đối chứng dương: cùng GhGia trên lease sạch phải trả RC_DA_DANG (9)
+            ok = s / "posted_ok.yaml"
+            ok.write_text(_yaml_lease_r2184('land_obligations:\n  - "dong #2172"\n'), encoding="utf-8")
+            try:
+                mod.lenh_kiem_github(argparse.Namespace(tep=str(ok), goc=None))
+                chot(False, "A3_rc8_truoc_rc9_doi_chung: lease sạch đã đăng phải trả rc=9")
+            except mod.Chan as ex:
+                chot(ex.ma == RC_DA_DANG, f"A3_rc8_truoc_rc9_doi_chung: cần rc=9, được rc={ex.ma}: {ex}")
+    finally:
+        mod.GOI_GH = goc_gh
+        if goc_repo is None:
+            os.environ.pop("GITHUB_REPOSITORY", None)
+        else:
+            os.environ["GITHUB_REPOSITORY"] = goc_repo
 
 
 @ca
@@ -20128,18 +20169,11 @@ def r2184_a2_truong_khac_va_khong_bao_oan():
 
 @ca
 def r2184_a3_thu_tu_rc8_rc9_boc_loi_va_offline():
-    """#2184 A3: thứ tự rc 8 trước rc 9, bọc ngoại lệ scan/compose thành rc 8, và ai-dang-giu trên lease lịch sử."""
+    """#2184 A3: bọc ngoại lệ scan/compose thành rc 8, thứ tự rc 8 trước rc 9 (đã khoá ở _kiem_r2184), và ai-dang-giu trên lease lịch sử."""
     import yaml
     mod = _nap_cong()
-    # 1. Thứ tự rc 8 trước rc 9 (lease đã đăng trên Issue nhưng tệp có vết cắt cụt #2172)
     with San() as s:
-        bad = s / "posted_bad.yaml"
-        bad.write_text(_yaml_lease_r2184("land_obligations:\n  - dong #2172\n"), encoding="utf-8")
-        # lenh_kiem_github gọi _doc_yaml trước kiem_github -> phải ra Chan(RC_NOI_DUNG) trước khi chạm GitHub
-        rc, _, e = chay("kiem-github", str(bad), env=dict(os.environ, GITHUB_REPOSITORY="o/r"))
-        bang(rc == RC_NOI_DUNG and "land_obligations.[0]" in e,
-             f"kiem-github phải trả rc=8 trước rc=9: rc={rc}, err={e!r}")
-        # 2. Bọc lỗi scan/compose thành Chan(RC_NOI_DUNG), không rò traceback
+        # 1. Bọc lỗi scan/compose thành Chan(RC_NOI_DUNG), không rò traceback
         ok_tep = s / "ok.yaml"
         ok_tep.write_text(_yaml_lease_r2184("ghi_chu: #2172\n"), encoding="utf-8")
         for ten_fn in ("scan", "compose"):
@@ -20154,7 +20188,7 @@ def r2184_a3_thu_tu_rc8_rc9_boc_loi_va_offline():
                          f"bọc lỗi yaml.{ten_fn} sai: rc={ex.ma}, {ex}")
             finally:
                 setattr(yaml, ten_fn, goc_fn)
-        # 3. ai-dang-giu không vỡ trên kho có lease lịch sử chứa `#1506` trong land_obligations
+        # 2. ai-dang-giu không vỡ trên kho có lease lịch sử chứa `#1506` trong land_obligations
         goc_remote = s / "origin.git"
         kho_lich_su = s / "kho"
         subprocess.run(["git", "init", "--bare", str(goc_remote)], check=True, capture_output=True)
@@ -20175,8 +20209,8 @@ def r2184_a3_thu_tu_rc8_rc9_boc_loi_va_offline():
 
 
 @ca
-def r2184_a4_dot_bien_10_chot():
-    """#2184 A4: 10 đột biến nhắm đích (9 đột biến A4 + 1 đột biến nhánh F4) — 0 sống, 0 tín dụng giả."""
+def r2184_a4_dot_bien_12_chot():
+    """#2184 A4: 12 đột biến nhắm đích (9 A4 + F4 nối tiếp + F1 thứ tự rc8/rc9 + F2 merge key <<) — 0 sống, 0 tín dụng giả."""
     _dot_bien_wp1846("wp2184", _kiem_r2184, [
         ("M1_go_goi_chot", "    _kiem_cat_chuoi_dau_thang(noi_dung)\n    return d",
          "    return d", "A1_wp2172_0:"),
@@ -20200,6 +20234,14 @@ def r2184_a4_dot_bien_10_chot():
          "A1_anchor_khong_rong:"),
         ("M10_bo_nhanh_f4_noi_tiep", "if isinstance(nxt_tok, yaml.ScalarToken) and nxt_tok.plain:",
          "if False and isinstance(nxt_tok, yaml.ScalarToken) and nxt_tok.plain:", "F4_noi_tiep_land:"),
+        ("M11_doi_thu_tu_rc8_rc9",
+         '    lease, _ = kiem_github(_doc_yaml(a.tep), a.tep, getattr(a, "goc", None))',
+         '    _nd = Path(a.tep).read_text(encoding="utf-8"); lease, _ = kiem_github(_yaml_safe_load(_nd), a.tep, getattr(a, "goc", None)); _kiem_cat_chuoi_dau_thang(_nd)',
+         "A3_rc8_truoc_rc9:"),
+        ("M12_bo_merge_key",
+         '                    if ten_k == "<<" and isinstance(v, yaml.MappingNode):',
+         '                    if False and ten_k == "<<" and isinstance(v, yaml.MappingNode):',
+         "A1_merge_key:"),
     ])
 
 

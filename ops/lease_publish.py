@@ -580,7 +580,14 @@ def _kiem_cat_chuoi_dau_thang(noi_dung: str) -> None:
         try:
             if isinstance(nut, yaml.MappingNode):
                 for k, v in nut.value:
-                    duyet(v, duong + [str(k.value)])
+                    ten_k = str(k.value)
+                    if ten_k == "<<" and isinstance(v, yaml.MappingNode):
+                        duyet(v, duong)
+                    elif ten_k == "<<" and isinstance(v, yaml.SequenceNode):
+                        for muc_g in v.value:
+                            duyet(muc_g, duong)
+                    else:
+                        duyet(v, duong + [ten_k])
             elif isinstance(nut, yaml.SequenceNode):
                 for idx, muc in enumerate(nut.value):
                     duyet(muc, duong + [f"[{idx}]"])

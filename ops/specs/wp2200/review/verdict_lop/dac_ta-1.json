@@ -1,0 +1,103 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2200",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "f914458afeb7fa96d3cbe816f319cbe420c1f1af18b1f16e9d34c276f7afe386",
+  "luc": "2026-12-31T02:37:51Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2c9eb-fe09-7a93-8ee4-d8a788a138b8",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F15",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P1"
+    },
+    {
+      "id": "F16",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F17",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F18",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P2"
+    },
+    {
+      "id": "F19",
+      "class_slug": "ke-thua-lop",
+      "muc": "P2"
+    },
+    {
+      "id": "F20",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F21",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F15",
+        "F17"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F16"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F18"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ke-thua-lop",
+      "finding_ids": [
+        "F19"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F20"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "finding_ids": [
+        "F21"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

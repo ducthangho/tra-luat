@@ -63,13 +63,24 @@ class TransportTests(unittest.TestCase):
 
     def _cli(self, remote, *args, success=True, regex=None):
         with mock.patch.object(ban_giao, 'gh_api', remote.api), mock.patch.object(sys, 'argv', ['ban_giao.py', *map(str, args)]):
-            if success:
+            if not success:
+                return self._refuses(regex or '^conflict', ban_giao.main)
+            try:
                 return ban_giao.main()
-            with (self.assertRaisesRegex(HandoffError, regex) if regex else self.assertRaises(HandoffError)):
-                ban_giao.main()
+            except (OSError, ValueError) as exc:
+                self.fail(f'CLI refused a valid request: {exc!r}')
 
-    def _attempts(self, rcpt, wire=None):
-        ev_dir = ban_giao.delivery_dir(rcpt, digest((wire or self.wire).encode()))
+    def _refuses(self, regex, call):
+        try:
+            call()
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            self.assertIsInstance(exc, HandoffError, f'wrong refusal: {exc!r}')
+            self.assertRegex(str(exc), regex)
+        else:
+            self.fail(f'accepted, expected refusal: {regex}')
+
+    def _attempts(self, rcpt, count):
+        ev_dir = ban_giao.delivery_dir(rcpt, digest(self.wire.encode()))
         self.assertTrue(ev_dir.is_dir())
         rows = []
         for p in sorted(ev_dir.iterdir()):
@@ -78,6 +89,7 @@ class TransportTests(unittest.TestCase):
             raw = p.read_bytes()
             self.assertEqual(p.name, digest(raw))
             rows.append(json.loads(raw))
+        self.assertEqual(len(rows), count, 'wrong number of attempt records')
         return rows
 
     def _hide_listings(self, remote, count):
@@ -280,12 +292,14 @@ class TransportTests(unittest.TestCase):
         for fn in (lambda: self.target.inbox('dispatcher', 'W'), lambda: self.target.reconcile('E1')):
             with self.assertRaisesRegex(HandoffError, 'store'):
                 fn()
+        self._refuses('wrong delivery address', lambda: self.target.post(pack({**self.header, 'issue': 43}, 'x\n')))
+        self.assertEqual(self.remote.posts, 0)
         self.assertEqual(self.target.post(self.wire)['id'], 1)
         for bad in ({'id': None}, {'id': True}, {'id': '1'}, {'id': 0}, {}, ['not-dict'], None):
             rem = Comments()
             api = lambda p, data=None, method=None, r=rem, b=bad: r._resp('POST', p, b) if data is not None else r.api(p, method=method)
-            with self.subTest(bad_post=bad), self.assertRaisesRegex(HandoffError, '^delivery_unknown'):
-                Issue(rem.repo, rem.issue, [rem.actor], api).post(self.wire)
+            with self.subTest(bad_post=bad):
+                self._refuses('^delivery_unknown: invalid comment ID', lambda: Issue(rem.repo, rem.issue, [rem.actor], api).post(self.wire))
         row1 = copy.deepcopy(self.remote.rows[1])
         self.remote.rows[1] = {**row1, 'id': True}
         with self.assertRaisesRegex(HandoffError, 'wrong Issue or object'):
@@ -323,9 +337,9 @@ class TransportTests(unittest.TestCase):
             self.assertNotIn('evidence', rec)
             self.assertEqual(rcpt.read_bytes(), canonical(rec))
             ev_dir = ban_giao.delivery_dir(rcpt, env_sha)
-            rows = self._attempts(rcpt)
+            rows = self._attempts(rcpt, 2)
             pre, done = [r for r in rows if r['fact'] is None], [r for r in rows if r['fact'] is not None]
-            self.assertEqual((len(rows), len(pre), len(done), done[0]['fact']), (2, 1, 1, rec))
+            self.assertEqual((len(pre), [r['fact'] for r in done]), (1, [rec]))
             self.assertEqual(([x['method'] for x in pre[0]['responses']], [x['method'] for x in done[0]['responses']]), (['POST'], ['POST', 'GET']))
             for r in rows:
                 for x in r['responses']:
@@ -343,8 +357,8 @@ class TransportTests(unittest.TestCase):
             ok = subprocess.CompletedProcess(['gh'], 0, b'[]', b'')
             for i, (rc, out) in enumerate(((1, b'{"id":1}'), (0, b''), (0, b'{bad'))):
                 bad_r = root / f'fail_{i}' / 'r.json'
-                with mock.patch.object(ban_giao.subprocess, 'run', side_effect=[ok, ok, subprocess.CompletedProcess(['gh'], rc, out, b'')]), mock.patch.object(sys, 'argv', ['ban_giao.py', 'post', '--repo', rem2.repo, '--issue', '42', '--actor', rem2.actor, '--envelope', str(a_env), '--receipt', str(bad_r)]), self.assertRaisesRegex(HandoffError, '^delivery_unknown'):
-                    ban_giao.main()
+                with mock.patch.object(ban_giao.subprocess, 'run', side_effect=[ok, ok, subprocess.CompletedProcess(['gh'], rc, out, b'')]), mock.patch.object(sys, 'argv', ['ban_giao.py', 'post', '--repo', rem2.repo, '--issue', '42', '--actor', rem2.actor, '--envelope', str(a_env), '--receipt', str(bad_r)]):
+                    self._refuses('^delivery_unknown', ban_giao.main)
                 self.assertFalse(bad_r.exists())
 
     def test_a6_failed_readback_and_new_guards(self):
@@ -360,7 +374,7 @@ class TransportTests(unittest.TestCase):
             self._cli(mock.Mock(api=fail_get), *post_args, success=False, regex='gh api rc=1')
             ev_dir = ban_giao.delivery_dir(rcpt, digest(self.wire.encode()))
             before, sent_p = {p: p.read_bytes() for p in ev_dir.iterdir()}, ev_dir / 'sent'
-            rows = self._attempts(rcpt)
+            rows = self._attempts(rcpt, 1)
             self.assertEqual((rcpt.exists(), rem.posts, len(before), len(rows), sent_p in before), (False, 1, 2, 1, True))
             self.assertEqual(before[sent_p], self.wire.encode())
             self.assertEqual((rows[0]['fact'], [x['method'] for x in rows[0]['responses']], json.loads(rows[0]['responses'][0]['raw'])['id']), (None, ['POST'], 1))
@@ -385,8 +399,8 @@ class TransportTests(unittest.TestCase):
                 self.assertEqual((ban_giao.gh_api('repos/x').raw, ban_giao.gh_api('repos/x').value), (raw_crlf, {'id': 1}))
             for rc, out, msg in ((1, b'{"id":1}', 'gh api rc=1'), (0, b'', 'empty gh api response'), (0, b'{bad', 'invalid JSON response'),
                                  (0, b'{"id":NaN}', 'invalid JSON response'), (0, '{"id":1}'.encode('utf-16'), 'invalid JSON response')):
-                with self.subTest(gh_api=(rc, out)), mock.patch.object(ban_giao.subprocess, 'run', return_value=subprocess.CompletedProcess(['gh'], rc, out, b'')), self.assertRaisesRegex(HandoffError, msg):
-                    ban_giao.gh_api('repos/x')
+                with self.subTest(gh_api=(rc, out)), mock.patch.object(ban_giao.subprocess, 'run', return_value=subprocess.CompletedProcess(['gh'], rc, out, b'')):
+                    self._refuses(msg, lambda: ban_giao.gh_api('repos/x'))
 
     def test_a7_retry_never_posts_twice(self):
         with tempfile.TemporaryDirectory() as name:
@@ -445,6 +459,13 @@ class TransportTests(unittest.TestCase):
             self.assertTrue((ban_giao.delivery_dir(rcpt_p, env_sha) / 'sent').is_file())
             self._cli(self._hide_listings(rem_p, 2), *pargs(rem_p, env_a, rcpt_p), success=False, regex=not_vis)
             self.assertEqual(rem_p.posts, 0)
+            rem_s, rcpt_s, real_save = Comments(), root/'fail_attempt'/'r.json', ban_giao.save_attempt
+            def save_fails(where, responses, fact=None):
+                if fact is not None: raise HandoffError('attempt not saved')
+                return real_save(where, responses)
+            with mock.patch.object(ban_giao, 'save_attempt', save_fails):
+                self._cli(rem_s, *pargs(rem_s, env_a, rcpt_s), success=False, regex='attempt not saved')
+            self.assertEqual((rcpt_s.exists(), rem_s.posts), (False, 1))
             for tag in ('post', 'reconcile', 'existing'):
                 with self.subTest(rename=tag):
                     dr, rem_n = root / f'ren_{tag}', Comments(); r1, r2 = dr/'r1.json', dr/'r2.json'
@@ -453,6 +474,7 @@ class TransportTests(unittest.TestCase):
                     elif tag == 'reconcile':
                         rem_n.post(self.wire)
                         self._cli(rem_n, *rargs(rem_n, r1, dr/'out', dr/'in'))
+                        self.assertEqual([p.read_bytes() for p in (*dr.glob('out'), *dr.glob('in/*'))], [self.wire.encode()] * 2)
                     else:
                         dr.mkdir(); rem_n.post(self.wire)
                         r1.write_bytes(canonical(Issue(rem_n.repo, rem_n.issue, [rem_n.actor], rem_n.api).fetch(1)[1]))
@@ -495,6 +517,17 @@ class TransportTests(unittest.TestCase):
             self.assertEqual((self._cli(rem_2, *rargs(rem_2, rcpt2, d2/'out', d2/'in'))['id'], rcpt2.read_bytes()), (2, raw2))
             self.assertEqual((self._cli(rem_2, *pargs(rem_2, root/'dup_p'/'r.json'))['id'],
                               self._cli(rem_2, *rargs(rem_2, root/'dup_r'/'r.json', root/'dup_r'/'out', root/'dup_r'/'in'))['id']), (1, 1))
+            other = pack(self.header, 'other body\n'); rem_2.rows[2] = {**rem_2.rows[2], 'body': other}
+            env_o = root/'env_o'; env_o.write_bytes(other.encode())
+            for tag, old in (('no_rcpt', None), ('rcpt', canonical(rec_d))):
+                with self.subTest(conflict_store=tag):
+                    d = root / f'conf_{tag}'; d.mkdir()
+                    if old: (d/'r.json').write_bytes(old)
+                    self._cli(rem_2, *rargs(rem_2, d/'r.json', d/'out', d/'in'), success=False, regex='authorized Issue facts disagree')
+                    self.assertEqual(({p.read_bytes() for p in d.glob('in/*')}, (d/'out').exists()), ({self.wire.encode(), other.encode()}, False))
+                    for sent in (env, env_o):
+                        self._cli(self._hide_listings(rem_2, 2), *pargs(rem_2, d/'new.json', sent), success=False, regex='earlier delivery not visible')
+                    self.assertEqual(rem_2.posts, 0)
             rem_k = Comments()
             k_api = lambda path, *, data=None, method=None: (rem_k.post(self.wire), rem_k.api(path, data=data, method=method))[1] if data is not None else rem_k.api(path, method=method)
             self.assertEqual(Issue(rem_k.repo, rem_k.issue, [rem_k.actor], k_api).post(self.wire)['id'], 2)
@@ -514,7 +547,7 @@ class TransportTests(unittest.TestCase):
                     rem, rcpt, bad = Comments(), root / f'u_{tag}' / 'r.json', []
                     uapi = lambda path, *, data=None, method=None, r=rem, pt=patch, b=bad: (lambda resp: resp if data is None else (b.append(canonical({**resp.value, **pt})) or r._resp('POST', path, {**resp.value, **pt})))(r.api(path, data=data, method=method))
                     self._cli(mock.Mock(api=uapi), *pargs(rem, rcpt, extra=('--actor', 'bot2')), success=False, regex=regex)
-                    recs = self._attempts(rcpt)
+                    recs = self._attempts(rcpt, 1)
                     self.assertEqual((rcpt.exists(), len(recs), recs[0]['fact'], recs[0]['responses'][0]['raw'].encode()), (False, 1, None, bad[0]))
             rem_p, rcpt_p = Comments(), root/'u_pull'/'r.json'
             self.assertEqual(self._cli(mock.Mock(api=lambda path, *, data=None, method=None: rem_p._resp('POST', path, {**rem_p.api(path, data=data, method=method).value, 'html_url': f'https://github.com/{repo}/pull/42#issuecomment-1'}) if data is not None else rem_p.api(path, method=method)), *pargs(rem_p, rcpt_p))['id'], 1)
@@ -526,7 +559,7 @@ class TransportTests(unittest.TestCase):
             for n in (247, 255):
                 with self.subTest(long_receipt=n):
                     rem_g, rcpt_g = Comments(), base / f'l_{n}' / ('r' * (n - 5) + '.json'); rec_g = self._cli(rem_g, *pargs(rem_g, rcpt_g))
-                    self.assertTrue(len(rcpt_g.name) == n and rcpt_g.is_file() and rcpt_g.read_bytes() == canonical(rec_g) and len(self._attempts(rcpt_g)) == 2)
+                    self.assertTrue(len(rcpt_g.name) == n and rcpt_g.is_file() and rcpt_g.read_bytes() == canonical(rec_g) and self._attempts(rcpt_g, 2))
 
 
 if __name__ == '__main__':

@@ -261,6 +261,8 @@ class Issue:
             require(wire == listed, 'conflict: fact changed during readback')
             observations.append({'id': oid, 'sha256': fact['sha256'], 'wire': wire})
             if found and found[0] != wire:
+                for obs in observations if rcpt is not None else ():
+                    freeze(delivery_dir(rcpt, obs['sha256']) / 'sent', obs['wire'].encode())
                 if store is not None:
                     for obs in observations:
                         try:

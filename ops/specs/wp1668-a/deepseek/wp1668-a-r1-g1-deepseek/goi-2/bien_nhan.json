@@ -1,0 +1,42 @@
+{
+ "bat_dau": "2026-12-31T13:27:58Z",
+ "co_dac_ta": false,
+ "execution_surface": "api_ban_va",
+ "finish_reason": "stop",
+ "goi": 2,
+ "http": 200,
+ "id": "b432b00b-85f7-4c25-8212-24a8b3b799ad",
+ "lease_id": "wp1668-a-r1-g1-deepseek",
+ "lease_oid": "9ffd99377500d339ce1c14062b3eb9c69bb3187d",
+ "log_sha256": [
+  "94b20aded57879dde93349e5900092b099fe564e868bb7e662fe4bd3aa55df45"
+ ],
+ "luot": 2,
+ "model_family": "deepseek",
+ "model_tra_ve": "deepseek-v4-pro",
+ "model_yeu_cau": "deepseek-v4-pro",
+ "nen": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+ "nguon": [
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "dde67d359eaba8b5c3f2f970496ddf6005a6053a6d669c2b6f1db32193b63269",
+   "tep": "ops/canh_do_lien_tiep.py"
+  }
+ ],
+ "provider": "deepseek",
+ "schema": "deepseek_goi.v1",
+ "tra_loi_sha256": "e4e41e61884d07722704cd1c8b0b918a551a748773c3955d28e971d4c21a7814",
+ "trang_thai": "xong",
+ "transport": "machine",
+ "usage": {
+  "completion_tokens": 8743,
+  "prompt_cache_hit_tokens": 56576,
+  "prompt_cache_miss_tokens": 6300,
+  "prompt_tokens": 62876,
+  "total_tokens": 71619
+ },
+ "xong_luc": "2026-12-31T13:29:15Z",
+ "yeu_cau_byte": 180815,
+ "yeu_cau_sha256": "ffc0f35a7e79dbcd9de2881bbfe1c95eae682c95e4791c5709813e9848707e1b"
+}

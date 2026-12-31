@@ -1,0 +1,84 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2184
+packet_id: wp2184
+revision: 1
+generation: 1
+lease_id: wp2184-r1-g1-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2184
+spec_ref: refs/heads/ops/wp2184-r1-spec@e085552fedfba7966d749992a05f8e1eca95656c
+spec_path: ops/specs/wp2184-r1.md
+spec_hash: 93f24d590105beafd1a546f5addda2748de25cfd844e8a9bd545824d51c7a4f9
+spec_sha256_required: 93f24d590105beafd1a546f5addda2748de25cfd844e8a9bd545824d51c7a4f9
+write_set:
+- ops/lease_publish.py
+- ops/lease_publish_test.py
+write_set_hash: 907e3d283ae2abb75eb357e26be7fd34eb316d2d4b3e006525576179131f095f
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-31T03:01:01Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: 0 người giữ cho cả ops/lease_publish.py và ops/lease_publish_test.py. Không phát hiện companion cần ghi.
+branch: agent/wp2184-r1-g1-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: f99f9a6e69b9ecd56f935a75f0cb0c349a645b57
+start_from_sha: f99f9a6e69b9ecd56f935a75f0cb0c349a645b57
+reviewed_sha_required: f99f9a6e69b9ecd56f935a75f0cb0c349a645b57
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2184#issuecomment-8242452063
+granted_on_instruction_note: Chủ kho duyệt băm 93f24d59...a4f9, đóng băng đặc tả wp2184 r1 và cho phép cấp lease wp2184-r1-g1-google_antigravity (24h theo ADR-0073, giữ lưu ý F4 nhánh toks[i+1].start_mark.index và >= 9 đột biến A4). Audit E5 và duyệt merge neo SHA riêng.
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2184#issuecomment-8242452063
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-31T03:01:01Z'
+heartbeat_at: '2026-12-31T03:01:01Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-01T03:01:01Z'
+lease_expires_at_utc: '2027-01-01T03:01:01Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ nghiệm thu đặc tả wp2184 r1 (A1-A4, >= 9 đột biến bị giết 0 sống, gồm nhánh F4), Claude approve, T2 selftest N/N sau approve.
+- id: M-2
+  dieu_kien: Ubuntu PR, lease-pr, thu-hoi, @codex review, kiem-merge rc=0 và chủ kho duyệt merge neo SHA. Ghi miễn Windows (K6) và full mutant audit (K7) trên đúng HEAD40.
+land_obligations:
+- 'bản ghi M8 trên #2184 theo ADR-0060 M8, gồm đủ bốn mốc moc_10_2_2 của CI master và neo lease cuối'
+- dọn đợt 1 và đợt 2 theo ADR-0070, rút hạn lease cuối theo ADR-0073, đăng và đọc lại biên nhận D10
+- 'kiem-dong-wp rc 0 từ origin/master rồi đóng #2184'
+pham_vi_e: E5, chủ kho duyệt riêng. Không E4.

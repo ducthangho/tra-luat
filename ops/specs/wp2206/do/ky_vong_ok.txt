@@ -45,8 +45,10 @@ k2g2206_bo_sach_p
 k2g2206_bo_sach_q
 k2g2206_chi_P
 k2g2206_chi_blob
+k2g2206_chi_giu_chi_so_0
 k2g2206_chi_hai_dau
 k2g2206_giu_bien_git
+k2g2206_giu_git_dir
 k2g2206_goc_khong_sach
 k2g2206_quay_lai_lenh_gop
 k2g2206_so_voi_h

@@ -1,6 +1,6 @@
-"""wp2206 r2: ls-remote tới GitHub (kho riêng) trong môi trường dựng sẵn của M1; chỉ in TÊN biến GIT_* còn giữ, không in giá trị."""
+"""wp2206 r3: ls-remote tới GitHub (kho riêng) trong môi trường dựng sẵn của M1; chỉ in TÊN biến GIT_* còn giữ, không in giá trị."""
 import os, re, subprocess, time
-GIU = re.compile(r"^(GIT_ASKPASS|GIT_SSL_CAINFO|GIT_TERMINAL_PROMPT|GIT_SSH|GIT_SSH_COMMAND|GIT_CONFIG_COUNT|GIT_CONFIG_(KEY|VALUE)_[0-9]+)$")
+GIU = re.compile(r"^(GIT_ASKPASS|GIT_SSL_CAINFO|GIT_TERMINAL_PROMPT|GIT_SSH|GIT_SSH_COMMAND|GIT_CONFIG_COUNT|GIT_CONFIG_(KEY|VALUE)_[0-9]+|GIT_CONFIG_GLOBAL|GIT_CONFIG_SYSTEM|GIT_CONFIG_NOSYSTEM|GIT_CONFIG_PARAMETERS)$")
 e = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_") or GIU.match(k.upper())}
 e.update(GIT_NO_REPLACE_OBJECTS="1", GIT_GRAFT_FILE=os.devnull)
 for ten, them in (("thuong", {}), ("GIT_DIR=/khong", {"GIT_DIR": "/khong"}), ("GIT_NAMESPACE=x", {"GIT_NAMESPACE": "x"})):

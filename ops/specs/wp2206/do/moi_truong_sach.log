@@ -5,6 +5,6 @@ replace M (cha B): thua_ke=1 sach=2
 core.useReplaceRefs=true qua GIT_CONFIG_* trong moi truong dung san: 2
 replace B: cat-file thua_ke=9a7af0a7e694 sach=4b825dc642cb that=4b825dc642cb
 GIT_SHALLOW_FILE thua ke: is_shallow thua_ke=true sach=false; count thua_ke=1 sach=2
-GIT_NAMESPACE=x thua ke, ls-remote: thua_ke=dae546080d61 sach=ccdfbba7cf35 B=dae546080d61 M=ccdfbba7cf35
-GIT_DIR thua ke tro ban sao co origin tip B, ls-remote: thua_ke=dae546080d61 sach=ccdfbba7cf35
-git=2.43.0 xong_utc=2026-12-31T03:42:46Z
+GIT_NAMESPACE=x thua ke, ls-remote: thua_ke=409f335f1c13 sach=a64fc707259a B=409f335f1c13 M=a64fc707259a
+GIT_DIR thua ke tro ban sao co origin tip B, ls-remote: thua_ke=409f335f1c13 sach=a64fc707259a
+git=2.43.0 xong_utc=2026-12-31T04:32:10Z

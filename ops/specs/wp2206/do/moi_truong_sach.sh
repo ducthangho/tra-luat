@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# wp2206 r2: đo các cơ chế nguồn đồ thị giả trên kho nhỏ B -> U -> M, môi trường thừa kế so với môi trường dựng sẵn của M1
+# wp2206 r3: đo các cơ chế nguồn đồ thị giả trên kho nhỏ B -> U -> M, môi trường thừa kế so với môi trường dựng sẵn của M1
 # (bỏ mọi GIT_* trừ danh sách vận chuyển, cộng GIT_NO_REPLACE_OBJECTS=1, GIT_GRAFT_FILE=/dev/null).
 # Chạy: bash moi_truong_sach.sh <thư mục tạm rỗng>. In giờ UTC lúc xong.
 set -euo pipefail
 D=$1; mkdir -p "$D"; cd "$D"
-GIU='^(GIT_ASKPASS|GIT_SSL_CAINFO|GIT_TERMINAL_PROMPT|GIT_SSH|GIT_SSH_COMMAND|GIT_CONFIG_COUNT|GIT_CONFIG_(KEY|VALUE)_[0-9]+)='
+GIU='^(GIT_ASKPASS|GIT_SSL_CAINFO|GIT_TERMINAL_PROMPT|GIT_SSH|GIT_SSH_COMMAND|GIT_CONFIG_COUNT|GIT_CONFIG_(KEY|VALUE)_[0-9]+|GIT_CONFIG_GLOBAL|GIT_CONFIG_SYSTEM|GIT_CONFIG_NOSYSTEM|GIT_CONFIG_PARAMETERS)='
 g(){ git -c user.email=a@b -c user.name=a -c advice.graftFileDeprecated=false "$@"; }
 sach(){ env $(env | grep '^GIT_' | grep -Ev "$GIU" | sed 's/=.*//; s/^/-u /') GIT_NO_REPLACE_OBJECTS=1 GIT_GRAFT_FILE=/dev/null git -c advice.graftFileDeprecated=false "$@"; }
 unset GIT_GRAFT_FILE GIT_REPLACE_REF_BASE GIT_NO_REPLACE_OBJECTS GIT_NAMESPACE GIT_SHALLOW_FILE || true

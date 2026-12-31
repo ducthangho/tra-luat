@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2232",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "2b82542f6c7efc7a54238469cecc12bb2ae5354354e823d7494c5d4ec3b48105",
+  "luc": "2026-12-31T18:33:27Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2cd55-c9e6-7cd1-85a3-bf92bea326eb",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F47",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F47"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F47",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "9b4469e9fd65b46942216329f21e0d3f86a2b39a · Chạy nguyên dòng 31–35 trên từng clone. Sáu ca của truoc_lease_dau_vao.log khớp, cả xoá bo_full_history và nối mỏ neo bo_kiem_duong_dan_wf đều thành khac. Nhưng sau khi áp wp2195, chỉ thụt return ket trong chay_suite từ 4 sang 8 khoảng trắng vẫn được ban_va_2195, +282/−7 và cùng patch-id 6655eca33a3094992c4576f7cea4fdc49a349cd2. Blob đổi từ b20c3c97c3aedbf6c7c5d4241251703f2d36afc5 sang 856fcca4040c0d6b489e92087deffc6fd08f0f57. tt_manh.py và doi_chung.py đều rc 1 do chay_suite trả None. Chỉ đổi một câu §8.3 trong PROTOCOL_DA_PHIEN.md vẫn giong_a nhưng 37 đột biến ĐỎ. Hai nền này r2 loại với cmp 0/0/1 và 0/1/1. Chỉ đổi CI sang 15 mảnh vẫn giong_a nhưng không thể có 16 job như R3. Ngược lại, chỉ đổi mode packet_loop_test_manh.py 100644 sang 100755 bị hai_tep=1 dù ba blob giữ nguyên, 22/22, 37 ok, 0 ĐỎ, cmp 0/0/0."
+    },
+    {
+      "finding_id_truoc": "F48",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "9b4469e9fd65b46942216329f21e0d3f86a2b39a · Đối chiếu 10 hàng mục 7 với bảng và ba verdict wp2217 ở 545aa18 cùng blob từng revision wp2232. fb2a455 dòng 25–27 đo có điều kiện, so số và ô F47 là dấu gạch ngang. c18380b dòng 28–38 mới đo vô điều kiện và cmp ba tệp. r3 dòng 398–409 đã gắn đúng revision, kể cả các phép đo lại ở r1, ghi nguồn và phân nhóm don_g.log ở r2. Tái đo lịch sử 150 merge khớp đủ 34 SHA lệch, đối chứng tự kiểm 8/8, lệnh giả rc 0/1/12 đều dọn sạch, bản vá wp2195 đúng băm cho 22/22, 37 ok và cmp 0/0/0."
+    }
+  ]
+}

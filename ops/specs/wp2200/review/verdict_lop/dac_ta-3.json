@@ -1,0 +1,75 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2200",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "c4db98159b8edc24b0309119541a3c0f872b2b2a54d4e302c249dd5f0e2dee13",
+  "luc": "2026-12-31T03:11:54Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2ca08-d5cb-7a41-bc50-99d87a681f32",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F22",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F25",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F22",
+        "F25"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F21",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Gọi lenh_gom trên phân hoạch 16 mảnh của mô phỏng. Đủ 2.128 ca có rc 0 và GOM: ĐẠT. Thiếu A11 ở mảnh 10 hoặc thiếu hiện vật mảnh 10 đều rc 1, GOM: 1 lỗi. Thiếu hết rc 1, GOM: 17 lỗi. bo_qua/skipped rc 0, GOM: KHÔNG ĐO. Chỉ đối chứng đủ thỏa R3 mới."
+    },
+    {
+      "finding_id_truoc": "F22",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "M1 đúng 13/13 lượt rỗng và 13/13 lượt cặp. Chỉ từ chối rỗng còn 0/13 lượt cặp, đảo danh sách còn 1/13. GIT_PREFIX=sub/ hoặc GIT_GRAFT_FILE ngoài kho làm biến thể chỉ từ chối rỗng trả 0 thay vì 12. A11 còn để lọt việc xét tên có giá trị khác rỗng trước. Biến thể này qua 26/26 và cả sáu điều kiện. Đảo giá trị 12 cặp kề nhau, M1 báo đúng tên 12/12, biến thể 0/12, cùng rc 12."
+    },
+    {
+      "finding_id_truoc": "F23",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy A10 bằng _k2g_chay trên e2 và đồ thị thay cha M, khi thừa kế GIT_NO_REPLACE_OBJECTS=1 rồi khôi phục. M1 trả 12/12 kèm lý do workflow đổi. Bỏ cờ riêng ở P, Q hoặc cả hai trả 12/0. Bỏ ở ban trả 0/12, bỏ toàn bộ trả 0/0. Trên đồ thị thay cha, P và Q cùng giảm từ 2 xuống 1 và mất U khi dùng replace."
+    },
+    {
+      "finding_id_truoc": "F24",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Số dòng kê/đỏ/ok theo blob r1, r2, r3 là 132/2/45, 134/2/46, 148/2/53. Mục 5 và 9 cùng trỏ dung_ky_vong.log, xong_utc=2026-12-31T02:57:41Z. Dựng lại trong thư mục mới rc 0, cả ba tệp khớp byte, log chỉ khác giờ. Ba diff trên clone sạch của base lệch 66/0/25 dòng."
+    }
+  ]
+}

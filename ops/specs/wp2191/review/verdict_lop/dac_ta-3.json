@@ -1,0 +1,134 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2191",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a3cccc9404ae2aec69aa9fe6b0b63b9ae23632251b43055b6345c4bc8a27f53d",
+  "luc": "2026-12-31T00:45:42Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "1c438b06e48742bb8fad860e12041a8e",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "muc": "P1"
+    },
+    {
+      "id": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P1"
+    },
+    {
+      "id": "F09",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đo trên mô phỏng M1 trong bản sao 60404e6. Đủ 13 tên bị từ chối trước Git, 11/11 lời gọi đối chứng giữ môi trường và có --no-replace-objects. Với cùng H và cùng đồ thị A9, origin ở 21f1e42ca948 cho rc 12. Cấu hình url.insteadOf qua GIT_CONFIG_COUNT hoặc GIT_CONFIG_PARAMETERS chọn bản sao cục bộ có cùng H còn ở B 779b248c6d72, ls-remote đổi tip và K2 trả 0. Qua _c1106 cả hai cũng trả 0. CHON của k2_canh6 thiếu 3 tên và thừa 2 so với M1."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Bộ tự kiểm 25/25 và 13/13. Trong harness thật mô phỏng M2, BoQua từ OSError ở k2g2156_bo_loc_event cho DO_SAN_LECH rc 1. Giữ nguyên tệp kỳ vọng A3, đối chứng doctrine_scan_sach_xanh đỏ cho DOI_CHUNG_CHET rc 1. Đăng ký thêm cùng ID trả None ở cuối CASES thì ca=6 tin_dung=1 loi=0 rc=0. Ca nền trùng ID ném RuntimeError trước ca đạt cũng được nhận. Trên module giả, 22 tên dùng cùng một đích và cùng một thay thế, gán A1 đến A22, vẫn rc 0."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "A16 đúng 7/7 vế, mỗi vế tiêm một lần, Q chỉ có H..M sau rev-list. A18 đủ 8 đầu vào, bắt 6 đột biến. A19 bắt 11/11 nhưng nhan_mien chỉ đỏ ở canh_bao_k0. Bỏ riêng kiểm MIỄN vẫn đạt 19/19, thêm đối chứng tách vế cho 21/23 so với 23/23. A20 ghi cha B thay vì U như e4 thì P còn U (3 thay vì 2). A22 vẫn dat khi lọc cấu hình khỏi lời gọi Git."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Trên base nguyên trạng, ở k2g2156_a3_ls_tree vế symlink có diff D .github/workflows/ci.yml, rc 12 thiếu cả K2 và K6 nên phan_loai ném CliSapDo, vế vắng cho kdd. Trong A3 mô phỏng, CLI con thoát 2 cho KHONG_GIET rc 1, nhưng TypeError qua _dk thành KHÔNG ĐO ĐƯỢC (TypeError: …), helper xếp chan, tap_trung cấp tin_dung=1 rc 0 cả khi ghi và đọc kỳ vọng. KeyError và SystemExit(2) trong _dk cũng được nhận."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "N4_TEST 20/20, DOT_BIEN_N4 14/14. Check 605 đỏ mới hơn 505 cùng suite bị bác rc 1. Từ fixture đúng, bỏ check_suite_id của run 901 cùng check_suite của check 505, hoặc thiếu ID job, hoặc run và job cùng thiếu attempt, đều ĐẠT 6/6 rc 0. Đặt thêm trang 3 đỏ không có trang 2 cho từng nguồn checks, runs và jobs cũng cho rc 0."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đã đối chiếu thủ công 10/10 vị trí, giờ và dòng kết quả với moc.json. Bốn phản chứng công bố đều rc 1. Đổi riêng vị trí nen-r3.log ở mục 9 từ dòng thứ 7 từ cuối thành dòng cuối vẫn KIEM_MOC 10/10 rc 0. Thêm dòng nhắc $DO/k2_giao.log với 18:59:56Z thay cho 18:59:55Z cũng rc 0 khi tên không có dấu backtick, bọc tên trong backtick thì rc 1."
+    }
+  ]
+}

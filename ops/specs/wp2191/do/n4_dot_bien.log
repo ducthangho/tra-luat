@@ -1,0 +1,17 @@
+bo_dem_trang rc=1 sai=['total_count_lech']
+bo_id_trung rc=1 sai=['nhan_doi_id']
+bo_loc_pr rc=1 sai=['doi_chung_pr_khac_cung_h_xanh']
+bo_path rc=1 sai=['doi_chung_dung', 'doi_chung_pr_khac_cung_h_xanh', 'doi_chung_suite_doc_lap_do', 'doi_chung_nhieu_trang', 'sai_workflow']
+bo_run_ket_luan rc=1 sai=['run_failure']
+job_bo_attempt rc=1 sai=['job_cua_run_khac']
+job_bo_run_id rc=1 sai=['job_cua_run_khac']
+check_theo_ten rc=1 sai=['check_run_url_tro_check_khac']
+bo_id_url rc=1 sai=['id_lech_url']
+bo_check_h rc=1 sai=['check_sai_h']
+bo_suite rc=1 sai=['sai_suite']
+bo_app rc=1 sai=['sai_app']
+bo_moi_hon rc=1 sai=['check_moi_hon_cung_suite_do', 'job_tro_check_cu']
+moi_hon_moi_suite rc=1 sai=['doi_chung_pr_khac_cung_h_xanh', 'doi_chung_suite_doc_lap_do']
+2026-12-31T00:26:21Z
+DOT_BIEN_N4: 14/14
+rc=0

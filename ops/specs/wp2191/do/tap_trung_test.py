@@ -1,4 +1,4 @@
-"""Tự kiểm tap_trung.py r2 bằng module giả cùng giao diện với packet_loop_test.py (wp2191 r2, phản chứng F05 lượt 1).
+"""Tự kiểm tap_trung.py r3 bằng module giả cùng giao diện với packet_loop_test.py (wp2191 r2, phản chứng F05 lượt 1).
 
 Dùng: python3 tap_trung_test.py <tap_trung.py>. Mỗi kịch bản dựng một thư mục tạm có `packet_loop.py` giả và `packet_loop_test.py`
 giả, chạy bộ chạy ở chế độ ghi trên bản ĐÚNG để lấy tệp kỳ vọng, rồi đổi MỘT yếu tố và chạy `--ky-vong`. Dòng mỗi kịch bản:
@@ -23,6 +23,9 @@ CHE_DO = __CHE_DO__
 class BoQua(Exception): pass
 class _TinDungGia(str): pass
 class ChotWp2191(AssertionError): pass
+class ConChot(ChotWp2191): pass
+def _phan_loai_giet(v):
+    return "SONG" if v is None else "BO_QUA" if isinstance(v, BoQua) else "TIN_DUNG_GIA" if isinstance(v, _TinDungGia) else "GIET"
 def _cap_thay_the(tim, thay): return [(tim, thay)]
 def _phan_loai_dot_bien(ten, cap, goc, goc_test):
     t = cap[0][0]
@@ -41,8 +44,12 @@ def ca_moi(script):
     if k == "runtime": raise RuntimeError("fixture hỏng")
     if k == "boqua": raise BoQua("bỏ qua")
     if k == "assert": raise AssertionError("k2g2191_a")
+    if k == "chot1": raise ChotWp2191("k2g2191_a")
+    if k == "con": raise ConChot("k2g2191_a", "giết")
 def ca_cu(script):
     if CHE_DO.get("nen_cu") == "boqua": raise BoQua("nền")
+    if CHE_DO.get("cu_bq"): raise BoQua("đột biến harness") from OSError("x")
+    if _dot_bien(script) and CHE_DO.get("cu") == "boqua": raise BoQua("bỏ qua") from OSError("x")
     if _dot_bien(script) and CHE_DO.get("cu") != "song": raise AssertionError("cũ chết")
 def ca_dc(script):
     if _dot_bien(script) and CHE_DO.get("dc") == "chet": raise AssertionError("đối chứng chết")
@@ -58,7 +65,7 @@ def chay_suite(script, tmp, chi_chay=None):
             fn(script); ket[ten] = None
         except Exception as ex:
             if ten.startswith("k2g2191_"):
-                ket[ten] = (str if type(ex) is ChotWp2191 and ex.args[:1] == (ten,) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
+                ket[ten] = (str if type(ex) is ChotWp2191 and ex.args[:1] == (ten,) else _TinDungGia)(f"{type(ex).__name__}: {ex}") if CHE_DO.get("m2") != "isinstance" else (str if isinstance(ex, ChotWp2191) and ex.args[:1] == (ten,) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
             elif isinstance(ex, BoQua): ket[ten] = ex
             else: ket[ten] = str(f"{type(ex).__name__}: {ex}")
     return ket
@@ -88,11 +95,16 @@ def kb(rc_mong, nhan_mong):
     return d
 
 
+def dien_bang_a(kv):
+    x = json.loads(kv.read_text()); x["bang_a"] = {t: "A1" for t in x["bang_a"]}; kv.write_text(json.dumps(x))
+
+
 def ghi_dung(d, che_do=None):
     dung(d, che_do)
     kv = d / "kv.json"
     rc, _, out = chay(d, "--ghi-ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
     assert rc == 0, out
+    dien_bang_a(kv)
     return kv
 
 
@@ -211,9 +223,63 @@ def harness_thieu_doi_chung(d):  # đột biến sửa tệp test: module đột
     x = json.loads(kv.read_text())
     dung(d, None, them)
     rc0, _, out0 = chay(d, "--ghi-ky-vong", str(d / "kv2.json"), str(d / "packet_loop_test.py"), *TIEN_TO)
-    x["dot_bien"]["m_h"] = json.loads((d / "kv2.json").read_text())["dot_bien"]["m_h"]
+    x["dot_bien"]["m_h"] = json.loads((d / "kv2.json").read_text())["dot_bien"]["m_h"]; x["bang_a"]["m_h"] = "A1"
     kv.write_text(json.dumps(x))
     return chay(d, "--ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+
+
+@kb(1, "KHONG_GIET")
+def moi_chot_mot_doi_so(d):  # ChotWp2191(tên) một đối số: chuỗi không mang dạng tuple
+    kv = ghi_dung(d); dung(d, {"moi": "chot1"})
+    return chay(d, "--ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+
+
+@kb(1, "KHONG_GIET")
+def moi_lop_con_nhanh_isinstance(d):  # nhánh M2 đổi sang isinstance + ca ném lớp con: runner vẫn phải từ chối? (lớp con ghi str ⇒ GIET)
+    kv = ghi_dung(d); dung(d, {"moi": "con", "m2": "isinstance"})
+    return chay(d, "--ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+
+
+@kb(1, "CU_SONG")
+def harness_boqua_giu_mau(d):  # đột biến sửa tệp test: BoQua của module đột biến là lớp khác lớp của module gốc
+    them = 'MUTANTS["m_h2"] = ("#XOA_' + 'DC", "CHE_DO[\'cu_bq\'] = 1", ["k2g2156_b"])\n'
+    dung(d, None, them)
+    kv = d / "kv.json"
+    rc, _, out = chay(d, "--ghi-ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+    dien_bang_a(kv)
+    return chay(d, "--ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+
+
+@kb(1, "DO_SAN_LECH")
+def do_san_boqua(d):  # đột biến do_san mà đích nay BoQua: không phải "hết đỏ sẵn"
+    kv = ghi_dung(d, {"cu": "song"}); dung(d, {"cu": "boqua"})
+    return chay(d, "--ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+
+
+@kb(1, "LOI_NHOM")
+def dich_tron_nhom(d):
+    them = 'MUTANTS["m_tron"] = ("X = 1", "X = 2", ["k2g2191_a", "k2g2156_b"])\n'
+    dung(d, None, them); kv = d / "kv.json"
+    return chay(d, "--ghi-ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+
+
+@kb(1, "LECH_KY_VONG")
+def bang_a_chua_dien(d):
+    dung(d); kv = d / "kv.json"
+    chay(d, "--ghi-ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+    return chay(d, "--ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO)
+
+
+@kb(1, "THIEU_TIEU_CHI")
+def thieu_tieu_chi(d):
+    kv = ghi_dung(d)
+    return chay(d, "--ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO, "--tieu-chi", "A1", "A2")
+
+
+@kb(0, "-")
+def du_tieu_chi(d):  # đối chứng của thieu_tieu_chi
+    kv = ghi_dung(d)
+    return chay(d, "--ky-vong", str(kv), str(d / "packet_loop_test.py"), *TIEN_TO, "--tieu-chi", "A1")
 
 
 dat = 0

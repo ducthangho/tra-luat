@@ -1,0 +1,14 @@
+giai_ma_thay_the rc=1 sai=['utf8_hong']
+bo_crlf rc=1 sai=['chan_crlf', 'dat_crlf']
+bo_traceback rc=1 sai=['traceback']
+nhan_mien rc=1 sai=['canh_bao_k0']
+dat_khong_neo_h rc=1 sai=['dat_sai_h']
+dat_bo_thieu rc=1 sai=['dat_co_thieu']
+chan_bo_dem_thieu rc=1 sai=['them_k0']
+chan_bo_dong_cuoi rc=1 sai=['chan_thieu_dong_cuoi']
+chan_bo_thieu_o rc=1 sai=['k2_ca_hai_luong']
+chan_kem_du rc=1 sai=['chan_kem_du']
+rc_khac_la_chan rc=1 sai=['rc_am_rong', 'rc_2_rong']
+2026-12-31T00:27:28Z
+DOT_BIEN_TRANG_THAI: 11/11
+rc=0

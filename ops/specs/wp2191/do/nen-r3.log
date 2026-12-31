@@ -1,6 +1,10 @@
 /tmp/claude-0/s/434947052215/scratchpad/nen2182/.claude/dev/packet_loop_test.py:3864: SyntaxWarning: invalid escape sequence '\d'
   '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
-gate XANH trên 0d2148c595e0944e1f7bb7bde452f21c40669f6e (suite 500): j id=300
-2026-12-30T18:58:57Z
+gate XANH trên c5729f6b134f058be2d4497bb0fd3b9a67f98fb0 (suite 500): j id=300
+2026-12-31T00:23:05Z
 TAP_TRUNG: ca=25 tin_dung=0 giu_mau=34 do_san=2 loi=0 rc=0
+
+real	1m47.537s
+user	1m28.543s
+sys	0m14.093s
 rc=0

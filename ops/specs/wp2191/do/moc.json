@@ -1,0 +1,62 @@
+{
+ "k2_canh6.log": {
+  "dong_gio": -1,
+  "gio": "2026-12-31T00:18:04Z",
+  "dong_tong": -13,
+  "tong": "LUAT_B: 25/25"
+ },
+ "k2_giao.log": {
+  "dong_gio": -1,
+  "gio": "2026-12-30T18:59:55Z",
+  "dong_tong": -3,
+  "tong": "K2_GIAO: r3_lech=213 giao_lech=0 bo=900 commit=64 hat=31"
+ },
+ "k2_lich_su.log": {
+  "dong_gio": -1,
+  "gio": "18:22:56Z",
+  "dong_tong": -4,
+  "tong": "gop=150 nen_chan=52 luat_b_chan=18 tip_khac_B=18 lech=34 khoang_dai_nhat=673 giay=7.5"
+ },
+ "k2g_trang_thai_dot_bien.log": {
+  "dong_gio": -3,
+  "gio": "2026-12-31T00:27:28Z",
+  "dong_tong": -2,
+  "tong": "DOT_BIEN_TRANG_THAI: 11/11"
+ },
+ "k2g_trang_thai_test.log": {
+  "dong_gio": -3,
+  "gio": "2026-12-31T00:27:27Z",
+  "dong_tong": -2,
+  "tong": "TRANG_THAI_TEST: 19/19"
+ },
+ "n4_dot_bien.log": {
+  "dong_gio": -3,
+  "gio": "2026-12-31T00:26:21Z",
+  "dong_tong": -2,
+  "tong": "DOT_BIEN_N4: 14/14"
+ },
+ "n4_kiem_test.log": {
+  "dong_gio": -3,
+  "gio": "2026-12-31T00:26:20Z",
+  "dong_tong": -2,
+  "tong": "N4_TEST: 20/20"
+ },
+ "nen-r3.log": {
+  "dong_gio": -7,
+  "gio": "2026-12-31T00:23:05Z",
+  "dong_tong": -6,
+  "tong": "TAP_TRUNG: ca=25 tin_dung=0 giu_mau=34 do_san=2 loi=0 rc=0"
+ },
+ "tap_trung_dot_bien.log": {
+  "dong_gio": -2,
+  "gio": "2026-12-31T00:20:53Z",
+  "dong_tong": -3,
+  "tong": "DOT_BIEN_RUNNER: 13/13"
+ },
+ "tap_trung_test.log": {
+  "dong_gio": -3,
+  "gio": "2026-12-31T00:20:05Z",
+  "dong_tong": -2,
+  "tong": "TAP_TRUNG_TEST: 25/25"
+ }
+}

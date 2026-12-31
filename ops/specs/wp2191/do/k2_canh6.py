@@ -1,4 +1,5 @@
-"""wp2191 r2: thêm nguồn đồ thị (từ chối info/grafts, đọc với --no-replace-objects), ca d3 (loại tổ tiên H), e1 graft, e2 replace, e3 worktree; đột biến chi_P, bo_kiem_graft, bo_no_replace. Vòng chính chỉ đo luat_b (bỏ các cột r1..r3 cũ). Dòng cuối của log là giờ UTC.
+"""wp2191 r3: thêm chốt biến môi trường ở đầu luật (đúng tập biến của M1 r3 bước 0), ca e4 GIT_SHALLOW_FILE, e5 GIT_GRAFT_FILE, đột biến bo_kiem_bien; mọi lời gọi của luật dùng cùng môi trường của ca.
+wp2191 r2: thêm nguồn đồ thị (từ chối info/grafts, đọc với --no-replace-objects), ca d3 (loại tổ tiên H), e1 graft, e2 replace, e3 worktree; đột biến chi_P, bo_kiem_graft, bo_no_replace. Vòng chính chỉ đo luat_b (bỏ các cột r1..r3 cũ). Dòng cuối của log là giờ UTC.
 wp2191 r1: cột quyết định là `luat_b` (tập commit = giao của `rev-list --ancestry-path B..M` và `rev-list H..M`); hai ca d1, d2 là phản chứng của review wp2182 lượt 3, B ghi tường minh. Bản gốc (r3 của wp2182):
 r3: cột quyết định là `luat_b` (luật B của đặc tả r3); các cột nen, r1, r2, r2b, r3 (r2b ∧ luật B), r3a giữ để so. rc 0 khi luat_b đúng mọi ca và mỗi đột biến đổi màu ít nhất một ca.
 Thử thiết kế K2 r2 trên kho git nhỏ dựng tại chỗ: so `<wf>` theo từng cạnh cha thứ nhất của nhánh đích.
@@ -15,8 +16,13 @@ ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COM
        "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1"}
 
 
+THEM = {}
+CHON = ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_INDEX_FILE",
+        "GIT_GRAFT_FILE", "GIT_SHALLOW_FILE", "GIT_REPLACE_REF_BASE", "GIT_NAMESPACE", "GIT_CEILING_DIRECTORIES", "GIT_DISCOVERY_ACROSS_FILESYSTEM")
+
+
 def g(w, *a, ok=True, nr=False):
-    r = subprocess.run(["git", *(["--no-replace-objects"] if nr else []), "-C", str(w), *a], capture_output=True, env=ENV)
+    r = subprocess.run(["git", *(["--no-replace-objects"] if nr else []), "-C", str(w), *a], capture_output=True, env={**ENV, **THEM})
     if ok and r.returncode:
         raise SystemExit(f"git {a}: {r.stderr.decode()}")
     return r
@@ -103,6 +109,8 @@ def r3a(w, h, m, b=None):  # chi dieu kien B, khong r2b
 def luat_b(w, h, m, b=None, bien=None):
     """wp2191 r2 M1: nguồn đồ thị trước (bước 0), rồi mọi C trong giao P ∩ Q phải có ban(C) == ban(B). bien = tên đột biến."""
     global out, blob
+    if bien != "bo_kiem_bien" and any(k in THEM for k in CHON):
+        return "khong_do_duoc"
     if bien != "bo_kiem_graft":
         chung = Path(out(w, "rev-parse", "--path-format=absolute", "--git-common-dir"))
         if os.path.lexists(chung / "info" / "grafts"):
@@ -146,7 +154,7 @@ def _luat_b(w, h, m, b, bien):
     return "dat"
 
 
-BIEN = ["chi_hai_dau", "bo_ancestry", "bo_commit_gop", "chi_blob", "tha_vang", "quay_lai_lenh_gop", "chi_P", "bo_kiem_graft", "bo_no_replace"]
+BIEN = ["chi_hai_dau", "bo_ancestry", "bo_commit_gop", "chi_blob", "tha_vang", "quay_lai_lenh_gop", "chi_P", "bo_kiem_graft", "bo_no_replace", "bo_kiem_bien"]
 
 
 def kho(ten):
@@ -364,9 +372,33 @@ def e3_worktree():  # đối chứng F03: .git là TỆP (worktree) vẫn đo đ
 
 
 B_CA = {}
+@ca("khong_do_duoc")
+def e4_bien_shallow():  # review wp2191 lượt 2 F03: GIT_SHALLOW_FILE cắt cha của U (hình a2) nên P mất U
+    w = kho("e4"); cm(w, "ci"); b = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-qb", "side", b); cm(w, "u"); u = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "m", tep="m.txt"); g(w, "merge", "-q", "-s", "ours", "--no-edit", "side")
+    (GOC / "e4-shallow").write_text(u + "\n")
+    B_CA["e4_bien_shallow"] = b; ENV_CA["e4_bien_shallow"] = {"GIT_SHALLOW_FILE": str(GOC / "e4-shallow")}
+    return w, h, out(w, "rev-parse", "master")
+
+
+@ca("khong_do_duoc")
+def e5_bien_graft():  # F03 lượt 2, cùng họ: GIT_GRAFT_FILE ngoài .git nên chốt info/grafts không thấy
+    w = kho("e5"); cm(w, "ci"); b = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "u"); cm(w, "ci", "ci\n"); m = out(w, "rev-parse", "HEAD")
+    (GOC / "e5-graft").write_text(f"{m} {b}\n")
+    B_CA["e5_bien_graft"] = b; ENV_CA["e5_bien_graft"] = {"GIT_GRAFT_FILE": str(GOC / "e5-graft")}
+    return w, h, m
+
+
+ENV_CA = {}
 dat = 0
 for ten, f, ky in CA:
+    THEM.clear()
     w, h, m = f()
+    THEM.update(ENV_CA.get(ten, {}))
     print(f"{ten}\tnen={nen(w, h, m)}\tky_vong={ky}")
     bb = B_CA.get(ten)
     bd = {bn: luat_b(w, h, m, b=bb, bien=bn) for bn in BIEN}

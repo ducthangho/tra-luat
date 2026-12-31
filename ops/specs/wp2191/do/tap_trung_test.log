@@ -15,6 +15,14 @@ ky_vong_rong rc=1 ky_vong=1 nhan=LOI_KY_VONG nhan_mong=LOI_KY_VONG DAT
 ky_vong_thieu_ca rc=1 ky_vong=1 nhan=LECH_KY_VONG nhan_mong=LECH_KY_VONG DAT
 tien_to_rong rc=1 ky_vong=1 nhan=LOI_TIEN_TO nhan_mong=LOI_TIEN_TO DAT
 harness_thieu_doi_chung rc=1 ky_vong=1 nhan=THIEU_ID nhan_mong=THIEU_ID DAT
-2026-12-30T18:57:13Z
-TAP_TRUNG_TEST: 17/17
+moi_chot_mot_doi_so rc=1 ky_vong=1 nhan=KHONG_GIET nhan_mong=KHONG_GIET DAT
+moi_lop_con_nhanh_isinstance rc=1 ky_vong=1 nhan=KHONG_GIET nhan_mong=KHONG_GIET DAT
+harness_boqua_giu_mau rc=1 ky_vong=1 nhan=CU_SONG nhan_mong=CU_SONG DAT
+do_san_boqua rc=1 ky_vong=1 nhan=DO_SAN_LECH nhan_mong=DO_SAN_LECH DAT
+dich_tron_nhom rc=1 ky_vong=1 nhan=LOI_NHOM nhan_mong=LOI_NHOM DAT
+bang_a_chua_dien rc=1 ky_vong=1 nhan=LECH_KY_VONG nhan_mong=LECH_KY_VONG DAT
+thieu_tieu_chi rc=1 ky_vong=1 nhan=THIEU_TIEU_CHI nhan_mong=THIEU_TIEU_CHI DAT
+du_tieu_chi rc=0 ky_vong=0 nhan=- nhan_mong=- DAT
+2026-12-31T00:20:05Z
+TAP_TRUNG_TEST: 25/25
 rc=0

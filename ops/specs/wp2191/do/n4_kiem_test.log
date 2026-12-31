@@ -1,0 +1,23 @@
+doi_chung_dung rc=0 DAT
+doi_chung_pr_khac_cung_h_xanh rc=0 DAT
+doi_chung_suite_doc_lap_do rc=0 DAT
+doi_chung_nhieu_trang rc=0 DAT
+job_attempt_cu rc=1 DAT
+job_cua_run_khac rc=1 DAT
+check_run_url_tro_check_khac rc=1 DAT
+nhan_doi_id rc=1 DAT
+thieu_trang rc=1 DAT
+total_count_lech rc=1 DAT
+pr_dung_do_pr_khac_xanh rc=1 DAT
+check_sai_h rc=1 DAT
+run_failure rc=1 DAT
+check_moi_hon_cung_suite_do rc=1 DAT
+job_tro_check_cu rc=1 DAT
+id_lech_url rc=1 DAT
+skipped rc=1 DAT
+sai_workflow rc=1 DAT
+sai_app rc=1 DAT
+sai_suite rc=1 DAT
+2026-12-31T00:26:20Z
+N4_TEST: 20/20
+rc=0

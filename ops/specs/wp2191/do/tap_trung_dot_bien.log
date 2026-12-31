@@ -1,8 +1,16 @@
-nhan_moi_str_bat_ky rc=1 sai=['moi_runtime', 'moi_boqua', 'moi_sai_ten', 'moi_assert_thuong']
+nhan_moi_str_bat_ky rc=1 sai=['moi_runtime', 'moi_boqua', 'moi_sai_ten', 'moi_assert_thuong', 'moi_chot_mot_doi_so', 'moi_lop_con_nhanh_isinstance']
+tien_to_khong_dau_phay rc=1 sai=['moi_chot_mot_doi_so']
 bo_kiem_doi_chung rc=1 sai=['doi_chung_chet']
 ky_vong_tap_con rc=1 sai=['ky_vong_thieu_ca']
 bo_kiem_thieu_id_mut rc=1 sai=['harness_thieu_doi_chung']
-cu_chi_can_khac_none rc=1 sai=['cu_song']
+cu_nhan_bo_qua rc=1 sai=['harness_boqua_giu_mau']
+phan_loai_bang_module_goc rc=1 sai=['harness_boqua_giu_mau']
+do_san_nhan_moi_ket_cuc rc=1 sai=['do_san_boqua']
+bo_loi_nhom rc=1 sai=['dich_tron_nhom']
+bo_kiem_bang_a rc=1 sai=['bang_a_chua_dien']
+bo_tieu_chi rc=1 sai=['thieu_tieu_chi']
 nap_qua_pyc rc=1 sai=['mat_neo']
 bo_neo rc=1 sai=['mat_neo']
-2026-12-30T18:57:00Z
+DOT_BIEN_RUNNER: 13/13
+2026-12-31T00:20:53Z
+rc=0

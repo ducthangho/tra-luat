@@ -1,0 +1,101 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2196",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "b7ba9ae4c004a3c2e63738d2c8d44b57289681cb924db2b27d50497099d7cf2c",
+  "luc": "2026-12-31T01:46:35Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "1db44cbe4c72446abe6136eac5f16bc4",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F07",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "M1 r2 mô phỏng ở d4501ff trên base 6504f71. Cùng lịch sử B→U→M có workflow trùng tên, 7/7 cách gọi kiem-merge từ gốc, thư mục con và linked worktree đều chặn rc 12, đối chứng sạch 7/7 rc 0. Bỏ --full-tree của ban(X) làm A15 trả 0. Cả 13 tên biến rỗng bị từ chối trước Git. Merge ba cha và commit trung gian symlink đều bị chặn."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "§5 bắt được bỏ ca và sai đích hoặc neo của r1. Nhưng khi giữ ID rồi chạy A1 thay A5 và A16 thay A17, ba diff vẫn rc 0, nền 40/40, bỏ qua 0, tổng 2 lỗi, TT_MANH rc=1 ca=40 dot_bien=48 luot=48. Một clone khác bỏ cả ba ca DOI_CHUNG_DOCTRINE, số ca toàn sổ trên Linux giảm 2132 xuống 2129, vẫn đạt cả sáu điều kiện vì _legacy_main đọc ket_mut.get và in len(doi_chung)."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đổi riêng bản so ở bước 4 sang H làm A16 0→12 và A17 12→0, kiểm .git là thư mục làm A14 0→12. A18 giả lỗi mọi rev-list nên M1 dừng ở P và chỉ tới lỗi Q khi bỏ chốt P. Bỏ kiểm rc Q vẫn qua cả sáu điều kiện. Với Q riêng trả (-15, b\"\"), B→U đổi→M khôi phục, CLI đúng trả 12 còn bản bỏ chốt trả 0. Bỏ riêng --full-tree tại tip vẫn đạt cả sáu điều kiện nhưng làm đồ thị sạch từ docs/sub trả 12. bo_no_replace ở k2_canh.py:124–126 bỏ cả --full-tree và -z, đổi e2/f1/f4. Giữ nguyên đọc cây và chỉ bỏ --no-replace-objects thì chỉ e2 đổi."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "§4 chặn sai luồng ở A1/A3. TypeError của _dk, rc 2, traceback và OSError dựng fixture đều thành TIN_DUNG_GIA. Nhưng _rev_list_loi:9372–9378 trả b\"\" cho stdout ở cả hai đường. Thử in thêm lỗi K2 tập P ra stdout ở A18 vẫn đủ 6 điều kiện. Thu lại stdout thật thấy K2 CI và A18 ném AssertionError. A3 rc 12 còn được coi đạt khi stdout đồng thời in dòng thành công."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy k2_lich_su.py trên 150 merge của từng ref. Tại 6504f71 được 51/17/17, tại 60404e6 được 52/18/18, cả hai rc 0 và cùng 34 OID lệch đúng thứ tự. k2_giao.py cho 0/2250 lệch phép giao, 446 lệch lệnh gộp. k2_canh.py 30/30. Nền 22/22, 34 lượt, ba diff 36/0/18 dòng khác đúng §5."
+    }
+  ]
+}

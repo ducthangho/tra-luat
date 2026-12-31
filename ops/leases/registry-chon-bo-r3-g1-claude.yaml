@@ -1,0 +1,85 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2224
+packet_id: registry-chon-bo
+revision: 3
+generation: 1
+lease_id: registry-chon-bo-r3-g1-claude
+role: executor
+provider: claude
+executor: claude
+model: Claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2224
+spec_ref: refs/heads/ops/registry-chon-bo-r3-spec@9f3930bd2e2b1c0ebf7a115144314bfbfee0f2cf
+spec_path: ops/specs/registry-chon-bo-r3.md
+spec_hash: e65014fc49880ef48a4f34215bb8154c97784400b9bb025d95e22befde4a08b5
+spec_sha256_required: e65014fc49880ef48a4f34215bb8154c97784400b9bb025d95e22befde4a08b5
+write_set:
+- .claude/dev/ci_dang_ky_test.py
+write_set_hash: 101b7cb32ad7093336597cb5a1a6810723e63982543b077f067fb103167f8a9d
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-31T12:54:28Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh ops/* và agent/* từ origin
+  ket_qua: '0 người giữ cho .claude/dev/ci_dang_ky_test.py. PR #1652 và #1175 đang mở có chạm tệp, không
+    có lease còn hạn.'
+branch: agent/registry-chon-bo-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 3718d1d6d093b62e6dcca506a921bacb8dc0e3a8
+start_from_sha: 3718d1d6d093b62e6dcca506a921bacb8dc0e3a8
+reviewed_sha_required: 3718d1d6d093b62e6dcca506a921bacb8dc0e3a8
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2224#issuecomment-8254532453
+granted_on_instruction_note: Chủ kho trả lời "Cấp lease, miễn 1 góp ý" cho câu hỏi cấp lease 24 giờ, Claude
+  viết mã, Antigravity review, miễn 1 P3 câu chữ. Merge duyệt riêng.
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2224#issuecomment-8254420939
+recorded_by: claude
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-31T12:54:28Z'
+heartbeat_at: '2026-12-31T12:54:28Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-01T12:54:28Z'
+lease_expires_at_utc: '2027-01-01T12:54:28Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Nghiệm thu A1-A8 của đặc tả r3 đạt, Antigravity approve đúng head.
+- id: M-2
+  dieu_kien: CI của PR xanh trên đúng head; A11 full_mutant_audit xanh trên đúng SHA ứng viên trước merge,
+    trừ khi chủ kho miễn; chủ kho duyệt merge neo SHA.
+land_obligations:
+- A9 canary và A10 lượt đủ sau land
+- M8, dọn hai đợt, rút lease ngay sau land, D10 và kiểm đóng
+pham_vi_e: E4 và E5, chủ kho đã duyệt băm kèm bốn điểm lệch §10.1; merge duyệt riêng.

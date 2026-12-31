@@ -10474,7 +10474,7 @@ def r2186_a2_nhanh_trong_va_hoan_phat_lai():
                 if ev == "line" and khe and (not fr.f_locals["ctx"]["hoan_phat_lai"] if s1 else nguon[fr.f_lineno - 1].strip() == 'ctx["hoan_phat_lai"] = False'):
                     gui(khe.pop())
                 return vet
-        for nhanh, doi, s1, s2 in (("hp1", {}, signal.SIGTERM, None), ("hp2", dict(_khoa_danh_tinh=lan(1, signal.SIGTERM, goc_khoa, [])), signal.SIGTERM, None),
+        for nhanh, doi, s1, s2 in (("hp1", {}, signal.SIGTERM, None), ("hp2", dict(_khoa_danh_tinh=lan(2, signal.SIGTERM, goc_khoa, [])), signal.SIGTERM, None),
                                    ("don", {}, None, signal.SIGTERM), ("term_int", {}, signal.SIGTERM, signal.SIGINT), ("int_term", {}, signal.SIGINT, signal.SIGTERM)):
             khe = [s2] if s2 else []
             with mock.patch.multiple(m, **(doi or dict(_phong=lambda *a, **k: (goc_phong(*a, **k), s1 and gui(s1))[0]))):
@@ -10506,7 +10506,7 @@ def r2186_a2_decorator_ngoai_cung():
         phong_r = lambda *a, **k: (p := goc_phong(*a, **k), p.wait(timeout=5))[0]
         for che_do in ("b2_live", "b1_live", "b2_reaped", "b1_reaped"):   # F10: con đã thu hồi thì KHÔNG tự đo khoá
             rr, goi, b1, song = s / che_do, [], che_do.startswith("b1"), che_do.endswith("live")
-            khoa = lambda pid: (goi.append(pid), goc_khoa(pid) if song and len(goi) > 1 else None)[1]
+            khoa = lambda pid: goc_khoa(pid) if pid == os.getpid() else (goi.append(pid), goc_khoa(pid) if song and len(goi) > 1 else None)[1]   # wp2175 M1: bỏ qua lần đo khoá của chính launcher
             iso = lambda x: _r2186_sua(rr, None if b1 else "dang_chay") if _r2186_so(rr) else goc_iso(x)
             with mock.patch.multiple(m, _khoa_danh_tinh=khoa, _doc_iso=iso, _phong=goc_phong if song else phong_r):
                 rc, so, _, err = _r2186_chay(m, repo, rr, [PY, "-c", "import time; time.sleep(60)" if song else "pass"])
@@ -10667,40 +10667,29 @@ def _r2175_con_da_chet(m) -> tuple[int, str]:
     try:
         khoa = m._khoa_danh_tinh(p.pid)
         bang(isinstance(khoa, str) and bool(khoa), "khong doc duoc khoa con")
-    finally:
-        p.kill()
-        p.wait(timeout=10)
+    finally: p.kill(); p.wait(timeout=10)
     return p.pid, khoa
 
 
 def _r2175_ghi_so(rr: Path, sid: str, **them) -> Path:
-    tm = rr / sid
-    tm.mkdir(parents=True, exist_ok=True)
-    so = {"short_id": sid, "ten": sid, "trang_thai": "dang_chay", "ma_thoat": None,
-          "bat_dau_utc": "2026-12-31T00:00:00+00:00", "thoi_luong_giay": None,
-          "stdout_byte": 0, "stderr_byte": 0, **them}
-    p = tm / "run.json"
-    p.write_text(json.dumps(so), encoding="utf-8")
-    return p
+    tm = rr / sid; tm.mkdir(parents=True, exist_ok=True)
+    so = {"short_id": sid, "ten": sid, "trang_thai": "dang_chay", "ma_thoat": None, "bat_dau_utc": "2026-12-31T00:00:00+00:00", "thoi_luong_giay": None, "stdout_byte": 0, "stderr_byte": 0, **them}
+    p = tm / "run.json"; p.write_text(json.dumps(so), encoding="utf-8"); return p
 
 
 def _r2175_anh(rr: Path) -> dict[str, tuple[bytes, int]]:
-    return {str(p.relative_to(rr)): (p.read_bytes(), p.stat().st_mtime_ns)
-            for p in sorted(rr.rglob("*")) if p.is_file()}
+    return {str(p.relative_to(rr)): (p.read_bytes(), p.stat().st_mtime_ns) for p in sorted(rr.rglob("*")) if p.is_file()}
 
 
 def _r2175_status(m, rr: Path, sid: str | None = None) -> tuple[int, object]:
-    doi = ["status", "--run-root", str(rr)] + (["--id", sid] if sid else [])
-    a = m.build_parser().parse_args(doi)
-    with contextlib.redirect_stdout(out := io.StringIO()):
-        rc = m.lenh_status(a)
+    a = m.build_parser().parse_args(["status", "--run-root", str(rr)] + (["--id", sid] if sid else []))
+    with contextlib.redirect_stdout(out := io.StringIO()): rc = m.lenh_status(a)
     return rc, json.loads(out.getvalue())
 
 
 def _r2175_stop(m, rr: Path, sid: str) -> tuple[int, str]:
     a = m.build_parser().parse_args(["stop", "--run-root", str(rr), "--id", sid])
-    with contextlib.redirect_stdout(out := io.StringIO()):
-        rc = m.lenh_stop(a)
+    with contextlib.redirect_stdout(out := io.StringIO()): rc = m.lenh_stop(a)
     return rc, out.getvalue()
 
 
@@ -10787,9 +10776,11 @@ def r2175_launcher_song_va_status():
         bang(m._launcher_song({**nen, "launcher_khoa_danh_tinh": f"linux:{int(k_song.split(':')[1]) + 1}"}) is False, "tai dung phai False")
         bang(m._launcher_song({"launcher_pid": p_z.pid, "launcher_khoa_danh_tinh": k_z, "launcher_may": may}) is False, "zombie phai False")
         bang(m._launcher_song({}) is None, "so cu phai None")
-        for x in (..., None, ""):
+        for x in (..., None, "", 123):
             s_x = {k: v for k, v in nen.items() if k != "launcher_khoa_danh_tinh"} if x is ... else {**nen, "launcher_khoa_danh_tinh": x}
-            bang(m._launcher_song(s_x) is None, f"thieu khoa {x!r} phai None")
+            try: kq_x = m._launcher_song(s_x)
+            except TypeError as e: bang(False, f"thieu khoa {x!r} nem TypeError: {e}")
+            bang(kq_x is None, f"thieu khoa {x!r} phai None")
         with mock.patch.object(Path, "read_text", _va_doc(st_gia)), mock.patch.object(m.os, "kill", lambda *_a: None):
             for x in (..., None, "123", True, -1, 0, 2**31):
                 s_x = {k: v for k, v in nen.items() if k != "launcher_pid"} if x is ... else {**nen, "launcher_pid": x}
@@ -10824,7 +10815,9 @@ def r2175_launcher_song_va_status():
                          f"{type(loi_doc).__name__} + kill {type(loi_kill).__name__} phai {mong!r}")
         for ten_nd, nd in (("khong_ngoac", "123 sh R 1"), ("cut_truong", "123 (sh) R")):
             with mock.patch.object(Path, "read_text", _va_doc(nd)):
-                bang(m._launcher_song(nen) is None, f"noi dung {ten_nd} phai None")
+                try: kq_nd = m._launcher_song(nen)
+                except (ValueError, IndexError) as e: bang(False, f"noi dung {ten_nd} nem {type(e).__name__}: {e}")
+                bang(kq_nd is None, f"noi dung {ten_nd} phai None")
         for he in ("Windows", "Darwin"):
             with mock.patch.object(m.platform, "system", return_value=he):
                 bang(m._launcher_song(nen) is None, f"he {he} phai None")
@@ -10834,18 +10827,20 @@ def r2175_launcher_song_va_status():
             _r2175_ghi_so(rr, "a0000002", launcher_pid=dpid, launcher_khoa_danh_tinh=dkhoa, launcher_may=may)
             _r2175_ghi_so(rr, "a0000003")
             so_xong = json.loads(_r2175_ghi_so(rr, "a0000004", trang_thai="xong", ma_thoat=0).read_text(encoding="utf-8"))
+            so_mc = json.loads(_r2175_ghi_so(rr, "a0000005", trang_thai="mo_coi", **nen).read_text(encoding="utf-8"))
             anh_truoc = _r2175_anh(rr)
             rc, ds = _r2175_status(m, rr)
-            bang(rc == 0 and isinstance(ds, list) and len(ds) == 4, f"status ds sai: rc={rc} ds={ds}")
+            bang(rc == 0 and isinstance(ds, list) and len(ds) == 5, f"status ds sai: rc={rc} ds={ds}")
             theo_id = {x["short_id"]: x for x in ds}
             for sid, mong in (("a0000001", True), ("a0000002", False), ("a0000003", None)):
                 bang("launcher_song" in theo_id[sid] and theo_id[sid]["launcher_song"] is mong, f"ds {sid}: {theo_id[sid]}")
-            bang("launcher_song" not in theo_id["a0000004"], f"ds xong co launcher_song: {theo_id['a0000004']}")
+            bang("launcher_song" not in theo_id["a0000004"] and "launcher_song" not in theo_id["a0000005"], f"ds xong/mo_coi co launcher_song: {theo_id}")
             for sid, mong in (("a0000001", True), ("a0000002", False), ("a0000003", None)):
                 rc_i, d_i = _r2175_status(m, rr, sid)
                 bang(rc_i == 0 and "launcher_song" in d_i and d_i["launcher_song"] is mong, f"id {sid}: {d_i}")
             rc_x, d_x = _r2175_status(m, rr, "a0000004")
             bang(rc_x == 0 and "launcher_song" not in d_x and d_x == so_xong, f"id xong bi doi: {d_x}")
+            bang(_r2175_status(m, rr, "a0000005") == (0, so_mc), "id mo_coi bi doi")
             bang(_r2175_anh(rr) == anh_truoc, "status da ghi/sua/them/xoa tep trong run_root")
     finally:
         m.os.kill = goc_kill
@@ -10895,7 +10890,7 @@ def r2175_stop_mo_coi():
                 rcc, _ = _r2175_stop(m, rr, sid)
                 sc = json.loads(fc.read_text(encoding="utf-8"))
                 bang(rcc == 0 and sc["trang_thai"] == "da_dung" and sc.get("giet_tron_ven") is True
-                     and not sc["ly_do_dung"].startswith("launcher mat"), f"stop {sid} phai da_dung: rc={rcc} {sc}")
+                     and sc["ly_do_dung"].startswith("SIGTERM") and all(sc.get(k) == v for k, v in lk.items()), f"stop {sid} phai da_dung: rc={rcc} {sc}")
                 pc.wait(timeout=10)
             for sid, lk in (("b0000004", lk_song), ("b0000005", lk_chet), ("b0000006", {})):
                 fp = _r2175_ghi_so(rr, sid, pid=None, khoa_danh_tinh=None, **lk)
@@ -10904,7 +10899,7 @@ def r2175_stop_mo_coi():
                     _r2175_stop(m, rr, sid)
                     bang(False, f"thieu pid {sid} khong Chan")
                 except m.Chan as e:
-                    bang(e.ma == m.MA_THAM_SO and fp.read_bytes() == raw, f"thieu pid {sid}: ma={e.ma}")
+                    bang(e.ma == m.MA_THAM_SO and e.thong_diep == "so khong co pid" and fp.read_bytes() == raw, f"thieu pid {sid}: ma={e.ma}")
             p5, _ = _con()
             fk = _r2175_ghi_so(rr, "b0000007", pid=p5.pid, khoa_danh_tinh=None, **lk_chet)
             raw_k = fk.read_bytes()
@@ -10958,9 +10953,13 @@ def r2175_giu_mo_coi_cuoi():
                  f"runner chua chot so: rc={pr.returncode} ma_thoat={cuoi.get('ma_thoat')} sha={cuoi.get('stdout_sha256')!r}")
             bang(cuoi["trang_thai"] == "mo_coi", f"runner de len mo_coi: {cuoi['trang_thai']}")
             bang(cuoi.get("ly_do_dung") == "launcher mat truoc khi chot so; SIGTERM: da tat", f"ly do bi doi: {cuoi.get('ly_do_dung')}")
-            bang({k: cuoi.get(k) for k in ("launcher_pid", "launcher_khoa_danh_tinh", "launcher_may")}
-                 == {k: d.get(k) for k in ("launcher_pid", "launcher_khoa_danh_tinh", "launcher_may")},
-                 f"runner lam mat danh tinh launcher: {cuoi}")
+            bang({k: cuoi.get(k) for k in ("launcher_pid", "launcher_khoa_danh_tinh", "launcher_may")} == {k: d.get(k) for k in ("launcher_pid", "launcher_khoa_danh_tinh", "launcher_may")}, f"runner lam mat danh tinh launcher: {cuoi}")
+            m, g_ph = _tai_launcher_thu(), None; g_ph = m._phong
+            def _ph_ngat(*a, stdout, **k):
+                stdout.close = lambda dong=stdout.close: (dong(), os.kill(os.getpid(), signal.SIGTERM))
+                return g_ph(*a, stdout=stdout, **k)
+            with mock.patch.object(m, "_phong", _ph_ngat): rc_b2, so_b2, _ = _r1252_run(repo, s / "r_b2", "pass", m=m, chup=False)
+            bang(rc_b2 == 130 and so_b2["trang_thai"] == "bi_ngat" and so_b2.get("launcher_pid") == os.getpid() and so_b2.get("launcher_may") == platform.node() and so_b2.get("launcher_khoa_danh_tinh") == m._khoa_danh_tinh(os.getpid()), f"B2 lam mat danh tinh launcher: rc={rc_b2} {so_b2}")
         finally:
             if pr.poll() is None:
                 pr.kill()
@@ -10987,6 +10986,7 @@ R2175_DOT_BIEN = [
     ("r2175_a1_doi_ly_do_thieu_khoa_cuoi", (_R2175_CUOI, '    if _lkhoa is None:\n        ban_ghi["launcher_khoa_thieu_ly_do"] = "da doi"\n' + _R2175_CUOI), ["r2175_danh_tinh_launcher"]),
     *[("r2175_" + k, cap, [dich], ("posix", "chi do tren Linux")) for k, cap, dich in (
         ("a2_thieu_khoa_false", ('    if not isinstance(khoa, str) or not khoa:\n        return None', '    if not isinstance(khoa, str) or not khoa:\n        return False'), "r2175_launcher_song_va_status"),
+        ("a2_ve2_khoa_khong_phai_str", ('    if not isinstance(khoa, str) or not khoa:\n        return None', '    if not khoa:\n        return None'), "r2175_launcher_song_va_status"),
         ("a2_zombie_true", ('    if trang_thai == "Z":\n        return False', '    if trang_thai == "Z":\n        return True'), "r2175_launcher_song_va_status"),
         ("a2_bo_so_may", (_R2175_MAY, '    if False:\n        return None'), "r2175_launcher_song_va_status"),
         ("a2_bo_may_rong", (_R2175_MAY, '    if may != hien_may:\n        return None'), "r2175_launcher_song_va_status"),
@@ -11003,12 +11003,15 @@ R2175_DOT_BIEN = [
         ("a2_doc_utf8", (_R2175_DOC, _R2175_DOC.replace("latin-1", "utf-8")), "r2175_launcher_song_va_status"),
         ("a2_doc_proc_hai_lan", (_R2175_DOC, '        Path(f"/proc/{pid}/stat").read_text(encoding="latin-1")\n' + _R2175_DOC), "r2175_launcher_song_va_status"),
         ("a2_index_thay_rindex", ('        sau = noi_dung[noi_dung.rindex(")") + 2:].split()\n        trang_thai, starttime', '        sau = noi_dung[noi_dung.index(")") + 2:].split()\n        trang_thai, starttime'), "r2175_launcher_song_va_status"),
+        ("a2_parse_bo_index", ('    except (ValueError, IndexError):\n        return None', '    except ValueError:\n        return None'), "r2175_launcher_song_va_status"),
         ("a2_goi_con_song_dung_khoa", ('    if trang_thai == "Z":\n        return False', '    _con_song_dung_khoa(pid, khoa)\n    if trang_thai == "Z":\n        return False'), "r2175_launcher_song_va_status"),
         ("a2_khong_linux_van_do", ('    if platform.system() != "Linux":\n        return None', '    if False:\n        return None'), "r2175_launcher_song_va_status"),
         ("a2_ds_bo_khoa_khi_none", ('                    muc["launcher_song"] = _launcher_song(so)', '                    if _launcher_song(so) is not None:\n                        muc["launcher_song"] = _launcher_song(so)'), "r2175_launcher_song_va_status"),
         ("a2_id_bo_khoa_khi_none", ('            so = {**so, "launcher_song": _launcher_song(so)}', '            so = {**so, **({} if _launcher_song(so) is None else {"launcher_song": _launcher_song(so)})}'), "r2175_launcher_song_va_status"),
         ("a2_status_ghi_lai_so", (_R2175_ST, _R2175_ST + '\n            _ghi_so(thu_muc, so)'), "r2175_launcher_song_va_status"),
         ("a2_them_song_luot_xong", (_R2175_ST, '        so = {**so, "launcher_song": _launcher_song(so)}'), "r2175_launcher_song_va_status"),
+        ("a2_id_khac_xong", (_R2175_ST, _R2175_ST.replace('== "dang_chay"', '!= "xong"')), "r2175_launcher_song_va_status"),
+        ("a2_ds_khac_xong", ('                if so.get("trang_thai") == "dang_chay":\n                    muc[', '                if so.get("trang_thai") != "xong":\n                    muc['), "r2175_launcher_song_va_status"),
         ("a3_mo_coi_khi_none", ('        mo_coi = song is False', '        mo_coi = song in (False, None)'), "r2175_stop_mo_coi"),
         ("a3_song_is_not_none", ('        mo_coi = song is False', '        mo_coi = song is not None'), "r2175_stop_mo_coi"),
         ("a3_bo_mo_coi_ket_thuc", (' | {"trust_tam_chua_go"} | {"mo_coi"}', ' | {"trust_tam_chua_go"}'), "r2175_stop_mo_coi"),
@@ -11020,10 +11023,13 @@ R2175_DOT_BIEN = [
         ("a3_bo_ket_thuc_utc", ('giet_tron_ven=ket.tron_ven, ket_thuc_utc=_bay_gio().isoformat())\n        _ghi_so(thu_muc, so)\n        print(f"KET LUAN  : {ly_do}")', 'giet_tron_ven=ket.tron_ven)\n        _ghi_so(thu_muc, so)\n        print(f"KET LUAN  : {ly_do}")'), "r2175_stop_mo_coi"),
         ("a3_giet_tron_ven_false_da_dung", ('giet_tron_ven=ket.tron_ven, ket_thuc_utc=_bay_gio().isoformat())', 'giet_tron_ven=(ket.tron_ven if mo_coi else False), ket_thuc_utc=_bay_gio().isoformat())'), "r2175_stop_mo_coi"),
         ("a3_stop_xoa_launcher_pid", ('        _ghi_so(thu_muc, so)\n        print(f"KET LUAN  : {ly_do}")', '        so.pop("launcher_pid", None)\n        _ghi_so(thu_muc, so)\n        print(f"KET LUAN  : {ly_do}")'), "r2175_stop_mo_coi"),
+        ("a3_da_dung_xoa_launcher", ('        so.update(trang_thai=tt, ly_do_dung=ly_do,', '        if not mo_coi: so.pop("launcher_pid", None)\n        so.update(trang_thai=tt, ly_do_dung=ly_do,'), "r2175_stop_mo_coi"),
+        ("a3_da_dung_bo_ket_mo_ta", (_R2175_LYD, _R2175_LYD.replace("else ket.mo_ta", 'else "da dung"')), "r2175_stop_mo_coi"),
         ("a3_song_goi_khi_da_ket_thuc", ('    song = _launcher_song(so) if so.get("trang_thai") == "dang_chay" else None', '    song = _launcher_song(so)'), "r2175_stop_mo_coi"),
         ("a4_bo_giu_mo_coi", ('    if so_moi.get("trang_thai") in ("da_dung", "mo_coi"):', '    if so_moi.get("trang_thai") == "da_dung":'), "r2175_giu_mo_coi_cuoi"),
         ("a4_runner_vo_truoc_chot", ('        ban_ghi["trang_thai"] = so_moi["trang_thai"]', '        ban_ghi["trang_thai"] = so_moi["khong_co"]'), "r2175_giu_mo_coi_cuoi"),
         ("a4_xoa_launcher_pid", ('        ban_ghi["ly_do_dung"] = so_moi.get("ly_do_dung") or ban_ghi.get("ly_do_dung")', '        ban_ghi["ly_do_dung"] = so_moi.get("ly_do_dung") or ban_ghi.get("ly_do_dung")\n        ban_ghi.pop("launcher_pid", None)'), "r2175_giu_mo_coi_cuoi"),
+        ("a4_b2_xoa_launcher", ('                so.update(trang_thai="bi_ngat", ma_thoat=130, ket_thuc_utc=_bay_gio().isoformat())', '                so.update(trang_thai="bi_ngat", ma_thoat=130, ket_thuc_utc=_bay_gio().isoformat())\n                so.pop("launcher_pid", None)'), "r2175_giu_mo_coi_cuoi"),
     )],
 ]
 
@@ -21620,7 +21626,7 @@ DOT_BIEN = [
     *R1906_DOT_BIEN,   # wp1906 §5 A6
     *R1885_DOT_BIEN,   # wp1885 §3.2: K8–K9c trên chốt F19 trôi profile
     *R2186_DOT_BIEN,   # wp2186 r2: 47 đột biến trình xử lý tín hiệu POSIX
-    *R2175_DOT_BIEN,   # wp2175 r3: 47 đột biến danh tính launcher / mo_coi
+    *R2175_DOT_BIEN,   # wp2175 r3: 54 đột biến danh tính launcher / mo_coi
 ]
 
 

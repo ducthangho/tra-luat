@@ -570,28 +570,33 @@ def _kiem_cat_chuoi_dau_thang(noi_dung: str) -> None:
     if goc is None:
         return
 
+    from yaml.constructor import SafeConstructor
+    bo_dung = SafeConstructor()
     dang_duyet: set[int] = set()
 
-    def duyet(nut, duong: list[str], bo_qua: frozenset[str] = frozenset()) -> None:
+    def duyet(nut, duong: list[str]) -> None:
         nid = id(nut)
         if nid in dang_duyet:
             return
         dang_duyet.add(nid)
         try:
             if isinstance(nut, yaml.MappingNode):
-                da_co = set(bo_qua) | {str(ek.value) for ek, _ in nut.value if ek.tag != "tag:yaml.org,2002:merge"}
-                for k, v in nut.value:
-                    if k.tag == "tag:yaml.org,2002:merge":
-                        ds_gop = [v] if isinstance(v, yaml.MappingNode) else (
-                            list(v.value) if isinstance(v, yaml.SequenceNode) else [])
-                        for nut_g in ds_gop:
-                            if isinstance(nut_g, yaml.MappingNode):
-                                duyet(nut_g, duong, frozenset(da_co))
-                                da_co.update(str(gk.value) for gk, _ in nut_g.value if gk.tag != "tag:yaml.org,2002:merge")
+                try:
+                    bo_dung.flatten_mapping(nut)
+                except yaml.YAMLError as e:
+                    raise Chan(RC_NOI_DUNG, f"YAML hỏng, không đọc được: {str(e).splitlines()[0][:200]}") from None
+                cuoi = {
+                    (k.tag, k.value): idx_k
+                    for idx_k, (k, _) in enumerate(nut.value)
+                    if isinstance(k, yaml.ScalarNode)
+                }
+                for idx_k, (k, v) in enumerate(nut.value):
+                    if isinstance(k, yaml.ScalarNode):
+                        if cuoi[(k.tag, k.value)] != idx_k:
+                            continue
+                        duyet(v, duong + [str(k.value)])
                     else:
-                        ten_k = str(k.value)
-                        if ten_k not in bo_qua:
-                            duyet(v, duong + [ten_k])
+                        duyet(v, duong + [str(k.value)])
             elif isinstance(nut, yaml.SequenceNode):
                 for idx, muc in enumerate(nut.value):
                     duyet(muc, duong + [f"[{idx}]"])

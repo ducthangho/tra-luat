@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2211",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "06246c2375bd2bad51d9136c535b47205b14ce27deac61ca6bb2ab9ca0013f7f",
+  "luc": "2026-12-31T08:49:26Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "0b6f25c073c6458381565e342a1e8b87",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F45",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F39"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "neo-so-xet-lai-cach-lam",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "finding_ids": [
+        "F45"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã xác nhận 6 và 7 khóa, mỗi mapping khớp 2 tên chuẩn. doi_chung.py trả 2 cho 3 ID không đăng ký và 1 cho 12 kết quả lỗi. Diff do có 5 A và 1 M đúng dòng docstring. R3 dòng 347 vẫn ghi đủ ba nhưng đếm được bốn mục (i)–(iv). kiem_r3_log.py:5–6,13–14,27–33 khai thiếu tệp rc 2, thực đo thiếu log rc 2, thiếu tệp --ke rc 1 kèm FileNotFoundError."
+    },
+    {
+      "finding_id_truoc": "F43",
+      "class_slug": "neo-so-xet-lai-cach-lam",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục 7 dùng loai và luot của verdict. Mẫu dac_ta-1 và ma-1 khớp đúng loại, sai loại và revision bool bị bác. Đọc #2211 comment 8248949060 sau cắt chữ ký ADR-0067, đủ 12 khóa đúng kiểu, đủ vai review và 5 khóa E, hai phép đo neo đúng hai lớp dac_ta-1. created_at = updated_at = 2026-12-31T08:33:43Z, sau 08:29:57Z và trước lượt 2, không có dòng bác."
+    },
+    {
+      "finding_id_truoc": "F45",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "R3, wp2211.md:346–355 và kiem_r3_log.py:16–37. Mô phỏng trên f99f9a6 và f2745ad, mảnh 10 bỏ A11 vẫn cho JSON giống hệt và GOM: ĐẠT. Với đủ log đúng, script trả 1 thay vì 0. Thay nội dung 10.log bằng 11.log, giữ 16 tên riêng, script lại báo KIEM_R3: rc=0 log=16 truot=0 k2=41. Đếm đường dẫn chưa chứng minh đủ mảnh. So bộ chỉ số MẢNH: ca i/16 với 0..15 bắt được cả trùng và thiếu, nhận thứ tự đảo."
+    }
+  ]
+}

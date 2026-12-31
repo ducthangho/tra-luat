@@ -1,0 +1,69 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "launcher-r1252",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "d518829d13fe18c1a7180fa9b86afa36b5d46f3f9a6b8b323e5d06dc3814fa0d",
+  "luc": "2026-12-31T17:07:17Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/launcher-r1252/review/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F08",
+      "class_slug": "loc-dot-bien-chua-du-bang",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tap-test-bat-buoc-khong-neu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cu-phap-dong-mien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "quy-tac-m9-sap-doi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "loc-dot-bien-chua-du-bang",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "tap-test-bat-buoc-khong-neu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "mục 4.1 chốt bốn ID; so CA và ba bảng đột biến của hai cây: chỉ ba đột biến ấy lấy ca này làm đích"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "cu-phap-dong-mien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "khớp _MIEN_RE và _doc_mien_cong"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "quy-tac-m9-sap-doi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A8 theo M9 còn hiệu lực lúc merge"
+    }
+  ]
+}

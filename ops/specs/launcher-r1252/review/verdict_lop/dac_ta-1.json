@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "launcher-r1252",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "7e81f2f910efa1ad83a8a4c774bd9079f119848b61e839a8c539d1a9bc309710",
+  "luc": "2026-12-31T17:01:28Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/launcher-r1252/review/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "ha-dieu-kien-windows-m3",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "thieu-dieu-kien-merge-m9",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "khang-dinh-sai-phep-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F04",
+      "class_slug": "nghiem-thu-chua-ro-cach-lam",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ha-dieu-kien-windows-m3",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-dieu-kien-merge-m9",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "khang-dinh-sai-phep-do",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nghiem-thu-chua-ro-cach-lam",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

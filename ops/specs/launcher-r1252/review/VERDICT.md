@@ -1,0 +1,4 @@
+# Review đặc tả launcher-r1252 (reviewer: phiên Claude độc lập, chỉ đọc)
+- Lượt 1, r1 7e81f2f910efa1ad83a8a4c774bd9079f119848b61e839a8c539d1a9bc309710: changes_requested. P2: F01 A6 bị viết là thay cho lượt Windows M3 (K6), F02 thiếu full_mutant_audit (M9, K7); P3: F03 hai đường còn khác nhau ở `ma_thoat`, F04 A4 và A6 chưa nói rõ cách làm. Bản vá 2 dòng được công nhận đúng và đủ.
+- Lượt 2, r2 8cca3cb2afa12fb4280c2c6ee745cc21280edbbf4c258ea1bcee4b462cfebbef: changes_requested. F01 tới F04 đã khép. P2: F05 A7 không nêu tập test bắt buộc nên không đạt được hoặc dễ xanh giả; P3: F06 cách viết dòng miễn, F07 A8 phải theo M9 còn hiệu lực lúc merge.
+- Lượt 3, r3 d518829d13fe18c1a7180fa9b86afa36b5d46f3f9a6b8b323e5d06dc3814fa0d: approve. F05 tới F07 đã khép. 1 P3 F08 (không đổi băm): khi đo A7 phải đặt cả `DOT_BIEN_HOOK` và `DOT_BIEN_HARNESS` rỗng, đã ghi ở BAN-GIAO.md.

@@ -1,0 +1,107 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "launcher-r1252",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "8cca3cb2afa12fb4280c2c6ee745cc21280edbbf4c258ea1bcee4b462cfebbef",
+  "luc": "2026-12-31T17:04:08Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/launcher-r1252/review/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "tap-test-bat-buoc-khong-neu",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "cu-phap-dong-mien",
+      "muc": "P3"
+    },
+    {
+      "id": "F07",
+      "class_slug": "quy-tac-m9-sap-doi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ha-dieu-kien-windows-m3",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thieu-dieu-kien-merge-m9",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khang-dinh-sai-phep-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-chua-ro-cach-lam",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tap-test-bat-buoc-khong-neu",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cu-phap-dong-mien",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "quy-tac-m9-sap-doi",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "ha-dieu-kien-windows-m3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A7 đòi lượt M3 riêng, A6 ghi là bằng chứng bổ sung; khớp ADR-0060 M3 và _phan_loai_windows"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "thieu-dieu-kien-merge-m9",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A8 đúng tệp workflow, đúng SHA, mọi job xanh; khớp M9 và k7_run"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "khang-dinh-sai-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "lenh_run không ghi ma_thoat, _voi_tin_hieu ghi 130: hai trường nêu đúng"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-chua-ro-cach-lam",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A4 khớp ADR-0072 Q3; A6 khớp sự kiện labeled và cancel-in-progress"
+    }
+  ]
+}

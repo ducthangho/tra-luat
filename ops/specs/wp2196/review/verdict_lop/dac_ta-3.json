@@ -1,0 +1,90 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2196",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "46ed1e1ed6bc93a153079bedd6d0dde366c70afa280ace2fabc2ed7b1aa52486",
+  "luc": "2026-12-31T02:17:00Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "e9a5474e67c9456aabad140e593ed32d",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F07",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P1"
+    },
+    {
+      "id": "F14",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Trên mô phỏng r3 tại 79d79444c253851016bc3029f1711536cdd2cd73, đổi riêng đồ thị A5 sang A1 và A17 sang A16 bị bước 5 bắt. Bỏ ba đối chứng sinh ba KE_DOI_CHUNG_VANG cho đột biến của A3. Nhưng khi giữ ID và gán cả hàm A1 cho A5, A16 cho A17, ba diff vẫn rc 0, 46/46, bỏ qua 0, tổng 2 lỗi, TT_MANH rc=1 ca=46 dot_bien=54 luot=54. Một clone khác ghi B thay U ở A12 và bỏ tệp trùng ở A15 cùng đạt cả sáu điều kiện. bo_full_tree của A15 khi đó đổi sang rc 12 vì thiếu bản B thay vì rc 0."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Mô phỏng trên 6504f7156defc7ff10f3270a222bd521b6aab081 cho A18–A23 mỗi ca khớp một lời gọi. Bỏ kiểm rc Q làm A19 từ 12 sang 0, bỏ --full-tree tại tip làm A24 từ 0 sang 12. bo_no_replace chỉ đổi e2. Nhưng bản chỉ xét giá trị biến khác rỗng và chỉ xét rc thư mục chung vẫn đạt sáu điều kiện. GIT_PREFIX rỗng hoặc kết quả thư mục chung hai dòng với rc 0 cho 12 trên M1 và 0 trên bản nới. Lượt riêng A12, A18–A23 còn đạt 7/7 với 7 đột biến khi chỉ đo độ dài OID và chỉ xét rc ls-tree ở B. Thử 40 chữ Z ở P hoặc 40 chữ A ở Q trên a3 cho rc 12 thành 0, lỗi ls-tree ở U bị đổi lý do."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Mô phỏng r2 nhận A18 mất stdout và A3 có thêm dòng thành công. R3 bắt cả hai. TypeError nội bộ K2, rc 2, traceback, OSError trong _c1106 đều là TIN_DUNG_GIA. Bước 5 mới chạy ngoài vùng bắt lỗi. Cùng đột biến tương đương ở A3, tt_manh.py k2g2196_wf_doi_tren_master trả 1 với VẪN XANH, nhưng khi đo lại fixture của lượt đột biến ném OSError thì chay_suite tính GIET, có ok và rc 0. Đổi riêng dòng tóm tắt sang thiếu K7 trong khi chi tiết chỉ thiếu K2 vẫn đạt đủ sáu điều kiện trên 46 ca và 54 lượt."
+    }
+  ]
+}

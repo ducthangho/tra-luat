@@ -1,0 +1,74 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 38
+plan_hash: abf8df63a5ea04cb6d7c2a02faaf8058187adaac68e0f362672d52a0f8abd3e1
+packet_issue: 1643
+packet_id: wp1643
+revision: 13
+generation: 10
+lease_id: wp1643-r13-g10-ghep
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: human_audited
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1643-g2-agy
+target_branch: mission/1642/integration
+base_sha: 6504f7156defc7ff10f3270a222bd521b6aab081
+start_from_sha: 692b6adc95affda515b3b502c63bc02fd6be3d31
+reviewed_sha_required: 692b6adc95affda515b3b502c63bc02fd6be3d31
+spec_ref: refs/heads/ops/gh1642-r38@3f6abafabc9a5f82267544799f5e13b559385b66
+spec_path: ops/specs/wp1643-r13.md
+spec_hash: 350973c07e1d3ee780f293401dd12df40ff942781e0004bb8065f06aaa6e1fb2
+prompt_path: ops/specs/wp1643-r13.md
+prompt_sha256_required: 350973c07e1d3ee780f293401dd12df40ff942781e0004bb8065f06aaa6e1fb2
+write_set:
+- .agents/skills/work-packet/SKILL.md
+- .claude/dev/ci_dang_ky_test.py
+- .claude/skills/work-packet/SKILL.md
+- .github/workflows/ci.yml
+- ops/ban_giao.py
+- ops/ban_giao_test.py
+effective_write_set:
+- .agents/skills/work-packet/SKILL.md
+- .claude/dev/ci_dang_ky_test.py
+- .claude/skills/work-packet/SKILL.md
+- .github/workflows/ci.yml
+- ops/ban_giao.py
+- ops/ban_giao_test.py
+write_set_hash: 7330366450530a97234bdbb74462187eadfbb9b96490f620ab1451a53c7876fb
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Dispatcher, Claude Code session_015GtxrYNBJ2pLr8drY5bAws
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-8240057843
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-8240492430
+leased_at_utc: '2026-12-31T01:23:57Z'
+heartbeat_at: '2026-12-31T01:23:57Z'
+heartbeat_required_minutes: 360
+lease_until: '2026-12-31T21:23:57Z'
+lease_expires_at_utc: '2026-12-31T21:23:57Z'
+thay_the_cho: []
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: 'git diff --numstat tu nen moi: 6 tep, +566/-2; duyet cung MCR-1642-39'
+  tran_cu: 6 tep va +450 dong
+  tran_moi: 6 tep va +580 dong, chi cho wp1643 r13
+  decision_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-8240057843
+thao_tac: Mot lenh git merge tat dinh do Dispatcher chay, khong goi model. Truong executor la nguon goc ma theo Mission r38.
+ket_qua_bat_buoc: tree 6d08ad361ddc53e9efa4a7a7a0d40d4abdcbcce3
+push_toi_da: 1
+dieu_kien_push: Codex approve dung a29e81a6c2f38617de26f5e5b8616661c3e0da44
+uy_quyen_merge: false

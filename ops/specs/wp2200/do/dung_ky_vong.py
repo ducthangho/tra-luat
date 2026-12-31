@@ -1,0 +1,36 @@
+"""wp2200 r3: dựng ba tệp kỳ vọng từ bảng ca/đột biến và tt_manh_nen.log, rồi đo ba diff của mục 5 trên chính log nền; in giờ UTC lúc xong."""
+import re, subprocess, sys, time
+from pathlib import Path
+D = Path(__file__).resolve().parent
+L = (D / "tt_manh_nen.log").read_text(encoding="utf-8").splitlines()
+P = "k2g2200_"
+CA = {"gop_master_vao_nhanh_phu": ["bo_ancestry"], "ours_nhanh_re_tu_b": ["chi_hai_dau"], "ff_toi_ours": ["bo_commit_gop"],
+      "ours_nhanh_re_truoc_b": ["bo_ancestry"], "doi_mode": ["chi_blob"], "xoa_roi_them_lai": ["tha_vang"], "bo_sot_qua_v": ["quay_lai_lenh_gop"],
+      "loai_to_tien_h": ["chi_P"], "graft": ["bo_kiem_graft"],
+      "replace": ["bo_khong_thay", "bo_khong_thay_ban", "bo_khong_thay_p", "bo_khong_thay_q"],
+      "bien_rong": ["bo_kiem_bien", "bot_bien", "chi_bien_khac_rong", "chi_bien_rong", "dao_thu_tu_bien", "bien_sau_nong"],
+      "wf_vang_tai_b": ["bo_kiem_goc"], "thu_muc_con": ["bo_full_tree"], "b_khac_h_m_giu_b": ["so_voi_h"], "b_khac_h_m_ve_h": ["so_voi_h"],
+      "thu_muc_con_sach": ["bo_full_tree_tip"]}
+dot = {}
+for c, ms in CA.items():
+    for m in ms: dot.setdefault(P + m, []).append(P + c)
+dot[P + "bo_cau_chan"] = ["k2g2156_a3_wf_doi_tren_master"]
+BO = {"k2g2156_bo_full_history", "k2g2156_bo_rev_list_wf"}
+dc = next(l for l in L if l.startswith("KE_DOI_CHUNG ")).split(" -> ")[1]
+ca = sorted([l for l in L if l.startswith("KE_CA ")] + ["KE_CA " + P + c for c in CA])
+db = sorted([l for l in L if l.startswith("KE_DOT_BIEN ") and l.split()[1] not in BO] + [f"KE_DOT_BIEN {k} -> {','.join(sorted(v))}" for k, v in dot.items()])
+dd = sorted([l for l in L if l.startswith("KE_DOI_CHUNG ") and l.split()[1] not in BO] + [f"KE_DOI_CHUNG {k} -> {dc}" for k in dot])
+(D / "ky_vong_ke.txt").write_text("\n".join(ca + db + dd) + "\n", encoding="utf-8")
+(D / "ky_vong_do.txt").write_text("\n".join(l for l in L if l.startswith("  ĐỎ  ")) + "\n", encoding="utf-8")
+ok = sorted([m.group(1) for l in L if (m := re.match(r"^  ok  (k2g2156_\S+) →", l)) and m.group(1) not in BO] + list(dot))
+(D / "ky_vong_ok.txt").write_text("\n".join(ok) + "\n", encoding="utf-8")
+def lech(nen, tep):
+    r = subprocess.run(["diff", "-", str(D / tep)], input="".join(x + "\n" for x in nen), capture_output=True, text=True)
+    return sum(1 for x in r.stdout.splitlines() if x[:1] in "<>"), r.returncode
+ke_nen = [l for l in L if re.match(r"^(KE_CA|KE_DOT_BIEN|KE_DOI_CHUNG|KE_DOI_CHUNG_VANG) ", l)]
+do_nen = [l for l in L if l.startswith("  ĐỎ  ")]
+ok_nen = sorted(m.group(1) for l in L if (m := re.match(r"^  ok  (k2g2(?:156|200)_\S+)", l)))
+print(f"KE_CA={len(ca)} KE_DOT_BIEN={len(db)} KE_DOI_CHUNG={len(dd)} OK={len(ok)} k2g2200_dot_bien={len(dot)}")
+for ten, nen, tep in (("ke", ke_nen, "ky_vong_ke.txt"), ("do", do_nen, "ky_vong_do.txt"), ("ok", ok_nen, "ky_vong_ok.txt")):
+    n, rc = lech(nen, tep); print(f"NEN_LECH {ten} dong={n} rc={rc}")
+print("xong_utc=" + time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))

@@ -1,0 +1,18 @@
+"""Lượt tập trung bằng API có sẵn của kho: packet_loop_test_manh.chay (gọi đúng main() gốc, chấm bằng _legacy_main).
+Dùng (ở gốc clone sạch, core.abbrev 7): python3 tt_manh.py <tiền tố ca>…  — nền = mọi ca có tiền tố; đột biến = mọi đột biến có
+tập đích khác rỗng và nằm trọn trong nền. In số ca, danh sách đột biến chọn, rồi dòng `TT_MANH: rc=<rc> ca=<n> dot_bien=<m> luot=<k>`."""
+import datetime, sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(".claude/dev").resolve()))
+import packet_loop_test_manh as M
+T = M.nap(Path(".claude/dev").resolve())
+tien_to = tuple(sys.argv[1:])
+nen = [t for t, _ in T.CASES if t.startswith(tien_to)]
+chon = sorted(k for k, v in T.MUTANTS.items() if v[2] and set(v[2]) <= set(nen))
+print("CA", len(nen), "DOT_BIEN", len(chon)); print(" ".join(chon))
+sys.argv = [sys.argv[0]]
+rc, da, _, luot = M.chay(T, nen, lambda ten: set(chon))
+print(datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+print(f"TT_MANH: rc={rc} ca={len(da)} dot_bien={len(chon)} luot={luot}")
+sys.exit(rc)

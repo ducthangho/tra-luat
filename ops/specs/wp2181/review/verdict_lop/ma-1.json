@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2181",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "93db604e87aa8392ebc9040f594a8249d417687a",
+  "luc": "2026-12-31T03:16:43Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2181 ma luot 1",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "cach-ly-moi-truong-ca-long",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "cach-ly-moi-truong-ca-long",
+      "finding_ids": [
+        "M01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -32,11 +32,17 @@ k2g2196_bo_ancestry
 k2g2196_bo_cau_chan
 k2g2196_bo_commit_gop
 k2g2196_bo_full_tree
+k2g2196_bo_full_tree_tip
 k2g2196_bo_khong_thay
 k2g2196_bo_kiem_bien
 k2g2196_bo_kiem_goc
 k2g2196_bo_kiem_graft
+k2g2196_bo_kiem_oid_p
+k2g2196_bo_kiem_oid_q
+k2g2196_bo_kiem_rc_ls_tree
 k2g2196_bo_kiem_rc_p
+k2g2196_bo_kiem_rc_q
+k2g2196_bo_kiem_thu_muc_chung
 k2g2196_chi_P
 k2g2196_chi_blob
 k2g2196_chi_hai_dau

@@ -57,6 +57,40 @@ KE_DOT_BIEN k2g2156_bo_url_pr -> k2g2156_a2_le_truong_pr
 KE_DOT_BIEN k2g2156_pr_khac_dong_cung_giay -> k2g2156_a2_pr_khac_dong_sau_va_cung_giay_run
 KE_DOT_BIEN k2g2156_retarget_nghiem_ngat_hon -> k2g2156_a2_retarget_sau_va_cung_giay_run
 KE_DOT_BIEN k2g2156_t_run_cung_giay_mo_pr -> k2g2156_a2_nhanh_tai_dung_hop_le
+KE_DOI_CHUNG k2g2156_b4_bo_loc_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_b4_doc_lai_lease -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_auto_base_change -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_base_sha_to_tien -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_cat_file_m_tip -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_chan_retarget -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_duy_nhat_pr_mo -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_fromisoformat_utc -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_full_history -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_head_branch -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_head_repo -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_kiem_duong_dan_wf -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_kiem_ls_tree_blob -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_kiem_shallow -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_kiem_ten_nhanh -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_lease_branch -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_len_prs_1 -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_loc_event -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_ls_remote_dich -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_nhanh_dich -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_pr_duong -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_pr_khac_da_dong_truoc_run -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_rev_list_wf -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_schema_event -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_schema_prs -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_so_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_t_run_sau_mo_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_tap_khoa_pr_lich_su -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_trang_du_pr_lich_su -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_trang_du_pr_pulls -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_url_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_pr_khac_dong_cung_giay -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_retarget_nghiem_ngat_hon -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_t_run_cung_giay_mo_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 nền: 22/22 đạt · BỎ QUA: 0
 
 AC 19 — ánh xạ lớp lách → ca bắt-oan:
@@ -80,7 +114,7 @@ tự chứng minh suite KHÔNG RỖNG (ca đích ĐỎ · đối chứng khác h
   ok  k2g2156_bo_nhanh_dich → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  k2g2156_bo_lease_branch → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  k2g2156_bo_base_sha_to_tien → giết 1 ca đích · 3 đối chứng khác họ còn sống
-gate XANH trên 23d4100838836de529a5d779a3a4dc67b793ec3a (suite 500): j id=300
+gate XANH trên bbbf25c19d5add55cd5aec6d6cbb029ed91b0fa7 (suite 500): j id=300
   ok  k2g2156_bo_kiem_duong_dan_wf → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  k2g2156_bo_ls_remote_dich → giết 1 ca đích · 3 đối chứng khác họ còn sống
   ok  k2g2156_bo_cat_file_m_tip → giết 1 ca đích · 3 đối chứng khác họ còn sống
@@ -111,10 +145,10 @@ SỐ LIỆU (đếm bằng máy — chép vào hồ sơ TỪ ĐÂY, đừng gõ 
 WP1174 carrier: KHÔNG chạy ở mảnh này (cả nhóm wp1174_* ở mảnh 0; job gom đòi đúng một mảnh đã chạy)
 
 TỔNG: 2 lỗi
-2026-12-31T01:30:26Z
+2026-12-31T02:00:02Z
 TT_MANH: rc=1 ca=22 dot_bien=34 luot=34
 
-real	1m46.911s
-user	1m26.630s
-sys	0m12.728s
+real	1m54.489s
+user	1m34.155s
+sys	0m15.370s
 rc=1

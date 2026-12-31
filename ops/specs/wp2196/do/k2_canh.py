@@ -1,4 +1,6 @@
-"""wp2196 r2: `--full-tree` cho mọi ls-tree (F03 lượt 1), ca f1 thư mục con có tệp trùng tên, f2a/f2b B khác H, f3 wf vắng tại B, f4 worktree
+"""wp2196 r3: bo_no_replace chỉ bỏ --no-replace-objects (F06 lượt 2); phép kiểm tip (blob tệp thường, --full-tree) và đột biến
+bo_full_tree_tip; in DAC_TRUNG của từng ca (F05 lượt 2), đo bằng git trần với GIT_GRAFT_FILE trỏ tệp vắng và --no-replace-objects.
+wp2196 r2: `--full-tree` cho mọi ls-tree (F03 lượt 1), ca f1 thư mục con có tệp trùng tên, f2a/f2b B khác H, f3 wf vắng tại B, f4 worktree
 chạy từ thư mục con; chốt biến đọc cả os.environ; đột biến bo_full_tree, so_voi_h, bo_cau_chan, bo_kiem_goc, git_la_thu_muc.
 wp2196 r1: tập CHON đúng 13 tên của M1 (review wp2191 lượt 3 F03).
 wp2191 r3: thêm chốt biến môi trường ở đầu luật (đúng tập biến của M1 r3 bước 0), ca e4 GIT_SHALLOW_FILE, e5 GIT_GRAFT_FILE, đột biến bo_kiem_bien; mọi lời gọi của luật dùng cùng môi trường của ca.
@@ -121,9 +123,9 @@ def luat_b(w, h, m, b=None, bien=None):
         if os.path.lexists(chung / "info" / "grafts"):
             return "khong_do_duoc"
     out0, blob0 = out, blob
-    if bien != "bo_no_replace":
-        out = lambda w2, *a: out0(w2, "--no-replace-objects", *a) if False else g(w2, *a, nr=True).stdout.decode().strip()
-        blob = lambda w2, c: g(w2, "ls-tree", "-z", *([] if bien == "bo_full_tree" else ["--full-tree"]), c, "--", WF, nr=True).stdout
+    nr = bien != "bo_no_replace"
+    out = lambda w2, *a: g(w2, *a, nr=nr).stdout.decode().strip()
+    blob = lambda w2, c: g(w2, "ls-tree", "-z", *([] if bien == "bo_full_tree" else ["--full-tree"]), c, "--", WF, nr=nr).stdout
     try:
         return _luat_b(w, h, m, b, bien)
     finally:
@@ -132,6 +134,9 @@ def luat_b(w, h, m, b=None, bien=None):
 
 def _luat_b(w, h, m, b, bien):
     b = b or out(w, "rev-parse", f"{h}^1")
+    tip = g(w, "ls-tree", "-z", *([] if bien == "bo_full_tree_tip" else ["--full-tree"]), m, "--", WF, nr=True).stdout
+    if not (tip.split(b" ")[0] in (b"100644", b"100755") and tip.count(b"\x00") == 1):
+        return "khong_do_duoc"
     bb = blob(w, h if bien == "so_voi_h" else b)
     if not bb and bien != "bo_kiem_goc":
         return "khong_do_duoc"
@@ -162,7 +167,7 @@ def _luat_b(w, h, m, b, bien):
 
 
 BIEN = ["chi_hai_dau", "bo_ancestry", "bo_commit_gop", "chi_blob", "tha_vang", "quay_lai_lenh_gop", "chi_P", "bo_kiem_graft", "bo_no_replace", "bo_kiem_bien",
-        "bo_full_tree", "so_voi_h", "bo_cau_chan", "bo_kiem_goc", "git_la_thu_muc"]
+        "bo_full_tree", "so_voi_h", "bo_cau_chan", "bo_kiem_goc", "git_la_thu_muc", "bo_full_tree_tip"]
 
 
 def kho(ten):
@@ -448,6 +453,25 @@ def f4_worktree_thu_muc_con():  # đối chứng của f1: worktree, chạy từ
     return w / "sub", h, out(w, "rev-parse", "master")
 
 
+def dac_trung(w, h, m, b):
+    """F05 lượt 2: đặc trưng đồ thị đo độc lập với luật (git trần, không replace, graft vô hiệu, không biến của ca)."""
+    e = {**ENV, "GIT_GRAFT_FILE": str(GOC / "khong-co-graft")}
+    q = lambda *a: subprocess.run(["git", "--no-replace-objects", "-C", str(w), *a], capture_output=True, env=e)  # noqa: E731
+    o = lambda *a: q(*a).stdout.decode().strip()  # noqa: E731
+    b = b or o("rev-parse", f"{h}^1")
+    ban = lambda c: q("ls-tree", "-z", "--full-tree", c, "--", WF).stdout  # noqa: E731
+    P, Q = o("rev-list", "--ancestry-path", f"{b}..{m}").split(), set(o("rev-list", f"{h}..{m}").split())
+    ds = [c for c in P if c in Q]
+    lech = set()
+    for c in ds:
+        x, y = ban(c), ban(b)
+        if x != y:
+            lech.add("vang" if not x else "them" if not y else "mode" if x.split()[0] != y.split()[0] else "blob")
+    gop = sum(len(o("rev-list", "--parents", "-n", "1", c).split()) > 2 for c in ds)
+    return (f"b_tt_h={int(q('merge-base', '--is-ancestor', b, h).returncode == 0)} b_eq_h={int(ban(b) == ban(h))} b_eq_m={int(ban(b) == ban(m))} "
+            f"p={len(P)} q={len(Q)} ds={len(ds)} gop={gop} lech={','.join(sorted(lech)) or '-'}")
+
+
 ENV_CA = {}
 dat = 0
 for ten, f, ky in CA:
@@ -455,6 +479,7 @@ for ten, f, ky in CA:
     w, h, m = f()
     THEM.update(ENV_CA.get(ten, {}))
     print(f"{ten}\tnen={nen(w, h, m)}\tky_vong={ky}")
+    print(f"  DAC_TRUNG {ten} {dac_trung(w, h, m, B_CA.get(ten))}")
     bb = B_CA.get(ten)
     bd = {bn: luat_b(w, h, m, b=bb, bien=bn) for bn in BIEN}
     lb = luat_b(w, h, m, b=bb)

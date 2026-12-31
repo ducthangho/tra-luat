@@ -1,0 +1,29 @@
+schema_version: 1
+change_request_id: mcr-1642-42
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'Review ma-2 (run 0daeab4d) yeu cau sua: F1 da dong; F2, F3 con mo (P2); F4 moi (P1) co the POST trung khi doc lai hong va listing tre.
+  r15 da dung +744/760 dong nen khong du cho de va.'
+proposed_changes:
+- 'wp1643 r16/g13: dong F2, F3, F4, bat dau tu 0c8a7c508f31688792b069a0c82d2ece531d7474.'
+- Nang tran 6 tep/+760 len 6 tep/+880 dong, chi cho r16.
+- 'Them 1 loi goi Executor Antigravity, cong 1 loi goi r15 con lai: Executor 59 -> 60. Giu nguyen 8 bao luu.'
+- 'Khong them suat review Codex: dung 2 suat con lai. Tran chung 108 -> 109. Chi them 0 USD. Van mot lan push duy nhat.'
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 40
+proposed_revision: 41
+prior_plan_sha256: 9c0717e9f4abf6c4c0f02f53b03661ab256ba7a6569c07ce21a9dd91cda7bdf6
+plan_sha256: 3bf8218df5a98f283f28da6c625b9d527770ff3dbf02d40539b335e78c98671f
+plan_hash: 0d2659df613e93a124e58f685487fb07f875810e03565d14f54d774b1c504766
+spec_sha256:
+  wp1643-r16: 41c2bf6f2509203edacd4682a1bcaf1f9813f10e1518f607a237e445b76952c5
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Vuot tran dong, co nguoi giu write set, het 2 loi goi Executor, het 2 suat review ma chua approve, hoac F2/F3 con mo o ma-3: dung va bao
+  chu kho.'

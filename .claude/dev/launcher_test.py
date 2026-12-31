@@ -18655,7 +18655,7 @@ def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault=""
             contextlib.redirect_stdout(out):
         result = m.main([*args, "--", PY, "-c", child])
     so, folder = _r1252_so(rr)
-    assert (folder/("stdout.log" if stdout else "stderr.log")).read_bytes() == b
+    bang((folder/("stdout.log" if stdout else "stderr.log")).read_bytes() == b, "noi dung log lech")
     state_end = "da_dung" if fault == "stop" else "xong"
     bang(result == (rc if 0 <= rc <= 255 else 1) and so["ma_thoat"] == rc and so["trang_thai"] == state_end, "sai rc/state")
     bang(so["ly_do_dung"] == expected, "sai nhan sau run")
@@ -18686,7 +18686,7 @@ def _r2118_run(s, repo, b, expected, rc=4, signed=False, as_json=False, fault=""
         bang("ly do     : "+expected in out.getvalue(), "thieu ly do CLI")
     status = io.StringIO()
     with contextlib.redirect_stdout(status):
-        assert m.main(["status", "--run-root", str(rr), "--id", so["short_id"]]) == 0
+        bang(m.main(["status", "--run-root", str(rr), "--id", so["short_id"]]) == 0, "status rc khac 0")
     bang(so == json.loads(status.getvalue()), "status lech")
     for text in (out.getvalue(), status.getvalue(), (folder/"run.json").read_text(encoding="utf-8")):
         bang("TEST_MARKER" not in text, "lo noi dung rieng")
@@ -18727,7 +18727,7 @@ def r2118_run_bam():
         repo = tao_repo(s)
         for size in (65536, 65537, 1049000):
             b = _r2118_log(noi="x"*(size-len(_r2118_log())-1)+"\n")
-            assert len(b) == size
+            bang(len(b) == size, f"kich thuoc log {len(b)} != {size}")
             _r2118_run(s/str(size), repo, b, "agy_bao_loi_dns" if size == 65536 else _R2118_LOI)
         for bad in ("open", "read"):
             _r2118_run(s/bad, repo, _r2118_log(), _R2118_LOI, fault=bad)

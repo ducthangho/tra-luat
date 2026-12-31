@@ -33,6 +33,7 @@ def nap(thu_muc=Path(__file__).resolve().parent):
 
 def ca_dang_ky(T):
     """Tên ca mà `main()` GỐC sẽ chạy trên nền này (đã qua bộ lọc nền của chính nó), theo thứ tự đăng ký."""
+    T.doi_ten_rieng(T.CASES)   # #2188: xét sổ GỐC, trước khi `main()` lọc nền hay ta gộp tên
     goc, ten = T.chay_suite, []
 
     def chi_ghi(script, tmp, chi_chay=None):

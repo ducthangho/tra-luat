@@ -1,0 +1,113 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2184",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "d99d4eda6573ce20d8c88c0ba0cd5b1cfe26859cbf56d5b4bc27f8b9a55ecba0",
+  "luc": "2026-12-31T02:47:05Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/wp2184/review/rv2/VERDICT.md (sha256 2008d9fc5c035d94cc78bad3d23821990e71e58dc86a39a702774bd370d65977; launcher run 66a2a338 tren ASUS, rc 0)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "nghiem-thu-khong-phan-biet-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "am-tinh-gia-cu-phap-bien",
+      "muc": "P3"
+    },
+    {
+      "id": "F5",
+      "class_slug": "can-cu-khong-khop-do",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phan-biet-chot",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-windows-sai-can-cu-m3",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mien-cong-dat-truoc-khong-neo",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "am-tinh-gia-cu-phap-bien",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "can-cu-khong-khop-do",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "hanh-vi-bien-chua-khai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "nghiem-thu-khong-phan-biet-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "VERDICT.md rv2, bang doi chieu F1"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "phan-loai-windows-sai-can-cu-m3",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md rv2, bang doi chieu F2"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "mien-cong-dat-truoc-khong-neo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md rv2, bang doi chieu F3"
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "am-tinh-gia-cu-phap-bien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "VERDICT.md rv2, bang doi chieu F4"
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "can-cu-khong-khop-do",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "VERDICT.md rv2, bang doi chieu F5"
+    },
+    {
+      "finding_id_truoc": "F6",
+      "class_slug": "hanh-vi-bien-chua-khai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "VERDICT.md rv2, bang doi chieu F6"
+    }
+  ]
+}

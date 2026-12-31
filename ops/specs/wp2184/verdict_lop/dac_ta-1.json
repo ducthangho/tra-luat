@@ -1,0 +1,97 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2184",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "5d2a609d6782e0097ac331b999c731923b378b01f27e895223a8144afc4347ec",
+  "luc": "2026-12-31T02:16:38Z",
+  "reviewer": {
+    "provider": "anthropic_claude",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/wp2184/review/rv1/VERDICT.md (sha256 d555e38b17f8d3ac7bea77c79d4d076672270179c9103508246538bba733f79d; launcher run b2b5cecf tren ASUS, rc 0)",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "nghiem-thu-khong-phan-biet-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "phan-loai-windows-sai-can-cu-m3",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "mien-cong-dat-truoc-khong-neo",
+      "muc": "P2"
+    },
+    {
+      "id": "F4",
+      "class_slug": "am-tinh-gia-cu-phap-bien",
+      "muc": "P3"
+    },
+    {
+      "id": "F5",
+      "class_slug": "can-cu-khong-khop-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F6",
+      "class_slug": "hanh-vi-bien-chua-khai",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phan-biet-chot",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-windows-sai-can-cu-m3",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mien-cong-dat-truoc-khong-neo",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "am-tinh-gia-cu-phap-bien",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "can-cu-khong-khop-do",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "hanh-vi-bien-chua-khai",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

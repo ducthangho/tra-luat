@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1997",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6e89b046e0d5496f166f090cccba2577b43cbb882a20f87ff6b314ca8a3538ed",
+  "luc": "2026-12-31T10:50:19Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1997/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "bien-nhan-lan-voi-chan-doan",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bien-nhan-lan-voi-chan-doan",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy do-chot-g1.py trên đúng cây B và T. Cả hai lượt rc 0 và log khớp từng byte với 12 dòng đã ghim. HEAD hỏng vẫn chạm G1 khi nêu trong --giu. Index hỏng và tag chú thích trỏ tree chỉ chạm khi thiếu --giu. Các lỗi tự ghi D8.neo, D8.dau, D8.cho_xoa hoặc loi vẫn cho phép xoá mục chờ tiếp theo ở cả B/T. do-bo-tri.py xác nhận guong-loi vẫn dọn gói cũ ở hai cây. Đặc tả r3 dòng 15, 60–69 và 93–94 đã ràng buộc hợp đồng theo ngoại lệ thực sự thoát handler."
+    }
+  ]
+}

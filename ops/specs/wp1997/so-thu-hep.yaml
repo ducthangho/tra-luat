@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp1997"
+revision: 3
+loai: "khac"
+luc: "2026-12-31T10:55:00Z"
+sha: "df8f061a826522115da593ffa35ed2634b1d3d0d"
+spec_sha256: "6e89b046e0d5496f166f090cccba2577b43cbb882a20f87ff6b314ca8a3538ed"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp1997/review/dac-ta-3/VERDICT.md"}]
+phep_do: [{"lenh": "python3 ops/specs/wp1997/do-luong.py <don_rac.py của B, của T>", "rc": 0, "ket_qua": "ADR-0069 Q2 trục thứ tư đã đủ ba revision qua review, Q3 mục 1: thu hẹp — r4 bỏ mục tiêu G5 (tệp biên nhận không ghi được thì in ra stdout), chuyển sang gói kế tiếp của #1997; không thêm mục tiêu; vá F03 trong phạm vi G4"}]
+hoan_tac: "tách packet theo ADR-0069 Q3 mục 2"

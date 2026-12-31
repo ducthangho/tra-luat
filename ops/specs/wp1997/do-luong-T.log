@@ -1,0 +1,8 @@
+đích stdout | fd 2 mở riêng  | rc=3 | a mất | JSON trọn | dung=3
+đích stdout | fd 2 đóng      | rc=3 | a mất | JSON trọn | dung=3
+đích stdout | fd 2 gộp       | rc=3 | a mất | JSON đứng đầu, sau đó: DỪNG [3] | dung=3
+đích stdout | fd 2 /dev/full | rc=1 | a mất | JSON trọn | dung=3
+đích tệp    | fd 2 mở riêng  | rc=3 | a mất | JSON trọn | dung=3
+đích tệp    | fd 2 đóng      | rc=3 | a mất | JSON trọn | dung=3
+đích tệp    | fd 2 gộp       | rc=3 | a mất | JSON trọn | dung=3
+đích tệp    | fd 2 /dev/full | rc=1 | a mất | JSON trọn | dung=3

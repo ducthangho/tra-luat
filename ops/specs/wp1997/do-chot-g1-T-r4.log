@@ -1,0 +1,12 @@
+HEAD hỏng                  rc=3 b còn dung=3 [('a', 'khong_do_duoc', 'D8.doc_loi'), ('b', 'giu', 'D8.doc_loi')]
+HEAD hỏng + giu            rc=3 b còn dung=3 [('a', 'khong_do_duoc', 'D8.doc_loi'), ('b', 'giu', 'D8.doc_loi')]
+index hỏng                 rc=3 b còn dung=3 [('a', 'khong_do_duoc', 'D8.doc_loi'), ('b', 'giu', 'D8.doc_loi')]
+index hỏng + giu           rc=0 b mất dung=None [('a', 'giu', 'D8.giu'), ('b', 'da_lam', None)]
+tag chú thích trỏ tree     rc=3 b còn dung=3 [('a', 'khong_do_duoc', 'D8.doc_loi'), ('b', 'giu', 'D8.doc_loi')]
+tag chú thích trỏ tree + giu rc=0 b mất dung=None [('a', 'giu', 'D8.giu'), ('b', 'da_lam', None)]
+nhánh thiếu đối tượng      rc=0 b mất dung=None [('a', 'giu', 'D8.neo'), ('b', 'da_lam', None)]
+dấu Issue hỏng             rc=0 b mất dung=None [('a', 'khong_do_duoc', 'D8.dau'), ('b', 'da_lam', None)]
+mục chờ mất .git           rc=0 b mất dung=None [('a', 'khong_do_duoc', 'D8.cho_xoa'), ('b', 'da_lam', None)]
+worktree bị khoá           rc=4 b mất dung=None [('a', 'loi', 'D8.doi_ten'), ('b', 'da_lam', None)]
+khoá + tệp biên nhận hỏng  rc=ném IsADirectoryError b mất dung=None không biên nhận
+HEAD + tệp biên nhận hỏng  rc=ném IsADirectoryError b còn dung=None không biên nhận

@@ -1,0 +1,8 @@
+đích stdout | fd 2 mở riêng  | rc=3 | a mất | không có JSON đứng đầu: '' | dung=None
+đích stdout | fd 2 đóng      | rc=3 | a mất | không có JSON đứng đầu: 'DỪNG [3]' | dung=None
+đích stdout | fd 2 gộp       | rc=3 | a mất | không có JSON đứng đầu: 'DỪNG [3]' | dung=None
+đích stdout | fd 2 /dev/full | rc=1 | a mất | không có JSON đứng đầu: '' | dung=None
+đích tệp    | fd 2 mở riêng  | rc=3 | a mất | không có JSON đứng đầu: '' | dung=None
+đích tệp    | fd 2 đóng      | rc=3 | a mất | không có JSON đứng đầu: '' | dung=None
+đích tệp    | fd 2 gộp       | rc=3 | a mất | không có JSON đứng đầu: '' | dung=None
+đích tệp    | fd 2 /dev/full | rc=1 | a mất | không có JSON đứng đầu: '' | dung=None

@@ -52,7 +52,7 @@ import tempfile
 import time
 import unicodedata
 from collections import namedtuple
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path, PurePosixPath
 
 from launcher import ky_ban_ghi_luot
@@ -89,9 +89,10 @@ RC_MOI_TRUONG = 10
 RC_BIEN_NHAN = 11
 RC_GATE = 12
 
-PROVIDER_FAMILIES = {"claude": "claude", "codex": "openai", "google_antigravity": None}
+PROVIDER_FAMILIES = {"claude": "claude", "codex": "openai", "google_antigravity": None, "deepseek": "deepseek"}
 PROVIDERS = tuple(PROVIDER_FAMILIES)
 MODEL_FAMILIES = ("claude", "openai", "gemini")
+REVIEWER_DEEPSEEK = {"google_antigravity": ("machine/local", "cross_approved"), "codex": ("machine", "cross_approved")}  # ADR-0071 điều f: provider → (vận chuyển, assurance_target); giống hệt `ops/lease_publish.py`
 RUNTIME_CAPABILITIES = {
     "claude": {"claude_code": ("machine/local",)},
     # machine/local là cách khai legacy của Codex CLI/Desktop; service chỉ nhận machine.
@@ -99,7 +100,14 @@ RUNTIME_CAPABILITIES = {
               "codex_desktop": ("machine", "machine/local"),
               "codex_service": ("machine",)},
     "google_antigravity": {"antigravity": ("machine/local",)},
+    "deepseek": {"api_ban_va": ("machine",)},
 }
+
+
+def _ho_sai(provider, family):
+    """#1899: họ model không hợp provider. `MODEL_FAMILIES` chỉ là tập họ Antigravity phục vụ được, không gồm `deepseek`."""
+    co_dinh = PROVIDER_FAMILIES.get(provider)
+    return family != co_dinh if co_dinh else family not in MODEL_FAMILIES
 
 
 def _identity(provider, model_family=None, surface=None, transport=None):
@@ -110,12 +118,10 @@ def _identity(provider, model_family=None, surface=None, transport=None):
     transport = transport.strip() if isinstance(transport, str) else transport
     if surface == "" or transport == "":
         _die(RC_ARG, "execution_surface/transport đã khai không được rỗng")
-    if provider == "google_antigravity" and not all((family, surface, transport)):
-        _die(RC_ARG, "google_antigravity cần model_family, execution_surface và transport")
+    if provider in ("google_antigravity", "deepseek") and not all((family, surface, transport)):
+        _die(RC_ARG, f"{provider} cần model_family, execution_surface và transport")
     family = family or PROVIDER_FAMILIES[provider]
-    if family not in MODEL_FAMILIES:
-        _die(RC_ARG, f"model_family phải thuộc {MODEL_FAMILIES}")
-    if provider != "google_antigravity" and family != PROVIDER_FAMILIES[provider]:
+    if _ho_sai(provider, family):
         _die(RC_ARG, f"{provider} không thể khai model_family={family!r}")
     capabilities = RUNTIME_CAPABILITIES[provider]
     if surface is not None and surface not in capabilities:
@@ -655,6 +661,19 @@ def _state_path(state_dir: Path, packet: int) -> Path:
     return state_dir / f"wp{packet}.json"
 
 
+def _ds_hop_le(st: dict) -> bool:
+    """#1899 (ADR-0071): MỌI trường danh tính của state được đọc, không chỉ `executor`. Có `deepseek` ở đâu thì nó phải là executor đủ bộ bốn
+    và mọi chỗ ghi reviewer là CÙNG một provider của `REVIEWER_DEEPSEEK`, đúng bề mặt, vận chuyển và assurance; không có thì luôn đạt. Không phụ thuộc `luat_adr0054`."""
+    nc = st["ngu_canh_lease"] if type(st.get("ngu_canh_lease")) is dict else {}
+    ex, rv = ([st[vai], st.get(f"{vai}_identity"), nc.get(vai)] for vai in ("executor", "reviewer"))
+    co = lambda x: "deepseek" in json.dumps(x, ensure_ascii=False).casefold()  # noqa: E731
+    bo_bon = {"provider": "deepseek", "model_family": "deepseek", "execution_surface": "api_ban_va", "transport": "machine"}
+    chua = st.get("state") == "awaiting_lease" and not nc  # chưa ghi lease; mọi chỗ khác thiếu là hỏng
+    return not co([ex, rv]) or (ex[:2] == ["deepseek", bo_bon] and not co(rv) and (chua or ex[2] == bo_bon) and rv[0] in REVIEWER_DEEPSEEK
+                                and (chua or nc.get("assurance_target") == REVIEWER_DEEPSEEK[rv[0]][1]) and all(type(x) is dict and x.get("provider") == rv[0]
+                                    and x.get("transport") == REVIEWER_DEEPSEEK[rv[0]][0] and x.get("execution_surface") in RUNTIME_CAPABILITIES[rv[0]] for x in (rv[1:2] if chua else rv[1:])))
+
+
 def _load(state_dir: Path, packet: int) -> dict:
     p = _state_path(state_dir, packet)
     tx = globals().get("_1174_TRANSACTION")
@@ -672,6 +691,8 @@ def _load(state_dir: Path, packet: int) -> dict:
             identity = st.get(f"{role}_identity")
             if identity is not None and (type(identity) is not dict or role == "reviewer" and st["reviewer"] == "codex" and identity.get("model_family", PROVIDER_FAMILIES["codex"]) != "openai"):
                 raise ValueError(f"{role}_identity")
+        if not _ds_hop_le(st):
+            raise ValueError("deepseek sai vai, sai bộ bốn hoặc thiếu ngữ cảnh lease (ADR-0071)")
         if tx is None and _1174_same_family(st):
             _die(RC_PROVIDER, "source same-family policy required before load")
         can_duoi = _la_codex(st) * sum(r.get("provider") == st["reviewer"] for r in st["reviews"])
@@ -796,6 +817,10 @@ def _tieu_thu_comment_id(st: dict, comment_id: str | None, cho: str) -> dict:
 def cmd_init(a, state_dir: Path) -> int:
     if min(a.review_rounds_limit, a.codex_review_calls_limit) <= 0:  # #775 M1
         _die(RC_ARG, "--review-rounds-limit/--codex-review-calls-limit phải là số nguyên DƯƠNG")
+    if a.reviewer == "deepseek" or a.executor == "deepseek" and a.reviewer not in REVIEWER_DEEPSEEK:
+        _die(RC_PROVIDER, f"deepseek chỉ giữ vai executor, và reviewer của nó phải là {' hoặc '.join(REVIEWER_DEEPSEEK)} (ADR-0071)")
+    if a.executor == "deepseek" and not (a.reviewer_execution_surface and (a.reviewer_transport or "").strip() == REVIEWER_DEEPSEEK[a.reviewer][0]):
+        _die(RC_ARG, f"reviewer {a.reviewer} của executor deepseek cần reviewer_execution_surface và reviewer_transport: {REVIEWER_DEEPSEEK[a.reviewer][0]}")
     executor_identity = _identity(a.executor, a.executor_model_family,
                                   a.executor_execution_surface, a.executor_transport)
     reviewer_identity = _identity(a.reviewer, a.reviewer_model_family,
@@ -998,6 +1023,8 @@ def cmd_record_lease(a, state_dir: Path) -> int:
              f"Ghi đè lease của một packet đang chạy là hồi sinh một lượt đã cạn.")
     if moi_co:
         return _record_lease_ref(a, state_dir, st)
+    if st["executor"] == "deepseek":
+        _die(RC_GUARD, "executor deepseek phải ghi lease bằng --lease-ref: đường này không đọc điều kiện của ADR-0071")
     # Dựng ứng viên rồi đưa qua ĐÚNG hàm kiểm chung. Không tự kiểm ở đây nữa —
     # hai chỗ tự kiểm rời nhau CHÍNH LÀ finding `partial-lease-authority-bypass`.
     lease = _kiem_luoc_do_lease(
@@ -1021,10 +1048,45 @@ def cmd_record_lease(a, state_dir: Path) -> int:
     return RC_OK
 
 
+def _kiem_sua_sau_approve(st, head):
+    # Chỉ record-review trên đường thường. Không suy lane từ riêng cờ ADR-0054.
+    cam = ("moc_connector", "quyet_dinh_p3", "pending_sha", "bien_nhan_approve",
+           "human_acceptance", "scoped_review", "mo_lai_tu", "checkpoint_day")
+    if (globals().get("_1174_TRANSACTION") is not None or _pending_human_lane(st)
+            or st.keys() & {"enrollment_id", "binding_sha256", "adoption", "state_revision"}
+            or any(st.get(k) is not None for k in cam)
+            or any(e.get("event") == "accept" for e in st["history"])):
+        _die(RC_STATE, "không mở sửa trên lane scoped, pending hoặc human")
+    n = st["attempts_used"]
+    r = st["reviews"][-1] if st["reviews"] else {}
+    last = st["history"][-1] if st["history"] else {}
+    anchor = st.get("attempt_anchor")
+    if (not anchor or anchor["attempt"] != n or anchor["consumed"]
+            or last.get("event") != "record_review" or last.get("finding_ids") != r.get("finding_ids")
+            or type(r.get("finding_ids")) is not list):
+        _die(RC_STATE, "neo lượt hoặc lịch sử không khớp review cuối")
+    if (st["state"] != "accepted" or n <= 0 or r.get("attempt") != n
+            or not isinstance(st.get("reviewer"), str) or st["reviewer"] not in PROVIDERS
+            or r.get("provider") != st["reviewer"] or r.get("verdict") != "approve"
+            or last.get("verdict") != "approve" or last.get("reviewed_sha") != head
+            or head != st.get("accepted_sha") or head != st["reviewing_head_sha"]
+            or head != r.get("reviewed_sha")):
+        _die(RC_STATE, "thiếu approve đúng lượt và đúng head")
+    # Không sửa sổ cũ để đánh dấu đã dùng. Nếu còn chứng cứ có thể phát lại
+    # cho reviewing, không thể mở lượt mới an toàn.
+    if any(not call["da_dung"] and call["head"] != head for call in st["codex_calls"]):
+        _die(RC_STATE, "còn lời gọi chưa dùng từ lượt trước")
+    if any(p["for"] == "reviewing" and p["consumed_by"] is None for p in st["posts"].values()):
+        _die(RC_STATE, "còn post reviewing chưa dùng từ lượt trước")
+
+
 def cmd_begin_attempt(a, state_dir: Path) -> int:
     st = _load(state_dir, a.packet)
     # Lượt đầu đi từ 'leased'; lượt rework đi từ 'running' sau changes_requested.
-    if st["state"] not in ("leased", "running"):
+    sua = getattr(a, "sua_sau_approve", None)
+    if sua:
+        _kiem_sua_sau_approve(st, sua)
+    elif st["state"] not in ("leased", "running"):
         _die(RC_STATE, f"không mở được lượt từ state {st['state']!r}")
     # FAIL-CLOSED, không fail-open. Bản trước kiểm hạn CHỈ khi `lease` có mặt
     # (`if lease and lease.get("expires_utc")`), nên state thiếu `lease` bỏ qua
@@ -1049,7 +1111,12 @@ def cmd_begin_attempt(a, state_dir: Path) -> int:
             RC_PROVIDER,
             f"provider {a.provider!r} không phải executor của packet này ({st['executor']!r})",
         )
-    _check_runtime_identity(a, st, "executor")
+    try:
+        _check_runtime_identity(a, st, "executor")
+    except SystemExit as ex:
+        if sua and ex.code == RC_ARG:
+            raise SystemExit(RC_PROVIDER) from None
+        raise
     # Một lượt ĐANG MỞ thì không mở thêm được. Thiếu chốt này, gõ `begin-attempt`
     # bốn lần liên tiếp sẽ đốt sạch trần dù chưa lượt nào chạy xong — trần bị
     # tiêu bởi thao tác lặp, không phải bởi công việc thật.
@@ -1064,6 +1131,14 @@ def cmd_begin_attempt(a, state_dir: Path) -> int:
     anh = _kiem_anh_moi_truong(getattr(a, "bang_chung_moi_truong", None)
                                or os.environ.get(BIEN_BANG_CHUNG), can_sach=True)
     _xet_dung(state_dir, st, "begin-attempt")  # I4: sau khi mọi đầu vào đã được xác thực
+    extra = {}
+    if sua:
+        if st["review_rounds_used"] >= st["review_rounds_limit"]:
+            _die(RC_TRAN, "mở sửa cần thêm vòng review")
+        if _la_codex(st) and st["codex_review_calls_used"] >= st["codex_review_calls_limit"]:
+            _die(RC_TRAN, "mở sửa cần thêm lời gọi Codex")
+        extra = dict(attempt_truoc=st["attempts_used"], sha_da_duyet=sua, kiem_do=a.kiem_do, rc_do=a.rc_do)
+        st["accepted_sha"] = None
     st["attempts_used"] += 1
     st["state"] = "running"
     st["attempt_open"] = True
@@ -1073,7 +1148,7 @@ def cmd_begin_attempt(a, state_dir: Path) -> int:
     st["attempt_anchor"] = {"attempt": st["attempts_used"], "nonce": secrets.token_hex(16),
                             "consumed": False, "opened_at": time.time()}
     st["history"].append({"event": "begin_attempt", "attempt": st["attempts_used"],
-                          "nen": anh["he_dieu_hanh"]})
+                          "nen": anh["he_dieu_hanh"], **extra})
     _save(state_dir, st)
     print(f"bắt đầu lượt {st['attempts_used']}/{st['attempts_limit']} — "
           f"nonce={st['attempt_anchor']['nonce']} — state {st['state']}")
@@ -1326,6 +1401,8 @@ def cmd_transition(a, state_dir: Path) -> int:
             _die(RC_TRACE, "vào 'reviewing' phải khai --head-sha (exact head đưa ra review)")
         if not SHA_RE.match(a.head_sha):
             _die(RC_TRACE, f"--head-sha {a.head_sha!r} phải là git oid 40 ký tự hex thường")
+        if any(e.get("event") == "begin_attempt" and e.get("sha_da_duyet") == a.head_sha for e in st["history"]):
+            _die(RC_TRACE, "phải review trên head mới sau khi mở sửa")
     so = _tieu_thu_comment_id(st, a.comment_id, a.to)
     so["consumed_by"] = a.to
     truoc = st["state"]
@@ -1715,8 +1792,8 @@ def _doc_nguon_protocol(root: Path) -> list[str]:
 # Chữ của luật ở protocol, KHÔNG chép vào đây. Mỗi đơn vị có một ĐỊA CHỈ (băm đường tiêu đề của mục chứa nó + thứ tự
 # khối trong mục, 0 = trọn mục) và một băm trên BYTE THÔ của tệp. Không chuẩn hoá: chỉ dòng RỖNG (0 byte) là biên.
 INV_KHOA_PROTOCOL = (  # (nhãn, băm đường tiêu đề, thứ tự, băm byte của đơn vị)
-    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "987f952747e26847a5a8e39dd82bf09da72d508dd3e03cef3bfdd42db4e381c5"),
-    ("K02", "378875000caedbfb13ee65bb8c5eae1786e3905b7deaf58b14350200595ccfa7", 3, "e67103c29f0a0fea824a4089291008044aad3ed9e8bc93b8fbaa5fa0398dad0a"),
+    ("K01", "b1bf0e6593f0ee411de10da15913f372e31eae598f0667f5a0b614ceb84b8274", 0, "ab6d8d4926cf58fdc4a13ad7cbcc8e969113ff863a879bae579cf7aa447d3cd4"),
+    ("K02", "378875000caedbfb13ee65bb8c5eae1786e3905b7deaf58b14350200595ccfa7", 3, "c53d2b1ef34cfb642fca769ae2016f442120df9886b365b93050a9989df352f0"),
     ("K03", "919d5bc058fbba64ee8f10647c2b201de7f7aec4b78db5b24e8b694ce1d01d83", 0, "22716893ace46188ae892ee1f58ac2acad8bdd731dbaaeeafed9bc9f2d5b71df"),
     ("K04", "1ffd90f8e0a0a65de259727b151c9629b38fa20bf1e6fc00266eb81addeb7206", 12, "6faf0af7b34cd8e8a5b4033a3efbd6c5b8a003d68e624e5e9290b4b289a1ee73"),
     ("K05", "a269e3af7b2d36a8183d16c912c5ddbcfae33e923d3b2d45cbd888b59b362b70", 8, "31820977356049aac3c810dbf26933fd93ee491e9f3bfda0ad875a81289776b9"),
@@ -2566,7 +2643,7 @@ HANG_LOP = ("P0", "P1", "P2", "P3")
 CHECK_BAT_BUOC = tuple((".github/workflows/ci.yml", f"{j} (ubuntu-latest)") for j in ("gate", "gate-cong-cu-gop", "gate-ops", "gate-packet-loop", "gate-registry"))
 BOT_LEASE, RC_DANG_GIU_LEASE = "github-actions[bot]", 11  # `ops/lease_publish.py::RC_DANG_GIU` — `ai-dang-giu` có người giữ
 CANON = ("ops/lease_publish.py", "ops/bien_nhan_v2.py", ".claude/dev/launcher.py", "AGENTS.md", "docs/PROTOCOL_DA_PHIEN.md")  # validator + nguồn nó đọc
-HO_CANON = {"claude": "claude", "openai": "gpt", "gemini": "gemini"}  # MODEL_FAMILIES → `bien_nhan_v2.HO_MODEL_CHO_PHEP`
+HO_CANON = {"claude": "claude", "openai": "gpt", "gemini": "gemini", "deepseek": "deepseek"}  # họ LEASE KHAI → `bien_nhan_v2.HO_MODEL_CHO_PHEP`; `ops/deepseek_ban_va.py goi` đọc ĐÚNG dòng này
 REPO_RE = re.compile(r"https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/issues/([0-9]+)#issuecomment-[0-9]{1,30}\Z")
 KHOA_NGU_CANH = ("lease_id", "lease_ref", "lease_oid", "lease_path", "repo", "branch", "generation", "spec_hash", "assurance_target",
                  "executor", "reviewer", "required_checks")
@@ -2731,7 +2808,7 @@ def _nc_hop_le(nc) -> bool:
             and type(nc["lease_oid"]) is str and bool(SHA_RE.match(nc["lease_oid"])) and type(nc["repo"]) is str
             and bool(re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", nc["repo"]))
             and all(type(nc[v]) is dict and set(nc[v]) == {"provider", "model_family", "execution_surface", "transport"}
-                    and nc[v]["provider"] in PROVIDERS and nc[v]["model_family"] in MODEL_FAMILIES
+                    and nc[v]["provider"] in PROVIDERS and nc[v]["model_family"] in (*HO_CANON,)  # mọi họ lọt đây đều tra được ở `HO_CANON`; vai và ghép cặp của deepseek: `_ds_hop_le`
                     and (nc[v]["execution_surface"] is None or type(nc[v]["execution_surface"]) is str
                          and nc[v]["execution_surface"] in RUNTIME_CAPABILITIES[nc[v]["provider"]])
                     and (nc[v]["transport"] is None or type(nc[v]["transport"]) is str
@@ -3071,7 +3148,128 @@ def _doc_connector(duong: str, repo: str, pr: int, head: str, p0p2: list | None 
     return p3, {k: max((x["id"] for x in v), default=None) for k, v in ep.items()}
 
 
-def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",)) -> dict:
+_GOI_Y_RUN_MOI = "cần đẩy commit mới hoặc đóng rồi mở lại PR để sinh lượt CI PR mới (Re-run không đổi created_at)"
+_NHANH_RE, _RETARGET_EV = re.compile(r"^[A-Za-z0-9._/-]+\Z"), ("base_ref_changed", "automatic_base_change_succeeded")
+
+
+def _ten_nhanh_hop_le(ten) -> bool:
+    return (type(ten) is str and _NHANH_RE.fullmatch(ten) is not None and not ten.startswith("/") and not ten.endswith("/")
+            and "//" not in ten and ".." not in ten and "@{" not in ten and not ten.endswith(".lock") and "." not in ten.split("/"))
+
+
+def _duong_dan_wf_hop_le(wf) -> bool:
+    return (type(wf) is str and bool(wf) and wf[0] not in "-/" and "\\" not in wf and "\x00" not in wf
+            and not any(p in ("", ".", "..") for p in wf.split("/")))
+
+
+def _doc_luc_utc(s, nhan: str) -> str:
+    if type(s) is not str or not VL_LUC_RE.fullmatch(s): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: {nhan}: thời điểm phải là UTC YYYY-MM-DDTHH:MM:SSZ")
+    try: datetime.fromisoformat(s[:-1])
+    except ValueError: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: {nhan}: thời điểm không có thật ({s!r})")
+    return s
+
+
+def _ngu_canh_pr_merge(a, lease: dict, h: str) -> dict:
+    """#2156: đọc và kiểm ngữ cảnh PR + lịch sử pulls/events ĐÚNG MỘT LẦN cho cả K2 và K2b."""
+    target_branch = lease["target_branch_neu_land"] if "target_branch_neu_land" in lease else "master"
+    if not _ten_nhanh_hop_le(target_branch): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: target_branch_neu_land tên nhánh không hợp lệ: {target_branch!r}")
+    lease_branch = lease["branch"] if "branch" in lease else None
+    if lease_branch is not None and not _ten_nhanh_hop_le(lease_branch): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: lease.branch tên nhánh không hợp lệ: {lease_branch!r}")
+    d = _doc_json(a.pr_lich_su, RC_GATE)[0]
+    if type(d) is not dict or set(d) != {"repo", "pr", "head_branch", "pulls", "events"}:
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su phải có đúng tập khoá repo, pr, head_branch, pulls, events")
+    if d["repo"] != a.repo or type(d["pr"]) is not int or d["pr"] != a.pr: _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su lệch repo hoặc số PR")
+    if not _ten_nhanh_hop_le(d["head_branch"]): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: --pr-lich-su head_branch tên nhánh không hợp lệ: {d['head_branch']!r}")
+    if lease_branch is not None and d["head_branch"] != lease_branch: _die(RC_GATE, f"--pr-lich-su head_branch {d['head_branch']!r} ≠ lease.branch {lease_branch!r}")
+    pulls, so_pr = _trang_du(d["pulls"], "items", "--pr-lich-su pulls"), set()
+    for q in pulls:
+        if (not isinstance(q, dict) or type(q.get("number")) is not int or q["number"] <= 0 or q["number"] in so_pr
+                or q.get("state") not in ("open", "closed") or type(q.get("url")) is not str
+                or not isinstance(q.get("head"), dict) or not isinstance(q.get("base"), dict)):
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su pulls có mục sai lược đồ hoặc trùng number")
+        so_pr.add(q["number"])
+        t_cr = _doc_luc_utc(q.get("created_at"), "--pr-lich-su pulls.created_at")
+        if q["state"] == "closed" and _doc_luc_utc(q.get("closed_at"), "--pr-lich-su pulls.closed_at") < t_cr:
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su pulls có closed_at sớm hơn created_at")
+    open_prs = [q for q in pulls if q["state"] == "open"]
+    if len(open_prs) != 1: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: nhánh {d['head_branch']} có {len(open_prs)} PR đang mở (phải đúng 1)")
+    q0 = open_prs[0]
+    if not (q0["number"] == a.pr and q0["url"] == f"{API_GH}{a.repo}/pulls/{a.pr}" and q0["head"].get("ref") == d["head_branch"]
+            and q0["head"].get("sha") == h and isinstance(q0["head"].get("repo"), dict) and q0["head"]["repo"].get("full_name") == a.repo
+            and q0["base"].get("ref") == target_branch and isinstance(q0["base"].get("repo"), dict)
+            and q0["base"]["repo"].get("full_name") == a.repo and type(q0["base"].get("sha")) is str and SHA_RE.fullmatch(q0["base"]["sha"])):
+        _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: PR mở trong --pr-lich-su không khớp PR #{a.pr} / head / target_branch / kho")
+    other_closed = [_doc_luc_utc(q.get("closed_at"), "--pr-lich-su other.closed_at") for q in pulls if q["number"] != a.pr]
+    events, retarget = _trang_du(d["events"], "items", "--pr-lich-su events"), []
+    for e in events:
+        if not isinstance(e, dict) or type(e.get("id")) is not int or e["id"] <= 0 or type(e.get("event")) is not str or not e["event"]:
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: --pr-lich-su events có mục sai lược đồ")
+        t_ev = _doc_luc_utc(e.get("created_at"), "--pr-lich-su events.created_at")
+        if e["event"] in _RETARGET_EV: retarget.append(t_ev)
+    return {"pr": a.pr, "head": h, "head_branch": d["head_branch"], "target_branch": target_branch,
+            "pr_created_at": q0["created_at"], "other_closed_times": other_closed, "retarget_times": retarget}
+
+
+def _kiem_schema_runs_pr(runs: list) -> None:
+    """#2156 + #813 M5: xác thực lược đồ trường PR trên mọi run TRƯỚC khi lọc."""
+    for r in runs:
+        if type(r.get("event")) is not str or not r["event"]: _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: workflow_runs: mọi run phải có event chuỗi khác rỗng")
+        if r["event"] != "pull_request": continue
+        hr, prs = r.get("head_repository"), r.get("pull_requests")
+        if (type(r.get("head_branch")) is not str or not r["head_branch"]
+                or (hr is not None and not (isinstance(hr, dict) and type(hr.get("full_name")) is str)) or type(prs) is not list):
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: workflow_runs: run pull_request sai head_branch/head_repository/pull_requests")
+        _doc_luc_utc(r.get("created_at"), "workflow_runs.created_at")
+        for p in prs:
+            hd, bs = (p.get("head"), p.get("base")) if isinstance(p, dict) else (None, None)
+            if (not isinstance(p, dict) or type(p.get("number")) is not int or p["number"] <= 0 or type(p.get("url")) is not str
+                    or not isinstance(hd, dict) or type(hd.get("ref")) is not str or type(hd.get("sha")) is not str
+                    or (hd.get("repo") is not None and not (isinstance(hd.get("repo"), dict) and type(hd["repo"].get("url")) is str))
+                    or not isinstance(bs, dict) or type(bs.get("ref")) is not str or type(bs.get("sha")) is not str
+                    or not (isinstance(bs.get("repo"), dict) and type(bs["repo"].get("url")) is str)):
+                _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: workflow_runs: phần tử pull_requests sai lược đồ")
+
+
+def _khop_pr_run(r: dict, repo: str, pr_ctx: dict) -> bool:
+    """#2156: bộ lọc chung cho cả K2 và K2b."""
+    repo_url, hr, prs = f"{API_GH}{repo}", r.get("head_repository"), r.get("pull_requests")
+    if (r.get("event") != "pull_request" or not (isinstance(hr, dict) and hr.get("full_name") == repo)
+            or r.get("head_branch") != pr_ctx["head_branch"] or type(prs) is not list or len(prs) != 1):
+        return False
+    p = prs[0]
+    hd, bs = (p.get("head"), p.get("base")) if isinstance(p, dict) else (None, None)
+    return (isinstance(p, dict) and p.get("number") == pr_ctx["pr"] and p.get("url") == f"{repo_url}/pulls/{pr_ctx['pr']}"
+            and isinstance(hd, dict) and hd.get("sha") == pr_ctx["head"] and hd.get("ref") == pr_ctx["head_branch"]
+            and isinstance(hd.get("repo"), dict) and hd["repo"].get("url") == repo_url and isinstance(bs, dict)
+            and bs.get("ref") == pr_ctx["target_branch"] and isinstance(bs.get("repo"), dict)
+            and bs["repo"].get("url") == repo_url and type(bs.get("sha")) is str and SHA_RE.fullmatch(bs["sha"]) is not None)
+
+
+def _kiem_phien_ban_wf(root: Path, h: str, wf: str, base_sha: str, target_branch: str) -> None:
+    """#2156: kiểm phiên bản tệp workflow wf theo đúng tip remote M_tip của target_branch (read-only Git)."""
+    if not _duong_dan_wf_hop_le(wf): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: đường dẫn workflow không hợp lệ: {wf!r}")
+    if (0, b"false\n") != _git_do(root, "rev-parse", "--is-shallow-repository"): _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: kho nông không kiểm được phiên bản workflow")
+    ref_dich = f"refs/heads/{target_branch}"
+    xa = _git_do(root, "ls-remote", "--heads", "origin", ref_dich)
+    dong = [x for x in xa[1].splitlines() if x] if xa[0] == 0 else []
+    tach = dong[0].split() if len(dong) == 1 else []
+    m_tip = tach[0].decode("ascii", "replace") if len(tach) == 2 and tach[1] == ref_dich.encode() else ""
+    if not SHA_RE.fullmatch(m_tip): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: không đọc được tip remote {ref_dich}")
+    if _git_do(root, "cat-file", "-e", f"{m_tip}^{{commit}}")[0] != 0:
+        _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: commit remote {m_tip} của {target_branch} chưa có cục bộ — chạy git fetch origin {target_branch}")
+    if _git_do(root, "merge-base", "--is-ancestor", base_sha, m_tip)[0] != 0: _die(RC_GATE, f"{wf}: base.sha {base_sha} của PR không là tổ tiên {target_branch} {m_tip}")
+    lt = _git_do(root, "ls-tree", "-z", m_tip, "--", wf)
+    muc = [x for x in lt[1].split(b"\x00") if x] if lt[0] == 0 else []
+    hdr, _, duong_b = muc[0].partition(b"\t") if len(muc) == 1 else (b"", b"", b"")
+    toks = hdr.split()
+    if not (len(toks) == 3 and toks[0] in (b"100644", b"100755") and toks[1] == b"blob" and duong_b == wf.encode("utf-8")):
+        _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: {wf} tại {m_tip} không phải blob tệp thường")
+    rv = _git_do(root, "rev-list", "-n", "1", "--full-history", f"{h}..{m_tip}", "--", wf)
+    if rv[0] != 0: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: rev-list phiên bản {wf} lỗi")
+    if rv[1].strip(): _die(RC_GATE, f"{wf}: tệp workflow đã đổi trên {target_branch} ({m_tip[:12]}) ngoài tổ tiên của {h[:12]} — cần cập nhật nhánh và chạy lại CI")
+
+
+def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",), pr_ctx: dict | None = None) -> dict:
     """I7 — CI: check bắt buộc = (app, workflow, job); chỉ attempt MỚI NHẤT của run MỚI NHẤT trên head, đúng kho; job của attempt ấy
     trỏ đúng check-run (cùng kho, app, suite), check-run ấy là bản MỚI NHẤT cùng tên trong suite, và luật `kiem-gate` xanh trên nó.
     #813 `mo-lai ci-do` dùng CHÍNH phép chọn ngữ cảnh này với `ket = CI_DO_THAT` (kết luận đỏ, miền đóng) thay cho xanh."""
@@ -3081,6 +3279,7 @@ def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",)) -> dict:
     if not all(type(r.get("path")) is str and type(r.get("head_sha")) is str and isinstance(r.get("repository"), dict)
                and type(r["repository"].get("full_name")) is str for r in runs):  # #813 M5: TRƯỚC lọc — run hỏng không được rơi khỏi bộ lọc
         _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: workflow_runs: mọi run phải có path/head_sha là chuỗi và repository là object có full_name chuỗi")
+    if pr_ctx is not None: _kiem_schema_runs_pr(runs)
     moi_tep = [j for f in a.workflow_jobs for j in _trang_du(_doc_json(f, RC_GATE)[0], "jobs", f"workflow_jobs {f}")]  # đủ trang THEO TỪNG tệp
     jobs = _trang_du({"total_count": len({j["id"] for j in moi_tep}), "jobs": moi_tep}, "jobs", "workflow_jobs (gộp các tệp)")
     if not all(type(j.get("run_id")) is int and type(j.get("run_attempt")) is int and j["run_attempt"] > 0
@@ -3090,10 +3289,18 @@ def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",)) -> dict:
     cr = {r["id"]: r for r in _trang_du(_doc_json(a.check_runs, RC_GATE)[0], "check_runs", "check_runs")}
     for wf in sorted({w for w, _ in nc["required_checks"]}):
         ung = [r for r in runs if r.get("path") == wf and r.get("head_sha") == h and isinstance(r.get("repository"), dict) and r["repository"].get("full_name") == nc["repo"]]
+        if pr_ctx is not None: ung = [r for r in ung if _khop_pr_run(r, nc["repo"], pr_ctx)]
         run = max(ung, key=lambda r: r["id"]) if ung else {}
         suite, ten_bb = run.get("check_suite_id"), [j for w, j in nc["required_checks"] if w == wf]
         if type(suite) is not int or type(run.get("run_attempt")) is not int or run["run_attempt"] < 1:
             _die(RC_GATE, f"VẮNG: không run {wf} nào trên {h} trong {nc['repo']} (hoặc thiếu check_suite_id/run_attempt)")
+        if pr_ctx is not None:
+            t_run = _doc_luc_utc(run.get("created_at"), f"{wf}: run {run['id']} created_at")
+            if t_run < pr_ctx["pr_created_at"]: _die(RC_GATE, f"{wf}: run {run['id']} tạo trước khi mở PR #{pr_ctx['pr']} — {_GOI_Y_RUN_MOI}")
+            if any(t_cl >= t_run for t_cl in pr_ctx["other_closed_times"]): _die(RC_GATE, f"{wf}: run {run['id']} trùng thời gian với PR khác đã đóng trên cùng nhánh — {_GOI_Y_RUN_MOI}")
+            for t_rt in pr_ctx["retarget_times"]:
+                if t_rt >= t_run: _die(RC_GATE, f"{wf}: PR #{pr_ctx['pr']} đổi nhánh đích lúc {t_rt} không trước lúc tạo run {run['id']} — {_GOI_Y_RUN_MOI}")
+            _kiem_phien_ban_wf(Path(a.root), h, wf, run["pull_requests"][0]["base"]["sha"], pr_ctx["target_branch"])
         if run.get("status") != "completed" or run.get("conclusion") not in ket or any(j["run_id"] == run["id"] and j["run_attempt"] > run["run_attempt"] for j in jobs):
             _die(RC_GATE, f"{wf}: run {run['id']} attempt {run['run_attempt']} {nhan} hoặc jobs có attempt mới hơn: {run.get('status')}/{run.get('conclusion')}")
         for ten_j in ten_bb:
@@ -3462,6 +3669,55 @@ def _dong_chu_kho(duong, tho=False) -> list[str]:
     return [x if tho else x.strip() for x in (re.split(r"\r?\n", d["body"]) if tho else d["body"].splitlines())]  # lượt 3 F03: splitlines tách cả \v \f \x85 \u2028…
 
 
+# #1788 MIEN-CONG-K r6 (ops/specs/mien-cong-k-r6.md, D1–D3): dòng `mien_cong: <NEO40> <DS> — <lý do>` của chủ kho miễn mốc của
+# `kiem-merge` (K…) và `kiem-dong-wp` (D…). Miễn KHÔNG bỏ phép đo và KHÔNG in thành "đạt": cổng đo đủ rồi mới áp miễn ở bước cuối.
+MIEN_MA_K = ("K0", "K1", "K2", "K2b", "K3", "K4", "K5", "K6", "K7")
+MIEN_MA_D = ("D1", "D2", "D2b", "D3", "D4", "D5")
+MIEN_SAI_CU_PHAP = "MIỄN: dòng mien_cong sai cú pháp"
+_MIEN_RE = re.compile(r"mien_cong: ([0-9a-f]{40}) (\S+) \u2014 (.*\S.*)\Z")
+
+
+def _doc_mien_cong(duong, neo, hop_le: tuple) -> tuple:
+    """Trả (MIEN: {mã: lý do}, sai: bool). Tác giả không phải chủ kho / không có comment ⇒ ({}, False). Một dòng `mien_cong:` hỏng
+    (kể cả dòng neo SHA khác) ⇒ ({}, True): fail-closed, không miễn gì. Mã của cổng khác bị bỏ qua; dòng neo khác `neo` bị bỏ qua."""
+    if not duong:
+        return {}, False
+    try:
+        dong = _dong_chu_kho(duong)
+    except ValueError:
+        return {}, False
+    mien = {}
+    for x in dong:
+        if not x.startswith("mien_cong:"):
+            continue
+        m = _MIEN_RE.fullmatch(x)
+        ma = m.group(2).split(",") if m else []
+        if not m or len(set(ma)) != len(ma) or not all(c in MIEN_MA_K + MIEN_MA_D for c in ma):
+            return {}, True
+        if m.group(1) == neo:
+            mien.update({c: m.group(3).strip() for c in ma if c in hop_le})
+    return mien, False
+
+
+def _ap_mien(tho: list, mien: dict, sai: bool, phu_thuoc: dict, dat: set) -> tuple:
+    """`tho`: [(mã, dòng THIẾU thô)] theo đúng thứ tự đo. `phu_thuoc`: {mã con: mã cha} của mốc con KHÔNG chạy vì mã cha không đạt.
+    `dat`: mã có chạy và đạt. Trả (thieu, dong_in, dung). Không MIỄN hợp lệ và không lỗi cú pháp ⇒ `thieu` đúng như `tho` (hành vi cũ)."""
+    if not mien and not sai:
+        return [d for _, d in tho], [], []
+    tho = tho + [(con, f"{con}: không chạy vì {cha} không đạt") for con, cha in phu_thuoc.items()]
+    thieu, dong_in, dung = [], [], []
+    for ma, d in tho:
+        if ma in mien:
+            dong_in.append(f"  MIỄN  {d} (chủ kho: {mien[ma]})")
+            dung.append(ma)
+        else:
+            thieu.append(d)
+    dong_in += [f"  MIỄN-THỪA  {ma}" for ma in mien if ma in dat]
+    if sai:
+        thieu.append(MIEN_SAI_CU_PHAP)
+    return thieu, dong_in, sorted(set(dung), key=(MIEN_MA_K + MIEN_MA_D).index)
+
+
 # ADR-0063: authoritative spec and human evidence remain separate from model artifacts.
 ADR0062_OID = "1f0941e9bba1d1d517eda4174167b81963c06bd5"
 ADR0062_TIME = "2026-11-04T08:36:24Z"
@@ -3486,6 +3742,10 @@ def _adr0063_landed(root):
     raise ValueError("ADR0063 chưa land với contract đầy đủ trên first-parent master")
 
 
+# #1985 Q5: regex `spec_ref` DUY NHẤT của tệp (nhóm 1 = ref, nhóm 2 = OID40); `_spec_merge` và `_kiem_spec_ref` cùng dùng, không hàm nào viết lại.
+_RE_SPEC_REF = r"(refs/heads/[^\s@:\\]+)@([0-9a-f]{40})"
+
+
 def _spec_merge(root, h, path, lease):
     def blob(oid):
         rc, spec = _git_do(root, "show", f"{oid}:{path}")
@@ -3500,10 +3760,10 @@ def _spec_merge(root, h, path, lease):
     if "spec_sha256_required" in lease and lease["spec_sha256_required"] != lease["spec_hash"]:
         raise ValueError("spec_sha256_required khác spec_hash")
     ref = lease["spec_ref"]
-    m = re.fullmatch(r"refs/heads/[^\s@:\\]+@([0-9a-f]{40})", ref) if isinstance(ref, str) else None
+    m = re.fullmatch(_RE_SPEC_REF, ref) if isinstance(ref, str) else None
     if not m or _git_do(root, "check-ref-format", ref.split("@")[0])[0] or lease.get("spec_path") != path or not path or PurePosixPath(path).is_absolute() or ".." in PurePosixPath(path).parts:
         raise ValueError("spec_ref phải ghim OID40 và spec_path đúng nguồn")
-    spec = blob(m[1])
+    spec = blob(m[2])
     visible, errors = _che_khong_render(spec.decode("utf-8"))
     if errors: raise ValueError("spec Markdown không đóng rào/comment")
     declaration = r'''(?:- )?(?:packet_id: [^\s;'"](?:[^;\r\n]*[^\s;'"])?|revision: [1-9][0-9]*)'''
@@ -3524,7 +3784,8 @@ def _spec_merge(root, h, path, lease):
             values += re.findall(r"(?m)^- packet_id: [^;\n]+; revision: ([0-9]+);", visible)
         headings = re.findall(r"(?m)^# ([A-Za-z0-9_-]+) r([1-9][0-9]*) (?:—|–|-) .+$", visible)
         heading_values = [t[0 if key == "packet_id" else 1] for t in headings]
-        if key == "packet_id" and re.fullmatch(r"wp[0-9]+", lease[key]):
+        # v1.36.71 (#1619) — kiểm kiểu trước khi nhận alias WP1500.
+        if key == "packet_id" and type(lease[key]) is str and re.fullmatch(r"wp[0-9]+", lease[key]):
             # WP1500: alias hiển thị chỉ áp dụng cho H1 của mã WP dạng số.
             alias = lease[key].upper()
             heading_values = [lease[key] if value == alias else value for value in heading_values]
@@ -3651,6 +3912,10 @@ def _b4_che_do(a, h: str) -> str:
     tung_tep = [j for f in a.workflow_jobs for j in _trang_du(_doc_json(f, RC_GATE)[0], "jobs", f"workflow_jobs {f}")]
     jobs = _trang_du({"total_count": len({j["id"] for j in tung_tep}), "jobs": tung_tep}, "jobs", "workflow_jobs (gộp các tệp)")  # như K2: MỘT bản mỗi id qua mọi tệp
     ung = [r for r in runs if r.get("path") == ".github/workflows/ci.yml" and r.get("head_sha") == h and r["repository"].get("full_name") == a.repo]
+    pr_ctx = getattr(a, "_pr_ctx", None)
+    if pr_ctx is None:
+        return "khac"
+    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]
     if not ung:
         return "khac"
     R = max(ung, key=lambda r: r["id"])
@@ -3843,8 +4108,9 @@ def _b4_cong_tac(lop: str, repo: str) -> tuple:
 
 
 def cmd_kiem_merge(a, state_dir: Path) -> int:
-    if not (all(SHA_RE.fullmatch(x) for x in (a.head, a.base)) and re.fullmatch(r"[^/\s]+/[^/\s]+", a.repo)):
-        _die(RC_ARG, "--head/--base phải là SHA 40 hex, --repo dạng chủ/kho")
+    if not (all(SHA_RE.fullmatch(x) for x in (a.head, a.base)) and re.fullmatch(r"[^/\s]+/[^/\s]+", a.repo)
+            and type(a.pr) is int and a.pr >= 1):
+        _die(RC_ARG, "--head/--base phải là SHA 40 hex, --repo dạng chủ/kho, --pr là số nguyên >= 1")
     root, h, thieu, p3 = Path(a.root), a.head, [], []
     try:  # đầu vào YAML hỏng là lỗi ĐỐI SỐ, không phải một điều kiện đỏ
         lease = _yaml_cay(Path(a.lease).read_bytes())
@@ -3874,22 +4140,44 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
         return spec
 
     def k4():
+        # #1695 K4-VERDICT-CO-BAM r4 (3a): hiện diện xét bằng `is not None` — chuỗi rỗng là cờ CÓ khai, không được nuốt thành vắng.
+        co = {x: getattr(a, x, None) is not None for x in ("offline_run_json", "offline_stdout", "offline_ket_qua")}
+        v = sha_v = None
+        id_sai = []
+        if co["offline_ket_qua"]:
+            v, sha_v = _doc_json(a.offline_ket_qua, RC_GATE)   # (3b) ĐÚNG MỘT LẦN: đối tượng và sha256 trên cùng mảng byte
+            _vl_noi_tai(v)  # bản ghi không hợp lệ ⇒ ValueError ⇒ K4 KHÔNG ĐO ĐƯỢC; (3c) gom P3 TRƯỚC mọi kết luận đỏ của đường khác
+            for f in v["findings"]:
+                if f["muc"] == "P3":
+                    if re.fullmatch(r"[A-Za-z0-9_.-]+", f["id"]):
+                        p3.append(("offline", f["id"]))
+                    else:
+                        id_sai.append(f["id"])
         if a.human_audit_comment:
             if spec is None:
                 raise ValueError("K4 human cần K1 hợp lệ")
             _human_merge(a, root, lease, spec, p3)
-        if not (a.offline_run_json or a.offline_stdout):
+        if not any(co.values()):
             if a.human_audit_comment:
                 return
             raise ValueError("thiếu review model hoặc human độc lập")
-        if not (a.offline_run_json and a.offline_stdout):
-            raise ValueError("thiếu cặp --offline-run-json/--offline-stdout")
+        if not (co["offline_run_json"] and (co["offline_stdout"] or co["offline_ket_qua"])):
+            raise ValueError("thiếu cặp --offline-run-json/--offline-stdout (hoặc --offline-run-json/--offline-ket-qua)")
         r = _doc_json(a.offline_run_json, RC_GATE)[0]
-        out = Path(a.offline_stdout).read_bytes()
-        dong = [x for x in out.decode("utf-8").splitlines() if x.strip()]
-        if not (isinstance(r, dict) and r.get("head") == h and r.get("trang_thai") == "xong" and type(r.get("ma_thoat")) is int and r["ma_thoat"] == 0
-                and r.get("stdout_sha256") == hashlib.sha256(out).hexdigest() and dong and dong[-1].strip() == "KET_LUAN: approve"):
-            _die(RC_GATE, "review offline chưa approve đúng head (run.json head/trang_thai/ma_thoat/stdout_sha256 hoặc dòng KET_LUAN)")
+        if not (isinstance(r, dict) and r.get("head") == h and r.get("trang_thai") == "xong" and type(r.get("ma_thoat")) is int and r["ma_thoat"] == 0):
+            _die(RC_GATE, "review offline chưa approve đúng head (run.json head/trang_thai/ma_thoat)")
+        if co["offline_stdout"]:
+            out = Path(a.offline_stdout).read_bytes()
+            dong = [x for x in out.decode("utf-8").splitlines() if x.strip()]
+            if not (dong and dong[-1].strip() == "KET_LUAN: approve" and r.get("stdout_sha256") == hashlib.sha256(out).hexdigest()):
+                _die(RC_GATE, "review offline chưa approve đúng head (run.json head/trang_thai/ma_thoat/stdout_sha256 hoặc dòng KET_LUAN)")
+        if co["offline_ket_qua"]:
+            if id_sai:
+                _die(RC_GATE, f"verdict_lop.v1: id finding P3 sai mẫu [A-Za-z0-9_.-]+: {id_sai!r}")
+            if not (r.get("ket_qua_trang_thai") == "co" and r.get("ket_qua_sha256") == sha_v):
+                _die(RC_GATE, "--offline-ket-qua không khớp run.json (ket_qua_trang_thai phải là co, ket_qua_sha256 phải bằng sha256 tệp)")
+            if not (v.get("packet_id") == lease.get("packet_id") and v.get("doi_tuong") == h and v.get("ket_luan") == "approve"):
+                _die(RC_GATE, "verdict_lop.v1 chưa approve đúng packet/head (packet_id, doi_tuong, ket_luan)")
 
     def k5():
         mo = {f"{k}:{i}" for k, i in p3} | set(a.p3_offline or [])
@@ -3900,14 +4188,25 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
     def k6(spec):
         loai = _phan_loai_windows(root, a.base, h, spec)
         dong = _dong_chu_kho(a.chu_kho_comment) if loai != "not_required" else []
-        if loai == "unknown" and f"windows: {h} not_required" not in dong:
-            _die(RC_GATE, "Windows `unknown` chưa được chủ kho chốt")
+        if loai == "unknown":
+            chot_can = f"windows: {h} required"
+            chot_khong_can = f"windows: {h} not_required"
+            if chot_can in dong and chot_khong_can in dong:
+                _die(RC_GATE, f"Windows `unknown`: hai lời chốt của chủ kho mâu thuẫn `{chot_can}` và `{chot_khong_can}`")
+            if chot_khong_can in dong:
+                return
+            if chot_can not in dong:
+                _die(RC_GATE, f"Windows `unknown` chưa được chủ kho chốt: cần `{chot_can}` hoặc `{chot_khong_can}`")
+            loai = "required"
         if loai == "required" and f"windows: {h} mien" not in dong:
-            w = _doc_json(a.windows_json, RC_GATE)[0] if a.windows_json else {}
-            ts = w.get("tests") if isinstance(w, dict) else None
-            if not (w.get("sha") == h and w.get("os") == "Windows" and isinstance(ts, list) and ts and all(isinstance(x, dict) and type(x.get("id")) is str and x["id"] for x in ts)
-                    and len({x.get("id") for x in ts}) == len(ts) and all(x.get("ket_qua") == "passed" for x in ts)):
-                _die(RC_GATE, "Windows `required`: thiếu lượt ứng viên xanh (sha = head, os Windows, tests khác rỗng, mọi ca passed) hoặc dòng miễn")
+            kiem_windows_json()
+
+    def kiem_windows_json():
+        w = _doc_json(a.windows_json, RC_GATE)[0] if a.windows_json else {}
+        ts = w.get("tests") if isinstance(w, dict) else None
+        if not (w.get("sha") == h and w.get("os") == "Windows" and isinstance(ts, list) and ts and all(isinstance(x, dict) and type(x.get("id")) is str and x["id"] for x in ts)
+                and len({x.get("id") for x in ts}) == len(ts) and all(x.get("ket_qua") == "passed" for x in ts)):
+            _die(RC_GATE, "Windows `required`: thiếu lượt ứng viên xanh (sha = head, os Windows, tests khác rỗng, mọi ca passed) hoặc dòng miễn")
 
     def k7():  # #1120 ADR-0060 M9: run `ci-dot-bien-du.yml` success ĐÚNG H với mọi job của đúng run_id/run_attempt, hoặc dòng miễn của chủ kho
         try:
@@ -3938,15 +4237,36 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
                 return
         _die(RC_GATE, f"không run `{DOT_BIEN_DU_TEP}` nào success tại {h} với mọi job (đúng run_id + run_attempt) success")
 
-    _dk("K0 đầu vào neo", k0, thieu)
-    spec = _dk("K1 hiệu lực M10", k1, thieu)
-    _dk("K2 CI", lambda: _kiem_ci(a, {"required_checks": [list(x) for x in CHECK_BAT_BUOC], "repo": a.repo}, h, state_dir), thieu)
-    p3 += (_dk("K3 connector", lambda: _doc_connector(a.connector, a.repo, a.pr, h), thieu) or ([], None))[0]
-    _dk("K4 review offline", k4, thieu)
-    if not any(x.startswith("K3") for x in thieu):
-        _dk("K5 P3", k5, thieu)
+    # #1788 D2: đọc dòng miễn TRƯỚC mọi mốc; mỗi mốc đo vào bảng THÔ (`tho`, `dat`); quyết định chạy mốc phụ thuộc đọc bảng THÔ và
+    # `mien`, không đọc danh sách THIẾU đã lọc; `phu` ghi mốc con KHÔNG chạy vì mốc cha không đạt. Áp miễn ở bước cuối (`_ap_mien`).
+    mien, sai_mien = _doc_mien_cong(a.chu_kho_comment, h, MIEN_MA_K)
+    tho, dat, phu = [], set(), {}
+
+    def chay(ma: str, ten: str, fn):
+        tam = []
+        kq = _dk(ten, fn, tam)
+        tho.extend((ma, x) for x in tam)
+        if not tam:
+            dat.add(ma)
+        return kq
+
+    def k2():
+        a._pr_ctx = _ngu_canh_pr_merge(a, lease, h)
+        _kiem_ci(a, {"required_checks": [list(x) for x in CHECK_BAT_BUOC], "repo": a.repo}, h, state_dir, pr_ctx=a._pr_ctx)
+
+    chay("K0", "K0 đầu vào neo", k0)
+    spec = chay("K1", "K1 hiệu lực M10", k1)
+    chay("K2", "K2 CI", k2)
+    p3 += (chay("K3", "K3 connector", lambda: _doc_connector(a.connector, a.repo, a.pr, h)) or ([], None))[0]
+    chay("K4", "K4 review offline", k4)
+    if "K3" in dat or "K3" in mien:  # K3 miễn ⇒ K5 vẫn chạy trên --p3-offline (P3 connector "không có", không phải "rỗng đã kiểm")
+        chay("K5", "K5 P3", k5)
+    else:
+        phu["K5"] = "K3"
     if spec is not None:
-        _dk("K6 Windows", lambda: k6(spec), thieu)
+        chay("K6", "K6 Windows", lambda: k6(spec))
+    else:
+        phu["K6"] = "K1"
     ra = []  # dòng chẩn đoán K2b (mục 9): in ra stdout THẬT sau `_dk`, vì `_dk` nuốt stdout của điều kiện
 
     def k2b():  # #1462 B4 mục 4: `du` ⇒ ĐẠT im lặng (B-2); còn lại dừng ở bước đầu khớp, mọi nhánh không đo được ⇒ ĐỎ (B-5)
@@ -3973,15 +4293,29 @@ def cmd_kiem_merge(a, state_dir: Path) -> int:
         if not dat:
             _die(RC_GATE, ly)
 
-    _dk("K7 full_mutant_audit", k7, thieu)
-    if not any(x.startswith("K2 CI") for x in thieu):
-        _dk("K2b làn G5", k2b, thieu)
+    chay("K7", "K7 full_mutant_audit", k7)
+    if "K2" in dat:
+        chay("K2b", "K2b làn G5", k2b)
+    else:
+        phu["K2b"] = "K2"
+    thieu, dong_mien, dung = _ap_mien(tho, mien, sai_mien, phu, dat)
     for x in ra:
         print(x)
+    for x in dong_mien:
+        print(x, file=sys.stderr)
+    if "K3" in dung and "K5" in dat:
+        print("  MIỄN-HỆ-QUẢ  K5: P3 connector không có vì K3 miễn", file=sys.stderr)
+    if "K4" in dung and "K5" in dat and (getattr(a, "offline_ket_qua", None) is not None or a.human_audit_comment is not None):
+        print("  MIỄN-HỆ-QUẢ  K5: P3 từ K4 không chắc đầy đủ vì K4 miễn", file=sys.stderr)   # #1695 (3g)
+    if "K0" in dung:
+        print(f"  CẢNH BÁO  K0 miễn: chưa xác minh GitHub sẽ merge đúng {h}", file=sys.stderr)
     if thieu:
         for x in thieu:
             print(f"  THIẾU  {x}", file=sys.stderr)
         _die(RC_GATE, "CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu " + "; ".join(x.split(":")[0] for x in thieu))
+    if dung:
+        print(f"ĐỦ ĐIỀU KIỆN MERGE (CÓ MIỄN: {','.join(dung)}){' (CÓ MIỄN K0)' if 'K0' in dung else ''} trên {h}")
+        return RC_OK
     print(f"ĐỦ ĐIỀU KIỆN MERGE trên {h}")
     return RC_OK
 
@@ -4090,6 +4424,166 @@ def _d2b_kiem(root: Path, bb: dict) -> list:
     return vp
 
 
+DAU_CONG_D5 = "KIEM_DONG_WP_D5_ADR0070"   # wp1509 r2 H20: dấu nhận diện cổng D5 trên first-parent master
+_D5_KHOA = ("schema", "packet", "dot", "luc_utc", "lenh", "che_do", "ban_ghi_m8", "nha_lease", "muc")
+
+
+def _d5_ap(root: Path, bb: dict):
+    """H20: True/False áp cổng; None = không đo được. Commit ĐẦU TIÊN trên first-parent master mang dấu, so với merge_commit^1."""
+    rc, out = _git_do(root, "log", "--first-parent", "--format=%H", "--reverse", "-S", DAU_CONG_D5,
+                      "refs/remotes/origin/master", "--", ".claude/dev/packet_loop.py")
+    if rc != 0:
+        return None
+    dau = out.decode().split()
+    if not dau:
+        return False   # cổng chưa land trên master của kho này ⇒ packet land trước cổng, không hồi tố (ADR-0070 D13)
+    rc, _ = _git_do(root, "merge-base", "--is-ancestor", dau[0], f"{bb['merge_commit']}^1")
+    return {0: True, 1: False}.get(rc)
+
+
+def _d5_lease_until(root: Path, ref: str, duong: str):
+    rc, b = _git_do(root, "show", f"{ref}:{duong}")
+    if rc != 0:
+        return None, None
+    try:
+        y = _yaml_cay(b)
+    except (ValueError, UnicodeDecodeError):
+        return None, None
+    if not isinstance(y, dict):
+        return None, None
+    try:
+        v = y.get("lease_until") or y.get("lease_expires_at_utc")
+        return y, datetime.strptime(str(v), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (ValueError, OverflowError):
+        return y, None
+
+
+D5_DUNG_SAI_RUT_HAN = timedelta(minutes=20)   # wp1796 H2: tiền lệ rút hạn đặt hạn mới +8…+12 phút sau giờ commit (ops-publish-lease phải còn thấy lease sống)
+
+
+def _d5_ref_giu_tren_may_chu(root: Path, nha: str):
+    """wp1796 H1: `nha` được một nhánh máy chủ hay tag `luu-tru/*` chứa, và ref ấy có TRÊN máy chủ đúng OID cục bộ (`ls-remote`).
+    ADR-0070 D4 xoá nhánh lease ở đợt 2 và giữ commit bằng tag `luu-tru/*`; ref chỉ có trên máy không mở được cổng.
+    True · False · None = KHÔNG ĐO ĐƯỢC (git hay `ls-remote` lỗi, không ref nào khớp) — None cũng làm cổng đỏ."""
+    rc, out = _git_do(root, "for-each-ref", "--contains", nha, "--format=%(objectname) %(refname)",
+                      "refs/remotes/origin/", "refs/tags/luu-tru/")
+    if rc != 0:
+        return None
+    loi = False
+    for dong in out.decode().splitlines():
+        oid, _, ref = dong.partition(" ")
+        if ref.startswith("refs/remotes/origin/"):
+            ref = "refs/heads/" + ref[len("refs/remotes/origin/"):]
+        rc, xa = _git_do(root, "ls-remote", "origin", ref)
+        if rc == 0 and f"{oid}\t{ref}" in xa.decode().splitlines():
+            return True
+        loi = loi or rc != 0
+    return None if loi else False
+
+
+def _d5_nha_that(root: Path, nha: str, lease_cuoi: str):
+    """H21: tại `nha` tệp lease cuối THỰC SỰ được nhả — có `da_bi_thay_the`, hoặc `lease_until` giảm hẳn và không muộn hơn
+    giờ commit + `D5_DUNG_SAI_RUT_HAN` (wp1796 H2), và đã qua lúc đo — giờ commit do người commit tự đặt, nên chỉ nó thì một commit
+    giờ giả ở tương lai nhả được lease còn sống (review mã wp1796 F01). `nha` phải được máy chủ giữ (wp1796 H1). None = không đo được."""
+    giu = _d5_ref_giu_tren_may_chu(root, nha)
+    if giu is not True:
+        return giu
+    duong = f"ops/leases/{lease_cuoi}.yaml"
+    sau, han_sau = _d5_lease_until(root, nha, duong)
+    if isinstance(sau, dict) and isinstance(sau.get("da_bi_thay_the"), str) and sau["da_bi_thay_the"].strip():
+        return True
+    _, han_truoc = _d5_lease_until(root, f"{nha}^1", duong)
+    rc, luc = _git_do(root, "show", "-s", "--format=%cI", nha)
+    if rc != 0 or han_sau is None or han_truoc is None:
+        return False
+    try:
+        luc_commit = datetime.fromisoformat(luc.decode().strip()).astimezone(timezone.utc)
+    except ValueError:
+        return False
+    return han_sau < han_truoc and han_sau <= luc_commit + D5_DUNG_SAI_RUT_HAN and han_sau <= datetime.now(timezone.utc)
+
+
+def _d5_don_rac(root: Path, a, bb: dict, ls: dict, thieu: list) -> None:
+    """wp1509 r2 H20–H21 (ADR-0070 D2, D10, D13): đóng WP cần biên nhận dọn hai đợt `don_rac.v1`."""
+    ap = _d5_ap(root, bb)
+    if ap is None:
+        thieu.append("D5 không đo được điều kiện áp cổng dọn rác (git lỗi)")
+        return
+    if not ap:
+        return
+    tep = getattr(a, "bien_nhan_don", None) or []
+    if not tep:
+        thieu.append("D5 thiếu --bien-nhan-don (ADR-0070 D10)")
+        return
+    so = ls.get("packet_issue")
+    m8 = re.compile(rf"https://github\.com/[^/\s]+/[^/\s]+/issues/{so}#issuecomment-\d+\Z") if type(so) is int else None
+    dot = {1: 0, 2: 0}
+    for t in tep:
+        try:
+            d = json.loads(Path(t).read_bytes().decode("utf-8"), object_pairs_hook=_cam_khoa_trung, parse_constant=_cam_hang_ngoai_json)
+        except (OSError, ValueError, UnicodeDecodeError) as ex:
+            thieu.append(f"D5 biên nhận {t} không đọc được: {type(ex).__name__}")
+            continue
+        if not (isinstance(d, dict) and tuple(d) == _D5_KHOA and d["schema"] == "don_rac.v1" and m8 is not None
+                and d["packet"] == so and type(d["packet"]) is int and d["che_do"] == "ap_dung" and d["dot"] in (1, 2)
+                and type(d["dot"]) is int and isinstance(d["ban_ghi_m8"], str) and m8.fullmatch(d["ban_ghi_m8"])
+                and isinstance(d["muc"], list) and all(isinstance(x, dict) for x in d["muc"])):
+            thieu.append(f"D5 biên nhận {t} sai schema/packet/che_do/ban_ghi_m8")
+            continue
+        chuyen = {x.get("dich") for x in d["muc"] if x.get("trang_thai") == "chuyen_lich"}
+        if any(x.get("trang_thai") == "loi" and x.get("dich") not in chuyen for x in d["muc"]):
+            thieu.append(f"D5 biên nhận {t} có mục loi không kèm chuyen_lich")
+            continue
+        if d["dot"] == 2:
+            nha = (_d5_nha_that(root, d["nha_lease"], str(bb["lease_cuoi"]))
+                   if isinstance(d["nha_lease"], str) and SHA_RE.fullmatch(d["nha_lease"]) else False)
+            if nha is None:
+                thieu.append(f"D5 biên nhận {t}: KHÔNG ĐO ĐƯỢC máy chủ có giữ nha_lease không (git/ls-remote lỗi)")
+                continue
+            if not nha:
+                thieu.append(f"D5 biên nhận {t}: nha_lease không phải commit nhả lease {bb['lease_cuoi']}")
+                continue
+        dot[d["dot"]] += 1
+    if not (dot[1] and dot[2]):
+        thieu.append("D5 thiếu biên nhận đợt 1 hay đợt 2")
+
+
+def _kiem_spec_ref(root: Path, ls: dict) -> str | None:
+    """kiem-dong-wp-spec-ref-4 r2 Q1 (#1985): luật `spec_ref` của bộ thu `ops/kiem_dong_wp_gate.py` (`doc_dac_ta`, `doc_blob`), cùng thứ tự,
+    dừng ở vế hỏng đầu tiên. None = đạt, hoặc lease KHÔNG có khoá `spec_ref` (khác bộ thu, vốn dò đặc tả theo head/lease/master: cổng tay
+    không có head). Chỉ đọc tại OID ghim. Lỗi vận chuyển git (rc âm của `_git_do`, kể cả ValueError/OSError nó đã bắt) ⇒ KHÔNG ĐO ĐƯỢC."""
+    if "spec_ref" not in ls:
+        return None
+    kdd, bam, duong, ref = "KHÔNG ĐO ĐƯỢC", ls.get("spec_hash"), ls.get("spec_path"), ls["spec_ref"]
+    if not (type(bam) is str and re.fullmatch(r"[0-9a-f]{64}", bam)):
+        return f"{kdd}: spec_hash của lease không phải 64 hex thường"
+    if not (type(duong) is str and duong == duong.strip() and "\\" not in duong and not re.search(r"[\x00-\x1f\x7f-\x9f]", duong)
+            and not {"", ".", ".."} & set(duong.split("/"))):
+        return f"{kdd}: spec_path của lease không phải đường dẫn tương đối sạch"
+    m = re.fullmatch(_RE_SPEC_REF, ref) if type(ref) is str else None
+    rc = _git_do(root, "check-ref-format", m[1])[0] if m else 1
+    if rc not in (0, 1):
+        return f"{kdd}: git check-ref-format trả mã {rc}"
+    if rc:
+        return "spec_ref_sai: spec_ref của lease phải là refs/heads/<nhánh>@<OID40>"
+    if ls.get("spec_sha256_required", bam) != bam:
+        return "spec_hash_lech: spec_sha256_required của lease khác spec_hash"
+    rc, loai = _git_do(root, "cat-file", "-t", m[2])
+    if rc != 0 or loai.strip() != b"commit":
+        return f"{kdd}: {m[2]} không phải commit có trong kho (rc {rc})"
+    rc, ra = _git_do(root, "--literal-pathspecs", "ls-tree", "-z", m[2], "--", duong)
+    muc = ra.split(b"\0")[:-1]
+    blob = re.match(rb"(?:100644|100755) blob ([0-9a-f]{40})\t", muc[0]) if rc == 0 and len(muc) == 1 else None
+    if not blob:
+        return f"{kdd}: commit {m[2][:12]} không có đúng một tệp thường {duong} (ls-tree rc {rc})"
+    rc, b = _git_do(root, "cat-file", "blob", blob[1].decode())
+    if rc != 0:
+        return f"{kdd}: git cat-file blob trả mã {rc}"
+    if hashlib.sha256(b).hexdigest() != bam:
+        return "spec_hash_lech: sha256 của đặc tả tại spec_ref khác spec_hash"
+    return None
+
+
 def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
     root, thieu = Path(a.root), []
     hex64, url = re.compile(r"[0-9a-f]{64}\Z"), re.compile(r"https://github\.com/\S+\Z")
@@ -4125,11 +4619,27 @@ def cmd_kiem_dong_wp(a, state_dir: Path) -> int:
         if not (ls.get("lease_id") == bb["lease_cuoi"] and ls.get("packet_id") == bb["packet"] and ls.get("generation") == bb["generation"]
                 and type(ls.get("generation")) is int and het):
             thieu.append("D4 lease: không khớp lease_cuoi/packet/generation hoặc lease_until chưa qua")
+        if (ly_do := _kiem_spec_ref(root, ls)) is not None:  # #1985 Q2: độc lập với phép kiểm lease D4 ở trên
+            thieu.append(f"D4 spec_ref: {ly_do}")
         _d2b(root, bb, thieu)
+        _d5_don_rac(root, a, bb, ls, thieu)
+    # #1788 D3: miễn neo `merge_commit` của biên bản (SHA hợp lệ mới neo được). Mỗi dòng THIẾU mở đầu bằng mã mốc; D1 hỏng ⇒ D2…D5
+    # không chạy (phụ thuộc D1), vào THIẾU riêng từng mốc khi có miễn, trừ mốc được miễn.
+    neo = bb.get("merge_commit") if isinstance(bb.get("merge_commit"), str) and SHA_RE.fullmatch(bb["merge_commit"]) else None
+    mien, sai_mien = _doc_mien_cong(getattr(a, "chu_kho_comment", None), neo, MIEN_MA_D)
+    tho = [(x.split(" ")[0], x) for x in thieu]
+    phu = {c: "D1" for c in MIEN_MA_D[1:]} if sai else {}
+    dat = set() if sai else set(MIEN_MA_D) - {c for c, _ in tho}
+    thieu, dong_mien, dung = _ap_mien(tho, mien, sai_mien, phu, dat)
+    for x in dong_mien:
+        print(x, file=sys.stderr)
     if thieu:
         for x in thieu:
             print(f"  THIẾU  {x}", file=sys.stderr)
         _die(RC_GATE, "CHƯA ĐÓNG ĐƯỢC WP: thiếu " + "; ".join(x.split(" ")[0] for x in thieu))
+    if dung:
+        print(f"ĐÓNG ĐƯỢC WP {bb['packet']} (CÓ MIỄN: {','.join(dung)}) — merge {bb['merge_commit']}")
+        return RC_OK
     print(f"ĐÓNG ĐƯỢC WP {bb['packet']} — merge {bb['merge_commit']}")
     return RC_OK
 
@@ -7391,8 +7901,208 @@ def _1174_win_spawn_job(argv, *, cwd, deadline, env=None, truoc_gan=None, betwee
     return rc
 
 
+# --- #1687 KN-1A1 (ADR-0069 Q5): `kiem-verdict` — bộ kiểm biên nhận `verdict_lop.v1` cục bộ, độc lập.
+# Chỉ đọc tệp người gọi đưa: lượt hiện tại và, từ lượt 2, đúng MỘT tệp lượt liền trước. Không state, không mạng, không K4/sổ/bộ
+# đếm lớp. Không đọc lượt xa hơn: độ phủ, ID hay lớp đối chiếu của tiền nhiệm so với lượt TRƯỚC NÓ, và xuất xứ lớp đóng không
+# finding ở tiền nhiệm, KHÔNG được xác nhận ở đây; tiền nhiệm chỉ được kiểm NỘI TẠI bằng cùng luật cấu trúc và kết luận của Q5.
+VL_KHOA = frozenset("schema packet_id loai luot doi_tuong luc reviewer nguon ket_luan findings bang_lop doi_chieu".split())
+VL_DOI_TUONG = {"ma": re.compile(r"[0-9a-f]{40}"), "dac_ta": re.compile(r"[0-9a-f]{64}"), "ke_hoach": re.compile(r"[0-9a-f]{64}")}
+VL_PACKET_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
+VL_LUC_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
+VL_MUC = ("P0", "P1", "P2", "P3")
+# Nhãn so ở dạng NFC (Q5); phần tử ĐẦU là nhãn duy nhất không đòi finding mang sang.
+VL_NHAN = tuple(unicodedata.normalize("NFC", x) for x in ("ĐÃ VÁ THẬT", "VÁ HỜ", "VÁ SINH LỖI MỚI", "CHƯA VÁ"))
+
+
+def _vl_can(dung, ly_do: str) -> None:
+    if not dung:
+        raise ValueError(ly_do)
+
+
+def _vl_chuoi(x) -> bool:
+    return type(x) is str and bool(x.strip())
+
+
+def _vl_dong(ds, khoa: set, ten: str) -> list:
+    _vl_can(type(ds) is list and all(type(x) is dict and set(x) == khoa for x in ds), f"{ten}: mỗi phần tử phải là object đúng khoá {sorted(khoa)}")
+    return ds
+
+
+def _vl_noi_tai(d) -> set:
+    """Luật cấu trúc + kết luận của Q5 trên MỘT bản ghi (dùng chung cho lượt hiện tại và tiền nhiệm). Trả tập lớp `mo`."""
+    _vl_can(type(d) is dict and set(d) == VL_KHOA, f"tập khoá phải đúng {sorted(VL_KHOA)}")
+    _vl_can(d["schema"] == "verdict_lop.v1", "schema phải là verdict_lop.v1")
+    _vl_can(type(d["packet_id"]) is str and VL_PACKET_RE.fullmatch(d["packet_id"]), "packet_id sai mẫu")
+    _vl_can(type(d["loai"]) is str and d["loai"] in VL_DOI_TUONG, f"loai phải thuộc {sorted(VL_DOI_TUONG)}")
+    _vl_can(type(d["luot"]) is int and d["luot"] >= 1, "luot phải là số nguyên ≥ 1")
+    _vl_can(type(d["doi_tuong"]) is str and VL_DOI_TUONG[d["loai"]].fullmatch(d["doi_tuong"]), "doi_tuong sai độ dài/dạng theo loai")
+    _vl_can(type(d["luc"]) is str and VL_LUC_RE.fullmatch(d["luc"]), "luc phải là UTC YYYY-MM-DDTHH:MM:SSZ")
+    try:  # fromisoformat từ chối giây 60/61 mà strptime(%S) nhận
+        datetime.fromisoformat(d["luc"][:-1])
+    except ValueError:
+        raise ValueError("luc không phải thời điểm có thật") from None
+    r = d["reviewer"]  # chỉ kiểm TRƯỜNG vai trò; danh tính/độc lập của reviewer thuộc quy trình review
+    _vl_can(type(r) is dict and set(r) == {"provider", "model_family"} and all(_vl_chuoi(v) for v in r.values()),
+            "reviewer phải đúng {provider, model_family}, chuỗi có nội dung")
+    _vl_can(_vl_chuoi(d["nguon"]), "nguon phải có nội dung")
+    _vl_can(type(d["ket_luan"]) is str and d["ket_luan"] in ("approve", "changes_requested", "blocked"), "ket_luan ngoài miền")
+    fs = _vl_dong(d["findings"], {"id", "class_slug", "muc"}, "findings")
+    _vl_can(all(_vl_chuoi(f["id"]) and type(f["class_slug"]) is str and SLUG_RE.fullmatch(f["class_slug"])
+                and type(f["muc"]) is str and f["muc"] in VL_MUC for f in fs), "findings: id/class_slug/muc sai")
+    _vl_can(len({f["id"] for f in fs}) == len(fs), "findings: id trùng")
+    lop = {}
+    for f in fs:
+        lop.setdefault(f["class_slug"], []).append(f)
+    bl = _vl_dong(d["bang_lop"], {"class_slug", "finding_ids", "trang_thai", "muc_cao_nhat_con_mo"}, "bang_lop")
+    _vl_can(all(type(x["class_slug"]) is str and SLUG_RE.fullmatch(x["class_slug"]) for x in bl), "bang_lop: class_slug sai mẫu")
+    _vl_can(len({x["class_slug"] for x in bl}) == len(bl), "bang_lop: class_slug trùng")
+    for x in bl:
+        cua, ids = lop.get(x["class_slug"], []), x["finding_ids"]
+        _vl_can(type(ids) is list and all(type(i) is str for i in ids) and len(set(ids)) == len(ids) and set(ids) == {f["id"] for f in cua},
+                f"bang_lop {x['class_slug']}: finding_ids phải đúng tập id của lớp")
+        mong = ("mo", min(f["muc"] for f in cua)) if cua else ("dong", None)
+        _vl_can((x["trang_thai"], x["muc_cao_nhat_con_mo"]) == mong, f"bang_lop {x['class_slug']}: trang_thai/mức phải là {mong}")
+    dc = _vl_dong(d["doi_chieu"], {"finding_id_truoc", "class_slug", "nhan", "bang_chung"}, "doi_chieu")
+    _vl_can(d["luot"] > 1 or not dc, "doi_chieu phải rỗng ở luot 1")
+    _vl_can(all(_vl_chuoi(x["finding_id_truoc"]) and type(x["class_slug"]) is str and SLUG_RE.fullmatch(x["class_slug"])
+                and type(x["nhan"]) is str and unicodedata.normalize("NFC", x["nhan"]) in VL_NHAN and _vl_chuoi(x["bang_chung"]) for x in dc),
+            f"doi_chieu: trường/nhãn/bằng chứng sai (nhãn thuộc {VL_NHAN})")
+    _vl_can(len({x["finding_id_truoc"] for x in dc}) == len(dc), "doi_chieu: finding_id_truoc trùng")
+    theo_id = {f["id"]: f["class_slug"] for f in fs}
+    mang_sang = [x["finding_id_truoc"] for x in dc
+                 if unicodedata.normalize("NFC", x["nhan"]) != VL_NHAN[0] and theo_id.get(x["finding_id_truoc"]) != x["class_slug"]]
+    _vl_can(not mang_sang, f"finding mang sang (nhãn khác {VL_NHAN[0]}) thiếu trong findings cùng id và lớp: {mang_sang}")
+    # Lớp của doi_chieu = lớp có finding ở lượt trước = lớp còn mở ở lượt trước, nên luật này đo được cả trên tiền nhiệm.
+    _vl_can({x["class_slug"] for x in bl} == set(lop) | {x["class_slug"] for x in dc},
+            "bang_lop phải đúng tập lớp có finding hợp lớp của doi_chieu")
+    mo = [x["muc_cao_nhat_con_mo"] for x in bl if x["trang_thai"] == "mo"]
+    _vl_can(d["ket_luan"] != "approve" or all(m == "P3" for m in mo), "approve mà còn lớp mở P0–P2")
+    _vl_can(d["ket_luan"] != "changes_requested" or mo, "changes_requested mà không có lớp mở nào")
+    return {x["class_slug"] for x in bl if x["trang_thai"] == "mo"}
+
+
+def _vl_chuyen(d: dict, t: dict, mo_truoc: set) -> None:
+    """Luật chuyển tiếp giữa lượt hiện tại `d` và tiền nhiệm `t` (cả hai đã qua `_vl_noi_tai`)."""
+    _vl_can((t["packet_id"], t["loai"]) == (d["packet_id"], d["loai"]), "tiền nhiệm khác packet_id/loai")
+    _vl_can(t["luot"] == d["luot"] - 1, "tiền nhiệm không phải lượt ngay trước")
+    _vl_can(t["luc"] < d["luc"], "luc của tiền nhiệm không sớm hơn")
+    _vl_can({x["finding_id_truoc"]: x["class_slug"] for x in d["doi_chieu"]} == {f["id"]: f["class_slug"] for f in t["findings"]},
+            "doi_chieu phải phủ mỗi finding của tiền nhiệm đúng một lần, giữ đúng slug")
+    _vl_can({x["class_slug"] for x in d["bang_lop"]} == {f["class_slug"] for f in d["findings"]} | mo_truoc,
+            "bang_lop phải đúng lớp có finding hợp lớp còn mở ở lượt trước")
+
+
+def cmd_kiem_verdict(a, _state_dir: Path) -> int:
+    if a.tep is None:
+        _die(RC_GATE, "kiem-verdict: thiếu TEP — bản ghi verdict_lop.v1 của lượt hiện tại")
+    hien = _doc_json(a.tep, RC_GATE)[0]
+    co_truoc = a.truoc is not None  # có MẶT tuỳ chọn, tách khỏi nội dung đã parse (JSON null vẫn là có --truoc)
+    vai = "lượt hiện tại"
+    try:
+        _vl_noi_tai(hien)  # kiểm bản ghi hiện tại TRƯỚC khi mở tiền nhiệm
+        if hien["luot"] == 1:
+            _vl_can(not co_truoc, "lượt 1 không nhận --truoc")
+        else:
+            _vl_can(co_truoc, f"luot {hien['luot']} cần --truoc (tệp lượt liền trước cùng loai)")
+            truoc = _doc_json(a.truoc, RC_GATE)[0]
+            vai = "tiền nhiệm"
+            mo_truoc = _vl_noi_tai(truoc)
+            vai = "chuyển tiếp"
+            _vl_chuyen(hien, truoc, mo_truoc)
+    except (ValueError, TypeError, KeyError, AttributeError) as ex:
+        _die(RC_GATE, f"kiem-verdict: {vai}: {ex}")
+    print(f"kiem-verdict HỢP LỆ: {hien['packet_id']} {hien['loai']}-{hien['luot']} ket_luan={hien['ket_luan']}")
+    return RC_OK
+
+
+class _PacketParser(argparse.ArgumentParser):
+    def parse_known_args(self, args=None, namespace=None):
+        if self.get_default("fn") is not cmd_begin_attempt:
+            return super().parse_known_args(args, namespace)
+        # argparse gọi subparser với phần argv sau tên lệnh, trước khi dispatch
+        # sang lane thường hoặc scoped. Các lệnh cũ giữ quy tắc viết tắt cũ.
+        tokens = list(sys.argv[1:] if args is None else args)
+        flags = ("--sua-sau-approve", "--kiem-do", "--rc-do")
+        keys = [s.partition("=")[0] for s in tokens[:tokens.index("--") if "--" in tokens else None]]
+        if not any(k.startswith("--") and any(f.startswith(k) for f in flags) for k in keys):
+            return super().parse_known_args(tokens, namespace)
+        if any(keys.count(f) != 1 for f in flags):
+            self.error("cần đủ ba cờ mở sửa, mỗi cờ đúng một lần")
+        old = self.allow_abbrev
+        try:
+            self.allow_abbrev = False
+            ns, rest = super().parse_known_args(tokens, namespace)
+        finally:
+            self.allow_abbrev = old
+        if not SHA_RE.fullmatch(ns.sua_sau_approve) or ns.sua_sau_approve == "0" * 40:
+            self.error("SHA mở sửa không hợp lệ")
+        if not re.fullmatch(r"-?[1-9][0-9]{0,9}", ns.rc_do) or abs(int(ns.rc_do)) > 4294967295:
+            self.error("mã thoát mở sửa không hợp lệ")
+        ns.rc_do = int(ns.rc_do)
+        return ns, rest
+
+
+_DG_REPO, _DG_PATH, _DG_NAME = "ducthangho/tra-luat", ".github/workflows/ci.yml", "gate"
+_DG_SHA_RE = re.compile(r"[0-9a-f]{40}\Z")
+_DG_PENDING = frozenset({"queued", "requested", "waiting", "pending", "in_progress"})
+_DG_DONE = frozenset({"success", "failure", "cancelled", "skipped", "neutral", "timed_out", "action_required", "stale", "startup_failure"})
+
+
+def cmd_doc_gate(a, _state_dir: Path) -> int:
+    """#2136: đọc chỉ đọc trạng thái và kết luận của đúng lượt gate trên head SHA từ ảnh chụp Actions."""
+    if len(a.head) != 1 or len(a.event) != 1 or len(a.workflow_runs) != 1:
+        _die(RC_ARG, "doc-gate: mỗi cờ --head, --event, --workflow-runs chỉ được truyền đúng 1 lần")
+    head, event, wf_path = a.head[0], a.event[0], a.workflow_runs[0]
+    if not _DG_SHA_RE.fullmatch(head) or head == "0" * 40:
+        _die(RC_ARG, "doc-gate: --head phải là 40 hex thường ASCII khác toàn 0")
+    if event not in ("pull_request", "push"):
+        _die(RC_ARG, "doc-gate: --event chỉ nhận 'pull_request' hoặc 'push'")
+    if not wf_path.strip() or wf_path == "-":
+        _die(RC_ARG, "doc-gate: --workflow-runs không hợp lệ")
+    wr, snap_sha = _doc_json(wf_path, RC_GATE)
+    if type(wr) not in (dict, list):
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: ảnh phải là object hoặc danh sách trang")
+    runs = _trang_du(wr, "workflow_runs", "KHÔNG ĐO ĐƯỢC: doc-gate workflow_runs")
+    for r in runs:
+        if (type(r.get("id")) is not int or r["id"] <= 0
+                or type(r.get("run_attempt")) is not int or r["run_attempt"] <= 0
+                or type(r.get("head_sha")) is not str or not _DG_SHA_RE.fullmatch(r["head_sha"]) or r["head_sha"] == "0" * 40
+                or type(r.get("repository")) is not dict or r["repository"].get("full_name") != _DG_REPO
+                or any(type(r.get(k)) is not str or not r[k].strip() for k in ("path", "name", "event"))):
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: bản ghi workflow_runs thiếu hoặc sai định danh")
+    cung_he = [r for r in runs if r["head_sha"] == head and r["event"] == event]
+    ung = [r for r in cung_he if r["path"] == _DG_PATH or r["name"] == _DG_NAME]
+    if any((r["path"] == _DG_PATH) != (r["name"] == _DG_NAME) for r in ung):
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: mơ hồ cặp path/name trên head và event đích")
+    if event == "push":
+        if any(type(r.get("head_branch")) is not str or not r["head_branch"].strip() for r in ung):
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: thiếu hoặc sai kiểu head_branch trên ứng viên push")
+        ung = [r for r in ung if r.get("head_branch") == "master"]
+    if not ung:
+        _die(RC_GATE, f"VẮNG: doc-gate: không có run gate cho {head} ({event})")
+    run = max(ung, key=lambda x: x["id"])
+    if "status" not in run or "conclusion" not in run or type(run["status"]) is not str:
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: thiếu hoặc sai kiểu status/conclusion")
+    st, kl = run["status"], run["conclusion"]
+    if st in _DG_PENDING:
+        if kl is not None:
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: run chưa xong nhưng conclusion khác null")
+        ket, rc = "pending", RC_GATE
+    elif st == "completed":
+        if type(kl) is not str or kl not in _DG_DONE:
+            _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: conclusion của run completed ngoài miền hợp lệ")
+        ket, rc = ("success", 0) if kl == "success" else ("non_success", RC_GATE)
+    else:
+        _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: doc-gate: status ngoài miền hợp lệ")
+    print(json.dumps({
+        "schema": "gate_readback.v1", "repo": _DG_REPO, "head_sha": head, "event": event,
+        "path": _DG_PATH, "run_id": run["id"], "run_attempt": run["run_attempt"],
+        "status": st, "conclusion": kl, "snapshot_sha256": snap_sha, "result": ket,
+    }, ensure_ascii=False, separators=(",", ":")))
+    return rc
+
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(
+    p = _PacketParser(
         prog="packet_loop.py",
         description=(
             "Cưỡng chế vài stop condition của work packet bằng mã thoát. "
@@ -7447,6 +8157,9 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--transport")
     q.add_argument("--bang-chung-moi-truong",
                    help=f"ảnh launcher doctor --json; thiếu thì đọc ${BIEN_BANG_CHUNG}")
+    q.add_argument("--sua-sau-approve", metavar="H")
+    q.add_argument("--kiem-do", choices=("selftest", "bo-nang"))
+    q.add_argument("--rc-do", metavar="R")
     q.set_defaults(fn=cmd_begin_attempt)
 
     q = sub.add_parser("void-attempt", help="hoàn lượt vì lỗi hạ tầng/quota")
@@ -7607,8 +8320,10 @@ def build_parser() -> argparse.ArgumentParser:
     q.set_defaults(fn=cmd_chu_kho_duyet)
 
     q = sub.add_parser("kiem-merge", help="#1106 ADR-0060: đủ điều kiện bỏ draft/merge trên head H? (K0–K7, không state)")
-    for x in ("--root", "--repo", "--head", "--base", "--spec", "--lease", "--workflow-runs", "--check-runs", "--connector", "--offline-run-json", "--offline-stdout"):
+    for x in ("--root", "--repo", "--head", "--base", "--spec", "--lease", "--workflow-runs", "--check-runs", "--connector", "--pr-lich-su", "--offline-run-json", "--offline-stdout"):
         q.add_argument(x, required=x not in ("--root", "--offline-run-json", "--offline-stdout"), default="." if x == "--root" else None)
+    q.add_argument("--offline-ket-qua", default=None,
+                   help="#1695: tệp verdict_lop.v1 mà launcher đã băm vào run.json (ket_qua_sha256); thay được --offline-stdout")
     for x in ("--human-audit-comment", "--human-transition-comment", "--human-remote-run"):
         q.add_argument(x, help="ADR-0063: raw API owner audit/transition comment hoặc run readback")
     q.add_argument("--pr", type=int, required=True)
@@ -7659,7 +8374,14 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--root", default=".")
     q.add_argument("--bien-ban", required=True, help="khối YAML của biên bản M8")
     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")
+    q.add_argument("--bien-nhan-don", action="append", help="wp1509 H20–H21: biên nhận don_rac.v1 (lặp được; bắt buộc khi cổng D5 áp)")
+    q.add_argument("--chu-kho-comment", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")
     q.set_defaults(fn=cmd_kiem_dong_wp)
+
+    q = sub.add_parser("kiem-verdict", help="#1687 ADR-0069 Q5: kiểm biên nhận verdict_lop.v1 cục bộ (0 hợp lệ · 12 sai/thiếu/KHÔNG ĐO ĐƯỢC; không state)")
+    q.add_argument("tep", nargs="?", help="tệp JSON verdict_lop.v1 của lượt hiện tại")
+    q.add_argument("--truoc", help="tệp JSON lượt liền trước cùng loai; bắt buộc từ luot 2, cấm ở luot 1")
+    q.set_defaults(fn=cmd_kiem_verdict)
 
     q = sub.add_parser("bien-nhan",
                        help="đếm biên nhận review; ĐỎ khi packet có 0 biên nhận reviewer")
@@ -7680,6 +8402,13 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--root", default=".")
         command.add_argument("--revision", type=int)
         command.add_argument("--generation", type=int)
+    q = sub.add_parser("doc-gate", allow_abbrev=False,
+                       help="#2136: đọc kết luận thực của gate đúng head SHA từ ảnh chụp Actions (chỉ đọc, không state)")
+    q.add_argument("--head", action="append", required=True, help="40 hex thường khác toàn 0 (đúng 1 lần)")
+    q.add_argument("--event", action="append", required=True, help="pull_request hoặc push (đúng 1 lần)")
+    q.add_argument("--workflow-runs", action="append", required=True, help="tệp JSON ảnh chụp actions/runs (đúng 1 lần)")
+    q.set_defaults(fn=cmd_doc_gate)
+
     sub.add_parser("where", help="in thư mục state").set_defaults(fn=cmd_where)
     return p
 

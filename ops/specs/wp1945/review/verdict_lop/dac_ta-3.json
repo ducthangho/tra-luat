@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1945",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "4bbc9d9be7ff440d4d37fe9929087064282ecb3b99b6c2276dfd71fc2dc4c187",
+  "luc": "2026-12-26T12:38:17Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1945/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F20",
+      "class_slug": "nghiem-thu-a1-loi-ha-tang-thanh-sai-noi-dung",
+      "muc": "P2"
+    },
+    {
+      "id": "F21",
+      "class_slug": "loi-khai-dot-bien-chua-cap-nhat",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-a1-phu-thuoc-pathspec",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-a1-loi-ha-tang-thanh-sai-noi-dung",
+      "finding_ids": [
+        "F20"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-khai-dot-bien-chua-cap-nhat",
+      "finding_ids": [
+        "F21"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F19",
+      "class_slug": "nghiem-thu-a1-phu-thuoc-pathspec",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Cùng B 4e60843d51c9a9a5e2e2b955744ee73531c6ef53 và cây đúng 6b5d5e5785dc97c5115d108cdca6f618b1925071: nguyên A1 r2 rc 128 và thiếu ba mục khi đặt riêng GIT_GLOB_PATHSPECS=1 hoặc GIT_ICASE_PATHSPECS=1; r3 rc 0 với cả hai biến. Cây thêm gitlink vẫn ra 1. Bộ đối chứng của phiên soạn kết thúc HONG=0."
+    }
+  ]
+}

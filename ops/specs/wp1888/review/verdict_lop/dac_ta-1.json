@@ -1,0 +1,103 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1888",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "fb20e63aa56042e807ed4b32ff08237580bc0c51f00a6c35669b431710c0b6ce",
+  "luc": "2026-12-24T14:15:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/specs/wp1888/review/dac_ta-1/stdout.log",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-01",
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "muc": "P2"
+    },
+    {
+      "id": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-03",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-04",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "muc": "P2"
+    },
+    {
+      "id": "D-05",
+      "class_slug": "spec-tu-dat-diem-dung",
+      "muc": "P2"
+    },
+    {
+      "id": "D-06",
+      "class_slug": "spec-tu-mau-thuan",
+      "muc": "P2"
+    },
+    {
+      "id": "D-07",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "du-phong-kill-handle-bo-qua-oserror",
+      "finding_ids": [
+        "D-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [
+        "D-02",
+        "D-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [
+        "D-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-dat-diem-dung",
+      "finding_ids": [
+        "D-05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-tu-mau-thuan",
+      "finding_ids": [
+        "D-06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [
+        "D-07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -35,6 +35,7 @@ BO_SINH = {"b87f9697345906e01b85e1db164d9aff2f9021db4bed1c63bc165b59583d9fcd": "
            "1b32989c74f2eb6e3d793956ed84be294fc2724248a72c7982a328aa2679f41f": "v4"}
 BO_SINH_V4_PHU = {
     "c1345d987ea511d08f2321e6286c93e899cad8a4f8f695e4a9bb58d8eb6d0cfd",
+    "7a66625d38416a16a83abdcc644311e52cece82313230d6c5225468e59d151ac",   # wp1683: ops/ci_provenance.py tại 32fda8a (wp1627)
 }
 CHECK_BAT_BUOC_TEN = ("gate (ubuntu-latest)", "gate-cong-cu-gop (ubuntu-latest)", "gate-ops (ubuntu-latest)",
                       "gate-packet-loop (ubuntu-latest)", "gate-registry (ubuntu-latest)")

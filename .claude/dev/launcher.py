@@ -75,10 +75,13 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import contextvars
 import errno
+import functools
 import hashlib
 import hmac
 import json
+import math
 import os
 import platform
 import re
@@ -148,6 +151,7 @@ MA_WORKTREE = 14
 MA_PROBE = 15
 MA_GHI_WORKSPACE = 16        # #1252: run --chup-workspace thấy workspace đổi giữa hai mốc
 MA_KHONG_DO_WORKSPACE = 17   # #1252: run --chup-workspace không chứng minh được sạch
+MA_TRUST_TAM_CHUA_GO = 18    # wp1906: con đã chạy hết nhưng trust tạm chưa chứng minh được là đã gỡ
 
 
 # Một provider chỉ có MỘT contract vận chuyển. Tên executable được chuẩn hoá bỏ
@@ -210,10 +214,20 @@ HAU_TO_SHIM = (".exe", ".cmd", ".bat", ".ps1")
 VO_SHELL = ("bash", "sh", "dash", "zsh", "ksh", "cmd", "powershell", "pwsh", "env", "wsl")
 _PROBE_AGENT = {"claude": ("claude_trust",), "codex": (), "khong": ()}
 _PROVIDER_AGENT = {"claude": "anthropic_claude", "codex": "openai_codex"}
+# #1774 (CLAUDE-BASE-URL-DANH-TINH): lượt agent `claude` chỉ được ghi `anthropic_claude` khi `ANTHROPIC_BASE_URL`
+# của tiến trình con VẮNG hoặc đúng dạng dưới. DANH SÁCH CHO PHÉP nguyên văn, không bộ phân tích URL: `urlsplit` của
+# Python và `URL` của Node (thứ Claude Code dùng) đọc `\` + `@` khác nhau, nên so host sau khi phân tích là lỗ.
+# `re.ASCII` là bắt buộc: thiếu nó `IGNORECASE` gộp U+017F vào `s` và `httpſ://api.anthropic.com` khớp.
+_DANG_BASE_URL_ANTHROPIC = re.compile(r"https://api\.anthropic\.com(?::443)?/?", re.IGNORECASE | re.ASCII)
+_CHAN_BASE_URL = ("ANTHROPIC_BASE_URL co mat nhung khong khop dang cho phep https://api.anthropic.com[:443][/] "
+                  "(gia tri khong in ra): luot nay khong chung minh duoc do Anthropic phuc vu; go hoac sua bien, "
+                  "hoac khai --agent khong neu luot khong can danh tinh Anthropic")
 
 
 def _ten_lenh_chuan(lenh0) -> str:
-    ten = Path(str(lenh0)).name.casefold()
+    # Cắt `/`, `\\` và ổ `C:` trên MỌI nền; không dùng `PureWindowsPath`: nó coi `//bin/agy` là gốc UNC, tên rỗng (#1808 F4).
+    # Windows bỏ thành phần `.` và dấu chấm, khoảng trắng cuối tên: `agy.exe\\.`, `agy.exe ` vẫn chạy đúng tệp `agy.exe`.
+    ten = re.split(r"[\\/]|^[A-Za-z]:", str(lenh0).rstrip("\\/. "))[-1].casefold()
     for duoi in HAU_TO_SHIM:
         if ten.endswith(duoi):
             return ten[:-len(duoi)]
@@ -236,7 +250,7 @@ def _kiem_bang_transport(bang=_TRANSPORT_CONTRACTS) -> dict:
     return theo_lenh
 
 
-def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
+def _quyet_dinh_agent(lenh: list[str], agent: str | None = None, env=None) -> dict:
     """MỘT nguồn sự thật cho agent của lượt: bộ probe VÀ định danh ghi vào `run.json` đều lấy từ đây.
 
     `--agent` thắng suy luận từ tên. Không khai: tên chuẩn hoá là `claude`/`codex` ⇒ agent ấy; là
@@ -255,6 +269,11 @@ def _quyet_dinh_agent(lenh: list[str], agent: str | None = None) -> dict:
                    "them --agent claude|codex; neu luot nay khong chay agent thi khai --agent khong")
     else:
         suy_ra = "khong"
+    env = os.environ if env is None else env
+    # Khoá CÓ MẶT mà rỗng vẫn là có mặt: không gộp với vắng. Giá trị không in ra (có thể mang userinfo).
+    if suy_ra == "claude" and "ANTHROPIC_BASE_URL" in env and not _DANG_BASE_URL_ANTHROPIC.fullmatch(
+            env["ANTHROPIC_BASE_URL"]):
+        raise Chan(MA_THAM_SO, _CHAN_BASE_URL)
     provider = _PROVIDER_AGENT.get(suy_ra)
     contract = next((c for c in theo_lenh.values() if c["provider"] == provider), None) if provider else (
         theo_lenh[ten] if ten in theo_lenh and theo_lenh[ten]["provider"] not in _PROVIDER_AGENT.values()
@@ -357,7 +376,7 @@ TY_LE_DOT_BIEN_TOI_THIEU_PHAN_MUOI = 7
 
 # Trạng thái CUỐI của một lượt chạy — `stop` không được ghi đè lên chúng.
 TRANG_THAI_KET_THUC = {"xong", "qua_han", "bi_ngat", "hong", "da_dung",
-                       "ghi_workspace", "khong_do_duoc_workspace"}   # #1252 (Codex F4)
+                       "ghi_workspace", "khong_do_duoc_workspace"} | {"trust_tam_chua_go"}   # #1252 (Codex F4), wp1906
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 # git@host:owner/repo.git  —  dạng kiểu scp, KHÔNG phải URL nên urlparse đọc sai
@@ -471,7 +490,7 @@ def _chay_json_chat_che(lenh: list[str], *, env: dict[str, str] | None = None,
 
 # --------------------------------------------------- danh tính tiến trình (kill an toàn)
 
-def _khoa_danh_tinh(pid: int) -> str | None:
+def _khoa_danh_tinh(pid: int, *, handle=None) -> str | None:
     """Khoá nhận dạng tiến trình để chống PID tái dùng. None = không xác định được.
 
     Không có khoá thì tuyệt đối không giết: PID quay vòng, và giết nhầm một tiến
@@ -499,7 +518,7 @@ def _khoa_danh_tinh(pid: int) -> str | None:
             # trên đúng PID, không cần dịch vụ WMI hay external tool.
             import ctypes
             from ctypes import wintypes
-            k32 = ctypes.windll.kernel32
+            k32 = ctypes.WinDLL("kernel32")
 
             class _FILETIME(ctypes.Structure):
                 _fields_ = [("dwLowDateTime", wintypes.DWORD),
@@ -515,7 +534,7 @@ def _khoa_danh_tinh(pid: int) -> str | None:
             k32.GetProcessTimes.restype = wintypes.BOOL
             k32.CloseHandle.argtypes = [wintypes.HANDLE]
             k32.CloseHandle.restype = wintypes.BOOL
-            h = k32.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION
+            h = handle or k32.OpenProcess(0x1000, False, int(pid))  # QUERY_LIMITED_INFORMATION
             if not h:
                 return None
             try:
@@ -526,7 +545,8 @@ def _khoa_danh_tinh(pid: int) -> str | None:
                 ticks = (int(tao.dwHighDateTime) << 32) | int(tao.dwLowDateTime)
                 return f"win:{ticks}" if ticks else None
             finally:
-                k32.CloseHandle(h)
+                if handle is None:
+                    k32.CloseHandle(h)
     except (OSError, ValueError, IndexError):
         return None
     return None
@@ -695,7 +715,7 @@ def _chup_cay(pid: int) -> dict[int, str] | None:
     con = {}
     for q, (cha, _, _) in tt.items():
         con.setdefault(cha, []).append(q)
-    ra, hang = {}, [pid]
+    ra, hang = {}, list(con.get(pid, [])) if he == "Windows" and pid not in tt else [pid]
     while hang:                                        # duyệt cây theo liên kết cha
         q = hang.pop()
         if q in ra or q not in tt:
@@ -713,8 +733,17 @@ def _chup_cay(pid: int) -> dict[int, str] | None:
     # KHÔNG phải "cây đã chết". Tiến trình hệ thống ngoài cây không còn ảnh
     # hưởng tới kết luận — đó là điều bản cũ (quét toàn máy) không tách được.
     if he == "Windows":
+        cay = set(ra) | {pid}  # kể cả các nút đã mất khi kiểm lại
         for q in list(ra):
             khoa = _khoa_danh_tinh(q)
+            # wp1803: chỉ bỏ PID biến mất sau Toolhelp khi cả hai phép dò xác nhận.
+            if (khoa is None and (sau := _cac_pid_cha_windows()) is not None
+                    and q not in sau and _song_windows(q, None) is False):
+                if (cay - ra.keys()) & sau.keys() or any(
+                        cha in cay and (c not in cay or cha_theo_pid.get(c) != cha) for c, cha in sau.items()):
+                    return None
+                del ra[q]
+                continue
             if khoa is None:
                 return None
             ra[q] = khoa
@@ -728,7 +757,7 @@ def _cac_pid_cha_windows() -> dict[int, int] | None:
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
         class _PROCESSENTRY32W(ctypes.Structure):
             _fields_ = [("dwSize", wintypes.DWORD),
@@ -764,16 +793,17 @@ def _cac_pid_cha_windows() -> dict[int, int] | None:
             while True:
                 ra[int(e.th32ProcessID)] = int(e.th32ParentProcessID)
                 if not k32.Process32NextW(snap, ctypes.byref(e)):
-                    break
-            return ra
+                    return ra if ctypes.get_last_error() == 18 else None  # ERROR_NO_MORE_FILES
         finally:
             k32.CloseHandle(snap)
     except (OSError, AttributeError, ValueError):
         return None
 
 
-def _con_song_dung_khoa(pid: int, khoa: str) -> bool:
+def _con_song_dung_khoa(pid: int, khoa: str) -> bool | None:
     """Còn sống VÀ vẫn đúng tiến trình cũ. Khoá rỗng = không có khoá để so."""
+    if platform.system() == "Windows":
+        return _song_windows(pid, khoa)
     if not _con_song(pid):
         return False
     if not khoa:
@@ -796,6 +826,32 @@ def _giet_rieng(anh: dict[int, str], tin_hieu: int) -> None:
             pass
 
 
+def _song_windows(pid, khoa):
+    """Một handle cho cả wait và khóa. None: không được giết, cũng không chứng minh đã chết."""
+    import ctypes
+    from ctypes import wintypes as w
+    try:
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        k.OpenProcess.argtypes, k.OpenProcess.restype = [w.DWORD, w.BOOL, w.DWORD], w.HANDLE
+        k.WaitForSingleObject.argtypes, k.WaitForSingleObject.restype = [w.HANDLE, w.DWORD], w.DWORD
+        k.CloseHandle.argtypes, k.CloseHandle.restype = [w.HANDLE], w.BOOL
+        h = k.OpenProcess(0x101000, False, pid)  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
+        if not h:
+            return False if ctypes.get_last_error() == 87 else None
+        try:
+            wait = k.WaitForSingleObject(h, 0)
+            if wait == 0:  # WAIT_OBJECT_0, kể cả exit code 259 khi Popen còn giữ handle
+                return False
+            if wait != 258:
+                return None
+            hien = _khoa_danh_tinh(pid, handle=h)
+            return None if not hien else (not khoa or hien == khoa)
+        finally:
+            k.CloseHandle(h)
+    except (OSError, AttributeError):
+        return None
+
+
 def _con_song(pid: int, khoa: str | None = None) -> bool:
     """Tiến trình còn sống không. Dùng để KIỂM SAU khi giết, không đoán.
 
@@ -813,10 +869,7 @@ def _con_song(pid: int, khoa: str | None = None) -> bool:
     đỏ ngay lượt chạy đầu — đúng việc của phản chứng).
     """
     if platform.system() == "Windows":
-        hien = _khoa_danh_tinh(pid)
-        if hien is None:
-            return False
-        return khoa is None or hien == khoa
+        return _song_windows(pid, khoa) is not False
     trang_thai = Path(f"/proc/{pid}/stat")
     # wp685 (ESRCH: PR #679, job 109303373142) — tiến trình biến mất giữa chừng làm phép thăm dò
     # NÉM ProcessLookupError thay vì trả False, và ngoại lệ ấy thoát khỏi _con_song. Phép hỏi
@@ -903,6 +956,23 @@ class KetGiet:
         return self.mo_ta
 
 
+def _api_job():
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.windll.kernel32
+    if isinstance(k, ctypes.CDLL):
+        k = ctypes.WinDLL("kernel32")
+        h, d, b, v = w.HANDLE, w.DWORD, w.BOOL, ctypes.c_void_p
+        for fn, ret, args in (
+            (k.CreateJobObjectW, h, [v, w.LPCWSTR]), (k.CloseHandle, b, [h]),
+            (k.SetInformationJobObject, b, [h, d, v, d]), (k.QueryInformationJobObject, b, [h, d, v, d, v]),
+            (k.AssignProcessToJobObject, b, [h, h]), (k.OpenProcess, h, [d, b, d]),
+            (k.TerminateProcess, b, [h, d]), (k.TerminateJobObject, b, [h, d]),
+        ):
+            fn.argtypes, fn.restype = args, ret
+    return k
+
+
 def _job_windows(pid: int):
     """Nhốt tiến trình vào một Job Object. Trả handle, hoặc None nếu không được.
 
@@ -913,17 +983,15 @@ def _job_windows(pid: int):
     Job Object là cơ chế DUY NHẤT trên Windows giữ được cả hậu duệ mồ côi: tiến
     trình con sinh ra đã ở trong job của cha, và ở lại đó kể cả khi cha chết.
 
-    KHE HỞ, nói thẳng: `Popen` không cho gán job lúc tạo (không có CREATE_SUSPENDED),
-    nên có một khoảng rất ngắn giữa lúc sinh con và lúc gán. Con nào sinh cháu
-    trong khoảng đó thì cháu nằm ngoài job. Hẹp hơn hẳn khe cũ, nhưng không phải
-    không có.
+    wp1803: dưới venv cũ 19/20 cháu còn sống khi trả 124. Sinh con treo để gán job trước khi chạy.
     """
     if platform.system() != "Windows":
         return None
+    job = None
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
         job = k32.CreateJobObjectW(None, None)
         if not job:
             return None
@@ -964,14 +1032,51 @@ def _job_windows(pid: int):
         if not h:
             k32.CloseHandle(job)
             return None
-        ok = k32.AssignProcessToJobObject(job, h)
-        k32.CloseHandle(h)
+        try:
+            ok = k32.AssignProcessToJobObject(job, h)
+        finally:
+            k32.CloseHandle(h)
         if not ok:
             k32.CloseHandle(job)
             return None
         return job
     except (OSError, AttributeError, ValueError):
+        if job:
+            k32.CloseHandle(job)
         return None
+
+
+_TAO_TREO = 0x00000004   # CREATE_SUSPENDED (winbase.h); `subprocess` chỉ có hằng này từ 3.12+ trên Windows
+
+
+def _co_sinh_con_windows() -> int:
+    """Sinh con treo trong nhóm riêng để gán Job Object trước khi chạy."""
+    return getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200) | _TAO_TREO
+
+
+def _tiep_tuc_tien_trinh(p) -> bool:
+    """Popen chỉ còn handle tiến trình nên dùng NtResumeProcess, đòi STATUS_SUCCESS."""
+    import ctypes
+    return ctypes.windll.ntdll.NtResumeProcess(ctypes.c_void_p(int(p._handle))) == 0
+
+
+def _nhot_job_roi_tiep_tuc(p):
+    """Gán job nếu được. Không tiếp tục được thì giết con treo và báo lỗi."""
+    if platform.system() != "Windows":
+        return None
+    job = _job_windows(p.pid)
+    try:
+        ok = _tiep_tuc_tien_trinh(p)
+    except (OSError, AttributeError, ValueError, TypeError):
+        ok = False
+    if not ok:
+        with contextlib.suppress(OSError):
+            p.kill()
+        if job is not None:
+            with contextlib.suppress(OSError, AttributeError, ValueError):
+                _api_job().CloseHandle(job)
+        raise OSError("khong cho tien trinh con chay tiep duoc sau khi gan job")
+    return job
 
 
 def _pid_trong_job(job) -> list[int] | None:
@@ -979,7 +1084,7 @@ def _pid_trong_job(job) -> list[int] | None:
     try:
         import ctypes
         from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
 
         # JOBOBJECT_BASIC_PROCESS_ID_LIST là mảng độ dài biến đổi. Không đóng
         # đinh 512 PID: job lớn hơn sẽ trả ERROR_MORE_DATA; đó là tín hiệu tăng
@@ -1221,6 +1326,63 @@ def _mo_thu_muc_luot(duong):
     return os.open(duong, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
 
 
+_CHO_GIU_KET_QUA, _TEN_KET_QUA = "{KET_QUA_FILE}", "ket-qua.json"   # #1695: launcher CẤP tệp kết quả trong thư mục lượt (Q9)
+
+class _FdGhim(int):
+    """#1695 M05: fd thư mục ghim tự đóng khi rời phạm vi trên MỌI đường (kể cả ngoại lệ); `dong()` đóng sớm, một lần."""
+    def dong(self):
+        if not self.__dict__.setdefault("da_dong", False) and not self.__dict__.update(da_dong=True):
+            with contextlib.suppress(OSError):
+                os.close(self)
+    __del__ = dong
+
+
+def _doc_fd_tron(fd: int) -> tuple:
+    """(sha256, số byte) trên CÙNG một luồng đọc — băm và đếm không lệch nhau."""
+    bam, n = hashlib.sha256(), 0
+    while khoi := os.read(fd, 1 << 20):
+        bam.update(khoi)
+        n += len(khoi)
+    return bam.hexdigest(), n
+
+
+def _doc_ket_qua(thu_muc: Path, dfd, danh_tinh_truoc) -> dict:
+    """#1695 (1b): `co` · `vang` · `khong_hop_le` · `khong_doc_duoc`, qua thư mục lượt ĐÃ GHIM; không ném (1c)."""
+    def kq(tt, bam=None, n=None):
+        return {"ket_qua_trang_thai": tt, "ket_qua_sha256": bam, "ket_qua_byte": n}
+    fd = None
+    try:
+        if dfd is not None:
+            try:
+                fd = os.open(_TEN_KET_QUA, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_NONBLOCK", 0), dir_fd=dfd)
+            except OSError as e:   # ELOOP (symlink), ENXIO…: phân loại bằng lstat TRƯỚC khi gọi là không đọc được
+                if isinstance(e, FileNotFoundError):
+                    raise
+                st_l = os.lstat(_TEN_KET_QUA, dir_fd=dfd)
+                return kq("khong_doc_duoc" if stat.S_ISREG(st_l.st_mode) else "khong_hop_le")
+        else:   # Windows: không dir_fd ⇒ danh tính thư mục lượt, lstat, rồi so (dev, ino) với fstat
+            if danh_tinh_truoc is None or _danh_tinh(thu_muc) != danh_tinh_truoc:
+                return kq("khong_hop_le")
+            st_l = os.lstat(thu_muc / _TEN_KET_QUA)
+            if not stat.S_ISREG(st_l.st_mode) or getattr(st_l, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+                return kq("khong_hop_le")
+            fd = os.open(thu_muc / _TEN_KET_QUA, os.O_RDONLY | getattr(os, "O_BINARY", 0))
+            if (os.fstat(fd).st_dev, os.fstat(fd).st_ino) != (st_l.st_dev, st_l.st_ino):
+                return kq("khong_hop_le")
+        st_f = os.fstat(fd)
+        if not stat.S_ISREG(st_f.st_mode):
+            return kq("khong_hop_le")
+        return kq("co", *_doc_fd_tron(fd))
+    except FileNotFoundError:
+        return kq("vang")
+    except OSError:
+        return kq("khong_doc_duoc")
+    finally:
+        if fd is not None:
+            with contextlib.suppress(OSError):
+                os.close(fd)
+
+
 def _ghi_tep_0600(duong: Path, data: bytes, dfd=None) -> None:
     """Codex F1: KHÔNG mở lại đích (con có thể đặt sẵn symlink/hardlink/tệp 0644); tạo tệp MỚI 0600 rồi `os.replace`."""
     cha = duong.parent
@@ -1276,25 +1438,66 @@ def _giet_windows(pid: int, khoa: str | None = None,
     quyền của taskkill.exe; đổi lại nó KHÔNG diệt con cháu, nên khi phải rơi
     xuống nhánh này ta nói thẳng là con cháu có thể còn sống.
     """
+    if not khoa or (anh is not None and pid in anh and anh[pid] != khoa):
+        if job is None:
+            return KetGiet(False, False, "khong dung khoa me", tu_choi=True)
+        anh = None  # job vẫn thuộc ta, cả cây theo PID thì không
+    if job is None:
+        # Ghim mẹ qua taskkill và đường dự phòng, kể cả khi không đo được cây.
+        h = None
+        try:
+            k = _api_job()
+            if anh is None or pid in anh:
+                h = k.OpenProcess(0x1000, False, pid)
+                if h:
+                    if _khoa_danh_tinh(pid, handle=h) != khoa:
+                        return KetGiet(False, False, "PID me da doi", tu_choi=True)
+                    return _giet_khong_job(pid, khoa, anh)
+                if _song_windows(pid, None) is not False:
+                    return KetGiet(False, False, "khong xac minh duoc me")
+            if anh:
+                _giet_rieng({q: v for q, v in anh.items() if q != pid}, signal.SIGTERM)
+            return KetGiet(True, False, "me da thoat, khong xac nhan duoc cay")
+        except (OSError, AttributeError, ValueError) as e:
+            return KetGiet(False, False, f"loi xac minh me: {e}")
+        finally:
+            if h:
+                k.CloseHandle(h)
     buoc = []
     if job is not None:
         # Job Object phu duoc ca hau due MO COI, thu ma taskkill /T va anh chup
         # theo lien ket cha-con deu bo sot. Dung no TRUOC, va DOI bang chung:
         # danh sach pid trong job phai RONG.
         try:
-            import ctypes
-            ctypes.windll.kernel32.TerminateJobObject(job, 1)
+            if not _api_job().TerminateJobObject(job, 1):
+                raise OSError("TerminateJobObject tra 0")
         except (OSError, AttributeError, ValueError) as e:
             buoc.append(f"TerminateJobObject loi: {e}")
         else:
             time.sleep(0.3)
             con_job = _pid_trong_job(job)
             if con_job == []:
+                # Job rỗng không chứng minh hậu duệ ngoài job đã chết.
+                if anh is None:
+                    return KetGiet(True, False, "job rong, anh chup khong do duoc")
+                ngoai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k) is not False]
+                if ngoai:
+                    _giet_rieng(anh, signal.SIGTERM)       # tren Windows = TerminateProcess
+                    return KetGiet(True, False, f"job rong NHUNG con {len(ngoai)} tien trinh ngoai job "
+                                                f"{sorted(ngoai)[:5]} - KHONG khang dinh ca cay")
                 return KetGiet(True, True, "job: da tat ca cay")
             if con_job:
                 buoc.append(f"job con {len(con_job)} tien trinh")
             else:
                 buoc.append("job: khong doc duoc danh sach pid")
+        # Không chuyển sang taskkill bằng PID khi job lỗi: PID có thể đã tái dùng.
+        if anh:
+            _giet_rieng(anh, signal.SIGTERM)
+        return KetGiet(not _con_song(pid, khoa), False, "; ".join(buoc))
+
+
+def _giet_khong_job(pid, khoa, anh):
+    buoc = []
     try:
         p = subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
                            capture_output=True, text=True,
@@ -1315,14 +1518,13 @@ def _giet_windows(pid: int, khoa: str | None = None,
                            + "; me da tat, KHONG chup duoc cay - KHONG khang dinh ca cay")
         _giet_rieng(anh, signal.SIGTERM)       # tren Windows = TerminateProcess
         time.sleep(0.3)
-        con_lai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k)]
+        con_lai = [q for q, k in anh.items() if _con_song_dung_khoa(q, k) is not False]
         if not con_lai:
             return KetGiet(True, True, "; ".join(buoc) + "; ca cay da tat")
         return KetGiet(True, False, "; ".join(buoc)
                        + f"; con {len(con_lai)} tien trinh song {sorted(con_lai)[:5]}")
     try:
-        import ctypes
-        k32 = ctypes.windll.kernel32
+        k32 = _api_job()
         PROCESS_TERMINATE = 0x0001
         h = k32.OpenProcess(PROCESS_TERMINATE, False, int(pid))
         if h:
@@ -1338,6 +1540,14 @@ def _giet_windows(pid: int, khoa: str | None = None,
         return KetGiet(False, False, "; ".join(buoc) + "; KHONG GIET DUOC")
     buoc.append("me da tat NHUNG CON CHAU CHUA XAC NHAN (taskkill /T that bai)")
     return KetGiet(True, False, "; ".join(buoc))
+
+
+def _giet_qua_han(pid, khoa, job):
+    ket = _giet_cay(pid, khoa, job)
+    # stop không có handle job. Riêng run không được xác nhận 124 chỉ từ taskkill.
+    if platform.system() == "Windows" and job is None:
+        return KetGiet(ket.me_da_chet, False, ket.mo_ta + "; thieu job")
+    return ket
 
 
 def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
@@ -1367,7 +1577,7 @@ def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
         # chứng minh chính `pid` đã tắt.
         if platform.system() == "Windows":
             con = _chup_cay(pid)
-            rong = con == {}
+            rong = con == {} and job is None
         else:
             con = _thanh_vien_nhom(pid)
             rong = con == []      # [] = đã chứng minh rỗng · None = không đo được
@@ -1380,7 +1590,7 @@ def _giet_cay(pid: int, khoa: str | None, job=None) -> KetGiet:
     if platform.system() == "Windows":
         # Chup TRUOC khi giet: sau khi me chet, hau due mo coi khong con duong nao
         # tim lai (cung ly le nhu POSIX, xem `_chup_cay`).
-        return _giet_windows(pid, khoa, _chup_cay(pid), job)
+        return _giet_windows(pid, khoa, con if hien is None else _chup_cay(pid), job)
     # POSIX: con được sinh với start_new_session nên pgid == pid, giết cả nhóm.
     # Ảnh chụp phải lấy TRƯỚC phát tín hiệu đầu tiên — sau đó kẻ đã setsid() là
     # không thể tìm lại (xem _chup_cay).
@@ -1569,27 +1779,374 @@ def _probe_spawn(chuong_trinh: str, ws: str) -> dict:
     return {"trang_thai": "DO", "chi_tiet": f"rc={p.returncode}; output={len(ra)} ky tu"}
 
 
+# wp1884 §2/§3.1: chín cặp đóng của bộ đọc trust; mục `claude_trust` ngoài tập này KHÔNG được sinh cặp thứ 10.
+_CAP_TRUST_CLAUDE = frozenset({("DAT", "exact_entry"), ("DO", "explicit_false"), *(("KHONG_DO_DUOC", c) for c in (
+    "workspace_invalid", "custom_profile", "profile_mismatch", "config_missing", "config_unreadable", "config_invalid", "entry_missing"))})
+
+
+def _chuan_hoa_trust_claude(kq) -> dict:
+    """Méo dạng (phi-dict, thiếu/phi-chuỗi `trang_thai`/`chi_tiet`, cặp ngoài bảng) ⇒ `config_invalid`; không ném."""
+    if (isinstance(kq, dict) and type(kq.get("trang_thai")) is str and type(kq.get("chi_tiet")) is str
+            and (kq["trang_thai"], kq["chi_tiet"]) in _CAP_TRUST_CLAUDE):
+        return kq
+    return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "config_invalid"}
+
+
+def _trust_claude_dat(probe) -> bool:
+    """wp1884 §3.2: chỉ `DAT/exact_entry` cho phóng Claude; `--bo-qua-probe` không đổi được điều này."""
+    tr = probe.get("claude_trust") if isinstance(probe, dict) else None
+    return isinstance(tr, dict) and (tr.get("trang_thai"), tr.get("chi_tiet")) == ("DAT", "exact_entry")
+
+
 def _probe_trust_claude(ws: str, home: Path | None = None) -> dict:
+    # wp1884 §3.1: probe `run` đọc qua bộ đọc ngoại tuyến duy nhất; bộ đọc `.claude.json` cũ song song đã gỡ.
+    return _doc_trust_claude(ws, home)
+
+
+_META_TRUST: contextvars.ContextVar[dict | None] = contextvars.ContextVar("_META_TRUST", default=None)
+
+
+def _doc_trust_claude(ws, home=None) -> dict:
+    """wp1769 A1 / wp1737 T1: bộ đọc trust ngoại tuyến Claude (chín cặp đóng, dừng ở nguyên nhân đầu, không cache/ghi).
+    `run` đọc qua `_probe_trust_claude`, `check` không đọc trust; `_META_TRUST` ghi `workspace`/`profile_kind` từ cùng phép quan sát cho `preflight`."""
+    def kd(ct, tt="KHONG_DO_DUOC"):
+        return {"trang_thai": tt, "chi_tiet": ct}
+    def khong_trung(cap):   # khoá trùng ở MỌI object là lỗi dữ liệu, kể cả cùng giá trị
+        if len({k for k, _ in cap}) != len(cap):
+            raise ValueError("khoa trung")
+        return dict(cap)
+    loi = (OSError, RuntimeError, ValueError, TypeError)
     try:
-        data = json.loads(((home or Path.home()) / ".claude.json").read_text(encoding="utf-8"))
-        # Claude writes Windows project keys with forward slashes. Only fold
-        # separators; do not broaden trust through case, parents or symlinks.
-        khoa = str(Path(ws).resolve())
-        chuan = (lambda p: p.replace("\\", "/")) if platform.system() == "Windows" else (lambda p: p)
-        cac_muc = [v for k, v in data.get("projects", {}).items() if chuan(k) == chuan(khoa)]
-        muc = cac_muc[0] if cac_muc else None
-    except (OSError, TypeError, AttributeError, json.JSONDecodeError):
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "khong doc duoc trust Claude"}
-    if not isinstance(muc, dict) or "hasTrustDialogAccepted" not in muc:
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "thieu khoa trust Claude"}
-    if any(not isinstance(v, dict) or "hasTrustDialogAccepted" not in v
-           or v["hasTrustDialogAccepted"] is not muc["hasTrustDialogAccepted"] for v in cac_muc):
-        return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude co alias mau thuan"}
-    if muc["hasTrustDialogAccepted"] is True:
-        return {"trang_thai": "DAT", "chi_tiet": "Claude trust=true"}
-    if muc["hasTrustDialogAccepted"] is False:
-        return {"trang_thai": "DO", "chi_tiet": "Claude trust=false"}
-    return {"trang_thai": "KHONG_DO_DUOC", "chi_tiet": "trust Claude khong phai boolean"}
+        goc = Path(ws).resolve(strict=True)
+        hop_le = goc.is_dir()
+    except loi:
+        hop_le = False
+    if not hop_le:
+        return kd("workspace_invalid")
+    (m_ := _META_TRUST.get()) is not None and m_.update(workspace=str(goc))
+    if "CLAUDE_CONFIG_DIR" in os.environ:
+        m_ is not None and m_.update(profile_kind="custom")
+        return kd("custom_profile")
+    m_ is not None and m_.update(profile_kind="default")
+    try:
+        nha = Path(Path.home() if home is None else home)
+        nha_ok = nha.is_absolute() and nha.is_dir()
+    except loi:
+        nha_ok = False
+    if not nha_ok:
+        return kd("profile_mismatch")
+    try:
+        with open(nha / ".claude.json", "rb") as f:
+            tho = f.read()
+    except FileNotFoundError:
+        return kd("config_missing")
+    except OSError:
+        return kd("config_unreadable")
+    try:   # `parse_constant=int`: NaN/Infinity là hằng phi chuẩn, `int` ném ValueError cho cả ba
+        du = json.loads(tho.decode("utf-8"), object_pairs_hook=khong_trung, parse_constant=int)
+    except (ValueError, RecursionError):
+        return kd("config_invalid")
+    if not isinstance(du, dict) or not isinstance(du.get("projects", {}), dict):
+        return kd("config_invalid")
+    if "projects" not in du:
+        return kd("entry_missing")
+    la_win = platform.system() == "Windows"
+    khoa, gap = str(goc), lambda p: p.replace("\\", "/") if la_win else p
+    nhom = [v for k, v in du["projects"].items() if gap(k) == gap(khoa)]
+    if not nhom:
+        return kd("entry_missing")
+    if any(not isinstance(v, dict) for v in nhom):
+        return kd("config_invalid")
+    if any("hasTrustDialogAccepted" not in v for v in nhom):
+        return kd("entry_missing" if len(nhom) == 1 else "config_invalid")
+    gts = [v["hasTrustDialogAccepted"] for v in nhom]
+    if any(type(g) is not bool or g is not gts[0] for g in gts):
+        return kd("config_invalid")
+    return kd("exact_entry", "DAT") if gts[0] else kd("explicit_false", "DO")
+
+
+_BIEN_PROFILE_CLAUDE = ("CLAUDE_CONFIG_DIR", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH")   # wp1885 F19
+_LY_DO_TROI_PROFILE = "moi truong profile Claude thay doi giua probe va phong"   # cố định: không tên, không giá trị biến
+
+
+def _chup_bien_profile(env, windows=None) -> tuple:
+    """wp1885 F19: dấu `(tên, có mặt, giá trị)` của 5 biến profile Claude — vắng ≠ chuỗi rỗng ≠ giá trị.
+    `os.environ` Windows đã tự gấp hoa thường; mapping thường trên Windows gấp theo `upper()`, trùng khoá ⇒ CONFLICT."""
+    win = (platform.system() == "Windows") if windows is None else bool(windows)
+    if not win or env is os.environ:
+        return tuple((k, k in env, env.get(k)) for k in _BIEN_PROFILE_CLAUDE)
+    nhom = {k: [] for k in _BIEN_PROFILE_CLAUDE}
+    for ten, gia_tri in env.items():
+        nhom.get(str(ten).upper(), []).append(gia_tri)
+    return tuple((k, False, None) if not v else (k, True, v[0]) if len(v) == 1 else (k, "CONFLICT", None)
+                 for k, v in nhom.items())   # CONFLICT: fail-closed, luôn khác dấu chụp từ os.environ (chỉ mang bool)
+
+
+# wp1906, `run --tam-trust-claude LY_DO`: sổ `<nhà>/.claude.json.tl-tam-trust/<id>.json` khai Ý ĐỊNH trước mỗi lần sửa cấu hình (`pha`, băm trước `sha_a`, băm sau
+# `sha_b`), nên launcher chết ở bước nào thì lượt sau vẫn biết trust là của ta hay của người dùng. `<id>.bak` chỉ để người đọc; máy KHÔNG chép đè nó về.
+_KHOA_TRUST, _CHO_KHOA_TRUST_GIAY, _KHOA_CU_GIAY, _GIU_KHOA_TOI_DA_GIAY = "hasTrustDialogAccepted", 10.0, 30.0, 5.0
+_KIEU_SO_TRUST = {"goc": str, "pid": int, "khoa": str, "may": str, "co_muc": bool, "co_projects": bool, "pha": str, "sha_a": str, "sha_b": str}
+
+
+class _LoiTrustTam(Exception): """Lý do cố định, không mang nội dung `.claude.json`."""   # noqa: E701
+
+
+def _tep_trust(nha: Path) -> tuple[Path, Path]: return nha / ".claude.json", nha / ".claude.json.tl-tam-trust"   # noqa: E704
+
+
+@contextlib.contextmanager
+def _khoa_cau_hinh_claude(tep: Path):
+    """Cùng giao thức với Claude Code (proper-lockfile): thư mục `<tệp>.lock`, chủ sống làm mới `mtime`. Khoá quá
+    `_KHOA_CU_GIAY` không ai làm mới là khoá mồ côi. Trả hàm hỏi "còn đúng khoá của ta, còn trong hạn giữ"."""
+    khoa, het = tep.with_name(tep.name + ".lock"), time.monotonic() + _CHO_KHOA_TRUST_GIAY
+    dau = lambda: (lambda s: (s.st_ino, s.st_mtime_ns))(os.stat(khoa))   # noqa: E731
+    while True:
+        try:
+            os.mkdir(khoa)
+            cua_ta, bat_dau = dau(), time.monotonic()
+            break
+        except OSError as e:   # Windows trả PermissionError khi thư mục khoá đang chờ xoá
+            if not isinstance(e, (FileExistsError, PermissionError)) or time.monotonic() >= het:
+                raise _LoiTrustTam("khong lay duoc khoa .claude.json.lock") from None
+            with contextlib.suppress(OSError):
+                if time.time() - os.stat(khoa).st_mtime > _KHOA_CU_GIAY: os.rmdir(khoa)   # noqa: E701
+            time.sleep(0.05)
+    con_giu = lambda han=_GIU_KHOA_TOI_DA_GIAY: dau() == cua_ta and time.monotonic() - bat_dau < han   # noqa: E731
+    try:
+        yield con_giu
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError) as e:
+        raise _LoiTrustTam(f"khong sua duoc .claude.json hoac so trust tam: {type(e).__name__}") from None
+    finally:
+        with contextlib.suppress(OSError):
+            if con_giu(float("inf")): os.rmdir(khoa)   # noqa: E701 — bị tiến trình khác chiếm lại thì khoá ấy không còn là của ta
+
+
+def _doc_cau_hinh_claude(tho: bytes) -> dict:
+    def khong_trung(muc):
+        if len(dict(muc)) != len(muc): raise ValueError("khoa trung")   # noqa: E701
+        return dict(muc)
+    du = json.loads(tho.decode("utf-8"), object_pairs_hook=khong_trung, parse_constant=int)
+    if not all(isinstance(x, dict) for x in (du, du.get("projects", {}), *du.get("projects", {}).values())):
+        raise ValueError("sai dang")
+    return du
+
+
+def _dung_cau_hinh_claude(du: dict) -> bytes:
+    moi = json.dumps(du, ensure_ascii=False, indent=2).encode("utf-8")
+    if _doc_cau_hinh_claude(moi) != du: raise ValueError("ghi lai lech")   # noqa: E701
+    return moi
+
+
+def _gap_duong(p: str) -> str: return p.replace("\\", "/") if platform.system() == "Windows" else p   # noqa: E704
+def _nhom_trust(du: dict, goc: str, chi_dang_bat=False) -> list[str]:
+    return [k for k, v in du.get("projects", {}).items() if _gap_duong(k) == _gap_duong(goc) and (not chi_dang_bat or v.get(_KHOA_TRUST) is True)]
+
+
+def _thay_cau_hinh_claude(tep: Path, tho: bytes, moi: bytes, con_giu) -> None:
+    """Thay nguyên tử, chỉ khi khoá còn là của ta và tệp còn đúng byte đã đọc."""
+    for con_lai in range(20, -1, -1):
+        if not con_giu() or tep.is_symlink() or tep.read_bytes() != tho:
+            raise _LoiTrustTam(".claude.json hoac khoa doi trong luc sua")
+        try:
+            con_giu.da_thay = True
+            return _ghi_tep_0600(tep, moi)
+        except OSError as e:   # ném trước `os.replace` xong ⇒ tệp chưa đổi. Windows: tệp đang được tiến trình khác mở thì thử lại
+            con_giu.da_thay = False
+            if not con_lai or not isinstance(e, PermissionError): raise   # noqa: E701
+            time.sleep(0.05)
+
+
+def _dau_cau_hinh_claude(tep: str):
+    with contextlib.suppress(OSError): return (lambda s: (s.st_ino, s.st_mtime_ns))(os.stat(tep))   # noqa: E701
+
+
+def _co_so_trust() -> bool:
+    """Không khoá, không đọc cấu hình; không đo được ⇒ coi là CÓ."""
+    try:
+        return bool(os.lstat(_tep_trust(Path.home())[1]))
+    except (OSError, RuntimeError) as e:   # RuntimeError: không có nhà, chốt trust tự chặn
+        return not isinstance(e, (FileNotFoundError, RuntimeError))
+
+
+def _doc_so_trust(nha: Path) -> list[tuple[Path, dict | None]]:
+    """Mọi sổ trust tạm; sổ hỏng ⇒ None. Thư mục sổ là liên kết hay không đọc được ⇒ ném."""
+    d, ra = _tep_trust(nha)[1], []
+    try: st = os.lstat(d)   # noqa: E701
+    except FileNotFoundError: return ra   # noqa: E701
+    if not stat.S_ISDIR(st.st_mode) or getattr(st, "st_file_attributes", 0) & 0x400:
+        raise ValueError("khong phai thu muc that")
+    for ten in sorted(x for x in os.listdir(d) if x.endswith(".json")):
+        try:
+            so = json.loads((d / ten).read_text(encoding="utf-8"))
+            dung = type(so) is dict and all(type(so.get(k)) is t and (t is bool or so[k]) for k, t in _KIEU_SO_TRUST.items()) and 0 < so["pid"] < 2**31 and so["pha"] in ("cho_them", "da_them", "cho_go")
+        except ValueError:
+            dung = False
+        ra.append((d / ten, so if dung else None))
+    return ra
+
+
+def _launcher_da_chet(so: dict) -> bool:
+    """True chỉ khi CHỨNG MINH được: PID không còn, hoặc PID đã thuộc tiến trình khác. Không đo được ⇒ False."""
+    if so["may"] != platform.node(): return False   # noqa: E701
+    if platform.system() == "Windows": return _song_windows(so["pid"], so["khoa"]) is False   # noqa: E701
+    try: os.kill(so["pid"], 0)   # noqa: E701
+    except OSError as e: return isinstance(e, ProcessLookupError)   # noqa: E701
+    hien = _khoa_danh_tinh(so["pid"])
+    return bool(hien) and hien != so["khoa"]
+
+
+def _ghi_so_trust(p: Path, so: dict, pha: str, a: bytes, b: bytes) -> None:
+    so.update(pha=pha, sha_a=hashlib.sha256(a).hexdigest(), sha_b=hashlib.sha256(b).hexdigest())
+    p.parent.mkdir(mode=0o700, exist_ok=True)   # con đang chạy có thể đã xoá thư mục sổ
+    _ghi_tep_0600(p, json.dumps(so, ensure_ascii=False).encode("utf-8"))
+
+
+def _xoa_so_trust(p: Path) -> None:
+    p.with_suffix(".bak").unlink(missing_ok=True)   # `.json` xoá sau cùng: không bao giờ còn `.bak` mồ côi
+    p.unlink(missing_ok=True)
+    with contextlib.suppress(OSError): p.parent.rmdir()   # noqa: E701
+
+
+def _go_mot_trust_tam(tep: Path, p: Path, so: dict, con_giu, cua_ta=False) -> bool:
+    """Gỡ trust mà sổ chứng minh là của ta, đọc lại tệp, rồi xoá sổ. False: trust đang có không chắc của ai, giữ cả hai."""
+    tho = tep.read_bytes() if os.path.lexists(tep) else b"{}"
+    du = _doc_cau_hinh_claude(tho)
+    if bat := _nhom_trust(du, so["goc"], True):
+        bam = hashlib.sha256(tho).hexdigest()
+        if not (cua_ta or so["pha"] == "da_them" or bam == {"cho_them": so["sha_b"], "cho_go": so["sha_a"]}.get(so["pha"])):
+            return False
+        pj = du["projects"]
+        for k in bat:
+            del pj[k][_KHOA_TRUST]
+            if not pj[k] and not so["co_muc"]: del pj[k]   # noqa: E701
+        if not pj and not so["co_projects"]: del du["projects"]   # noqa: E701
+        moi = _dung_cau_hinh_claude(du)
+        _ghi_so_trust(p, so, "cho_go", tho, moi)
+        _thay_cau_hinh_claude(tep, tho, moi, con_giu)
+        if _nhom_trust(_doc_cau_hinh_claude(tep.read_bytes()), so["goc"], True):
+            raise ValueError("trust van con")
+    with contextlib.suppress(OSError): _xoa_so_trust(p)   # noqa: E701 — trust đã gỡ rồi; sổ xoá không được thì còn trong danh sách sót
+    return not os.path.lexists(p)
+
+
+def _don_trust_tam(nha: Path, con_giu) -> list[tuple[Path, dict | None]]:
+    """Gỡ trust của launcher đã CHẾT; trả các sổ còn lại. Người gọi giữ khoá."""
+    return [(p, so) for p, so in _doc_so_trust(nha) if not (so and _launcher_da_chet(so) and _go_mot_trust_tam(_tep_trust(nha)[0], p, so, con_giu))]
+
+
+def _chan_neu_vuong(con: list, goc: str) -> None:
+    if any(so is None or _gap_duong(so["goc"]) == _gap_duong(goc) for _, so in con):
+        raise _LoiTrustTam("workspace dang co trust tam cua luot khac hoac co so hong; chay `launcher.py don-trust-tam`")
+
+
+def _chan_dung_ke_trust(ws: str, probe: dict, co_so: bool, tep: str) -> None:
+    """Lượt không tự xét sổ. Có thư mục sổ: xét sổ và đọc lại trust trong một lần giữ khoá. Không có: đọc lại không khoá, chỉ nhận khi sau đó vẫn
+    không có thư mục sổ và cấu hình chưa đổi từ trước lần đọc (cấp hay gỡ trust tạm nào cũng thay tệp; sổ có trước và mất sau trust)."""
+    nha = Path.home()
+    try:
+        for _ in range(20):
+            dau = _dau_cau_hinh_claude(tep)
+            with _khoa_cau_hinh_claude(_tep_trust(nha)[0]) if co_so else contextlib.nullcontext():
+                if co_so: _chan_neu_vuong(_doc_so_trust(nha), str(Path(ws).resolve()))   # noqa: E701
+                probe["claude_trust"] = _probe_trust_claude(ws, nha)
+                if not _trust_claude_dat(probe): raise _LoiTrustTam("doc lai trust cua workspace khong con dat")   # noqa: E701
+            if co_so or not ((co_so := _co_so_trust()) or dau != _dau_cau_hinh_claude(tep)): return   # noqa: E701
+        raise _LoiTrustTam(".claude.json doi lien tuc")
+    except _LoiTrustTam as e:
+        raise Chan(MA_PROBE, f"trust tam: {e}", probe) from None
+
+
+class _TrustTam:
+    def __init__(self, ly_do: str):
+        self.so = {"tam_trust_ly_do": ly_do, "tam_trust_da_them": False, "tam_trust_da_go": None, "tam_trust_preflight_sau": None}
+        self.nha = self.goc = self.giu = self.luot = None
+
+    def cap(self, ws: str) -> None:
+        """`entry_missing` thì thêm, `exact_entry` thì xét sổ rồi giữ; kết quả khác để chốt trust sẵn có quyết."""
+        kq = _probe_trust_claude(ws)
+        if kq["chi_tiet"] not in ("entry_missing", "exact_entry"): return   # noqa: E701
+        self.nha, self.goc = Path.home(), str(Path(ws).resolve())
+        try:
+            with _khoa_cau_hinh_claude(_tep_trust(self.nha)[0]) as con_giu:
+                _chan_neu_vuong(_don_trust_tam(self.nha, con_giu), self.goc)
+                kq = _probe_trust_claude(ws, self.nha)
+                if kq["chi_tiet"] == "entry_missing": self._them(con_giu)   # noqa: E701
+        except _LoiTrustTam as e:
+            raise Chan(MA_PROBE, f"trust tam: {e}", {"claude_trust": kq}) from None
+
+    def _them(self, con_giu) -> None:
+        tep, thu_muc = _tep_trust(self.nha)
+        tho = tep.read_bytes()
+        du = _doc_cau_hinh_claude(tho)
+        nhom, toi = _nhom_trust(du, self.goc), _khoa_danh_tinh(os.getpid())
+        if not toi or any(_KHOA_TRUST in du["projects"][k] for k in nhom):   # vế hai: có người vừa đặt trust sau lần hỏi, không ghi đè
+            raise ValueError("khong do duoc danh tinh launcher, hoac trust vua doi")
+        so = {"goc": self.goc, "pid": os.getpid(), "khoa": toi, "may": platform.node(), "co_muc": bool(nhom), "co_projects": "projects" in du}
+        du.setdefault("projects", {}).setdefault(nhom[0] if nhom else _gap_duong(self.goc), {})[_KHOA_TRUST] = True
+        moi = _dung_cau_hinh_claude(du)
+        p, con_giu.da_thay = thu_muc / f"{uuid.uuid4().hex}.json", False
+        try:
+            _ghi_so_trust(p, so, "cho_them", tho, moi)
+            _ghi_tep_0600(p.with_suffix(".bak"), tho)
+            _thay_cau_hinh_claude(tep, tho, moi, con_giu)
+            self.giu = (p, so)
+            _ghi_so_trust(p, so, "da_them", tho, moi)
+        except BaseException:   # chưa thay cấu hình ⇒ chỉ bỏ sổ, KHÔNG đụng trust đang có trong tệp (kể cả khi trùng byte với bản của ta)
+            if self.giu is None and not (con_giu.da_thay and tep.read_bytes() == moi): _xoa_so_trust(p)   # noqa: E701
+            else: self.giu = (p, so)   # noqa: E701
+            raise
+        finally:
+            self.so["tam_trust_da_them"] = self.giu is not None
+
+    def go(self) -> dict:
+        """Gỡ, chứng minh bằng đọc lại trong khoá; không ném. Mỗi lượt chỉ thử MỘT lần: sổ, đầu ra và mã thoát nói cùng một kết quả."""
+        if self.giu is None: return self.so   # noqa: E701
+        tep = _tep_trust(self.nha)[0]
+        try:
+            with _khoa_cau_hinh_claude(tep) as con_giu:
+                _go_mot_trust_tam(tep, *self.giu, con_giu, cua_ta=True)
+            self.giu, self.so["tam_trust_da_go"] = None, True
+        except (_LoiTrustTam, KeyboardInterrupt) as e:
+            self.so["tam_trust_da_go"] = False
+            with contextlib.suppress(OSError): print(f"CANH BAO: chua go duoc trust tam Claude ({e}); chay `launcher.py don-trust-tam`", file=sys.stderr)   # noqa: E701
+        self.so["tam_trust_preflight_sau"] = _probe_trust_claude(self.goc, self.nha)["chi_tiet"]
+        return self.so
+
+    def chot(self) -> None:
+        """Lưới cuối của `run`: đường thoát sớm nào chưa thử gỡ thì gỡ, rồi ghi bù vào sổ lượt."""
+        if self.giu is not None and self.so["tam_trust_da_go"] is None and self.go() and self.luot and (so := _doc_so(self.luot[0])):
+            with contextlib.suppress(OSError): _ghi_so(self.luot[0], {**so, **self.so}, self.luot[1])   # noqa: E701 — không che lỗi gốc
+
+
+def _voi_trust_tam(ham):
+    @functools.wraps(ham)
+    def boc(a):
+        if (ly_do := getattr(a, "tam_trust_claude", None)) is None: return ham(a)   # noqa: E701
+        if not ly_do.strip() or not ly_do.isprintable():
+            raise Chan(MA_THAM_SO, "--tam-trust-claude can ly do khac rong, mot dong")
+        if not (a.expected_repo and a.expected_root_commit and a.require_clean):
+            raise Chan(MA_THAM_SO, "--tam-trust-claude chi dung cho clone sach: can --expected-repo, --expected-root-commit, --require-clean")
+        a.trust_tam = _TrustTam(ly_do.strip())
+        try:
+            return ham(a)
+        finally:
+            a.trust_tam.chot()
+    return boc
+
+
+def lenh_don_trust_tam(a) -> int:
+    con = []
+    if _co_so_trust():
+        try:
+            with _khoa_cau_hinh_claude(_tep_trust(Path.home())[0]) as con_giu:
+                con = _don_trust_tam(Path.home(), con_giu)
+                con or shutil.rmtree(_tep_trust(Path.home())[1], ignore_errors=True)   # không còn sổ: thư mục rỗng hay tệp ghi dở của lượt chết
+        except _LoiTrustTam as e:
+            raise Chan(MA_TRUST_TAM_CHUA_GO, f"trust tam: {e}; so con lai: {sorted(map(str, _tep_trust(Path.home())[1].glob('*.json')))}") from None
+    for p, _ in con:
+        print(f"CON SOT    : {p} (luot dang song, may khac, so hong, hoac khong chac trust cua ai: tu xem roi xoa tep nay)")
+    print(f"KET LUAN  : con {len(con)} trust tam")
+    return MA_TRUST_TAM_CHUA_GO if con else MA_OK
 
 
 def _probe_cho_so(ds: dict) -> dict:
@@ -1614,7 +2171,7 @@ def chay_cac_probe(ws: str, lenh: list[str], bo_qua: str | None,
     if dau and ds["spawn"].get("errno") is not None:
         dd.update(dau[0]); ds["spawn"] = dau[1]
     if "claude_trust" in qd["probe_can"]:
-        ds["claude_trust"] = _probe_trust_claude(ws)
+        ds["claude_trust"] = _chuan_hoa_trust_claude(_probe_trust_claude(ws))   # wp1884: méo dạng không làm vỡ `hong`
     ly_do = bo_qua.strip() if bo_qua is not None else None
     if bo_qua is not None and not ly_do:
         raise Chan(MA_THAM_SO, "--bo-qua-probe bat buoc co ly do khac rong", ds)
@@ -2674,6 +3231,249 @@ class _LayMauSandbox:
         ban_ghi["sandbox_gioi_han"] = _SANDBOX_GIOI_HAN % _CHU_KY_SANDBOX
 
 
+_PY_TEN_RE = re.compile(r"py|python(?:\d+(?:\.\d+)*)?", re.ASCII)
+_PY_CO_DOI_SO = frozenset({"-W", "-X", "--check-hash-based-pycs"})
+_PY_CUM_CO_RE = re.compile(r"-[BuEsSIOqbdvPRtx]+", re.ASCII)
+_PY_CO_PY_VER = re.compile(r"-\d+(?:\.\d+)*(?:-(?:32|64))?", re.ASCII)
+_AGY_CO_CAM = frozenset({"--settings", "--provider", "--model-provider", "--api-key", "--apikey", "--auth", "--auth-type"})
+_ROUTE_TEN_RE = re.compile(r"agy_route(?!\w)", re.IGNORECASE)
+
+
+def _ho_model_agy(model: str) -> str | None:
+    t = model.lower().strip()
+    if "gemini" in t:
+        return "gemini"
+    if "claude" in t:
+        return "claude"
+    if "gpt" in t or "codex" in t or t in ("o1", "o3") or t.startswith(("o1-", "o3-")) or "/o1" in t or "/o3" in t:
+        return "gpt"
+    return None
+
+
+def _chan_tl_gemini(ds: list[str]) -> None:
+    """Quét TOÀN argv, không cần nhận ra trình thông dịch/lệnh bọc đứng trước (F5 review ma-4)."""
+    for i, x in enumerate(ds):
+        if x != "agent-creds-exec":
+            continue
+        for y in ds[i + 1:]:
+            if y == "--":
+                break
+            ten = y.split("=", 1)[0]
+            if len(ten) > 2 and "--gemini".startswith(ten):   # subparser nhan viet tat --g/--gem... (P2-2)
+                raise Chan(MA_THAM_SO, "tu choi chuyen tiep agent-creds-exec --gemini qua launcher run; dung `launcher.py thu-agy-api`")
+
+
+def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str | None = None) -> dict | None:
+    """#1808 3c: chốt hợp đồng `launcher run` cho Antigravity; trả metadata danh tính hoặc None."""
+    if not lenh:
+        return None
+    ds = [str(x) for x in lenh]
+    ten0 = _ten_lenh_chuan(ds[0])
+    _chan_tl_gemini(ds)
+    i = len(ds)   # vi tri script; khong phai Python => khong co script hop le
+    if _PY_TEN_RE.fullmatch(ten0):
+        i = 1
+        while i < len(ds):
+            fl = ds[i]
+            if fl in _PY_CO_DOI_SO:
+                i += 2
+                continue
+            if fl.startswith(("-W", "-X")) and len(fl) > 2:
+                i += 1
+                continue
+            if fl.startswith("--check-hash-based-pycs="):
+                i += 1
+                continue
+            if _PY_CUM_CO_RE.fullmatch(fl) or (ten0 == "py" and _PY_CO_PY_VER.fullmatch(fl)):
+                i += 1
+                continue
+            break
+    sc = ds[i] if i < len(ds) else ""
+    route_that = Path(__file__).resolve().with_name("agy_route.py")
+    cwd_goc = os.path.abspath(os.path.expanduser(ws_hint)) if ws_hint else os.getcwd()
+
+    def _la_route(tk: str) -> bool:   # duong dan thuc (ca symlink/hardlink) trung agy_route.py cua kho
+        try:
+            return os.path.samefile(os.path.join(cwd_goc, tk), route_that)
+        except (OSError, ValueError):
+            return False
+    # P2-1: quet TOAN BO argv; token nao nhac/resolve toi agy_route ma sai khuon chuan => chan.
+    nhac = [k for k, tk in enumerate(ds) if _ROUTE_TEN_RE.search(tk) or _la_route(tk)]
+    if not nhac:   # khong phai khuon chuan => token ten `agy` o BAT KY vi tri nao (timeout/nohup/npx/env... agy) deu chan (F5)
+        if any(_ten_lenh_chuan(tk) == "agy" for tk in ds):
+            raise Chan(MA_THAM_SO, "tu choi goi agy tran (ca qua lenh boc) qua launcher run; "
+                       "dung khuon: <python> .claude/dev/agy_route.py exec -- ...")
+        return None
+    if nhac[0] < i or not _la_route(sc):
+        raise Chan(MA_THAM_SO, "tu choi argv nhac agy_route sai khuon (truc tiep, -m, ngoai kho, co Python la, lenh khac); "
+                   "dung khuon: <python> .claude/dev/agy_route.py exec -- ...")
+    if agent is not None:
+        raise Chan(MA_THAM_SO, "khong dung --agent khi goi agy_route.py exec qua launcher run")
+    sau = ds[i + 1:]
+    if not sau or sau[0] != "exec":
+        raise Chan(MA_THAM_SO, "agy_route.py qua launcher run chi chap nhan subcommand `exec`")
+    j = 1
+    while j < len(sau) and sau[j] != "--":
+        tk = sau[j]
+        if tk == "--thu-tu":
+            if j + 1 >= len(sau) or sau[j + 1] != "sub":
+                raise Chan(MA_THAM_SO, "agy_route.py exec chi chap nhan --thu-tu sub")
+            j += 2
+        elif tk.startswith("--thu-tu="):
+            if tk.split("=", 1)[1] != "sub":
+                raise Chan(MA_THAM_SO, "agy_route.py exec chi chap nhan --thu-tu sub")
+            j += 1
+        else:
+            raise Chan(MA_THAM_SO, f"co khong hop le truoc -- cua agy_route.py exec: {tk}")
+    if j >= len(sau) or sau[j] != "--" or j + 1 >= len(sau):
+        raise Chan(MA_THAM_SO, "agy_route.py exec bat buoc co `-- <doi so agy ...>`")
+    agy_args, model_khai, sau_sep, k = sau[j + 1:], None, False, 0
+    while k < len(agy_args):
+        x = agy_args[k]
+        if not sau_sep and x == "--":
+            sau_sep, k = True, k + 1
+            continue
+        ten_co = x.split("=", 1)[0].lower()
+        if ten_co in _AGY_CO_CAM:
+            raise Chan(MA_THAM_SO, f"tu choi co ep provider/settings trong agy_route.py exec: {ten_co}")
+        if not sau_sep and ten_co == "--model":
+            if model_khai is not None:
+                raise Chan(MA_THAM_SO, "co --model bi lap trong agy_route.py exec")
+            if "=" in x:
+                val = x.split("=", 1)[1].strip()
+            else:
+                if k + 1 >= len(agy_args):
+                    raise Chan(MA_THAM_SO, "co --model thieu gia tri")
+                val = agy_args[k + 1].strip()
+                k += 1
+            if not val or val.startswith("-"):
+                raise Chan(MA_THAM_SO, "co --model rong hoac sai gia tri")
+            model_khai = val
+        k += 1
+    try:
+        route_sha = hashlib.sha256(route_that.read_bytes()).hexdigest()
+    except OSError as e:
+        raise Chan(MA_THAM_SO, f"khong doc duoc agy_route.py: {type(e).__name__}") from None
+    return {
+        "launcher_trung_gian": ".claude/dev/agy_route.py",
+        "agy_route_sha256": route_sha,
+        "agy_provider": "google",
+        "agy_kenh": "sub",
+        "agy_model_khai_bao": model_khai,
+        "agy_ho_model_khai_bao": _ho_model_agy(model_khai) if model_khai else None,
+        "agy_model_nguon": "khai_bao_cli" if model_khai else "khong_co",
+    }
+
+
+# #2118: chỉ báo dấu hiệu trong log, không quyết định retry, hoàn lượt hay verdict.
+_GIOI_HAN_CHAN_DOAN = 65536
+_NGAT_DONG = "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029\x00"
+_LOI_CON = "con_thoat_loi"
+
+
+def _gia_tri_route(v: str) -> bool:
+    return (bool(v) and v == v.strip() and not any(c.isspace() and c != " " for c in v)
+            and " han_muc=" not in v and " nguon_thu_tu=" not in v)
+
+
+def _loi_dns_agy(raw: str) -> bool:
+    def khong_trung(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("khoa trung")
+        return obj
+
+    def so_nguyen(v):
+        if len(v.lstrip("-")) > 4300:
+            raise ValueError("so nguyen qua dai")
+        return int(v)
+
+    def so_huu_han(v):
+        x = float(v)
+        if not math.isfinite(x):
+            raise ValueError("so khong huu han")
+        return x
+
+    if not raw.startswith("{") or not raw.endswith("}"):
+        return False
+    try:
+        loi = json.loads(raw, object_pairs_hook=khong_trung, parse_constant=int,
+                         parse_float=so_huu_han, parse_int=so_nguyen)
+    except (ValueError, RecursionError, OverflowError):
+        return False
+    # Độ sâu mà json.loads nhận tùy bản Python. Không dùng đệ quy để
+    # kiểm lại và không suy nguyên nhân từ cây sâu hơn 64 tầng container.
+    stack = [(loi, 1)]
+    while stack:
+        node, depth = stack.pop()
+        if depth > 64:
+            return False
+        values = node.values() if isinstance(node, dict) else node
+        stack.extend((v, depth+1) for v in values if isinstance(v, (dict, list)))
+    tin = loi.get("short_error")
+    dns = "dial tcp: lookup oauth2.googleapis.com: no such host"
+    return (loi.get("status") == "UNKNOWN" and loi.get("code_kind") == "grpc"
+            and type(loi.get("error_code")) is int and loi["error_code"] == 2
+            and loi.get("retryable") is True and isinstance(tin, str)
+            and not any(c in tin for c in _NGAT_DONG)
+            and (tin == dns or tin.endswith((" " + dns, "\t" + dns))))
+
+
+def _doc_loi_agy(ma: int, data: bytearray) -> str:
+    try:
+        van = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return _LOI_CON
+    if not van.endswith("\n"):
+        return _LOI_CON
+    dong = van.replace("\r\n", "\n")[:-1].split("\n")
+    if any(c in van for c in _NGAT_DONG[2:]) or any("\r" in d for d in dong):
+        return _LOI_CON
+    dau, cuoi = dong[0], dong[-1]
+    if ma == 3:
+        a = "agy_route: bo qua sub truoc khi chay — het han muc: "
+        b = "agy_route: khong duong nao dung duoc truoc khi chay (thu tu sub, nguon: "
+        if (len(dong) == 2 and dau.startswith(a) and _gia_tri_route(dau[len(a):])
+                and cuoi.startswith(b) and cuoi.endswith(")") and _gia_tri_route(cuoi[len(b):-1])):
+            return "agy_bao_thieu_han_muc"
+        return _LOI_CON
+
+    dieu_khien = [d for d in dong if d.startswith(("agy_route:", "AGY_ERROR:"))]
+    mo = "agy_route: duong=sub nhom="
+    loi = "AGY_ERROR: "
+    if (len(dieu_khien) != 3 or not dau.startswith(mo) or not dieu_khien[1].startswith(loi)
+            or not re.fullmatch(r"agy_route: luot sub da chay va rc=-?[1-9][0-9]* — dung, khong chuyen duong", cuoi)
+            or dau.count(" han_muc=") != 1 or dau.count(" nguon_thu_tu=") != 1):
+        return _LOI_CON
+    nhom, _, duoi = dau[len(mo):].partition(" han_muc=")
+    muc, _, nguon = duoi.partition(" nguon_thu_tu=")
+    if (_gia_tri_route(nhom) and _gia_tri_route(nguon) and muc and not any(c.isspace() for c in muc)
+            and _loi_dns_agy(dieu_khien[1][len(loi):])):
+        return "agy_bao_loi_dns"
+    return _LOI_CON
+
+
+def _ghi_ly_do_con(so: dict, stderr: bytearray | None) -> None:
+    ma = so.get("ma_thoat")
+    if (so.get("provider") not in ("google_antigravity", "openai_codex", "anthropic_claude")
+            or so.get("trang_thai") != "xong" or type(ma) is not int or ma == 0
+            or so.get("ly_do_dung", False) is not None):
+        return
+    if os.name == "posix" and ma < 0:
+        so["ly_do_dung"] = "con_bi_tin_hieu"
+    elif (so["provider"] == "google_antigravity" and ma in (3, 4)
+          and so.get("launcher_trung_gian") == ".claude/dev/agy_route.py"
+          and so.get("agy_provider") == "google" and so.get("agy_kenh") == "sub"
+          and so.get("log_bam_cay_da_chet") is True and stderr is not None
+          and type(so.get("stderr_byte")) is int and len(stderr) == so["stderr_byte"]
+          and isinstance(so.get("stderr_sha256"), str)
+          and SHA256_RE.fullmatch(so["stderr_sha256"])):
+        so["ly_do_dung"] = _doc_loi_agy(ma, stderr)
+    else:
+        so["ly_do_dung"] = _LOI_CON
+
+
+@_voi_trust_tam
 def lenh_run(a) -> int:
     # Git/probes must never inherit the snapshot, including rejected resumes.
     snapshot = os.environ.pop("CODEX_AUTH_JSON", "")
@@ -2685,9 +3485,17 @@ def lenh_run(a) -> int:
     qd = _quyet_dinh_agent(a.lenh, agent)   # vỏ shell không khai ⇒ chặn TRƯỚC mọi chốt
     so_agent = {"agent_da_khai": qd["agent_da_khai"], "agent_suy_ra": qd["agent_suy_ra"],
                 "probe_bo_qua": qd["probe_bo_qua"]}
+    tam = getattr(a, "trust_tam", None)   # wp1906: None khi không truyền --tam-trust-claude
+    if tam and "claude_trust" not in qd["probe_can"]:
+        raise Chan(MA_THAM_SO, "--tam-trust-claude chi dung cho agent claude")
     kq = chay_cac_chot(a)
     resume_id = _kiem_checkpoint(a, kq)
+    agy_meta = _kiem_lenh_agy_run(a.lenh, agent, kq["workspace"])   # P3-2: resolve cung cwd voi tien trinh con
     dinh_danh = _dinh_danh_van_chuyen(a.lenh, agent, kq["workspace"])
+    if agy_meta:
+        dinh_danh.update(provider="google_antigravity", execution_surface="antigravity", transport="machine/local")
+        so_agent["agent_suy_ra"] = "agy"
+        so_agent.update(agy_meta)
     if snapshot:
         ket = chuan_bi_xac_thuc(that_su=True, snapshot=snapshot)
         snapshot = ""
@@ -2697,8 +3505,20 @@ def lenh_run(a) -> int:
     if _la_codex(qd):
         if _cho_snapshot_hoac_chan():
             raise Chan(MA_CHUA_XAC_THUC, _ly_do_cho_snapshot(_codex_home_hieu_luc()) or _CHO_SNAPSHOT)
+    # wp1885 F19: dấu profile chụp TRƯỚC probe (cửa sổ trôi phủ cả lúc probe trust đọc env); chỉ ở biến cục bộ, không vào sổ
+    dau_profile = _chup_bien_profile(os.environ) if "claude_trust" in qd["probe_can"] else None
+    bo_qua_chan = None   # wp1884 §3.2: lý do bỏ qua của lượt bị chốt trust chặn (None khi `chay_cac_probe` tự chặn)
+    xet_ke, tep_ch = "claude_trust" in qd["probe_can"], os.path.expanduser("~/.claude.json")   # ghim đường dẫn: trôi nhà là việc của F19
+    co_so, dau_ch = xet_ke and _co_so_trust(), xet_ke and _dau_cau_hinh_claude(tep_ch)
     try:
+        tam and tam.cap(kq["workspace"])   # wp1906: cấp TRƯỚC, để chính chốt trust bên dưới xác nhận
         probe, ly_do_bo_qua = chay_cac_probe(kq["workspace"], a.lenh, a.bo_qua_probe, qd, dinh_danh)
+        if "claude_trust" in qd["probe_can"] and not _trust_claude_dat(probe):
+            probe = {**probe, "claude_trust": _chuan_hoa_trust_claude(probe.get("claude_trust"))}
+            bo_qua_chan = ly_do_bo_qua
+            raise Chan(MA_PROBE, "probe claude_trust khong dat; khong cho phep bo qua", probe)
+        if xet_ke and not (tam and tam.giu) and ((co_so := co_so or _co_so_trust()) or dau_ch != _dau_cau_hinh_claude(tep_ch)):   # wp1906: không dùng ké trust tạm của lượt khác, kể cả lượt có cờ mà không tự thêm trust
+            _chan_dung_ke_trust(kq["workspace"], probe, co_so, tep_ch)
     except Chan as e:
         if e.probe is None:
             raise
@@ -2711,8 +3531,9 @@ def lenh_run(a) -> int:
             "bat_dau_utc": luc, "ket_thuc_utc": luc, "ma_thoat": e.ma,
             "ly_do_dung": e.thong_diep, "pid": None, "khoa_danh_tinh": None,
             **kq, **dinh_danh, **so_agent, "probe_da_chay": sorted(e.probe),
-            "probe": _probe_cho_so(e.probe), "bo_qua_probe_ly_do": None,
+            "probe": _probe_cho_so(e.probe), "bo_qua_probe_ly_do": bo_qua_chan,
             **_khoa_chup_som(getattr(a, "chup_workspace", False), None),   # Codex lượt 5 F8
+            **(tam.go() if tam else {}),
         })
         raise
     kq.update(probe=_probe_cho_so(probe), bo_qua_probe_ly_do=ly_do_bo_qua)
@@ -2750,7 +3571,12 @@ def lenh_run(a) -> int:
         "ma_thoat": None, "ly_do_dung": None, "pid": None, "khoa_danh_tinh": None,
         **kq, **dinh_danh, **so_agent,
         **_khoa_chup_som(bool(getattr(a, "chup_workspace", False)), None),   # F8 kiến trúc: mọi đường thoát sớm đủ khoá
+        **(tam.so if tam else {}),
     }
+    if tam: tam.luot = (thu_muc, khoa_ky)   # noqa: E701
+    co_kq = any(_CHO_GIU_KET_QUA in str(x) for x in a.lenh)   # #1695 (1a)/(1d): bốn khoá vào bản ghi TỪ lúc thay chỗ giữ
+    if co_kq:
+        ban_ghi.update(ket_qua_tep=str(thu_muc / _TEN_KET_QUA), ket_qua_trang_thai="khong_chay", ket_qua_sha256=None, ket_qua_byte=None)
     if neo:
         ban_ghi.update(nonce=neo["nonce"], attempt=neo["attempt"], void_reason=a.void_reason)
     if resume_id:
@@ -2806,6 +3632,8 @@ def lenh_run(a) -> int:
                    "lenh co {PROMPT_FILE} nhung khong truyen --prompt-file: "
                    "con se nhan chuoi nguyen van")
 
+    if co_kq:   # #1695 (1a): MỌI lần xuất hiện, mọi đối số, đường dẫn tuyệt đối (run_root đã resolve)
+        lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"]) for x in lenh_con]
     f_out = (thu_muc / "stdout.log").open("w", encoding="utf-8")
     do_model = _la_codex(qd)
     # Lượt codex: stderr đi qua ỐNG và bộ lọc danh sách cho phép, tệp mở nhị phân để ghi đúng byte.
@@ -2824,7 +3652,7 @@ def lenh_run(a) -> int:
             ban_ghi["model_phuc_vu_rust_log_ke_thua_bi_ghi_de"] = True
         them["env"] = env
     if platform.system() == "Windows":
-        them["creationflags"] = subprocess.CREATE_NEW_PROCESS_GROUP
+        them["creationflags"] = _co_sinh_con_windows()   # wp1803: TREO, xem `_nhot_job_roi_tiep_tuc`
     else:
         # nhóm tiến trình riêng: điều kiện CẦN để giết được cả con cháu sau này
         them["start_new_session"] = True
@@ -2851,21 +3679,62 @@ def lenh_run(a) -> int:
             _ghi_so(thu_muc, ban_ghi, khoa_ky)
             f_out.close(); f_err.close()
             raise Chan(MA_HAN, "han chot da qua sau khi chup workspace; khong sinh con")
+    dfd_kq = danh_tinh_kq = None   # #1695 (1a): fd ghim RIÊNG, mở trước fd của khối chụp; ghim lỗi ⇒ không sinh con
+    if co_kq:
+        try:
+            dfd_kq = _FdGhim(_mo_thu_muc_luot(thu_muc)) if _CO_DIR_FD else None
+            if not _CO_DIR_FD and (danh_tinh_kq := _danh_tinh(thu_muc)) is None:
+                raise OSError("khong do duoc danh tinh thu muc luot")
+        except OSError:
+            ban_ghi.update(trang_thai="hong", ly_do_dung="khong ghim duoc thu muc luot cho {KET_QUA_FILE}",
+                           ket_thuc_utc=_bay_gio().isoformat(),
+                           **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))
+            _ghi_so(thu_muc, ban_ghi, khoa_ky)
+            f_out.close(); f_err.close()
+            raise Chan(MA_THAM_SO, "khong ghim duoc thu muc luot cho {KET_QUA_FILE}") from None
     dfd_luot = None
     danh_tinh_luot = _danh_tinh(thu_muc)   # Connector P2: nhánh dự phòng (không dir_fd) đối chiếu danh tính này
     if ban_ghi["chup_workspace"]:
         with contextlib.suppress(OSError):
             dfd_luot = _mo_thu_muc_luot(thu_muc)
+    if dau_profile is not None:   # wp1885 F19: env con thừa kế phải trùng dấu đã chụp trước probe trust
+        env_con = them["env"] if "env" in them else os.environ
+        if _chup_bien_profile(env_con) != dau_profile:
+            ban_ghi.pop("void_reason", None)   # wp1885 F19: drift tiền phóng không được chứng nhận machine-void
+            ban_ghi.update(trang_thai="hong", giai_doan="truoc_phong", ma_thoat=MA_PROBE, ly_do_dung=_LY_DO_TROI_PROFILE,
+                           ket_thuc_utc=_bay_gio().isoformat(),
+                           **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))   # wp1885 F19 F8
+            _ghi_so(thu_muc, ban_ghi, khoa_ky)
+            f_out.close(); f_err.close()
+            if dfd_luot is not None:
+                os.close(dfd_luot)
+            if dfd_kq is not None:
+                dfd_kq.dong()
+            raise Chan(MA_PROBE, _LY_DO_TROI_PROFILE)
+    p = job = None
     try:
         p = _phong(lenh_con, executable=exe, cwd=kq["workspace"],
                              stdout=f_out, stderr=subprocess.PIPE if do_model else f_err,
                              stdin=subprocess.DEVNULL, **them)
+        # Nhot con vao Job Object TRUOC khi no chay lenh dau tien: chi job giu duoc hau due
+        # mo coi tren Windows (xem `_job_windows`). Tren POSIX tra None, khong anh huong gi.
+        job = _nhot_job_roi_tiep_tuc(p)
         if do_model:
             bo_loc = _BoLocStderr(p.stderr, f_err)
             bo_loc.bat_dau()
             sandbox = _LayMauSandbox(p.pid, str(kq["workspace"]))
             sandbox.bat_dau()
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, RuntimeError) as e:
+        if p is not None and platform.system() == "Windows":
+            if job is not None:
+                _api_job().CloseHandle(job)  # KILL_ON_JOB_CLOSE
+            with contextlib.suppress(OSError):
+                p.kill()
+            with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+                p.wait(timeout=5)
+            if p.stderr:
+                with contextlib.suppress(OSError):
+                    p.stderr.close()
         if isinstance(e, ValueError):
             ban_ghi.pop("void_reason", None)
         ban_ghi.update(trang_thai="hong", ly_do_dung=f"khong chay duoc lenh: {e}",
@@ -2875,6 +3744,8 @@ def lenh_run(a) -> int:
         f_out.close(); f_err.close()
         if dfd_luot is not None:
             os.close(dfd_luot)
+        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH như dfd_luot, không chờ traceback được giải phóng
+            dfd_kq.dong()
         raise Chan(MA_THAM_SO, f"khong chay duoc lenh: {e}")
 
     # Once a child has started, a timeout/nonzero exit does not prove its cause.
@@ -2885,9 +3756,6 @@ def lenh_run(a) -> int:
         ban_ghi["void_reason_requested"] = requested_void
     ban_ghi["failure_class"] = "unknown"
 
-    # Nhot con vao Job Object NGAY sau khi sinh: chi co no giu duoc hau due mo coi
-    # tren Windows (xem `_job_windows`). Tren POSIX tra None, khong anh huong gi.
-    job = _job_windows(p.pid)
     khoa = _khoa_danh_tinh(p.pid)
     ban_ghi.update(pid=p.pid, khoa_danh_tinh=khoa)
     if platform.system() == "Windows":
@@ -2916,7 +3784,7 @@ def lenh_run(a) -> int:
                 ma = p.wait(timeout=max(0.0, con_lai))
             except subprocess.TimeoutExpired:
                 qua_han = True
-                ket_giet = _giet_cay(p.pid, khoa, job)
+                ket_giet = _giet_qua_han(p.pid, khoa, job)
                 ban_ghi["ly_do_dung"] = "qua han: " + ket_giet.mo_ta
                 ban_ghi["giet_tron_ven"] = ket_giet.tron_ven
                 # 124 CHỈ khi cả cây đã chết. Mẹ chết mà cháu chưa xác nhận vẫn là
@@ -3065,6 +3933,14 @@ def lenh_run(a) -> int:
         ban_ghi["thoi_luong_giay"] = round((ket_thuc - bat_dau).total_seconds(), 3)
     except (ValueError, KeyError, TypeError):
         ban_ghi["thoi_luong_giay"] = None    # không đo được thì nói KHÔNG ĐO ĐƯỢC
+    if co_kq:   # #1695 (1b): SAU `_cho_cay_chet_truoc_bam`, cùng khối băm log; fd ghim đóng ở đúng một chỗ
+        try:
+            ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))
+        finally:
+            if dfd_kq is not None:
+                dfd_kq.dong()
+    # Cùng lượt đọc với SHA-256. Quá giới hạn thì bỏ toàn bộ mẫu, vẫn băm tới EOF.
+    mau_err = bytearray() if agy_meta and ma_that in (3, 4) else None
     ban_ghi["log_bam_luc_utc"] = _bay_gio().isoformat()   # #387: gán NGAY TRƯỚC vòng băm
     for ten, ten_bam, tep in (("stdout_byte", "stdout_sha256", "stdout.log"),
                               ("stderr_byte", "stderr_sha256", "stderr.log")):
@@ -3075,10 +3951,19 @@ def lenh_run(a) -> int:
             with duong.open("rb") as f:
                 for khoi in iter(lambda: f.read(1024 * 1024), b""):
                     bam.update(khoi)
+                    if tep == "stderr.log" and mau_err is not None:
+                        if len(mau_err) + len(khoi) > _GIOI_HAN_CHAN_DOAN:
+                            mau_err = None
+                        else:
+                            mau_err.extend(khoi)
             ban_ghi[ten_bam] = bam.hexdigest()
         except OSError:
             ban_ghi[ten] = None
             ban_ghi[ten_bam] = None
+    ban_ghi.update(tam.go() if tam else {})
+    if ban_ghi.get("tam_trust_da_go") is False and ban_ghi["trang_thai"] == "xong":
+        ban_ghi["trang_thai"], ma = "trust_tam_chua_go", MA_TRUST_TAM_CHUA_GO
+    _ghi_ly_do_con(ban_ghi, mau_err)
     _ghi_so(thu_muc, ban_ghi, khoa_ky)
     if a.json:
         print(_json_an_toan(ban_ghi))
@@ -3313,12 +4198,12 @@ CONG_CU = [
 # giữa chừng chứ không nói "thiếu phụ thuộc". `ops/lease_publish.py` đã cố dịch câu
 # ấy sang "thiếu PyYAML — `pip install pyyaml`", nhưng chỉ ở nhánh nó chạy được tới;
 # hỏi TRƯỚC vẫn rẻ hơn hỏng GIỮA CHỪNG. Từ 16-08-2026 cả `ci.yml` lẫn
-# `ops-publish-lease.yml` ghim `PyYAML==6.0.3`, nên máy dev lệch bản với CI là chuyện
+# `ops-publish-lease.yml` ghim `PyYAML==6.0.5`, nên máy dev lệch bản với CI là chuyện
 # đọc được ngay ở đây thay vì đọc trong log CI.
 MODULE_PY = [
     {"ten": "yaml", "goi_la": "PyYAML", "bat_buoc": False,
      "vi_sao": "ops/lease_publish.py + bo phan chung cua no doc/ghi lease bang YAML",
-     "cai": {"*": "python -m pip install PyYAML==6.0.3   (dung so voi ci.yml)"}},
+     "cai": {"*": "python -m pip install PyYAML==6.0.5   (dung so voi ci.yml)"}},
 ]
 
 
@@ -3349,6 +4234,10 @@ _MOI_TRUONG_DA_DOC: dict[str, str] | None = None
 # ảnh chụp của lượt trước. Gọi `_do_antigravity` NGOÀI `doctor` thì bảng rỗng và nó
 # tự chạy probe như cũ — hợp đồng độc lập của hàm không đổi.
 _XAC_THUC_DA_DO: dict[tuple[str, tuple[str, ...]], tuple[bool, str, bool, str]] = {}
+_XAC_THUC_ENV_BAM: dict[tuple[str, tuple[str, ...]], str] = {}
+_AGY_PHIEN_BAN_DA_DO: str | None = None
+_AGY_NGUON_HOME_DA_DO: str | None = None
+_GIOI_HAN_HOME_VANG = "doctor không quét ~/.gemini khi env không có biến nhà"
 
 _LA_WINDOWS = platform.system() == "Windows"
 PROBE_TIMEOUT_GIAY = 25.0 if _LA_WINDOWS else 8.0
@@ -4809,7 +5698,236 @@ def _do_openai_llm(moi_truong: dict[str, str] | None = None,
     return ("CHUA_XAC_THUC", f"{ver} · kiem song HONG (rc={p_song.returncode}): {err_msg[:60]}")
 
 
+def _nap_agy_route():
+    """Chỉ nạp bản cạnh launcher, kể cả khi doctor chạy từ workspace khác."""
+    import importlib.util
+
+    try:
+        spec = importlib.util.spec_from_file_location("agy_route", Path(__file__).with_name("agy_route.py"))
+        route = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(route)
+        if callable(route.dung_env) and callable(route.thu_tu_hieu_luc) and issubclass(route.LoiCauHinh, Exception):
+            return route
+    except Exception:
+        return None
+
+
+def _do_agy_thu_tu(mt):
+    route = _nap_agy_route()
+    if route is None:
+        return ("KHONG_DO_DUOC", "khong nap duoc agy_route")
+    try:
+        thu_tu, nguon = route.thu_tu_hieu_luc(None, _env_da_chuan(mt))
+    except route.LoiCauHinh:
+        return ("KHONG_DO_DUOC", "cau hinh thu tu agy khong hop le")
+    return ("DUNG_DUOC", f"{','.join(thu_tu)} ({nguon})")
+
+
+def _bam_env_agy(mt: dict[str, str]) -> str:
+    return hashlib.sha256(
+        json.dumps(sorted((str(k), str(v)) for k, v in mt.items()), ensure_ascii=False).encode("utf-8", "surrogatepass")
+    ).hexdigest()
+
+
+def _la_khoa_google(ten: str) -> bool:
+    """Cùng luật `agy_route._la_khoa_cam` (có ca so khớp): mọi tên khoá Gemini/Google và biến lái `agy` khỏi đăng nhập Google."""
+    ku = ten.upper()
+    return ku in ("AGY_ADC_AUTH", "CLOUD_CODE_URL", "GOOGLE_GENAI_USE_VERTEXAI") or ku.startswith("AGY_LLM_GATEWAY") or (("GEMINI" in ku or "GOOGLE" in ku) and any(t in ku for t in ("KEY", "TOKEN", "CREDENTIALS")))
+
+
+def _env_agy_sub(mt: dict[str, str]) -> dict[str, str]:
+    """Bộ lọc là `agy_route.dung_env`; luật dự phòng dưới đây CHỈ dùng khi không nạp/gọi được router."""
+    route = _nap_agy_route()
+    sub = None
+    if route is not None:
+        try:
+            sub = route.dung_env(mt, "sub")
+        except Exception:
+            sub = None
+    if not isinstance(sub, dict):
+        sub = {k: mt[k] for k in mt if not (_la_khoa_google(k) or k.upper() in ("TL_MASTER_KEY", "TL_AGENT_CREDS_FILEID"))}
+    return {**sub}   # không phải mapping thì NÉM, không đưa env lạ cho tiến trình con
+
+
+def _bang_chung_agy(duong_agy, bam_env):
+    # Chỉ tái sử dụng bằng chứng cùng lượt khi băm env đã lọc khớp.
+    if _XAC_THUC_ENV_BAM.get((duong_agy, ("models",))) == bam_env:
+        da_do = _XAC_THUC_DA_DO.get((duong_agy, ("models",)))
+        return da_do
+    return None
+
+
+def _nap_helper_tep(ten_mod: str, rel_path: str, ten_ham: tuple[str, ...]):
+    """Nạp helper thuần theo đường cố định từ gốc kho, không sửa sys.path."""
+    import importlib.util
+
+    try:
+        tep = Path(__file__).resolve().parents[2] / rel_path
+        spec = importlib.util.spec_from_file_location(ten_mod, tep) if tep.is_file() else None
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod if all(hasattr(mod, t) for t in ten_ham) else None
+    except Exception:
+        return None
+
+
+def _danh_gia_san_phien_ban(pb_chuoi: str | None) -> str:
+    """B8: chỉ gắn nhãn sàn phiên bản (`dat`/`duoi_san`/`khong_doc_duoc`/`chua_do`), không đổi trạng thái."""
+    if not pb_chuoi:
+        return "chua_do"
+    mod = _nap_helper_tep("tl_cloud_agent_creds_b1", "ops/cloud_agent_creds.py",
+                          ("AGY_VER", "doc_phien_ban", "dat_san"))
+    if mod is None:
+        return "khong_doc_duoc"
+    try:
+        bo = mod.doc_phien_ban(pb_chuoi)
+        return "khong_doc_duoc" if bo is None else ("dat" if mod.dat_san(bo) else "duoi_san")
+    except Exception:
+        return "khong_doc_duoc"
+
+
+def _kiem_nguon_agy_doctor(mt: dict[str, str]) -> dict[str, object]:
+    """Bước (2) B6 dùng chung `CONG_CU` `agy` và `KHA_NANG` `antigravity` (quét HỢP)."""
+    route = _nap_agy_route()
+    if route is None:
+        return {"chan": False, "nguon_home": None, "ly_do": ""}
+    tap = getattr(route, "tap_thu_muc_nha", None)
+    kiem = getattr(route, "kiem_nguon_sub", None)
+    if not (callable(tap) and callable(kiem)):
+        return {"chan": True, "nguon_home": None, "ly_do": "agy_route thieu kiem_nguon_sub/tap_thu_muc_nha"}
+    try:
+        if not tap(mt):
+            return {"chan": False, "nguon_home": "vang", "ly_do": _GIOI_HAN_HOME_VANG}
+        kq = kiem(mt)
+        if not isinstance(kq, dict) or not kq.get("sach"):
+            ly = kq.get("ly_do") if isinstance(kq, dict) else "loi kiem nguon"
+            return {"chan": True, "nguon_home": "da_quet", "ly_do": str(ly or "loi kiem nguon")}
+        return {"chan": False, "nguon_home": "sach", "ly_do": ""}
+    except Exception as e:
+        return {"chan": True, "nguon_home": "loi", "ly_do": f"loi kiem nguon ({type(e).__name__})"}
+
+
 def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]:
+    global _AGY_NGUON_HOME_DA_DO
+    mt = _env_da_chuan(moi_truong)
+    kn = _kiem_nguon_agy_doctor(mt)
+    _AGY_NGUON_HOME_DA_DO = kn["nguon_home"]  # type: ignore[assignment]
+    if kn["chan"]:
+        return ("KHONG_DO_DUOC", f"sub (dang nhap Google) · chan nguon: {kn['ly_do']}")
+    sub = _env_agy_sub(mt)
+    tt, mo_ta = _do_agy_sub(sub, _bam_env_agy(sub))
+    return (tt, f"sub (dang nhap Google) · {mo_ta}")
+
+
+_AGY_BO_SUNG = ("antigravity-api", "agy-han-muc")
+_AGY_KHONG_DO = ("KHONG_DO_DUOC", "khong do duoc trong han hoac cau hinh khong hop le")
+
+def _chay_agy_doctor(lenh, env, het_han):
+    """Một hạn cho cả cây. Tệp tạm để không chờ EOF khi cháu còn giữ stdout."""
+    with tempfile.TemporaryFile() as ra:
+        if het_han <= time.monotonic():
+            return None, ""
+        p = subprocess.Popen(lenh, env=env, stdin=subprocess.DEVNULL, stdout=ra,
+                             stderr=subprocess.DEVNULL, start_new_session=os.name != "nt")
+        job = _job_windows(p.pid) if os.name == "nt" else None
+        try:
+            rc = p.wait(timeout=max(0, het_han - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            # Hạn dọn riêng. POSIX chưa thu hồi trưởng nhóm nên PID chưa tái sử dụng.
+            if os.name == "nt":
+                _giet_windows(p.pid, _khoa_danh_tinh(p.pid), job=job)
+                if p.poll() is None:   # #1813: _giet_windows co the tu choi; handle Popen con ghim PID nen kill dung me
+                    with contextlib.suppress(OSError):   # #1888: tien trinh dang tu thoat thi TerminateProcess bao tu choi
+                        p.kill()
+            else:
+                with contextlib.suppress(ProcessLookupError):
+                    os.killpg(p.pid, signal.SIGKILL)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                p.wait(timeout=3)
+            return None, ""
+        finally:
+            if job is not None:
+                import ctypes
+                ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(job))
+        if het_han <= time.monotonic():
+            return None, ""
+        ra.seek(0)
+        return rc, ra.read().decode("utf-8", "replace")
+
+def _agy_api(route, agy, mt, ks, het_han):
+    tl = Path(__file__).resolve().parents[2] / "scripts" / "tl.py"
+    if not tl.is_file() or not (mt.get("TL_MASTER_KEY") or "").strip():
+        return ("CHUA_XAC_THUC", "thieu cau hinh API")
+    b2 = _nap_helper_tep("tl_agent_creds_id_b2", "scripts/tl_core/agent_creds_id.py",
+                         ("doc_mac_dinh", "chon_fileid", "LoiCauHinhId"))
+    if b2 is None:
+        return ("KHONG_DO_DUOC", "khong nap duoc helper ID")
+    try:
+        mac_dinh = None if "TL_AGENT_CREDS_FILEID" in mt else b2.doc_mac_dinh(tl.with_name("tl_gws.py"))
+        b2.chon_fileid(mt, mac_dinh)
+    except b2.LoiCauHinhId as e:
+        return ("KHONG_DO_DUOC", str(e))
+    except Exception as e:
+        return ("KHONG_DO_DUOC", f"loi cau hinh ID ({type(e).__name__})")
+    return ("CO_CREDENTIAL", "du dieu kien goi Drive (chua tai, chua xac thuc)")
+
+# Giữ nguyên các trần riêng của A. Tiến trình cha giới hạn cả chuỗi, kể cả nạp Python.
+_AGY_KIEM_SUB = """
+import json, os, runpy, sys
+kiem_sub = runpy.run_path(sys.argv[1])["kiem_sub"]
+kq = kiem_sub(sys.argv[2], dict(os.environ), None)
+if "ly_do" in kq:
+    print(json.dumps([kq["dung"], kq["nhom"], kq["han_muc"], bool(kq.get("chan_nguon"))]))
+"""
+
+def _agy_han_muc(route, agy, mt, ks, het_han):
+    if not callable(route.kiem_sub):
+        return _AGY_KHONG_DO
+    if not ks:
+        return ("CO_MAT", "chua do han muc dang nhap Google, them --kiem-song")
+    tran = mt.get("TL_AGY_USAGE_TIMEOUT")
+    if tran and not 0 < float(tran) < float("inf"):
+        return _AGY_KHONG_DO
+    tep = str(Path(__file__).with_name("agy_route.py"))
+    lenh = [sys.executable, "-I", "-c", _AGY_KIEM_SUB, tep, agy]
+    rc, ra = _chay_agy_doctor(lenh, route.dung_env(mt, "sub"), het_han)
+    if rc != 0:
+        return _AGY_KHONG_DO
+    phan = json.loads(ra)
+    if not isinstance(phan, list) or len(phan) not in (3, 4):
+        return _AGY_KHONG_DO
+    dung, nhom, so = phan[:3]
+    if len(phan) == 4 and phan[3] is True:
+        return ("KHONG_DO_DUOC", "chan nguon cau hinh agy")
+    if (type(dung) is not bool or nhom != "Gemini Models"
+            or not isinstance(so, str) or not 0 <= float(so) <= 1):
+        return _AGY_KHONG_DO
+    # A quyết định trước khi làm tròn. Chỉ in số đã chuẩn hoá.
+    mo = f"Gemini Models con {float(so):g}"
+    return ("DUNG_DUOC", mo) if dung else ("CO_MAT", "het han muc · " + mo)
+
+def _do_agy_bo_sung(mt, ks, het_han, api):
+    if time.monotonic() >= het_han:
+        return _AGY_KHONG_DO
+    try:
+        mt = _env_da_chuan(mt)
+        ds = _cac_duong_dan({"ten": "agy", "ung_vien": ["agy"]}, mt)
+        if het_han <= time.monotonic():
+            return _AGY_KHONG_DO
+        if not ds:
+            return ("THIEU", "chua cai agy CLI")
+        route = _nap_agy_route()
+        if route is None or time.monotonic() >= het_han:
+            return _AGY_KHONG_DO
+        do = _agy_api if api else _agy_han_muc
+        kq = do(route, ds[0][1], mt, ks, het_han)
+        return kq if time.monotonic() < het_han else _AGY_KHONG_DO
+    except (Exception, SystemExit):
+        return _AGY_KHONG_DO
+
+def _do_agy_sub(mt, bam_env):
     """Đo năng lực gọi Antigravity CLI (`agy`) — AG-T0-01B.
 
     Bốn trạng thái (Spec 6.2):
@@ -4818,7 +5936,7 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
       KHONG_DO_DUOC: timeout, OSError, models rc=0 không đầu ra, hoặc cả hai probe thất bại — không làm tròn thành THIEU
       THIEU: không thấy binary, kể cả sau đường lùi PATH trên Windows
     """
-    mt = _env_da_chuan(moi_truong)
+    global _AGY_PHIEN_BAN_DA_DO
     candidates = _cac_duong_dan({"ten": "agy", "ung_vien": ["agy"]}, mt)
     if not candidates:
         return ("THIEU", "chua cai agy CLI — irm https://antigravity.google/cli/install.ps1 | iex (Windows) / curl -fsSL https://antigravity.google/cli/install.sh | bash")
@@ -4832,11 +5950,7 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
             la_fallback = not any(Path(p).resolve() == Path(duong_agy).parent.resolve() for p in path_items if Path(p).exists()) if path_items else True
         duoi_path = " · đã cài, PATH phiên này chưa thấy — mở terminal mới" if la_fallback else ""
 
-        # Probe 1: Thử `_xac_thuc` với subcommand `models` (Spec 6.2 & 6.3).
-        # Trong một lượt `doctor`, bảng `CONG_CU` (`xac_thuc: ["models"]`) ĐÃ chạy đúng
-        # lệnh này trên đúng đường dẫn này — đọc lại bằng chứng ấy thay vì chạy lần
-        # hai (P2 cross-review PR "#426" trên `4639462`). Ngoài `doctor` bảng rỗng.
-        da_do = _XAC_THUC_DA_DO.get((duong_agy, ("models",)))
+        da_do = _bang_chung_agy(duong_agy, bam_env)
         if da_do is not None:
             ok_xt, mo_ta_xt, qua_han_xt, ra_xt = da_do
         else:
@@ -4864,6 +5978,7 @@ def _do_antigravity(moi_truong: dict[str, str] | None = None) -> tuple[str, str]
             continue
 
         if chay_ver:
+            _AGY_PHIEN_BAN_DA_DO = dong_ver
             ver_str = dong_ver[:40] if dong_ver else "agy"
             co_mat_str = ("CO_MAT", f"{ver_str} · chua dang nhap — chay `agy` (mo TUI de login){duoi_path}")
         else:
@@ -5780,6 +6895,8 @@ KHA_NANG = [
     {"ten": "openai-llm", "do": lambda ws, ks=False: _do_openai_llm(_MOI_TRUONG_DA_DOC, ks),
      "vi_sao": "provider openai_api qua execution_surface llm_cli (§4, §5 ops/OPENAI_LLM_PROVIDER.md)",
      "khac_phuc": "pip install llm && export OPENAI_API_KEY=... (hoac llm keys set openai)"},
+    {"ten": "agy-thu-tu", "do": lambda ws, ks=False: _do_agy_thu_tu(_MOI_TRUONG_DA_DOC),
+     "vi_sao": "thu tu chon duong agy", "khac_phuc": "kiem tra TL_AGY_ORDER va tep thu tu agy"},
     {"ten": "antigravity", "do": lambda ws, ks=False: _do_antigravity(_MOI_TRUONG_DA_DOC),
      "vi_sao": "provider google_antigravity qua execution_surface antigravity (AG-T0-01B)",
      "khac_phuc": "cai agy CLI va chay `agy` (mo TUI de dang nhap)"},
@@ -5787,6 +6904,10 @@ KHA_NANG = [
      "vi_sao": "duong api cua `tl llm-khai-niem` (script goi Claude bang API key, khong phai Claude Code)",
      "khac_phuc": "them TL_ANTHROPIC_API_KEY vao bien moi truong cua environment (KHONG dung Network "
                   "secrets), mo phien moi; het credit: Claude Console > Billing"},
+    {"ten": "antigravity-api", "do": lambda ws, ks, han: _do_agy_bo_sung(_MOI_TRUONG_DA_DOC, ks, han, True),
+     "vi_sao": "API Gemini", "khac_phuc": "kiem tra cau hinh API Gemini"},
+    {"ten": "agy-han-muc", "do": lambda ws, ks, han: _do_agy_bo_sung(_MOI_TRUONG_DA_DOC, ks, han, False),
+     "vi_sao": "han muc dang nhap Google", "khac_phuc": "kiem tra han muc Gemini Models"},
 ]
 
 
@@ -5882,9 +7003,14 @@ def lenh_doctor(a) -> int:
     # phải nếp code: kết luận "công cụ không dùng được" chỉ có nghĩa khi đã biết
     # nó xác thực bằng đường nào (bài học 15-08-2026).
     moi_truong, moi_truong_cong_khai = _doc_moi_truong()
-    global _MOI_TRUONG_DA_DOC
+    moi_truong_goc = moi_truong
+    global _MOI_TRUONG_DA_DOC, _AGY_PHIEN_BAN_DA_DO, _AGY_NGUON_HOME_DA_DO
     _MOI_TRUONG_DA_DOC = moi_truong
     _XAC_THUC_DA_DO.clear()        # lượt mới, bằng chứng mới — không đọc ảnh chụp cũ
+    # `_XAC_THUC_ENV_BAM` cố ý KHÔNG xoá ở đây: nó chỉ là khoá so cho bảng trên, xoá thêm sẽ che việc quên xoá bảng
+    # bằng chứng và làm đột biến `doctor_khong_xoa_bang_xac_thuc_luot_truoc` sống (đo 23-12-2026).
+    _AGY_PHIEN_BAN_DA_DO = None
+    _AGY_NGUON_HOME_DA_DO = None
     he = platform.system()
     ket = []
     thieu_bat_buoc = []
@@ -5894,6 +7020,17 @@ def lenh_doctor(a) -> int:
     # hạn chung.
     het_han = time.monotonic() + _tran_doctor()
     for c in CONG_CU:
+        moi_truong = _env_agy_sub(moi_truong_goc) if c["ten"] == "agy" else moi_truong_goc
+        chan_agy = False
+        agy_chan_ly_do = ""
+        agy_nguon_home = None
+        if c["ten"] == "agy":
+            _kn_agy = _kiem_nguon_agy_doctor(moi_truong_goc)
+            agy_nguon_home = _kn_agy["nguon_home"]
+            _AGY_NGUON_HOME_DA_DO = agy_nguon_home
+            if _kn_agy["chan"]:
+                chan_agy = True
+                agy_chan_ly_do = _kn_agy["ly_do"]
         thay = None
         co_mat_nhung_hong = None
         het_ngan_sach = None
@@ -5902,7 +7039,7 @@ def lenh_doctor(a) -> int:
         loi_xac_thuc = None
         xac_thuc_chua_do = None
         hong_dau = None            # bản TÊN TRẦN (shell gọi) đo được là hỏng
-        ung_vien = _cac_duong_dan(c, moi_truong)
+        ung_vien = [] if chan_agy else _cac_duong_dan(c, moi_truong)
         # Bản tên trần giải ĐỘC LẬP rồi đặt LÊN ĐẦU — đo nó trước mọi bản dự phòng.
         tran = (_ten_tran_giai_ra(c["ung_vien"][0], moi_truong)
                 if c["ten"] in _AP_DUNG_BI_CHE else None)
@@ -5964,7 +7101,7 @@ def lenh_doctor(a) -> int:
                       "cach_chua": (f"dua thu muc {os.path.dirname(thay['duong_dan'])} len "
                                     f"TRUOC trong PATH, hoac go ban hong "
                                     f"{hd.get('duong_dan')}")}
-        if thay is not None and c.get("xac_thuc"):
+        if thay is not None and c.get("xac_thuc") and not chan_agy:
             con_lai = het_han - time.monotonic()
             if con_lai <= 0:
                 # Cũng vậy: chưa đo được auth thì để `None`, đừng khai là SAI.
@@ -6000,6 +7137,11 @@ def lenh_doctor(a) -> int:
                 # phải thấy "CHƯA ĐO ĐƯỢC" chứ không được tự chạy thêm lần ba.
                 _XAC_THUC_DA_DO[(thay["duong_dan"], tuple(c["xac_thuc"]))] = (
                     xac_thuc_ok is True, xt_mo_ta_cuoi, bool(xt_qua_han), xt_dau_ra)
+                _XAC_THUC_ENV_BAM[(thay["duong_dan"], tuple(c["xac_thuc"]))] = _bam_env_agy(moi_truong)
+        elif chan_agy:
+            xac_thuc_ok = None
+            loi_xac_thuc = agy_chan_ly_do
+            xac_thuc_chua_do = agy_chan_ly_do
         cai = c["cai"].get(he) or c["cai"].get("*") or ""
         bb = _bat_buoc(c, moi_truong)
         muc = {"ten": c["ten"], "bat_buoc": bb, "co": thay is not None,
@@ -6024,6 +7166,14 @@ def lenh_doctor(a) -> int:
             muc["chua_do_duoc"] = het_ngan_sach
         if thay is None and qua_han_probe:
             muc["chua_do_duoc"] = qua_han_probe
+        if c["ten"] == "agy":
+            if thay is not None:
+                _AGY_PHIEN_BAN_DA_DO = thay.get("phien_ban")
+            if agy_nguon_home is not None:
+                muc["nguon_home"] = agy_nguon_home
+            if chan_agy:
+                muc["trang_thai"] = "KHONG_DO_DUOC"
+                muc["chua_do_duoc"] = {"ly_do": agy_chan_ly_do}
         ket.append(muc)
         # HẾT NGÂN SÁCH KHÔNG PHẢI THIẾU CÔNG CỤ (P2 review "#143"). Lượt trước tôi
         # tách được cái NHÃN (`chua_do_duoc`) nhưng chưa tách cái QUYẾT ĐỊNH: mục ấy
@@ -6041,6 +7191,7 @@ def lenh_doctor(a) -> int:
             chua_do_bat_buoc.append(c["ten"])
         elif bb and (thay is None or xac_thuc_ok is False or bi_che):
             thieu_bat_buoc.append(c["ten"])
+    moi_truong = moi_truong_goc
 
     # --- KHẢ DỤNG, không chỉ CÓ MẶT.
     # `--version` chạy được KHÔNG chứng minh công cụ dùng được: `codex --version` in
@@ -6063,19 +7214,28 @@ def lenh_doctor(a) -> int:
             kha_nang.append({"ten": k["ten"], "trang_thai": "KHONG_DO_DUOC",
                              "chi_tiet": "doctor het ngan sach truoc khi do toi day",
                              "vi_sao": k["vi_sao"], "khac_phuc": k.get("khac_phuc", "")})
-            chua_chung_minh.append(k["ten"])
+            if k["ten"] not in _AGY_BO_SUNG:
+                chua_chung_minh.append(k["ten"])
             continue
         kiem_song_dat = False
         try:
-            kq = k["do"](ws, getattr(a, "kiem_song", False))
+            han = (het_han,) if k["ten"] in _AGY_BO_SUNG else ()
+            kq = k["do"](ws, getattr(a, "kiem_song", False), *han)
             tt, mo_ta = kq[0], kq[1]
             # Chỉ True THẬT mới tính — giá trị truthy khác (chuỗi, số) không được nâng nhãn.
             kiem_song_dat = len(kq) > 2 and kq[2] is True
         except Exception as e:           # doctor KHÔNG được chết vì một phép đo
             tt, mo_ta = "KHONG_DO_DUOC", f"{type(e).__name__}"
-        kha_nang.append({"ten": k["ten"], "trang_thai": tt, "chi_tiet": mo_ta,
-                         "vi_sao": k["vi_sao"], "khac_phuc": k.get("khac_phuc", ""),
-                         "kiem_song_dat": kiem_song_dat})
+        muc_kn = {"ten": k["ten"], "trang_thai": tt, "chi_tiet": mo_ta,
+                  "vi_sao": k["vi_sao"], "khac_phuc": k.get("khac_phuc", ""),
+                  "kiem_song_dat": kiem_song_dat}
+        if k["ten"] == "antigravity":
+            muc_kn["san_phien_ban"] = _danh_gia_san_phien_ban(_AGY_PHIEN_BAN_DA_DO)
+            if _AGY_NGUON_HOME_DA_DO is not None:
+                muc_kn["nguon_home"] = _AGY_NGUON_HOME_DA_DO
+        kha_nang.append(muc_kn)
+        if k["ten"] in _AGY_BO_SUNG:
+            continue
         if k["ten"] == "hook-da-chay" and tt == "DA_CHAY":
             pass
         elif tt in ("CHUA_XAC_THUC", "CAN_CHUAN_BI"):
@@ -6102,7 +7262,7 @@ def lenh_doctor(a) -> int:
             spec = None
         pb = ""
         if spec is not None:
-            # Phiên bản là THÔNG TIN, không phải chốt: hai workflow ghim `PyYAML==6.0.3`
+            # Phiên bản là THÔNG TIN, không phải chốt: hai workflow ghim `PyYAML==6.0.5`
             # nên lệch bản ở máy dev là chuyện đáng BIẾT, chưa phải chuyện đáng CHẶN.
             try:
                 pb = getattr(__import__(m["ten"]), "__version__", "") or ""
@@ -6161,7 +7321,9 @@ def lenh_doctor(a) -> int:
                                 "chua_chung_minh": chua_chung_minh,
                                 "bien_moi_truong": bien,
                                 "bien_utf8": b_u8,
-                                "duong_dan_nguy_hiem": mo_ta_nd if co_nd else None},
+                                "duong_dan_nguy_hiem": mo_ta_nd if co_nd else None,
+                                **({"gioi_han_da_khai": [_GIOI_HAN_HOME_VANG]}
+                                   if _AGY_NGUON_HOME_DA_DO == "vang" else {})},
                                ensure_ascii=False, indent=2))
         return ma_thoat
     else:
@@ -6246,11 +7408,15 @@ def lenh_doctor(a) -> int:
         # Một gợi ý sai còn tệ hơn không gợi ý: nó làm người đọc chạy nhầm rồi tin là
         # đã thử.
         for k in kha_nang:
+            if k["ten"] in _AGY_BO_SUNG:  # khac phuc
+                continue
             if k["trang_thai"] in ("CHUA_XAC_THUC", "CAN_CHUAN_BI") and k["khac_phuc"]:
                 _in_an_toan(f"  CHUA DUNG DUOC {k['ten']:<11} -> {k['khac_phuc']}")
         # SAP_HET_HAN vẫn DÙNG ĐƯỢC nên KHÔNG vào mục trên và KHÔNG đổi mã thoát — nhưng
         # để nó lẫn giữa danh sách thì cảnh báo sớm thành vô dụng. In riêng, kèm cách chữa.
         for k in kha_nang:
+            if k["ten"] in _AGY_BO_SUNG:  # canh bao
+                continue
             if k["trang_thai"] == "SAP_HET_HAN":
                 _in_an_toan(f"  CANH BAO SOM   {k['ten']:<11} -> {k['khac_phuc']}")
                 _in_an_toan(f"                 {k['chi_tiet']}")
@@ -6268,7 +7434,192 @@ def lenh_doctor(a) -> int:
                             "chung — xem chi tiet tung muc o tren")
             else:
                 _in_an_toan("                 chay lai voi --kiem-song de doi bang chung that")
+        if _AGY_NGUON_HOME_DA_DO == "vang":
+            _in_an_toan(f"  GIOI HAN DA KHAI: {_GIOI_HAN_HOME_VANG}")
     return ma_thoat
+
+
+# --------------------------------------------------- thử tường minh Gemini API (3b / B5)
+_GEMINI_SETTINGS_CHUAN = '{"modelProvider":"gemini"}'
+_GEMINI_HAN_TOI_DA_GIAY, _GEMINI_HAN_DON_GIAY = 90, 5.0
+_GEMINI_BIEN_NHAN_MAX, _GEMINI_STDERR_MAX = 4096, 8192
+_GEMINI_TRANG_THAI_OK = frozenset({"CO_CREDENTIAL", "CHUA_XAC_THUC", "THIEU", "KHONG_DO_DUOC"})
+_GEMINI_BIEN_NHAN_KHOA = frozenset({"version", "ma_luot", "buoc", "trang_thai", "da_chay_cli", "rc_cli", "co_stdout"})
+_GEMINI_BUOC_CO_DINH = {
+    "cu_phap": {(2, "KHONG_DO_DUOC", False)}, "handshake": {(2, "KHONG_DO_DUOC", False)},
+    "cau_hinh": {(2, "KHONG_DO_DUOC", False), (4, "CHUA_XAC_THUC", False)},
+    "tai": {(4, "KHONG_DO_DUOC", False)}, "giai_ma": {(4, "KHONG_DO_DUOC", False)},
+    "thieu_khoa": {(4, "CHUA_XAC_THUC", False)},
+    "khoi_chay": {(127, "THIEU", False), (126, "KHONG_DO_DUOC", False)},
+    "timeout": {(124, "KHONG_DO_DUOC", False), (124, "KHONG_DO_DUOC", True)},
+}
+
+
+def _env_thu_agy_api(mt: dict[str, str]) -> dict[str, str]:
+    # Giữ TL_MASTER_KEY/TL_AGENT_CREDS_FILEID cho wrapper giải mã gói; wrapper tự lọc env của `agy` theo B5.
+    return {k: v for k, v in mt.items() if not _la_khoa_google(k)}
+
+
+def _duong_agy_tuyet_doi(mt: dict[str, str]) -> str | None:
+    ds_agy = _cac_duong_dan({"ten": "agy", "ung_vien": ["agy"]}, mt)
+    if not ds_agy: return None
+    p = os.path.realpath(ds_agy[0][1])
+    if any(ch in p for ch in "\x00\r\n") or not os.path.isabs(p) or not Path(p).is_file(): return None
+    ok = (p.startswith("/") and ".." not in p.split("/") and os.path.basename(p) == "agy") if os.name == "posix" else (
+        bool(re.match(r"^[A-Za-z]:[\\/]", p)) and ".." not in re.split(r"[\\/]", p)
+        and os.path.basename(p).lower() in ("agy", "agy.exe", "agy.cmd"))
+    return p if ok else None
+
+
+def _doc_gioi_han(stream, gioi_han: int, kq: dict) -> None:
+    buf, tong = bytearray(), 0
+    try:
+        while (chunk := stream.read(4096)):
+            tong += len(chunk)
+            if len(buf) < gioi_han: buf.extend(chunk[:gioi_han - len(buf)])
+            if tong > gioi_han:
+                kq["tran"] = True; break
+    except (OSError, ValueError):
+        kq["loi"] = True
+    finally:
+        kq["data"] = bytes(buf)
+        with contextlib.suppress(OSError, ValueError): stream.close()
+
+
+def _gui_handshake(stream, payload: bytes) -> None:
+    try:
+        stream.write(payload); stream.flush()
+    except (OSError, ValueError): pass
+    finally:
+        with contextlib.suppress(OSError, ValueError): stream.close()
+
+
+def _ket_thu_agy_api(trang_thai, thong_diep, ma_thoat, *, buoc=None, da_chay_cli=False,
+                     rc_wrapper=None, rc_cli=None, co_stdout=False,
+                     bien_nhan_hop_le=False, loi_don_cay=False) -> dict:
+    return {"trang_thai": trang_thai, "thong_diep": thong_diep, "buoc": buoc,
+            "da_chay_cli": bool(da_chay_cli), "rc_wrapper": rc_wrapper, "rc_cli": rc_cli,
+            "co_stdout": bool(co_stdout), "bien_nhan_hop_le": bool(bien_nhan_hop_le),
+            "loi_don_cay": bool(loi_don_cay), "ma_thoat": ma_thoat}
+
+
+def _xac_minh_bien_nhan_gemini(raw: bytes, ma_luot: str, rc: int, *, tran=False, loi=False) -> dict:
+    def _sai(ly_do):
+        return _ket_thu_agy_api("KHONG_DO_DUOC", f"bien nhan khong hop le: {ly_do}", MA_PROBE, rc_wrapper=rc)
+    if tran or loi or not raw or len(raw) > _GEMINI_BIEN_NHAN_MAX: return _sai("rong/loi doc/vuot gioi han")
+    try: txt = raw.decode("utf-8", "strict")
+    except UnicodeDecodeError: return _sai("khong phai UTF-8")
+    txt = txt[:-2] if txt.endswith("\r\n") else (txt[:-1] if txt.endswith("\n") else txt)
+    if not txt or "\n" in txt or "\r" in txt: return _sai("phai dung 1 dong")
+    def _khong_trung(cap):
+        d = {}
+        for k, v in cap:
+            if k in d: raise ValueError("trung khoa")
+            d[k] = v
+        return d
+    try: obj = json.loads(txt, object_pairs_hook=_khong_trung)
+    except ValueError: return _sai("JSON hong hoac trung khoa")
+    if type(obj) is not dict or frozenset(obj.keys()) != _GEMINI_BIEN_NHAN_KHOA: return _sai("sai tap truong")
+    buoc, tt, da_chay, rc_cli, co_out = obj["buoc"], obj["trang_thai"], obj["da_chay_cli"], obj["rc_cli"], obj["co_stdout"]
+    if (type(obj["version"]) is not int or obj["version"] != 1
+            or type(obj["ma_luot"]) is not str or obj["ma_luot"] != ma_luot
+            or type(buoc) is not str or type(tt) is not str or tt not in _GEMINI_TRANG_THAI_OK
+            or type(da_chay) is not bool or (rc_cli is not None and type(rc_cli) is not int)
+            or type(co_out) is not bool):
+        return _sai("sai phien ban/ma luot/kieu truong")
+    if buoc == "cli":
+        if not da_chay or type(rc_cli) is not int or rc_cli != rc: return _sai("mau thuan trang thai cli/rc")
+        if rc_cli == 0 and co_out:
+            if tt != "CO_CREDENTIAL": return _sai("trang thai thanh cong khong hop le")
+            return _ket_thu_agy_api("CO_CREDENTIAL", "da liet ke model qua goi Drive", MA_OK,
+                                    buoc=buoc, da_chay_cli=True, rc_wrapper=rc, rc_cli=0, co_stdout=True, bien_nhan_hop_le=True)
+        if tt != "KHONG_DO_DUOC": return _sai("mau thuan trang thai loi cli")
+        return _ket_thu_agy_api("KHONG_DO_DUOC", f"CLI tra rc={rc_cli}, stdout={'co' if co_out else 'rong'}",
+                                MA_PROBE, buoc=buoc, da_chay_cli=True,
+                                rc_wrapper=rc, rc_cli=rc_cli, co_stdout=co_out, bien_nhan_hop_le=True)
+    if buoc not in _GEMINI_BUOC_CO_DINH or rc_cli is not None or co_out: return _sai("buoc hoac truong khong hop le")
+    if (rc, tt, da_chay) not in _GEMINI_BUOC_CO_DINH[buoc]: return _sai("mau thuan buoc/rc/da_chay_cli")
+    ma = (MA_QUA_HAN if buoc == "timeout" else MA_THIEU_CONG_CU if tt == "THIEU" else MA_CHUA_XAC_THUC if tt == "CHUA_XAC_THUC"
+          else MA_PROBE)
+    return _ket_thu_agy_api(tt, f"wrapper dung o buoc {buoc} (rc={rc})", ma,
+                            buoc=buoc, da_chay_cli=da_chay, rc_wrapper=rc, bien_nhan_hop_le=True)
+
+
+def _kiem_truoc_thu_agy_api(mt: dict[str, str], agy_abs: str, het_han: float):
+    """B1 + B6 cho lệnh thử: kiểm nguồn HỢP, sàn phiên bản và băm binary TRƯỚC wrapper. Trả (kiem_lai, None) hoặc (None, kết quả lỗi)."""
+    route = _nap_agy_route()
+    if route is None or not callable(getattr(route, "chuan_bi_kiem_khoa", None)) or not callable(getattr(route, "kiem_lai_bien_nhan", None)):
+        return None, _ket_thu_agy_api("KHONG_DO_DUOC", "khong nap duoc agy_route de kiem nguon", MA_THAM_SO, buoc="kiem_nguon")
+    try:
+        _, _, bn = route.chuan_bi_kiem_khoa(mt, agy_bin=agy_abs, han=max(0.0, het_han - time.monotonic()))
+    except Exception as e:  # noqa: BLE001 — mọi lỗi kiểm nguồn đều đóng, 0 wrapper; LoiCauHinh chỉ nêu tên/đường dẫn, không giá trị
+        if het_han <= time.monotonic():
+            return None, _ket_thu_agy_api("KHONG_DO_DUOC", "het han khi kiem nguon/phien ban agy", MA_QUA_HAN, buoc="kiem_nguon")
+        ly = str(e) if isinstance(e, route.LoiCauHinh) else type(e).__name__
+        return None, _ket_thu_agy_api("KHONG_DO_DUOC", f"kiem nguon/phien ban agy khong dat: {ly}", MA_THAM_SO, buoc="kiem_nguon")
+    return (lambda: route.kiem_lai_bien_nhan(bn, mt)), None
+
+
+def _chay_thu_agy_api(mt: dict[str, str], timeout_giay: float = float(_GEMINI_HAN_TOI_DA_GIAY)) -> dict:
+    if not (0 < timeout_giay <= _GEMINI_HAN_TOI_DA_GIAY):
+        return _ket_thu_agy_api("KHONG_DO_DUOC", "timeout khong hop le (can 0 < s <= 90)", MA_THAM_SO)
+    het_han, ma_luot, env_con = time.monotonic() + timeout_giay, secrets.token_urlsafe(18), _env_thu_agy_api(mt)
+    tl_py = Path(__file__).resolve().parents[2] / "scripts" / "tl.py"
+    if not tl_py.is_file(): return _ket_thu_agy_api("THIEU", "thieu scripts/tl.py", MA_THIEU_CONG_CU)
+    agy_abs = _duong_agy_tuyet_doi(env_con)
+    if agy_abs is None: return _ket_thu_agy_api("THIEU", "khong tim thay binary agy tuyet doi hop le", MA_THIEU_CONG_CU)
+    kiem_lai, loi_kiem = _kiem_truoc_thu_agy_api(mt, agy_abs, het_han)
+    if loi_kiem is not None: return loi_kiem
+    remaining_ms = min(_GEMINI_HAN_TOI_DA_GIAY * 1000, int((het_han - time.monotonic()) * 1000))
+    if remaining_ms < 1: return _ket_thu_agy_api("KHONG_DO_DUOC", "het han truoc khi goi wrapper", MA_QUA_HAN)
+    argv = [sys.executable, str(tl_py), "agent-creds-exec", "--gemini", "--",
+            agy_abs, "--settings", _GEMINI_SETTINGS_CHUAN, "models"]
+    payload = (json.dumps({"version": 1, "ma_luot": ma_luot, "muc_dich": "models",
+                           "remaining_ms": remaining_ms}, separators=(",", ":")) + "\n").encode("utf-8")
+    kw = {"env": env_con, "stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE, "shell": False}
+    kw["creationflags" if os.name == "nt" else "start_new_session"] = (
+        subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else True)
+    try: kiem_lai()
+    except Exception as e:  # noqa: BLE001
+        return _ket_thu_agy_api("KHONG_DO_DUOC", f"binary agy hoac env da doi truoc khi goi wrapper ({type(e).__name__})", MA_THAM_SO, buoc="kiem_nguon")
+    try: proc = subprocess.Popen(argv, **kw)
+    except OSError as e:
+        return _ket_thu_agy_api("KHONG_DO_DUOC", f"khong khoi chay duoc wrapper ({type(e).__name__})", MA_PROBE)
+    job = _job_windows(proc.pid) if os.name == "nt" else None
+    khoa, out_kq, err_kq = _khoa_danh_tinh(proc.pid), {}, {}
+    t_in = threading.Thread(target=_gui_handshake, args=(proc.stdin, payload), daemon=True)
+    t_out = threading.Thread(target=_doc_gioi_han, args=(proc.stdout, _GEMINI_BIEN_NHAN_MAX, out_kq), daemon=True)
+    t_err = threading.Thread(target=_doc_gioi_han, args=(proc.stderr, _GEMINI_STDERR_MAX, err_kq), daemon=True)
+    t_in.start(); t_out.start(); t_err.start()
+
+    def _don_cay(thong_diep):
+        kg = _giet_cay(proc.pid, khoa, job=job)
+        with contextlib.suppress(subprocess.TimeoutExpired): proc.wait(timeout=_GEMINI_HAN_DON_GIAY)
+        han_don = time.monotonic() + 1.0
+        for t in (t_in, t_out, t_err): t.join(timeout=max(0.0, han_don - time.monotonic()))
+        sach = bool(kg.tron_ven and proc.poll() is not None)
+        return _ket_thu_agy_api("KHONG_DO_DUOC", thong_diep if sach else f"{thong_diep}; chua xac minh dung sach ({kg.mo_ta})",
+                                MA_QUA_HAN if sach else MA_GIET_HUT, loi_don_cay=not sach)
+    try:
+        try: rc = proc.wait(timeout=max(0.0, het_han - time.monotonic()))
+        except subprocess.TimeoutExpired: return _don_cay("qua han cha, da dung cay tien trinh")
+        han_ong = time.monotonic() + max(0.0, min(het_han - time.monotonic(), _GEMINI_HAN_DON_GIAY))
+        for t in (t_in, t_out, t_err): t.join(timeout=max(0.0, han_ong - time.monotonic()))
+        if t_out.is_alive() or t_err.is_alive() or time.monotonic() >= het_han:
+            return _don_cay("con giu pipe hoac qua han khi thu dau ra")
+        return _xac_minh_bien_nhan_gemini(out_kq.get("data", b""), ma_luot, rc,
+                                          tran=bool(out_kq.get("tran")), loi=bool(out_kq.get("loi")))
+    finally:
+        if job is not None:
+            import ctypes
+            ctypes.windll.kernel32.CloseHandle(ctypes.c_void_p(job))
+
+
+def lenh_thu_agy_api(a) -> int:
+    kq = _chay_thu_agy_api(dict(os.environ), getattr(a, "timeout_giay", float(_GEMINI_HAN_TOI_DA_GIAY)))
+    _in_an_toan(json.dumps(kq, ensure_ascii=False, indent=2) if getattr(a, "json", False)
+                else f"{kq['trang_thai']}: {kq['thong_diep']} (rc={kq['ma_thoat']})")
+    return int(kq["ma_thoat"])
 
 
 # ----------------------------------------------------------------------- CLI
@@ -6290,6 +7641,60 @@ def _them_chot(p):
     p.add_argument("--json", action="store_true")
 
 
+_PREFLIGHT_AGENTS = ("claude", "codex", "agy")
+_PREFLIGHT_HELP = "usage: launcher.py preflight [-h] --agent {claude,codex,agy} --workspace DUONG_DAN [--json]\ntien kiem trust ngoai tuyen (chi doc, khong spawn, khong mang)\n"
+_PREFLIGHT_LOI_NOI_BO = ("unverified", "internal_error", "inspect_launcher_evidence", MA_PROBE)
+_BANG_PREFLIGHT_CLAUDE = {("DAT", "exact_entry"): ("confirmed", "exact_entry", "check_live_permissions", MA_OK), ("DO", "explicit_false"): ("denied", "explicit_false", "respect_native_denial", MA_PROBE),
+                          **{("KHONG_DO_DUOC", ct): ("unverified", ct, act, MA_PROBE) for ct, act in (
+                              ("workspace_invalid", "choose_exact_workspace"), ("custom_profile", "inspect_supported_profile"), ("profile_mismatch", "inspect_supported_profile"),
+                              ("config_missing", "inspect_supported_profile"), ("config_unreadable", "inspect_supported_profile"), ("config_invalid", "repair_native_state"), ("entry_missing", "confirm_native_exact_workspace"))}}
+
+
+def _phan_tich_preflight(args: list[str]) -> tuple[str, object]:
+    if args in (["-h"], ["--help"]): return ("help", None)
+    da_thay, gt, i = set(), {}, 0
+    while i < len(args):
+        t = args[i]
+        if not isinstance(t, str): return ("err", "tham so khong hop le")
+        if t == "--json":
+            if "json" in da_thay: return ("err", "tham so bi lap")
+            da_thay.add("json"); i += 1
+        elif t in ("--agent", "--workspace") or t.startswith(("--agent=", "--workspace=")):
+            if "=" in t: k, v = t[2:].split("=", 1); i += 1
+            elif i + 1 >= len(args) or not isinstance(args[i + 1], str) or args[i + 1].startswith("-"): return ("err", f"thieu {t}")
+            else: k, v = t[2:], args[i + 1]; i += 2
+            if k in da_thay: return ("err", "tham so bi lap")
+            da_thay.add(k); gt[k] = v
+        else: return ("err", "tham so khong hop le")
+    if "agent" not in gt or "workspace" not in gt: return ("err", "thieu --agent" if "agent" not in gt else "thieu --workspace")
+    return (("err", "--agent chi nhan claude, codex hoac agy") if gt["agent"] not in _PREFLIGHT_AGENTS else
+            ("err", "--workspace khong duoc rong") if gt["workspace"] == "" else ("ok", (gt["agent"], gt["workspace"], "json" in da_thay)))
+
+
+def _chay_preflight_claude(ws: str) -> tuple[dict, tuple[str, str, str, int]]:
+    meta, kq = {"workspace": None, "profile_kind": "unknown"}, None; tok = _META_TRUST.set(meta)
+    try:
+        with contextlib.suppress(Exception): kq = _doc_trust_claude(ws)
+    finally: _META_TRUST.reset(tok)
+    ws_g, pf_g = meta.get("workspace"), meta.get("profile_kind"); ws_ok = type(ws_g) is str and bool(ws_g)
+    cap = (kq["trang_thai"], kq["chi_tiet"]) if type(kq) is dict and set(kq) == {"trang_thai", "chi_tiet"} and all(type(v) is str for v in kq.values()) else None
+    ax = _BANG_PREFLIGHT_CLAUDE.get(cap, _PREFLIGHT_LOI_NOI_BO)
+    if ax[1] == "workspace_invalid" and not (ws_g is None and pf_g == "unknown"): return {"workspace": None, "profile_kind": "unknown"}, _PREFLIGHT_LOI_NOI_BO
+    if ax[1] not in ("workspace_invalid", "internal_error") and not (ws_ok and pf_g == ("custom" if ax[1] == "custom_profile" else "default")):
+        return {"workspace": ws_g if ws_ok else None, "profile_kind": "unknown"}, _PREFLIGHT_LOI_NOI_BO
+    return {"workspace": ws_g if ws_ok else None, "profile_kind": pf_g if ws_ok and pf_g in ("custom", "default") else "unknown"}, ax
+
+
+def _thuc_thi_preflight(agent: str, ws: str, la_json: bool) -> int:
+    meta, (st, rs, act, ma) = (({"workspace": None, "profile_kind": "unknown"}, ("unsupported", "provider_not_supported", "unsupported_provider", MA_PROBE))
+                               if agent != "claude" else _chay_preflight_claude(ws))
+    ws_ra, loai_pf = meta["workspace"], meta["profile_kind"]
+    du = {"schema_version": 1, "agent": agent, "workspace": ws_ra, "profile_kind": loai_pf, "trust": {"status": st, "reason": rs}, "authentication": {"status": "not_checked"}, "runtime_permissions": {"status": "not_checked"}, "next_action": act}
+    esc = "null" if ws_ra is None else "".join(c if c.isprintable() else (f"\\u{ord(c):04x}" if ord(c) < 0x10000 else f"\\U{ord(c):08x}") for c in ws_ra)
+    sys.stdout.write((json.dumps(du, ensure_ascii=True) + "\n") if la_json else f"schema_version: 1\nagent: {agent}\nworkspace: {esc}\nprofile_kind: {loai_pf}\ntrust: {st}/{rs}\nauthentication: not_checked\nruntime_permissions: not_checked\nnext_action: {act}\n")
+    return ma
+
+
 def build_parser():
     ap = argparse.ArgumentParser(
         prog="launcher.py", description=__doc__.split("\n")[0],
@@ -6303,6 +7708,8 @@ def build_parser():
     c = sub.add_parser("check", help="chi chay cac chot, khong goi gi")
     _them_chot(c)
     c.set_defaults(fn=lenh_check)
+
+    sub.add_parser("preflight", add_help=False, help="tien kiem trust ngoai tuyen (chi doc)")
 
     r = sub.add_parser("run", help="chay cac chot roi goi lenh dat sau --")
     _them_chot(r)
@@ -6323,8 +7730,10 @@ def build_parser():
                    help="cho run tiep khi probe hong; bat buoc ghi ly do vao run.json")
     r.add_argument("--agent", metavar="TEN", action="append",
                    help="khai agent cua luot: claude, codex hoac khong (bat buoc khi goi qua vo shell)")
+    r.add_argument("--tam-trust-claude", metavar="LY_DO", help="them trust tam cho dung workspace vao ~/.claude.json roi go khi luot xong; chi voi agent claude, clone sach")
     r.add_argument("lenh", nargs=argparse.REMAINDER)
     r.set_defaults(fn=lenh_run)
+    sub.add_parser("don-trust-tam", help="go trust tam do luot da chet bo lai (thoat 18 neu con sot)").set_defaults(fn=lenh_don_trust_tam)
 
     s = sub.add_parser("status", help="xem so luot chay")
     s.add_argument("--run-root", required=True)
@@ -6354,6 +7763,24 @@ def build_parser():
     k.add_argument("--run-root", required=True)
     k.add_argument("--id", required=True)
     k.set_defaults(fn=lenh_stop)
+
+    ta = sub.add_parser("thu-agy-api",
+                        help="thu tuong minh liet ke model Gemini qua goi Drive (B5, toi da 90s)")
+    ta.add_argument("--json", action="store_true")
+    ta.add_argument("--timeout-giay", type=float, default=float(_GEMINI_HAN_TOI_DA_GIAY),
+                    help="han don dieu cha tinh bang giay (0 < x <= 90)")
+    ta.set_defaults(fn=lenh_thu_agy_api)
+    pka_goc = ap.parse_known_args
+    def _pka_preflight(args=None, namespace=None):
+        ds = list(sys.argv[1:] if args is None else args)
+        if ds[:1] != ["preflight"] and ds[:2] != ["--", "preflight"]: return pka_goc(None if args is None else ds, namespace)
+        loai, du = _phan_tich_preflight(tail := ds[1 + (ds[0] == "--"):])
+        if loai == "ok":
+            ns = argparse.Namespace() if namespace is None else namespace
+            ns.lenh_con, (ns.agent, ns.workspace, ns.json), ns.fn = "preflight", du, (lambda a: _thuc_thi_preflight(a.agent, a.workspace, bool(a.json))); return ns, []
+        ap.exit(_chay_cli_preflight(tail))
+    ap.parse_known_args = _pka_preflight
+
     return ap
 
 
@@ -6373,13 +7800,27 @@ def _cung_hoa_dau_ra() -> None:
             pass  # luồng bị thay bằng thứ không reconfigure được: thà chạy tiếp
 
 
+def _chay_cli_preflight(args: list[str]) -> int:
+    loai, du = _phan_tich_preflight(args)
+    if loai == "err":
+        with contextlib.suppress(BrokenPipeError, OSError): print(f"CHAN [{MA_THAM_SO}]: preflight: {du}", file=sys.stderr)
+        return MA_THAM_SO
+    try:
+        sys.stdout.write(_PREFLIGHT_HELP) if loai == "help" else None; ma = MA_OK if loai == "help" else _thuc_thi_preflight(*du); sys.stdout.flush(); return ma
+    except (BrokenPipeError, OSError):
+        with contextlib.suppress(OSError): fd = os.open(os.devnull, os.O_WRONLY); os.dup2(fd, 1); os.close(fd)
+        return 141
+
+
 def main(argv=None) -> int:
     _cung_hoa_dau_ra()
+    ds_argv = sys.argv[1:] if argv is None else list(argv)
+    if ds_argv[:1] == ["preflight"] or ds_argv[:2] == ["--", "preflight"]: return _chay_cli_preflight(ds_argv[1 + (ds_argv[0] == "--"):])
     a = build_parser().parse_args(argv)
     if getattr(a, "lenh", None) and a.lenh and a.lenh[0] == "--":
         a.lenh = a.lenh[1:]
     try:
-        if a.lenh_con not in ("run", "doctor", "chuan-bi"):
+        if a.lenh_con not in ("run", "doctor", "chuan-bi", "preflight"):
             os.environ.pop("CODEX_AUTH_JSON", None)
         ma = a.fn(a)
     except Chan as e:

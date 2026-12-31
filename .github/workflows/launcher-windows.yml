@@ -84,7 +84,7 @@ jobs:
       # Do la chot MOI lam dung viec cua no, khong phai chot hong — nen chua bang cach
       # CAP DU CONG CU cho runner, dung bang cach ha chuan `doctor`.
       - name: Install tool manifest dependencies
-        run: python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+        run: python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
       - name: Install and verify test tools
         shell: bash
         run: |

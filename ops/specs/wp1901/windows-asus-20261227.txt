@@ -1,0 +1,65 @@
+BAT_DAU=2026-12-26T18:15:20.4962755Z
+WIN=10.0.26300.0 Python 3.13.1 git version 2.55.0.windows.5 LongPaths=1
+T don_rac=e6199574a5ff4533c2d74fbebc40010dea0921a5 test=4613193c3bfcd3820700bf0b01e94d4f618e0cc9 B don_rac=c0f3a3952c790909ae5fadfff800106139cf9e22
+== ma=T nhom=w
+DAT w01_go_clone_chi_doc_va_duong_dan_dai
+DAT w03_dang_dung_thi_con_nguyen
+DAT w04_ung_vien_hong_va_tep_moi
+DAT w05_phan_sot
+DAT w06_gh_hong_chi_may_doc_an_danh
+DAT w07_guong_lech_thi_fetch_lai
+DAT w08_so_lan_goi_git_khong_theo_so_ref
+DAT w10_nguon_chung
+DAT w11_lien_ket_ra_ngoai
+DAT w12_sao_luu_nhe
+DAT w13_co_an_va_kho_long
+DAT w14_worktree_go_loi_giu_ban_sao_luu
+CA: 12/12 dat  giay=16 os=nt
+== ma=T nhom=cu
+DAT m12_loc_theo_packet
+DAT m12b_symlink_ra_ngoai
+DAT m13_app_moi_ten
+DAT m13b_giu_hong_giu_tat_ca
+DAT m13c_neo_chi_cuc_bo
+DAT m13d_neo_stash
+DAT m13e_tuoi_24_gio
+DAT m13f_lon_gom_bi_bo_qua
+DAT m14_sao_luu_phuc_hoi_du
+DAT m14b_sao_luu_trong_dich
+DAT m14c_doc_lai_lech_thi_giu
+DO m16_thu_muc_thuong
+DAT m16b_thu_muc_thuong_lon
+DAT k03_chay_kho_may_khong_ghi
+CA: 13/14 dat  giay=28 os=nt
+== ma=B nhom=w
+DO w01_go_clone_chi_doc_va_duong_dan_dai
+DO w03_dang_dung_thi_con_nguyen
+DO w04_ung_vien_hong_va_tep_moi
+HONG w05_phan_sot
+HONG w06_gh_hong_chi_may_doc_an_danh
+DO w07_guong_lech_thi_fetch_lai
+DO w08_so_lan_goi_git_khong_theo_so_ref
+DO w10_nguon_chung
+DO w11_lien_ket_ra_ngoai
+DO w12_sao_luu_nhe
+DO w13_co_an_va_kho_long
+DAT w14_worktree_go_loi_giu_ban_sao_luu
+CA: 1/12 dat  giay=14 os=nt
+== ma=B nhom=cu
+DAT m12_loc_theo_packet
+DAT m12b_symlink_ra_ngoai
+DAT m13_app_moi_ten
+DAT m13b_giu_hong_giu_tat_ca
+DAT m13c_neo_chi_cuc_bo
+DAT m13d_neo_stash
+DAT m13e_tuoi_24_gio
+DAT m13f_lon_gom_bi_bo_qua
+DO m14_sao_luu_phuc_hoi_du
+DAT m14b_sao_luu_trong_dich
+DAT m14c_doc_lai_lech_thi_giu
+DO m16_thu_muc_thuong
+DAT m16b_thu_muc_thuong_lon
+DAT k03_chay_kho_may_khong_ghi
+CA: 12/14 dat  giay=25 os=nt
+NHA_KHOA
+XONG=2026-12-26T18:16:45.5110195Z

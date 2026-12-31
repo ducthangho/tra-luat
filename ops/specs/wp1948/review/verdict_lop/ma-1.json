@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1948",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "5a15c15b0f346983d03da709449f742426e4469a",
+  "luc": "2026-12-26T14:51:23Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "ops/specs/wp1948/review/ma-1/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

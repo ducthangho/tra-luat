@@ -1,0 +1,4 @@
+rust/*/target/
+scripts/dkmt-router
+scripts/dkmt-hostd
+scripts/*.exe

@@ -1,0 +1,149 @@
+Reviewed spec: 483899516d12dfba5a803c1a4ae50528fbcde0c9c9e3a485ab213ce8e18720fe
+
+## Đã đọc
+
+- Đặc tả & gói: [wp1891-r1.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1891-r1.md), [wp1888-r4.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1888-r4.md), hồ sơ `wp1888` (`dac_ta-1..4.json` và `stdout.log`), [issue-1891.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91/issue-1891.md), [ma3-stdout.log](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91/ma3-stdout.log), [so-do.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91/so-do.md), [ban-thu-nghiem-wp1888-r4.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91/ban-thu-nghiem-wp1888-r4.patch), [ban-thu-nghiem-wp1891.patch](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/goi91/ban-thu-nghiem-wp1891.patch).
+- Mã (`2f21d34c`): [launcher.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher.py) (`:1-1700`, `:5350-5500` gồm `_khoa_danh_tinh`, `_giet_windows`, `_giet_khong_job`, `_chay_agy_doctor`), trọn [launcher_agy_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_test.py), [launcher_agy_run_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_run_test.py), [launcher_agy_api_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/launcher_agy_api_test.py), [packet_loop.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/packet_loop.py) (K0–K7, D1–D5, `kiem-verdict`), [ci_dang_ky_test.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/dev/ci_dang_ky_test.py), [lease_publish.py](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/lease_publish.py), [ci.yml](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.github/workflows/ci.yml).
+- Luật: [PROTOCOL_DA_PHIEN.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/PROTOCOL_DA_PHIEN.md), [THE_VONG_VA_REVIEW.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/THE_VONG_VA_REVIEW.md), [soan-spec/SKILL.md](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/.claude/skills/soan-spec/SKILL.md), ADR `0053`, `0055`, [0060](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0060-dieu-kien-merge-va-moc-ready.md), `0062`, [0063](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0063-merge-spec-ref-va-human-audit.md), [0067](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0067-danh-sach-dong-va-uy-quyen-thuong-truc.md), [0069](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/docs/adr/0069-dung-som-vong-va.md), `0070` (và §20 cho `0050`, `0057`–`0059`, `0065`, `0068`).
+
+## Đánh giá F-12, C1 `p.wait`, ba vế B và `hinh_dang_ke_thua`
+
+- **F-12 và thay thế `(0, "")` bằng M2/M3:** Về mục tiêu (`:56-57`), đặc tả phủ đủ hai vế của F-12 gốc (`ma3-stdout.log:63-69`: khoá phụ thuộc PID và kết quả `(None, "")`). Thay đột biến trả thẳng `(0, "")` (bị C4 của wp1888 giết sớm) bằng cặp M2/M3 là ý đúng, **nhưng bị hổng phủ do thiết kế M3 và C3**: M3 chèn `return 0, ""` *trước* `p.wait(timeout=3)` nên chết ngay vì `p.wait.call_count == 1`, không chứng minh `kq == (None, "")` ở C2–C5 (`D-01`); còn C3 không bị bất kỳ đột biến nào chạm tới vì vòng lặp dừng ở C2 (`D-02`).
+- **Bỏ khẳng định số lần `p.wait` ở C1 (`:57`):** Không che lỗi thật trên `subprocess.Popen` thật (`suy luận`): khi `p.poll()` đã trả `1` (khác `None`), `Popen` đã thu hoạch tiến trình và gán `self.returncode`, nên gọi thêm `p.wait(timeout=3)` chỉ trả lại `returncode` ngay lập tức (không syscall, không rò handle); nhánh `p.wait(timeout=3)` chung ở `launcher.py:5405-5406` vẫn được C2–C5 và M4 khoá. (Khác văn xuôi `issue-1891.md:11`, nhưng F-12 gốc không đòi `p.wait` và `:57` đã giải trình minh bạch.)
+- **Ba vế hợp lệ của B (`:31-36`):** Chưa đủ chặt khi mã wp1888 chưa land (`D-03`): bỏ hở tên chốt `"kq"` (chưa ghim trong `wp1888-r4.md`), cấu trúc hàm/hằng ngoài `rlagy_khong_job` xung đột A4, nhánh kiểm danh tính `_giet_windows` (`launcher.py:1430`), phạm vi import `launcher_agy_test.py` tại B và ghim `ruff` trong `ci.yml`.
+- **`hinh_dang_ke_thua` (`:118-122`, ADR-0069 Q2–Q4):** Khớp dữ liệu đến hết `wp1888` `dac_ta/4`: ba lớp có ≥2 lần xuất hiện (`spec-tu-mau-thuan`: 3; `spec-nghiem-thu-xanh-gia`: 2; `spec-dan-chieu-khong-du`: 2) mang sang đúng ở mức 2; `ca-gia-khong-khoa-pid-va-ket-qua-qua-han` có 1 P3 ở lượt `approve` của `wp1813` nên = 0 (Q4.1). Lưu ý: `wp1888` chưa chạy review mã (`ma/*`), nên đặc tả nên chốt rõ kế thừa đóng băng tại mốc tách `r4` hay quét bổ sung lúc cấp lease nếu `wp1888` `ma/*` sinh thêm lớp ≥2 (vd `du-phong-kill-handle-bo-qua-oserror` đã có 1 lần ở `dac_ta/1`).
+
+## Bảng A1–A4 và lần mã M1–M4
+
+| Tiêu chí | Máy tách ĐẠT/ĐỎ? | Đường xanh giả / Đỏ vô can / Không đo được | Lần mã M1–M4 trên B (wp1888) vs T |
+|---|---|---|---|
+| **A1** | Có | **Xanh giả P2 (`D-01`):** M3 bỏ cả `p.wait(timeout=3)` ở cùng chốt `kq`, nên ca bỏ `kq == (None, "")` ở C2–C5 vẫn giết M3. **Xanh giả P3 (`D-02`):** C3 không bao giờ chạy tới trước khi M3/M4 chết ở C2. **Đỏ/bế tắc vô can (`D-03`):** nếu wp1888 land với chốt khác `"kq"`. | **M1** (`_khoa_danh_tinh(os.getpid())`): B trả hằng `khoa` ⇒ sống; T ở C1 nhận `"win:sai"` ≠ `"win:7"` tại `launcher.py:1430` ⇒ `giet=[]` ⇒ chết `khoa`. **M2** (`None if p.poll() is None else 0`): B không kiểm `kq` ở C1, C4/C5 có `poll() is None` ⇒ sống; T chết `kq` ở C1. **M3** (`p.kill(); return 0, ""`): B bỏ qua `kq` ở C2/C3, C4/C5 ném `OSError` trước `return` ⇒ sống; T chết `kq` ở C2 *(nhưng trùng nguyên nhân `wait==1` với M4)*. **M4** (`p.kill(); return None, ""`): sống ở B như M3; T chết `kq` ở C2 do `wait.call_count==1`. |
+| **A2** | Có | Không xanh giả đáng kể; phụ thuộc vào việc ở B chưa có bộ test khác nạp `launcher_agy_test.py` (`D-03`). | Khớp 19/82 ở nền wp1888-r4 → 19/86 ở T (`+4` M1–M4). |
+| **A3** | Có | **Đỏ vô can/ô nhiễm (`D-02`):** thiếu buộc gọi qua `chay(ca, NGUON)` + `-B`, và chỉ so *tập* ID (bỏ qua trùng ID). **Thiếu khung K6 (`D-04`):** chưa nêu khoá JSON `sha`/`os`/`tests[].ket_qua` và M4 bundle. | `launcher_agy_test.py:786-787` có nhánh `os.name == "nt"` cùng tổng số đột biến hai nền; 0 ca bỏ qua. |
+| **A4** | Có | **Mơ hồ/đỏ vô can (`D-03`):** `launcher_agy_test.py` có cả `DOT_BIEN =` (`:728`) và `DOT_BIEN +=` (`:756`); nếu wp1888 đặt hằng/helper ngoài `rlagy_khong_job` thì cắt byte bị bế tắc. Ruff/selftest/CI/M9 tách ĐẠT/ĐỎ rõ. | — |
+
+## Phân loại Windows, `review_class`, `full_mutant_audit` và tập A3
+
+- **Phân loại Windows theo đúng thứ tự ADR-0060 M3 (`0060-dieu-kien-merge-va-moc-ready.md:39-48`):**
+  1. Bước 1 (làn lưu trữ M8 chỉ gồm tệp thụ động `ops/reviews/**`, `ops/land/**`): **không khớp** vì `write_set` chạm `.claude/dev/launcher_agy_test.py`.
+  2. Bước 2 (`required`): **KHỚP ĐẦU TIÊN VÀ DỪNG ⇒ `windows: required`** (chạm `.claude/dev/**`, thêm `os.getpid` trong `.py`, và đặc tả khai `windows: required`).
+- **`review_class`:** `sensitive` (`ops/lease_publish.py:64-72` fail-closed do đường dẫn ngoài `_BANG_LOP`; khớp `PROTOCOL §8`). **`full_mutant_audit`:** `required` (`ADR-0060` M9, `packet_loop.py:3415-3417`).
+- **Tập test bắt buộc A3 chỉ gồm `CAC_CA` của `launcher_agy_test.py`:** **Đúng M3 và K6** với điều kiện không tệp kiểm thử nào khác nạp `launcher_agy_test.py` tại B (`D-03`). `write_set` không sửa `launcher.py`, ba bộ kia không nạp `launcher_agy_test.py`, bộ này không có cơ chế bỏ qua, chạy trọn tệp phủ luôn 86 đột biến trên Windows, còn danh sách 19 ID `CAC_CA` khớp yêu cầu `packet_loop.py:3986-3995` để qua K6 không cần miễn.
+
+## Finding
+
+### D-01 · `spec-nghiem-thu-xanh-gia` · P2
+- **Chỗ trong đặc tả:** [wp1891-r1.md:64-65,75](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1891-r1.md#L64-L65): `| M3 | trả (0, "") ngay sau khi p.kill() thành công | C2 | kq |` và A1 `M1 đến M4 bị giết bằng TinHieuChotCa mang đúng tên ca và đúng chốt ở bảng trên`.
+- **Phản chứng:** Trên `launcher.py:5401-5407` (sau `ban-thu-nghiem-wp1888-r4.patch:10-12`), `p.kill()` nằm *trước* `p.wait(timeout=3)`. M3 chèn `return 0, ""` ngay sau `p.kill()` (`ban-thu-nghiem-wp1891.patch:36`) nên ở C2 phá **đồng thời** cả `kq == (None, "")` lẫn `p.wait.call_count == 2` tại cùng chốt `"kq"`. Nếu T viết tại `launcher_agy_test.py:724`: `b.chot(nem is la or (kq == (None, "") if con is not None else p.wait.call_count == 2), "kq")` — tức **bỏ hẳn kiểm `kq == (None, "")` ở cả C2, C3, C4, C5** — thì M3 vẫn chết đúng `('rlagy_khong_job', 'kq')` ở C2 chỉ nhờ `p.wait.call_count == 1`, cả 4 đột biến wp1888 (`ban-thu-nghiem-wp1888-r4.patch:42-45`) vẫn chết đúng chốt, mọi đối chứng ở B vẫn sống và A1–A4 xanh hết, trái `muc_tieu` 2 và `soan-spec` L3.
+- **Hướng sửa chung cho lớp:** Mỗi đột biến nghiệm thu chỉ được phá **đúng một** tính chất mục tiêu (tách độc lập với đột biến khác dùng cùng chốt). Đổi M3 thành trả `(0, "")` khi `p.kill()` thành công **nhưng vẫn chạy `p.wait(timeout=3)`** (vd. bật cờ sau `p.kill()` trong `suppress(OSError)` rồi trả `(0, "")` sau `p.wait(timeout=3)`, hoặc `p.kill(); p.wait(timeout=3); return 0, ""`): vẫn sống ở B (C4/C5 ném `OSError` trước nhánh đổi; C2/C3 chưa kiểm `kq`) và ở T chỉ bị giết khi C2 thật sự khẳng định `kq == (None, "")`.
+
+### D-02 · `spec-nghiem-thu-xanh-gia` · P3
+- **Chỗ trong đặc tả:** [wp1891-r1.md:57,69,78-80](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1891-r1.md#L57): `Hàm trả đúng (None, "") ở C1 đến C5. Ở C2 đến C5, p.wait được gọi đúng hai lần.` và A3 `một script ngoài kho gọi từng ca trong CAC_CA... ĐỎ khi ... tập ID khác CAC_CA`.
+- **Phản chứng:** (1) Trong `rlagy_khong_job`, C3 (`khoa=None`) chạy sau C2 (`ban-thu-nghiem-wp1891.patch:18`), nên M3/M4 chết ở C2 và không bao giờ chạm C3; nếu T bỏ qua `khoa is None` ở chốt `"kq"`, A1–A4 vẫn xanh dù C3 đi nhánh `tu_choi=True` khác C2 ở `launcher.py:1422-1423` vs `:1431` (trái `issue-1891.md:17` *"đo riêng từng tổ hợp"*). (2) Script A3 không bắt buộc gọi qua `chay(ca, NGUON)` (`launcher_agy_test.py:859-866`) kèm `-B`: gọi trần `ca(...)` làm rò `os.environ` thật trên DESKTOP-T9R33P2 (đỏ oan `rlagy_b6_3a_nguon`/`rlagy_thu_tu`/`rlagy_go`) hoặc ghi `.pyc` vào checkout (trái `PROTOCOL §8.2`), còn so *tập* ID không loại ID trùng (`packet_loop.py:3993`).
+- **Hướng sửa chung cho lớp:** Khép mọi lỗ đo trong A1/A3: với C3, hoặc thêm đột biến/đo riêng C3 cho A1, hoặc ghi rõ giới hạn đo C3 trong `nghiem_thu`/`chua_do_duoc` theo `soan-spec` L3; với A3, chốt script gọi `chay(ca, NGUON)` với `python -B` trên hai tiến trình tách biệt cho B và T và đòi danh sách ID không trùng, đúng số lượng `len(CAC_CA)`.
+
+### D-03 · `spec-dieu-kien-nen-chua-khep` · P2
+- **Chỗ trong đặc tả:** [wp1891-r1.md:31-36,77,83](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1891-r1.md#L31-L36): `B hợp lệ khi đủ ba vế...`, A2 `DOT_BIEN của T là đa tập của B cộng M1 đến M4`, A4 `cắt hàm rlagy_khong_job và phép gán DOT_BIEN khỏi tệp ở B và ở T thì phần còn lại giống nhau từng byte`.
+- **Phản chứng:** (1) **Xung đột tên chốt `"kq"`:** `wp1888-r4.md:53-65` không ghim chuỗi chốt `"kq"` (chỉ có ở `ban-thu-nghiem-wp1888-r4.patch:34,45`). Nếu wp1888 land hợp lệ bằng chốt `"cho"` cho M4 của nó, B qua trọn ba vế `:32-35`; nhưng trên T, A1 đòi M2–M4 chết tại `"kq"` còn A2 cấm sửa mục cũ trong `DOT_BIEN`, khiến `main()` (`launcher_agy_test.py:871-876`) chạy M4 của wp1888 chết tại C2 (`"kq"`) thay vì `"cho"` và làm A2 đỏ bế tắc. (2) **Xung đột cắt byte A4:** `wp1888-r4.md:88` không cắt byte `launcher_agy_test.py`; nếu wp1888 tách hằng/helper chứa `pid=7` ra ngoài `def rlagy_khong_job`, B vẫn qua ba vế nhưng T không đổi được PID mà không phạm A4; ngoài ra `launcher_agy_test.py` có cả `DOT_BIEN =` (`:728`) lẫn `DOT_BIEN +=` (`:756`). (3) **Nhánh `_giet_windows` ở `launcher.py:1430` không được kiểm ở B:** không đột biến nào trong `launcher_agy_test.py:728-857` phủ `:1430` và B không chạy `launcher_test.py`; nếu `:1430` hỏng trước B thì cả ba vế vẫn qua nhưng M1 không thể bị giết trong `write_set`. (4) Ba vế không kiểm lại tại B rằng chưa có bộ test khác nạp `launcher_agy_test.py` (căn cứ miễn A2/A3 chỉ đo ở `45e45933`, `so-do.md:14`) và `ci.yml` vẫn ghim đúng một bản `ruff`.
+- **Hướng sửa chung cho lớp:** Khép đủ các giả định nền của A1–A4 trong điều kiện hợp lệ của B trước khi cấp lease: xác nhận tên chốt `"khoa"` và chốt kết quả/wait của wp1888 ở B (hoặc định nghĩa chốt M2–M4 động theo đúng chốt wait của wp1888 ở B); xác nhận toàn bộ 6 tổ hợp/dữ liệu PID nằm trong `def rlagy_khong_job` và nêu rõ A4 cắt `def rlagy_khong_job` cùng đúng phép gán `DOT_BIEN =` (hoặc cả `DOT_BIEN +=` vì A2 đã khoá đa tập); kiểm băm AST/hành vi `_giet_windows:1430` trên B; quét lại import `launcher_agy_test.py` và ghim `ruff` trong `ci.yml` tại B.
+
+### D-04 · `spec-dan-chieu-khong-du` · P3
+- **Chỗ trong đặc tả:** [wp1891-r1.md:79,92-93,116](file:///F:/tl-win/session_015Gtxra992EfsMQe1eYdtWe/RV/ops/specs/wp1891-r1.md#L92-L93): `Không đo được trên Windows thì trình miễn K6 (E2) bằng dòng windows: <SHA của T> mien... Đỏ ở cả hai và thuộc tệp trong write_set thì theo M3(c), chủ kho quyết (E2)` và `:79` `Danh sách ID của T là tệp trình cho cổng K6`.
+- **Phản chứng:** (1) Khi xảy ra M3(c) (ID `failed` ở cả B và T), `k6` tại `packet_loop.py:3989-3994` bác `--windows-json` trừ khi có miễn; `PROTOCOL §10.2.3:1168` đòi `mien_cong:` cho check `failed` (cùng dạng `mien_cong: <SHA của T> K6 — <lý do>` như `wp1888-r4.md:102` đã nêu), nhưng `:92-93` chỉ nêu `windows: <SHA của T> mien` cho ca không đo được và bỏ trống cú pháp K6 cho M3(c). (2) `:79` thiếu lược đồ JSON K6 (`{"sha": "<T>", "os": "Windows", "tests": [{"id": ..., "ket_qua": "passed"}]}` tại `packet_loop.py:3990-3993`) và bước nhập bundle `ADR-0060` M4. (3) `:116` và `so-do.md` chưa ghi số đo `ai-dang-giu` kèm mốc UTC lúc soạn cho `.claude/dev/launcher_agy_test.py` (`soan-spec/SKILL.md:185`, L5).
+- **Hướng sửa chung cho lớp:** Đối chiếu mọi chỗ dẫn cổng/thủ tục với mã cổng thực tế trước khi đóng băng: bổ sung đủ hai dạng miễn K6 (gồm cả nhánh M3(c) `failed`), ghi đúng lược đồ JSON K6 + M4 vào A3, và ghi kết quả `ai-dang-giu` kèm mốc UTC lúc soạn.
+
+## BẢNG LỚP
+
+| `class_slug` | Finding ID | Mức cao nhất còn mở | Các chỗ đã quét | Cách sửa chung (hoặc lý do vá riêng) |
+|---|---|---|---|---|
+| `spec-nghiem-thu-xanh-gia` | `D-01`, `D-02` | P2 | `wp1891-r1.md:56-87`; `launcher.py:1422-1431,5389-5414`; `launcher_agy_test.py:712-885`; `ban-thu-nghiem-wp1891.patch` | Tách M3 chỉ phá duy nhất giá trị trả về (giữ `p.wait`), khép hoặc khai rõ giới hạn C3, chốt chạy A3 qua `chay(ca, NGUON)` + `-B` và ID không trùng. |
+| `spec-dieu-kien-nen-chua-khep` | `D-03` | P2 | `wp1891-r1.md:31-36,77-85`; `wp1888-r4.md:53-65,88`; `launcher.py:1430`; `launcher_agy_test.py:728-857` | Bổ sung vào điều kiện B mọi giả định mà A1–A4 dựa vào (chốt `"khoa"`/wait, cấu trúc `rlagy_khong_job` & `DOT_BIEN`, `_giet_windows:1430`, quét import và ghim `ruff` tại B). |
+| `spec-dan-chieu-khong-du` | `D-04` | P3 | `wp1891-r1.md:79,92-95,107-117`; `packet_loop.py:3986-4041`; `PROTOCOL §10.2.3`; `soan-spec/SKILL.md:185` | Nêu đủ hai dạng miễn K6 (kể cả M3(c)), lược đồ JSON K6 + M4 ở A3, và số đo `ai-dang-giu` có mốc UTC lúc soạn. |
+
+*(Các lớp khác đã soi và sạch: `spec-tu-mau-thuan`, `spec-tu-dat-diem-dung`, `ca-gia-khong-khoa-pid-va-ket-qua-qua-han` ở phần mục tiêu PID/C1.)*
+
+## Bảng săn
+
+1. **H1 · K1 (`_spec_merge`), `ADR-0062` N1, `doc-claims-check` L12:** Giả thuyết H1/YAML sai ngữ pháp, sót `dieu_kien_merge:` hoặc backtick `r<n>_`/`wp<n>_` → đọc `wp1891-r1.md:1-131`, `packet_loop.py:3585-3634` → **KHÔNG PHẢI LỖI**.
+2. **H2 · `ci_dang_ky_test.py` (`MOI` L60):** Giả thuyết thêm 4 đột biến gãy regex kiểm `launcher_agy_test.py` trên CI → đọc `ci_dang_ky_test.py:60`, `launcher_agy_test.py:881-882` → **KHÔNG PHẢI LỖI**.
+3. **H3 · Khớp `+10/-6`, `19/86` và `os.getpid() + 1` hai nền:** Giả thuyết số liệu bản thử nghiệm lệch patch hoặc `os.name == "nt"` làm lệch số đột biến → đọc `ban-thu-nghiem-wp1891.patch:1-43`, `launcher_agy_test.py:727-885`, `so-do.md:1-16` → **KHÔNG PHẢI LỖI**.
+4. **H4 · `mission_issue: khong_co` với `ADR-0067` QĐ2/QĐ4/QĐ5 và `ADR-0070 D1`:** Giả thuyết đặc tả tự đóng băng/tự lease/tự merge hoặc sai thứ tự dọn rác → đọc `wp1891-r1.md:10,108,116-117`, `ADR-0067:47-60`, `PROTOCOL §20` → **KHÔNG PHẢI LỖI**.
+5. **H5 · Khai trần kép `ADR-0055` + `ADR-0069` và bỏ đường state:** Giả thuyết đồng tồn `ADR-0055`/`0069`, nhắc `nang_tran` kích thước hay bỏ state trái `ADR-0069` → đọc `wp1891-r1.md:1-3,97,102,112`, `ADR-0069:22-55,141` → **KHÔNG PHẢI LỖI**.
+6. **H6 · `soan-spec` L7 (tự đặt điểm hỏi/ngân sách mềm):** Giả thuyết đặc tả đặt điểm dừng ngoài E1–E5 → đọc `wp1891-r1.md:1-131`, `soan-spec/SKILL.md:113-135`, `ADR-0067:24-45` → **KHÔNG PHẢI LỖI**.
+7. **H7 · Classifier `review_class` tại `ops/lease_publish.py`:** Giả thuyết tệp test bị xếp `routine` thay vì `sensitive` → đọc `ops/lease_publish.py:64-72`, `PROTOCOL §8:881-889`, `so-do.md:15` → **KHÔNG PHẢI LỖI**.
+8. **H8 · Tính duy nhất mỏ neo M1–M4 trên toàn `launcher.py` (7410 dòng), SHA-256 đặc tả và OID `ADR-0053`/`0055`:** Giả thuyết mỏ neo 24-space `p.kill()` trùng ở vùng chưa đọc hay băm/OID lệch → đọc `launcher.py:1-1700,5350-5500`, `ban-thu-nghiem-wp1891.patch:34-37`, `wp1891-r1.md:1-3` → **KHÔNG ĐO ĐƯỢC**.
+
+## Phần không kiểm được
+
+- Phiên chỉ đọc, không chạy lệnh/mạng: chưa tự đo SHA-256 của `wp1891-r1.md`, LF/CRLF, tính duy nhất mỏ neo trên các dòng chưa đọc của `launcher.py` (`:1701-5349`, `:5501-7410`), 3 phép đo *Hiệu lực* OID `ADR-0053`/`0055`, các số đo trong `so-do.md`, hay cổng `adr-song`/`doctrine-scan`/`doc-claims-check`.
+- Không liệt kê được thư mục `docs/adr/` nên chưa đọc nguyên văn `ADR-0050`, `ADR-0057`, `ADR-0058`, `ADR-0059`, `ADR-0065`, `ADR-0068` (đã đối chiếu qua `PROTOCOL §20`, `ADR-0060`, `packet_loop.py`, `windows-testing.md`).
+- Mọi phép đo trên T (A1–A4, CI, `full_mutant_audit`, Windows) chưa chạy vì chưa có ứng viên mã — không tính là finding.
+
+```json
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1891",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "483899516d12dfba5a803c1a4ae50528fbcde0c9c9e3a485ab213ce8e18720fe",
+  "luc": "2026-12-24T15:38:00Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "stdout của lượt dac_ta/1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "D-01",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "D-02",
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "muc": "P3"
+    },
+    {
+      "id": "D-03",
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "muc": "P2"
+    },
+    {
+      "id": "D-04",
+      "class_slug": "spec-dan-chieu-khong-du",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "spec-nghiem-thu-xanh-gia",
+      "finding_ids": [
+        "D-01",
+        "D-02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dieu-kien-nen-chua-khep",
+      "finding_ids": [
+        "D-03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-dan-chieu-khong-du",
+      "finding_ids": [
+        "D-04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}
+```
+
+KET_LUAN: changes_requested

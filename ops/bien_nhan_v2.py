@@ -189,11 +189,12 @@ ASSURANCE_CAM_THEO_PROVIDER = {
 }
 # Mức bằng chứng model và bảng họ model mặc định cho cross_approved (ADR-0050, PR #551).
 MUC_BANG_CHUNG_MODEL = frozenset({"do_may", "khai_co_audit", "khong_do_duoc"})
-HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "gemini"})
+HO_MODEL_CHO_PHEP = frozenset({"claude", "gpt", "gemini", "deepseek"})
 HO_MODEL_MAC_DINH = {
     "anthropic_claude": "claude", "openai_codex": "gpt", "openai_chatgpt": "gpt",
-    "anthropic": "claude", "claude": "claude", "codex": "gpt", "chatgpt": "gpt",
+    "anthropic": "claude", "claude": "claude", "codex": "gpt", "chatgpt": "gpt", "deepseek": "deepseek",
 }
+KHOA_HO_MODEL = ("model_family", "ho_model", "canonical_model", "model")
 
 
 # LƯỢC ĐỒ TỪNG BẢNG NGUỒN — tên cột theo thứ tự. `lenh` là bộ tên lệnh (tuple chuỗi), cột
@@ -689,6 +690,8 @@ def _ho_model_cua_ten(ten: str) -> str:
         return "gpt"
     if "gemini" in t and "gemini" in HO_MODEL_CHO_PHEP:
         return "gemini"
+    if "deepseek" in t and "deepseek" in HO_MODEL_CHO_PHEP:
+        return "deepseek"
     return ""
 
 
@@ -712,7 +715,7 @@ def _giai_ho_va_bc(d: dict, vai: str) -> tuple[str, str, bool]:
     """Trả về (họ model, mức bằng chứng, có_khai_đè) cho 'reviewer' hoặc 'executor' (P1-MOI)."""
     sub, nguon = _nguon_tra_model(d, vai)
     pre = f"{vai}_" if vai == "executor" else ""
-    khai = next((_chuoi(s.get(p + k)) for s, p in nguon for k in ("model_family", "ho_model", "canonical_model", "model") if _chuoi(s.get(p + k))), "")
+    khai = next((_chuoi(s.get(p + k)) for s, p in nguon for k in KHOA_HO_MODEL if _chuoi(s.get(p + k))), "")
     bc = next((_chuoi(s.get(p + k)) for s, p in nguon for k in ("model_evidence", "bang_chung_model") if _chuoi(s.get(p + k))), "")
     if khai:
         return _ho_model_cua_ten(khai), bc, True
@@ -727,9 +730,30 @@ def _giai_ho_model_executor(d: dict) -> str:
     return _giai_ho_va_bc(d, "executor")[0]
 
 
+def _vai_deepseek(d: dict) -> list[str]:
+    """#1964 (`ADR-0071` điều a): `deepseek` chỉ giữ vai Executor; ở đó provider viết đúng `deepseek` và đi cùng họ. Áp cho mọi mức assurance.
+    Xét MỌI khoá khai trong bảng nguồn, không chỉ khoá đầu: một khoá nói khác ở dưới là lời khai tự mâu thuẫn, không phải lời khai bị che."""
+    loi = []
+    for vai in ("reviewer", "executor"):
+        khai = [(k, x) for s, p in _nguon_tra_model(d, vai)[1] for k in ("provider", *KHOA_HO_MODEL) if (x := _chuoi(s.get(p + k)))]
+        prov = {x.casefold() for k, x in khai if k == "provider"}
+        le = sorted({x for k, x in khai if k == "provider" and vai == "executor" and x.casefold() == "deepseek" != x})
+        ho = {_ho_model_cua_ten(x) for k, x in khai if k != "provider"} - {""} or {_giai_ho_va_bc(d, vai)[0]}
+        co_prov, co_ho = "deepseek" in prov, "deepseek" in ho
+        loi += [cau for sai, cau in (
+            (vai == "reviewer" and co_prov, "provider của reviewer là `deepseek` — provider này chỉ giữ vai Executor (`ADR-0071`)"),
+            (vai == "reviewer" and co_ho, "họ model của reviewer là `deepseek` — họ này chỉ giữ vai Executor (`ADR-0071`)"),
+            (le, f"provider của executor viết {le} — phải viết đúng `deepseek` (`ADR-0071`)"),   # một lỗi thôi: chưa đúng chữ thì chưa xét họ
+            (vai == "executor" and not le and co_prov and ho != {"deepseek"},
+             f"provider của executor là `deepseek` mà họ model là {sorted(ho)} — hai bên phải đi cùng nhau (`ADR-0071`)"),
+            (vai == "executor" and not le and co_ho and prov != {"deepseek"},
+             f"họ model của executor là `deepseek` mà provider là {sorted(prov)} — hai bên phải đi cùng nhau (`ADR-0071`)")) if sai]
+    return loi
+
+
 def _thieu(d: dict) -> list[str]:
     """Trả danh sách lý do tệp KHÔNG đạt v2. Rỗng = đạt (theo CẤU TRÚC)."""
-    loi = [msg for _, kt in YEU_CAU for msg in [kt(d)] if msg]
+    loi = [msg for _, kt in YEU_CAU for msg in [kt(d)] if msg] + _vai_deepseek(d)
     # Chốt CHÉO: assurance vs. bằng chứng độc lập mà chính biên nhận tự khai.
     #
     # Bản trước lấy `neo_boi_launcher` falsy làm PROXY cho "không độc lập", và cross-review

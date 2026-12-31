@@ -277,7 +277,7 @@ try {
         Assert-ChocoReady
     }
     & python -c 'import yaml' 2>$null
-    if ($LASTEXITCODE -ne 0) { Run 'python' @('-m','pip','install','PyYAML==6.0.3') }
+    if ($LASTEXITCODE -ne 0) { Run 'python' @('-m','pip','install','PyYAML==6.0.5') }
     # Preserve sufficient baseline versions. ShellCheck must precede the actionlint canary.
     foreach ($baseline in @('git','python','PyYAML','jsonschema','shellcheck','rg','bash','actionlint')) {
         $json = @(& python $checker kiem-tra --chi $baseline --json)

@@ -1,0 +1,82 @@
+{
+ "sha": "d4399ea80ae1e516d8f4b4c982fd4e51fc59b09c",
+ "os": "Windows",
+ "tests": [
+  {
+   "id": "rlagy_giao_dien",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_ket",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_treo",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_khong_job",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_api",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_b8_san_phien_ban",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_b6_3a_nguon",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_b6_loi_nguon",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_khoa_gia",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_han",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_kq",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_go",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_sub",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_thu_tu",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_doctor",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_cam_tra",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_nap_loi",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_dung_env_loi",
+   "ket_qua": "passed"
+  },
+  {
+   "id": "rlagy_khop_bo_loc",
+   "ket_qua": "passed"
+  }
+ ]
+}

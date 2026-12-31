@@ -1,0 +1,13 @@
+BAT_DAU=2026-12-26T21:55:03.3951002Z
+WIN=10.0.26300.0 Python 3.13.1 git version 2.55.0.windows.5 LongPaths=1
+T don_rac=d9227af2f4515cf577c3d3460a8b0667c038b1ca test=047a2aa43d7ae3145ec98b1c21e3b76ffda5d1af B don_rac=c0f3a3952c790909ae5fadfff800106139cf9e22
+== ma=T nhom=w
+DAT z01_guong_lech_thi_do_lai
+DAT z02_moi_che_do_do_lai_nhu_nhau
+CA: 2/2 dat  giay=495 os=nt
+== ma=B nhom=w
+DO z01_guong_lech_thi_do_lai
+DO z02_moi_che_do_do_lai_nhu_nhau
+CA: 0/2 dat  giay=35 os=nt
+NHA_KHOA
+XONG=2026-12-26T22:03:59.3448317Z

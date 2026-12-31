@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1683",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "0a61ccbe182aaf2436cec66f827d96feaea785ed",
+  "luc": "2026-12-13T05:44:30Z",
+  "reviewer": {
+    "provider": "openai",
+    "model_family": "codex"
+  },
+  "nguon": "ops/reviews/wp1683-ma-4-codex/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "chu-thich-khoi-phuc-vuot-bao-dam",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "R2-F1",
+      "class_slug": "chu-thich-khoi-phuc-vuot-bao-dam",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy lại wx05 trên cả bốn SHA. Trên 0a61ccb, 27 trạng thái đầu × 3 biến × 4 lần ghi cho 324 lần HONG rc 4. Cả 162 lỗi đặt không làm lệch biến. Trong 162 lỗi trả, 144 lần chỉ biến bị từ chối còn lệch. Khi PATH vốn rỗng, 9 lần ở lần ghi 2 và 9 lần ở lần ghi 4 không biến nào lệch. Cả hai lượt trả đều thử đủ các callback đã đăng ký. T:2636 đổi thành “có thể còn sai”, đúng với cả hai kết quả. AST hai tệp trùng lượt 3. Đã quét 7 dòng chú thích và 2 docstring của diff từ base, không còn biểu hiện cùng lớp."
+    }
+  ]
+}

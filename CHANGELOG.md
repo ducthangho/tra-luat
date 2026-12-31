@@ -1,3 +1,15 @@
+# ★ v1.36.72 — `tl instructions --tier r5`: instruction dùng chung ChatGPT và Claude, kèm sổ tay (#1858) (2026-12-24)
+
+Đặc tả `wp1858-instr-r5` r6. Mặc định của `tl instructions` vẫn là `--tier core`; đầu ra core, full, nlm, config,
+style-template không đổi một byte (khoá bằng băm trong `wp1858_instr_r5`).
+- `--target project --tier r5` điền `templates/instruction_r5.md` (bản r5.2 chủ kho duyệt) và sinh sổ tay từ
+  `templates/so_tay_r5.md`, chèn mục "Kho tra-luat (Claude)" lắp từ chính các khối tier core của profile.
+- Cờ mới, chỉ dùng với r5: `--so-tay-out`, `--bien KEY=GIATRI` (bảy biến tuỳ chọn, lặp được), `--tai-lieu-dinh-vi`,
+  `--tai-lieu-quy-trinh`. Đi với tier khác, khóa lạ, giá trị rỗng, khóa lặp ⇒ rc 2.
+- `gen_instructions.audit_r5` kiểm cả cặp: trần cứng 8.000 ký tự NFC, năm câu neo, phiên bản sổ tay khớp ba chỗ,
+  `REQUIRED_PROJECT` trong sổ tay, ô chưa điền. Không đạt ⇒ rc 1, vẫn ghi tệp để xem.
+- Gói 188 → 190 tệp (hai mẫu mới). Chưa đo: ô instruction của project ChatGPT có nhận bản 8.000 ký tự không.
+
 # ★ (chưa phát hành) — packet #1604 LLM-TU-NOI-BAO-GOM r1: từ nối "bao gồm"/"gồm" và các dạng gặp trong kho nền
 
 Đặc tả `ops/specs/llm-tu-noi-bao-gom-r1.md`, lease `ops/leases/llm-tu-noi-bao-gom-r1-g1-claude.yaml`. Không bump VERSION.

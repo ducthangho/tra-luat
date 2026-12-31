@@ -398,14 +398,22 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("instructions", help="sinh Instruction/Project prompt; mặc định VBQPPL, --profile <tên> cho dự án văn bản thường")
     p.add_argument("--target", choices=["nlm", "project", "both", "config", "style-template"], default="both")
-    p.add_argument("--tier", choices=["core", "full"], default="core",
-                   help="(v1.34.68 Q3 — breaking chủ đích) core: Project tra cứu thường ngày, 2 khối dev thay bằng con trỏ CHỈ KHI (MẶC ĐỊNH); full: thêm đủ gate dev/release/OCR (bản cũ). NLM không đổi theo tier")
+    p.add_argument("--tier", choices=["core", "full", "r5"], default="core",
+                   help="(v1.34.68 Q3 — breaking chủ đích) core: Project tra cứu thường ngày, 2 khối dev thay bằng con trỏ CHỈ KHI (MẶC ĐỊNH); full: thêm đủ gate dev/release/OCR (bản cũ). NLM không đổi theo tier. r5 (#1858): instruction dùng chung ChatGPT và Claude kèm sổ tay, cần --target project")
     p.add_argument("--skill-version", default=VERSION)
     p.add_argument("--notebook", "--notebook-id", dest="notebook", help="notebookId của profile dự án (văn bản thường)")
     p.add_argument("--folder-name", dest="folder_name", help="tên folder trong Van_ban_thuong (mặc định = tên profile)")
     p.add_argument("--root-folder-id", dest="root_folder_id", help="rootFolderId nếu đã tạo folder")
     p.add_argument("--check", action="store_true", help="chỉ kiểm output có đủ block bắt buộc")
     p.add_argument("--out", help="III.3: ghi Instruction ra FILE (UTF-8) thay vì in stdout (khỏi gọi thẳng gen_instructions.py)")
+    p.add_argument("--so-tay-out", dest="so_tay_out", help="(--tier r5) ghi sổ tay đi kèm ra FILE (UTF-8) thay vì in stdout")
+    p.add_argument("--bien", action="append", metavar="KEY=GIATRI",
+                   help="(--tier r5, lặp được) điền biến tuỳ chọn NGUOI_DUNG, MO_TA_VIEC, SAN_PHAM, NGUOI_NHAN, NGAY_CHOT, "
+                        "TEP_CHUAN, TEN_TAC_GIA; biến không truyền giữ nguyên ô {{TEN}}")
+    p.add_argument("--tai-lieu-dinh-vi", dest="tai_lieu_dinh_vi",
+                   help="(--tier r5) tên tài liệu cách định vị trên nhiều hồ sơ (mặc định: không áp dụng)")
+    p.add_argument("--tai-lieu-quy-trinh", dest="tai_lieu_quy_trinh",
+                   help="(--tier r5) tên tài liệu quy trình rà soát (mặc định: không áp dụng)")
     p.set_defaults(fn=cmd_instructions)
 
 

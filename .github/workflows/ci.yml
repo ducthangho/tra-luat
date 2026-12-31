@@ -88,6 +88,7 @@ jobs:
       dau: ${{ steps.phan-loai.outputs.dau }}
       hop: ${{ steps.phan-loai.outputs.hop }}
       packet_loop: ${{ steps.phan-loai.outputs.packet_loop }}
+      launcher: ${{ steps.phan-loai.outputs.launcher }}
     steps:
       # `continue-on-error` o HAI buoc phan loai la CO CHU DICH, khong phai nuot loi: khong phan loai duoc thi phai roi
       # ve `day_du` (chay day du), khong lam `chuan-bi` do. Do 29-09 (Issue #674 comment 5889459132, 4 luot that):
@@ -113,6 +114,7 @@ jobs:
           CI_DUONG_NHANH_MERGE: ${{ github.sha }}
           CI_DUONG_NHANH_CHE_DO_VAO: ${{ inputs.che_do }}
           CI_DUONG_NHANH_NHANH_MAC_DINH: ${{ github.event.repository.default_branch }}
+          CI_DUONG_NHANH_NHANH_DICH: ${{ github.event.pull_request.base.ref }}
         run: python3 ops/ci_duong_nhanh.py
 
   gate:
@@ -165,7 +167,7 @@ jobs:
       # G5 cần PyYAML + actionlint + shellcheck nhưng phải đứng trước phép test/compile
       # đầu tiên. T6 chỉ cho phép đúng allowlist setup nhỏ trước G5.
       - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
-        run: python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+        run: python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
       - name: cài actionlint cho G5
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         shell: bash
@@ -190,10 +192,10 @@ jobs:
         run: |
           python ops/cong_cu.py kiem-tra --json
           python ops/cong_cu_test.py
-      - name: cài Ruff 0.15.15 và in probe dương
+      - name: cài Ruff 0.17.8 và in probe dương
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: |
-          python -m pip install --quiet ruff==0.15.15
+          python -m pip install --quiet ruff==0.17.8
           ruff --version
       # packet #674: bước bị `if:` bỏ ở đường nhanh PHẢI tự nói lý do trong log, không để `skipped` trơn.
       # Danh sách dưới KHỚP TỪNG CHỮ tên bước mang `if:` theo `che_do` của job này (ops/ci_duong_nhanh_test.py đo).
@@ -204,9 +206,11 @@ jobs:
           echo "DUONG_NHANH: bo qua cài shellcheck cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua cài rg cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua G5 kiem ban ke cong cu + T1..T8 (packet vi diff chi gom ops/{land,leases,reviews,specs}/**"
-          echo "DUONG_NHANH: bo qua cài Ruff 0.15.15 và in probe dương vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua cài Ruff 0.17.8 và in probe dương vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua PR head contains required EOL base vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua py_compile vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua cài Python 3.11 cho bước biên dịch vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua bien dich Python 3.11 (.claude/dev, ops) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua codex credential selftest (packet #300) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua idiom-ba-ten selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua eol-policy selftest vi diff chi gom ops/{land,leases,reviews,specs}/**"
@@ -227,6 +231,8 @@ jobs:
           echo "DUONG_NHANH: bo qua release-verify strict (lane WORKER — manifest TẠM ngoài repo) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua release-bundle x2 cùng SHA-256 vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua tl_boot smoke vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua cài Python 3.11 cho launcher_test vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua launcher_test tron bo (Python 3.11, PR cham launcher) vi diff chi gom ops/{land,leases,reviews,specs}/**"
       # Kiểm CHÍNH head của PR, không dùng GITHUB_SHA vì trên pull_request đó là synthetic merge.
       # `cat-file` và `merge-base` đều không có nhánh bỏ qua: thiếu object/fetch/lỗi git phải đỏ.
       - name: PR head contains required EOL base
@@ -244,6 +250,19 @@ jobs:
       - name: py_compile
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python -m py_compile scripts/tl.py scripts/tl_boot.py scripts/gen_instructions.py scripts/tl_core/__init__.py scripts/tl_core/deterministic.py scripts/tl_core/jsonio.py scripts/tl_core/workflow.py scripts/tl_core/release.py scripts/tl_core/live.py scripts/tl_core/zip_ingest.py scripts/tl_core/ocr.py scripts/tl_core/chunking.py scripts/tl_core/command_registry.py
+      # Job launcher Ubuntu chạy Python 3.11 còn gate chạy 3.12: cú pháp chỉ có từ 3.12 phải đỏ ngay ở PR.
+      - name: cài Python 3.11 cho bước biên dịch
+        id: py311
+        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          update-environment: false
+      - name: bien dich Python 3.11 (.claude/dev, ops)
+        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        env:
+          PY311: ${{ steps.py311.outputs.python-path }}
+        run: python -I ops/bien_dich_py311.py
       - name: "codex credential selftest (packet #300)"
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python .claude/dev/codex_cred_test.py
@@ -557,6 +576,24 @@ jobs:
       - name: tl_boot smoke
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python scripts/tl_boot.py --version
+      # #2151: PR cham launcher chay tron `launcher_test` truoc merge; truoc do bo nay chi chay sau merge (`launcher-windows.yml`) nen #1572, #1903,
+      # #2125 lam do master. Dung CUOI job de khong che buoc nao khac; o push thi buoc nghi, job van chay (job `skipped` lam moc Gate output ve
+      # not_measured). Dat RONG ba bien PYTHON* cua job (CPython coi rong nhu khong dat) de loi ma hoa khong bi che.
+      - name: cài Python 3.11 cho launcher_test
+        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.launcher != 'bo_qua' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: launcher_test tron bo (Python 3.11, PR cham launcher)
+        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.launcher != 'bo_qua' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        shell: bash
+        env:
+          PYTHONUTF8: ""
+          PYTHONIOENCODING: ""
+          PYTHONDONTWRITEBYTECODE: ""
+        run: |
+          python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
+          python .claude/dev/launcher_test.py
 
   # #668 CI-G5-CONG-CU-CHIA-MANH — bán kính đột biến của `ops/cong_cu_test.py` chia 8 mảnh chạy song song. Đo
   # 28-09-2026: G5 45m56s (run 36362558889) mà ~93 % là vòng bán kính (mỗi đột biến chạy lại trọn bộ ca, runner 2 lõi),
@@ -605,7 +642,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
-        run: python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+        run: python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
       - name: cài actionlint cho G5
         shell: bash
         env:
@@ -668,7 +705,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
-        run: python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+        run: python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
       - uses: actions/download-artifact@v4
         with:
           pattern: gate-cong-cu-manh-${{ matrix.os }}-*
@@ -721,7 +758,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
-        run: python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+        run: python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
       - name: cài shellcheck cho G5 (cài xong đo lại)
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         shell: bash
@@ -1082,11 +1119,11 @@ jobs:
           echo "DUONG_NHANH: bo qua cài shellcheck cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua cài rg cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6 vi diff chi gom ops/{land,leases,reviews,specs}/**"
-          echo "DUONG_NHANH: bo qua cài Ruff 0.15.15 và in probe dương vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua cài Ruff 0.17.8 và in probe dương vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua test registry (phạm vi + các bộ chưa được nối) vi diff chi gom ops/{land,leases,reviews,specs}/**"
       # Vì sao cài trước phép test đầu tiên (G5/T6): xem job `gate`.
       - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
-        run: python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+        run: python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
       - name: cài actionlint cho G5
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         shell: bash
@@ -1105,10 +1142,10 @@ jobs:
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         shell: bash
         run: python ops/cong_cu.py kiem-tra --json
-      - name: cài Ruff 0.15.15 và in probe dương
+      - name: cài Ruff 0.17.8 và in probe dương
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: |
-          python -m pip install --quiet ruff==0.15.15
+          python -m pip install --quiet ruff==0.17.8
           ruff --version
       # Sổ ở ci_dang_ky_test.py được đối chiếu với phép tìm tệp trên cây. Các tệp dưới
       # ops/reviews/** là hiện vật review bất biến, không phải mã sống để CI chạy.
@@ -1167,7 +1204,7 @@ jobs:
           python-version: "3.12"
       # Vì sao cài trước phép test đầu tiên (G5/T6): xem job `gate`.
       - name: cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)
-        run: python -m pip install --quiet PyYAML==6.0.3 jsonschema==4.26.0
+        run: python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
       - name: cài actionlint cho G5
         shell: bash
         env:

@@ -1,0 +1,200 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1901",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "c3fdb6bff494f96d720305ad57226741ded56561c5686d376b7e6d7030db885f",
+  "luc": "2026-12-26T19:42:51Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1901/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "muc": "P1"
+    },
+    {
+      "id": "F05",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "muc": "P2"
+    },
+    {
+      "id": "F19",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F20",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P3"
+    },
+    {
+      "id": "F21",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F22",
+      "class_slug": "loi-doc-github-khong-duoc-xu-ly",
+      "muc": "P2"
+    },
+    {
+      "id": "F23",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F20",
+        "F21"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F23"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F19"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-doc-github-khong-duoc-xu-ly",
+      "finding_ids": [
+        "F22"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`cache` có cờ H, diff 0 byte và chỉ untracked trong status. B và T đều rc 4, báo cây dựng lại lệch, giữ clone. `eol` cũng giữ; `submodule` giữ `may.kho_long`."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`alt_unicode`, `worktree_unicode`, gitfile và bắc cầu tương đối giữ nguồn, `cat-file` rc 0. Ba bố trí symlink hợp lệ mới cho T gỡ nguồn hoặc mắt xích cần thiết, `cat-file` 0 → 128."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`retry_other_error` EIO chỉ gọi một lần, mode còn 0444. `old_link` giữ đích và mode. `chmod_second_error` thử lại rồi ném ValueError, tên hardlink còn ngoài cây đổi 0444 → 0600."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`cleanup_secondary` giữ lỗi rename gốc, `giu/may.dang_dung`, đường backup và lỗi ValueError thứ hai. Clone b sau đó gỡ được. `backup_status` rc 4, còn clone, đã dọn backup. Lỗi cấp thư mục gốc trước khi gắn trạng thái xem F20."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`discover` rc 3 và ứng viên sau còn nguyên. G5 nêu rõ đây là phép đo chung và dừng trước khi gỡ là an toàn. `ordinary` giữ `D8.dau` khi Issue ném Dung; MemoryError tiền đo rc 3, chưa gỡ. `error_after_only_partial` có biên nhận."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "neo-commit-bi-xoa-cung-clone",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`refs` và `refs_blob`: tag chú thích đích tree hoặc blob làm B dừng, T giữ `D8.neo`; văn bản ghi cả hai. Tag commit lồng, stash riêng, HEAD rời và HEAD worktree cho cùng kết quả B/T."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`a5` chứng minh rc 3 với biên nhận chỉ có mục thành công lọt điều kiện cũ, bị chốt r4 bác. Có đối chứng dương/âm A5 trên POSIX; chuyển lịch trên máy thật KHÔNG ĐO ĐƯỢC."
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Linux từng ID: T 14/14 rc 0; B w14 rc 0, 13 ca còn lại rc 3, stdout bắt đầu `DO:<ID>:`, zero HONG. Gỡ lỗi setup của w05, w06, w15 và điều kiện A3 đã nêu đích danh HONG. Windows KHÔNG ĐO ĐƯỢC."
+    },
+    {
+      "finding_id_truoc": "F14",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`names` vẫn quan sát va chạm khi decode tên, nhưng B và T đều báo cây dựng lại lệch, rc 4, hai tệp còn nguyên chỗ. Hồi quy gỡ của r3 đã đóng, hạn chế hỗ trợ tên byte lạ có sẵn ở B."
+    },
+    {
+      "finding_id_truoc": "F15",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`links`: hai tên untracked cùng inode được lưu qua tar; B và T đều rc 0, `da_lam` có backup. T không còn loại tar member hardlink của đường nhẹ."
+    },
+    {
+      "finding_id_truoc": "F16",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`phase_after_rename` ghi đúng tên mới với ValueError; `error_after_only_partial` rc 3 sau lỗi hậu kỳ, vẫn có biên nhận chỉ gồm mục `loi`, tên mới và backup. Lỗi đích xuất biên nhận xem F21."
+    },
+    {
+      "finding_id_truoc": "F17",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`marked_remainder` hai chiều: mất .git, không dấu giữ `D8.dau`; dấu hợp lệ của Issue đã đóng thì lượt hai sao lưu rồi gỡ. G3 và A5 nay cùng một luật. G3 an toàn trong dữ liệu thử vì phần sót qua lại các chốt thư mục thường; `ledger` giữ phần sót mới và `leftover` giữ nguồn đang mượn. F02 vẫn chặn bảo đảm dùng chung tổng quát."
+    },
+    {
+      "finding_id_truoc": "F18",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A1 đúng cây in `DAT`; cây B thay T và mode 100755 ở B hoặc T đều in `DO` dù cả bốn chạy rc 0. Điều kiện đọc stdout phân biệt được ba trường hợp."
+    }
+  ]
+}

@@ -1474,6 +1474,53 @@ def cmd_instructions(a) -> int:
     root = getattr(a, "root_folder_id", None) or os.environ.get("TL_ROOT_FOLDER_ID") or None
     target = getattr(a, "target", "both") or "both"
     tier = (getattr(a, "tier", None) or "core").lower()   # v1.34.68 Q3: mặc định CORE (breaking chủ đích)
+    # #1858: tier r5 đi nhánh RIÊNG — sinh CẶP instruction + sổ tay, kiểm bằng audit_r5 (không phải audit "project").
+    so_tay_out = getattr(a, "so_tay_out", None)
+    dinh_vi, quy_trinh = getattr(a, "tai_lieu_dinh_vi", None), getattr(a, "tai_lieu_quy_trinh", None)
+    if tier != "r5":
+        thua = [co for co, gt in (("--bien", getattr(a, "bien", None)), ("--so-tay-out", so_tay_out),
+                                  ("--tai-lieu-dinh-vi", dinh_vi), ("--tai-lieu-quy-trinh", quy_trinh)) if gt is not None]
+        if thua:
+            print(f"[tl] instructions: {', '.join(thua)} chỉ dùng với --tier r5", file=sys.stderr)
+            return 2
+    else:
+        if target != "project":
+            print(f"[tl] instructions: --tier r5 chỉ sinh cho project (đang là --target {target}; mặc định là both) — "
+                  "thêm --target project", file=sys.stderr)
+            return 2
+        out_path = getattr(a, "out", None)
+        if out_path and so_tay_out and os.path.abspath(out_path) == os.path.abspath(so_tay_out):
+            print("[tl] instructions: --out và --so-tay-out trỏ cùng một tệp", file=sys.stderr)
+            return 2
+        ver = getattr(a, "skill_version", VERSION) or VERSION
+        try:
+            bien = gen_instructions.doc_bien_r5(getattr(a, "bien", None))
+            text = gen_instructions.generate("project", ver, prof, nb, fld, root, tier="r5", bien=bien,
+                                             tai_lieu_dinh_vi=dinh_vi, tai_lieu_quy_trinh=quy_trinh)
+            so_tay = gen_instructions.generate_so_tay(ver, prof, nb, fld, root, bien=bien, tai_lieu_dinh_vi=dinh_vi)
+        except (ValueError, OSError) as e:
+            print(f"[tl] instructions --tier r5: {e}", file=sys.stderr)
+            return 2
+        kq = gen_instructions.audit_r5(text, so_tay)
+        ra_stdout = []
+        for ten, noi_dung, dich in (("instruction", text, out_path), ("sổ tay", so_tay, so_tay_out)):
+            if not dich:
+                ra_stdout.append(noi_dung.rstrip("\n"))
+                continue
+            try:   # ghi byte: write_text trên Windows đổi LF thành CRLF
+                Path(dich).write_bytes(noi_dung.encode("utf-8"))
+            except OSError as e:
+                print(f"[tl] instructions --tier r5: KHÔNG ghi được {ten} ra {dich}: {e}", file=sys.stderr)
+                return 2
+            if not a.check:   # --check: stderr chỉ mang JSON để máy đọc được
+                print(f"[tl] {ten} → {dich} ({len(noi_dung)} ký tự)", file=sys.stderr)
+        if ra_stdout:
+            print("\n--- SO_TAY ---\n".join(ra_stdout))
+        if a.check:
+            print(json.dumps(kq, ensure_ascii=False, indent=2), file=sys.stderr)
+        elif not kq["ok"]:
+            print("[tl] instructions --tier r5 ⚠ KHÔNG ĐẠT: " + "; ".join(kq["missing"]), file=sys.stderr)
+        return 0 if kq["ok"] else 1
     if hasattr(gen_instructions, "generate"):
         try:
             text = gen_instructions.generate(target,

@@ -1,0 +1,10 @@
+06:21:43Z python 3.12.10
+06:27:11Z dia C,F=[6.1, 24.4] GiB venv+pip rc=0 cap phat min=6.1 GiB trong 300s
+06:27:11Z BAT DAU CAP
+06:29:55Z B91 tron rc=0 164s launcher_agy tests: 19/19 ca QUA · 82/82 dot bien GIET
+06:31:02Z B91 tung-ca rc=0 67s TUNG_CA 19 ok=True dot_bien=82
+06:31:03Z B91 sach_sau=True
+06:33:34Z T91 tron rc=0 151s launcher_agy tests: 19/19 ca QUA · 88/88 dot bien GIET
+06:34:34Z T91 tung-ca rc=0 61s TUNG_CA 19 ok=True dot_bien=88
+06:34:35Z T91 sach_sau=True
+06:34:35Z XONG CAP

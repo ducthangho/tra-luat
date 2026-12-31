@@ -16,11 +16,12 @@ kể cả khi có thêm khối. `authorized_head_sha` mức gốc luôn bắt bu
 
 Mã thoát, ưu tiên 2 > 3 > 1 > 0: 2 tham số sai (kể cả `--root` không phải thư mục / thiếu `ops/land`, kiểm TRƯỚC khi
 quét); 3 không đọc được tệp/YAML (byte không UTF-8, thư mục mang tên hồ sơ, YAML hỏng, thẻ lạ), gốc hoặc
-`trang_thai_packet` sai kiểu, thiếu PyYAML, hoặc một khoá miễn trừ trỏ tệp vắng; 1 có tệp `TRUOT` ngoài miễn trừ; 0 sạch.
+`trang_thai_packet` sai kiểu, thiếu PyYAML, một khoá miễn trừ trỏ tệp vắng, hoặc mục miễn trừ không còn khớp hồ sơ; 1 có tệp `TRUOT` ngoài miễn trừ; 0 sạch.
 
 Công cụ BÁO, không sửa hồ sơ nào. Dùng: python ops/kiem_ho_so_land.py --root . [--json]
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -37,9 +38,13 @@ MANH_URL = ("#issuecomment-", "#pullrequestreview-", "#discussion_r")
 RE_SHA = re.compile(r"[0-9a-f]{40}")
 RE_KHOI = re.compile(r"landed_\d{8}")  # wp981: khối landed kiểu b, chỉ ở mức gốc
 
-# Hằng miễn trừ: ĐÚNG MỘT mục (mục tiêu 1). Hàm chính nhận danh sách làm tham số để test tiêm `{}`.
+# Hằng miễn trừ (wp1535; thay hằng của wp752): ĐÚNG HAI mục, mỗi mục GHIM SHA-256 nội dung hồ sơ. Nội dung đổi thì mục hết hiệu lực và
+# thành `LOI`, nên miễn trừ không che lỗi mới và không sống sót sau khi hồ sơ được sửa. Hàm chính nhận tham số để test tiêm `{}`.
 MIEN_TRU = {
-    "ops/land/pr672-wp574-land-evidence.yaml": "hồ sơ của packet khác, ghi trước luật L-6; sửa ở packet riêng",
+    "ops/land/pr1510-r1509-acl-codex-land-evidence.yaml": (
+        "6d7a210cc10aa49714c0098eb0e11b5931fbf8da785d0f183dd16038739dd0fb", "chủ kho tự merge, không có comment duyệt neo SHA; vào master trước wp1535"),
+    "ops/land/pr1614-wp1604-land-evidence.yaml": (
+        "651833230cf3186967d7cc5369f356fdaed3c60663154cd4e7a339ad86630d9b", "chủ kho tự merge, không có comment duyệt neo SHA; vào master trước wp1535"),
 }
 
 
@@ -75,10 +80,19 @@ def _khoi_truot(ten, kb):
 
 def _xet_mot_tep(tep, yaml):
     """Trả (trang_thai, ly_do, landed_la_true). trang_thai ∈ DAT · TRUOT · BO_QUA · LOI (LOI ⇒ rc 3)."""
+    return _doc_va_xet(tep, yaml)[0]
+
+
+def _doc_va_xet(tep, yaml):
+    """Đọc tệp ĐÚNG MỘT lần, trả (kết quả của `_xet_byte`, SHA-256 | None): luật và băm miễn trừ xét trên cùng một chuỗi byte (#1535 F01)."""
     try:
         du_lieu = tep.read_bytes()
     except OSError as e:
-        return "LOI", f"không đọc được tệp ({type(e).__name__})", False
+        return ("LOI", f"không đọc được tệp ({type(e).__name__})", False), None
+    return _xet_byte(du_lieu, yaml), hashlib.sha256(du_lieu).hexdigest()
+
+
+def _xet_byte(du_lieu, yaml):
     try:
         van_ban = du_lieu.decode("utf-8")
     except UnicodeDecodeError as e:
@@ -128,11 +142,13 @@ def kiem(root, mien_tru):
     n_dat = n_landed = n_mien_tru = 0
     for tep in sorted(thu_muc.glob("*-land-evidence.yaml")):
         rel = tep.relative_to(root).as_posix()
-        trang_thai, ly_do, la_true = _xet_mot_tep(tep, yaml)
+        (trang_thai, ly_do, la_true), bam = _doc_va_xet(tep, yaml)
         if la_true:
             n_landed += 1
+        if rel in mien_tru and trang_thai != "LOI" and (trang_thai != "TRUOT" or bam != mien_tru[rel][0]):
+            trang_thai, ly_do = "LOI", f"mục miễn trừ không còn khớp hồ sơ, gỡ hoặc duyệt lại ({trang_thai}: {ly_do})"
         if trang_thai == "TRUOT" and rel in mien_tru:
-            trang_thai, ly_do = "MIEN_TRU", f"{mien_tru[rel]} ({ly_do})"
+            trang_thai, ly_do = "MIEN_TRU", f"{mien_tru[rel][1]} ({ly_do})"
             n_mien_tru += 1
         elif trang_thai == "TRUOT":
             co_truot = True

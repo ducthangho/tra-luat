@@ -117,7 +117,10 @@ thẳng vì sao trong tiêu chí.
   Cưỡng chế ban đầu chỉ dẫn hai tệp, phải đo lại trên đủ sáu vị trí (commit `1182060`, P2 connector
   4302037482 trên PR #785).
 
-Trước khi đóng băng, chạy thử trên nền mọi tiêu chí ĐO ĐƯỢC lúc ấy. Tiêu chí đo hành vi MỚI phải ra
+Mỗi tiêu chí ghi nó chạy trước review hay sau approve, và có cần chạy mã nền không, theo `ADR-0072` Q1 tới Q3. Tiêu chí thuộc loại
+chạy sau approve thì không chạy thử trên nền lúc soạn; màu nền của nó đọc từ CI master.
+
+Trước khi đóng băng, chạy thử trên nền mọi tiêu chí còn lại ĐO ĐƯỢC lúc ấy. Tiêu chí đo hành vi MỚI phải ra
 đúng màu "chưa làm"; tiêu chí canh bất biến (`doctrine-scan`, selftest, `release-verify`…) xanh sẵn trên
 nền là đúng, và răng của nó đến từ đột biến. Tiêu chí chỉ đo được sau land (canary trên PR đầu tiên sau
 land, gate master, receipt LIVE) thì khai điều kiện đo, thời điểm, ai đo và bằng chứng phải đọc lại; nó ở
@@ -173,6 +176,9 @@ Trước vòng 1, tự đo và ĐƯA SỐ vào câu hỏi, đừng bắt ngườ
   Giá trị sau `@` luôn là OID 40 ký tự của commit LAND ADR trên nhánh mặc định, không phải một commit
   bất kỳ có chứa ADR (base của packet chứa ADR mà không phải commit land). ADR nào đang hiệu lực thì
   hỏi bảng định tuyến ADR của `docs/PROTOCOL_DA_PHIEN.md`;
+- dòng khai dừng sớm: **mọi đặc tả mới có thêm dòng** `tran_dung_som: ADR-0069`, đứng riêng một dòng ở
+  đầu tệp, dưới các dòng khai trần khác. Dòng này chỉ hạ trần nên không mang OID. Trần, đường ra và luật
+  lớp lặp ở `docs/adr/0069-dung-som-vong-va.md`; skill này không chép con số;
 - write set dự kiến có giao với packet nào đang mở không;
 - base dự kiến có phải tổ tiên của nhánh mặc định không;
 - lớp review theo đường dẫn bị chạm (`docs/PROTOCOL_DA_PHIEN.md` §8), fail-closed khi không rõ.
@@ -193,11 +199,13 @@ một buổi.
 | `ngoai_pham_vi` | thứ CỐ Ý không làm, kèm lý do |
 | `muc_tieu` | mỗi mục một dòng, đánh số, mỗi dòng chiếu vào một đường dẫn ở `write_set` (L2) |
 | `nghiem_thu` | mỗi mục tiêu ≥1 tiêu chí, mỗi tiêu chí nêu phép đo làm nó ĐỎ (L3) |
-| `tran_*` | dòng khai trần ở đầu tệp theo mục 3; mặc định có dòng của `ADR-0055` |
+| `tran_*` | dòng khai trần ở đầu tệp theo mục 3; mặc định có dòng của `ADR-0055` và dòng của `ADR-0069` |
 | `luat_dung` | điểm dừng của protocol hay ADR dẫn bằng tên, và mã E1–E3 theo L7; không có ngân sách mềm |
 | `pham_vi_e` | chạm E4, chạm E5 hay không chạm, theo L7; không rõ thì khai là chạm |
 | `hinh_dang_ke_thua` | chép từ biên nhận tiền nhiệm; không phải packet khắc phục thì ghi `khong_ap_dung` (L4) |
 | `chua_do_duoc` | thứ không kiểm được từ phiên này — ghi thẳng, đừng giấu sau chữ "có thể" |
+
+Review và đẩy đặc tả lúc nào: `ADR-0072` Q4.
 
 Xong thì in băm để đưa vào lease:
 

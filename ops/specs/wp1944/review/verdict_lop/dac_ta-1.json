@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1944",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "84661e2d98c9728a925166aa70b16351f4536af68823219118ef8fc80b221cf8",
+  "luc": "2026-12-26T11:15:29Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1944/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "blocked",
+  "findings": [
+    {
+      "id": "F14",
+      "class_slug": "nguon-ngay-git-chua-neo",
+      "muc": "P2"
+    },
+    {
+      "id": "F15",
+      "class_slug": "kiem-pham-vi-them-lenh-ngoai-muc-tieu",
+      "muc": "P3"
+    },
+    {
+      "id": "F16",
+      "class_slug": "fixture-phu-thuoc-moi-truong-may",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nguon-ngay-git-chua-neo",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-pham-vi-them-lenh-ngoai-muc-tieu",
+      "finding_ids": [
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "fixture-phu-thuoc-moi-truong-may",
+      "finding_ids": [
+        "F16"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

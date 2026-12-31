@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
-index ba54545..4f4b199 100644
+index 09df154..b060607 100644
 --- a/.claude/dev/packet_loop_test.py
 +++ b/.claude/dev/packet_loop_test.py
 @@ -27,6 +27,7 @@ import os
@@ -10,7 +10,7 @@ index ba54545..4f4b199 100644
  import sys
  import tempfile
  import time
-@@ -9305,9 +9306,8 @@ def doi_ten_rieng(cases):
+@@ -9307,9 +9308,8 @@ def doi_ten_rieng(cases):
          raise SystemExit(f"ĐỎ: tên ca đăng ký trùng: {trung}")
  
  
@@ -21,16 +21,16 @@ index ba54545..4f4b199 100644
      ket = {}
      for ten, fn in CASES:
          if chi_chay and ten not in chi_chay:
-@@ -9328,7 +9328,7 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
+@@ -9330,7 +9330,7 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
              ket[ten] = (_TinDungGia(f"{type(ex).__name__}: {ex}") if _co_sap_do(ex) else
-                         ex if isinstance(ex.__cause__, OSError) else (_TinDungGia if ten.startswith("ds1899_") else str)(f"BỎ QUA không có OSError đo được: {ex}"))
+                         ex if isinstance(ex.__cause__, OSError) else _TinDungGia(f"BỎ QUA không có OSError đo được: {ex}"))
          except Exception as ex:  # noqa: BLE001 — ca đỏ là dữ liệu, không phải sự cố
 -            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
 +            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_", "gd2065_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
                  ket[ten] = (str if type(ex) is (ChotSr1985 if ten.startswith("sr1985_") else ChotB4) and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
                  continue
              if ten.startswith("wp1174_"):
-@@ -9343,6 +9343,71 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
+@@ -9345,6 +9345,69 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
      return ket
  
  
@@ -47,7 +47,7 @@ index ba54545..4f4b199 100644
 +        return _TinDungGia(f"kẹp M–G–M hỏng: {type(ex).__name__}: {ex}; lượt đầu: {v1}")
 +    if g is not None:
 +        return _TinDungGia(f"bản gốc cũng đỏ: {g}; lượt đầu: {v1}")
-+    if _phan_loai_giet(m) != "GIET" or not str(m).startswith(("ChotSr1985: ", "ChotB4: ")):
++    if _phan_loai_giet(m) != "GIET":
 +        return _TinDungGia(f"đỏ không lặp lại: {m}; lượt đầu: {v1}")
 +    return f"{m} · lượt đầu: {v1}"
 +
@@ -86,9 +86,7 @@ index ba54545..4f4b199 100644
 +    for ten, v in ket.items():
 +        if not ten.startswith(("sr1985_", "gd2065_")) or _phan_loai_giet(v) != "GIET":
 +            continue
-+        if not str(v).startswith(("ChotSr1985: ", "ChotB4: ")):   # `BoQua` không có OSError: không phải tín hiệu của chốt, khỏi kẹp
-+            ket[ten] = _TinDungGia(v)
-+        elif ten.startswith("sr1985_"):
++        if ten.startswith("sr1985_"):
 +            ket[ten] = _gd_kep(v, CANONICAL, Path(script), lambda ban: _gd_ban_sp(script, tmp, ten, ban))  # noqa: B023 — gọi ngay trong vòng
 +        else:   # ca của giàn: sản phẩm giữ nguyên, hai bản là tệp test gốc và tệp test đang chạy
 +            try:
@@ -102,7 +100,7 @@ index ba54545..4f4b199 100644
  
  # --- #1106 ADR-0060 packet C: `kiem-merge` (K0–K6) · `kiem-dong-wp` (D1–D4). Kho thật: L đưa ADR-0060 vào master, L2 sau nó; H rẽ từ L2,
  # đẩy lên `refs/pull/55/head`. Mỗi ca đổi đúng một yếu tố, đòi rc + tên điều kiện; CLI sập ⇒ TÍN DỤNG GIẢ.
-@@ -21677,7 +21742,7 @@ CASES += [
+@@ -21682,7 +21745,7 @@ CASES += [
  
  
  def _sr_cham_ha_tang(c):
@@ -111,7 +109,7 @@ index ba54545..4f4b199 100644
      đòi `_phan_loai_giet` của kết quả (Q8). Lỗi hạ tầng không bao giờ được thành GIẾT."""
      import pathlib
      N2, I, G, D, T = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_dung", {"TIN_DUNG_GIA"}
-@@ -21698,7 +21763,7 @@ def _sr_cham_ha_tang(c):
+@@ -21703,7 +21766,7 @@ def _sr_cham_ha_tang(c):
          for i in ids:
              try:
                  _ = sua and sua(i)
@@ -120,7 +118,7 @@ index ba54545..4f4b199 100644
              finally:
                  globals().update(_g=g, run=r)
                  tempfile.mkdtemp, pathlib.Path.write_text = mk, wt
-@@ -21709,6 +21774,165 @@ def _sr_cham_ha_tang(c):
+@@ -21714,6 +21777,164 @@ def _sr_cham_ha_tang(c):
          raise ChotSr1985("sr1985_cham_ha_tang", "HT lệch: " + "; ".join(lech))
  
  
@@ -213,7 +211,7 @@ index ba54545..4f4b199 100644
 +    """#2195: `chay_suite` chấm ca `sr1985_` và `gd2065_` ra sao, đo VÉT CẠN trên ca giả có kịch bản từng lượt. `_chay_mot_luot` chỉ trả được bảy
 +    kết cục ở KET cho hai nhóm ấy, nên mọi sự cố, dù đi đường nào, cũng là một trong bảy. Luật: GIET khi và chỉ khi hai bản khác nhau, nạp được
 +    bộ gốc, M đỏ bằng chốt của chính ca, G xanh, M lại đỏ bằng chốt ấy. `_gd_kep` của bộ đang chạy bị thay bằng bản luôn cấp điểm: ca `gd2065_` phải do bộ gốc chấm."""
-+    global CASES, _gd_nap_goc, _gd_kep, __file__
++    global CASES, _gd_nap_goc, __file__
 +    KET = ("", "do", "ten_khac", "loai_khac", "sap", "boqua", "boqua_os")
 +    o, goc, cu = _gd_nap_goc(), HERE / "packet_loop_test.py", (CASES, _gd_nap_goc, _gd_kep, __file__, shutil.copyfile)
 +    khac, sp = c.tmp / "khac.py", c.tmp / "sp" / "packet_loop.py"
@@ -233,18 +231,18 @@ index ba54545..4f4b199 100644
 +        return ten, chay
 +
 +    def do(ten, script, tep, kich, nap, hang, dau, thu_tu):
-+        global CASES, _gd_nap_goc, _gd_kep, __file__
++        global CASES, _gd_nap_goc, __file__
 +        ghi, gd = [], ten.startswith("gd2065_")
 +        try:
 +            CASES, __file__, _gd_nap_goc = [ca(globals(), ten, "M" if gd else "", kich, ghi)], str(tep), (lambda: o) if nap is None else lambda: _sr_nem(nap)
 +            if gd:
-+                _gd_kep = lambda v1, *a: v1  # noqa: E731
++                globals()["_gd_kep"] = lambda v1, *a: v1   # không gán bằng tên: `cham2181_khoa` khoá tên ấy
 +            elif nap is not None:   # nhánh `sr1985_` không nạp bộ gốc; bước kẹp của nó hỏng ở chỗ chép tệp
 +                shutil.copyfile = lambda *a, **k: _sr_nem(nap)
 +            o.CASES = [ca(vars(o), ten, "G", kich, ghi)]
 +            v = chay_suite(script, c.tmp / "x", {ten})[ten]
 +        finally:
-+            CASES, _gd_nap_goc, _gd_kep, __file__, shutil.copyfile = cu
++            CASES, _gd_nap_goc, globals()["_gd_kep"], __file__, shutil.copyfile = cu
 +        if (_phan_loai_giet(v), str(v).startswith(dau), "".join(ghi)) != (hang, True, thu_tu):
 +            lech.append(f"{ten} {tep.name} {kich} {nap!r}: đòi {hang}/{thu_tu}/{dau!r}, được {_phan_loai_giet(v)}/{''.join(ghi)} — {str(v)[:200]}")
 +    for ten, script, tep in (("gd2065_thu", c.script, khac), ("sr1985_thu", sp, goc)):
@@ -273,8 +271,7 @@ index ba54545..4f4b199 100644
 +    "gd2065_t_canh_nuot_loi_nap": ("            except Exception as ex:  # noqa: BLE001 — không nạp " + "được", "            except RuntimeError:\n                pass\n            except Exception as ex:  # noqa: BLE001 — không nạp " + "được", ["gd2065_kep_canh"]),
 +    "gd2065_t_bo_nguyen_ven": ("        if goc.read_bytes() == mut.read_bytes():\n", "        if False:\n", ["gd2065_kep_mgm"]),
 +    "gd2065_t_bo_goc": ("    if g is not None:\n", "    if False:\n", ["gd2065_kep_mgm"]),
-+    "gd2065_t_bo_lap": ("    if _phan_loai_giet(m) != \"GIET\" or", "    if False and", ["gd2065_kep_mgm"]),
-+    "gd2065_t_boqua_giet": ("        if not str(v).startswith((\"ChotSr1985: \"", "        if False and str(v).startswith((\"ChotSr1985: \"", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_lap": ("    if _phan_loai_giet(" + "m) != \"GIET\":", "    if False:", ["gd2065_kep_mgm"]),
 +    "gd2065_t_kep_hong_van_giet": ("        return _TinDungGia(f\"kẹp M–G–M hỏng", "        return str(f\"kẹp M–G–M hỏng", ["gd2065_kep_mgm"]),
 +    "gd2065_t_khong_kep": (":\n            ket[ten] = _gd_kep(v, CANONICAL,", ":\n            _ = lambda: (v, CANONICAL,", ["gd2065_kep_mgm"]),
 +    "gd2065_sp_n2": (*_GD_A02, ["sr1985_n2_dong_nhat_bo_thu"]), "gd2065_sp_i": (*_GD_B02, ["sr1985_tiem_loi_git"]),
@@ -286,3 +283,18 @@ index ba54545..4f4b199 100644
  def _mc_bang_phu_thuoc(c):
      """Đặc tả r6 D2: bảng phụ thuộc phải khớp mã. Đọc mã THẬT của `c.script`: mọi gán `phu[...] = ...` trong `cmd_kiem_merge` phải
      đúng tập {K5←K3, K6←K1, K2b←K2}; hai phụ thuộc tự nhiên còn lại phải còn trong mã (K4 ném khi spec None, K2b gọi `k7_run`)."""
+@@ -23587,12 +23808,12 @@ def case_cham2181_root_khong_tha(c: Ctx):
+ 
+ 
+ def case_cham2181_khoa(c: Ctx):
+-    """Khoá nguyên văn bốn hàm quyết định một đột biến được tính là gì: không bộ thử nào liệt kê hết mọi điều kiện có thể thêm vào."""
++    """Khoá nguyên văn sáu hàm quyết định một đột biến được tính là gì: không bộ thử nào liệt kê hết mọi điều kiện có thể thêm vào."""
+     import ast
+     nguon = Path(__file__).read_text(encoding="utf-8")
+     cay = ast.parse(nguon)
+     nut = list(ast.walk(cay))
+-    BAM = {"chay_suite": "54b7c7953f95d4ee5a29b7ae086ede7b168ff18634d15a00455622038c3ea264", "_phan_loai_giet": "6cfad3a8b5f29b24ec3b9a3b7b80a8062f0f6fd0b7be9fd3b68d27a5aefef752", "cham_dot_bien": "d8e71610189cf57787acef9978abef3a30c268b1cd2e8c81f732922cf7355851", "_legacy_main": "6db3bd1d1a329f013d4322d9fe555d60049f6ab55a917b143f32a0989ee4d9e2"}
++    BAM = {"chay_suite": "60ea5ec667c21da29f2b614413f3fccb701cb7e76e02dbc088202e3fb5a963ed", "_chay_mot_luot": "a073e377f56200fbff6d2ea1f769197b676f6b980d858ba89743a727bb53905c", "_gd_kep": "17efb666dc36f5ba6a2e5c29edf0628a3e1b1b290f347166a67eaebdd5a96d0c", "_phan_loai_giet": "6cfad3a8b5f29b24ec3b9a3b7b80a8062f0f6fd0b7be9fd3b68d27a5aefef752", "cham_dot_bien": "d8e71610189cf57787acef9978abef3a30c268b1cd2e8c81f732922cf7355851", "_legacy_main": "6db3bd1d1a329f013d4322d9fe555d60049f6ab55a917b143f32a0989ee4d9e2"}
+     ham = [n for n in nut if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name in BAM]
+     gan = [n.lineno for n in nut if (isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)) and n.id in BAM)
+            or (isinstance(n, ast.alias) and (n.asname or n.name) in BAM)]

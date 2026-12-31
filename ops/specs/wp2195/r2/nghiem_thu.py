@@ -1,8 +1,8 @@
 """#2195: phép đo nghiệm thu, một tệp. Chạy với PYTHONPATH = <cây>/.claude/dev. rc 0 CHỈ khi mọi dòng `ok` và đủ số dòng.
-  nghiem_thu.py duong [--nen]      bốn đường của #2065. `--nen`: trên cây B, đòi GIET (lỗi còn hở); không cờ: trên cây H, đòi TIN_DUNG_GIA
+  nghiem_thu.py duong [--nen]      bốn đường của #2065. `--nen`: trên cây B, đòi GIET (lỗi còn hở), riêng BoQua đã được #2181 chặn; không cờ: trên cây H, đòi TIN_DUNG_GIA
   nghiem_thu.py bien k n           biến thể hành vi của sản phẩm (mảnh k/n), đòi GIET
   nghiem_thu.py dot_bien k n       đột biến gd2065_ của MUTANTS qua main() gốc (mảnh k/n), nền là chính các ca đích
-  nghiem_thu.py ca                 35 ca của bốn nhóm sr1985_, gd2065_, moc_, trung2188_ đều xanh trên cây H
+  nghiem_thu.py ca                 40 ca của năm nhóm sr1985_, gd2065_, moc_, trung2188_, cham2181_ đều xanh trên cây H
 Lệnh hay đối số lạ, mảnh rỗng, k ngoài 0..n-1 ⇒ rc 2.
 `ok` đòi đúng hạng, đúng tập lượt mà sự cố đã xảy ra, và đúng câu đầu của lý do bác. Lệch bất kỳ vế nào, kể cả vì giàn hỏng, là `LECH`."""
 import contextlib, io, sys, tempfile
@@ -56,10 +56,10 @@ def duong(nen):
                 hang, v = chay(T.CANONICAL if nen else trung_tinh, ca)
             finally:
                 go()
-            doi = "SONG" if not luot else "BO_QUA" if kieu == "boqua_os" else "GIET" if nen else "TIN_DUNG_GIA"
+            doi = "SONG" if not luot else "BO_QUA" if kieu == "boqua_os" else "GIET" if nen and kieu != "boqua" else "TIN_DUNG_GIA"
             trung = [1] if luot and kieu.startswith("boqua") else list(luot)
             # bằng chứng dương rằng chốt KẸP đã bác, và G hay M thứ hai ra đúng thứ phải ra
-            ly = "" if nen or not luot or kieu == "boqua_os" else "BỎ QUA không có OSError" if kieu == "boqua" else "đỏ không lặp lại: None; lượt đầu: ChotSr1985: " if luot == (1,) else f"bản gốc cũng đỏ: ChotSr1985: ('{ca}', "
+            ly = "BỎ QUA không có OSError" if luot and kieu == "boqua" else "" if nen or not luot or kieu == "boqua_os" else "đỏ không lặp lại: None; lượt đầu: ChotSr1985: " if luot == (1,) else f"bản gốc cũng đỏ: ChotSr1985: ('{ca}', "
             yield f"{ten} {ca[7:]} luot={list(luot)}", (hang, dem["trung"]) == (doi, trung) and v.startswith(ly), hang, v, dem["trung"]
 
 
@@ -90,18 +90,18 @@ def bien(k, n):
 
 
 def ca():
-    """A5: mọi ca của bốn nhóm phải có trong kết quả và phải xanh."""
-    ds = {t for t, _ in T.CASES if t.startswith(("sr1985_", "gd2065_", "moc_", "trung2188_"))}
+    """A5: mọi ca của năm nhóm phải có trong kết quả và phải xanh."""
+    ds = {t for t, _ in T.CASES if t.startswith(("sr1985_", "gd2065_", "moc_", "trung2188_", "cham2181_"))}
     ket = T.chay_suite(T.CANONICAL, Path(tempfile.mkdtemp(prefix="a-", dir=GOC)), ds)
     do = {t: str(v)[:400] for t, v in ket.items() if v is not None}
-    print(f"TONG: {len(ket) - len(do)}/35 ca xanh · đỏ {do}")
-    return int(len(ds) != 35 or set(ket) != ds or bool(do))
+    print(f"TONG: {len(ket) - len(do)}/40 ca xanh · đỏ {do}")
+    return int(len(ds) != 40 or set(ket) != ds or bool(do))
 
 
 def dot_bien(k, n):
     import packet_loop_test_manh as M
     moi = [x for x in T.MUTANTS if x.startswith("gd2065_")]
-    assert len(moi) == 16, moi
+    assert len(moi) == 15, moi
     chon = moi[k::n]
     # một đột biến sản phẩm có trong mọi mảnh: bộ bọc mảnh chỉ đếm được lượt của module gốc
     chon += [x for x in ("gd2065_sp_i",) if x not in chon]
@@ -145,7 +145,7 @@ if __name__ == "__main__":
     elif lenh == "ca" and not a:
         sys.exit(ca())
     elif lenh == "dot_bien":
-        sys.exit(dot_bien(*manh(a, 16)))
+        sys.exit(dot_bien(*manh(a, 15)))
     else:
         print(__doc__, file=sys.stderr)
         sys.exit(2)

@@ -572,22 +572,26 @@ def _kiem_cat_chuoi_dau_thang(noi_dung: str) -> None:
 
     dang_duyet: set[int] = set()
 
-    def duyet(nut, duong: list[str]) -> None:
+    def duyet(nut, duong: list[str], bo_qua: frozenset[str] = frozenset()) -> None:
         nid = id(nut)
         if nid in dang_duyet:
             return
         dang_duyet.add(nid)
         try:
             if isinstance(nut, yaml.MappingNode):
+                da_co = set(bo_qua) | {str(ek.value) for ek, _ in nut.value if ek.tag != "tag:yaml.org,2002:merge"}
                 for k, v in nut.value:
-                    ten_k = str(k.value)
-                    if ten_k == "<<" and isinstance(v, yaml.MappingNode):
-                        duyet(v, duong)
-                    elif ten_k == "<<" and isinstance(v, yaml.SequenceNode):
-                        for muc_g in v.value:
-                            duyet(muc_g, duong)
+                    if k.tag == "tag:yaml.org,2002:merge":
+                        ds_gop = [v] if isinstance(v, yaml.MappingNode) else (
+                            list(v.value) if isinstance(v, yaml.SequenceNode) else [])
+                        for nut_g in ds_gop:
+                            if isinstance(nut_g, yaml.MappingNode):
+                                duyet(nut_g, duong, frozenset(da_co))
+                                da_co.update(str(gk.value) for gk, _ in nut_g.value if gk.tag != "tag:yaml.org,2002:merge")
                     else:
-                        duyet(v, duong + [ten_k])
+                        ten_k = str(k.value)
+                        if ten_k not in bo_qua:
+                            duyet(v, duong + [ten_k])
             elif isinstance(nut, yaml.SequenceNode):
                 for idx, muc in enumerate(nut.value):
                     duyet(muc, duong + [f"[{idx}]"])

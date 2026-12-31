@@ -20093,6 +20093,8 @@ def _kiem_r2184(mod) -> None:
     _qua("POS_anchor_alias", "a: &ok 'dong #2172'\nb: *ok\n")
     _qua("POS_crlf", 'land_obligations:\r\n  - "M8 #2172"\r\n')
     _qua("POS_cr_only", 'land_obligations:\r  # comment\r  - "M8 #2172"\r')
+    _qua("POS_merge_key_nhay", '"<<":\n  land_obligations:\n    - muc # ghi chu\n')
+    _qua("POS_merge_key_ghi_de", 'base: &b\n  land_obligations:\n    - muc # x\nland_obligations:\n  - "ok"\n<<: *b\n')
 
     # A3: khoá thứ tự rc 8 trước rc 9 bằng trạng thái đã đăng thật (GhGia + 0 lời gọi GitHub)
     import argparse
@@ -20239,9 +20241,17 @@ def r2184_a4_dot_bien_12_chot():
          '    _nd = Path(a.tep).read_text(encoding="utf-8"); lease, _ = kiem_github(_yaml_safe_load(_nd), a.tep, getattr(a, "goc", None)); _kiem_cat_chuoi_dau_thang(_nd)',
          "A3_rc8_truoc_rc9:"),
         ("M12_bo_merge_key",
-         '                    if ten_k == "<<" and isinstance(v, yaml.MappingNode):',
-         '                    if False and ten_k == "<<" and isinstance(v, yaml.MappingNode):',
+         '                    if k.tag == "tag:yaml.org,2002:merge":',
+         '                    if False and k.tag == "tag:yaml.org,2002:merge":',
          "A1_merge_key:"),
+        ("M13_bo_tag_merge",
+         '                    if k.tag == "tag:yaml.org,2002:merge":',
+         '                    if str(k.value) == "<<":',
+         "POS_merge_key_nhay:"),
+        ("M14_bo_ghi_de_merge",
+         "                                duyet(nut_g, duong, frozenset(da_co))",
+         "                                duyet(nut_g, duong, frozenset())",
+         "POS_merge_key_ghi_de:"),
     ])
 
 

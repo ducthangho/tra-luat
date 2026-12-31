@@ -482,7 +482,7 @@ def ho_so_tam(ten="T-v3-pass"):
     """Thư mục provenance tạm = bản sao thư mục thật của fixture (để trích tên tệp thật)."""
     with tempfile.TemporaryDirectory(prefix="godc_hs_") as thu:
         dich = Path(thu) / "pr9001-thu-provenance"
-        shutil.copytree(ROOT / L / THU_MUC_THAT[ten], dich, symlinks=True)
+        shutil.copytree(ROOT / L / THU_MUC_THAT[ten], dich, symlinks=True, copy_function=shutil.copyfile)
         yield dich
 
 

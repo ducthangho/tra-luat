@@ -123,6 +123,7 @@ TOI_DA_TEN_IN = 5
 SU_KIEN_PHAN_LOAI = ("pull_request", "push", "workflow_dispatch")
 BIEN_CHE_DO_VAO = "CI_DUONG_NHANH_CHE_DO_VAO"           # input `che_do` cua workflow_dispatch: tu_dong | day_du
 BIEN_NHANH_MAC_DINH = "CI_DUONG_NHANH_NHANH_MAC_DINH"   # github.event.repository.default_branch
+BIEN_NHANH_DICH = "CI_DUONG_NHANH_NHANH_DICH"           # github.event.pull_request.base.ref (#2151; rong o su kien khac)
 MAU_TEN_NHANH = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,199}")
 # Ma CAP NONG: tep dat THANG duoi mot tien to (duong dan chi gom ops/<tien to>/<ten>). `.yaml`/`.yml` KHONG o day: ops/land/*.yaml la ho so land.
 DUOI_MA_CAP_NONG = (".py", ".sh", ".bash", ".ps1", ".psm1", ".bat", ".cmd", ".js", ".mjs")
@@ -140,6 +141,8 @@ MA_KIEM_HET_HAN = (
 PL_CHAY, PL_BO_QUA = "chay", "bo_qua"
 PHU_THUOC_PACKET_LOOP = (".agents/skills/", ".claude/dev/fixtures/", ".claude/dev/launcher.py", ".claude/dev/packet_loop", ".claude/hooks/session-start.sh", ".claude/settings.json", ".claude/skills/", ".github/workflows/ci.yml", ".gitignore", ".mcp.json",
                          "AGENTS.md", "CLAUDE.md", "CONTEXT.md", "docs/PROTOCOL_DA_PHIEN.md", "docs/adr/", "ops/KE_HOACH_THI_CONG_CLAUDE_CODEX.md", "ops/bien_nhan_v2.py", "ops/land/pr1270-wp1179-provenance/", "ops/lease_publish.py")
+# #2151: tap kich hoat cua output `launcher`; dieu kien day du nam o `phan_loai_launcher`. So BANG, khong tien to.
+PHU_THUOC_LAUNCHER = (".claude/dev/launcher.py", ".claude/dev/launcher_test.py", ".github/workflows/ci.yml")
 MA_CHAY_CA = (
     "import runpy, sys\nm = runpy.run_path(sys.argv[1])\n"
     "for ten in sys.argv[2:]:\n    m[ten]()\n    print('DAT', ten)\n")
@@ -423,6 +426,23 @@ def phan_loai_packet_loop(su_kien, doi):
     if cham:
         return PL_CHAY, f"PACKET_LOOP: chay vi diff cham {len(cham)} tep phu thuoc cua bo ca: " + ", ".join(map(repr, cham[:TOI_DA_TEN_IN]))
     return PL_BO_QUA, f"PACKET_LOOP: bo_qua vi {len(doi)} tep doi khong cham tap phu thuoc cua bo ca"
+
+
+def phan_loai_launcher(su_kien, doi, nhanh_dich=None, mac_dinh=None):
+    """(`chay` | `bo_qua`, ly do) cho buoc `launcher_test` cuoi job `gate`. push => bo_qua. pull_request VAO NHANH MAC DINH: bo_qua
+    CHI KHI do duoc diff khac rong, moi duong dan sach va khong tep nao thuoc `PHU_THUOC_LAUNCHER`. Con lai => chay (fail-closed), ke ca dispatch va
+    PR vao nhanh khac: K2 cua `kiem-merge` lay run moi nhat tren head, khong loc su kien hay PR, nen run nao KHONG do cay merge voi nhanh mac dinh
+    thi khong duoc nghi, keo no thay run do cua PR vao nhanh mac dinh."""
+    if su_kien == "push":
+        return PL_BO_QUA, "LAUNCHER: bo_qua vi push: launcher-windows.yml do launcher sau merge"
+    if su_kien != "pull_request" or not mac_dinh or nhanh_dich != mac_dinh:
+        return PL_CHAY, f"LAUNCHER: chay vi run khong do cay merge voi nhanh mac dinh (su_kien={su_kien!r}, nhanh_dich={nhanh_dich!r})"
+    if not doi or not all(type(x) is str and _duong_dan_sach(x) for x in doi):
+        return PL_CHAY, "LAUNCHER: chay (diff rong / KHONG DO DUOC / duong dan la => fail-closed)"
+    cham = sorted(x for x in doi if x in PHU_THUOC_LAUNCHER)
+    if cham:
+        return PL_CHAY, "LAUNCHER: chay vi diff cham " + ", ".join(map(repr, cham))
+    return PL_BO_QUA, f"LAUNCHER: bo_qua vi {len(doi)} tep doi khong cham launcher"
 
 
 def phan_loai(env=os.environ, chay=subprocess.run, kho=ROOT, tra_env=False, ra_doi=None):
@@ -1187,13 +1207,16 @@ def main(argv=None, env=os.environ, chay=subprocess.run, kho=ROOT, ra=None) -> i
     try:
         che_do, ly_do, env2 = phan_loai(env, chay, kho, tra_env=True, ra_doi=doi)
         pl, ly_do_pl = phan_loai_packet_loop(env.get(BIEN_SU_KIEN) or "", doi[0] if doi else None)
+        la, ly_do_la = phan_loai_launcher(env.get(BIEN_SU_KIEN) or "", doi[0] if doi else None, env.get(BIEN_NHANH_DICH), env.get(BIEN_NHANH_MAC_DINH))
     except Exception as e:
         # Lỗi nội bộ KHÔNG được làm PR kẹt đỏ oan, cũng không được mở đường nhanh: fail-close ⇒ đầy đủ.
         che_do, ly_do = DAY_DU, f"DUONG_NHANH: LOI NOI BO ({type(e).__name__}) - fail-close ve DAY_DU"
         pl, ly_do_pl = PL_CHAY, "PACKET_LOOP: chay (loi noi bo => fail-closed)"
+        la, ly_do_la = PL_CHAY, "LAUNCHER: chay (loi noi bo => fail-closed)"
     print(ly_do, file=ra)
     print(f"che_do={che_do}", file=ra)
     print(f"{ly_do_pl}\npacket_loop={pl}", file=ra)
+    print(f"{ly_do_la}\nlauncher={la}", file=ra)
     # wp1113: cap (goc, dau, merge) DA DUNG de phan loai, de `kiem-re` doc lai DUNG cap ay o moi su kien. Chi xuat khi
     # duong nhanh; day du thi rong (kiem-re khong chay).
     cap = {k: (env2 or {}).get(b, "") if che_do == DUONG_NHANH else ""
@@ -1202,7 +1225,7 @@ def main(argv=None, env=os.environ, chay=subprocess.run, kho=ROOT, ra=None) -> i
     if tep_ra:
         try:
             with open(tep_ra, "a", encoding="utf-8", newline="\n") as f:
-                f.write(f"che_do={che_do}\n" + "".join(f"{k}={v}\n" for k, v in cap.items()) + f"packet_loop={pl}\n")
+                f.write(f"che_do={che_do}\n" + "".join(f"{k}={v}\n" for k, v in cap.items()) + f"packet_loop={pl}\nlauncher={la}\n")
         except OSError as e:
             print(f"DUONG_NHANH: khong ghi duoc GITHUB_OUTPUT ({type(e).__name__}) - DO", file=sys.stderr)
             return 1

@@ -1,0 +1,58 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2211",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "82effc0c7c86f4ade1954d41d9e84444415e9f311edb763048c4f6d59db50c99",
+  "luc": "2026-12-31T08:29:57Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2cb2e-65ea-76b0-acc2-c80402bc0793",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F43",
+      "class_slug": "neo-so-xet-lai-cach-lam",
+      "muc": "P2"
+    },
+    {
+      "id": "F45",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F39"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "neo-so-xet-lai-cach-lam",
+      "finding_ids": [
+        "F43"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "finding_ids": [
+        "F45"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

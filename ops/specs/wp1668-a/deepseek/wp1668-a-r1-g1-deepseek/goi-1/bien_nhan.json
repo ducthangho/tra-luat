@@ -1,0 +1,88 @@
+{
+ "bat_dau": "2026-12-31T13:03:24Z",
+ "co_dac_ta": true,
+ "execution_surface": "api_ban_va",
+ "finish_reason": "stop",
+ "goi": 1,
+ "http": 200,
+ "id": "92ae5537-b65b-4783-96cd-83dc172e1ca8",
+ "lease_id": "wp1668-a-r1-g1-deepseek",
+ "lease_oid": "9ffd99377500d339ce1c14062b3eb9c69bb3187d",
+ "log_sha256": [],
+ "luot": 1,
+ "model_family": "deepseek",
+ "model_tra_ve": "deepseek-v4-pro",
+ "model_yeu_cau": "deepseek-v4-pro",
+ "nen": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+ "nguon": [
+  {
+   "commit": "9ffd99377500d339ce1c14062b3eb9c69bb3187d",
+   "doan": null,
+   "sha256": "c8248c480ebce9a7953f54cd830819283b24bbdaa2a21626470929df6aeb9a65",
+   "tep": "ops/specs/wp1668-a.md"
+  },
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "65203dde31c8806ef2d7eaf5b2d8a9154c568ebdac4a8a99dbd6815be377e037",
+   "tep": "ops/canh_do_lien_tiep_test.py"
+  },
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "dde67d359eaba8b5c3f2f970496ddf6005a6053a6d669c2b6f1db32193b63269",
+   "tep": "ops/canh_do_lien_tiep.py"
+  },
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "7c191daba951ee7379177fe469bf34f045c6055b48989b386b9b956f02c0f4ac",
+   "tep": "docs/adr/0053-tran-kich-thuoc-sensitive-len-sau-tep.md"
+  },
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "97777d13d0712adc1316775361a7dae957989a458b90ec2bb7de93f608334727",
+   "tep": "docs/adr/0055-tran-loi-goi-codex-len-muoi.md"
+  },
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "5e1df4bfba7f047d4c3a0fd6a8de557f2b12992cb077d8e3916dbb3c09fd9064",
+   "tep": "docs/adr/0060-dieu-kien-merge-va-moc-ready.md"
+  },
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "39427e9dd8e145695422ab20a04a0278f13f9b507d470a1fb2bc4395aeab77b9",
+   "tep": "docs/adr/0069-dung-som-vong-va.md"
+  },
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "73f6572d6361c6529b28d7aea1561e19aaba608b03c81ad07358e0bfa3279d67",
+   "tep": "docs/adr/0071-deepseek-executor-chi-soan-ban-va.md"
+  },
+  {
+   "commit": "d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e",
+   "doan": null,
+   "sha256": "262a5c7f981ccea039d2a15190c1ad671b38384c8254bfb3d940f08b101fa2a9",
+   "tep": "docs/adr/0072-review-truoc-selftest-va-do-ma-nen-cho-ca-do.md"
+  }
+ ],
+ "provider": "deepseek",
+ "schema": "deepseek_goi.v1",
+ "tra_loi_sha256": "6fae1283ed4e79c334e1d3982b0d7a5dc1f99eb9d29a990375ed7984c6e7a403",
+ "trang_thai": "xong",
+ "transport": "machine",
+ "usage": {
+  "completion_tokens": 21458,
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": 56616,
+  "prompt_tokens": 56616,
+  "total_tokens": 78074
+ },
+ "xong_luc": "2026-12-31T13:06:43Z",
+ "yeu_cau_byte": 162466,
+ "yeu_cau_sha256": "10424b1090867226390ca9b65996541643a6ec502b25977a02d087d7de69e984"
+}

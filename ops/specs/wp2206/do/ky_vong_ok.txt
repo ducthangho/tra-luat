@@ -33,11 +33,13 @@ k2g2206_bo_cau_chan
 k2g2206_bo_commit_gop
 k2g2206_bo_full_tree
 k2g2206_bo_full_tree_tip
+k2g2206_bo_giu_van_chuyen
 k2g2206_bo_graft_file
 k2g2206_bo_kiem_goc
 k2g2206_bo_no_replace
 k2g2206_bo_sach
 k2g2206_bo_sach_ban
+k2g2206_bo_sach_ls_remote
 k2g2206_bo_sach_nong
 k2g2206_bo_sach_p
 k2g2206_bo_sach_q
@@ -45,6 +47,8 @@ k2g2206_chi_P
 k2g2206_chi_blob
 k2g2206_chi_hai_dau
 k2g2206_giu_bien_git
+k2g2206_goc_khong_sach
 k2g2206_quay_lai_lenh_gop
 k2g2206_so_voi_h
 k2g2206_tha_vang
+k2g2206_uu_tien_graft_thua_ke

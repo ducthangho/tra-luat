@@ -1,4 +1,4 @@
-"""wp2206 r1 (từ wp2200 r3, đổi tiền tố và bảng đột biến của A9, A10, A11): dựng ba tệp kỳ vọng từ bảng ca/đột biến và tt_manh_nen.log, rồi đo ba diff của mục 5 trên chính log nền; in giờ UTC lúc xong."""
+"""wp2206 r2 (từ wp2200 r3, đổi tiền tố và bảng đột biến của A9, A10, A11, A14, A15; thêm A18, A19): dựng ba tệp kỳ vọng từ bảng ca/đột biến và tt_manh_nen.log, rồi đo ba diff của mục 5 trên chính log nền; in giờ UTC lúc xong."""
 import re, subprocess, sys, time
 from pathlib import Path
 D = Path(__file__).resolve().parent
@@ -6,10 +6,11 @@ L = (D / "tt_manh_nen.log").read_text(encoding="utf-8").splitlines()
 P = "k2g2206_"
 CA = {"gop_master_vao_nhanh_phu": ["bo_ancestry"], "ours_nhanh_re_tu_b": ["chi_hai_dau"], "ff_toi_ours": ["bo_commit_gop"],
       "ours_nhanh_re_truoc_b": ["bo_ancestry"], "doi_mode": ["chi_blob"], "xoa_roi_them_lai": ["tha_vang"], "bo_sot_qua_v": ["quay_lai_lenh_gop"],
-      "loai_to_tien_h": ["chi_P"], "graft": ["bo_graft_file", "bo_sach"],
+      "loai_to_tien_h": ["chi_P"], "graft": ["bo_graft_file", "uu_tien_graft_thua_ke", "bo_sach"],
       "replace": ["bo_no_replace", "bo_sach_ban", "bo_sach_p", "bo_sach_q", "bo_sach"],
       "bien_thua_ke": ["giu_bien_git", "bo_sach_nong", "bo_sach"],
-      "wf_vang_tai_b": ["bo_kiem_goc"], "thu_muc_con": ["bo_full_tree"], "b_khac_h_m_giu_b": ["so_voi_h"], "b_khac_h_m_ve_h": ["so_voi_h"],
+      "bien_chon_kho": ["bo_sach_ls_remote", "giu_bien_git", "bo_sach"], "giu_van_chuyen": ["bo_giu_van_chuyen"],
+      "wf_vang_tai_b": ["bo_kiem_goc"], "thu_muc_con": ["bo_full_tree"], "b_khac_h_m_giu_b": ["so_voi_h", "goc_khong_sach"], "b_khac_h_m_ve_h": ["so_voi_h", "goc_khong_sach"],
       "thu_muc_con_sach": ["bo_full_tree_tip"]}
 dot = {}
 for c, ms in CA.items():

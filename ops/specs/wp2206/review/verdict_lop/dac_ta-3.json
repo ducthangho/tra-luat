@@ -1,0 +1,113 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2206",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "791f1ab85ca2e9168a322e5ebe1a920aaf3f3f6b32f269b0eb186a6bbf98f4ff",
+  "luc": "2026-12-31T04:46:16Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2ca60-5916-7423-bb00-f6f8baa8fbf9",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F29",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P1"
+    },
+    {
+      "id": "F33",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F36",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F33"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F29"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "muc-tieu-va-pham-vi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F36"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F26",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trong bảo đảm r3, A13 và A18 cùng HOME tạm và GIT_CONFIG_GLOBAL=/dev/null trả 12 đúng chuỗi chặn thay vì 0 trên M1 r2. A13 đọc lại M ce5aacaa34d1 thay B 3dd15bf84523. GIT_DIR, GIT_COMMON_DIR và GIT_NAMESPACE đều giữ tip thật. Chỉ ghi nhận sửa đổi thực đã đo. remote.origin.uploadpack truyền tường minh vẫn cho 0, chưa được sửa và được chủ kho chuyển sang #2197."
+    },
+    {
+      "finding_id_truoc": "F29",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Xoá 13 biến trước _k2g_chay rồi khôi phục cho 24/24 lượt mới khi lần lượt thừa kế GIT_NAMESPACE=previous, GIT_SHALLOW_FILE=/dev/null hoặc ba biến graft/replace. Nếu đợi tới doi, GIT_INDEX_FILE trỏ vào thư mục chưa có làm git add -A rc 128 trước callback. Mục 5(g) mới không thể đạt. Chạy đúng lệnh cho rc 0, 18/18, bỏ qua 0, 25/25 đột biến và TỔNG: ĐẠT. packet_loop_test.py:16359 không có nhánh in TỔNG: 0 lỗi."
+    },
+    {
+      "finding_id_truoc": "F31",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy k2_canh.py rc 0, LUAT_B 30/30. bo_kiem_graft chỉ đổi e1, bo_kiem_bien đổi e4/e5, e2 là chan. Mục 2 dòng 108–112 khớp. F36 là các lời khai khác ở mục 8."
+    },
+    {
+      "finding_id_truoc": "F32",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A18(i)/(ii) đều rc 12 với phai2 workflow. Giữ riêng GIT_DIR chỉ làm mất K2 CI và phai2 ở lượt (ii), còn K0 đỏ nên rc toàn lệnh vẫn 12. Khi bare thứ hai có cùng PR head, K2 đọc B thay M dưới biến thể giữ GIT_DIR."
+    },
+    {
+      "finding_id_truoc": "F33",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A19 chặn được chi_giu_chi_so_0 nhưng ở COUNT=3 Git thiếu KEY_1 nên rev-parse --is-shallow-repository rc 128 trước ls-remote. Đặt URL ở 0, 1 hoặc 2 đều cho rc 12 kho nông. Giữ COUNT khớp một cặp thì lần lượt rc 0/12/12 đúng lý do. Đổi [0-9]+ thành [0-9] vẫn đạt 19/19 ca. Đặt cặp quyết định ở 10 cho M1 rc 0 và biến thể rc 12."
+    },
+    {
+      "finding_id_truoc": "F34",
+      "class_slug": "muc-tieu-va-pham-vi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Nạp YAML r3 và trích độc lập ID mục 5. Hai bên có đúng 22 ID duy nhất, hiệu hai chiều rỗng, có A18/A19."
+    },
+    {
+      "finding_id_truoc": "F35",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A9(ii) ở wt/sub có .git tại sub là false, tại --show-toplevel là true, count 1. A10(ii) bật/tắt replace đều có ref và cùng cây 979bf199ab3e nhưng count 1/2. Điều kiện dựng r3 phân biệt đúng hai trạng thái."
+    }
+  ]
+}

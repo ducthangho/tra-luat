@@ -1,0 +1,13 @@
+# tự kiểm doi_chung.py trên base f99f9a6 bằng đột biến k2g2156_bo_kiem_shallow (đích k2g2156_a3_kho_nong)
+## đối chứng đúng (ca không đích):
+nen: k2g2156_a1_dispatch_che_pr_do=đạt k2g2156_a3_kho_nong=đạt
+dot_bien: k2g2156_a1_dispatch_che_pr_do=đạt k2g2156_a3_kho_nong=đỏ
+2026-12-31T07:35:45Z
+DOI_CHUNG: rc=0 nen=d dot_bien=s
+rc=0
+## phản chứng: đổi vai (đối chứng là ca đích):
+nen: k2g2156_a3_kho_nong=đạt k2g2156_a1_dispatch_che_pr_do=đạt
+dot_bien: k2g2156_a3_kho_nong=đỏ k2g2156_a1_dispatch_che_pr_do=đạt
+2026-12-31T07:35:48Z
+DOI_CHUNG: rc=1 nen=d dot_bien=x
+rc=1

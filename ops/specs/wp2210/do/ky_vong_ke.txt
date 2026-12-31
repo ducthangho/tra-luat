@@ -28,6 +28,7 @@ KE_CA k2g2210_bo_sot_qua_v
 KE_CA k2g2210_doi_mode
 KE_CA k2g2210_ff_toi_ours
 KE_CA k2g2210_giu_van_chuyen
+KE_CA k2g2210_giu_van_chuyen_chi_so_0
 KE_CA k2g2210_gop_master_vao_nhanh_phu
 KE_CA k2g2210_graft
 KE_CA k2g2210_loai_to_tien_h
@@ -75,7 +76,7 @@ KE_DOT_BIEN k2g2210_bo_cau_chan -> k2g2156_a3_wf_doi_tren_master
 KE_DOT_BIEN k2g2210_bo_commit_gop -> k2g2210_ff_toi_ours
 KE_DOT_BIEN k2g2210_bo_full_tree -> k2g2210_thu_muc_con
 KE_DOT_BIEN k2g2210_bo_full_tree_tip -> k2g2210_thu_muc_con_sach
-KE_DOT_BIEN k2g2210_bo_giu_van_chuyen -> k2g2210_giu_van_chuyen
+KE_DOT_BIEN k2g2210_bo_giu_van_chuyen -> k2g2210_giu_van_chuyen,k2g2210_giu_van_chuyen_chi_so_0
 KE_DOT_BIEN k2g2210_bo_graft_file -> k2g2210_graft
 KE_DOT_BIEN k2g2210_bo_kiem_goc -> k2g2210_wf_vang_tai_b
 KE_DOT_BIEN k2g2210_bo_no_replace -> k2g2210_replace
@@ -86,11 +87,13 @@ KE_DOT_BIEN k2g2210_bo_sach_merge_base -> k2g2210_bien_thua_ke
 KE_DOT_BIEN k2g2210_bo_sach_nong -> k2g2210_bien_thua_ke
 KE_DOT_BIEN k2g2210_bo_sach_p -> k2g2210_replace
 KE_DOT_BIEN k2g2210_bo_sach_q -> k2g2210_replace
+KE_DOT_BIEN k2g2210_bo_sach_tip -> k2g2210_thu_muc_con
 KE_DOT_BIEN k2g2210_chi_P -> k2g2210_loai_to_tien_h
 KE_DOT_BIEN k2g2210_chi_blob -> k2g2210_doi_mode
 KE_DOT_BIEN k2g2210_chi_giu_chi_so_0 -> k2g2210_giu_van_chuyen
 KE_DOT_BIEN k2g2210_chi_giu_mot_chu_so -> k2g2210_giu_van_chuyen
 KE_DOT_BIEN k2g2210_chi_hai_dau -> k2g2210_ours_nhanh_re_tu_b
+KE_DOT_BIEN k2g2210_danh_sach_cu -> k2g2210_thu_muc_con
 KE_DOT_BIEN k2g2210_giu_bien_git -> k2g2210_bien_chon_kho,k2g2210_bien_thua_ke
 KE_DOT_BIEN k2g2210_giu_git_dir -> k2g2210_bien_chon_kho
 KE_DOT_BIEN k2g2210_giu_git_namespace -> k2g2210_bien_chon_kho
@@ -148,11 +151,13 @@ KE_DOI_CHUNG k2g2210_bo_sach_merge_base -> ac18_nfkc_hai_cham_toan_rong,ac19_oan
 KE_DOI_CHUNG k2g2210_bo_sach_nong -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_bo_sach_p -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_bo_sach_q -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_sach_tip -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_chi_P -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_chi_blob -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_chi_giu_chi_so_0 -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_chi_giu_mot_chu_so -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_chi_hai_dau -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_danh_sach_cu -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_giu_bien_git -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_giu_git_dir -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2210_giu_git_namespace -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh

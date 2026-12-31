@@ -44,11 +44,13 @@ k2g2210_bo_sach_merge_base
 k2g2210_bo_sach_nong
 k2g2210_bo_sach_p
 k2g2210_bo_sach_q
+k2g2210_bo_sach_tip
 k2g2210_chi_P
 k2g2210_chi_blob
 k2g2210_chi_giu_chi_so_0
 k2g2210_chi_giu_mot_chu_so
 k2g2210_chi_hai_dau
+k2g2210_danh_sach_cu
 k2g2210_giu_bien_git
 k2g2210_giu_git_dir
 k2g2210_giu_git_namespace

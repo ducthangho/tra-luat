@@ -2119,7 +2119,7 @@ class _TrustTam:
             if (so := _doc_so_an_toan(thu_muc)) is not None:   # sổ hỏng: không ghi bù, không che ngoại lệ đang lan
                 ban_ghi, ctx = {**so, **self.so}, getattr(self, "_tin_hieu", None)
                 _gan_truong_tin_hieu(ban_ghi, ctx)
-                with contextlib.suppress(OSError):   # không che lỗi gốc
+                with contextlib.suppress(OSError, ValueError, RecursionError):   # không che lỗi gốc; M02: sổ đọc được mà không ký/ghi lại được
                     _ghi_so(thu_muc, ban_ghi, khoa_ky)
                     _dong_bo_so(thu_muc, ban_ghi, khoa_ky, ctx)
 
@@ -3638,15 +3638,19 @@ def _voi_tin_hieu(ham):
             dang_chay = so is not None and so.get("trang_thai") == "dang_chay"
             ket = _giet_con_khi_ngat(ctx, so) if so is None or dang_chay else None
             _dong_tai_nguyen_tin_hieu(ctx)
-            if so is None:   # B1: không tạo lại sổ
-                with contextlib.suppress(OSError):
-                    print(f"CANH BAO: khong doc duoc run.json khi xu ly ngat{f' ({ket.mo_ta})' if ket is not None else ''}", file=sys.stderr)
-            elif dang_chay:   # B2; sổ đã chốt (B3) thì giữ nguyên
+            hong = "doc" if so is None else None   # B1: không tạo lại sổ
+            if dang_chay:   # B2; sổ đã chốt (B3) thì giữ nguyên
                 so.update({"ly_do_dung": "bi ngat truoc khi sinh con"} if ket is None else {"giet_tron_ven": ket.tron_ven, "ly_do_dung": "bi ngat: " + ket.mo_ta})
                 so.update(trang_thai="bi_ngat", ma_thoat=130, ket_thuc_utc=_bay_gio().isoformat())
                 _gan_truong_tin_hieu(so, ctx)
-                _ghi_so(ctx["thu_muc"], so, ctx["khoa_ky"])
-                _dong_bo_so(ctx["thu_muc"], so, ctx["khoa_ky"], ctx)
+                try:
+                    _ghi_so(ctx["thu_muc"], so, ctx["khoa_ky"])
+                    _dong_bo_so(ctx["thu_muc"], so, ctx["khoa_ky"], ctx)
+                except (RecursionError, ValueError):   # M02: `_ghi_so` hỏng trước `os.replace` nên sổ cũ còn nguyên; OSError vẫn lan
+                    hong = "ghi"
+            if hong:
+                with contextlib.suppress(OSError):
+                    print(f"CANH BAO: khong {hong} duoc run.json khi xu ly ngat{f' ({ket.mo_ta})' if ket is not None else ''}", file=sys.stderr)
             return 130
         finally:
             ctx["hoan_phat_lai"] = False

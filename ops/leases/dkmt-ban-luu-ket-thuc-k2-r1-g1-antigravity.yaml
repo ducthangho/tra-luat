@@ -1,0 +1,80 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2144
+packet_id: dkmt-ban-luu-ket-thuc-k2
+revision: 1
+generation: 1
+lease_id: dkmt-ban-luu-ket-thuc-k2-r1-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- 2088
+mission_issue: 1867
+spec_hash: 9c30597156d3892a433b6660b509b7bc7c0e3b6d8c407a4f13746c650ee46b67
+spec_sha256_required: 9c30597156d3892a433b6660b509b7bc7c0e3b6d8c407a4f13746c650ee46b67
+spec_visibility_note: 'Kho công khai: đặc tả và verdict lưu cục bộ theo chỉ thị bảo
+  mật, chỉ đăng công khai sau khi bản vá vào master.'
+write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/fileguard.rs
+write_set_hash: 3d922f873b42f4d8dd96526b002e38b46781ddc89003a7b96ba5b0317e549bae
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-31T10:53:27Z'
+  goc_quet: 'origin/ops/* (không có phiên ngoài nào giữ tệp trong .agents/skills/dieu-khien-may-tinh/;
+    #2088 đã merge tại d5ed5b2e5dc8 và nhả lease tại 1ab670f88528)'
+  ket_qua: '0 phiên ngoài giữ write_set. 4 tệp bin/* có giao với lease cùng phiên
+    #2061/#2143 đang đứng yên chờ rebase theo quyết định chủ kho.'
+branch: agent/dkmt-ban-luu-ket-thuc-k2-r1-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: af6b71f9ec1a63410375d2bc02f1c6a7d535b3ea
+start_from_sha: af6b71f9ec1a63410375d2bc02f1c6a7d535b3ea
+reviewed_sha_required: 9ea8573eb754c3f82164b64da8626bf2167b6d75
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2144#issuecomment-8251933673
+granted_on_instruction_note: 'Chủ kho chọn Phương án A ngày 31-12-2026 (ADR-0073 §2,
+  lease 24h) để push nhánh #2144 và mở PR nháp sau khi #2088 đã land; chưa cấp quyền
+  merge.'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2144#issuecomment-8180489426
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-31T10:53:27Z'
+heartbeat_at: '2026-12-31T10:53:27Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-01T10:53:27Z'
+lease_expires_at_utc: '2027-01-01T10:53:27Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ review độc lập offline approve trên đúng HEAD, bước 3 Linux (ADR-0072
+    Q1) và đối chứng Windows M3 (ADR-0060 M3).
+- id: M-2
+  dieu_kien: CI PR xanh trên đúng HEAD, kiem-merge rc=0 và chủ kho duyệt merge neo
+    SHA riêng.
+land_obligations:
+- 'bản ghi M8 trên #2144 theo ADR-0060 M8 sau merge, đọc lại khớp'
+- nhả lease theo ADR-0073 §6 và dọn đợt 1/đợt 2 theo ADR-0070
+- 'kiem-dong-wp rc 0 rồi đóng #2144'

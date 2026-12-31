@@ -847,12 +847,12 @@ MAU_DAY_DU = {"ops/nhanh_don_duoc_test.py": r"^MUTANT: giet = (\d+) · khong gie
 _DONG_NHE_HOOK = r"(?s)TONG: CA (\d+)/(\d+) dat · DOT BIEN [1-9]\d* muc CHE DO NHE — do khi diff cham vung.*TONG: DAT"
 MAU_NHE = {_PTG: _DONG_NHE_HOOK, _SGD: _DONG_NHE_HOOK,
            "ops/ci_provenance_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: [1-9]\d* muc CHE DO NHE — do khi diff cham vung\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z"}
-# #651 M2: `ci_dang_ky_test.py` ra khỏi vùng (bộ chọn tự canh bằng `phan_chung` mọi lượt); `.github/**` → riêng `ci.yml`.
+# #651 M2: `ci_dang_ky_test.py` ra khỏi vùng (bộ chọn tự canh bằng `phan_chung`, chạy khi diff chạm sổ: `can_phan_chung`); `.github/**` → riêng `ci.yml`.
 # Phần chốt nới ra được bù bằng lượt ĐỦ hằng tuần `ci-dot-bien-du.yml` (chốt `loi_workflow_dot_bien_du`).
 VUNG_CHUNG = (".github/workflows/ci.yml", "requirements.txt")
 # Tệp/tiền tố NGOÀI cặp bộ/đích. `_PTG`: mutant chạy lại `t15`/`t33` ⇒ `--kiem-bang` ⇒ `tl.py tool-inventory` + `--help`;
 # audit hook `open` (d4a84ef): 32 tệp, TẤT CẢ dưới `scripts/` ⇒ tiền tố cả lớp. Đó là kiểm kê `--kiem-bang`, KHÔNG phải
-# toàn vòng: `t11` chạy `ruff check .` (~264 tệp, Codex lượt 4) — NGOÀI VÙNG CÓ CHỦ ĐÍCH; ca nền chạy mọi lượt, lượt tuần bù.
+# toàn vòng: `t11` chạy `ruff check .` (~264 tệp, Codex lượt 4) — NGOÀI VÙNG CÓ CHỦ ĐÍCH; ca nền chạy khi bộ được chọn (`PHU_THUOC`), lượt tuần bù.
 VUNG_THEM = {_SGD: (".claude/settings.json",),
              # wp1463: tệp NGOÀI cặp bộ/đích mà bộ và `phan_chung()` (ca K8) mở — đo bằng audit hook `open`, spec mục 3.
              "ops/ci_provenance_test.py": (
@@ -938,6 +938,96 @@ def ke_hoach(doi, nhe=NHE, manh=None):
     if manh:
         kh[manh] = (CHE_DO_NHE, "vòng đột biến do job mảnh + gom (ci-dot-bien-du.yml)")
     return kh
+
+
+# CHON-BO: PR/push chỉ chạy bộ mà diff chạm phụ thuộc; chủ kho 31-12-2026: "động vào cái gì thì ta sửa cái đấy". Lượt ĐỦ hằng tuần bù.
+# Giá trị = tệp hay tiền tố (kết thúc "/") mà bộ mở trên cây; chính bộ và tệp đích cùng tên tự cộng. Vùng đột biến của bộ `NHE` phải nằm trong mục của nó.
+# Hai khoá `danh_gia_gate` và `canh_do_lien_tiep` không được mở đầu dòng: hai bộ ấy neo vào đúng một dòng `    "<bộ>":` ở `MOI`.
+_CDK, _WF = ".claude/dev/ci_dang_ky_test.py", ".github/workflows/"
+_PL = (".claude/dev/packet_loop.py", ".claude/dev/launcher.py")   # packet_loop import launcher
+_HD = "ops/specs/wp1460-r1/hop_dong/"
+PHU_THUOC = {
+    "ops/wp1633_wire_control_test.py": (),
+    ".claude/dev/doc_receipt_thu_hoi_test.py": (".claude/dev/doc_receipt_thu_hoi_git.py", _CDK, _WF + "ops-thu-hoi-admission.yml", "ops/lease_publish.py"),
+    ".claude/dev/agy_route_test.py": ("ops/cloud_agent_creds.py",),
+    ".claude/dev/launcher_agy_test.py": (".claude/dev/launcher.py", ".claude/dev/agy_route.py", "ops/cloud_agent_creds.py", "scripts/tl_core/agent_creds_id.py"),
+    ".claude/dev/launcher_agy_api_test.py": (".claude/dev/launcher.py", ".claude/dev/agy_route.py", "ops/cloud_agent_creds.py"),
+    ".claude/dev/launcher_agy_run_test.py": (".claude/dev/launcher.py",),
+    ".claude/dev/chon_reviewer_test.py": (),
+    ".claude/dev/gh_readback_test.py": (),
+    ".claude/dev/mcp_gh_test.py": (),
+    ".claude/dev/mcp_github_doc_test.py": (".claude/dev/launcher.py",),
+    "scripts/tl_core/llm_route_test.py": ("scripts/docx_markup.py", "scripts/tl_core/__init__.py", "scripts/tl_core/ingest_engine.py"),
+    ".claude/dev/probe_mang_test.py": (),
+    ".claude/hooks/pretooluse_guard_test.py": ("scripts/",),
+    ".claude/hooks/subagent_ghi_detect_test.py": (".claude/settings.json",),
+    "ops/nhanh_don_duoc_test.py": (),
+    "ops/kiem_ho_so_land_test.py": ("ops/land/",),
+    "ops/kiem_nhan_hint_test.py": (),
+    "ops/codex_cloud_setup_test.py": ("ops/codex_cloud_setup.sh", "ops/bash_nen.py"),
+    "ops/land_evidence_nguon_test.py": ("ops/gate_output_doi_chieu.py", "ops/gate_output_doi_chieu_test.py", "ops/land/", _CDK),
+    "ops/don_rac_test.py": ("ops/lease_publish.py", "ops/don_rac_lich_windows.ps1", "ops/bash_nen.py", *_PL, _CDK, _WF + "ops-don-rac-lich.yml"),
+    "ops/ci_provenance_test.py": (_CDK, "ops/bash_nen.py", _WF + "ops-do-workflow-definition.yml", _WF + "ci-dot-bien-du.yml", _WF + "launcher-windows.yml", _WF + "ops-danh-gia-gate.yml", "ops/specs/wp1473-r2.md", _HD), "ops/danh_gia_gate_test.py": (_CDK, _WF, "ops/ci_provenance.py", "ops/gate_output_doi_chieu.py", "ops/land/pr1378-wp1319-provenance/", "ops/specs/wp1473-r2.md"),
+    "ops/cloud_agent_creds_test.py": (".claude/hooks/session-start.sh", ".claude/settings.json", "ops/bash_nen.py", "references/Code.2.21.2p.gs", "references/Code.2.21.2q.gs",
+                                      "scripts/_fallback/gas.py", "scripts/gas.py", "scripts/gws_cred_store.py", "scripts/tl.py", "scripts/tl_gws.py", "ops/specs/cloud-setup-p2b-wire-r2.md"),
+    "ops/gate_output_doi_chieu_test.py": ("ops/ci_provenance.py", "ops/danh_gia_gate.py", "ops/danh_gia_gate_test.py", "ops/land_evidence_nguon_test.py", "ops/land_evidence_nguon.py",
+                                          ".claude/dev/packet_loop.py", "ops/kiem_ho_so_land.py", _CDK, "ops/land/", "ops/specs/wp1473-r2.md"),
+    "ops/canh_tuoi_audit_test.py": (_WF + "canh-tuoi-audit.yml", _HD), "ops/canh_do_lien_tiep_test.py": (_CDK, _WF),
+    "ops/deepseek_ban_va_test.py": ("ops/lease_publish.py", "scripts/pkg_secret_scan.py", ".claude/dev/packet_loop.py"),
+    "ops/kiem_dong_wp_gate_test.py": (*_PL, _CDK),
+    "ops/kiem_dong_wp_mo_lai_test.py": ("ops/kiem_dong_wp_gate.py", "ops/kiem_dong_wp_gate_test.py", *_PL, _CDK, _WF + "ops-kiem-dong-wp.yml"),
+}
+PHU_THUOC_PHAN_CHUNG = (_CDK, _WF + "ci-dot-bien-du.yml", _WF + "launcher-windows.yml", "ops/bash_nen.py", _HD)
+
+
+def _phu_thuoc(p):
+    muc = (p, p[:-len("_test.py")] + ".py", *PHU_THUOC[p])
+    return {x for x in muc if not x.endswith("/")}, tuple(x for x in muc if x.endswith("/"))
+
+
+def _cham(doi, tep, dau):
+    return sorted(x for x in doi if _cham_vung(x, set(tep) | set(VUNG_CHUNG)) or x.startswith(tuple(dau)))
+
+
+def chon_bo(doi, ds=None):
+    """Bộ → (chạy?, lý do). Fail-closed: diff rỗng hay không đo được, chạm vùng chung, bộ thiếu mục ⇒ chạy."""
+    ra = {}
+    for p in (MOI if ds is None else ds):
+        if not doi or p not in PHU_THUOC:
+            ra[p] = (True, "bộ thiếu mục PHU_THUOC" if doi else "diff rỗng hoặc không đo được")
+            continue
+        cham = _cham(doi, *_phu_thuoc(p))
+        ra[p] = (bool(cham), "diff chạm " + ", ".join(cham[:3]) + (f" (+{len(cham) - 3})" if len(cham) > 3 else "") if cham
+                 else "diff không chạm phụ thuộc")
+    return ra
+
+
+def can_phan_chung(doi):
+    """`phan_chung()` tự kiểm chính sổ này ⇒ chỉ cần khi diff chạm sổ hay tệp nó đọc; diff rỗng/không đo được ⇒ cần."""
+    return not doi or bool(_cham(doi, *([x for x in PHU_THUOC_PHAN_CHUNG if x.endswith("/") == b] for b in (False, True))))
+
+
+def doc_diff_chon(env=os.environ, doc=doc_diff):
+    """PR vào nhánh khác `master` ⇒ None ⇒ đủ (như `launcher`, #2151): K2 của `kiem-merge` lấy run mới nhất trên head, không lọc theo PR."""
+    return None if env.get(BIEN_SU_KIEN) == "pull_request" and env.get("GITHUB_BASE_REF") != "master" else doc(env)
+
+
+def lap_lich(doi, doi_che_do, manh=None):
+    """(bộ sẽ chạy, kế hoạch chế độ, cần phản chứng?, dòng in). Mọi bộ có đúng một dòng, kể cả bộ không chạy. Chế độ đủ/nhẹ theo
+    `doi_che_do` (`doc_diff()` như cũ), không theo `doi`: PR vào nhánh khác chạy đủ BỘ mà không vì thế chạy đủ ĐỘT BIẾN."""
+    chon, can = chon_bo(doi), can_phan_chung(doi)
+    ds = {p: m for p, m in MOI.items() if chon[p][0]}
+    dong = [f"CI_DANG_KY_CHON {p}: {'chay' if co else 'bo_qua'} — {ly}" for p, (co, ly) in chon.items()]
+    dong += [f"CI_DANG_KY_CHON phan_chung: {'chay' if can else 'bo_qua'}", f"CI_DANG_KY_CHON tong: chay={len(ds)} bo_qua={len(MOI) - len(ds)} so={len(MOI)}"]
+    return ds, {p: v for p, v in ke_hoach(doi_che_do, manh=manh).items() if p in ds}, can, dong
+
+
+def loi_phu_thuoc(moi=None, bang=None, root=ROOT):
+    """Bảng khớp một-một với `MOI`, mọi đường có thật trên cây (gõ sai, hay đổi tên mà quên bảng ⇒ ĐỎ)."""
+    moi, bang = MOI if moi is None else moi, PHU_THUOC if bang is None else bang
+    loi = [f"bộ thiếu mục: {p}" for p in sorted(set(moi) - set(bang))] + [f"mục thừa: {p}" for p in sorted(set(bang) - set(moi))]
+    return loi + [f"đường không có: {p} → {x}" for p, ds in [*bang.items(), ("phan_chung", PHU_THUOC_PHAN_CHUNG)] for x in ds
+                  if not ((root / x).is_dir() if x.endswith("/") else (root / x).is_file())]
 
 
 def env_theo_che_do(path, che_do):
@@ -3848,13 +3938,15 @@ def _phan_chung_con():
     return _chay_co_lap([sys.executable, str(pathlib.Path(__file__).resolve()), CO_PHAN_CHUNG])
 
 
-def chay_cung_phan_chung(tien_kiem, chay_bo, so_worker, chay_con=_phan_chung_con, tai_cho=None, dong_ho=_gio_utc):
+def chay_cung_phan_chung(tien_kiem, chay_bo, so_worker, chay_con=_phan_chung_con, tai_cho=None, dong_ho=_gio_utc, can=True):
     """wp2052: True ⇔ phản chứng VÀ mọi bộ đạt. N ≥ 2 ⇒ `phan_chung()` ở tiến trình con CÙNG LÚC với `chay_bo()`, CỘNG THÊM vào N
     luồng bộ; N = 1 (mặc định, Windows) ⇒ tuần tự trong tiến trình này như trước. Tiền kiểm đỏ ⇒ bỏ phản chứng, vẫn chạy đủ bộ.
-    Hai phía luôn chạy hết: đỏ bên này không cắt bên kia."""
+    Hai phía luôn chạy hết: đỏ bên này không cắt bên kia. `can` False (`can_phan_chung`) ⇒ chỉ chạy bộ."""
     if not tien_kiem:
         chay_bo()
         return False
+    if not can:
+        return chay_bo() is True
     if so_worker < 2:
         pc = (tai_cho or phan_chung)() is True
         return chay_bo() is True and pc
@@ -3985,6 +4077,75 @@ def dot_bien_wp2052():
                     do = {f"NÉM {type(e).__name__}: {e}"}
             ra.append((ten, do == dich))
             if do != dich: print(f"ĐỘT BIẾN wp2052 {ten}: cần đỏ {sorted(dich)}, đo {sorted(do) if do is not None else 'KHÔNG ÁP ĐƯỢC'}")
+    return ra
+
+
+def ca_chon_bo(M):
+    """{tên ca: đạt} đo CHÍNH các hàm chọn bộ của module `M`."""
+    kq, tat = {}, set(M.MOI)
+    def chay(doi): return {p for p, (co, _) in M.chon_bo(doi).items() if co}
+    kq["khong-do-duoc-va-rong-chay-du"] = chay(None) == chay(set()) == tat and M.can_phan_chung(None) and M.can_phan_chung(set())
+    kq["tai-lieu-khong-chay-gi"] = chay({"docs/x.md", "README.md", "ops/khac.py", ".agents/skills/x/y.py"}) == set() and not M.can_phan_chung({"docs/x.md"})
+    kq["vung-chung-chay-du"] = all(chay({x}) == tat and M.can_phan_chung({x}) for x in (*M.VUNG_CHUNG, "pyproject.toml", "ops/cai_actionlint.sh", "ops/cong_cu.yaml"))
+    kq["chinh-bo-va-tep-dich"] = all(p in chay({p}) and p in chay({p[:-len("_test.py")] + ".py"}) for p in M.MOI)
+    kq["tung-phu-thuoc"] = all(p in chay({x + "tep_moi" * x.endswith("/")}) for p, ds in M.PHU_THUOC.items() for x in ds)
+    kq["vung-dot-bien-nam-trong-chon"] = all(p in chay({x + "tep_moi" * x.endswith("/")}) for p in M.NHE for x in (*M.VUNG_THEM.get(p, ()), *M.TIEN_TO_THEM.get(p, ())))
+    agy, ds = {".claude/dev/" + x for x in ("agy_route_test.py", "launcher_agy_test.py", "launcher_agy_api_test.py")}, "ops/deepseek_ban_va_test.py"
+    kq["agy-dung-ba-bo"] = chay({".claude/dev/agy_route.py"}) == agy
+    kq["launcher-dung-bay-bo"] = chay({".claude/dev/launcher.py"}) == (agy - {".claude/dev/agy_route_test.py"}) | {".claude/dev/launcher_agy_run_test.py", ".claude/dev/mcp_github_doc_test.py", "ops/don_rac_test.py",
+                                                                              "ops/kiem_dong_wp_gate_test.py", "ops/kiem_dong_wp_mo_lai_test.py"}
+    kq["deepseek-rieng"] = chay({"ops/deepseek_ban_va.py"}) == {ds}
+    kq["bo-thieu-muc-van-chay"] = M.chon_bo({"docs/x.md"}, ["ops/moi_test.py"])["ops/moi_test.py"][0] is True
+    kq["phan-chung-theo-phu-thuoc"] = all(M.can_phan_chung({x + "tep_moi" * x.endswith("/")}) for x in M.PHU_THUOC_PHAN_CHUNG)
+    lay = lambda **e: M.doc_diff_chon({M.BIEN_SU_KIEN: "pull_request", **e}, doc=lambda env: {"docs/x.md"})
+    kq["nhanh-dich"] = lay(GITHUB_BASE_REF="master") == {"docs/x.md"} and lay() is None and lay(GITHUB_BASE_REF="mission/a") is None \
+        and M.doc_diff_chon({M.BIEN_SU_KIEN: "push"}, doc=lambda env: {"a"}) == {"a"}
+    d, kh, can, dong = M.lap_lich({"ops/deepseek_ban_va.py"}, {"ops/deepseek_ban_va.py"})
+    kq["lich-hep"] = list(d) == [ds] and kh == {} and can is False and len(dong) == len(tat) + 2 and dong[-1].endswith(f"chay=1 bo_qua={len(tat) - 1} so={len(tat)}")
+    d, kh, can, _ = M.lap_lich(None, None, manh=M.BO_MANH)
+    kq["lich-du"] = set(d) == tat and set(kh) == set(M.NHE) and kh[M.BO_MANH][0] == M.CHE_DO_NHE and all(v[0] == M.DAY_DU for p, v in kh.items() if p != M.BO_MANH) and can is True
+    d, kh, _, _ = M.lap_lich(None, {"docs/x.md"})
+    kq["nhanh-khac-du-bo-giu-che-do"] = set(d) == tat and {v[0] for v in kh.values()} == {M.CHE_DO_NHE}
+    nk = []
+    with contextlib.redirect_stdout(io.StringIO()):
+        kq["bo-phan-chung-van-chay-bo"] = [M.chay_cung_phan_chung(True, lambda: (nk.append("bo"), r)[1], n, chay_con=lambda: (nk.append("con"), (1, "", None))[1], tai_cho=lambda: nk.append("tc"), can=False)
+                                           for n in (1, 2) for r in (True, False)] == [True, False] * 2 and nk == ["bo"] * 4
+        bc = {}
+        kq["khong-bo-nao-dat"] = M.chay_moi({}, chay_mot=lambda p: (1, ""), bao_cao=bc) == 0 and M.loi_json_thoi_gian(bc, {}) == []
+    kq["bang-that-dat"] = M.loi_phu_thuoc(root=ROOT) == []
+    b = dict(M.PHU_THUOC); b.pop(ds)
+    kq["bang-thieu-thua-go-sai"] = [len(M.loi_phu_thuoc(bang=x, root=ROOT)) for x in (b, {**M.PHU_THUOC, "ops/la_test.py": ()}, {**M.PHU_THUOC, ds: ("ops/khong_co.py",)}, {**M.PHU_THUOC, ds: ("ops/don_rac.py/",)})] == [1] * 4
+    return kq
+
+
+DOT_BIEN_CHON_BO = [
+    ("rong-thanh-bo-qua", "        if not doi or p not in PHU_THUOC:", "        if doi is None or p not in PHU_THUOC:", {"khong-do-duoc-va-rong-chay-du"}),
+    ("phan-chung-rong-bo-qua", "    return not doi or bool(_cham(doi", "    return doi is None or bool(_cham(doi", {"khong-do-duoc-va-rong-chay-du"}),
+    ("bo-vung-chung", "if _cham_vung(x, set(tep) | set(VUNG_CHUNG)) or x.startswith(tuple(dau))", "if x in tep or x.startswith(tuple(dau))", {"vung-chung-chay-du"}),
+    ("bo-tien-to", " or x.startswith(tuple(dau)))\n\n\ndef chon_bo", ")\n\n\ndef chon_bo", {"tung-phu-thuoc", "vung-dot-bien-nam-trong-chon", "phan-chung-theo-phu-thuoc"}),
+    ("bo-tep-dich", 'muc = (p, p[:-len("_test.py")] + ".py", *PHU_THUOC[p]', "muc = (p, *PHU_THUOC[p]", {"chinh-bo-va-tep-dich", "agy-dung-ba-bo", "deepseek-rieng", "lich-hep"}),
+    ("bang-thieu-vung-dot-bien", '": ("scripts/",),', '": (),', {"vung-dot-bien-nam-trong-chon"}),
+    ("che-do-theo-tap-chon", "ke_hoach(doi_che_do, manh=manh)", "ke_hoach(doi, manh=manh)", {"nhanh-khac-du-bo-giu-che-do"}),
+    ("nhanh-dich-nao-cung-duoc", ' and env.get("GITHUB_BASE_REF") != "master" else', " and False else", {"nhanh-dich"}),
+    ("chay-het", "        ra[p] = (bool(cham), ", "        ra[p] = (True, ", {"tai-lieu-khong-chay-gi", "agy-dung-ba-bo", "launcher-dung-bay-bo", "deepseek-rieng", "lich-hep"}),
+    ("phan-chung-luon-chay", "    if not can:\n        return chay_bo() is True\n", "", {"bo-phan-chung-van-chay-bo"}),
+    ("phan-chung-nuot-do", "    if not can:\n        return chay_bo() is True\n", "    if not can:\n        chay_bo()\n        return True\n", {"bo-phan-chung-van-chay-bo"}),
+    ("bang-khong-kiem-duong", "                  if not ((root / x).is_dir()", "                  if False and not ((root / x).is_dir()", {"bang-thieu-thua-go-sai"}),
+]
+
+
+def dot_bien_chon_bo():
+    """Như `dot_bien_wp2052`: bản sao đột biến phải đỏ ĐÚNG tập ca khai."""
+    dau, moc, duoi = pathlib.Path(__file__).read_text(encoding="utf-8").partition("\nDOT_BIEN_CHON_BO = [")
+    ra = []
+    with tempfile.TemporaryDirectory(prefix="chon-bo-dot-bien-") as t:
+        for i, (ten, cu, moi, dich) in enumerate([("nen", "", "", set())] + DOT_BIEN_CHON_BO):
+            try:
+                do = {c for c, dat in ca_chon_bo(nap_ban_sao(dau.replace(cu, moi) + moc + duoi, t, f"c{i}")).items() if dat is not True} if not cu or dau.count(cu) == 1 else {"KHÔNG ÁP ĐƯỢC"}
+            except Exception as e:  # noqa: BLE001 — ném là lỗi vô can, KHÔNG phải giết
+                do = {f"NÉM {type(e).__name__}: {e}"}
+            ra.append((ten, do == dich))
+            if do != dich: print(f"ĐỘT BIẾN chon-bo {ten}: cần đỏ {sorted(dich)}, đo {sorted(do)}")
     return ra
 
 
@@ -5404,6 +5565,8 @@ def phan_chung():
     # chinh nguon lech F02 to cao. Nay ten VA ket qua o CUNG mot `_them`, khong con `zip` de cat im.
     for _t, _ok in ca_wp2052(sys.modules[__name__]).items(): _them("p2052-" + _t, _ok is True)
     for _t, _ok in dot_bien_wp2052(): _them("p2052-dot-bien-" + _t, _ok is True)
+    for _t, _ok in ca_chon_bo(sys.modules[__name__]).items(): _them("chon-bo-" + _t, _ok is True)
+    for _t, _ok in dot_bien_chon_bo(): _them("chon-bo-dot-bien-" + _t, _ok is True)
     for _t, _ds in (("chay", [CO_PHAN_CHUNG, "--chay"]), ("help", ["--help", CO_PHAN_CHUNG]), ("viet-tat", ["--chi-phan"]), ("gia-tri", [CO_PHAN_CHUNG + "=1"])):
         _r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve()), *_ds], capture_output=True, text=True, encoding="utf-8", timeout=120)
         _them("p2052-cli-" + _t, _r.returncode == 2 and "TỔNG" not in _r.stdout and "PHẢN CHỨNG" not in _r.stdout)
@@ -5464,7 +5627,7 @@ def main():
     wf = yaml.safe_load(CI_WORKFLOW.read_text(encoding="utf-8"))
     loi += ["G5 (M6): " + x for x in loi_g5_workflow(wf)] + ["ENV registry (#643 M4): " + x for x in loi_env_registry(wf)] \
         + ["VÙNG thiết lập (#643): " + x for x in loi_vung_thiet_lap(wf)] \
-        + ["NHANH mảnh/gom (#748): " + x for x in loi_gate_nhanh(wf)]
+        + ["NHANH mảnh/gom (#748): " + x for x in loi_gate_nhanh(wf)] + ["PHỤ THUỘC: " + x for x in loi_phu_thuoc()]
     try:  # tệp rỗng ⇒ None ⇒ chốt vẫn chạy và ĐỎ; chỉ lỗi đọc/phân tích mới đi nhánh này
         loi_du = loi_workflow_dot_bien_du(yaml.safe_load(WF_DOT_BIEN_DU.read_text(encoding="utf-8")), wf)
     except (OSError, yaml.YAMLError) as e:
@@ -5477,16 +5640,18 @@ def main():
     print(f"RUFF CI: {ruff_chot - len(ruff_loi)}/{ruff_chot} hợp đồng")
     ok = not loi and tren_cay == trong_so
     if ns.chay:
+        ds, kh, can, dong = lap_lich(doc_diff_chon(), doc_diff(), manh)
+        print("\n".join(dong))
         def _chay_bo():
-            bc, kh = {}, ke_hoach(doc_diff(), manh=manh)
+            bc = {}
             for p, (cd, ly) in kh.items(): print(f"CI_DANG_KY_KE_HOACH {p}: {cd} — {ly}")
-            dat = chay_moi(so_worker=so_worker, bao_cao=bc, kh=kh,
+            dat = chay_moi(ds, so_worker=so_worker, bao_cao=bc, kh=kh,
                            chay_mot=lambda p: _chay_that(p, che_do=kh.get(p, (DAY_DU,))[0])) == 0
             print("CI_DANG_KY_THOI_GIAN " + json.dumps(bc, ensure_ascii=False))
-            loi_js = loi_json_thoi_gian(bc)
+            loi_js = loi_json_thoi_gian(bc, ds)
             for x in loi_js: print("ĐỎ: JSON thời gian:", x)
             return dat and not loi_js
-        ok = chay_cung_phan_chung(ok, _chay_bo, so_worker)
+        ok = chay_cung_phan_chung(ok, _chay_bo, so_worker, can=can)
     else:
         ok = ok and phan_chung()
     print("TỔNG:", "ĐẠT" if ok else "ĐỎ")

@@ -1,0 +1,20 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1668-a",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "c8248c480ebce9a7953f54cd830819283b24bbdaa2a21626470929df6aeb9a65",
+  "luc": "2026-12-31T12:03:22Z",
+  "reviewer": {"provider": "google_antigravity", "model_family": "gemini"},
+  "nguon": "launcher run a6b7d0a0, stdout.log sha256 b2a0e33de97c657b0b24b8936a130e2be97b2ecb0578297bd35dd31a0c4ac75b",
+  "ket_luan": "approve",
+  "findings": [
+    {"id": "F-01", "class_slug": "kiem-1668-n3-raw-byte-blindspot", "muc": "P3"},
+    {"id": "F-02", "class_slug": "spec-split-ledger-reference-missing", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "kiem-1668-n3-raw-byte-blindspot", "finding_ids": ["F-01"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "spec-split-ledger-reference-missing", "finding_ids": ["F-02"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": []
+}

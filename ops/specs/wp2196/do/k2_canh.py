@@ -1,4 +1,6 @@
-"""wp2196 r1: tập CHON đúng 13 tên của M1 (review wp2191 lượt 3 F03).
+"""wp2196 r2: `--full-tree` cho mọi ls-tree (F03 lượt 1), ca f1 thư mục con có tệp trùng tên, f2a/f2b B khác H, f3 wf vắng tại B, f4 worktree
+chạy từ thư mục con; chốt biến đọc cả os.environ; đột biến bo_full_tree, so_voi_h, bo_cau_chan, bo_kiem_goc, git_la_thu_muc.
+wp2196 r1: tập CHON đúng 13 tên của M1 (review wp2191 lượt 3 F03).
 wp2191 r3: thêm chốt biến môi trường ở đầu luật (đúng tập biến của M1 r3 bước 0), ca e4 GIT_SHALLOW_FILE, e5 GIT_GRAFT_FILE, đột biến bo_kiem_bien; mọi lời gọi của luật dùng cùng môi trường của ca.
 wp2191 r2: thêm nguồn đồ thị (từ chối info/grafts, đọc với --no-replace-objects), ca d3 (loại tổ tiên H), e1 graft, e2 replace, e3 worktree; đột biến chi_P, bo_kiem_graft, bo_no_replace. Vòng chính chỉ đo luat_b (bỏ các cột r1..r3 cũ). Dòng cuối của log là giờ UTC.
 wp2191 r1: cột quyết định là `luat_b` (tập commit = giao của `rev-list --ancestry-path B..M` và `rev-list H..M`); hai ca d1, d2 là phản chứng của review wp2182 lượt 3, B ghi tường minh. Bản gốc (r3 của wp2182):
@@ -110,7 +112,9 @@ def r3a(w, h, m, b=None):  # chi dieu kien B, khong r2b
 def luat_b(w, h, m, b=None, bien=None):
     """wp2191 r2 M1: nguồn đồ thị trước (bước 0), rồi mọi C trong giao P ∩ Q phải có ban(C) == ban(B). bien = tên đột biến."""
     global out, blob
-    if bien != "bo_kiem_bien" and any(k in THEM for k in CHON):
+    if bien != "bo_kiem_bien" and any(k in THEM or k in os.environ for k in CHON):
+        return "khong_do_duoc"
+    if bien == "git_la_thu_muc" and not (Path(out(w, "rev-parse", "--show-toplevel")) / ".git").is_dir():
         return "khong_do_duoc"
     if bien != "bo_kiem_graft":
         chung = Path(out(w, "rev-parse", "--path-format=absolute", "--git-common-dir"))
@@ -119,7 +123,7 @@ def luat_b(w, h, m, b=None, bien=None):
     out0, blob0 = out, blob
     if bien != "bo_no_replace":
         out = lambda w2, *a: out0(w2, "--no-replace-objects", *a) if False else g(w2, *a, nr=True).stdout.decode().strip()
-        blob = lambda w2, c: g(w2, "ls-tree", "-z", c, "--", WF, nr=True).stdout
+        blob = lambda w2, c: g(w2, "ls-tree", "-z", *([] if bien == "bo_full_tree" else ["--full-tree"]), c, "--", WF, nr=True).stdout
     try:
         return _luat_b(w, h, m, b, bien)
     finally:
@@ -128,7 +132,9 @@ def luat_b(w, h, m, b=None, bien=None):
 
 def _luat_b(w, h, m, b, bien):
     b = b or out(w, "rev-parse", f"{h}^1")
-    bb = blob(w, b)
+    bb = blob(w, h if bien == "so_voi_h" else b)
+    if not bb and bien != "bo_kiem_goc":
+        return "khong_do_duoc"
     if bien == "chi_hai_dau":
         return "chan" if blob(w, m) != bb else "dat"
     if bien == "bo_ancestry":
@@ -150,12 +156,13 @@ def _luat_b(w, h, m, b, bien):
             y = bb
         if bien == "tha_vang" and not x:
             continue
-        if x != y:
+        if x != y and bien != "bo_cau_chan":
             return "chan"
     return "dat"
 
 
-BIEN = ["chi_hai_dau", "bo_ancestry", "bo_commit_gop", "chi_blob", "tha_vang", "quay_lai_lenh_gop", "chi_P", "bo_kiem_graft", "bo_no_replace", "bo_kiem_bien"]
+BIEN = ["chi_hai_dau", "bo_ancestry", "bo_commit_gop", "chi_blob", "tha_vang", "quay_lai_lenh_gop", "chi_P", "bo_kiem_graft", "bo_no_replace", "bo_kiem_bien",
+        "bo_full_tree", "so_voi_h", "bo_cau_chan", "bo_kiem_goc", "git_la_thu_muc"]
 
 
 def kho(ten):
@@ -392,6 +399,53 @@ def e5_bien_graft():  # F03 lượt 2, cùng họ: GIT_GRAFT_FILE ngoài .git n�
     (GOC / "e5-graft").write_text(f"{m} {b}\n")
     B_CA["e5_bien_graft"] = b; ENV_CA["e5_bien_graft"] = {"GIT_GRAFT_FILE": str(GOC / "e5-graft")}
     return w, h, m
+
+
+@ca("chan")
+def f1_thu_muc_con():  # review wp2196 lượt 1 F03: B -- U(đổi) -- M(khôi phục); docs/twin/ci.yml không đổi; luật chạy với -C docs/twin
+    w = kho("f1"); (w / "docs" / "twin").mkdir(parents=True); cm(w, "tw", tep="docs/twin/" + WF); cm(w, "ci"); b = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "u"); cm(w, "ci", "ci\n"); m = out(w, "rev-parse", "HEAD")
+    B_CA["f1_thu_muc_con"] = b
+    return w / "docs" / "twin", h, m
+
+
+@ca("dat")
+def f2a_b_khac_h_m_giu_b():  # F06 lượt 1: A (wf v1); H rẽ từ A, không đổi wf; B = A + đổi wf (v2); M = B + commit khác. B không là tổ tiên H
+    w = kho("f2a"); cm(w, "v1")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "v2"); b = out(w, "rev-parse", "HEAD"); cm(w, "mx", tep="m.txt")
+    B_CA["f2a_b_khac_h_m_giu_b"] = b
+    return w, h, out(w, "rev-parse", "master")
+
+
+@ca("chan")
+def f2b_b_khac_h_m_ve_h():  # F06 lượt 1: như f2a nhưng sau B có commit đưa wf về bản của H (v1)
+    w = kho("f2b"); cm(w, "v1")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "v2"); b = out(w, "rev-parse", "HEAD"); cm(w, "lai", "v1\n")
+    B_CA["f2b_b_khac_h_m_ve_h"] = b
+    return w, h, out(w, "rev-parse", "master")
+
+
+@ca("khong_do_duoc")
+def f3_wf_vang_tai_b():  # A13: B không có wf, M thêm wf
+    w = kho("f3"); cm(w, "z", tep="z.txt"); b = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-qb", "pr"); cm(w, "x", tep="x.txt"); h = out(w, "rev-parse", "HEAD")
+    g(w, "checkout", "-q", "master"); cm(w, "ci")
+    B_CA["f3_wf_vang_tai_b"] = b
+    return w, h, out(w, "rev-parse", "master")
+
+
+@ca("dat")
+def f4_worktree_thu_muc_con():  # đối chứng của f1: worktree, chạy từ thư mục con KHÔNG có tệp trùng tên; đồ thị như a1
+    w0 = kho("f4"); (w0 / "sub").mkdir(); cm(w0, "s", tep="sub/s.txt"); cm(w0, "v1"); s0 = out(w0, "rev-parse", "HEAD"); cm(w0, "v2")
+    g(w0, "checkout", "-qb", "pr"); cm(w0, "x", tep="x.txt"); h = out(w0, "rev-parse", "HEAD")
+    g(w0, "checkout", "-qb", "side", s0); cm(w0, "s2", tep="s2.txt"); g(w0, "merge", "-q", "--no-edit", "master")
+    g(w0, "checkout", "-q", "master"); g(w0, "merge", "-q", "--no-ff", "--no-edit", "side"); g(w0, "checkout", "-q", "--detach")
+    w = GOC / "f4-wt"; g(w0, "worktree", "add", "-q", str(w), "master")
+    assert (w / ".git").is_file()
+    return w / "sub", h, out(w, "rev-parse", "master")
 
 
 ENV_CA = {}

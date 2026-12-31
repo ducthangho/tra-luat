@@ -1,0 +1,23 @@
+# trước lease, hai chiều, clone sạch của a1d97f0, core.abbrev 7; $DO = ops/specs/wp2232/do ở fb2a455
+## chiều 1: áp bản vá đóng băng của wp2195 (ops/specs/wp2195/noi-dung-r3.patch ở 23f1ef8)
+sha256 1a59e19e6b9b70a5efde1139271e9b6813eb1cc7078976f642e0fa049a53aeb3
+patch-id 6655eca33a3094992c4576f7cea4fdc49a349cd2
+numstat 282 7 .claude/dev/packet_loop_test.py
+nền: 22/22 đạt · BỎ QUA: 0
+TỔNG: ĐẠT
+TT_MANH: rc=0 ca=22 dot_bien=37 luot=37
+cmp ky_vong_ke.txt rc=0
+cmp ky_vong_do.txt rc=0
+cmp ky_vong_ok.txt rc=0
+xong_utc=2026-12-31T17:57:28Z
+## chiều 2: đổi tên đột biến bo_loc_event_push thành bo_loc_event_push_v2 (numstat 1 1), không áp bản vá
+nền: 22/22 đạt · BỎ QUA: 0
+TỔNG: ĐẠT
+TT_MANH: rc=0 ca=22 dot_bien=37 luot=37
+NEN_LECH ke dong=87 rc=1
+NEN_LECH do dong=0 rc=0
+NEN_LECH ok dong=34 rc=1
+cmp ky_vong_ke.txt rc=1
+cmp ky_vong_do.txt rc=0
+cmp ky_vong_ok.txt rc=1
+xong_utc=2026-12-31T17:59:35Z

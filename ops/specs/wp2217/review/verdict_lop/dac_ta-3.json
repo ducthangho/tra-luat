@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2217",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "c710ed5c230e1824eeb8e8dcf3e35359437c22d5e9a3c7ab94234adad11ca689",
+  "luc": "2026-12-31T10:02:52Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "76c25c0ee0fb4d27ab7d0262c7551503",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đo tại f1a3dbb9165af2f813b475aecb65c287e6354d5f. (1) git cat-file -e cho doi_chung.py của wp2210 trả 128 ở a211138 và 0 ở 81a7a12. F38 lượt 1 đo đối chứng A19(ii). r3 bỏ phép gán sai cho script. (2) wp2211 r1 tại 521ab12 đã đòi GOM: ĐẠT trong log job gom. 98184b6 mới thêm log thô 16 mảnh. r3 bỏ lời khai ngược, giữ đủ ba tín hiệu R3 và nợ #2201. (3) Trên mã base f99f9a6, _spec_merge của kiem-merge từ chối sai packet hoặc revision khi có spec_ref và trả đúng blob khi thiếu spec_ref, thử cả r2 và r3. Mục 10 chỉ còn phép kiểm của người soạn. So byte với 5154a21, mục 2–6, 8–9, objective, write set, 23 tiêu chí và luật dừng đều giữ nguyên. Đã kiểm 11/11 băm lịch sử, 23 JSON của tám packet, 10 lớp kế thừa và 5/5 vế Q6 của mục sổ 8250590077. Không còn biểu hiện cùng cơ chế trong phạm vi đã kiểm."
+    }
+  ]
+}

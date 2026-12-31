@@ -1,0 +1,103 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2210",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "c1e8b783cf0bd3415794af10a65f44b5659a9e395af4ee4cd0f38b0823b02d47",
+  "luc": "2026-12-31T08:10:54Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2cb18-ed03-7573-94be-5492a8d206ac",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F41",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F42",
+      "class_slug": "dieu-kien-dung-som",
+      "muc": "P2"
+    },
+    {
+      "id": "F43",
+      "class_slug": "neo-so-xet-lai-cach-lam",
+      "muc": "P2"
+    },
+    {
+      "id": "F44",
+      "class_slug": "don-thu-muc-tam",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F39"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F41"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-kien-dung-som",
+      "finding_ids": [
+        "F42"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-so-xet-lai-cach-lam",
+      "finding_ids": [
+        "F43"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "don-thu-muc-tam",
+      "finding_ids": [
+        "F44"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F38",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên mô phỏng ở f99f9a6 và f2745ad, (h) cho SONG,SONG → SONG,GIET rc 0. COUNT=0, BoQua do OSError, CLI sập bị xếp TIN_DUNG_GIA và thiếu khóa A19 đều rc 1. Ba kết quả cuối từng rc 0 với script r2 trên f99f9a6. F41 thuộc cùng lớp ở phép đo (g) độc lập."
+    },
+    {
+      "finding_id_truoc": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Đã kiểm A19(ii) chỉ số 10, đúng tập 41 ID ở 16 mảnh, A13(ii) bắt giu_bien_git và bo_sach, hai tệp doi_chung mới so với d45294a. Tuy nhiên dòng 392–396 vẫn ghi ba trạng thái sau khi r3 tách thành (a)–(d). Dòng 17 gộp năm dòng thành bốn. Dòng 193 ghi cả ba lượt A9 cho bo_graft_file, đo riêng cho rc 0, 0, 12 và lượt (iii) vẫn đủ phai2."
+    },
+    {
+      "finding_id_truoc": "F40",
+      "class_slug": "don-thu-muc-tam",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trong TMPDIR riêng, đường đúng của (h) trên r2 còn 2 dc2210-* và 5 .git. Với r3 các đường đúng, COUNT=0, BO_QUA, TIN_DUNG_GIA và thiếu ID đều còn 0 dc2210-* và 0 .git. F44 là thư mục do chính lệnh (g) tạo, ngoài doi_chung.py."
+    }
+  ]
+}

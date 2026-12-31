@@ -1,0 +1,2 @@
+  ĐỎ  đột biến k2g2156_bo_loc_event: ca ['k2g2156_a1_dispatch_che_pr_do'] VẪN XANH ⇒ ca đó không đo gì
+  ĐỎ  đột biến k2g2156_bo_schema_prs: ca ['k2g2156_a4_schema_runs_hong'] VẪN XANH ⇒ ca đó không đo gì

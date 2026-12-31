@@ -1,0 +1,71 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1668
+packet_id: wp1668-a
+revision: 1
+generation: 1
+lease_id: wp1668-a-r1-g1-deepseek
+role: executor
+executor: deepseek
+provider: deepseek
+model_family: deepseek
+execution_surface: api_ban_va
+transport: machine
+du_kien_dong_them: 40
+chi_dinh_executor: deepseek@ADR-0071
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1668-a-r1-g1-deepseek
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e
+start_from_sha: d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e
+reviewed_sha_required: d5ed5b2e5dc880415ba2ba3fc8f3b46cfb74574e
+spec_ref: refs/heads/ops/wp1668-a-spec-r1@f0cfe31ef73434fd8d443fc700d37cadee84717b
+spec_path: ops/specs/wp1668-a.md
+spec_hash: c8248c480ebce9a7953f54cd830819283b24bbdaa2a21626470929df6aeb9a65
+spec_sha256_required: c8248c480ebce9a7953f54cd830819283b24bbdaa2a21626470929df6aeb9a65
+spec_blob: bb906e05a56d70ce4e220fcfa4200bd19c60d068
+prompt_path: ops/specs/wp1668-a.md
+prompt_sha256_required: c8248c480ebce9a7953f54cd830819283b24bbdaa2a21626470929df6aeb9a65
+granted_by: ducthangho
+recorded_by: Claude thread giữ gói wp1668-a
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1668#issuecomment-8254416927
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1668#issuecomment-8254416927
+leased_at_utc: '2026-12-31T12:48:49Z'
+heartbeat_at: '2026-12-31T12:48:49Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-01T12:48:49Z'
+lease_expires_at_utc: '2027-01-01T12:48:49Z'
+max_run_minutes: 90
+packet_attempt: 1
+depends_on: []
+write_set:
+- ops/canh_do_lien_tiep_test.py
+write_set_hash: 2c21a4b7f05ec5c24c4fdb3ac2d38fd6e6b350ad51d000d086e082634ed8e8e9
+effective_write_set:
+- ops/canh_do_lien_tiep_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+uy_quyen_merge: false
+land_obligations:
+- "Không tự merge. Review độc lập đúng SHA. Giữ nguyên trần ADR-0053, ADR-0069, ADR-0071, ADR-0072 và ADR-0073."
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr

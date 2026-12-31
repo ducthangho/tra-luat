@@ -1,0 +1,63 @@
+packet: wp2187
+packet_issue: 2187
+revision: 2
+generation: 1
+spec_hash: 711edf085f6d1f31b34f5720ad230753c4bea059bbec80274a0bfe9e54f0089e
+pr: 2194
+head_da_review: 321c672a9b6c192824a4003c4493e38d000a00ad
+tree_h: b0a6232f02a1959faa47d1189ec99b7054f90649
+review:
+  reviewer: codex
+  model_family: openai
+  muc_bang_chung_model: khai_bao_cli
+  luot: 1
+  ket_luan: approve
+  bien_nhan: https://github.com/ducthangho/tra-luat/issues/2187#issuecomment-8239093651
+  findings: 0 P0/P1/P2/P3
+  connector: 'Codex tren GitHub: 0 finding, Reviewed commit 321c672a9b, https://github.com/ducthangho/tra-luat/pull/2194#issuecomment-8239570061'
+windows:
+  local: owner_waived
+  ci_windows: 'owner_waived: https://github.com/ducthangho/tra-luat/pull/2194#issuecomment-8239317508'
+ci_pr:
+  run: https://github.com/ducthangho/tra-luat/actions/runs/52869119065
+  full_mutant_audit: owner_waived
+kiem_merge: 'rc 0, DU DIEU KIEN MERGE (CO MIEN: K6), full_mutant_audit duoc chu kho mien; packet_loop.py cua origin/master 6504f715'
+duyet_chu_kho: https://github.com/ducthangho/tra-luat/pull/2194#issuecomment-8240105255
+merge_commit: f99f9a6e69b9ecd56f935a75f0cb0c349a645b57
+parents:
+- 6504f7156defc7ff10f3270a222bd521b6aab081
+- 321c672a9b6c192824a4003c4493e38d000a00ad
+tree_m: 6585b2c173cc7626cbdfff3a149b4f53e2ca983c
+test_tap_trung_tren_merge_commit: 'don_rac_test --mot-ca: 117/117 ca rc 0 tren merge commit; tree_m khac tree_h chi o .claude/dev/packet_loop_test.py va packet_loop_test_manh.py (#2193), blob ops/don_rac.py va ops/don_rac_test.py trung H'
+ci_master:
+  run_id: 52875455328
+  run_attempt: 1
+  conclusion: in_progress
+  url: https://github.com/ducthangho/tra-luat/actions/runs/52875455328
+moc_10_2_2:
+  run: not_measured
+  checkout: not_measured
+  workflow_definition: not_measured
+  gate_output: not_measured
+nghiem_thu:
+  A1: passed
+  A2: passed
+  A3: passed
+mien_cong:
+- neo: 321c672a9b6c192824a4003c4493e38d000a00ad
+  ma:
+  - K6
+  ly_do: chu kho mien CI Windows
+  url: https://github.com/ducthangho/tra-luat/pull/2194#issuecomment-8239317508
+- neo: f99f9a6e69b9ecd56f935a75f0cb0c349a645b57
+  ma:
+  - D2
+  ly_do: chu kho mien CI hau merge; CI van chay de luu ket qua
+  url: https://github.com/ducthangho/tra-luat/issues/2187#issuecomment-8240105617
+no_chuyen_goi_sau:
+- 'hai tinh huong hiem tren Windows cua x20 va m14: da ghi #2133'
+- bo kiem chua chay tren Windows o SHA nay
+- lich don hai may dang tat; thay script boc va chay kho truoc khi hoi chu kho bat lai
+ghi_chu: Lease rut ngay sau merge theo yeu cau chu kho, truoc ban ghi nay (khac thu tu ADR-0070 D1). Lease, dac ta va verdict nam tren nhanh ho so claude/friendly-goldberg-odkzdu.
+lease_cuoi: wp2187-r2-g1-antigravity
+landed: false

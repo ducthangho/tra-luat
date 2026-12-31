@@ -1,0 +1,21 @@
+{
+ "schema": "don_rac.v1",
+ "packet": 2187,
+ "dot": 1,
+ "luc_utc": "2026-12-31T01:05:30Z",
+ "lenh": "nhanh",
+ "che_do": "ap_dung",
+ "ban_ghi_m8": "https://github.com/ducthangho/tra-luat/issues/2187#issuecomment-8240106020",
+ "nha_lease": null,
+ "muc": [
+  {
+   "loai": "thu_muc",
+   "dich": "ASUS: thu muc lam viec cua Executor wp2187",
+   "sha": null,
+   "trang_thai": "chuyen_lich",
+   "ma": "D8",
+   "ban_va": null,
+   "ghi_chu": "lich don may dang tat, bat lai sau khi thay script boc"
+  }
+ ]
+}

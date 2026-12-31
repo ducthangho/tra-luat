@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1997",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "1f07931d9a907f102ba04f47f6fb9829a98fe60ea0bda9fe8966b1aebfccdf0d",
+  "luc": "2026-12-31T11:08:15Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1997/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "ma-thoat-khi-ghi-luong-loi",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bien-nhan-lan-voi-chan-doan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ma-thoat-khi-ghi-luong-loi",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "bien-nhan-lan-voi-chan-doan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy do-luong.py trên B và T, với và không có PYTHONUNBUFFERED=1. Sau khi a bị xoá, T cho JSON nguyên tài liệu khi fd 2 đóng và JSON có trước DỪNG [3] khi stdout có bộ đệm và fd 2 gộp. Tệp biên nhận riêng đọc được ở cả bốn kiểu fd 2. Ca r1997c đạt, có đối chứng traceback và stdout có bộ đệm. G5 đã bỏ theo Q3. Vẫn có JSON đầy đủ khi fd 2 trỏ /dev/full. Mã thoát tiến trình 120 trong chế độ đệm mặc định, thay cho mã 1 như bảng, thuộc F04."
+    }
+  ]
+}

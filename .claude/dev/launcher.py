@@ -55,7 +55,8 @@ CẢNH BÁO VỀ CHÍNH BẢNG TRÊN: với `run`, mã thoát của TIẾN TRÌN
 nguyên vẹn, nên nó ĐÈ LÊN mọi mã ở đây — `rc=124` không phân biệt được "launcher
 cưỡng chế hạn chót" với "con tự thoát 124" (con chạy `timeout(1)`, hoặc con là
 một launcher khác). Phía gọi TỰ ĐỘNG phải đọc `trang_thai` trong `run.json`
-(`xong` · `qua_han` · `bi_ngat` · `da_dung` · `hong`) chứ đừng suy từ mã trần.
+(`xong` · `qua_han` · `bi_ngat` · `da_dung` · `hong` · `ghi_workspace` ·
+`khong_do_duoc_workspace` · `trust_tam_chua_go` · `mo_coi`) chứ đừng suy từ mã trần.
 `check`/`status`/`stop`/`doctor` không có con nên bảng trên là dứt khoát.
 
 VÀ `trang_thai` CŨNG KHÔNG ĐỦ — nói thẳng kẻo câu trên bị đọc rộng hơn thực tế.

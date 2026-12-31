@@ -10786,6 +10786,11 @@ def r2175_launcher_song_va_status():
             bang(m._launcher_song(nen) is None, "PermissionError phai None")
         with mock.patch.object(Path, "read_text", _va_doc(FileNotFoundError("mat"))), mock.patch.object(m.os, "kill", lambda *_a: None):
             bang(m._launcher_song(nen) is None, "ENOENT ma os.kill khong nem phai None")
+        for loi_doc in (FileNotFoundError("mat"), ProcessLookupError("esrch")):
+            for loi_kill, mong in ((PermissionError("cam"), None), (ProcessLookupError("esrch"), False)):
+                with mock.patch.object(Path, "read_text", _va_doc(loi_doc)), mock.patch.object(m.os, "kill", side_effect=loi_kill):
+                    bang(m._launcher_song(nen) is mong,
+                         f"{type(loi_doc).__name__} + kill {type(loi_kill).__name__} phai {mong!r}")
         for ten_nd, nd in (("khong_ngoac", "123 sh R 1"), ("cut_truong", "123 (sh) R")):
             with mock.patch.object(Path, "read_text", _va_doc(nd)):
                 bang(m._launcher_song(nen) is None, f"noi dung {ten_nd} phai None")
@@ -10911,6 +10916,9 @@ def r2175_giu_mo_coi_cuoi():
             moc.write_text("xong", encoding="utf-8")
             pr.wait(timeout=30)
             cuoi = json.loads(f.read_text(encoding="utf-8"))
+            bang(pr.returncode == 0 and cuoi.get("ma_thoat") == 0
+                 and isinstance(cuoi.get("stdout_sha256"), str) and len(cuoi["stdout_sha256"]) == 64,
+                 f"runner chua chot so: rc={pr.returncode} ma_thoat={cuoi.get('ma_thoat')} sha={cuoi.get('stdout_sha256')!r}")
             bang(cuoi["trang_thai"] == "mo_coi", f"runner de len mo_coi: {cuoi['trang_thai']}")
             bang(cuoi.get("ly_do_dung") == "launcher mat truoc khi chot so; SIGTERM: da tat", f"ly do bi doi: {cuoi.get('ly_do_dung')}")
         finally:
@@ -10940,6 +10948,8 @@ R2175_DOT_BIEN = [
         ("a2_nhan_bool_pid", ('    if type(pid) is not int or not (0 < pid < 2**31):', '    if not isinstance(pid, int) or not (0 < pid < 2**31):'), "r2175_launcher_song_va_status"),
         ("a2_bo_tran_pid", ('    if type(pid) is not int or not (0 < pid < 2**31):', '    if type(pid) is not int:'), "r2175_launcher_song_va_status"),
         ("a2_bo_kill_sau_enoent", ('    except (FileNotFoundError, ProcessLookupError):\n        try:\n            os.kill(pid, 0)\n        except ProcessLookupError:\n            return False\n        except OSError:\n            return None\n        return None', '    except (FileNotFoundError, ProcessLookupError):\n        return False'), "r2175_launcher_song_va_status"),
+        ("a2_kill_oserror_false", ('        except ProcessLookupError:\n            return False\n        except OSError:\n            return None\n        return None', '        except ProcessLookupError:\n            return False\n        except OSError:\n            return False\n        return None'), "r2175_launcher_song_va_status"),
+        ("a2_esrch_khong_hoi_kill", ('        noi_dung = Path(f"/proc/{pid}/stat").read_text(encoding="latin-1")\n    except (FileNotFoundError, ProcessLookupError):', '        noi_dung = Path(f"/proc/{pid}/stat").read_text(encoding="latin-1")\n    except FileNotFoundError:'), "r2175_launcher_song_va_status"),
         ("a2_khong_linux_van_do", ('    if platform.system() != "Linux":\n        return None', '    if False:\n        return None'), "r2175_launcher_song_va_status"),
         ("a2_status_ghi_lai_so", (_R2175_ST, _R2175_ST + '\n            _ghi_so(thu_muc, so)'), "r2175_launcher_song_va_status"),
         ("a2_them_song_luot_xong", (_R2175_ST, '        so = {**so, "launcher_song": _launcher_song(so)}'), "r2175_launcher_song_va_status"),
@@ -10949,6 +10959,7 @@ R2175_DOT_BIEN = [
         ("a3_doi_nhan_ket_thuc", ('    if so.get("trang_thai") in TRANG_THAI_KET_THUC:\n        print(f"KET LUAN  : luot chay da ket thuc', '    if False:\n        print(f"KET LUAN  : luot chay da ket thuc'), "r2175_stop_mo_coi"),
         ("a3_mo_coi_thieu_khoa_con", ('    if khoa is None:\n        # KHÔNG nới', '    if khoa is None and song is not False:\n        # KHÔNG nới'), "r2175_stop_mo_coi"),
         ("a4_bo_giu_mo_coi", ('    if so_moi.get("trang_thai") in ("da_dung", "mo_coi"):', '    if so_moi.get("trang_thai") == "da_dung":'), "r2175_giu_mo_coi_cuoi"),
+        ("a4_runner_vo_truoc_chot", ('        ban_ghi["trang_thai"] = so_moi["trang_thai"]', '        ban_ghi["trang_thai"] = so_moi["khong_co"]'), "r2175_giu_mo_coi_cuoi"),
     )],
 ]
 
@@ -21545,7 +21556,7 @@ DOT_BIEN = [
     *R1906_DOT_BIEN,   # wp1906 §5 A6
     *R1885_DOT_BIEN,   # wp1885 §3.2: K8–K9c trên chốt F19 trôi profile
     *R2186_DOT_BIEN,   # wp2186 r2: 47 đột biến trình xử lý tín hiệu POSIX
-    *R2175_DOT_BIEN,   # wp2175 r3: 24 đột biến danh tính launcher / mo_coi
+    *R2175_DOT_BIEN,   # wp2175 r3: 27 đột biến danh tính launcher / mo_coi
 ]
 
 

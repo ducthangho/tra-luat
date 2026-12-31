@@ -88,6 +88,7 @@ jobs:
       dau: ${{ steps.phan-loai.outputs.dau }}
       hop: ${{ steps.phan-loai.outputs.hop }}
       packet_loop: ${{ steps.phan-loai.outputs.packet_loop }}
+      launcher: ${{ steps.phan-loai.outputs.launcher }}
     steps:
       # `continue-on-error` o HAI buoc phan loai la CO CHU DICH, khong phai nuot loi: khong phan loai duoc thi phai roi
       # ve `day_du` (chay day du), khong lam `chuan-bi` do. Do 29-09 (Issue #674 comment 5889459132, 4 luot that):
@@ -113,6 +114,7 @@ jobs:
           CI_DUONG_NHANH_MERGE: ${{ github.sha }}
           CI_DUONG_NHANH_CHE_DO_VAO: ${{ inputs.che_do }}
           CI_DUONG_NHANH_NHANH_MAC_DINH: ${{ github.event.repository.default_branch }}
+          CI_DUONG_NHANH_NHANH_DICH: ${{ github.event.pull_request.base.ref }}
         run: python3 ops/ci_duong_nhanh.py
 
   gate:
@@ -229,6 +231,8 @@ jobs:
           echo "DUONG_NHANH: bo qua release-verify strict (lane WORKER — manifest TẠM ngoài repo) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua release-bundle x2 cùng SHA-256 vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua tl_boot smoke vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua cài Python 3.11 cho launcher_test vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua launcher_test tron bo (Python 3.11, PR cham launcher) vi diff chi gom ops/{land,leases,reviews,specs}/**"
       # Kiểm CHÍNH head của PR, không dùng GITHUB_SHA vì trên pull_request đó là synthetic merge.
       # `cat-file` và `merge-base` đều không có nhánh bỏ qua: thiếu object/fetch/lỗi git phải đỏ.
       - name: PR head contains required EOL base
@@ -572,6 +576,24 @@ jobs:
       - name: tl_boot smoke
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         run: python scripts/tl_boot.py --version
+      # #2151: PR cham launcher chay tron `launcher_test` truoc merge; truoc do bo nay chi chay sau merge (`launcher-windows.yml`) nen #1572, #1903,
+      # #2125 lam do master. Dung CUOI job de khong che buoc nao khac; o push thi buoc nghi, job van chay (job `skipped` lam moc Gate output ve
+      # not_measured). Dat RONG ba bien PYTHON* cua job (CPython coi rong nhu khong dat) de loi ma hoa khong bi che.
+      - name: cài Python 3.11 cho launcher_test
+        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.launcher != 'bo_qua' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: launcher_test tron bo (Python 3.11, PR cham launcher)
+        if: ${{ runner.os == 'Linux' && needs.chuan-bi.outputs.launcher != 'bo_qua' && needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        shell: bash
+        env:
+          PYTHONUTF8: ""
+          PYTHONIOENCODING: ""
+          PYTHONDONTWRITEBYTECODE: ""
+        run: |
+          python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
+          python .claude/dev/launcher_test.py
 
   # #668 CI-G5-CONG-CU-CHIA-MANH — bán kính đột biến của `ops/cong_cu_test.py` chia 8 mảnh chạy song song. Đo
   # 28-09-2026: G5 45m56s (run 36362558889) mà ~93 % là vòng bán kính (mỗi đột biến chạy lại trọn bộ ca, runner 2 lõi),

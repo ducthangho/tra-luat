@@ -108,7 +108,8 @@ Ràng buộc chéo:
    `blocked` không có ràng buộc mức.
 
 **Q6 — Neo mục sổ vào lượt.** Không đổi lược đồ `uy_quyen_quyet_dinh.v1`. Mục sổ là comment trên Issue của packet có
-thân là một mapping YAML `uy_quyen_quyet_dinh.v1`, viết trần hay trong đúng một khối rào `yaml`. Một mục sổ neo lượt
+thân là một mapping YAML `uy_quyen_quyet_dinh.v1`, viết trần hay trong đúng một khối rào `yaml`, đọc theo `ADR-0067` mục
+*Chữ ký tự nối*. Một mục sổ neo lượt
 (`loai`, `luot`) của lớp `<slug>` khi đủ mọi vế:
 
 1. mapping qua đủ luật kiểu của bảng sổ `ADR-0067`, không chỉ tập khoá: đúng mười hai khoá (không có sáu khoá riêng

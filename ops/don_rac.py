@@ -33,6 +33,9 @@ TRAN_CHUA_THEO_DOI = 30 * 1024 * 1024          # D8.lon
 TUOI_GIU = timedelta(hours=24)                   # D8.tuoi — hằng số, không có cờ đổi
 TUOI_NHANH = timedelta(days=7)                   # D6.tuoi — chỉ lượt quét toàn kho; hằng số, không có cờ đổi
 GIU_SAO_LUU = timedelta(days=90)                 # H17
+CHO_XOA = timedelta(days=15, seconds=1)          # D8.cho_xoa, không có cờ đổi; đếm từ mốc ngay trước lúc đổi tên, 1 giây bù phần lẻ bị cắt
+DAU_CHO_XOA = ".don-rac-cho-"
+RE_DUOI_CHO = re.compile(r"^([0-9]{8}T[0-9]{6}Z)-[0-9a-f]{8}\Z")
 RE_SAO_LUU = re.compile(r"^(\d{8}T\d{6}Z)-[0-9a-f]{8}$")
 RE_SHA40 = re.compile(r"^[0-9a-f]{40}\Z")   # không dùng `$`: `$` nhận cả LF ở cuối
 RE_M8 = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/issues/\d+#issuecomment-\d+$")
@@ -70,6 +73,41 @@ def git_ra(kho, *a) -> str:
     if rc != 0:
         raise Dung(3, f"git {' '.join(map(str, a))} rc={rc}: {e.decode('utf-8', 'replace').strip()}")
     return o.decode("utf-8", "replace")
+
+
+def dung_kho(cay: Path, gitdir) -> bool:
+    """#2167: git chạy ở `cay` có đọc đúng `gitdir` không. `.git` hỏng thì git leo lên kho chứa nó; `gitdir` None: không xác định được."""
+    rc, o, _ = git(cay, "rev-parse", "--absolute-git-dir")
+    that = Path(o.decode("utf-8", "replace").rstrip("\r\n"))
+    return rc == 0 and gitdir is not None and that.is_dir() and that.samefile(gitdir)
+
+
+def gitdir_cua(p: Path):
+    """Thư mục git mà `.git` của `p` trỏ tới, theo chính git; None khi `.git` hỏng."""
+    rc, o, _ = git(p, "rev-parse", "--resolve-git-dir", p / ".git")
+    d = p / o.decode("utf-8", "replace").rstrip("\r\n")
+    return d if rc == 0 and d.is_dir() else None
+
+
+def kiem_moi_truong() -> None:
+    """#2167: biến môi trường đổi kho, index hay lịch sử git đọc (danh sách của chính git, thêm `GIT_NAMESPACE`) ⇒ dừng trước mọi việc."""
+    rc, o, _ = chay(["git", "rev-parse", "--local-env-vars"])
+    if rc != 0:
+        raise Dung(3, "không hỏi được git danh sách biến môi trường theo kho")
+    co = sorted(({*o.decode().split(), "GIT_NAMESPACE"} - {"GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT"}) & set(os.environ))
+    if co:
+        raise Dung(2, f"môi trường có {', '.join(co)}: git có thể đọc kho khác; bỏ các biến này rồi chạy lại")
+
+
+def kiem_guong(g: Path) -> None:
+    """#2167: gương chỉ được có ref của máy chủ và lịch sử thật."""
+    la = [r for r in git_ra(g, "for-each-ref", "--format=%(refname)").splitlines() if not r.startswith(("refs/heads/", "refs/tags/"))]
+    if not (g / "HEAD").is_file() or not (g / "HEAD").read_bytes().startswith(b"ref: refs/heads/"):
+        la.append("HEAD rời")
+    if (g / "info" / "grafts").exists():
+        la.append("info/grafts")
+    if la:
+        raise Dung(3, f"gương {g} có thứ không phải của máy chủ: {la[:5]}; xoá thư mục gương để công cụ dựng lại")
 
 
 def gh(duong, phuong_thuc="GET", truong=None):
@@ -142,6 +180,9 @@ def dung_guong(a) -> Path:
         g.mkdir(parents=True, exist_ok=True)
         git_ra(g, "init", "-q", "--bare")
         (g / DAU_GUONG).write_text(json.dumps({"cong_cu": "ops/don_rac.py"}) + "\n", encoding="utf-8")
+    if not dung_kho(g, g):
+        raise Dung(3, f"gương {g} hỏng hay chứa kho khác: git không đọc đúng nó; xoá thư mục này để công cụ dựng lại")
+    kiem_guong(g)
     for _ in range(1 if a.lenh == "may" else 3):   # nhánh đổi giữa fetch và ls-remote thì đo lại; `may`: bộ bọc trên máy tự đo lại
         git_ra(g, "fetch", "-q", "--prune", "--force", a.remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
         may_chu = set()
@@ -646,9 +687,51 @@ def sao_luu_thuong(a, thu: Path):
     return goc
 
 
+def doi_ten_hay_go(kho, loai, p, dich):
+    if loai == "worktree":
+        rc, _, e = git(kho, "worktree", *(["move", p, dich] if dich is not None else ["remove", "--force", p]))
+        if rc != 0:
+            raise OSError(e.decode("utf-8", "replace").strip()[:200])
+    elif dich is not None:
+        os.rename(p, dich)
+    else:
+        go_clone(p)
+
+
+def ten_cho(p: Path) -> Path:
+    """Mốc lấy ngay trước lúc đổi tên từng mục, không phải đầu lượt."""
+    return p.parent / f"{p.name}{DAU_CHO_XOA}{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{secrets.token_hex(4)}"
+
+
+def tach_cho(ten: str, bay_gio: datetime):
+    if DAU_CHO_XOA not in ten:
+        return None
+    goc_ten, _, duoi = ten.partition(DAU_CHO_XOA)
+    m = None if goc_ten in ("", ".", "..") else RE_DUOI_CHO.match(duoi)
+    if not m:
+        return "hong", "", None
+    try:
+        luc = datetime.strptime(m.group(1), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return "hong", "", None
+    if luc > bay_gio:
+        return "hong", "", None
+    return ("cho" if bay_gio - luc < CHO_XOA else "du"), goc_ten, luc
+
+
+def cay_git_dung(p: Path) -> bool:
+    if not (p / ".git").exists():
+        return False
+    rc, o, _ = git(p, "rev-parse", "--show-toplevel")
+    s = o.decode("utf-8", "replace").rstrip("\r\n")
+    return rc == 0 and bool(s) and Path(s).resolve() == p
+
+
 def lenh_may(a, bn):
     td = TienDo(a, can_lease=a.packet is not None)
     kho = Path(a.kho).resolve()
+    if not dung_kho(kho, gitdir_cua(kho)):
+        raise Dung(3, f"--kho {kho} không phải gốc của một kho git đọc được")
     nhanh_n = td.nhanh_packet(a.packet) if a.packet is not None else None
     sao_luu = Path(a.sao_luu).resolve()
     goc_clone = [Path(x).resolve() for x in (a.goc_clone or [kho / "work"])]
@@ -671,9 +754,19 @@ def lenh_may(a, bn):
     for p, _ in ung:
         if sao_luu == p or p in sao_luu.parents:
             raise Dung(2, f"--sao-luu nằm trong ứng viên {p}")
+    bay_gio = datetime.strptime(bn.d["luc_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     giu = doc_giu(a)
     for p, loai in ung:
-        if loai == "thuong":
+        cho = tach_cho(p.name, bay_gio)
+        if cho is not None:
+            kieu, goc_ten, luc = cho
+            if kieu == "hong":
+                bn.them("thu_muc", p, "khong_do_duoc", ma="D8.cho_xoa")
+            elif kieu == "cho":
+                bn.them("thu_muc", p, "giu", ma="D8.cho_xoa", ghi_chu=f"chờ tới {(luc + CHO_XOA).strftime('%Y-%m-%dT%H:%M:%SZ')}")
+            else:
+                xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p.parent / goc_ten)
+        elif loai == "thuong":
             xu_ly_thuong(a, bn, td, p, giu)
         else:
             xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho)
@@ -681,12 +774,12 @@ def lenh_may(a, bn):
     xu_ly_sao_luu_cu(a, bn, sao_luu)
 
 
-def _giu_theo_danh_sach(giu, p, ten_nhanh=(), shas=()):
+def _giu_theo_danh_sach(giu, p, ten_nhanh=(), shas=(), p_goc=None):
     if giu is None:
         return None
     if giu == "hong":
         return "khong_do_duoc"
-    return "giu" if ({str(p)} | set(ten_nhanh) | set(shas)) & giu else None
+    return "giu" if ({str(p)} | ({str(p_goc)} if p_goc is not None else set()) | set(ten_nhanh) | set(shas)) & giu else None
 
 
 def ref_tin(ten):
@@ -695,7 +788,88 @@ def ref_tin(ten):
     return {f"refs/heads/{t}" for t in ten if "\ufffd" not in t}
 
 
-def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
+def xoa_chi_doc(tep):
+    """Windows: xoá đúng tên `tep` dù nó chỉ đọc, qua handle của chính nó, KHÔNG đổi thuộc tính nào (tên khác của cùng nội dung giữ nguyên cờ).
+    Liên kết thì xoá chính liên kết; thư mục và junction bị Windows từ chối. Tên thật của handle phải đúng là `tep`: thư mục cha vừa
+    bị đổi thành liên kết ra nơi khác thì không xoá. Không xoá được thì ném lỗi (wp2056, wp2153)."""
+    import ctypes
+    from ctypes import wintypes as w
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateFileW.argtypes, k.CreateFileW.restype = [w.LPCWSTR, w.DWORD, w.DWORD, w.LPVOID, w.DWORD, w.DWORD, w.HANDLE], w.HANDLE
+    k.SetFileInformationByHandle.argtypes, k.CloseHandle.argtypes = [w.HANDLE, ctypes.c_int, w.LPVOID, w.DWORD], [w.HANDLE]
+    k.GetFinalPathNameByHandleW.argtypes = [w.HANDLE, w.LPWSTR, w.DWORD, w.DWORD]
+    tran = lambda x: os.path.normcase(re.sub(r"^\\\\\?\\(UNC(?=\\))?", lambda m: "\\" if m[1] else "", x))     # bỏ `\\?\` và `\\?\UNC`
+    h = k.CreateFileW(tep, 0x10000, 7, None, 3, 0x200000, None)     # DELETE; chia sẻ đủ; OPEN_EXISTING; OPEN_REPARSE_POINT
+    if h == w.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        that = ctypes.create_unicode_buffer(32768)
+        if not 0 < k.GetFinalPathNameByHandleW(h, that, 32768, 0) < 32768 or tran(that.value) != tran(tep):
+            raise OSError(f"tên thật của handle khác tên cần xoá: {that.value!r}")
+        if not k.SetFileInformationByHandle(h, 21, ctypes.byref(w.DWORD(0x13)), 4):     # DispositionInfoEx: DELETE | POSIX | IGNORE_READONLY
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        k.CloseHandle(h)
+
+
+def dem_tep(p):
+    """Đếm tệp còn dưới `p`, không đi qua symlink hay junction (`0xA0000003`); `lstat` lỗi cũng không đi vào thư mục ấy (wp2100)."""
+    n = 0
+    for thu, ds, ts in os.walk(p):
+        giu = []
+        for d in ds:
+            try:
+                if getattr(os.lstat(os.path.join(thu, d)), "st_reparse_tag", 0) != 0xA0000003:
+                    giu.append(d)
+            except OSError:
+                pass
+        ds[:] = giu
+        n += len(ts)
+    return n
+
+
+def go_clone(p):
+    """Gỡ clone `p` đã qua D8; thay đổi chưa commit, nếu có, đã sao lưu và đọc lại. `rmtree` vốn định xoá đúng tên đang chặn và
+    `xoa_chi_doc` không đổi thuộc tính nào nên không xét vị trí; giữ điều kiện dưới `p` vì bộ bọc ngoài kho đổi tên thư mục trước,
+    lỗi nêu tên khác. Thử lại không quá số tệp còn lúc vướng lần đầu (wp2100)."""
+    goc, da_thu, con = str(p) + os.sep, set(), None
+    while True:
+        try:
+            return shutil.rmtree(p)
+        except PermissionError as ex:
+            tep = ex.filename
+            if os.name != "nt" or not isinstance(tep, str) or not tep.startswith(goc) or tep in da_thu:
+                raise
+            try:     # mọi lỗi của bước phụ (đếm, nạp ctypes, xoá) trả lại lỗi quyền gốc: một clone lỗi không làm mất biên nhận cả lượt
+                con = dem_tep(p) if con is None else con
+                if len(da_thu) < con:
+                    da_thu.add(tep)
+                    xoa_chi_doc(tep)
+                    continue
+            except Exception as phu:
+                raise ex from phu
+            raise
+        except Exception as ex:     # `rmtree` ném gì khác thì cũng chỉ là lỗi của riêng clone này (wp2153)
+            raise ex if isinstance(ex, OSError) else OSError(f"{type(ex).__name__}: {ex}") from ex
+
+
+def chot_them(td, p: Path, la_worktree: bool) -> None:
+    """#2167: hỏi ở lượt xoá thật, sau khi MỌI chốt cũ đã cho xoá, trước khi sao lưu. Không đạt ⇒ DỪNG cả lượt, không giữ
+    rồi đi tiếp: mục sau có thể phụ thuộc mục này đã bị xoá hay chưa. Lượt đổi tên (#2165) không hỏi: đổi tên không làm mất gì."""
+    if not dung_kho(p, gitdir_cua(p)):
+        raise Dung(3, f"{p}: git không đọc đúng kho của thư mục này (`.git` hỏng); sửa hoặc chuyển nó đi rồi chạy lại")
+    rieng = ["refs/worktree/", "refs/bisect/", "refs/rewritten/"] if la_worktree else ["refs"]
+    may_chu = set(git_ra(td.g, "for-each-ref", "--format=%(objectname)", "refs/heads/", "refs/tags/").split())
+    for dong in git_ra(p, "for-each-ref", "--format=%(objecttype) %(objectname)", *rieng).splitlines():
+        kieu, sha = dong.split()
+        if sha not in may_chu and (kieu != "commit" or la_worktree and git(td.g, "rev-list", "--count", sha, "--not", "--branches", "--tags")[1].strip() != b"0"):
+            raise Dung(3, f"{p}: {kieu} {sha} chỉ có ở máy; đẩy nó lên máy chủ, xoá ref của nó, hay chuyển thư mục đi rồi chạy lại")
+
+
+def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p_goc=None):
+    if p_goc is not None and not cay_git_dung(p):
+        bn.them("thu_muc", p, "khong_do_duoc", ma="D8.cho_xoa")
+        return
     head = git_ra(p, "rev-parse", "HEAD").strip()
     nhanh_cb = git_ra(p, "for-each-ref", "--format=%(refname:lstrip=2)", "refs/heads").split("\n")[:-1]     # không cắt khoảng trắng: tên nhánh chứa được U+00A0
     if nhanh_n is not None:
@@ -710,7 +884,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
     if "/.claude/worktrees/" in p.as_posix() + "/":
         bn.them("thu_muc", p, "giu", head, "D8.app")
         return
-    kq = _giu_theo_danh_sach(giu, p, nhanh_cb + ([wt[p]] if wt.get(p) else []), [head])
+    kq = _giu_theo_danh_sach(giu, p, nhanh_cb + ([wt[p]] if wt.get(p) else []), [head], p_goc)
     if kq:
         bn.them("thu_muc", p, kq, head, "D8.giu")
         return
@@ -731,23 +905,25 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho):
         bn.them("thu_muc", p, "chuyen_lich" if a.ap_dung else "giu", head, "D8.lon")
         return
     ban = git_ra(p, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored").strip()
+    if p_goc is not None:
+        chot_them(td, p, loai == "worktree")
+    ban = bool(ban) and p_goc is not None     # lượt đổi tên còn nguyên mọi thứ: chỉ sao lưu ngay trước khi xoá thật
+    ma_lam = "D8.doi_ten" if p_goc is None else None
     if not a.ap_dung:
-        bn.them("thu_muc", p, "se_lam", head, ghi_chu="sao lưu chưa thử" if ban else "")
+        bn.them("thu_muc", p, "se_lam", head, ma_lam, ghi_chu="đổi tên chờ xoá" if p_goc is None else "sao lưu chưa thử" if ban else "")
         return
     ban_va = None
+    dich = ten_cho(p) if p_goc is None else None
     try:
         if ban:
             ban_va = sao_luu_git(a, p)
-        if loai == "worktree":
-            rc, _, e = git(kho, "worktree", "remove", "--force", p)
-            if rc != 0:
-                raise OSError(e.decode("utf-8", "replace")[:200])
-        else:
-            shutil.rmtree(p)
+        if dich is not None and os.path.lexists(dich):
+            raise FileExistsError(f"đích đã tồn tại: {dich}")
+        doi_ten_hay_go(kho, loai, p, dich)
     except OSError as ex:
-        bn.them("thu_muc", p, "loi", head, ban_va=ban_va, ghi_chu=str(ex)[:300])
+        bn.them("thu_muc", p, "loi", head, ma_lam, ban_va=ban_va, ghi_chu=str(ex)[:300])
         return
-    bn.them("thu_muc", p, "da_lam", head, ban_va=ban_va)
+    bn.them("thu_muc", p, "da_lam", head, ma_lam, ban_va=ban_va, ghi_chu=f"đổi tên thành {dich.name}" if dich else "")
 
 
 def xu_ly_thuong(a, bn, td, p, giu):
@@ -806,13 +982,19 @@ def xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n):
         rc, o, _ = git(kho, "rev-list", "--count", f"origin/{td.mac_dinh}..{sha}")
         if rc != 0 or o.decode().strip() != "0":
             continue
+        rc, o, _ = git(td.g, "rev-list", "--count", f"refs/heads/{td.mac_dinh}..{sha}")     # origin/* cục bộ có thể sai: hỏi cả gương (#2167)
+        if rc != 0 or o.decode().strip() != "0":
+            raise Dung(3, f"nhánh cục bộ {ten} ({sha}) nằm trong origin/{td.mac_dinh} của {kho} nhưng không nằm trong {td.mac_dinh} của máy chủ; kiểm origin/{td.mac_dinh} rồi chạy lại")
         if not a.ap_dung:
             bn.them("nhanh_cuc_bo", ten, "se_lam", sha)
             continue
         rc, _, e = git(kho, "update-ref", "-d", f"refs/heads/{ten}", sha)
         bn.them("nhanh_cuc_bo", ten, "da_lam" if rc == 0 else "loi", sha, ghi_chu="" if rc == 0 else e.decode()[:200])
     if a.ap_dung:
-        git(kho, "worktree", "prune")
+        # worktree đang chờ mà mất `.git` (hay bị dời tay) thì prune sẽ xoá index, reflog và ref riêng của nó
+        con = [Path(d[9:]) for d in git_ra(kho, "worktree", "list", "--porcelain").splitlines() if d.startswith("worktree ")]
+        if not any(DAU_CHO_XOA in p.name and not (p / ".git").exists() for p in con):
+            git(kho, "worktree", "prune")
 
 
 def xu_ly_sao_luu_cu(a, bn, sao_luu: Path):
@@ -902,6 +1084,7 @@ def main(argv=None) -> int:
         return e.ma
     bn = BienNhan(a)
     try:
+        kiem_moi_truong()
         {"nhanh": lenh_nhanh, "pr": lenh_pr, "may": lenh_may}[a.lenh](a, bn)
     except Dung as e:
         print(f"DỪNG [{e.ma}]: {e.ly_do}", file=sys.stderr)

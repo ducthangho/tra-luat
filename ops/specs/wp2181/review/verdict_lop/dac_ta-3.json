@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2181",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "3685e1973a692b26f2c8d38be6eff15bd7b1e82b66441ea0e2be465a5d9f3e6b",
+  "luc": "2026-12-31T02:45:11Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review wp2181 dac_ta luot 3",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "nghiem-thu-ket-qua-chay",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu lượt 2 tại 3e48295188354f4b02e973fda14b868f36340a63 với r3 tại e268dd9e899dec67a2d90d663dbd51371dd1e15c. Trong _Pha.items giữ tên thu_gian_sap và thu_gian_chi_dot_bien nhưng lấy thân thu_gian_boqua và thu_gian_khong_do, A3 báo LỆCH · 11 dòng · rc 1. A3 nguyên văn đúng cột B (4 dòng) và T (11 dòng), rc bộ chia mảnh 1, shell 0. Phát lại log thật, 0/12 phép tráo giữ tên trên B và 0/110 trên T lọt, bác cả xóa và lặp từng dòng. A2 rc 0, 87/87 ca, 0 bỏ qua, đủ 56 ID. Bác cả 3.080 cách lặp ID khác thay một ID, gồm phản chứng lượt 1."
+    }
+  ]
+}

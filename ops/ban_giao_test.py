@@ -33,17 +33,20 @@ class Comments:
                           'body': body, 'created_at': '2026-01-01T00:00:00Z', 'updated_at': '2026-01-01T00:00:00Z'}
         return self.rows[oid]
 
-    def api(self, path, *, data=None):
+    def _resp(self, method, path, value):
+        return ban_giao.Response(method, path, value, canonical(value), 0, ban_giao._utc_now())
+
+    def api(self, path, *, data=None, method=None):
         if data is not None:
             self.posts += 1
             posted = self.post(data['body'])
             if self.drop:
                 raise HandoffError('lost ACK after POST')
-            return posted
+            return self._resp(method or 'POST', path, posted)
         if '?' in path:
             page = int(path.split('page=')[-1])
-            return list(self.rows.values())[100*(page-1):100*page]
-        return self.rows[int(path.rsplit('/', 1)[-1])]
+            return self._resp(method or 'GET', path, list(self.rows.values())[100*(page-1):100*page])
+        return self._resp(method or 'GET', path, self.rows[int(path.rsplit('/', 1)[-1])])
 
 
 class TransportTests(unittest.TestCase):
@@ -58,11 +61,11 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(res.returncode == 0, success, res.stderr)
         return json.loads(res.stdout) if success else None
 
-    def _cli(self, remote, *args, success=True):
+    def _cli(self, remote, *args, success=True, regex=None):
         with mock.patch.object(ban_giao, 'gh_api', remote.api), mock.patch.object(sys, 'argv', ['ban_giao.py', *map(str, args)]):
             if success:
                 return ban_giao.main()
-            with self.assertRaises(HandoffError):
+            with (self.assertRaisesRegex(HandoffError, regex) if regex else self.assertRaises(HandoffError)):
                 ban_giao.main()
 
     def _require_bash(self):
@@ -121,20 +124,23 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(fresh.post(self.wire), fact)
         self.assertEqual((fact['id'], fact['sha256'], self.remote.posts, len(self.remote.rows)),
                          (103, digest(self.wire.encode()), 1, 103))
-        self.assertEqual(fresh.reconcile('E1')[0].encode(), self.wire.encode())
+        with tempfile.TemporaryDirectory() as name:
+            self.assertEqual(fresh.reconcile('E1', store=name)[0].encode(), self.wire.encode())
 
     def test_a3_auth_integrity_and_conflict_evidence(self):
         self.remote.post(self.wire)
         second = self.remote.post(self.wire)
         self.remote.post(pack({**self.header, 'to': 'executor', 'event_id': 'other'}, 'work'), actor='stranger')
         self.assertEqual(self.target.post(self.wire)['id'], 1)
-        self.assertEqual([f['event_id'] for f in self.target.inbox('dispatcher', 'W')], ['E1'])
+        sdir = tempfile.TemporaryDirectory()
+        self.addCleanup(sdir.cleanup)
+        self.assertEqual([f['event_id'] for f in self.target.inbox('dispatcher', 'W', store=Path(sdir.name)/'ok')], ['E1'])
         original = copy.deepcopy(second)
         for field, alt in (('work_id', 'W2'), ('to', 'reviewer')):
             with self.subTest(routing_conflict=field):
                 self.remote.rows[2] = {**original, 'body': pack({**self.header, field: alt}, self.wire.split('\n', 1)[1])}
-                with self.assertRaises(HandoffError):
-                    self.target.inbox('dispatcher', 'W')
+                with self.assertRaisesRegex(HandoffError, 'conflict'):
+                    self.target.inbox('dispatcher', 'W', store=Path(sdir.name)/field)
         for key, bad in [('id', 99), ('user', {'login': 'other'}),
                          ('issue_url', 'https://api.github.com/repos/other/repo/issues/42'),
                          ('updated_at', 'later'), ('body', pack({**self.header, 'repo': 'other/repo'}, 'x'))]:
@@ -248,6 +254,78 @@ class TransportTests(unittest.TestCase):
                 (ops_dir/'ban_giao_test.py').write_text(f'import sys; sys.exit({r2})\n', encoding='utf-8')
                 self.assertEqual(subprocess.run([sys.executable, *argv[1:]], cwd=name).returncode, want)
         self.assertIn('"ops/ban_giao_test.py"', (repo/'.claude/dev/ci_dang_ky_test.py').read_text(encoding='utf-8'))
+
+    def test_a5_store_identity_and_evidence(self):
+        for fn in (lambda: self.target.inbox('dispatcher', 'W'), lambda: self.target.reconcile('E1')):
+            with self.assertRaisesRegex(HandoffError, 'store'):
+                fn()
+        self.assertEqual(self.target.post(self.wire)['id'], 1)
+        for bad in ({'id': None}, {'id': True}, {'id': '1'}, {'id': 0}, {}, ['not-dict'], None):
+            rem = Comments()
+            api = lambda p, data=None, method=None, r=rem, b=bad: r._resp('POST', p, b) if data is not None else r.api(p, method=method)
+            with self.subTest(bad_post=bad), self.assertRaisesRegex(HandoffError, '^delivery_unknown'):
+                Issue(rem.repo, rem.issue, [rem.actor], api).post(self.wire)
+        row1 = copy.deepcopy(self.remote.rows[1])
+        self.remote.rows[1] = {**row1, 'id': True}
+        with self.assertRaisesRegex(HandoffError, 'wrong Issue or object'):
+            self.target.fetch(1)
+        for bad_url in ('', f'https://github.com/{self.remote.repo}/issues/99#issuecomment-1',
+                        'https://github.com/other/repo/issues/42#issuecomment-1', f'https://github.com/{self.remote.repo}/issues/42#issuecomment-99'):
+            self.remote.rows[1] = {**row1, 'html_url': bad_url}
+            with self.assertRaisesRegex(HandoffError, 'wrong comment URL'):
+                self.target.fetch(1)
+        pull_url = f'https://github.com/{self.remote.repo}/pull/42#issuecomment-1'
+        self.remote.rows[1] = {**row1, 'html_url': pull_url}
+        self.assertEqual(self.target.fetch(1)[1]['url'], pull_url)
+        with tempfile.TemporaryDirectory() as name:
+            root, rem = Path(name), Comments()
+            for cmd in (['inbox', '--repo', rem.repo, '--issue', '42', '--actor', rem.actor, '--to', 'dispatcher'],
+                        ['reconcile', '--repo', rem.repo, '--issue', '42', '--actor', rem.actor, '--event-id', 'E1', '--out', str(root/'o'), '--receipt', str(root/'r')]):
+                res = subprocess.run([sys.executable, str(SCRIPT), *cmd], cwd=root, capture_output=True, text=True)
+                self.assertTrue(res.returncode != 0 and '--inbox' in res.stderr, res.stderr)
+            a_env, b_env, aba_in = root/'a', root/'b', root/'aba'
+            a_env.write_bytes(self.wire.encode()); b_env.write_bytes(self.wire.encode() + b'x')
+            self._run(root, 'receive', '--envelope', a_env, '--inbox', aba_in)
+            self._run(root, 'receive', '--envelope', b_env, '--inbox', aba_in, success=False)
+            aba = subprocess.run([sys.executable, str(SCRIPT), 'receive', '--envelope', str(a_env), '--inbox', str(aba_in)], capture_output=True, text=True)
+            self.assertTrue(aba.returncode != 0 and 'conflict' in aba.stderr, aba.stderr)
+            with self.assertRaisesRegex(HandoffError, 'conflicted'):
+                ban_giao.persist(aba_in, self.wire)
+            rem.post(self.wire)
+            split_api = lambda p, data=None, method=None: rem._resp('GET', p, {**rem.api(p, method=method).value, 'body': self.wire + 'diff'}) if '?' not in p and data is None else rem.api(p, data=data, method=method)
+            with self.assertRaisesRegex(HandoffError, 'changed during readback'):
+                Issue(rem.repo, rem.issue, [rem.actor], split_api).reconcile('E1', store=root/'st')
+            rcpt, inbox = root/'rcpt.json', root/'in'
+            for bad_rcpt in (b'{"id":true}', b'{}'):
+                rcpt.write_bytes(bad_rcpt)
+                self._cli(rem, 'post', '--repo', rem.repo, '--issue', 42, '--actor', rem.actor, '--envelope', a_env, '--receipt', rcpt, success=False, regex='invalid receipt')
+                self._cli(rem, 'reconcile', '--repo', rem.repo, '--issue', 42, '--actor', rem.actor, '--event-id', 'E1', '--out', root/'o', '--receipt', rcpt, '--inbox', inbox, success=False, regex='invalid receipt')
+            rcpt.unlink()
+            rem2 = Comments()
+            post_args = ('post', '--repo', rem2.repo, '--issue', 42, '--actor', rem2.actor, '--envelope', a_env, '--receipt', rcpt)
+            rec = self._cli(rem2, *post_args)
+            probe = ('import hashlib, json, pathlib, sys\np = pathlib.Path(sys.argv[1]); r = json.loads(p.read_bytes()); d = p.with_name(p.name + ".evidence")\n'
+                     'ab = (d / r["evidence"]).read_bytes(); assert hashlib.sha256(ab).hexdigest() == r["evidence"]\n'
+                     'rs = json.loads(ab)["responses"]; assert [x["method"] for x in rs] == ["POST", "GET"]\n'
+                     'for x in rs:\n rb = (d / x["sha256"]).read_bytes(); assert hashlib.sha256(rb).hexdigest() == x["sha256"] and x["rc"] == 0 and x["at"].endswith("Z") and json.loads(rb)["id"] == r["id"]\n')
+            subprocess.run([sys.executable, '-c', probe, str(rcpt)], check=True)
+            ev_dir, before_bytes = rcpt.with_name(rcpt.name + '.evidence'), rcpt.read_bytes()
+            before_files = set(ev_dir.iterdir())
+            self.assertEqual((self._cli(rem2, *post_args), rcpt.read_bytes(), rem2.posts), (rec, before_bytes, 1))
+            added = list(set(ev_dir.iterdir()) - before_files)
+            self.assertEqual((len(added), digest(added[0].read_bytes()), [x['method'] for x in json.loads(added[0].read_bytes())['responses']]), (1, added[0].name, ['GET']))
+            legacy, bad_old = root/'legacy.json', root/'bad_old.json'
+            legacy_bytes = canonical({k: v for k, v in rec.items() if k != 'evidence'})
+            legacy.write_bytes(legacy_bytes); bad_old.write_bytes(canonical({**rec, 'sha256': '0' * 64}))
+            self._cli(rem2, 'reconcile', '--repo', rem2.repo, '--issue', 42, '--actor', rem2.actor, '--event-id', 'E1', '--out', root/'leg_out', '--receipt', legacy, '--inbox', inbox)
+            self.assertEqual((legacy.read_bytes(), any(legacy.with_name(legacy.name + '.evidence').iterdir())), (legacy_bytes, True))
+            self._cli(rem2, 'post', '--repo', rem2.repo, '--issue', 42, '--actor', rem2.actor, '--envelope', a_env, '--receipt', bad_old, success=False, regex='previous receipt differs')
+            ok = subprocess.CompletedProcess(['gh'], 0, b'[]', b'')
+            for i, (rc, out) in enumerate(((1, b'{"id":1}'), (0, b''), (0, b'{bad'))):
+                bad_r = root / f'fail_{i}.json'
+                with mock.patch.object(ban_giao.subprocess, 'run', side_effect=[ok, ok, subprocess.CompletedProcess(['gh'], rc, out, b'')]), mock.patch.object(sys, 'argv', ['ban_giao.py', 'post', '--repo', rem2.repo, '--issue', '42', '--actor', rem2.actor, '--envelope', str(a_env), '--receipt', str(bad_r)]), self.assertRaisesRegex(HandoffError, '^delivery_unknown'):
+                    ban_giao.main()
+                self.assertFalse(bad_r.exists())
 
 
 if __name__ == '__main__':

@@ -1,0 +1,81 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2059
+packet_id: dkmt-khoa-phia-host
+revision: 3
+generation: 1
+lease_id: dkmt-khoa-phia-host-r3-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- 2144
+mission_issue: 1867
+spec_hash: 5070b0e15d7f2bada649f411cc020cd668503c7b26bb44ce48f4cdbe588d8b29
+spec_sha256_required: 5070b0e15d7f2bada649f411cc020cd668503c7b26bb44ce48f4cdbe588d8b29
+spec_visibility_note: 'Kho công khai: đặc tả và verdict lưu cục bộ theo chỉ thị bảo
+  mật, chỉ đăng công khai sau khi bản vá vào master.'
+write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/references/devtunnel.md
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/fileguard.rs
+- .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
+write_set_hash: 500760acaca43c8382f7d4ef9278085420df4299ec06854d0f43e2e713927b53
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2026-12-31T18:24:21Z'
+  goc_quet: 'origin/ops/* (không có phiên ngoài nào giữ tệp trong .agents/skills/dieu-khien-may-tinh/;
+    #2144 đã merge tại a1d97f0f331f và nhả lease tại ff1001404201)'
+  ket_qua: '0 phiên ngoài giữ write_set. 4 tệp bin/* có giao với lease cùng phiên
+    #2061/#2143 đang đứng yên chờ rebase theo quyết định chủ kho.'
+branch: agent/dkmt-khoa-phia-host-r3-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: a1d97f0f331f205068ac2c3eb6a8a5702f3bcc43
+start_from_sha: a1d97f0f331f205068ac2c3eb6a8a5702f3bcc43
+reviewed_sha_required: 2aa9e42e6401a097543369bbe74dc20e4f85cc4e
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2059#issuecomment-8262173467
+granted_on_instruction_note: 'Chủ kho cấp lease 24h ngày 01-01-2027 (ADR-0073 §2)
+  để push nhánh #2059 và mở PR nháp sau khi #2144 đã land; chưa cấp quyền merge.'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2059#issuecomment-8181758757
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2026-12-31T18:24:21Z'
+heartbeat_at: '2026-12-31T18:24:21Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-01T18:24:21Z'
+lease_expires_at_utc: '2027-01-01T18:24:21Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ review độc lập offline approve trên đúng HEAD và test tập trung xanh
+    (Windows M3 cục bộ và full_mutant_audit miễn theo chỉ thị chủ kho).
+- id: M-2
+  dieu_kien: CI PR xanh trên đúng HEAD, kiem-merge rc=0 và chủ kho duyệt merge neo
+    SHA riêng.
+land_obligations:
+- 'bản ghi M8 trên #2059 theo ADR-0060 M8 sau merge, đọc lại khớp'
+- nhả lease theo ADR-0073 §6 và dọn đợt 2 theo ADR-0070
+- 'kiem-dong-wp rc 0 rồi đóng #2059'

@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp1997"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2026-12-31T10:31:19Z"
+sha: "7794c855ee558132761e0e2084035978d12fb5de"
+spec_sha256: "f5a535ca5b0015969aa985193cfb84692b935b733d97062dbe38173b899256ae"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp1997/review/dac-ta-1/VERDICT.md"}]
+phep_do: [{"lenh": "python3 ops/specs/wp1997/do-bo-tri.py <don_rac.py của B, của T>", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — gốc là r1 tự đặt hợp đồng trạng thái mới cho từng mục rồi hứa rộng hơn mã; quyết: bỏ hợp đồng ấy, mọi trạng thái của từng mục giữ đúng như B, chỉ thêm một luật: lỗi thoát ra ở clone hay worktree chưa mang tên chờ thì từ đó lượt chỉ đổi tên; đo 11 bố trí, thứ còn trên đĩa giống B ở cả 11"}]
+hoan_tac: "quay về đặc tả r1"

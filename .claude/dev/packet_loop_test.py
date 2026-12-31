@@ -22969,14 +22969,15 @@ def _k2g_mod(sc):
     m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location(f"pl2156_{time.time_ns()}", sc))
     sp.loader.exec_module(m); return m
 
-def _k2g_copy_run(x, rid=101, suite=501, **kw):
+def _k2g_copy_run(x, rid=101, suite=501, manh=True, **kw):
     import copy
-    r = copy.deepcopy(x["runs"][0]); r.update(id=rid, check_suite_id=suite, **kw); x["runs"].append(r)
+    r = copy.deepcopy(x["runs"][0]); r.update({"id": rid, "check_suite_id": suite, "status": "completed", "conclusion": "success", **kw}); x["runs"].append(r)
     for i, j in enumerate(_J834):
         x["jobs"].append({"id": rid * 10 + i, "run_id": rid, "run_attempt": 1, "name": j, "head_sha": r["head_sha"],
                           "status": "completed", "conclusion": "success", "check_run_url": f"{_API834}check-runs/{suite * 10 + i}"})
         x["cr"].append({"id": suite * 10 + i, "name": j, "head_sha": r["head_sha"], "status": "completed", "conclusion": "success",
                         "check_suite": {"id": suite}, "app": {"slug": "github-actions"}, "url": f"{_API834}check-runs/{suite * 10 + i}"})
+    if manh: x["manh"].extend(_b4_manh(r["head_sha"], run=rid, id0=rid * 100))
     return r
 
 def _k2g_chay(c, doi, rc_doi, phai="", phai2="", cam=None, them=None):
@@ -23129,7 +23130,7 @@ def _k2g_a3_duong_hop_le(c):
 def _k2g_a4_schema_runs(c):
     import copy
     for sua in (lambda r: r.pop("event"), lambda r: r.update(event=1), lambda r: r.update(head_branch=""), lambda r: r.update(created_at="2026-02-30T10:00:00Z"),
-                lambda r: r.update(head_repository="x"), lambda r: r.update(pull_requests="x"), lambda r: r["pull_requests"][0].update(number=True),
+                lambda r: r.update(head_repository="x"), lambda r: r.update(pull_requests="x"), lambda r: r.update(pull_requests=""), lambda r: r.update(pull_requests={}), lambda r: r["pull_requests"][0].update(number=True),
                 lambda r: r["pull_requests"][0].update(number=0), lambda r: r["pull_requests"][0]["base"].update(repo="x")):
         def doi(x, w, h, sua=sua):
             if h: r99 = copy.deepcopy(x["runs"][0]); r99.update(id=99, head_sha="f" * 40); sua(r99); x["runs"].append(r99)
@@ -23162,7 +23163,7 @@ def _k2g_a5_k2b_khong_nhan(c):
     for mut in (lambda r: r.update(event="workflow_dispatch"), lambda r: (r.update(head_branch="pr-khac"), r["pull_requests"][0].update(number=56, url=f"{_API834}pulls/56"))):
         def doi(x, w, h, mut=mut):
             if h:
-                x["manh"] = _b4_manh(h, ("skip",)); r = _k2g_copy_run(x); mut(r)
+                x["manh"] = _b4_manh(h, ("skip",)); r = _k2g_copy_run(x, manh=False); mut(r)
                 x["manh"].extend([{**j, "id": j["id"] + 50, "run_id": 101} for j in _b4_manh(h, (_B4_SDU,))])
                 x["chay"] = lambda sc, args, sd, env: run(sc, [*args, "--siet-g5-du"], sd, {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1"})
         _k2g_chay(c, doi, 12, "LAN_G5 che_do_thuc_chay=khac")
@@ -23226,7 +23227,10 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
     ("bo_trang_du_pr_pulls", '_trang_du(d["pulls"], "items", "--pr-lich-su pulls")', 'd["pulls"]["items"]', "a4_pr_lich_su_va_dau_vao_hong"),
     ("bo_trang_du_pr_lich_su", '_trang_du(d["events"], "items", "--pr-lich-su events")', 'd["events"]["items"]', "a4_pr_lich_su_va_dau_vao_hong"),
     ("b4_bo_loc_pr", "    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]\n    if not ung:", "    if not ung:", "a5_k2b_khong_nhan_dispatch_va_pr_khac"),
-    ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan")]})
+    ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan"),
+    ("bo_loc_event_push", 'r.get("event") != "pull_request"', 'r.get("event") not in ("pull_request", "push")', "a1_push_tren_nhanh_pr_co_prs"),
+    ("bo_loc_pr_k2", 'if pr_ctx is not None: ung = [r for r in ung if _khop_pr_run(r, nc["repo"], pr_ctx)]', "pass", "a2_hai_pr_khac_nhanh_dau"),
+    ("bo_chot_thoi_gian_pr_cu", '            if t_run < pr_ctx["pr_created_at"]: _die(RC_GATE, f"{wf}: run {run[\'id\']} tạo trước khi mở PR #{pr_ctx[\'pr\']} — {_GOI_Y_RUN_MOI}")\n            if any(t_cl >= t_run for t_cl in pr_ctx["other_closed_times"]): _die(RC_GATE, f"{wf}: run {run[\'id\']} trùng thời gian với PR khác đã đóng trên cùng nhánh — {_GOI_Y_RUN_MOI}")', "            pass", "a2_pr_cu_dong_cung_nhanh")]})
 
 # --- #2188: hai ca đăng ký cùng tên -------------------------------------------------------------------------------------------
 def _ra2188(ham, *doi):

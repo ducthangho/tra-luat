@@ -1,0 +1,28 @@
+schema_version: 1
+change_request_id: mcr-1642-41
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'Hai loi goi Antigravity cua r14 da het: 5947800b bi huy vi goi terminal, khong sua gi; 24faf120 va xong F1/F2/F3 nhung con thieu nghiem
+  thu: mat phan hoi POST goc khi doc lai hong, va nam chot moi chua co ca giet dung ly do.'
+proposed_changes:
+- 'wp1643 r15/g12: hoan tat ban va, bat dau tu 79dc0a31c7e5558220fbcebe15cd0fe85255cd84.'
+- 'Them 2 loi goi Executor Antigravity qua launcher, thue bao: Executor 57 -> 59. Giu nguyen 8 bao luu.'
+- 'Khong them suat review Codex: dung 3 suat r14 con lai. Tran chung 106 -> 108. Chi them 0 USD.'
+- Giu nguyen tran 6 tep/+760 dong (da dung +703/-2) va mot lan push duy nhat.
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 39
+proposed_revision: 40
+prior_plan_sha256: c9c2283e641edb0f59c6d5b8f104bfaf712170b92b28663793dc747115484de6
+plan_sha256: 9c0717e9f4abf6c4c0f02f53b03661ab256ba7a6569c07ce21a9dd91cda7bdf6
+plan_hash: ed0d43808220a201cba8b025d55322cfe0e7769711a474a5bbf4b5982f144275
+spec_sha256:
+  wp1643-r15: db1ef6fbc547c1947a820d42aa036eecef58e4b73bfead24bdfbd8de2838b17d
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Vuot tran dong, co nguoi giu write set, het 2 loi goi Executor hoac het 3 suat review ma chua approve: dung va bao chu kho.'

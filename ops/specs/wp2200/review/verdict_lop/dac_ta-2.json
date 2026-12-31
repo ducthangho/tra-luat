@@ -1,0 +1,125 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2200",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "747a81d3786b2bc84f7296f4b8c27dd44a9ad13b4370df66a133fb640633a77a",
+  "luc": "2026-12-31T02:52:52Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2c9fa-876c-7291-afa3-33d3a6db9307",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F21",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "muc": "P2"
+    },
+    {
+      "id": "F22",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F23",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F24",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F22",
+        "F23"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ke-thua-lop",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F24"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "finding_ids": [
+        "F21"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F15",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chữ ký _k2g_chay không nhận env, gọi như r1 ném TypeError. Trên a1, không đặt biến cho rc 0. Đặt GIT_PREFIX rỗng cuối doi và khôi phục trong finally như r2 cho rc 12 đúng tên như _c1106(env=…), bỏ bước 0 cho rc 0. Kiểm lại môi trường sau mỗi lần gọi không có chênh lệch."
+    },
+    {
+      "finding_id_truoc": "F16",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên CLI mô phỏng, M1 từ chối đúng 13/13 tên rỗng, chỉ giữ GIT_PREFIX còn 1/13, bỏ bước 0 còn 0/13. Chạy tt_manh.py với biến thể chỉ giữ GIT_PREFIX cho 37/38, ba diff rc 0/1/0, tổng 3 lỗi. Đã bắt đúng phản chứng cũ. Giá trị khác rỗng và thứ tự nhiều tên được đo riêng ở F22."
+    },
+    {
+      "finding_id_truoc": "F17",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A10 với GIT_NO_REPLACE_OBJECTS=1 thừa kế, r1 cho M1/bo_khong_thay rc 12/12. R2 xoá biến trong doi cho 12/0, sau đó khôi phục 1. Khi biến vắng r2 cũng cho 12/0 rồi vẫn vắng. F23 xét riêng nơi áp cờ trong rev-list."
+    },
+    {
+      "finding_id_truoc": "F18",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đổi riêng lý do chặn thành lý do khác trên master, rc 12 giữ nguyên. A17 cũ vẫn xanh, A17 có phai2 ở r2 và A2 đều đỏ. Bỏ câu chặn trả rc 0, A17 mới cũng đỏ."
+    },
+    {
+      "finding_id_truoc": "F19",
+      "class_slug": "ke-thua-lop",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đếm từng tập slug của chín verdict_lop tại 3f96807, f180b70, 7c6b1b3, áp Q3 mỗi lần chuyển. Cả tám lớp kế thừa và số lần khớp hai chiều với mục 7. tuong-thich-gop-comment lần lượt 3/2/2 và vào wp2200 với 2."
+    },
+    {
+      "finding_id_truoc": "F20",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy lại k2_lich_su.py cho 150 merge, rc 0 ở cả hai mốc. 6504f71 cho 51/17/17 và 34 lệch, f99f9a6 cho 50/17/17 và 33 lệch. Đúng tập SHA, chỉ 5b3aabe ra khỏi cửa sổ. F24 là sai mốc khác của hai tệp kỳ vọng."
+    },
+    {
+      "finding_id_truoc": "F21",
+      "class_slug": "phan-chung-kiem-tra-chung",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "R2 mô tả đúng 16 mảnh, 2128/2130 ca, đủ 38 K2. bo_qua/skipped trả 0 có KHÔNG ĐO. Tuy nhiên R3 bỏ yêu cầu job gom xanh. Với 16 bản ghi rc 0 và KQ_MANH=success, xóa k2g2200_bien_rong khỏi bản ghi mảnh 10 làm lenh_gom trả 1 và in GOM: 1 lỗi, vẫn thỏa điều kiện không chứa KHÔNG ĐO. Xóa cả hiện vật mảnh ấy cho cùng kết quả. Đủ dữ liệu cho GOM: ĐẠT, rc 0."
+    }
+  ]
+}

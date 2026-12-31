@@ -1,0 +1,17 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1997",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "ec4e3f8249374e3fd29aad70e6ef76d24dc6b732",
+  "luc": "2026-12-31T14:52:23Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1997/review/ma-1/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [],
+  "doi_chieu": []
+}

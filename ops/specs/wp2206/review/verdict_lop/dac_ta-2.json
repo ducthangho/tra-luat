@@ -1,0 +1,133 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2206",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "a7baa1f82ade401f1fd047e930342bff7e311585a45f37935e99cc4caa41ca5f",
+  "luc": "2026-12-31T03:55:50Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2ca33-4f55-7782-b3b7-a0b832c34de8",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F26",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "muc": "P1"
+    },
+    {
+      "id": "F29",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F31",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F32",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P1"
+    },
+    {
+      "id": "F33",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F34",
+      "class_slug": "muc-tieu-va-pham-vi",
+      "muc": "P2"
+    },
+    {
+      "id": "F35",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "finding_ids": [
+        "F26"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [
+        "F32",
+        "F33"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F29",
+        "F35"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "muc-tieu-va-pham-vi",
+      "finding_ids": [
+        "F34"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F31"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F26",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Trên A13, GIT_DIR, GIT_COMMON_DIR và GIT_NAMESPACE trỏ B vẫn cho rc 12 đúng lý do ở r2. Với cùng bare, URL và H, remote.origin.uploadpack chọn namespace x qua GIT_CONFIG_* thì K2 đọc d539d7892c3d thay vì 0fb177cfb998, giao từ 2 xuống 0, kiem-merge từ 12 xuống 0. Namespace có tip thật và đối chứng bỏ cấu hình đều trả 12."
+    },
+    {
+      "finding_id_truoc": "F27",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A9 gốc, worktree/sub và graft ngoài kho trả 12/12/12 đúng lý do. Ưu tiên GIT_GRAFT_FILE thừa kế cho 12/12/0. Bỏ gán GIT_GRAFT_FILE ở bước (iii) cho 0/0/12. Đã kiểm .git ở toplevel của worktree theo cách hiểu nêu trong báo cáo."
+    },
+    {
+      "finding_id_truoc": "F28",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A14 và A15 khi thay B cho rc 0 và 12. Đổi riêng ban(x) thành sach=(x != base_sha) cho rc 12 và 0. Hai lượt không replace vẫn 0 và 12."
+    },
+    {
+      "finding_id_truoc": "F29",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "chay với A9–A11 và GIT_GRAFT_FILE=/dev/null, GIT_REPLACE_REF_BASE=refs/alternate/, GIT_NO_REPLACE_OBJECTS=1 đạt 3/3, giết 7/7, rc 0, các giá trị được khôi phục. Nhưng với GIT_NAMESPACE=previous có sẵn thì 0/23 lượt mới đạt. Với GIT_SHALLOW_FILE=/dev/null chỉ 16/23 đạt. Bỏ trước khi gọi _k2g_chay rồi khôi phục cho 23/23 ở từng môi trường."
+    },
+    {
+      "finding_id_truoc": "F30",
+      "class_slug": "muc-tieu-va-pham-vi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Diff wp2200 r3 và d7612eb tới r2 xác nhận mục 3 đã bỏ yêu cầu kiểm --git-common-dir. Dòng 137 là chỗ duy nhất còn tên này, ghi rõ đã bỏ. M1 mô phỏng không gọi lệnh ấy và đạt sáu điều kiện. Dòng 320 còn chữ số dòng chung, ls-remote vẫn kiểm đúng một dòng."
+    },
+    {
+      "finding_id_truoc": "F31",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Tiền tố k2g2200_ sang k2g2206_ đúng, đo lại shallow true/1 sang false/2, bộ đếm 1 trước r2 đúng hồ sơ. Mục 2 đã sửa e2 và e5 nhưng bỏ e1. Chạy k2_canh.py rc 0 cho ba ca e1/e4/e5 khong_do_duoc, bo_kiem_graft chỉ đổi e1."
+    }
+  ]
+}

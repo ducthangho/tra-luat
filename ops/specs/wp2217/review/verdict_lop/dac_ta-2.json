@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2217",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "d6bb1c0a4d232fb5a50f79f018b89c4a16bb1bd95f33cea80ea1c22044c1cd0c",
+  "luc": "2026-12-31T09:47:48Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "719985808bae40ccb953dc1728a70c59",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "muc-tieu-va-pham-vi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F39"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F46",
+      "class_slug": "muc-tieu-va-pham-vi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tại 5154a211ee37954714661dccc47f9a8ecf3e91e4, H1, khai báo đầu tệp, packet_issue #2217 và YAML đọc bằng yaml.safe_load thống nhất wp2217 r2, revision là số nguyên. Ở b89a68b YAML ghi wp2211 r3. Phép so bốn nguồn phát hiện cả hai bản đổi riêng packet_id hoặc revision. Đủ 23 ID nghiệm thu và đúng hai đường dẫn."
+    },
+    {
+      "finding_id_truoc": "F39",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Tại 5154a211ee37954714661dccc47f9a8ecf3e91e4, đã xác nhận 18 + 2 = 20 JSON, bộ ba nguồn F39 và lần dừng wp2210 do (g). §7 dòng 386–388 vẫn gán F38 lượt 1 wp2210 cho doi_chung.py dù git cat-file -e trả 128 tại a211138 và 0 tại 81a7a12. F38 lượt 1 đo A19(ii). Câu mới về F45 nói R3 wp2211 r1 chưa đọc log, trong khi 521ab12 dòng 346 đã đòi GOM: ĐẠT trong log job gom. 98184b6 mới thêm log thô 16 mảnh. §10 dòng 481–482 gán K1 cho lúc cấp lease. Trên base f99f9a6, kiem-merge gọi _spec_merge, chỉ nhánh có spec_ref đối chiếu định danh. Thử sai riêng từng trường bị từ chối ở nhánh ấy và vẫn trả blob khi không có spec_ref."
+    }
+  ]
+}

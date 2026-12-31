@@ -1,0 +1,61 @@
+packet: wp1997
+packet_issue: 1997
+revision: 4
+generation: 1
+spec_hash: 9c532911aa3abd40c4737d12ec3fbe3d9ae1961eece98313be5b52b020f196ef
+pr: 2229
+head_da_review: ec4e3f8249374e3fd29aad70e6ef76d24dc6b732
+tree_h: 92e33cc13bbe2926e6bc5645528f0a079448d9b5
+review:
+  reviewer: codex
+  model_family: openai
+  muc_bang_chung_model: khai_bao_cli
+  luot: 1
+  ket_luan: approve
+  bien_nhan: https://github.com/ducthangho/tra-luat/issues/1997#issuecomment-8259346085
+  findings: 0 P0/P1/P2/P3
+  connector: 'Codex tren GitHub: 0 finding, Reviewed commit ec4e3f8249, https://github.com/ducthangho/tra-luat/pull/2229#issuecomment-8260157576'
+windows:
+  local: owner_waived
+  ci_windows: 'owner_waived: https://github.com/ducthangho/tra-luat/pull/2229#issuecomment-8260122703'
+ci_pr:
+  run: https://github.com/ducthangho/tra-luat/actions/runs/52998057444
+  full_mutant_audit: owner_waived
+kiem_merge: 'rc 0, DU DIEU KIEN MERGE (CO MIEN: K6), chay lai ngay truoc merge; packet_loop.py cua origin/master c1a01883'
+duyet_chu_kho: 'chu kho nhan trong phien dieu phoi ngay 01-01-2027 (gio Viet Nam), truoc khi merge, phien ghi ho, nguyen van: "Duyệt bỏ nháp và merge PR #2229 đúng commit ec4e3f8249374e3fd29aad70e6ef76d24dc6b732"'
+merge_commit: 3e6a64ec458e16ef0849b1b3d8ec7df44deb247e
+parents:
+- c1a018839ce381536be8330ded708785b876ce40
+- ec4e3f8249374e3fd29aad70e6ef76d24dc6b732
+tree_m: 0790b3690280c70e73011a4f6eccc97246feabbf
+test_tap_trung_tren_merge_commit: 'don_rac_test --mot-ca: 120/120 ca rc 0 tren cay gop thu truoc merge, cay ay trung tree_m; blob ops/don_rac.py va ops/don_rac_test.py trung H'
+ci_master:
+  run_id: 53005959056
+  run_attempt: 1
+  conclusion: in_progress
+  url: https://github.com/ducthangho/tra-luat/actions/runs/53005959056
+moc_10_2_2:
+  run: not_measured
+  checkout: not_measured
+  workflow_definition: not_measured
+  gate_output: not_measured
+nghiem_thu:
+  A1: passed
+  A2: passed
+  A3: passed
+mien_cong:
+- neo: ec4e3f8249374e3fd29aad70e6ef76d24dc6b732
+  ma:
+  - K6
+  ly_do: chu kho mien CI Windows
+  url: https://github.com/ducthangho/tra-luat/pull/2229#issuecomment-8260122703
+mien_buoc:
+- buoc: ci_hau_merge
+  ly_do: chu kho mien cho CI hau merge; CI van chay de luu ket qua
+  url: https://github.com/ducthangho/tra-luat/pull/2229#issuecomment-8260122939
+no_chuyen_goi_sau:
+- 'phan con lai cua #1997: duong dan dai va go do dang tren Windows; in bien nhan ra stdout khi khong ghi duoc tep; do theo lo; bo script boc'
+- bo kiem chua chay tren Windows o SHA nay
+ghi_chu: 'Lease rut ngay sau merge (2026-12-31T17:11:19Z, commit 191b2fc4d4c8af0097223e993b9c5d70d8cd033f) theo yeu cau chu kho, truoc ban ghi nay (khac thu tu ADR-0070 D1). Lease, dac ta va verdict nam tren nhanh ho so claude/friendly-goldberg-odkzdu. Issue #1997 giu mo vi con phan sau.'
+lease_cuoi: wp1997-r4-g1-antigravity
+landed: false

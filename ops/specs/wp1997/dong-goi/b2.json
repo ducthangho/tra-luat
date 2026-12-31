@@ -1,0 +1,21 @@
+{
+ "schema": "don_rac.v1",
+ "packet": 1997,
+ "dot": 2,
+ "luc_utc": "2026-12-31T17:17:00Z",
+ "lenh": "nhanh",
+ "che_do": "ap_dung",
+ "ban_ghi_m8": "https://github.com/ducthangho/tra-luat/issues/1997#issuecomment-8260661598",
+ "nha_lease": "191b2fc4d4c8af0097223e993b9c5d70d8cd033f",
+ "muc": [
+  {
+   "loai": "nhanh",
+   "dich": "agent/wp1997-r4-g1-antigravity",
+   "sha": "ec4e3f8249374e3fd29aad70e6ef76d24dc6b732",
+   "trang_thai": "da_lam",
+   "ma": null,
+   "ban_va": null,
+   "ghi_chu": "ops-don-ref run 53006726809, chay kho truoc o run 53006630219; da nam tron trong master"
+  }
+ ]
+}

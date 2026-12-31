@@ -1,0 +1,162 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "ci-nghi-buoc",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "57021324c13502e4e127df7b204ae3be7a9efb57e243f5e9cb0f9c739cd4830e",
+  "luc": "2026-12-31T13:41:00Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/ci-nghi-buoc/review/VERDICT-dac_ta-2.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F07",
+      "class_slug": "khai-lech-protocol-thieu",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F13",
+      "class_slug": "nghiem-thu-khong-do-duoc-bang-thieu",
+      "muc": "P3"
+    },
+    {
+      "id": "F14",
+      "class_slug": "ly-do-khong-khai-sai",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "bang-phu-thuoc-khai-thieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bo-chon-tu-mien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khai-lech-protocol-thieu",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-do-duoc-bang-thieu",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ly-do-khong-khai-sai",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "goi-phat-hanh-theo-danh-sach-loai-tru",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-chung-nghiem-thu-vang",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "bang-phu-thuoc-khai-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "PR làm hỏng ops/bien_dich_py311.py: phan_loai chạy; bỏ tệp khỏi bảng thì tng1, tng2 đỏ"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "bo-chon-tu-mien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "hai đột biến tự miễn của lượt 1 vẫn để bước chạy ở PR và push, thử trên kho Git tạm với thân shell nguon-hai"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "bang-phu-thuoc-khai-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "PR thêm symlink treo: nghi rỗng; đảo điều kiện thì tng2 đỏ"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "bang-phu-thuoc-khai-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "PR xoá 27 báo cáo rasoat/: tl chạy; bỏ rasoat/ khỏi bảng thì tng1, tng2 đỏ"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "bang-phu-thuoc-khai-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "PR đổi ops/bash_nen.py: phan_loai, lease, tl chạy; cây cô lập bỏ tệp ấy thì t32 đỏ"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-khong-do-duoc-bang-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "kiem-cay-co-lap.py nhóm vong_doi_gate rc 0, giữ 8 trên 20.705 tệp"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "khai-lech-protocol-thieu",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "mục 8 của r2 chưa khai vế T3 của §10.1"
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "M5, A9, Hoàn tác khớp mã: push và workflow_dispatch cho nghi rỗng"
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "ly-do-khong-khai-sai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ca_wp1535_cay_that và c11 đọc ops/land/ thật; bỏ mục wp461 khỏi bảng thì tng1 đỏ"
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "goi-phat-hanh-theo-danh-sach-loai-tru",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "LICENSE, tools/x.py cho nghi rỗng; 190 trên 190 tệp trong gói khớp"
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "bang-chung-nghiem-thu-vang",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ket-qua-thu.md có lệnh, băm, thời điểm, interpreter"
+    }
+  ]
+}

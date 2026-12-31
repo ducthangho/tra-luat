@@ -1,0 +1,82 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "ci-nghi-buoc",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "0e7d0fa6a390e3c4432c8ad5d375e1745d6baf961b7d13ae81ff8d382b1123af",
+  "luc": "2026-12-31T13:50:00Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/ci-nghi-buoc/review/VERDICT-dac_ta-3.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F15",
+      "class_slug": "khai-lech-protocol-thieu",
+      "muc": "P3"
+    },
+    {
+      "id": "F16",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "khai-lech-protocol-thieu",
+      "finding_ids": [
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "finding_ids": [
+        "F16"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-do-duoc-bang-thieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ly-do-khong-khai-sai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "khai-lech-protocol-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "đối chiếu từng vế §10.1 với mục 8 của r3: T3 khai ở điểm 7"
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "chú thích trong ci_duong_nhanh.py đã sửa ở r3, so diff r2 với r3"
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "nghiem-thu-khong-do-duoc-bang-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A10 của r3 so tên ca đỏ với cây đầy đủ thay vì so mã thoát"
+    },
+    {
+      "finding_id_truoc": "F14",
+      "class_slug": "ly-do-khong-khai-sai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "đọc if của ba bước dòng t56 dẫn tới, khớp ci.yml đã vá"
+    }
+  ]
+}

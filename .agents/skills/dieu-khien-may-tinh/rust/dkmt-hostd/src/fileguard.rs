@@ -5,9 +5,9 @@ use crate::basics::EnvCtx;
 use crate::bridge::{lock, BridgeCallError, DesktopCommanderBridge, ExecutedFlag};
 use crate::sha256::{compress, generate_random_secret_hex, sha256, sha256_from, INIT};
 use serde_json::{json, Map, Value};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs::{self, File, OpenOptions};
-use std::io::{self, Read, Write};
+use std::io::{self, Read, Seek, Write};
 use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc, Condvar, Mutex, PoisonError};
@@ -138,19 +138,36 @@ impl Drain {
 /// An ordinary tool result: a JSON-RPC error with `executed: false` would make every router
 /// repeat the write over the fallback channel, past the check that refused it.
 pub fn refusal(code: &str, why: &str) -> Value {
-    let text = format!("DKMT_REFUSED {}: chưa ghi gì\n{}", code, why);
+    refusal_answer(code, false, why)
+}
+
+fn refusal_answer(code: &str, restored: bool, why: &str) -> Value {
+    let head = if restored {
+        "ghi lỗi, đã khôi phục nội dung cũ"
+    } else {
+        "chưa ghi gì"
+    };
+    let text = format!("DKMT_REFUSED {}: {}\n{}", code, head, why);
+    let mut meta = Map::from_iter([("refused".to_string(), json!(code))]);
+    if restored {
+        meta.insert("restored".to_string(), json!(true));
+    }
     json!({ "result": {
         "content": [{ "type": "text", "text": text }],
         "isError": true,
-        "_dkmt": { "refused": code },
+        "_dkmt": meta,
     } })
 }
 
 enum Stop {
     Refused(&'static str, String),
+    /// Writing in place failed after touching the target, and the old bytes were written back.
+    Restored(&'static str, String),
     Bridge(BridgeCallError),
     /// Desktop Commander refused; this is its answer.
     Answered(Value),
+    /// The target is damaged; this answer says where its content is. `true`: also in the temporary file.
+    Torn(Value, bool),
 }
 use Stop::Refused;
 
@@ -184,19 +201,12 @@ fn file_id(_: &Path, meta: &fs::Metadata) -> io::Result<((u64, u64), u64)> {
 }
 
 #[cfg(windows)]
-fn file_id(path: &Path, _: &fs::Metadata) -> io::Result<((u64, u64), u64)> {
-    use std::os::windows::fs::OpenOptionsExt;
+fn file_id_handle(f: &File) -> io::Result<((u64, u64), u64)> {
     use std::os::windows::io::AsRawHandle;
     extern "system" {
         // BY_HANDLE_FILE_INFORMATION is thirteen DWORDs.
         fn GetFileInformationByHandle(h: *mut core::ffi::c_void, info: *mut [u32; 13]) -> i32;
     }
-    const BACKUP_SEMANTICS_NO_FOLLOW: u32 = 0x0200_0000 | 0x0020_0000;
-    // No access rights asked for, so another program's share mode cannot refuse this.
-    let f = OpenOptions::new()
-        .access_mode(0)
-        .custom_flags(BACKUP_SEMANTICS_NO_FOLLOW)
-        .open(path)?;
     let mut info = [0u32; 13];
     // SAFETY: valid handle, buffer of the documented size.
     if unsafe { GetFileInformationByHandle(f.as_raw_handle() as _, &mut info) } == 0 {
@@ -206,9 +216,37 @@ fn file_id(path: &Path, _: &fs::Metadata) -> io::Result<((u64, u64), u64)> {
     Ok(((u64::from(info[7]), index), u64::from(info[10])))
 }
 
+#[cfg(windows)]
+fn file_id(path: &Path, _: &fs::Metadata) -> io::Result<((u64, u64), u64)> {
+    use std::os::windows::fs::OpenOptionsExt;
+    const BACKUP_SEMANTICS_NO_FOLLOW: u32 = 0x0200_0000 | 0x0020_0000;
+    // No access rights asked for, so another program's share mode cannot refuse this.
+    let f = OpenOptions::new()
+        .access_mode(0)
+        .custom_flags(BACKUP_SEMANTICS_NO_FOLLOW)
+        .open(path)?;
+    file_id_handle(&f)
+}
+
 fn stat(path: &Path, meta: &fs::Metadata) -> io::Result<Stat> {
     let (id, links) = file_id(path, meta)?;
     Ok(Stat { id, links, len: meta.len(), modified: meta.modified().ok() })
+}
+
+fn stat_of_file(file: &File) -> io::Result<Stat> {
+    let meta = file.metadata()?;
+    #[cfg(unix)]
+    let (id, links) = {
+        use std::os::unix::fs::MetadataExt;
+        ((meta.dev(), meta.ino()), meta.nlink())
+    };
+    #[cfg(windows)]
+    let (id, links) = file_id_handle(file)?;
+    Ok(Stat { id, links, len: meta.len(), modified: meta.modified().ok() })
+}
+
+fn path_absent(p: &Path) -> bool {
+    matches!(fs::symlink_metadata(p), Err(e) if e.kind() == io::ErrorKind::NotFound)
 }
 
 /// `canonicalize` without the `\\?\` prefix, which Node does not accept everywhere.
@@ -293,25 +331,28 @@ fn can_swap(_: &Path) -> bool {
 }
 
 /// Put `tmp` in the place of an existing file and keep that file's access rights.
+/// On error, the boolean tells whether the old target name was already removed.
 #[cfg(unix)]
-fn swap_in(tmp: &Path, target: &Path) -> io::Result<()> {
+fn swap_in(tmp: &Path, target: &Path) -> Result<(), (io::Error, bool)> {
     use std::os::unix::fs::{chown, MetadataExt};
-    let (old, new) = (fs::metadata(target)?, fs::metadata(tmp)?);
-    if (old.uid(), old.gid()) != (new.uid(), new.gid()) {
-        chown(tmp, Some(old.uid()), Some(old.gid()))?;
-    }
-    fs::set_permissions(tmp, old.permissions())?;
-    fs::rename(tmp, target)
+    let run = || {
+        let (old, new) = (fs::metadata(target)?, fs::metadata(tmp)?);
+        if (old.uid(), old.gid()) != (new.uid(), new.gid()) {
+            chown(tmp, Some(old.uid()), Some(old.gid()))?;
+        }
+        fs::set_permissions(tmp, old.permissions())?;
+        fs::rename(tmp, target)
+    };
+    run().map_err(|e| (e, false))
 }
 
 #[cfg(windows)]
-fn swap_in(tmp: &Path, target: &Path) -> io::Result<()> {
-    let swapped = crate::osutil::replace_keeping_acl(tmp, target);
-    // ERROR_UNABLE_TO_MOVE_REPLACEMENT can leave only the new file behind.
-    if swapped.is_err() && !target.exists() && tmp.exists() {
-        return place_new(tmp, target);
-    }
-    swapped
+fn swap_in(tmp: &Path, target: &Path) -> Result<(), (io::Error, bool)> {
+    crate::osutil::replace_keeping_acl(tmp, target).map_err(|e| {
+        // ERROR_UNABLE_TO_MOVE_REPLACEMENT (1176) means the old target was already removed/renamed.
+        let lost = e.raw_os_error() == Some(1176) || path_absent(target);
+        (e, lost)
+    })
 }
 
 /// Give `tmp` its final name; fails with `AlreadyExists` instead of replacing a file.
@@ -345,6 +386,124 @@ fn place_new(tmp: &Path, target: &Path) -> io::Result<()> {
     Ok(())
 }
 
+/// Open an existing file to write over it. On Windows no other program can write to it meanwhile,
+/// unless one already has it open for writing.
+fn open_to_replace(path: &Path) -> io::Result<File> {
+    let mut opts = OpenOptions::new();
+    opts.read(true).write(true);
+    #[cfg(windows)]
+    {
+        const SHARE_READ: u32 = 1;
+        let alone = std::os::windows::fs::OpenOptionsExt::share_mode(&mut opts.clone(), SHARE_READ).open(path);
+        if alone.is_ok() {
+            return alone;
+        }
+    }
+    opts.open(path)
+}
+
+/// Down to the disk. Some drives cannot be asked for that.
+fn flush(file: &File) -> io::Result<()> {
+    let cannot = Some(if cfg!(windows) { 1 } else { 22 });
+    file.sync_data().or_else(|e| if e.raw_os_error() == cannot { Ok(()) } else { Err(e) })
+}
+
+fn pour(mut from: impl Read, mut to: &File) -> io::Result<()> {
+    to.rewind()?;
+    let len = io::copy(&mut from, &mut to)?;
+    to.set_len(len)?;
+    flush(to)
+}
+
+fn pour_new(mut from: impl Read, mut to: &File, old_len: u64, fail_at: Option<u64>) -> Result<(), (io::Error, bool)> {
+    to.rewind().map_err(|e| (e, false))?;
+    let (mut touched, mut len, mut buf) = (false, 0u64, [0u8; 65536]);
+    loop {
+        match from.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => {
+                let mut off = 0;
+                while off < n {
+                    let end = fail_at.map_or(n, |at| n.min(off + (at.saturating_sub(len) as usize)));
+                    if end == off {
+                        return Err((io::Error::new(io::ErrorKind::PermissionDenied, "locked"), touched));
+                    }
+                    match to.write(&buf[off..end]) {
+                        Ok(0) => return Err((io::Error::new(io::ErrorKind::WriteZero, "write zero"), touched)),
+                        Ok(w) => {
+                            touched = true;
+                            off += w;
+                            len += w as u64;
+                        }
+                        Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+                        Err(e) => return Err((e, touched)),
+                    }
+                }
+            }
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) => return Err((e, touched)),
+        }
+    }
+    if len != old_len {
+        to.set_len(len).map_err(|e| (e, touched))?;
+        touched = true;
+    }
+    #[cfg(test)]
+    if fail_at == Some(u64::MAX) { return Err((io::Error::other("flush failed"), touched)); }
+    flush(to).map_err(|e| (e, touched))
+}
+
+enum NotReplaced {
+    /// The file does not hold what was copied or its metadata changed: nothing was written.
+    Changed,
+    /// Failed before touching any byte of the target file.
+    Untouched(io::Error),
+    /// Failed mid-write, and the old bytes were restored in full.
+    Restored(io::Error),
+    /// Neither the new text nor the old one could be written in full.
+    Torn(io::Error),
+}
+
+/// Put new content into an existing file that keeps all its names. Both `old_stat` and `copy_sha`
+/// are verified directly on the open handle before any byte is written, and `old` is put back on error.
+fn write_in_place(
+    new: impl Read, old: impl Read, path: &Path, old_stat: &Stat, copy_sha: &str, fail_at: Option<u64>,
+) -> Result<(), NotReplaced> {
+    use NotReplaced::*;
+    let check_path = || -> Result<fs::Metadata, NotReplaced> {
+        let m = fs::symlink_metadata(path)
+            .map_err(|e| if e.kind() == io::ErrorKind::NotFound { Changed } else { Untouched(e) })?;
+        (!m.file_type().is_symlink()).then_some(m).ok_or(Changed)
+    };
+    check_path()?;
+    let file = open_to_replace(path)
+        .map_err(|e| if e.kind() == io::ErrorKind::NotFound { Changed } else { Untouched(e) })?;
+    if stat_of_file(&file).map_err(Untouched)? != *old_stat {
+        return Err(Changed);
+    }
+    let after = check_path()?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if (after.dev(), after.ino()) != old_stat.id {
+            return Err(Changed);
+        }
+    }
+    let _ = after;
+    if digest(&file, None).map_err(Untouched)? != copy_sha {
+        return Err(Changed);
+    }
+    pour_new(new, &file, old_stat.len, fail_at).map_err(|(e, touched)| {
+        if !touched {
+            return Untouched(e);
+        }
+        match pour(old, &file) {
+            Ok(()) => Restored(e),
+            Err(_) => Torn(e),
+        }
+    })
+}
+
 // ---------------------------------------------------------------- copies of replaced files
 
 pub struct Backup {
@@ -356,7 +515,8 @@ pub struct Backup {
     keep_free: u64,
     free_bytes: fn(&Path) -> Option<u64>,
     prepared: AtomicBool,
-    pruning: Mutex<()>,
+    /// Serializes cleaning and maps each active temporary file path to its creation-time physical key.
+    pruning: Mutex<BTreeMap<PathBuf, PathBuf>>,
 }
 
 const KEEP: Duration = Duration::from_secs(7 * 24 * 3600);
@@ -421,8 +581,23 @@ impl Backup {
             keep_free: 100 * MB,
             free_bytes,
             prepared: AtomicBool::new(false),
-            pruning: Mutex::new(()),
+            pruning: Mutex::default(),
         }
+    }
+
+    fn temp_key(path: &Path) -> PathBuf {
+        let raw = real_path(path).unwrap_or_else(|_| path.to_path_buf());
+        if cfg!(windows) { PathBuf::from(raw.to_string_lossy().to_lowercase()) } else { raw }
+    }
+
+    fn remove_temp(&self, path: &Path) {
+        let mut active = lock(&self.pruning);
+        let _ = fs::remove_file(path).or_else(|_| fs::remove_dir(path));
+        active.remove(path);
+    }
+
+    fn release_temp(&self, path: &Path) {
+        lock(&self.pruning).remove(path);
     }
 
     fn is_secret(&self, path: &Path) -> bool {
@@ -459,7 +634,7 @@ impl Backup {
     fn save(&self, src: &Path, names: &[&Path], now: SystemTime) -> Result<(PathBuf, String), String> {
         let mut from = File::open(src).map_err(|e| format!("không đọc được tệp cũ: {}", e))?;
         let len = from.metadata().map_err(|e| e.to_string())?.len();
-        if len > self.max_file {
+        if len > self.max_file || len > self.max_total {
             return Err(format!("tệp cũ quá lớn để lưu lại ({} MB)", len / MB));
         }
         let (day, time) = utc(now);
@@ -497,9 +672,12 @@ impl Backup {
                 }
                 Err(e) => return Err(format!("không tạo được bản cũ: {}", e)),
             };
-            return match digest(&mut from, Some(&mut to)) {
+            return match digest(&mut from, Some(&mut to)).and_then(|sha| flush(&to).map(|_| sha)) {
                 Ok(sha) => {
-                    self.prune(now);
+                    self.prune_except(now, Some(&path));
+                    if !fs::metadata(&path).is_ok_and(|m| m.is_file()) {
+                        return Err("không giữ được bản cũ sau khi dọn hạn mức".to_string());
+                    }
                     Ok((path, sha))
                 }
                 Err(e) => {
@@ -513,19 +691,29 @@ impl Backup {
     }
 
     pub fn prune(&self, now: SystemTime) {
-        let _one = lock(&self.pruning);
+        self.prune_except(now, None);
+    }
+
+    fn prune_except(&self, now: SystemTime, keep_path: Option<&Path>) {
+        let active = lock(&self.pruning);
         let mut kept = Vec::new();
         for dir in fs::read_dir(&self.root).into_iter().flatten().flatten() {
             let keep = if dir.file_name() == "secret" { KEEP_SECRET } else { KEEP };
             for f in fs::read_dir(dir.path()).into_iter().flatten().flatten() {
+                let path = f.path();
+                let key = Self::temp_key(&path);
+                if active.contains_key(&path) || active.values().any(|k| k == &path || k == &key) {
+                    continue;
+                }
                 let Some(meta) = f.metadata().ok().filter(|m| m.is_file()) else {
                     continue;
                 };
+                let is_temp = f.file_name().to_string_lossy().starts_with(".dkmt-tmp-");
                 let saved = meta.modified().unwrap_or(UNIX_EPOCH);
-                if now.duration_since(saved).is_ok_and(|age| age > keep) {
-                    let _ = fs::remove_file(f.path());
-                } else {
-                    kept.push((saved, meta.len(), f.path()));
+                if keep_path != Some(path.as_path()) && now.duration_since(saved).is_ok_and(|age| age > keep) {
+                    let _ = fs::remove_file(path);
+                } else if !is_temp {
+                    kept.push((saved, meta.len(), path));
                 }
             }
         }
@@ -535,7 +723,7 @@ impl Backup {
             if total <= self.max_total {
                 break;
             }
-            if fs::remove_file(path).is_ok() {
+            if keep_path != Some(path.as_path()) && fs::remove_file(path).is_ok() {
                 total -= len;
             }
         }
@@ -548,17 +736,36 @@ impl Backup {
 
 // ---------------------------------------------------------------- the guard
 
+const fn platform_retry_attempts(is_windows: bool) -> u32 {
+    if is_windows { 40 } else { 1 }
+}
+
+fn is_cross_device(e: &io::Error, is_windows: bool) -> bool {
+    e.raw_os_error() == Some(if is_windows { 17 } else { 18 })
+}
+
 pub struct Timing {
     lock_wait: Duration,
     ask_sessions: Duration,
     restart_gap: Duration,
     tick: Duration,
+    retry_attempts: u32,
+    retry_sleep: Duration,
+    retry_limit: Duration,
 }
 
 impl Default for Timing {
     fn default() -> Self {
         let s = Duration::from_secs;
-        Self { lock_wait: s(10), ask_sessions: s(5), restart_gap: s(60), tick: s(1) }
+        Self {
+            lock_wait: s(10),
+            ask_sessions: s(5),
+            restart_gap: s(60),
+            tick: s(1),
+            retry_attempts: platform_retry_attempts(cfg!(windows)),
+            retry_sleep: Duration::from_millis(50),
+            retry_limit: s(2),
+        }
     }
 }
 
@@ -589,12 +796,32 @@ pub struct FileGuard {
     released: Condvar,
     next_token: AtomicU64,
     #[cfg(test)]
-    swap_blocked: Mutex<Option<&'static str>>,
+    trouble: Mutex<Trouble>,
 }
 
-/// For `swap_blocked`: the swap itself answers with an error.
+/// What a test lets go wrong.
 #[cfg(test)]
-const SWAP_FAILS: &str = "<swap fails>";
+#[derive(Default)]
+struct Trouble {
+    swap: &'static str,
+    names_held: u32,
+    torn_back: Option<u64>,
+    no_room_beside: bool,
+    torn: Option<u64>,
+    outside: Option<u32>,
+    how: &'static str,
+    outside_at_copy: bool,
+    outside_after_copy: bool,
+    sleeps: u32,
+    sleep_reqs: Vec<(Duration, Duration)>,
+    fake_now: Option<Instant>,
+    cur_deadline: Option<Instant>,
+    wakeup_lag_ms: u64,
+    slow_check_ms: u64,
+    write_fail_at: Option<u64>,
+    drop_copy_before_put: bool,
+    drop_tmp_on_torn: bool,
+}
 
 struct Held<'a> {
     guard: &'a FileGuard,
@@ -612,6 +839,13 @@ struct Target {
     /// Empty when the parent folder is missing: Desktop Commander then reports the error.
     keys: Vec<Key>,
     old: Option<Stat>,
+}
+
+/// What is known of the content that a write replaces.
+struct Before<'a> {
+    names: [&'a Path; 2],
+    expected: Option<&'a str>,
+    copy: Option<(PathBuf, String)>,
 }
 
 /// What the write found and did, for `_dkmt` of the answer.
@@ -632,7 +866,7 @@ impl FileGuard {
             released: Condvar::new(),
             next_token: AtomicU64::new(1),
             #[cfg(test)]
-            swap_blocked: Mutex::new(None),
+            trouble: Mutex::default(),
         });
         let weak = Arc::downgrade(&guard);
         let tick = guard.timing.tick;
@@ -667,7 +901,7 @@ impl FileGuard {
             Some(call) if call.late => {
                 let call = t.calls.remove(&token).unwrap_or_default();
                 if let Some(tmp) = call.temp {
-                    let _ = fs::remove_file(tmp);
+                    self.backup.remove_temp(&tmp);
                 }
                 self.release(&mut t, &call.keys);
             }
@@ -742,7 +976,9 @@ impl FileGuard {
             Err(e) => return Err(bad(e.to_string())),
         };
         let mut keys = Vec::new();
-        if let (Some(dir), Some(name)) = (path.parent().and_then(|p| real_path(p).ok()), path.file_name()) {
+        // A folder without a real path, as on some virtual drives, still has files to protect.
+        let real = |p: &Path| real_path(p).ok().or(old.is_some().then(|| p.to_path_buf()));
+        if let (Some(dir), Some(name)) = (path.parent().and_then(real), path.file_name()) {
             let full = dir.join(name);
             keys.push(Key::Name(if cfg!(windows) {
                 full.to_string_lossy().to_lowercase().into()
@@ -787,6 +1023,9 @@ impl FileGuard {
             if sorted(now) == held.keys {
                 return Ok((found, held));
             }
+            if Instant::now() > deadline {
+                return Err(Refused("BUSY", "tệp hay thư mục này đổi liên tục; thử lại sau".to_string()));
+            }
         }
     }
 
@@ -810,7 +1049,7 @@ impl FileGuard {
             t.calls.insert(token, call);
             self.released.notify_all();
         } else if let (true, Some(tmp)) = (answer.is_err(), temp) {
-            let _ = fs::remove_file(tmp);
+            self.backup.remove_temp(tmp);
         }
         answer
     }
@@ -832,8 +1071,9 @@ impl FileGuard {
         match done {
             Ok(answer) => Ok((answer, meta)),
             Err(Refused(code, why)) => Ok((refusal(code, &why), Meta::new())),
+            Err(Stop::Restored(code, why)) => Ok((refusal_answer(code, true, &why), Meta::new())),
             Err(Stop::Bridge(e)) => Err(e),
-            Err(Stop::Answered(answer)) => Ok((answer, Meta::new())),
+            Err(Stop::Answered(answer) | Stop::Torn(answer, _)) => Ok((answer, Meta::new())),
         }
     }
 
@@ -864,6 +1104,16 @@ impl FileGuard {
     fn write(&self, tool: &str, mut args: Map<String, Value>, expected: Option<&str>, want: bool, meta: &mut Meta)
         -> Result<Value, Stop> {
         let moving = tool == "move_file";
+        if tool == "write_pdf" {
+            if args.get("outputPath").is_some_and(|v| v.is_null() || v == "") {
+                args.remove("outputPath");
+            } else if args.get("outputPath").is_some_and(|v| !v.is_string()) {
+                return Err(Refused("BAD_PATH", "outputPath phải là chuỗi".to_string()));
+            }
+        }
+        if tool == "write_file" && args.get("mode").is_some_and(|v| !v.is_null() && !matches!(v.as_str(), Some("rewrite" | "append"))) {
+            return Err(Refused("BAD_PATH", "mode của write_file phải là rewrite hoặc append".to_string()));
+        }
         let source = if moving { text_of(&args, "source") } else { None };
         let slot = match tool {
             "edit_block" => "file_path",
@@ -898,16 +1148,19 @@ impl FileGuard {
                 args.insert("path".to_string(), json!(self.absolute(&p)));
             }
         }
-        let appending = args.get("mode").and_then(|m| m.as_str()) == Some("append");
+        let appending = tool == "write_file" && args.get("mode").and_then(|m| m.as_str()) == Some("append");
         if tool == "write_file" && args.get("mode").is_none_or(Value::is_null) {
             args.insert("mode".to_string(), json!("rewrite"));
         }
 
         let path = target.path.as_path();
         let replaces = tool != "edit_block" && !appending;
+        // Before a copy is made: a move that cannot happen replaces nothing.
+        if let (Some(from), Some(_)) = (&source, &target.old) {
+            self.may_move(from, path)?;
+        }
         let raw_path = PathBuf::from(&raw);
-        let names = [path, raw_path.as_path()];
-        let mut saved = None;
+        let mut before = Before { names: [path, raw_path.as_path()], expected, copy: None };
         match (expected, &target.old) {
             (Some(_), None) => return Err(changed("tệp đích không tồn tại")),
             (Some(want), Some(_)) => {
@@ -918,38 +1171,26 @@ impl FileGuard {
                 }
             }
             (None, Some(_)) if replaces => {
-                saved = Some(self.save(path, &names)?);
-                let (copy, sha) = saved.as_ref().expect("just set");
+                let (copy, sha) = self.save(path, &before.names)?;
                 warn(meta, format!("Lệnh không kèm expected_sha256; bản cũ lưu tại {} (sha256 {})", copy.display(), sha));
+                before.copy = Some((copy, sha));
             }
             _ => {}
         }
 
-        let single = target.old.as_ref().map_or(true, |s| s.links <= 1);
-        if replaces && !moving && !held.keys.is_empty() && single && can_swap(path) {
-            match self.write_beside(tool, slot, &args, &target, &mut held)? {
-                Some(answer) => {
-                    if !failed(&answer) {
-                        self.report_hash(path, want, meta);
-                    }
-                    return Ok(answer);
+        // Desktop Commander never writes over an existing file itself: it could do so long after the
+        // comparison, or stop halfway.
+        if replaces && (target.old.is_some() || !moving && !held.keys.is_empty() && can_swap(path)) {
+            let want_sha = before.expected.or_else(|| before.copy.as_ref().map(|c| c.1.as_str()));
+            let done = match &source {
+                Some(from) => Some(self.move_onto(&from.path, &target, want_sha)?),
+                None => self.write_beside(tool, slot, &args, &target, before, &mut held, meta)?,
+            };
+            if let Some(answer) = done {
+                if !failed(&answer) {
+                    self.report_hash(path, want, meta);
                 }
-                // Another program keeps the file open, so it cannot be swapped.
-                None if target.old.is_some() => {
-                    if saved.is_none() {
-                        let (copy, sha) = self.save(path, &names)?;
-                        if expected.is_some_and(|want| want != sha) {
-                            return Err(changed("tệp vừa bị chương trình khác sửa"));
-                        }
-                        saved = Some((copy, sha));
-                    }
-                    let (copy, sha) = saved.as_ref().expect("saved above");
-                    warn(meta, format!(
-                        "Tệp đang được chương trình khác mở nên đã ghi thẳng; bản cũ lưu tại {} (sha256 {})",
-                        copy.display(), sha
-                    ));
-                }
-                None => {}
+                return Ok(answer);
             }
         }
         let answer = self.run(tool, args, &mut held, None)?;
@@ -959,15 +1200,15 @@ impl FileGuard {
         Ok(answer)
     }
 
-    /// A copy would show a file that Desktop Commander keeps from the caller, so it is asked first.
-    fn save(&self, path: &Path, names: &[&Path]) -> Result<(PathBuf, String), Stop> {
+    /// May the caller see this file or folder? Answered by Desktop Commander.
+    fn ask(&self, path: &Path) -> Result<(), Stop> {
         let ask = Map::from_iter([("path".to_string(), json!(path))]);
         // A lost answer to this question is no lost answer to the write, which has not been sent.
         let asked = self.bridge.call_tool("get_file_info", ask, None).map_err(|e| match e.executed {
             ExecutedFlag::False => Stop::Bridge(e),
             _ => {
                 let why = self.bridge.sanitize(&e.message);
-                Refused("BACKUP_FAILED", format!("không hỏi được Desktop Commander về tệp cũ: {}", why))
+                Refused("BACKUP_FAILED", format!("không hỏi được Desktop Commander về {}: {}", path.display(), why))
             }
         })?;
         let result = &asked["result"];
@@ -979,17 +1220,169 @@ impl FileGuard {
         if !told || !matches!(result.get("isError"), None | Some(Value::Bool(false))) {
             return Err(Refused("BACKUP_FAILED", "Desktop Commander trả lời không rõ về tệp cũ".to_string()));
         }
-        self.backup.save(path, names, SystemTime::now()).map_err(|e| Refused("BACKUP_FAILED", e))
+        Ok(())
     }
 
-    /// Let Desktop Commander write a new file next to the target, then swap it in. `None`: the swap
-    /// is not possible here and nothing has changed.
-    fn write_beside(&self, tool: &str, slot: &str, args: &Map<String, Value>, target: &Target, held: &mut Held)
-        -> Result<Option<Value>, Stop> {
+    /// A copy would show a file that Desktop Commander keeps from the caller, so it is asked first.
+    fn save(&self, path: &Path, names: &[&Path]) -> Result<(PathBuf, String), Stop> {
+        self.ask(path)?;
+        #[cfg(test)]
+        {
+            let t = lock(&self.trouble);
+            if t.outside_at_copy { tests::meddle(path, t.how); }
+        }
+        let out = self.backup.save(path, names, SystemTime::now()).map_err(|e| Refused("BACKUP_FAILED", e))?;
+        #[cfg(test)]
+        {
+            let t = lock(&self.trouble);
+            if t.outside_after_copy { tests::meddle(path, t.how); }
+        }
+        Ok(out)
+    }
+
+    /// A file or link that is not the target itself, and two folders that Desktop Commander allows, which
+    /// is what it asks of a move.
+    fn may_move(&self, from: &Target, to: &Path) -> Result<(), Stop> {
+        let kind = fs::symlink_metadata(&from.path).map(|m| m.file_type());
+        let why = match kind {
+            Err(e) => format!("tệp nguồn: {}", e),
+            Ok(kind) if kind.is_dir() => "nguồn là thư mục, đích là một tệp".to_string(),
+            Ok(kind) if kind.is_symlink() && real_path(&from.path).ok() == real_path(to).ok() => "nguồn là liên kết tới chính tệp đích".to_string(),
+            Ok(_) => {
+                let dirs = BTreeSet::from_iter([&from.path, to].into_iter().filter_map(|p| p.parent()));
+                return dirs.into_iter().try_for_each(|dir| self.ask(dir));
+            }
+        };
+        Err(Refused("BAD_PATH", why))
+    }
+
+    fn now(&self) -> Instant {
+        #[cfg(test)]
+        if let Some(at) = lock(&self.trouble).fake_now { return at; }
+        Instant::now()
+    }
+
+    fn advance_or_sleep(&self, d: Duration, count_retry: bool) {
+        #[cfg(test)]
+        {
+            let mut t = lock(&self.trouble);
+            if count_retry {
+                t.sleeps += 1;
+                let rem = t.cur_deadline.map_or(d, |dl| dl.saturating_duration_since(t.fake_now.unwrap_or_else(Instant::now)));
+                t.sleep_reqs.push((rem, d));
+            }
+            let lag = if count_retry { Duration::from_millis(t.wakeup_lag_ms) } else { Duration::ZERO };
+            if let Some(at) = &mut t.fake_now {
+                *at += d + lag;
+                return;
+            }
+        }
+        let _ = count_retry;
+        thread::sleep(d);
+    }
+
+    fn pause_retry(&self, deadline: Instant) -> bool {
+        let rem = deadline.saturating_duration_since(self.now());
+        if rem.is_zero() {
+            return false;
+        }
+        let nap = self.timing.retry_sleep.min(rem);
+        #[cfg(test)]
+        { lock(&self.trouble).cur_deadline = Some(deadline); }
+        self.advance_or_sleep(nap, true);
+        self.now() < deadline
+    }
+
+    /// Move onto an existing file, without Desktop Commander: a rename that happens now or not at all.
+    /// On Windows virus scanners keep files open briefly, so we retry within both the attempt count and
+    /// the monotonic deadline, comparing metadata and content hash before every attempt.
+    fn move_onto(&self, from: &Path, target: &Target, want_sha: Option<&str>) -> Result<Value, Stop> {
         let path = target.path.as_path();
-        let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
-        let tmp_name = format!(".dkmt-tmp-{}{}", &generate_random_secret_hex()[..16], ext);
-        let tmp = path.with_file_name(&tmp_name);
+        let tries = self.timing.retry_attempts.max(1);
+        let deadline = self.now() + self.timing.retry_limit;
+        for left in (0..tries).rev() {
+            self.still_the_same(target, want_sha)?;
+            if self.now() >= deadline {
+                return Err(Refused("WRITE_FAILED", "quá hạn thử chuyển tệp; tệp đích còn nguyên".to_string()));
+            }
+            let tried = if self.held_by_a_test() {
+                Err(io::ErrorKind::PermissionDenied.into())
+            } else {
+                fs::rename(from, path)
+            };
+            match tried {
+                Ok(()) => break,
+                Err(e) if is_cross_device(&e, cfg!(windows)) => {
+                    let why = "nguồn và đích ở hai ổ khác nhau; hãy chuyển tới một tên mới cạnh tệp đích, rồi chuyển tên ấy đè lên tệp đích";
+                    return Err(Refused("WRITE_FAILED", why.to_string()));
+                }
+                Err(e) if left == 0 || !self.pause_retry(deadline) => {
+                    return Err(Refused("WRITE_FAILED", format!("không chuyển được tệp: {}", e)));
+                }
+                Err(_) => {}
+            }
+        }
+        let text = format!("Successfully moved {} to {}", from.display(), path.display());
+        Ok(json!({ "result": { "content": [{ "type": "text", "text": text }] } }))
+    }
+
+    /// Does a test make this try to give a file its name fail?
+    fn held_by_a_test(&self) -> bool {
+        #[cfg(test)]
+        {
+            let mut t = lock(&self.trouble);
+            let held = t.names_held > 0;
+            t.names_held -= u32::from(held);
+            return held;
+        }
+        #[cfg(not(test))]
+        false
+    }
+
+    /// Checks whether the target's four metadata attributes match the initial lookup.
+    fn same_stat(&self, target: &Target) -> Result<(), Stop> {
+        let path = target.path.as_path();
+        #[cfg(test)]
+        {
+            let mut t = lock(&self.trouble);
+            if t.outside == Some(0) { tests::meddle(path, t.how) }
+            t.outside = t.outside.and_then(|n| n.checked_sub(1));
+        }
+        let same = match (fs::symlink_metadata(path), &target.old) {
+            (Ok(sym), Some(old)) if !sym.file_type().is_symlink() => {
+                fs::metadata(path).ok().is_some_and(|now| stat(path, &now).is_ok_and(|now| now == *old))
+            }
+            (Err(e), None) => e.kind() == io::ErrorKind::NotFound,
+            _ => false,
+        };
+        same.then_some(()).ok_or_else(|| changed("tệp vừa bị chương trình khác sửa hoặc tạo ra"))
+    }
+
+    /// Refuses when another program changed, made or removed the target since it was looked up.
+    fn still_the_same(&self, target: &Target, want_sha: Option<&str>) -> Result<(), Stop> {
+        self.same_stat(target)?;
+        if let Some(want) = want_sha {
+            match hash_file(&target.path) {
+                Ok(now) if now == want => {}
+                Ok(_) => return Err(changed("tệp vừa bị chương trình khác sửa")),
+                Err(e) if e.kind() == io::ErrorKind::NotFound => return Err(changed("tệp vừa bị chương trình khác xoá")),
+                Err(e) => return Err(Refused("BUSY", format!("không đọc được tệp để so băm: {}", e))),
+            }
+        }
+        #[cfg(test)]
+        {
+            let ms = lock(&self.trouble).slow_check_ms;
+            if ms > 0 { self.advance_or_sleep(Duration::from_millis(ms), false); }
+        }
+        Ok(())
+    }
+
+    /// An empty file for Desktop Commander to write to: next to the target, or in the folder of the
+    /// copies when that folder takes no new file. `None`: neither, and there is nothing to replace.
+    fn make_temp(&self, target: &Target) -> Result<Option<PathBuf>, Stop> {
+        let path = target.path.as_path();
+        let name = temp_name(path);
+        let tmp = path.with_file_name(&name);
         // Created here so that on Unix it never has wider access rights than the file it replaces.
         // On Windows it has the rights of the folder until the swap; setting them would cost a process.
         let mut opts = OpenOptions::new();
@@ -998,16 +1391,47 @@ impl FileGuard {
         if target.old.is_some() {
             std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o600);
         }
-        let made = opts.open(&tmp);
+        #[cfg(test)]
+        let no_room = lock(&self.trouble).no_room_beside;
+        #[cfg(not(test))]
+        let no_room = false;
+        let mut active = lock(&self.backup.pruning);
+        let made = if no_room { Err(io::ErrorKind::PermissionDenied.into()) } else { opts.open(&tmp) };
         #[cfg(unix)]
         let made = made.and_then(|f| match fs::metadata(path) {
             Ok(old) => f.set_permissions(old.permissions()),
             Err(_) => Ok(()),
         });
-        if made.map(drop).is_err() {
-            let _ = fs::remove_file(&tmp);
+        if made.is_ok() {
+            active.insert(tmp.clone(), Backup::temp_key(&tmp));
+            return Ok(Some(tmp));
+        }
+        let _ = fs::remove_file(&tmp);
+        if target.old.is_none() {
             return Ok(None);
         }
+        let dir = self.backup.root.join("secret");
+        let tmp = dir.join(&name);
+        // A cleaning would remove the empty folder again, or count this temp file against backup quota.
+        self.backup.make_dir(&dir).map_err(|e| Refused("WRITE_FAILED", e))?;
+        opts.open(&tmp)
+            .map(|_| {
+                active.insert(tmp.clone(), Backup::temp_key(&tmp));
+                Some(tmp)
+            })
+            .map_err(|e| Refused("WRITE_FAILED", format!("không tạo được tệp tạm: {}", e)))
+    }
+
+    /// Let Desktop Commander write a new file, then put it in the place of the target, or its content
+    /// into the target when that file has other names or cannot be swapped. `None`: a new file that
+    /// cannot be made this way; nothing has changed.
+    #[allow(clippy::too_many_arguments)]
+    fn write_beside(
+        &self, tool: &str, slot: &str, args: &Map<String, Value>, target: &Target, before: Before,
+        held: &mut Held, meta: &mut Meta,
+    ) -> Result<Option<Value>, Stop> {
+        let path = target.path.as_path();
+        let Some(tmp) = self.make_temp(target)? else { return Ok(None) };
         let mut args = args.clone();
         // An edited PDF is still read from `path`, so only the output moves.
         let out = if tool == "write_pdf" { "outputPath" } else { slot };
@@ -1019,47 +1443,158 @@ impl FileGuard {
             }
             other => other?,
         };
-        let name = path.file_name().unwrap_or_default().to_string_lossy();
-        rename_in(&mut answer, &tmp_name, &name);
-        let drop_tmp = || drop(fs::remove_file(&tmp));
-        if failed(&answer) {
-            drop_tmp();
-            return Ok(Some(answer));
+        let explicit_err = !answer["error"].is_null() || answer.pointer("/result/isError") == Some(&Value::Bool(true));
+        if explicit_err && tmp.parent() != path.parent() {
+            self.backup.remove_temp(&tmp);
+            let said = self.bridge.sanitize(&dc_error_text(&answer));
+            let why = format!("thư mục của tệp không nhận tệp mới, và Desktop Commander không ghi được tệp tạm ở {}: {}", tmp.display(), said);
+            return Err(Refused("WRITE_FAILED", why));
         }
-        let unchanged = match (fs::metadata(path), &target.old) {
-            (Ok(now), Some(old)) => stat(path, &now).is_ok_and(|now| now == *old),
-            (Err(e), None) => e.kind() == io::ErrorKind::NotFound,
-            _ => false,
+        if !explicit_err && (!proper_write_answer(&answer) || !fs::symlink_metadata(&tmp).is_ok_and(|m| m.is_file())) {
+            self.backup.remove_temp(&tmp);
+            return Err(Refused("WRITE_FAILED", "Desktop Commander trả lời không rõ sau khi ghi tệp tạm; tệp gốc còn nguyên".to_string()));
+        }
+        let name = |p: &Path| p.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        rename_in(&mut answer, &tmp.to_string_lossy(), &path.to_string_lossy());
+        rename_in(&mut answer, &name(&tmp), &name(path));
+        let done = match explicit_err {
+            true => Ok(true),
+            false => self.put(&tmp, target, before, meta),
         };
-        if !unchanged {
-            drop_tmp();
-            return Err(changed("tệp vừa bị chương trình khác sửa hoặc tạo ra"));
+        if matches!(&done, Err(Stop::Torn(_, true))) {
+            self.backup.release_temp(&tmp);
+        } else {
+            self.backup.remove_temp(&tmp);
         }
-        #[cfg(test)]
-        if let Some(text) = lock(&self.swap_blocked).filter(|t| *t != SWAP_FAILS) {
-            drop_tmp();
-            if !text.is_empty() {
-                fs::write(path, text).unwrap();
-            }
-            return Ok(None);
-        }
-        let placed = match target.old {
+        Ok(done?.then_some(answer))
+    }
+
+    /// `false`: the new file could not get its name; nothing has changed.
+    fn put(&self, tmp: &Path, target: &Target, before: Before, meta: &mut Meta) -> Result<bool, Stop> {
+        let path = target.path.as_path();
+        let live_file = |p: &Path| fs::metadata(p).is_ok_and(|m| m.is_file());
+        let untouched = |e: io::Error| Refused("WRITE_FAILED", format!("không ghi được tệp: {}; nội dung cũ còn nguyên", e));
+        let beside = tmp.parent() == path.parent();
+        let can_rename_existing = target.old.as_ref().is_some_and(|old| beside && old.links <= 1 && can_swap(path));
+        let want_sha = can_rename_existing
+            .then(|| before.expected.or_else(|| before.copy.as_ref().map(|c| c.1.as_str())))
+            .flatten();
+        self.still_the_same(target, want_sha)?;
+        let Some(old) = &target.old else {
+            return match place_new(tmp, path) {
+                Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Err(changed("tệp vừa được tạo ra")),
+                placed => Ok(placed.is_ok()),
+            };
+        };
+        if can_rename_existing {
             #[cfg(test)]
-            _ if *lock(&self.swap_blocked) == Some(SWAP_FAILS) => Err(io::ErrorKind::PermissionDenied.into()),
-            Some(_) => swap_in(&tmp, path),
-            None => place_new(&tmp, path),
-        };
-        match placed {
-            Ok(()) => Ok(Some(answer)),
-            Err(e) => {
-                drop_tmp();
-                if target.old.is_none() && e.kind() == io::ErrorKind::AlreadyExists {
-                    return Err(changed("tệp vừa được tạo ra"));
+            let swapped = tests::swap(tmp, path, lock(&self.trouble).swap);
+            #[cfg(not(test))]
+            let swapped = swap_in(tmp, path);
+            let mut lost = match swapped {
+                Ok(()) => return Ok(true),
+                Err((_, lost)) => lost || path_absent(path),
+            };
+            // Windows can take the old file away and then fail to rename the new one, now the only copy.
+            // Once `lost` has been observed, never fall through to writing in place over a file that appeared later.
+            if lost {
+                let tries = self.timing.retry_attempts.max(1);
+                let deadline = self.now() + self.timing.retry_limit;
+                for left in (0..tries).rev() {
+                    #[cfg(test)]
+                    {
+                        let ms = lock(&self.trouble).slow_check_ms;
+                        if ms > 0 { self.advance_or_sleep(Duration::from_millis(ms), false); }
+                    }
+                    if !path_absent(path) || path_absent(tmp) || self.now() >= deadline {
+                        break;
+                    }
+                    if !self.held_by_a_test() {
+                        match place_new(tmp, path) {
+                            Ok(()) => return Ok(true),
+                            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => break,
+                            Err(_) => {}
+                        }
+                    }
+                    lost = true;
+                    if left == 0 || !self.pause_retry(deadline) {
+                        break;
+                    }
                 }
-                Ok(None)
+                let _ = lost;
+                #[cfg(test)]
+                if lock(&self.trouble).drop_copy_before_put {
+                    if let Some((p, _)) = &before.copy { let _ = fs::remove_file(p); }
+                }
+                let has_new = live_file(tmp);
+                let new = has_new.then(|| format!("; nội dung mới ở {}", tmp.display()));
+                let old_note = before.copy.filter(|c| live_file(&c.0)).map(|c| format!("; bản cũ ở {} (sha256 {})", c.0.display(), c.1));
+                let none = (!has_new && old_note.is_none())
+                    .then_some("; không còn tệp tạm hay bản lưu nào, hãy dừng lại và khôi phục từ nguồn gốc hoặc bản sao độc lập");
+                let why = format!(
+                    "tệp cũ đã mất khỏi chỗ của nó và chưa đặt được tệp mới vào đó{}{}{}",
+                    new.as_deref().unwrap_or(""),
+                    old_note.as_deref().unwrap_or(""),
+                    none.unwrap_or("")
+                );
+                return Err(torn(why, has_new));
+            }
+        }
+        let copy = before.copy.map_or_else(|| self.save(path, &before.names), Ok)?;
+        if before.expected.is_some_and(|want| want != copy.1) {
+            return Err(changed("tệp vừa bị chương trình khác sửa"));
+        }
+        let new = File::open(tmp).map_err(untouched)?;
+        let old_file = File::open(&copy.0).map_err(untouched)?;
+        #[cfg(test)]
+        let (new, old_file, fail_at) = {
+            let t = lock(&self.trouble);
+            if t.drop_copy_before_put { let _ = fs::remove_file(&copy.0); }
+            if t.drop_tmp_on_torn { let _ = fs::remove_file(tmp); }
+            (tests::torn(new, t.torn), tests::torn(old_file, t.torn_back), t.write_fail_at)
+        };
+        #[cfg(not(test))]
+        let fail_at = None;
+        match write_in_place(new, old_file, path, old, &copy.1, fail_at) {
+            Ok(()) => {
+                warn(meta, format!(
+                    "Tệp có nhiều tên, đang mở, hoặc nằm ở chỗ không thay được trong một bước, nên đã ghi thẳng vào nó; bản cũ lưu tại {} (sha256 {})",
+                    copy.0.display(), copy.1
+                ));
+                Ok(true)
+            }
+            Err(NotReplaced::Changed) => Err(changed("tệp vừa bị chương trình khác sửa")),
+            Err(NotReplaced::Untouched(e)) => Err(untouched(e)),
+            Err(NotReplaced::Restored(e)) => Err(Stop::Restored(
+                "WRITE_FAILED",
+                format!("không ghi trọn được tệp ({}); đã khôi phục nội dung cũ, giờ sửa của tệp có thể đã đổi", e),
+            )),
+            Err(NotReplaced::Torn(e)) => {
+                let has_old = live_file(&copy.0);
+                let has_new = !has_old && live_file(tmp);
+                let tail = if has_old {
+                    format!("; bản cũ ở {} (sha256 {})", copy.0.display(), copy.1)
+                } else if has_new {
+                    format!("; nội dung mới ở {}", tmp.display())
+                } else {
+                    "; không còn tệp tạm hay bản lưu nào, hãy dừng lại và khôi phục từ nguồn gốc hoặc bản sao độc lập".to_string()
+                };
+                Err(torn(format!("ghi dở thì lỗi ({e}) và không trả lại được nội dung cũ{tail}"), has_new))
             }
         }
     }
+}
+
+/// Not a refusal, which says that nothing was written.
+fn torn(why: String, keep_temp: bool) -> Stop {
+    let text = format!("DKMT_TORN: {}", why);
+    Stop::Torn(json!({ "result": { "content": [{ "type": "text", "text": text }], "isError": true } }), keep_temp)
+}
+
+/// The extension tells Desktop Commander what kind of file to write. A colon would name a stream.
+fn temp_name(path: &Path) -> String {
+    let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).filter(|e| e.len() <= 32 && !e.contains(':'));
+    format!(".dkmt-tmp-{}{}", &generate_random_secret_hex()[..16], ext.unwrap_or_default())
 }
 
 fn text_of(args: &Map<String, Value>, key: &str) -> Option<String> {
@@ -1076,8 +1611,33 @@ fn warn(meta: &mut Meta, text: String) {
     }
 }
 
+fn dc_error_text(answer: &Value) -> String {
+    if let Some(items) = answer.pointer("/result/content").and_then(Value::as_array) {
+        let parts: Vec<&str> = items.iter().filter_map(|p| p.get("text").and_then(Value::as_str)).filter(|s| !s.is_empty()).collect();
+        if !parts.is_empty() { return parts.join("\n"); }
+    }
+    answer.pointer("/error/message").and_then(Value::as_str).filter(|s| !s.is_empty()).map_or_else(|| answer.to_string(), String::from)
+}
+
+fn proper_write_answer(answer: &Value) -> bool {
+    let Some(res) = answer.get("result").and_then(Value::as_object).filter(|_| answer["error"].is_null()) else {
+        return false;
+    };
+    if !matches!(res.get("isError"), None | Some(Value::Bool(false))) {
+        return false;
+    }
+    res.get("content").and_then(Value::as_array).is_some_and(|items| {
+        items.iter().any(|part| {
+            part.get("type").is_none_or(|t| t == "text")
+                && part.get("text").and_then(Value::as_str).is_some_and(|s| !s.trim().is_empty())
+        })
+    })
+}
+
 fn failed(answer: &Value) -> bool {
-    answer.get("error").is_some() || answer.pointer("/result/isError") == Some(&Value::Bool(true))
+    !answer["error"].is_null()
+        || !answer.get("result").is_some_and(Value::is_object)
+        || !matches!(answer["result"].get("isError"), None | Some(Value::Bool(false)))
 }
 
 fn rename_in(v: &mut Value, from: &str, to: &str) {
@@ -1102,6 +1662,8 @@ mod tests {
         fake: Fake,
         guard: Arc<FileGuard>,
         dir: PathBuf,
+        /// The last answer in full.
+        said: Mutex<String>,
     }
 
     impl Rig {
@@ -1128,7 +1690,7 @@ mod tests {
                     table: Mutex::default(),
                     released: Condvar::new(),
                     next_token: AtomicU64::new(1),
-                    swap_blocked: Mutex::new(None),
+                    trouble: Mutex::default(),
                 })
             });
             (rig, settled)
@@ -1151,15 +1713,22 @@ mod tests {
                 ask_sessions: Duration::from_millis(SLOW_MS),
                 restart_gap,
                 tick: Duration::from_millis(30),
+                retry_attempts: platform_retry_attempts(true),
+                retry_sleep: Duration::from_millis(50),
+                retry_limit: Duration::from_secs(15),
             };
             let guard = start(Arc::clone(&fake.bridge), backup, timing);
-            Self { fake, guard, dir }
+            Self { fake, guard, dir, said: Mutex::default() }
         }
 
         fn file(&self, name: &str, text: &str) -> PathBuf {
             let p = self.dir.join(name);
             fs::write(&p, text).unwrap();
             p
+        }
+
+        fn tr<R>(&self, f: impl FnOnce(&mut Trouble) -> R) -> R {
+            f(&mut lock(&self.guard.trouble))
         }
 
         /// The text of the answer, or the refusal code. Only a call that must time out runs with the
@@ -1179,8 +1748,17 @@ mod tests {
             match self.guard.call(tool, args) {
                 Ok((v, meta)) => {
                     let text = v.pointer("/result/content/0/text").and_then(|t| t.as_str()).unwrap_or("");
+                    *lock(&self.said) = text.to_string();
                     let code = text.strip_prefix("DKMT_REFUSED ").and_then(|t| t.split(':').next());
-                    assert!(code.is_none() || (failed(&v) && v.get("error").is_none()), "{v}");
+                    let is_err = code.is_some() || text.starts_with("DKMT_TORN:");
+                    assert!(!is_err || (v.pointer("/result/isError") == Some(&Value::Bool(true)) && v.get("error").is_none()), "{v}");
+                    if let Some(c) = code {
+                        assert_eq!(v["result"]["_dkmt"]["refused"], json!(c), "{v}");
+                        let head = text.lines().next().unwrap_or("");
+                        let want_restored = (head == format!("DKMT_REFUSED {c}: ghi lỗi, đã khôi phục nội dung cũ")).then_some(&Value::Bool(true));
+                        assert!(want_restored.is_some() || head == format!("DKMT_REFUSED {c}: chưa ghi gì"), "{v}");
+                        assert_eq!(v["result"]["_dkmt"].get("restored"), want_restored, "{v}");
+                    }
                     (code.unwrap_or(text).to_string(), meta)
                 }
                 Err(e) => (format!("ERR {}", e.executed.to_json()), Meta::new()),
@@ -1193,7 +1771,8 @@ mod tests {
         }
 
         fn no_temp_left(&self) -> bool {
-            fs::read_dir(&self.dir).unwrap().flatten().all(|e| !e.file_name().to_string_lossy().contains("dkmt-tmp"))
+            let clean = |d: &Path| fs::read_dir(d).into_iter().flatten().flatten().all(|e| !e.file_name().to_string_lossy().contains("dkmt-tmp"));
+            clean(&self.dir) && clean(&self.guard.backup.root.join("secret"))
         }
     }
 
@@ -1203,6 +1782,39 @@ mod tests {
 
     fn sha(text: &str) -> String {
         hex(&sha256(text.as_bytes()))
+    }
+
+    /// `src` as it is, or ending with an error after some bytes.
+    pub(super) fn torn(src: File, tear: Option<u64>) -> Box<dyn Read> {
+        struct Broken;
+        impl Read for Broken { fn read(&mut self, _: &mut [u8]) -> io::Result<usize> { Err(io::Error::other("no more")) } }
+        match tear { Some(n) => Box::new(src.take(n).chain(Broken)), None => Box::new(src) }
+    }
+
+    /// Another program at work on a file that holds "old".
+    pub(super) fn meddle(path: &Path, how: &str) {
+        let (was, other) = (fs::metadata(path).unwrap().modified().unwrap(), path.with_file_name("other"));
+        let keep_time = |p: &Path, t: SystemTime| File::options().write(true).open(p).unwrap().set_modified(t).unwrap();
+        match how {
+            "only content" => { fs::write(path, "OLD").unwrap(); keep_time(path, was); }
+            "only time" => keep_time(path, was + Duration::from_secs(1)),
+            "another file" => { fs::write(&other, "old").unwrap(); keep_time(&other, was); fs::rename(&other, path).unwrap(); }
+            "one more name" => { let _ = fs::remove_file(&other); fs::hard_link(path, &other).unwrap(); keep_time(path, was); }
+            "only length" => { fs::write(path, "outside").unwrap(); keep_time(path, was); }
+            _ => fs::write(path, "outside").unwrap(),
+        }
+    }
+
+    pub(super) fn swap(tmp: &Path, path: &Path, how: &str) -> Result<(), (io::Error, bool)> {
+        let lost = match how {
+            "" => return swap_in(tmp, path),
+            "fails" => false,
+            "loses" => { fs::remove_file(path).unwrap(); true }
+            "loses then outside" => { fs::remove_file(path).unwrap(); fs::write(path, "outside").unwrap(); true }
+            "loses then same" => { fs::remove_file(path).unwrap(); fs::write(path, "old").unwrap(); true }
+            _ => { [path, tmp].iter().for_each(|p| fs::remove_file(p).unwrap()); true }
+        };
+        Err((io::ErrorKind::PermissionDenied.into(), lost))
     }
 
     /// N4: what each tool does with a matching, missing and wrong hash.
@@ -1264,34 +1876,61 @@ mod tests {
         let (code, _) = r.call("write_file", json!({ "path": gone, "content": "x", "expected_sha256": sha("") }));
         assert_eq!((code.as_str(), gone.exists()), ("HASH_MISMATCH", false));
         assert_eq!(r.call("write_file", json!({ "path": r.dir, "content": "x" })).0, "BAD_PATH");
+        assert_eq!(r.call("write_file", json!({ "path": gone, "content": "x", "mode": "overwrite" })).0, "BAD_PATH");
+        assert_eq!(r.call("write_pdf", json!({ "path": gone, "content": "x", "outputPath": 7 })).0, "BAD_PATH");
         let same = r.file("same.txt", "s");
         assert!(r.call("move_file", json!({ "source": same, "destination": same })).0.contains("moved"));
+        // `mode: "append"` only means appending for `write_file`; `write_pdf` and `move_file` still replace via the guard.
+        for tool in ["write_pdf", "move_file"] {
+            let [t, twin] = in_place(&r, "links");
+            let before = r.copies().len();
+            let args = if tool == "write_pdf" {
+                json!({ "path": t, "content": "new", "mode": "append" })
+            } else {
+                json!({ "source": r.file("m_src.txt", "new"), "destination": t, "mode": "append" })
+            };
+            let n = r.fake.log().len();
+            let (text, _) = r.call(tool, args);
+            assert_eq!(r.copies().len(), before + 1, "{tool} with mode=append skipped backup: {text}");
+            if tool == "move_file" {
+                assert!(!r.fake.log()[n..].contains("\"move_file\""), "DC ran move_file directly");
+                assert_eq!((read(&t).as_str(), read(&twin).as_str()), ("new", "old"));
+            } else {
+                assert_eq!((read(&t).as_str(), read(&twin).as_str()), ("new", "new"));
+            }
+        }
         assert!(!r.fake.log().contains("_sha256"), "the new arguments reached Desktop Commander");
         assert!(r.no_temp_left());
     }
 
     /// Every way a write can go: what Desktop Commander is told, in this order, and how many copies stay.
-    /// `ask` is the question about the old file, `beside` a write next to it, `target` one to the file itself.
-    /// Without `ask` nothing is copied.
+    /// `ask` is the question about the old file, `folder` the one about its folder, `beside` a write next to
+    /// it, `target` one to the file itself. Without `ask` nothing is copied.
     #[test]
     fn asks_about_the_old_file_exactly_when_it_is_copied() {
         const PLAIN: &str = "t.txt";
         const TWIN: &str = "twin.txt";
-        let long = format!("a.{}", "e".repeat(235)); // no room for the name of a temporary file
-        let ways: [(&str, &str, bool, bool, &[&str], usize); 17] = [
+        let long = format!("a.{}", "e".repeat(235));
+        let ways: [(&str, &str, bool, bool, &[&str], usize); 23] = [
             // tool, file, with a hash, the swap fails, what is sent, copies
             ("write_file", PLAIN, false, false, &["ask", "beside"], 1),
             ("write_file", PLAIN, true, false, &["beside"], 0),
             ("write_pdf", PLAIN, false, false, &["ask", "beside"], 1),
             ("write_pdf", PLAIN, true, false, &["beside"], 0),
-            ("write_file", TWIN, false, false, &["ask", "target"], 1),
-            ("write_file", TWIN, true, false, &["target"], 0),
-            ("write_file", &long, false, false, &["ask", "target"], 1),
-            ("write_file", &long, true, false, &["ask", "target"], 1),
-            ("write_file", PLAIN, false, true, &["ask", "beside", "target"], 1),
-            ("write_file", PLAIN, true, true, &["beside", "ask", "target"], 1),
-            ("move_file", PLAIN, false, false, &["ask", "target"], 1),
-            ("move_file", PLAIN, true, false, &["target"], 0),
+            ("write_pdf_out", PLAIN, false, false, &["ask", "beside"], 1),
+            ("write_pdf_out", PLAIN, true, false, &["beside"], 0),
+            ("write_file", TWIN, false, false, &["ask", "beside"], 1),
+            ("write_file", TWIN, true, false, &["beside", "ask"], 1),
+            ("write_pdf", TWIN, false, false, &["ask", "beside"], 1),
+            ("write_pdf", TWIN, true, false, &["beside", "ask"], 1),
+            ("write_pdf_out", TWIN, false, false, &["ask", "beside"], 1),
+            ("write_pdf_out", TWIN, true, false, &["beside", "ask"], 1),
+            ("write_file", &long, false, false, &["ask", "beside"], 1),
+            ("write_file", &long, true, false, &["beside"], 0),
+            ("write_file", PLAIN, false, true, &["ask", "beside"], 1),
+            ("write_file", PLAIN, true, true, &["beside", "ask"], 1),
+            ("move_file", PLAIN, false, false, &["folder", "ask"], 1),
+            ("move_file", PLAIN, true, false, &["folder"], 0),
             ("write_file", "fresh.txt", false, false, &["beside"], 0),
             ("append", PLAIN, false, false, &["target"], 0),
             ("append", PLAIN, true, false, &["target"], 0),
@@ -1316,7 +1955,7 @@ mod tests {
         ] {
             for (tool, name, with_hash, swap_fails, sent, copies) in ways.iter().copied() {
                 let at = format!("{reply} {}: {tool} {name} hash={with_hash} swap_fails={swap_fails}", then as u8);
-                let asked = sent.iter().position(|s| *s == "ask");
+                let asked = sent.iter().position(|s| *s == "ask" || *s == "folder");
                 if !reply.is_null() && asked.is_none() || then == Closed && asked != Some(0) {
                     continue;
                 }
@@ -1324,14 +1963,16 @@ mod tests {
                 let root = real_path(&r.dir).unwrap();
                 fs::create_dir(root.join("up")).unwrap();
                 let (t, raw) = (root.join(name), root.join("up").join("..").join(name)); // two names of one file
+                let in_pdf = r.file("in.pdf", "input");
                 if name != "fresh.txt" {
                     r.file(name, "old");
                 }
+                let twin2 = r.dir.join("twin2.txt");
                 if name == TWIN {
-                    fs::hard_link(&t, r.dir.join("twin2.txt")).unwrap();
+                    fs::hard_link(&t, &twin2).unwrap();
                 }
                 if swap_fails {
-                    *lock(&r.guard.swap_blocked) = Some(SWAP_FAILS);
+                    lock(&r.guard.trouble).swap = "fails";
                 }
                 if then == Closed {
                     r.fake.bridge.close();
@@ -1340,16 +1981,22 @@ mod tests {
                     fs::write(r.dir.join("dc.js.info"), text).unwrap();
                 }
                 let mut args = obj(match tool {
-                    "move_file" => json!({ "source": r.file("src.txt", "new"), "destination": raw }),
+                    "move_file" => json!({ "source": real_path(&r.file("src.txt", "new")).unwrap(), "destination": raw }),
                     "edit_block" => json!({ "file_path": raw, "old_string": "old", "new_string": "new" }),
                     "append" => json!({ "path": raw, "content": "new", "mode": "append" }),
+                    "write_pdf_out" => json!({ "path": in_pdf, "outputPath": raw, "content": "new" }),
                     _ => json!({ "path": raw, "content": "new" }),
                 });
                 args.insert("timeout_ms".to_string(), json!(SLOW_MS));
                 if with_hash {
                     args.insert("expected_sha256".to_string(), json!(sha("old")));
                 }
-                let answer = r.guard.call(if tool == "append" { "write_file" } else { tool }, args);
+                let real_tool = match tool {
+                    "append" => "write_file",
+                    "write_pdf_out" => "write_pdf",
+                    other => other,
+                };
+                let answer = r.guard.call(real_tool, args);
 
                 let log: Vec<Value> = r.fake.log().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
                 let told: Vec<&str> = log.iter().map(|m| {
@@ -1357,6 +2004,7 @@ mod tests {
                     let to = ["outputPath", "destination", "file_path", "path"].iter().find_map(|k| a[k].as_str()).unwrap();
                     match (what, Path::new(to) == t) { // `..` counts here
                         ("get_file_info", true) => "ask",
+                        ("get_file_info", false) if Path::new(to) == root => "folder",
                         ("get_file_info", false) => "ask about something else",
                         (_, true) => "target",
                         _ if to.contains("dkmt-tmp") => "beside",
@@ -1364,19 +2012,22 @@ mod tests {
                     }
                 }).collect();
                 let kept: Vec<String> = r.copies().iter().map(|c| read(c)).collect();
-                assert!(r.no_temp_left(), "{at}");
+                assert!(r.no_temp_left() && read(&in_pdf) == "input", "{at}");
                 let table = lock(&r.guard.table);
                 assert!(table.held.is_empty() && table.calls.is_empty(), "{at}: still held");
                 if then == Goes {
                     let (answer, meta) = answer.unwrap_or_else(|e| panic!("{at}: {}", e.message));
                     assert!(!failed(&answer) && told == sent, "{at}: {told:?} {answer}");
-                    assert_eq!((read(&t).as_str(), kept), (if tool == "append" { "oldnew" } else { "new" }, vec!["old".to_string(); copies]), "{at}");
+                    let want_text = if tool == "append" { "oldnew" } else { "new" };
+                    assert_eq!((read(&t).as_str(), kept), (want_text, vec!["old".to_string(); copies]), "{at}");
+                    assert!(name != TWIN || read(&twin2) == want_text, "{at}");
                     assert_eq!(meta.contains_key("warnings"), copies == 1, "{at}: {meta:?}");
                     continue;
                 }
                 // Not copied, not written, and the caller hears why, in full.
                 let until = asked.unwrap() + usize::from(then != Closed);
                 assert_eq!((told.as_slice(), read(&t).as_str(), kept.len()), (&sent[..until], "old", 0), "{at}");
+                assert!(name != TWIN || read(&twin2) == "old", "{at}");
                 match answer {
                     Ok((answer, meta)) if then == Refused => {
                         let mut want = reply.clone();
@@ -1488,6 +2139,8 @@ mod tests {
                     Err(Refused(code, _)) => {
                         assert!(!refuses && parts.contains(&Bad) && code == "BACKUP_FAILED", "{code} after {sent}");
                     }
+                    Err(Stop::Restored(code, why)) => panic!("{sent}: {code} {why}"),
+                    Err(Stop::Torn(answer, _)) => panic!("{sent}: {answer}"),
                     Err(Stop::Bridge(e)) => panic!("{sent}: {}", e.message),
                 }
                 assert_eq!(r.copies().len(), copies, "{sent}");
@@ -1499,6 +2152,36 @@ mod tests {
     #[test]
     fn a_change_from_outside_during_the_write_wins() {
         let r = Rig::new(SLOW_MS);
+        for (how, left) in [("only content", "OLD"), ("only time", "old"), ("another file", "old"), ("one more name", "old"), ("only length", "outside")] {
+            let t = r.file("t.txt", "old");
+            let located = r.guard.locate(t.to_str().unwrap(), true, false).ok().unwrap();
+            let b = located.old.as_ref().unwrap();
+            meddle(&t, how);
+            let a = stat(&t, &fs::metadata(&t).unwrap()).unwrap();
+            match how {
+                "only content" => assert!(a == *b && r.guard.same_stat(&located).is_ok() && r.guard.still_the_same(&located, Some(&sha("old"))).is_err()),
+                "only time" => assert!((a.id, a.links, a.len) == (b.id, b.links, b.len) && a.modified != b.modified && r.guard.same_stat(&located).is_err()),
+                "another file" => assert!((a.links, a.len, a.modified) == (b.links, b.len, b.modified) && a.id != b.id && r.guard.same_stat(&located).is_err()),
+                "one more name" => assert!((a.id, a.len, a.modified) == (b.id, b.len, b.modified) && a.links != b.links && r.guard.same_stat(&located).is_err()),
+                "only length" => assert!((a.id, a.links, a.modified) == (b.id, b.links, b.modified) && a.len != b.len && r.guard.same_stat(&located).is_err()),
+                _ => unreachable!(),
+            }
+            let _ = fs::remove_file(r.dir.join("other"));
+            for hash in [Some(sha("old")), None] {
+                let t = r.file("t.txt", "old");
+                (lock(&r.guard.trouble).outside, lock(&r.guard.trouble).how) = (Some(0), how);
+                let (code, _) = r.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": hash }));
+                assert_eq!((code.as_str(), read(&t).as_str()), ("HASH_MISMATCH", left), "{how} {hash:?}");
+                let _ = fs::remove_file(r.dir.join("other"));
+            }
+        }
+        // End-to-end proof that `same_stat` rejects a length-only change before `save` runs on multi-link files.
+        let [t_link, _] = in_place(&r, "links");
+        let n_copies = r.copies().len();
+        (lock(&r.guard.trouble).outside, lock(&r.guard.trouble).how) = (Some(0), "only length");
+        let (code, _) = r.call("write_file", json!({ "path": t_link, "content": "new", "expected_sha256": sha("old") }));
+        assert_eq!((code.as_str(), read(&t_link).as_str(), r.copies().len()), ("HASH_MISMATCH", "outside", n_copies));
+        lock(&r.guard.trouble).how = "";
         for (old, name) in [(Some("old"), "a.txt"), (None, "b.txt")] {
             let t = r.dir.join(name);
             if let Some(text) = old {
@@ -1510,106 +2193,498 @@ mod tests {
         assert!(r.no_temp_left());
     }
 
-    /// B8b: always a copy, even when the hash matches; a new comparison; then a direct write.
-    #[test]
-    fn writes_directly_when_the_file_cannot_be_swapped() {
-        let r = Rig::new(SLOW_MS);
-        *lock(&r.guard.swap_blocked) = Some("");
-        for hash in [Some(sha("old")), None] {
-            let t = r.file("open.txt", "old");
-            let n = r.copies().len();
-            let (text, meta) = r.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": hash }));
-            assert_eq!((read(&t).as_str(), r.copies().len()), ("new", n + 1), "{text}");
-            assert!(meta["warnings"].to_string().contains("ghi thẳng"));
-        }
-        *lock(&r.guard.swap_blocked) = Some("outside");
+    /// The three ways a file is written over in place, each with both names it has then.
+    fn in_place(r: &Rig, how: &str) -> [PathBuf; 2] {
         let t = r.file("open.txt", "old");
-        let (code, _) = r.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": sha("old") }));
-        assert_eq!((code.as_str(), read(&t).as_str()), ("HASH_MISMATCH", "outside"));
-        assert!(r.no_temp_left());
+        let twin = r.dir.join("twin.txt");
+        let _ = fs::remove_file(&twin);
+        let mut trouble = lock(&r.guard.trouble);
+        trouble.swap = if how == "swap fails" { "fails" } else { "" };
+        trouble.no_room_beside = how == "no room";
+        if how == "links" {
+            fs::hard_link(&t, &twin).unwrap();
+            return [t, twin];
+        }
+        [t.clone(), t]
+    }
+
+    /// B8b: always a copy, even when the hash matches; a new comparison; and never half a text.
+    #[test]
+    fn writes_in_place_when_the_file_cannot_be_swapped() {
+        let r = Rig::new(SLOW_MS);
+        for how in ["links", "swap fails", "no room"] {
+            for hash in [Some(sha("old")), None] {
+                let at = format!("{how} {hash:?}");
+                let args = |t: &Path| json!({ "path": t, "content": "newer text", "expected_sha256": hash });
+                let (names, before) = (in_place(&r, how), r.copies());
+                let (text, meta) = r.call("write_file", args(&names[0]));
+                assert!(names.iter().all(|t| read(t) == "newer text") && text.contains("open.txt") && !text.contains("dkmt-tmp") && !text.contains("secret"), "{at}: {text}");
+                let added: Vec<_> = r.copies().into_iter().filter(|c| !before.contains(c)).collect();
+                assert_eq!(added.len(), 1, "{at}");
+                let in_place_warn = meta["warnings"].as_array().unwrap().iter().filter_map(|w| w.as_str()).find(|w| w.contains("ghi thẳng")).unwrap();
+                assert!(in_place_warn.contains(added[0].to_str().unwrap()) && in_place_warn.contains(&sha("old")), "{at}: {in_place_warn}");
+                assert!(r.call("write_file", json!({ "path": names[0], "content": "x", "expected_sha256": sha("newer text") })).0.contains("wrote") && names.iter().all(|t| read(t) == "x"), "{at}");
+                for (tear_r, tear_w) in [(Some(0), None), (None, Some(0))] {
+                    for back in [None, Some(0)] {
+                        let (names, m0) = (in_place(&r, how), fs::metadata(&r.dir.join("open.txt")).unwrap().modified().unwrap());
+                        r.tr(|t| (t.torn, t.write_fail_at, t.torn_back) = (tear_r, tear_w, back));
+                        assert_eq!(r.call("write_file", args(&names[0])).0, "WRITE_FAILED", "{at}");
+                        r.tr(|t| (t.torn, t.write_fail_at, t.torn_back) = (None, None, None));
+                        let said = lock(&r.said).clone();
+                        assert!(said.lines().next() == Some("DKMT_REFUSED WRITE_FAILED: chưa ghi gì") && !said.contains("đã khôi phục") && names.iter().all(|t| read(t) == "old") && fs::metadata(&names[0]).unwrap().modified().unwrap() == m0, "{at}: {said}");
+                    }
+                }
+                for (tear_r, tear_w) in [(Some(5), None), (None, Some(1))] {
+                    let names = in_place(&r, how);
+                    r.tr(|t| (t.torn, t.write_fail_at) = (tear_r, tear_w));
+                    assert_eq!(r.call("write_file", args(&names[0])).0, "WRITE_FAILED", "{at}");
+                    r.tr(|t| (t.torn, t.write_fail_at) = (None, None));
+                    assert!(lock(&r.said).lines().next() == Some("DKMT_REFUSED WRITE_FAILED: ghi lỗi, đã khôi phục nội dung cũ") && names.iter().all(|t| read(t) == "old"), "{at}");
+                }
+                let (names, n) = (in_place(&r, how), r.copies());
+                r.tr(|t| (t.torn, t.torn_back) = (Some(5), Some(1)));
+                let (text, _) = r.call("write_file", args(&names[0]));
+                r.tr(|t| (t.torn, t.torn_back) = (None, None));
+                let copy = r.copies().into_iter().find(|c| !n.contains(c)).unwrap();
+                assert!(text.starts_with("DKMT_TORN:") && text.contains(copy.to_str().unwrap()) && text.contains(&sha("old")) && names.iter().all(|t| read(t) == "oewer") && read(&copy) == "old", "{at}: {text}");
+                for drop_tmp in [false, true] {
+                    let names = in_place(&r, how);
+                    r.tr(|t| (t.torn, t.torn_back, t.drop_copy_before_put, t.drop_tmp_on_torn) = (Some(5), Some(1), true, drop_tmp));
+                    let (text, _) = r.call("write_file", args(&names[0]));
+                    r.tr(|t| (t.torn, t.torn_back, t.drop_copy_before_put, t.drop_tmp_on_torn) = (None, None, false, false));
+                    assert!(text.starts_with("DKMT_TORN:") && !text.contains("bản cũ ở"), "{at} {drop_tmp}: {text}");
+                    if drop_tmp { assert!(!text.contains("nội dung mới ở") && text.contains("nguồn gốc hoặc bản sao độc lập"), "{at}: {text}"); }
+                    else { let tp = text.split("; nội dung mới ở ").nth(1).unwrap(); assert!(Path::new(tp).is_file() && read(Path::new(tp)) == "newer text", "{at}: {text}"); fs::remove_file(tp).unwrap(); }
+                }
+                for (stage, med) in [(0, ""), (0, "only content"), (1, ""), (1, "only content"), (1, "another file"), (1, "one more name"), (1, "only time"), (2, "only content")] {
+                    let (names, before_c) = (in_place(&r, how), r.copies());
+                    let st0 = stat(&names[0], &fs::metadata(&names[0]).unwrap()).unwrap();
+                    r.tr(|t| (t.outside, t.outside_at_copy, t.outside_after_copy, t.how) = ((stage == 0).then_some(0), stage == 1, stage == 2, med));
+                    let (out, _) = r.call("write_file", args(&names[0]));
+                    r.tr(|t| (t.outside, t.outside_at_copy, t.outside_after_copy, t.how) = (None, false, false, ""));
+                    let _ = fs::remove_file(r.dir.join("other"));
+                    if stage == 1 && med == "only content" && hash.is_none() {
+                        let saved = r.copies().into_iter().find(|c| !before_c.contains(c)).unwrap();
+                        assert!(out.contains("wrote") && names.iter().all(|t| read(t) == "newer text") && read(&saved) == "OLD", "{at}: {out}");
+                        continue;
+                    }
+                    assert_eq!(out, "HASH_MISMATCH", "{at} stage={stage} med={med}");
+                    if med == "only content" {
+                        assert_eq!(stat(&names[0], &fs::metadata(&names[0]).unwrap()).unwrap(), st0, "{at}");
+                        if stage == 2 || hash.is_none() { assert_eq!(read(&r.copies().into_iter().find(|c| !before_c.contains(c)).unwrap()), "old", "{at} stage={stage}"); }
+                    }
+                    assert!(names.iter().all(|t| read(t) == match med { "" => "outside", "only content" => "OLD", _ => "old" }), "{at} stage={stage} med={med}");
+                }
+            }
+            assert!(r.no_temp_left() && !r.copies().iter().any(|c| c.to_string_lossy().contains("dkmt-tmp")), "{how}");
+        }
         let full = Rig::with(SLOW_MS, |b| b.max_file = 2);
-        *lock(&full.guard.swap_blocked) = Some("");
-        let t = full.file("open.txt", "old");
         for hash in [Some(sha("old")), None] {
-            let (code, _) = full.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": hash }));
-            assert_eq!((code.as_str(), read(&t).as_str()), ("BACKUP_FAILED", "old"));
+            let [t, twin] = in_place(&full, "links");
+            assert_eq!((full.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": hash })).0.as_str(), read(&twin).as_str()), ("BACKUP_FAILED", "old"));
         }
     }
 
-    /// N5: same hash from two sessions, also through two names of one file and for a new file.
+    #[test]
+    fn writing_in_place_compares_the_content() {
+        let r = Rig::new(SLOW_MS);
+        let (t, copy, new, short, empty) = (r.file("t.txt", "old"), r.file("copy.txt", "old"), r.file("new.txt", "newer"), r.file("s.txt", "x"), r.file("e.txt", ""));
+        let st = |p: &Path| stat(p, &fs::metadata(p).unwrap()).unwrap();
+        let write = |t: &Path, old_st: &Stat, tear_new, tear_old| write_in_place(torn(File::open(&new).unwrap(), tear_new), torn(File::open(&copy).unwrap(), tear_old), t, old_st, &sha("old"), None);
+        let (old_st, was) = (st(&t), fs::metadata(&t).unwrap().modified().unwrap());
+        fs::write(&t, "OLD").unwrap();
+        File::options().write(true).open(&t).unwrap().set_modified(was).unwrap();
+        assert!(matches!(write(&t, &old_st, None, None), Err(NotReplaced::Changed)) && read(&t) == "OLD");
+        fs::write(&t, "old").unwrap();
+        let (old_st, m0) = (st(&t), fs::metadata(&t).unwrap().modified().unwrap());
+        assert!(matches!(pour_new(File::open(&new).unwrap(), &File::open(&t).unwrap(), 3, None), Err((_, false))));
+        assert!(matches!(write(&r.dir, &old_st, None, None), Err(NotReplaced::Untouched(_))) && matches!(write(&t, &old_st, Some(0), None), Err(NotReplaced::Untouched(_))));
+        assert!(matches!(write(&t, &old_st, Some(0), Some(0)), Err(NotReplaced::Untouched(_))) && (read(&t).as_str(), fs::metadata(&t).unwrap().modified().unwrap()) == ("old", m0));
+        assert!(matches!(write_in_place(File::open(&empty).unwrap(), File::open(&copy).unwrap(), &t, &old_st, &sha("old"), Some(u64::MAX)), Err(NotReplaced::Restored(_))) && read(&t) == "old");
+        let z = r.file("z.txt", "");
+        let (z_st, zm0) = (st(&z), fs::metadata(&z).unwrap().modified().unwrap());
+        assert!(matches!(write_in_place(File::open(&empty).unwrap(), File::open(&empty).unwrap(), &z, &z_st, &sha(""), Some(u64::MAX)), Err(NotReplaced::Untouched(_))) && (read(&z).as_str(), fs::metadata(&z).unwrap().modified().unwrap()) == ("", zm0));
+        for k in [1, 2] { assert!(matches!(write(&t, &st(&t), Some(k), None), Err(NotReplaced::Restored(_))) && read(&t) == "old"); }
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt;
+            let open = |share| OpenOptions::new().read(true).write(true).share_mode(share).open(&t).unwrap();
+            let alone = open(0);
+            assert!(matches!(write(&t, &st(&t), None, None), Err(NotReplaced::Untouched(_))));
+            drop(alone);
+            assert_eq!(read(&t), "old");
+            let shared = open(7);
+            assert!(write(&t, &st(&t), None, None).is_ok());
+            drop(shared);
+            fs::write(&t, "old").unwrap();
+            let ours = open_to_replace(&t).unwrap();
+            assert!(fs::write(&t, "x").is_err(), "another program could write meanwhile");
+            drop(ours);
+        }
+        assert!(write(&t, &st(&t), None, None).is_ok() && read(&t) == "newer");
+        let newer_st = st(&t);
+        assert!(write_in_place(File::open(&short).unwrap(), File::open(&new).unwrap(), &t, &newer_st, &sha("newer"), None).is_ok() && (read(&t).as_str(), fs::metadata(&t).unwrap().len()) == ("x", 1));
+        fs::write(&t, "old").unwrap();
+        assert!(matches!(write(&t, &st(&t), Some(4), Some(1)), Err(NotReplaced::Torn(_))) && read(&t) == "oewe");
+    }
+
+    #[test]
+    fn a_change_while_desktop_commander_works_is_kept() {
+        let r = Rig::new(SLOW_MS);
+        for hash in [Some(sha("old")), None] {
+            for tool in ["write_file", "move_file"] {
+                let (at, [t, twin]) = (format!("{tool} {hash:?}"), in_place(&r, "links"));
+                let (src, hold, n) = (r.file("src.txt", "new"), r.file("hold", ""), r.fake.log().len());
+                let args = if tool == "write_file" { json!({ "path": t, "content": "new", "expected_sha256": hash, "until_gone": hold }) } else { json!({ "source": src, "destination": t, "expected_sha256": hash, "until_gone": hold }) };
+                let code = thread::scope(|s| {
+                    let call = s.spawn(|| r.call(tool, args).0);
+                    if wait_for(|| call.is_finished() || r.fake.log()[n..].contains("until_gone")) && !call.is_finished() { fs::write(&t, "outside").unwrap(); }
+                    fs::remove_file(&hold).unwrap();
+                    call.join().unwrap()
+                });
+                if tool == "write_file" { assert_eq!((code.as_str(), read(&t), read(&twin)), ("HASH_MISMATCH", "outside".into(), "outside".into()), "{at}"); }
+                else { assert!(!r.fake.log()[n..].contains("\"move_file\"") && (read(&t).as_str(), read(&twin).as_str(), src.exists()) == ("new", "old", false), "{at}: {code}"); }
+            }
+        }
+    }
+
+    #[test]
+    fn half_a_text_never_reaches_the_file() {
+        let r = Rig::new(SLOW_MS);
+        let input = r.file("in.pdf", "input");
+        let msgs = ["disk full".into(), "write \"out\" failed:\ndisk full".into(), format!("err-{}: disk full", "x".repeat(276)), format!("head-{}: disk full", "y".repeat(335))];
+        assert_eq!((msgs[2].chars().count(), msgs[3].chars().count()), (291, 351));
+        for (tool, is_pdf) in [("write_file", false), ("write_pdf", true)] {
+            let mk = |target: &Path, extra: Value| { let mut m = obj(if is_pdf { json!({ "path": input, "outputPath": target }) } else { json!({ "path": target }) }); m.extend(obj(extra)); Value::Object(m) };
+            for how in ["links", "plain", "swap fails", "no room"] {
+                for hash in [Some(sha("old")), None] {
+                    for is_rpc in [false, true] {
+                        for msg in &msgs {
+                            let names = in_place(&r, how);
+                            let raw = if is_rpc { json!({ "error": { "code": -32000, "message": msg } }) } else { json!({ "result": { "isError": true, "content": [{ "type": "text", "text": msg }] } }) };
+                            let (ans, _) = r.guard.call(tool, obj(mk(&names[0], json!({ "content": "new", "expected_sha256": hash, "tear": true, "raw_reply": raw, "timeout_ms": SLOW_MS })))).unwrap();
+                            if how == "no room" {
+                                let (text, want) = (ans["result"]["content"][0]["text"].as_str().unwrap_or(""), r.guard.bridge.sanitize(msg));
+                                assert!(ans.get("error").is_none() && ans.pointer("/result/isError") == Some(&Value::Bool(true)) && ans["result"]["_dkmt"]["refused"] == "WRITE_FAILED", "{ans}");
+                                assert!(text.contains("thư mục của tệp không nhận tệp mới") && text.ends_with(&want) && !text.contains("\\\"") && !text.contains("\\n") && text.ends_with("disk full"), "{text}");
+                                if msg.len() > 300 { assert!(want.chars().count() == 300 && want.starts_with("head-yyy") && want.contains("..."), "{want}"); }
+                            } else if is_rpc {
+                                assert!(ans.get("result").is_none() && ans["error"]["code"] == -32000 && ans["error"]["message"].as_str() == Some(msg.as_str()), "{ans}");
+                            } else {
+                                assert!(ans.get("error").is_none() && ans.pointer("/result/isError") == Some(&Value::Bool(true)) && ans["result"].get("_dkmt").is_none() && ans["result"]["content"][0]["text"].as_str() == Some(msg.as_str()), "{ans}");
+                            }
+                            assert!(names.iter().all(|t| read(t) == "old") && read(&input) == "input" && r.no_temp_left(), "{tool} {how} {hash:?}");
+                        }
+                    }
+                    for extra in [
+                        json!({ "tear": false, "raw_reply": { "result": {} } }), json!({ "tear": true, "raw_reply": { "result": {} } }), json!({ "tear": true, "raw_reply": { "result": { "content": [] } } }),
+                        json!({ "tear": false, "raw_reply": { "result": { "content": [{ "type": "text", "text": "" }] } } }), json!({ "tear": false, "raw_reply": { "result": { "content": [{ "type": "text", "text": " \t\r\n " }] } } }),
+                        json!({ "tear": false, "raw_reply": { "result": { "content": [{ "type": "image", "text": "ok" }] } } }), json!({ "tear": false, "raw_reply": { "result": { "isError": "true", "content": [{ "type": "text", "text": "x" }] } } }),
+                        json!({ "tear": true, "raw_reply": { "result": { "isError": "true", "content": [{ "type": "text", "text": "x" }] } } }), json!({ "drop_out": "gone" }), json!({ "drop_out": "dir" }),
+                    ] {
+                        let (names, mut a) = (in_place(&r, how), obj(extra.clone()));
+                        a.extend([("content".into(), json!("new")), ("expected_sha256".into(), json!(hash.clone()))]);
+                        let (code, _) = r.call(tool, mk(&names[0], Value::Object(a)));
+                        assert!(code == "WRITE_FAILED" && lock(&r.said).contains("Desktop Commander trả lời không rõ sau khi ghi tệp tạm") && names.iter().all(|t| read(t) == "old") && read(&input) == "input" && r.no_temp_left(), "{tool} {how} {extra}");
+                    }
+                    let names = in_place(&r, how);
+                    let (text, _) = r.call(tool, mk(&names[0], json!({ "content": "", "expected_sha256": hash })));
+                    assert!(text.contains("wrote") && names.iter().all(|t| read(t).is_empty()) && read(&input) == "input" && r.no_temp_left(), "{tool} {how} {hash:?}: {text}");
+                }
+            }
+            r.tr(|t| (t.swap, t.no_room_beside) = ("", false));
+            for kind in ["gone", "dir"] {
+                let fresh = r.dir.join("fresh_drop.txt");
+                assert!((r.call(tool, mk(&fresh, json!({ "content": "new", "drop_out": kind }))).0.as_str(), fresh.exists()) == ("WRITE_FAILED", false) && lock(&r.said).contains("Desktop Commander trả lời không rõ sau khi ghi tệp tạm") && r.no_temp_left(), "{tool} {kind}");
+            }
+        }
+        let sec_rig = Rig::build(SLOW_MS, NEVER, |_| {}, |_, bk, tm| FileGuard::new(DesktopCommanderBridge::new(bk.root.parent().unwrap().parent().unwrap().parent().unwrap().join("dc.js"), SLOW_MS, vec!["s3cr".into(), "s3cr3t-tok".into()], "devtunnel").unwrap(), bk, tm));
+        for (leak, want) in [
+            (format!("head-s3cr3t-tok-{}: disk full", "a".repeat(330)), format!("head-[REDACTED]-{}...{}: disk full", "a".repeat(132), "a".repeat(138))),
+            (format!("head-{}-s3cr3t-tok-{}: disk full", "a".repeat(138), "b".repeat(190)), format!("head-{}-[RED...{}: disk full", "a".repeat(138), "b".repeat(138))),
+            (format!("head-{}-s3cr3t-tok-{}: disk full", "a".repeat(190), "b".repeat(131)), format!("head-{}...ACTED]-{}: disk full", "a".repeat(143), "b".repeat(131))),
+        ] {
+            let (code, _) = sec_rig.call("write_file", json!({ "path": in_place(&sec_rig, "no room")[0], "content": "new", "tear": true, "raw_reply": { "error": { "code": -32000, "message": leak } } }));
+            assert!(code == "WRITE_FAILED" && lock(&sec_rig.said).ends_with(&format!(": {want}")) && !lock(&sec_rig.said).contains("s3c") && !lock(&sec_rig.said).contains("tok") && sec_rig.no_temp_left());
+        }
+        assert!(r.no_temp_left());
+    }
+
+    #[test]
+    fn a_swap_that_loses_the_file_keeps_the_new_text() {
+        let (r, ms50, ms60) = (Rig::new(SLOW_MS), Duration::from_millis(50), Duration::from_millis(60));
+        let all_50 = |v: &[(Duration, Duration)], n| v.len() == n && v.iter().all(|&(rem, nap)| nap == ms50 && nap == ms50.min(rem));
+        let temps_in = |d: &Path| fs::read_dir(d).unwrap().flatten().map(|e| e.path()).filter(|p| p.to_string_lossy().contains("dkmt-tmp")).collect::<Vec<_>>();
+        let temps = || temps_in(&r.dir);
+        let check_copy = |rig: &Rig, before: &[PathBuf], text: &str, no_hash: bool| if no_hash {
+            let copy = rig.copies().into_iter().find(|c| !before.contains(c)).unwrap();
+            assert!(copy.is_file() && text.contains(copy.to_str().unwrap()) && text.contains(&sha("old")) && read(&copy) == "old", "{text}");
+        } else { assert!(!text.contains("bản cũ ở"), "{text}"); };
+        for hash in [Some(sha("old")), None] {
+            let args = |t: &Path| json!({ "path": t, "content": "new", "expected_sha256": hash });
+            r.tr(|tr| (tr.swap, tr.names_held, tr.sleeps, tr.sleep_reqs) = ("loses", 3, 0, Vec::new()));
+            let (t, t0) = (r.file("t.txt", "old"), Instant::now());
+            assert!(r.call("write_file", args(&t)).0.contains("wrote") && read(&t) == "new" && r.no_temp_left() && t0.elapsed() >= Duration::from_millis(120) && r.tr(|tr| tr.sleeps == 3 && all_50(&tr.sleep_reqs, 3)));
+            r.tr(|tr| (tr.names_held, tr.sleeps, tr.sleep_reqs, tr.fake_now) = (1000, 0, Vec::new(), Some(Instant::now())));
+            let (before, t) = (r.copies(), r.file("t.txt", "old"));
+            let (text, _) = r.call("write_file", args(&t));
+            r.tr(|tr| tr.fake_now = None);
+            let [temp] = &temps()[..] else { panic!("{text}") };
+            assert!(r.tr(|tr| !t.exists() && (tr.names_held, tr.sleeps) == (960, 39) && all_50(&tr.sleep_reqs, 39)) && text.starts_with("DKMT_TORN:") && text.contains(temp.to_str().unwrap()) && read(temp) == "new", "{text}");
+            let _ = (check_copy(&r, &before, &text, hash.is_none()), fs::remove_file(temp).unwrap(), r.tr(|tr| tr.names_held = 0));
+            for (early, want) in [("loses then outside", "outside"), ("loses then same", "old")] {
+                let (_, before, t) = (r.tr(|tr| tr.swap = early), r.copies(), r.file("t.txt", "old"));
+                let (text, _) = r.call("write_file", args(&t));
+                let [temp] = &temps()[..] else { panic!("{early} {hash:?}: {text}") };
+                assert!(text.starts_with("DKMT_TORN:") && text.contains(temp.to_str().unwrap()) && (read(&t).as_str(), read(temp).as_str()) == (want, "new"), "{early}: {text}");
+                let _ = (check_copy(&r, &before, &text, hash.is_none()), fs::remove_file(temp).unwrap());
+            }
+            let (_, before, t) = (r.tr(|tr| (tr.swap, tr.names_held) = ("loses", 1000)), r.copies(), r.file("t.txt", "old"));
+            let text = thread::scope(|s| { s.spawn(|| wait_for(|| !t.exists()).then(|| fs::write(&t, "outside").unwrap())); r.call("write_file", args(&t)).0 });
+            r.tr(|tr| tr.names_held = 0);
+            let [temp] = &temps()[..] else { panic!("{text}") };
+            assert!(text.starts_with("DKMT_TORN:") && text.contains(temp.to_str().unwrap()) && read(&t) == "outside" && read(temp) == "new", "{text}");
+            let _ = (check_copy(&r, &before, &text, hash.is_none()), fs::remove_file(temp).unwrap(), r.tr(|tr| tr.swap = "loses both"));
+            let (before, t) = (r.copies(), r.file("t.txt", "old"));
+            let (text, _) = r.call("write_file", args(&t));
+            assert!(text.starts_with("DKMT_TORN:") && !text.contains("nội dung mới ở") && temps().is_empty() && (hash.is_none() || text.contains("nguồn gốc hoặc bản sao độc lập")), "{text}");
+            check_copy(&r, &before, &text, hash.is_none());
+        }
+        for ahead in [false, true] {
+            for mode in ["loses", "loses both"] {
+                let (q, now) = (Rig::with(SLOW_MS, |b| { b.max_file = 6; b.max_total = 10; }), SystemTime::now());
+                let mt = if ahead { now + Duration::from_secs(90) } else { now - Duration::from_secs(90) };
+                for n in ["p1.txt", "p2.txt"] { let c = q.guard.backup.save(&q.file(n, "12345"), &[Path::new(n)], now).unwrap().0; File::options().write(true).open(&c).unwrap().set_modified(mt).unwrap(); }
+                q.tr(|tr| (tr.swap, tr.names_held, tr.fake_now) = (mode, 1000, Some(Instant::now())));
+                let (text, _) = q.call("write_file", json!({ "path": q.file("t.txt", "old"), "content": "new" }));
+                let cp = text.split("; bản cũ ở ").nth(1).and_then(|s| s.split(" (sha256 ").next()).unwrap();
+                assert!(Path::new(cp).is_file() && read(Path::new(cp)) == "old" && !text.contains("nguồn gốc hoặc bản sao độc lập"), "{ahead} {mode}: {text}");
+                for tp in temps_in(&q.dir) { let _ = fs::remove_file(tp); }
+            }
+        }
+        for mode in ["loses", "loses both"] {
+            r.tr(|tr| (tr.swap, tr.names_held, tr.drop_copy_before_put, tr.fake_now) = (mode, 1000, true, Some(Instant::now())));
+            let (text, _) = r.call("write_file", json!({ "path": r.file("tv.txt", "old"), "content": "new" }));
+            r.tr(|tr| (tr.swap, tr.names_held, tr.drop_copy_before_put, tr.fake_now) = ("", 0, false, None));
+            assert!(text.starts_with("DKMT_TORN:") && !text.contains("bản cũ ở"), "{mode}: {text}");
+            if mode == "loses" { let [temp] = &temps()[..] else { panic!("{text}") }; assert!(text.contains(temp.to_str().unwrap()) && read(temp) == "new" && !text.contains("nguồn gốc hoặc bản sao độc lập"), "{text}"); fs::remove_file(temp).unwrap(); }
+            else { assert!(!text.contains("nội dung mới ở") && temps().is_empty() && text.contains("nguồn gốc hoặc bản sao độc lập"), "{text}"); }
+        }
+        for (limit_ms, slow_ms, lag_ms, held_n, end_ms, want_reqs) in [(40, 80, 0, 0, 160, vec![]), (78, 0, 0, 100, 78, vec![(Duration::from_millis(78), ms60), (Duration::from_millis(18), Duration::from_millis(18))]), (250, 10, 220, 100, 300, vec![(Duration::from_millis(240), ms60)])] {
+            let cap = Rig::build(SLOW_MS, NEVER, |_| {}, |b, bk, mut tm| { (tm.retry_attempts, tm.retry_sleep, tm.retry_limit) = (40, ms60, Duration::from_millis(limit_ms)); FileGuard::new(b, bk, tm) });
+            for hash in [Some(sha("old")), None] {
+                let (before, tc, t0) = (cap.copies(), cap.file("tc.txt", "old"), Instant::now());
+                cap.tr(|t| (t.swap, t.names_held, t.slow_check_ms, t.wakeup_lag_ms, t.sleeps, t.sleep_reqs, t.fake_now) = ("loses", held_n, slow_ms, lag_ms, 0, Vec::new(), Some(t0)));
+                let (text, _) = cap.call("write_file", json!({ "path": tc, "content": "new", "expected_sha256": hash }));
+                let [temp] = &temps_in(&cap.dir)[..] else { panic!("{limit_ms} {hash:?}: {text}") };
+                assert!(text.starts_with("DKMT_TORN:") && !tc.exists() && cap.tr(|t| t.sleep_reqs == want_reqs && t.fake_now == Some(t0 + Duration::from_millis(end_ms))) && text.contains(temp.to_str().unwrap()) && read(temp) == "new", "{limit_ms}: {text}");
+                let _ = (check_copy(&cap, &before, &text, hash.is_none()), fs::remove_file(temp).unwrap());
+            }
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_without_a_real_path_has_its_lock() {
+        let mut r = Rig::build(SLOW_MS, NEVER, |_| {}, |b, bk, mut tm| { tm.lock_wait = Duration::from_millis(80); FileGuard::new(b, bk, tm) });
+        let mut near = r.dir.clone();
+        for n in 0..3 { let deep = (0..9).fold(near.clone(), |at, _| at.join(format!("{n}").repeat(200))); fs::create_dir_all(&deep).unwrap(); near = r.dir.join(format!("l{n}")); std::os::unix::fs::symlink(&deep, &near).unwrap(); }
+        let (t, other) = (near.join("t.txt"), near.join("other.txt"));
+        let _ = (fs::write(&t, "old").unwrap(), assert!(real_path(&t).is_err()));
+        let located = r.guard.locate(t.to_str().unwrap(), true, false).ok().unwrap();
+        let st = located.old.unwrap();
+        assert_eq!(BTreeSet::from_iter(located.keys.clone()), BTreeSet::from([Key::Name(t.clone()), Key::Id(st.id.0, st.id.1)]));
+        let (_, held) = r.guard.acquire(|| Ok(((), located.keys.clone()))).ok().unwrap();
+        let _ = (fs::write(&other, "v2").unwrap(), fs::rename(&other, &t).unwrap());
+        assert!(r.guard.locate(t.to_str().unwrap(), true, false).ok().unwrap().old.unwrap().id != st.id && r.call("write_file", json!({ "path": t, "content": "blocked" })).0 == "BUSY" && read(&t) == "v2");
+        drop(held); let _ = &mut r; r.call("write_file", json!({ "path": t, "content": "new" }));
+        assert_eq!((read(&t).as_str(), r.copies().len()), ("new", 1));
+    }
+
+    #[test]
+    fn a_move_replaces_what_was_compared() {
+        let (def, ms50, ms60) = (Timing::default(), Duration::from_millis(50), Duration::from_millis(60));
+        let all_50 = |v: &[(Duration, Duration)], n| v.len() == n && v.iter().all(|&(rem, nap)| nap == ms50 && nap == ms50.min(rem));
+        assert_eq!((platform_retry_attempts(true), platform_retry_attempts(false)), (40, 1));
+        assert_eq!((def.retry_attempts, def.retry_sleep, def.retry_limit), (if cfg!(windows) { 40 } else { 1 }, ms50, Duration::from_secs(2)));
+        assert!(is_cross_device(&io::Error::from_raw_os_error(17), true) && !is_cross_device(&io::Error::from_raw_os_error(18), true) && is_cross_device(&io::Error::from_raw_os_error(18), false) && !is_cross_device(&io::Error::from_raw_os_error(17), false));
+        let one = Rig::build(SLOW_MS, NEVER, |_| {}, |b, bk, _| FileGuard::new(b, bk, Timing::default()));
+        let two_s = Rig::build(SLOW_MS, NEVER, |_| {}, |b, bk, mut tm| { (tm.retry_attempts, tm.retry_sleep, tm.retry_limit) = (40, ms50, Duration::from_secs(2)); FileGuard::new(b, bk, tm) });
+        for hash in [Some(sha("old")), None] {
+            let (s1, t1, t0) = (one.file("s1.txt", "new"), one.file("t1.txt", "old"), Instant::now());
+            one.tr(|t| (t.names_held, t.slow_check_ms, t.sleeps, t.sleep_reqs, t.fake_now) = (10, 0, 0, Vec::new(), Some(t0)));
+            let ans1 = one.call("move_file", json!({ "source": s1, "destination": t1, "expected_sha256": hash })).0;
+            if cfg!(windows) { assert!(ans1.contains("moved") && read(&t1) == "new" && !s1.exists() && one.tr(|t| (t.names_held, t.sleeps, t.fake_now) == (0, 10, Some(t0 + Duration::from_millis(500))) && all_50(&t.sleep_reqs, 10)), "{ans1}"); }
+            else { assert_eq!((ans1.as_str(), read(&t1).as_str(), read(&s1).as_str(), one.tr(|t| (t.names_held, t.sleeps))), ("WRITE_FAILED", "old", "new", (9, 0))); }
+            for rig in if cfg!(windows) { vec![&one, &two_s] } else { vec![&two_s] } {
+                let (s2, t2, st2) = (rig.file("s2.txt", "new"), rig.file("t2.txt", "old"), Instant::now());
+                rig.tr(|t| (t.names_held, t.slow_check_ms, t.sleeps, t.sleep_reqs, t.fake_now) = (10, 160, 0, Vec::new(), Some(st2)));
+                assert!(rig.call("move_file", json!({ "source": s2, "destination": t2, "expected_sha256": hash })).0 == "WRITE_FAILED" && (read(&s2).as_str(), read(&t2).as_str()) == ("new", "old") && rig.tr(|t| (t.names_held, t.sleeps, t.fake_now) == (1, 9, Some(st2 + Duration::from_millis(2050))) && all_50(&t.sleep_reqs, 9)));
+            }
+        }
+        let capped = Rig::build(SLOW_MS, NEVER, |_| {}, |b, bk, mut tm| { (tm.retry_attempts, tm.retry_sleep, tm.retry_limit) = (40, ms60, Duration::from_millis(138)); FileGuard::new(b, bk, tm) });
+        for (rem_ms, lag_ms, want_cont, want_req) in [(0, 0, false, vec![]), (18, 0, false, vec![(Duration::from_millis(18), Duration::from_millis(18))]), (60, 0, false, vec![(ms60, ms60)]), (250, 0, true, vec![(Duration::from_millis(250), ms60)]), (250, 220, false, vec![(Duration::from_millis(250), ms60)])] {
+            let t0 = Instant::now();
+            capped.tr(|t| (t.fake_now, t.wakeup_lag_ms, t.sleep_reqs) = (Some(t0), lag_ms, Vec::new()));
+            assert_eq!((capped.guard.pause_retry(t0 + Duration::from_millis(rem_ms)), capped.tr(|t| t.sleep_reqs.clone())), (want_cont, want_req), "{rem_ms} {lag_ms}");
+        }
+        for hash in [Some(sha("old")), None] {
+            let (sc, tc) = (capped.file("sc.txt", "new"), capped.file("tc.txt", "old"));
+            capped.tr(|t| (t.names_held, t.slow_check_ms, t.wakeup_lag_ms, t.sleeps, t.sleep_reqs, t.fake_now) = (1000, 0, 0, 0, Vec::new(), Some(Instant::now())));
+            assert!(capped.call("move_file", json!({ "source": sc, "destination": tc, "expected_sha256": hash })).0 == "WRITE_FAILED" && capped.tr(|t| t.sleep_reqs == vec![(Duration::from_millis(138), ms60), (Duration::from_millis(78), ms60), (Duration::from_millis(18), Duration::from_millis(18))]));
+            capped.tr(|t| (t.names_held, t.slow_check_ms, t.wakeup_lag_ms, t.sleeps, t.sleep_reqs, t.fake_now) = (1000, 0, 100, 0, Vec::new(), Some(Instant::now())));
+            assert!(capped.call("move_file", json!({ "source": sc, "destination": tc, "expected_sha256": hash })).0 == "WRITE_FAILED" && capped.tr(|t| t.sleep_reqs == vec![(Duration::from_millis(138), ms60)]));
+            capped.tr(|t| (t.names_held, t.slow_check_ms, t.wakeup_lag_ms, t.sleeps, t.fake_now) = (0, 160, 0, 0, Some(Instant::now())));
+            assert!(capped.call("move_file", json!({ "source": sc, "destination": tc, "expected_sha256": hash })).0 == "WRITE_FAILED" && (read(&sc).as_str(), read(&tc).as_str(), capped.tr(|t| t.sleeps)) == ("new", "old", 0));
+        }
+        let r = Rig::new(SLOW_MS);
+        let from = r.dir.join("from");
+        fs::create_dir(&from).unwrap();
+        let (src, t) = (from.join("src.txt"), r.file("t.txt", "old"));
+        fs::write(&src, "new").unwrap();
+        let refused = |args: &Value, code: &str| { let n = r.copies().len(); assert_eq!(r.call("move_file", args.clone()).0, code, "{args}"); assert_eq!(r.copies().len(), n + usize::from(code != "BAD_PATH" && args["expected_sha256"].is_null()), "{args}"); };
+        for hash in [Some(sha("old")), None] {
+            let args = |src: &Path| json!({ "source": src, "destination": t, "expected_sha256": hash });
+            for n in [0, 1, 2, 3, 39] {
+                for (how, want) in [("", "outside"), ("only content", "OLD")] {
+                    r.tr(|tr| (tr.outside, tr.names_held, tr.how, tr.fake_now) = (Some(n), n, how, Some(Instant::now())));
+                    refused(&args(&src), "HASH_MISMATCH");
+                    r.tr(|tr| (tr.outside, tr.names_held, tr.how, tr.fake_now) = (None, 0, "", None));
+                    assert_eq!((read(&t).as_str(), read(&src).as_str()), (want, "new"), "{n} {how}");
+                    fs::write(&t, "old").unwrap();
+                }
+            }
+            r.tr(|tr| (tr.names_held, tr.sleeps, tr.sleep_reqs, tr.fake_now) = (1000, 0, Vec::new(), Some(Instant::now())));
+            refused(&args(&src), "WRITE_FAILED");
+            r.tr(|tr| tr.fake_now = None);
+            assert!(r.tr(|tr| (tr.names_held, tr.sleeps) == (960, 39) && all_50(&tr.sleep_reqs, 39)));
+            r.tr(|tr| (tr.names_held, tr.sleeps, tr.sleep_reqs) = (10, 0, Vec::new()));
+            let (t0, (text, meta)) = (Instant::now(), r.call("move_file", args(&src)));
+            assert!(t0.elapsed() >= Duration::from_millis(400) && r.tr(|tr| tr.sleeps == 10 && all_50(&tr.sleep_reqs, 10)) && (read(&t).as_str(), src.exists(), &meta["sha256"]) == ("new", false, &json!(sha("new"))) && text == format!("Successfully moved {} to {}", src.display(), t.display()), "{text}");
+            fs::write(&t, "old").unwrap();
+            for bad in [&src, &from] { refused(&args(bad), "BAD_PATH"); }
+            #[cfg(unix)]
+            { let link = r.dir.join("link"); std::os::unix::fs::symlink(&t, &link).unwrap(); refused(&args(&link), "BAD_PATH"); fs::remove_file(link).unwrap(); }
+            let shm = Path::new("/dev/shm");
+            if cfg!(target_os = "linux") && shm.is_dir() {
+                let far = shm.join(r.dir.file_name().unwrap());
+                let _ = (fs::write(&far, "new").unwrap(), r.tr(|tr| tr.sleeps = 0), refused(&args(&far), "WRITE_FAILED"));
+                assert!(r.tr(|tr| tr.sleeps == 0) && lock(&r.said).contains("chuyển tới một tên mới cạnh tệp đích") && fs::read_to_string(&far).and_then(|tx| fs::remove_file(&far).map(|_| tx)).unwrap() == "new");
+            }
+            assert_eq!((read(&t).as_str(), from.is_dir()), ("old", true));
+            fs::write(&src, "new").unwrap();
+            for dir in [&r.dir, &from] { fs::write(r.dir.join("dc.js.deny"), dir.to_str().unwrap()).unwrap(); let n = r.copies().len(); assert_eq!((r.call("move_file", args(&src)).0.as_str(), read(&t).as_str(), r.copies().len()), ("Path not allowed", "old", n)); }
+            fs::remove_file(r.dir.join("dc.js.deny")).unwrap();
+        }
+        assert!(!r.fake.log().contains("\"move_file\"") && r.no_temp_left() && r.call("move_file", json!({ "source": from, "destination": r.dir.join("other") })).0.contains("moved"));
+    }
+
+    #[test]
+    fn a_locked_folder_and_no_way_around() {
+        let r = Rig::new(SLOW_MS);
+        let [t, _] = in_place(&r, "no room");
+        assert_eq!((r.call("write_file", json!({ "path": t, "content": "new", "expected_sha256": sha("old"), "refuse": "secret" })).0.as_str(), read(&t).as_str(), r.copies().len()), ("WRITE_FAILED", "old", 0));
+        assert!(lock(&r.said).contains("Path not allowed") && lock(&r.said).contains("thư mục của tệp không nhận tệp mới"));
+    }
+
+    #[test]
+    fn temporary_names_stay_short_and_name_no_stream() {
+        let name = |p: &str| temp_name(Path::new(p));
+        assert!(name("a/b.pdf").ends_with(".pdf") && name("a/b.pdf").len() == 30);
+        let (ext31, ext32, ext33) = (format!(".{}", "e".repeat(30)), format!(".{}", "e".repeat(31)), format!(".{}", "e".repeat(32)));
+        assert!(name(&format!("a/b{ext31}")).ends_with(&ext31) && name(&format!("a/b{ext32}")).ends_with(&ext32) && name(&format!("a/b{ext33}")).len() == 26);
+        let (utf31, utf32, utf33) = (format!(".{}", "đ".repeat(15)), format!(".{}a", "đ".repeat(15)), format!(".{}", "đ".repeat(16)));
+        assert!((utf31.len(), utf32.len(), utf33.len()) == (31, 32, 33) && name(&format!("a/b{utf31}")).ends_with(&utf31) && name(&format!("a/b{utf32}")).ends_with(&utf32) && name(&format!("a/b{utf33}")).len() == 26);
+        for odd in ["a/b", "a/b.txt:stream", &format!("a/b.{}", "e".repeat(40))] { assert_eq!(name(odd).len(), 26, "{odd}"); }
+    }
+
     #[test]
     fn two_sessions_never_lose_a_version() {
         let r = Rig::new(SLOW_MS);
         for round in 0..20 {
             for twin in [false, true] {
                 let a = r.file(&format!("s{round}{twin}.txt"), "old");
-                let b = if twin { a.with_extension("lnk") } else { a.clone() };
-                if twin {
-                    fs::hard_link(&a, &b).unwrap();
-                }
+                let b = if twin { let l = a.with_extension("lnk"); fs::hard_link(&a, &l).unwrap(); l } else { a.clone() };
                 let won = AtomicU32::new(0);
                 thread::scope(|s| {
                     for (p, text) in [(&a, "one"), (&b, "two")] {
                         let (r, won) = (&r, &won);
-                        s.spawn(move || {
-                            let args = json!({ "path": p, "content": text, "expected_sha256": sha("old"), "late_ms": 10 });
-                            won.fetch_add(u32::from(r.call("write_file", args).0 != "HASH_MISMATCH"), Ordering::SeqCst);
-                        });
+                        s.spawn(move || won.fetch_add(u32::from(r.call("write_file", json!({ "path": p, "content": text, "expected_sha256": sha("old"), "late_ms": 10 })).0 != "HASH_MISMATCH"), Ordering::SeqCst));
                     }
                 });
                 assert_eq!(won.into_inner(), 1, "round {round}, twin {twin}");
             }
-            let fresh = r.dir.join(format!("n{round}.txt"));
-            let before = r.copies();
-            thread::scope(|s| {
-                for text in ["one", "two"] {
-                    let (r, fresh) = (&r, &fresh);
-                    s.spawn(move || r.call("write_file", json!({ "path": fresh, "content": text, "late_ms": 10 })));
-                }
-            });
+            let (fresh, before) = (r.dir.join(format!("n{round}.txt")), r.copies());
+            thread::scope(|s| { for text in ["one", "two"] { let (r, fresh) = (&r, &fresh); s.spawn(move || r.call("write_file", json!({ "path": fresh, "content": text, "late_ms": 10 }))); } });
             let copy: Vec<_> = r.copies().into_iter().filter(|c| !before.contains(c)).map(|c| read(&c)).collect();
-            assert_eq!(copy.len(), 1, "round {round}");
-            assert_ne!(copy[0], read(&fresh), "round {round}");
+            assert!(copy.len() == 1 && copy[0] != read(&fresh), "round {round}");
         }
     }
 
-    /// N6: limits, secret files, names, rights.
     #[test]
     fn copies_expire_and_stay_private() {
-        let r = Rig::with(SLOW_MS, |b| {
-            b.max_total = 10;
-            b.max_file = 6;
-        });
-        let b = &r.guard.backup;
-        let day = Duration::from_secs(24 * 3600);
-        let now = SystemTime::now();
-        let save = |name: &str, text: &str| {
-            let f = r.file(name, text);
-            b.save(&f, &[f.as_path()], now).map(|x| x.0)
-        };
+        let r = Rig::with(SLOW_MS, |b| { b.max_total = 10; b.max_file = 6; });
+        let (b, day, now) = (&r.guard.backup, Duration::from_secs(24 * 3600), SystemTime::now());
+        let save = |name: &str, text: &str| { let f = r.file(name, text); b.save(&f, &[f.as_path()], now).map(|x| x.0) };
         let long = format!("{}.pem", "x".repeat(60));
         fs::create_dir_all(r.dir.join("home/.dkmt")).unwrap();
-        for name in [".env.local", "Id_rsa", "My-Token.txt", "home/.dkmt/dkmt-devtunnels.json", long.as_str()] {
-            assert!(save(name, "s").unwrap().to_string_lossy().contains("secret"), "{name}");
-        }
+        for name in [".env.local", "Id_rsa", "My-Token.txt", "home/.dkmt/dkmt-devtunnels.json", long.as_str()] { assert!(save(name, "s").unwrap().to_string_lossy().contains("secret"), "{name}"); }
         let (a, c) = (save("plain.txt", "p").unwrap(), save("plain.txt", "p").unwrap());
         assert!(a != c && !a.to_string_lossy().contains("secret"));
         b.prune(now + day + day / 24);
-        assert_eq!(r.copies().len(), 2, "secret copies live one day");
+        assert_eq!(r.copies().len(), 2);
         b.prune(now + day * 8);
         assert_eq!(r.copies().len(), 0);
-        for i in 0..4 {
-            let kept = save(&format!("{i}.txt"), "1234").unwrap();
-            File::options().write(true).open(&kept).unwrap().set_modified(now - Duration::from_secs(60 - i)).unwrap();
-        }
+        for i in 0..4 { let kept = save(&format!("{i}.txt"), "1234").unwrap(); File::options().write(true).open(&kept).unwrap().set_modified(now - Duration::from_secs(60 - i)).unwrap(); }
         b.prune(now);
         let names: Vec<_> = r.copies().iter().map(|c| c.to_string_lossy().into_owned()).collect();
-        assert!(names.len() == 2 && names.iter().all(|n| n.ends_with("2.txt") || n.ends_with("3.txt")), "{names:?}");
-        assert!(save("big.txt", "1234567").is_err());
+        assert!(names.len() == 2 && names.iter().all(|n| n.ends_with("2.txt") || n.ends_with("3.txt")) && save("big.txt", "1234567").is_err(), "{names:?}");
         let full = Rig::with(SLOW_MS, |b| b.free_bytes = |_| Some(100 * MB));
-        let t = full.file("t.txt", "old");
-        let (code, _) = full.call("write_file", json!({ "path": t, "content": "new" }));
-        assert_eq!((code.as_str(), read(&t).as_str()), ("BACKUP_FAILED", "old"));
+        let tf = full.file("t.txt", "old");
+        assert_eq!((full.call("write_file", json!({ "path": tf, "content": "new" })).0.as_str(), read(&tf).as_str()), ("BACKUP_FAILED", "old"));
+        for (no_room, with_hash) in [(true, true), (true, false), (false, true)] {
+            let q = Rig::with(SLOW_MS, |b| { b.max_file = 200; b.max_total = 500; });
+            for (nm, ch, ln, age) in [("old1.txt", "a", 145, 20), ("old2.txt", "b", 150, 10)] {
+                let c = q.guard.backup.save(&q.file(nm, &ch.repeat(ln)), &[Path::new(nm)], now - Duration::from_secs(age)).unwrap().0;
+                File::options().write(true).open(&c).unwrap().set_modified(now - Duration::from_secs(age)).unwrap();
+            }
+            q.tr(|t| (t.no_room_beside, t.swap) = (no_room, if no_room { "" } else { "fails" }));
+            let (target_text, t) = ("c".repeat(200), q.file("target.txt", &"c".repeat(200)));
+            assert!(q.call("write_file", json!({ "path": t, "content": "d".repeat(16), "expected_sha256": with_hash.then(|| sha(&target_text)) })).0.contains("wrote"));
+            let mut sizes: Vec<u64> = q.copies().iter().map(|p| fs::metadata(p).unwrap().len()).collect();
+            sizes.sort();
+            assert_eq!(sizes, vec![145, 150, 200]);
+        }
+        let (sdir, alias_s) = (b.root.join("secret"), r.dir.join("alias_s"));
+        b.make_dir(&sdir).unwrap();
+        #[cfg(unix)] std::os::unix::fs::symlink(&sdir, &alias_s).unwrap();
+        #[cfg(windows)] assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&alias_s).arg(&sdir).output().unwrap().status.success());
+        let mk_live = |p: &Path| r.guard.make_temp(&r.guard.locate(p.to_str().unwrap(), true, false).ok().unwrap()).ok().unwrap().unwrap();
+        r.tr(|t| t.no_room_beside = true);
+        let live_fb = mk_live(&r.file("live_out.txt", "old"));
+        r.tr(|t| t.no_room_beside = false);
+        let (in_t, al_t, stale_tmp) = (sdir.join("inside.txt"), alias_s.join("via_s.txt"), sdir.join(".dkmt-tmp-stale"));
+        let _ = (fs::write(&in_t, "old").unwrap(), fs::write(&al_t, "old").unwrap());
+        let (live_adj, live_alias) = (mk_live(&in_t), mk_live(&al_t));
+        assert_ne!(live_alias.parent(), Some(sdir.as_path()));
+        let _ = (fs::remove_file(&in_t), fs::remove_file(&al_t));
+        for p in [&live_fb, &live_adj, &live_alias, &stale_tmp] { fs::write(p, "1234567890").unwrap(); }
+        b.prune(now);
+        assert!(live_fb.exists() && live_adj.exists() && live_alias.exists() && stale_tmp.exists() && r.copies().len() == 6);
+        let expired = now + day + Duration::from_secs(60);
+        b.prune(expired);
+        assert!(live_fb.exists() && live_adj.exists() && live_alias.exists() && !stale_tmp.exists() && r.copies().len() == 5);
+        let _ = (b.release_temp(&live_adj), b.prune(expired));
+        assert!(!live_adj.exists() && live_fb.exists() && live_alias.exists() && r.copies().len() == 4);
+        let _ = (b.remove_temp(&live_alias), b.remove_temp(&live_fb));
+        assert!(!live_alias.exists() && !live_fb.exists() && r.copies().len() == 2 && lock(&b.pruning).is_empty());
+        let (real_d, alias_d) = (r.dir.join("real_d"), r.dir.join("alias_d"));
+        fs::create_dir(&real_d).unwrap();
+        #[cfg(unix)] std::os::unix::fs::symlink(&real_d, &alias_d).unwrap();
+        #[cfg(windows)] assert!(std::process::Command::new("cmd").args(["/c", "mklink", "/J"]).arg(&alias_d).arg(&real_d).output().unwrap().status.success());
+        let via = alias_d.join("via.txt");
+        fs::write(&via, "v0").unwrap();
+        for v in ["v1", "v2", "v3"] { assert!(r.call("write_file", json!({ "path": via, "content": v })).0.contains("wrote") && read(&via) == v && lock(&b.pruning).is_empty(), "{v}"); }
         assert_eq!(utc(UNIX_EPOCH + Duration::from_millis(1_709_164_801_005)), ("2024-02-29".into(), "000001005".into()));
         #[cfg(unix)]
         {

@@ -209,7 +209,8 @@ class PopenGhim(subprocess.Popen):
 
 
 ENV_GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
-           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull,
+           "GIT_CONFIG_PARAMETERS": "'maintenance.auto=false' 'gc.auto=0'"}
 
 
 class Kho:
@@ -2443,6 +2444,37 @@ def x21_khong_do_duoc_khong_phai_dat():
                 bang(rc == rc_mong and f"{dau}:{ten_ca}:" in ra and (dong or set()) <= set(ra.splitlines()), f"{ten_ca} {ma} {argv}: rc={rc} {ra}")
 
 
+@ca
+def x23_tat_auto_maintenance_va_gc_trong_env_git():
+    """wp2209: ENV_GIT tắt maintenance.auto và gc.auto từ đầu (kho mẫu, clone, PopenGhim), không đụng GIT_CONFIG_COUNT của r2162a và không nuốt FileNotFoundError trong dat_gio."""
+    with kho() as k:
+        for cay in (k.mc, k.w):
+            bang(g(cay, "config", "--default", "__MISSING__", "--get", "maintenance.auto") == "false", f"{cay}: maintenance.auto phải là false")
+            bang(g(cay, "config", "--default", "__MISSING__", "--get", "gc.auto") == "0", f"{cay}: gc.auto phải là 0")
+        k.nhanh("x")
+        _, c = dung_may(k, "c1", "x")
+        bang(g(c, "config", "--default", "__MISSING__", "--get", "maintenance.auto") == "false", "clone: maintenance.auto phải là false")
+        bang(g(c, "config", "--default", "__MISSING__", "--get", "gc.auto") == "0", "clone: gc.auto phải là 0")
+        for khoa, mong in (("maintenance.auto", "false"), ("gc.auto", "0")):
+            p = PopenGhim(["git", "-C", str(c), "config", "--default", "__MISSING__", "--get", khoa], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            o, e = p.communicate(timeout=30)
+            if p.returncode != 0:
+                raise RuntimeError(f"PopenGhim {khoa}: rc={p.returncode} err={e!r}")
+            bang(o.decode().strip() == mong, f"PopenGhim {khoa}: out={o!r}")
+        env_song = {**os.environ, **ENV_GIT, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "a.b", "GIT_CONFIG_VALUE_0": "c"}
+        for khoa, mong in (("maintenance.auto", "false"), ("gc.auto", "0"), ("a.b", "c")):
+            r = subprocess.run([GIT_THAT, "-C", str(c), "config", "--default", "__MISSING__", "--get", khoa], capture_output=True, env=env_song, timeout=30)
+            if r.returncode != 0:
+                raise RuntimeError(f"song hành GIT_CONFIG_COUNT {khoa}: rc={r.returncode} err={r.stderr!r}")
+            bang(r.stdout.decode().strip() == mong, f"song hành GIT_CONFIG_COUNT {khoa}: out={r.stdout!r}")
+        try:
+            dat_gio(k.t / "khong_ton_tai_2209", time.time())
+        except FileNotFoundError:
+            pass
+        else:
+            bang(False, "dat_gio không được nuốt FileNotFoundError")
+
+
 # ------------------------------------------------------------------ cổng D5 (kiem-dong-wp H20–H21)
 
 def nap_pl():
@@ -3268,6 +3300,8 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
     ("cho_nuot_loi_worktree_move", "don_rac", "        if rc != 0:\n            raise OSError(e.decode", "        if False:\n            raise OSError(e.decode", "m18b_loi_doi_ten_va_khoi_phuc"),
     ("cho_clone_khong_doi_ten", "don_rac", "        os.rename(p, dich)", "        pass", "m18a_doi_ten_cho_va_chay_kho"),
     ("cho_bo_ghi_chu_da_doi_ten", "don_rac", 'ghi_chu=f"đổi tên thành {dich.name}" if dich else ""', 'ghi_chu=""', "m18a_doi_ten_cho_va_chay_kho"),
+    ("r2209_bo_maintenance_auto", "don_rac_test", "'maintenance." + "auto=false' ", "", "x23_tat_auto_maintenance_va_gc_trong_env_git"),
+    ("r2209_bo_gc_auto", "don_rac_test", " 'gc." + "auto=0'", "", "x23_tat_auto_maintenance_va_gc_trong_env_git"),
     ('dung_khong_bien_nhan', 'don_rac', 'if a.lenh == "may" and bn.d["muc"]:', 'if False:', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
     ('dung_bien_nhan_ca_khi_chua_lam', 'don_rac', 'if a.lenh == "may" and bn.d["muc"]:', 'if a.lenh == "may":', 'm12f_git_loi_khong_phai_head_roi'),
     ('dung_khong_ghi_ly_do', 'don_rac', '            bn.d["dung"] = {"ma": ma, "ly_do": ly_do}\n', '', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
@@ -3326,13 +3360,25 @@ BIEN_MA = {"don_rac": "DON_RAC_MA", "packet_loop": "PACKET_LOOP_MA", "ci": "CI_D
 def chay_dot_bien(ten, tep, cu, moi, ten_ca):
     if ten_ca not in CA:
         return "HONG", f"ca đích {ten_ca} không tồn tại"
-    goc = GOC_MA[tep].read_text(encoding="utf-8")
+    tep_goc = HERE / "don_rac_test.py" if tep == "don_rac_test" else GOC_MA[tep]
+    goc = tep_goc.read_text(encoding="utf-8")
     if goc.count(cu) != 1 or cu == moi:
         return "HONG", f"neo phải xuất hiện đúng 1 lần và đột biến phải đổi mã (thấy {goc.count(cu)})"
     with tempfile.TemporaryDirectory(prefix="don_rac_db_") as thu:
-        ban_goc, ban_db = Path(thu) / f"goc_{GOC_MA[tep].name}", Path(thu) / f"db_{ten}_{GOC_MA[tep].name}"
+        ban_goc, ban_db = Path(thu) / f"goc_{tep_goc.name}", Path(thu) / f"db_{ten}_{tep_goc.name}"
         ban_goc.write_text(goc, encoding="utf-8")
         ban_db.write_text(goc.replace(cu, moi), encoding="utf-8")
+        if tep == "don_rac_test":
+            env_tu = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", **{BIEN_MA[k]: str(GOC_MA[k]) for k in BIEN_MA}}
+            def chay_ban(ban_script):
+                r = subprocess.run([sys.executable, "-B", "-X", "utf8", str(ban_script), "--mot-ca", ten_ca],
+                                   capture_output=True, env=env_tu, timeout=900)
+                return r.returncode, (r.stdout + r.stderr).decode("utf-8", "replace")
+            rc, ra = chay_ban(ban_goc)
+            if rc != 0:
+                return "HONG", f"ca đích không xanh trên bản gốc (rc={rc}): {ra[-300:]}"
+            rc, ra = chay_ban(ban_db)
+            return phan_hang(rc, ra, ten_ca), ra.strip()[-300:]
         if tep == "don_rac":       # bản sao phải tìm thấy lease_publish.py cạnh nó
             shutil.copy(HERE / "lease_publish.py", Path(thu) / "lease_publish.py")
         rc, ra = chay_con(ten_ca, {BIEN_MA[tep]: str(ban_goc)})

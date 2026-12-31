@@ -1,6 +1,6 @@
-# build src-36db56f80dba
-# source 36db56f80dba755d4a97d3f2e6db9b1f9cad06ab7f01673919925f20f97dc8fd
+# build src-69c9120ea434
+# source 69c9120ea434c7b1ed514138871f2faaba2466308737a51bd1ad8fe3dec3ca45
 # image rust@sha256:540c902e99c384163b688bbd8b5b8520e94e7731b27f7bd0eaa56ae1960627ab
-1bb17176a59b7a36712ba933fbf2269173322c47e00da9b8b1e4163c7e6a2a4c  linux-x64/dkmt-router
-bb657fb8cfba6c0abbd08ee230997a7b209bdc0b31cb4cef090594ab6291f5b1  windows-x64/dkmt-hostd.exe
-d09cb0ba358340f688bbd5a50404bbca0cb55b727089aa30b7ca02460925e119  windows-x64/dkmt-router.exe
+53a08b8eb63eeb761473916e7353a6a91093f4a9da6b200fef761949d0facacf  linux-x64/dkmt-router
+e4aef2c1e75f9666bf5e1ef264c04201fc28cbc9d03e05c99a7ee40027001025  windows-x64/dkmt-hostd.exe
+f75a44b4a10db886c5ccd6c6c4ab28800a646b3d3896b8bb2e28ac34e599adb1  windows-x64/dkmt-router.exe

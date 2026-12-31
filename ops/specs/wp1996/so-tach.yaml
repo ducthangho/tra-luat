@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp1996"
+revision: 3
+loai: "khac"
+luc: "2026-12-31T19:11:20Z"
+sha: "b1bfb48d23b6ccd0533dfa7b2eedb13d970424e5"
+spec_sha256: "a28b7cc6fb10f29c3c4d38ba9e94234ca574e8da9f15a210ca8305b74424a208"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp1996/review/dac-ta-3/VERDICT.md"}]
+phep_do: [{"lenh": "python3 .claude/dev/packet_loop.py kiem-verdict dac_ta-3.json --truoc dac_ta-2.json", "rc": 0, "ket_qua": "hai lớp ở lần xuất hiện thứ năm; dừng cứng theo ADR-0069 Q4 mục 3, tách theo Q3 mục 2 thành hai packet, xem DUNG-VA-TACH.md"}]
+hoan_tac: "không merge gì; bản vá còn nguyên trong hồ sơ"

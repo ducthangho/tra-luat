@@ -1,0 +1,83 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1996",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a28b7cc6fb10f29c3c4d38ba9e94234ca574e8da9f15a210ca8305b74424a208",
+  "luc": "2026-12-31T19:10:15Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp1996/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy r1996a/b/c mã 0 và phép đo 12 BAT, một đối chứng SOT. r1996b dựng hai kho đang đọc qua tên chờ và xác nhận T giữ đúng tên ấy. Câu r3 suy các kho đó vẫn hỏng là sai. Đối chiếu T:747–751 còn thấy hạn chế khi tách tên remote."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy r1996e và m12d mã 0. Tự đo wp1997 dung_chung trên B/T cho B giữ m bằng D8.neo, T đổi tên m sau khi giữ a. Đường mã đủ hạn có thể xoá m sạch mà mất commit riêng chỉ còn trong reflog. Bố trí đủ hạn chờ điều phối đo."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r1996f, m18c và r1997a mã 0. r1996f xác nhận biên nhận lỗi trả tên nêu tên đang mang và mã nghiệp vụ 4. head_hong sau đổi tên có biên nhận và mã 3 trên cả B và T. R3 phân biệt mã Git với ngoại lệ, việc hoàn tên và điều kiện ghi của B."
+    }
+  ]
+}

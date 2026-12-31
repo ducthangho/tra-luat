@@ -1,0 +1,104 @@
+# Lượt mặc định: ma_tran.py --kho . --nen 4a4a6b985698ebd8edccf49722f1fc5ae7a13efd --tam <tạm> — chạy 2026-12-04T05:57:00Z đến 2026-12-04T05:58:25Z, rc=0
+CÂY ĐÃ LÀM: kiem-merge 9 chốt, 6 khớp; kiem-dong-wp 5 chốt, 4 khớp; 4 miễn; 84 nguồn
+NỀN: 99/99 ca đạt trên nguyên mẫu gốc
+M01 [R1] không đo được thì trả sạch: giết 3: C01 C02 C03 · cây đã làm: giữ xanh
+M02 [R1] thiếu add_parser của một cổng thì coi help của nó là đúng: giết 1: C04 · cây đã làm: giữ xanh
+M03 [R1] add_parser trùng thì lấy cái đầu: giết 1: C05 · cây đã làm: giữ xanh
+M04 [R1] help không phải chuỗi hằng thì coi là đúng: giết 1: C06 · cây đã làm: giữ xanh
+M05 [R1] bản kê vắng thì dùng tập ghi cứng: giết 1: C07 · cây đã làm: giữ xanh
+M06 [R1] nhiều phép gán bản kê thì lấy phép gán đầu: giết 1: C08 · cây đã làm: giữ xanh
+M07 [R1] chỉ đếm phép gán thường ở mức module, bỏ qua chỗ gắn tên khác: giết 3: C09 C10 C11 · cây đã làm: giữ xanh
+M08 [R1] bản kê được dùng ở ngoài lớp sổ vẫn nhận: giết 1: C12 · cây đã làm: giữ xanh
+M09 [R1] không đòi lớp sổ đọc bản kê: giết 1: C13 · cây đã làm: giữ xanh
+M10 [R1] bản kê không phải hằng viết thẳng thì dùng tập ghi cứng: giết 1: C14 · cây đã làm: giữ xanh
+M11 [R1] bản kê được có khoá thừa: giết 1: C15 · cây đã làm: giữ xanh
+M12 [R1] giá trị của bản kê nhận mọi kiểu lặp được: giết 1: C16 · cây đã làm: giữ xanh
+M13 [R1] nhãn của bản kê được có dấu `:` ở cuối: giết 1: C17 · cây đã làm: giữ xanh
+M14 [R1] bỏ kiểm chữ cái của nhãn trong bản kê: giết 1: C18 · cây đã làm: giữ xanh
+M15 [R1] hai nhãn cùng giá trị trong bản kê thì gộp: giết 1: C19 · cây đã làm: giữ xanh
+M16 [R1] bản kê dưới hai nhãn vẫn nhận: giết 1: C20 · cây đã làm: giữ xanh
+M17 [R1] tập chốt lấy từ một tập ghi cứng, không từ bản kê: giết 2: C21 C22 · cây đã làm: giữ xanh
+M18 [8.1] tập chốt in ra sắp theo chuỗi, không theo số: giết 1: C21 · cây đã làm: giữ xanh
+M19 [R1] giá trị của bản kê chỉ nhận tuple: giết 1: C23 · cây đã làm: giữ xanh
+M20 [R1] nhãn của bản kê giữ nguyên chữ, không đọc số theo giá trị: giết 1: C24 · cây đã làm: giữ xanh
+M21 [R2] phần kèm được mở bằng ngoặc: giết 1: C45 · cây đã làm: giữ xanh
+M22 [R2] không gộp phần kèm: giết 3: C52 C66 C99 · cây đã làm: HỎNG (cặp không cô lập)
+M23 [R2] so tập con thay cho bằng: giết 1: C25 · cây đã làm: giữ xanh
+M24 [R2] phần kèm nhận cả nhãn khác chữ cái: giết 1: C55 · cây đã làm: giữ xanh
+M25 [R2] bỏ `và` khỏi dấu nối phần kèm: giết 2: C26 C99 · cây đã làm: HỎNG (cặp không cô lập)
+M26 [R2] bỏ `+` khỏi dấu nối phần kèm: giết 1: C54 · cây đã làm: HỎNG (cặp không cô lập)
+M27 [R2] bỏ `,` khỏi dấu nối phần kèm: giết 1: C53 · cây đã làm: giữ xanh
+M28 [R2] bỏ `,` khỏi dấu nối liệt kê: giết 1: C34 · cây đã làm: giữ xanh
+M29 [R2] bỏ `/` khỏi dấu nối liệt kê: giết 2: C35 C99 · cây đã làm: HỎNG (cặp không cô lập)
+M30 [R2] bỏ `và` khỏi dấu nối liệt kê: giết 1: C36 · cây đã làm: giữ xanh
+M31 [R2] bỏ dạng liệt kê: giết 1: C56 · cây đã làm: HỎNG (cặp không cô lập)
+M32 [R2] liệt kê tính từ hai nhãn: giết 1: C57 · cây đã làm: HỎNG (cặp không cô lập)
+M33 [R2] liệt kê không cắt theo chữ cái: giết 1: C37 · cây đã làm: giữ xanh
+M34 [R2] nhãn thuộc dải vẫn vào liệt kê: giết 1: C63 · cây đã làm: giữ xanh
+M35 [R2] bỏ gạch `-`: giết 1: C27 · cây đã làm: giữ xanh
+M36 [R2] bỏ gạch `–`: giết 2: C25 C99 · cây đã làm: HỎNG (cặp không cô lập)
+M37 [R2] bỏ gạch `—`: giết 1: C28 · cây đã làm: giữ xanh
+M38 [R2] gạch không được có khoảng trắng hai bên: giết 1: C29 · cây đã làm: giữ xanh
+M39 [R2] bỏ dấu nối `đến`: giết 2: C30 C99 · cây đã làm: HỎNG (cặp không cô lập)
+M40 [R2] hai đầu mút khác chữ cái cũng là dải: giết 1: C61 · cây đã làm: giữ xanh
+M41 [R2] không đòi số đầu nhỏ hơn số cuối: giết 1: C62 · cây đã làm: giữ xanh
+M42 [R2] dải rộng quá 99 thì bỏ qua: giết 1: C32 · cây đã làm: giữ xanh
+M43 [R2] đầu mút không được mang hậu tố: giết 1: C33 · cây đã làm: giữ xanh
+M44 [R2] không nhận nhãn bọc dấu huyền: giết 1: C31 · cây đã làm: giữ xanh
+M45 [R2] bỏ biên trái của nhãn: giết 1: C59 · cây đã làm: giữ xanh
+M46 [R2] bỏ biên phải của nhãn: giết 1: C60 · cây đã làm: giữ xanh
+M47 [R2] số của nhãn không giới hạn bốn chữ số: giết 1: C71 · cây đã làm: giữ xanh
+M48 [R2] dòng trống không cắt khối: giết 1: C40 · cây đã làm: giữ xanh
+M49 [R2] dòng chỉ có khoảng trắng (kể cả CR) không phải dòng trống: giết 1: C41 · cây đã làm: giữ xanh
+M50 [R2] mọi dòng mở bằng `#` là tiêu đề: giết 1: C64 · cây đã làm: giữ xanh
+M51 [R2] tiêu đề không mở khối riêng: giết 1: C42 · cây đã làm: giữ xanh
+M52 [R2] mục danh sách `-` không mở khối: giết 1: C65 · cây đã làm: giữ xanh
+M53 [R2] không bỏ tiền tố trích dẫn: giết 1: C58 · cây đã làm: giữ xanh
+M54 [R2] không gộp khoảng trắng trong khối: giết 1: C39 · cây đã làm: giữ xanh
+M55 [R2] bỏ qua khối rào mã: giết 2: C43 C99 · cây đã làm: HỎNG (cặp không cô lập)
+M56 [R2] không bỏ BOM đầu tệp: giết 1: C44 · cây đã làm: giữ xanh
+M57 [R2] dòng R2 không ghi số lần: giết 1: C46 · cây đã làm: giữ xanh
+M58 [R2] liệt kê không nhận nhãn bọc dấu huyền: giết 1: C47 · cây đã làm: giữ xanh
+M59 [R2] dải nối bằng `đến` không nhận đầu mút bọc dấu huyền: giết 1: C48 · cây đã làm: giữ xanh
+M60 [R2] dải nối bằng `đến` không nhận đầu mút mang hậu tố: giết 1: C48 · cây đã làm: giữ xanh
+M61 [R2] liệt kê phải dùng một loại dấu nối suốt chuỗi: giết 1: C48 · cây đã làm: giữ xanh
+M62 [R2] dải có khoảng trắng quanh gạch không nhận dấu huyền: giết 1: C48 · cây đã làm: giữ xanh
+M63 [R2] gạch `-` và `—` chỉ nhận cho chữ K: giết 1: C48 · cây đã làm: giữ xanh
+M64 [R2] liệt kê nối bằng `/` không nhận nhãn bọc dấu huyền: giết 1: C48 · cây đã làm: giữ xanh
+M65 [R2] liệt kê của chữ D chỉ nhận dấu phẩy: giết 1: C48 · cây đã làm: giữ xanh
+M66 [R2] không bỏ cú pháp link Markdown: giết 2: C49 C70 · cây đã làm: giữ xanh
+M67 [R2] không bỏ chú thích HTML: giết 2: C50 C67 · cây đã làm: giữ xanh
+M68 [R2] chú thích HTML không đóng thì đọc tiếp như văn bản: giết 1: C51 · cây đã làm: giữ xanh
+M69 [R2] chỉ bỏ chú thích HTML nằm trọn trên một dòng: giết 1: C68 · cây đã làm: giữ xanh
+M70 [R2] không bỏ chú thích HTML nằm trong khối rào mã: giết 1: C69 · cây đã làm: giữ xanh
+M71 [R3] bảng miễn không báo vượt số lần: giết 1: C73 · cây đã làm: giữ xanh
+M72 [R3] bảng miễn không báo mục chết: giết 1: C72 · cây đã làm: giữ xanh
+M73 [R3] bảng miễn bỏ đường dẫn: giết 1: C38 · cây đã làm: giữ xanh
+M74 [R3] mục miễn chỉ tính lời khai đang lệch: giết 1: C74 · cây đã làm: giữ xanh
+M75 [R4] thiếu protocol thì bỏ qua: giết 1: C75 · cây đã làm: giữ xanh
+M76 [R4] thiếu docs/adr thì bỏ qua: giết 1: C76 · cây đã làm: giữ xanh
+M77 [R4] tệp không phải UTF-8 thì thay ký tự: giết 1: C77 · cây đã làm: giữ xanh
+M78 [R4] tệp gốc có mặt mà không phải tệp thường thì bỏ khỏi phạm vi: giết 1: C78 · cây đã làm: giữ xanh
+M79 [R4] symlink tới tệp được nhận như tệp thường: giết 1: C79 · cây đã làm: giữ xanh
+M80 [R4] symlink thư mục dưới docs/adr bị bỏ qua im lặng: giết 1: C80 · cây đã làm: giữ xanh
+M81 [R4] đường dẫn có ký tự điều khiển vẫn nhận: giết 1: C81 · cây đã làm: giữ xanh
+M82 [R4] SKILL.md dưới .claude/skills ngoài land-packets được đếm là nguồn nhưng không được quét: giết 1: C82 · cây đã làm: giữ xanh
+M83 [R4] SKILL.md dưới .agents/skills được đếm là nguồn nhưng không được quét: giết 1: C83 · cây đã làm: giữ xanh
+M84 [R4] CLAUDE.md được đếm là nguồn nhưng không được quét: giết 1: C84 · cây đã làm: giữ xanh
+M85 [R4] AGENTS.md được đếm là nguồn nhưng không được quét: giết 1: C85 · cây đã làm: giữ xanh
+M86 [R4] CONTEXT.md được đếm là nguồn nhưng không được quét: giết 1: C86 · cây đã làm: giữ xanh
+M87 [R4] docs/adr không đệ quy: giết 1: C87 · cây đã làm: giữ xanh
+M88 [R4] docs/adr chỉ đệ quy ba tầng: giết 1: C88 · cây đã làm: giữ xanh
+M89 [R4] bỏ ADR có tên không phải ASCII: giết 1: C89 · cây đã làm: giữ xanh
+M90 [R4] quét mọi *.md dưới docs/: giết 1: C91 · cây đã làm: giữ xanh
+M91 [R4] quét cả ops/: giết 1: C90 · cây đã làm: giữ xanh
+M92 [R4] tệp gốc tuỳ chọn thành bắt buộc: giết 1: C92 · cây đã làm: giữ xanh
+M93 [R5] bỏ R5 ở help: giết 2: C93 C94 · cây đã làm: giữ xanh
+M94 [R5] bỏ R5 ở protocol: giết 2: C95 C96 · cây đã làm: giữ xanh
+M95 [8.1] khi lệch in thêm dòng tóm tắt ra stdout: giết 1: C97 · cây đã làm: giữ xanh
+M96 [8.1] khi lệch không in dòng tóm tắt ở stderr: giết 1: C97 · cây đã làm: giữ xanh
+M97 [8.1] khi lệch in thêm một dòng lạ ở stderr: giết 1: C97 · cây đã làm: giữ xanh
+M98 [8.1] khi không đo được in thêm một dòng lạ ở stderr: giết 1: C98 · cây đã làm: giữ xanh
+M99 [8.1] khi sạch in thêm một dòng trống ở stdout: giết 1: C99 · cây đã làm: HỎNG (cặp không cô lập)
+CẶP CHỈ ĐỊNH: 115/115 là lần giết thật · 105 cặp cô lập · 99 ca · 99 đột biến · 0 lỗi
+CA KHÔNG CÓ CẶP CÔ LẬP NÀO: 9: C26 C30 C35 C43 C52 C54 C56 C57 C66

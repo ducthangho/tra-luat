@@ -327,6 +327,39 @@ class TransportTests(unittest.TestCase):
                     ban_giao.main()
                 self.assertFalse(bad_r.exists())
 
+    def test_a6_failed_readback_and_new_guards(self):
+        with tempfile.TemporaryDirectory() as name:
+            root, rem = Path(name), Comments()
+            env, rcpt = root/'env', root/'rcpt.json'
+            env.write_bytes(self.wire.encode())
+            def fail_get(path, *, data=None, method=None):
+                if data is None and '?' not in path:
+                    raise HandoffError('delivery_unknown: gh api rc=1')
+                return rem.api(path, data=data, method=method)
+            post_args = ('post', '--repo', rem.repo, '--issue', 42, '--actor', rem.actor, '--envelope', env, '--receipt', rcpt)
+            self._cli(mock.Mock(api=fail_get), *post_args, success=False, regex='gh api rc=1')
+            ev_dir = rcpt.with_name(rcpt.name + '.evidence')
+            before = {p: p.read_bytes() for p in ev_dir.iterdir()}
+            attempts = [json.loads(b) for b in before.values() if 'responses' in json.loads(b)]
+            self.assertEqual((rcpt.exists(), rem.posts, len(before), len(attempts)), (False, 1, 2, 1))
+            rs = attempts[0]['responses']
+            self.assertEqual([x['method'] for x in rs], ['POST'])
+            raw_sha = rs[0]['sha256']
+            raw_bytes = (ev_dir / raw_sha).read_bytes()
+            self.assertEqual((digest(raw_bytes), json.loads(raw_bytes)['id']), (raw_sha, 1))
+            rec = self._cli(rem, *post_args)
+            self.assertEqual((rec['id'], rem.posts, rcpt.exists()), (1, 1, True))
+            self.assertEqual({p: p.read_bytes() for p in before}, before)
+            self.remote.post(self.wire)
+            with self.assertRaisesRegex(HandoffError, 'invalid GitHub object ID'):
+                self.target.reconcile('E1', known=True, store=root/'st')
+            self.remote.rows[1] = {**self.remote.rows[1], 'id': True}
+            with self.assertRaisesRegex(HandoffError, 'delivery_unknown: invalid comment ID'):
+                self.target.scan('E1')
+            for rc, out, msg in ((1, b'{"id":1}', 'gh api rc=1'), (0, b'', 'empty gh api response'), (0, b'{bad', 'invalid JSON response')):
+                with self.subTest(gh_api=(rc, out)), mock.patch.object(ban_giao.subprocess, 'run', return_value=subprocess.CompletedProcess(['gh'], rc, out, b'')), self.assertRaisesRegex(HandoffError, msg):
+                    ban_giao.gh_api('repos/x')
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

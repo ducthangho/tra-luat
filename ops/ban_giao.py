@@ -269,13 +269,15 @@ class Issue:
         found = self._reconcile(event, expected, known, store)
         return found[:2] if found else None
 
-    def _post(self, wire, known=None):
+    def _post(self, wire, known=None, seen=None):
         header, _ = unpack(wire)
         require((header['repo'], header['issue']) == (self.repo, self.issue), 'wrong delivery address')
         found = self._reconcile(header['event_id'], wire, known, self.store)
         if found:
             return found[1], [found[2]]
         posted = self.api(f'{self.base}/{self.issue}/comments', data={'body': wire})
+        if seen is not None:
+            seen.append(posted)
         require(isinstance(posted.value, dict) and positive(posted.value.get('id')), 'delivery_unknown: invalid comment ID')
         found = self._reconcile(header['event_id'], wire, posted.value['id'], self.store)
         return found[1], [posted, found[2]]
@@ -330,7 +332,13 @@ def main():
     known = old['id'] if old is not None else None
     if a.cmd == 'post':
         wire = Path(a.envelope).read_bytes().decode()
-        fact, responses = target._post(wire, known)
+        seen = []
+        try:
+            fact, responses = target._post(wire, known, seen)
+        except Exception:
+            if seen:
+                save_evidence(a.receipt, seen)
+            raise
     else:
         found = target._reconcile(a.event_id, known=known, store=a.inbox)
         require(found, 'delivery_unknown: no verified Issue fact')

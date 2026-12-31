@@ -77,6 +77,7 @@ KE_DOT_BIEN k2g2200_bo_khong_thay -> k2g2200_replace
 KE_DOT_BIEN k2g2200_bo_kiem_bien -> k2g2200_bien_rong
 KE_DOT_BIEN k2g2200_bo_kiem_goc -> k2g2200_wf_vang_tai_b
 KE_DOT_BIEN k2g2200_bo_kiem_graft -> k2g2200_graft
+KE_DOT_BIEN k2g2200_bot_bien -> k2g2200_bien_rong
 KE_DOT_BIEN k2g2200_chi_P -> k2g2200_loai_to_tien_h
 KE_DOT_BIEN k2g2200_chi_blob -> k2g2200_doi_mode
 KE_DOT_BIEN k2g2200_chi_hai_dau -> k2g2200_ours_nhanh_re_tu_b
@@ -124,6 +125,7 @@ KE_DOI_CHUNG k2g2200_bo_khong_thay -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_clau
 KE_DOI_CHUNG k2g2200_bo_kiem_bien -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2200_bo_kiem_goc -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2200_bo_kiem_graft -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2200_bot_bien -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2200_chi_P -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2200_chi_blob -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
 KE_DOI_CHUNG k2g2200_chi_hai_dau -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh

@@ -37,6 +37,7 @@ k2g2200_bo_khong_thay
 k2g2200_bo_kiem_bien
 k2g2200_bo_kiem_goc
 k2g2200_bo_kiem_graft
+k2g2200_bot_bien
 k2g2200_chi_P
 k2g2200_chi_blob
 k2g2200_chi_hai_dau

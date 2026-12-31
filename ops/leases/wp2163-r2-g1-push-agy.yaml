@@ -1,0 +1,95 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2163
+packet_id: wp2163
+mission_issue: null
+mien_buoc:
+- "#2163 mission — chỉ miễn thủ tục gắn Mission khi không có Mission phù hợp cho gói kế nhiệm ngoài kho này. Không miễn cổng\
+  \ máy, không dùng Mission giả."
+spec_duyet: "https://github.com/ducthangho/tra-luat/issues/2163#issuecomment-8243457496"
+freeze_receipt: "https://github.com/ducthangho/tra-luat/issues/2163#issuecomment-8243457496"
+revision: 2
+generation: 1
+lease_id: wp2163-r2-g1-push-agy
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine
+assurance_target: cross_approved
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp1685-y2b
+spec_ref: refs/heads/ops/wp2163-r2-spec@4483df05ff5c62c1867728678a63293febcf318c
+spec_path: ops/specs/wp2163.md
+spec_hash: 382069081a9397fdd16146815d259015b09555c83a44a9faeeca2f38827c77b3
+spec_sha256_required: 382069081a9397fdd16146815d259015b09555c83a44a9faeeca2f38827c77b3
+write_set:
+- .claude/dev/packet_loop_parser_runner.py
+- .claude/dev/packet_loop_parser_runner_test.py
+effective_write_set:
+- .claude/dev/packet_loop_parser_runner.py
+- .claude/dev/packet_loop_parser_runner_test.py
+write_set_hash: 897ce587199adb4c6a6225ebb39eeaf35abf85e4f0722298e5412b4370132f26
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: "2026-12-31T12:54:04Z"
+  goc_quet: refs/heads/* sau fetch đủ 214 nhánh từ origin
+  ket_qua: 1 người giữ cùng phiên wp2163-r2-g1-agy được thay bằng bia mộ hai chiều sang wp2163-r2-g1-push-agy; 0 xung đột
+    ngoài gói (MÙ 0).
+branch: agent/wp2163-r2-g1-google_antigravity
+branch_ownership: exclusive
+branch_ghi_chu: "đẩy đúng 1 lần ứng viên C4 = 86e46b65b4400d7f047f17da7c20d3d5f2f684c3 theo quyết định E2 https://github.com/ducthangho/tra-luat/issues/2163#issuecomment-8254484201,\
+  \ mở Draft PR trỏ #2163, gọi @codex review và theo dõi CI; chưa bỏ draft khi chưa đủ M6, chưa merge"
+base_sha: 61a7479edf82a089c59d9f88564d62360118345f
+start_from_sha: 61a7479edf82a089c59d9f88564d62360118345f
+start_from_tree: b7648342286fecdfb982043a7e5ae7f4b4d7b487
+reviewed_sha_required: 61a7479edf82a089c59d9f88564d62360118345f
+immutable_acceptance_baseline: 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: "https://github.com/ducthangho/tra-luat/issues/2163#issuecomment-8243457496"
+  tran_cu: 6 tệp, +450 dòng (ADR-0053)
+  tran_moi: 14 tệp, +11880 dòng từ 0587d3c5656ab32fd494bb92cd9d0db3a1475193
+granted_by: ducthangho
+granted_on_instruction: "https://github.com/ducthangho/tra-luat/issues/2163#issuecomment-8254484201"
+granted_on_instruction_note: "Chủ kho quyết định E2 (https://github.com/ducthangho/tra-luat/issues/2163#issuecomment-8254484201)\
+  \ sau ma/4 approve (#2163#issuecomment-8250534715) và biên nhận A1–A5 (#2163#issuecomment-8252938268) trên C4 = 86e46b65b4400d7f047f17da7c20d3d5f2f684c3:\
+  \ chấp nhận M3(c), miễn chặn 4 P3 sang wp1685-tach-b (M1), cấp code_push = 1 (giữ uy_quyen_merge = false) thay wp2163-r2-g1-agy\
+  \ bằng bia mộ hai chiều theo ADR-0073."
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho:
+- wp2163-r2-g1-agy
+leased_at_utc: "2026-12-31T12:54:04Z"
+heartbeat_at: "2026-12-31T12:54:04Z"
+heartbeat_required_minutes: 360
+lease_until: "2027-01-01T12:54:04Z"
+lease_expires_at_utc: "2027-01-01T12:54:04Z"
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+budget:
+  executor_calls_generation: 1
+  codex_review_calls: 5
+  code_push: 1
+attempts_used: 1
+attempts_limit: 3
+review_rounds_limit: 5
+land_obligations:
+- "đẩy đúng 1 lần ứng viên C4 = 86e46b65b4400d7f047f17da7c20d3d5f2f684c3, mở Draft PR trỏ #2163, gọi @codex review và theo\
+  \ dõi CI; chưa bỏ draft khi chưa đủ M6, chưa merge"
+- "theo dõi 4 mục P3 (WP2163-DT1-01, WP2115-DT1-01, WP2115-DT1-02, SVD2-05) sang wp1685-tach-b theo lời miễn M1 của chủ kho;\
+  \ giữ HARD STOP #2047 và #2115"

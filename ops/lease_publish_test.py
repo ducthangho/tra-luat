@@ -20094,11 +20094,12 @@ def _kiem_r2184(mod) -> None:
     _qua("POS_crlf", 'land_obligations:\r\n  - "M8 #2172"\r\n')
     _qua("POS_cr_only", 'land_obligations:\r  # comment\r  - "M8 #2172"\r')
     _qua("POS_merge_key_nhay", '"<<":\n  land_obligations:\n    - muc # ghi chu\n')
-    _chan("A1_merge_nhieu_khoa_b_thang",
-          'a: &a\n  land_obligations:\n    - "ok"\nb: &b\n  land_obligations:\n    - muc # x\n<<: *a\n<<: *b\n',
-          "land_obligations.[0]")
+    # Đặt A1_merge_long_bi_cat trước A1_merge_nhieu_khoa_b_thang để M14_khoa_dau_thang chết cùng chốt ở cả PyYAML 6.0.3 lẫn 6.0.5.
     _chan("A1_merge_long_bi_cat",
           'c: &c\n  land_obligations:\n    - muc # x\na: &a\n  <<: *c\nb: &b\n  land_obligations:\n    - "ok"\n<<: [*a, *b]\n',
+          "land_obligations.[0]")
+    _chan("A1_merge_nhieu_khoa_b_thang",
+          'a: &a\n  land_obligations:\n    - "ok"\nb: &b\n  land_obligations:\n    - muc # x\n<<: *a\n<<: *b\n',
           "land_obligations.[0]")
     _qua("POS_merge_key_ghi_de", 'base: &b\n  land_obligations:\n    - muc # x\nland_obligations:\n  - "ok"\n<<: *b\n')
     _qua("POS_merge_nhieu_khoa_a_bi_de",

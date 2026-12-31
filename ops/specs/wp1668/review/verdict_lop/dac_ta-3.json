@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1668",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "8809a6f2738144ec41ed1ca63e9528f7de4cefbfa87732aaf4c58a9c31f572d9",
+  "luc": "2026-12-31T11:46:17Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "launcher run 98f0a81a, stdout.log sha256 9d7fe2a0d58ef320dd76c91836b5ac1d3c7bd0ba855299b0cfc5b9ca2047af5b",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "kiem-1668-n3-shadow-blindspot",
+      "muc": "P2"
+    },
+    {
+      "id": "F6",
+      "class_slug": "kiem-1668-n3-phan-tu-shallow-ast",
+      "muc": "P2"
+    },
+    {
+      "id": "F7",
+      "class_slug": "kiem-1668-khoi-typealias-crash",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-1668-n3-shadow-blindspot",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-1668-n3-phan-tu-shallow-ast",
+      "finding_ids": [
+        "F6"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-1668-khoi-typealias-crash",
+      "finding_ids": [
+        "F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "kiem-1668-n3-false-positive-gia",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-acceptance-claim-mismatch",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "kiem-1668-n3-shadow-blindspot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ca lọt ở mức tệp đã bắt hết; còn hở decorator và phương thức trùng tên bên trong lớp Gia"
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "kiem-1668-n3-false-positive-gia",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "bỏ bot_token; ba lời giải đúng có sửa docstring Gia đều đạt"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "spec-acceptance-claim-mismatch",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "N6 và N9 đã đúng chữ"
+    }
+  ]
+}

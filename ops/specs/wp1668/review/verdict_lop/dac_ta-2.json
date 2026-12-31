@@ -1,0 +1,95 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1668",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "9aeecee90c265e89c54c73814dd73d8620634ceca6ddf856d47a881cbb9fef57",
+  "luc": "2026-12-31T11:28:50Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "launcher run f3bf428b, stdout.log sha256 8dc5440105aeb1ee5f431dfd0bb8c8fc4314ee3c06d528a898e8f9977a3e88a5",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "kiem-1668-n3-shadow-blindspot",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "kiem-1668-n3-false-positive-gia",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "spec-acceptance-claim-mismatch",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-1668-n3-shadow-blindspot",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-1668-n3-false-positive-gia",
+      "finding_ids": [
+        "F5"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-acceptance-claim-mismatch",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "spec-mandatory-gate-omission",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-1668-parallel-diagnostics",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F1",
+      "class_slug": "kiem-1668-n3-shadow-blindspot",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "khoi/trung bắt được hàm trùng tên, nhưng bot_token để lọt decorator, gán nhiều đích, f-string và đỏ oan docstring của Gia (F5)"
+    },
+    {
+      "finding_id_truoc": "F2",
+      "class_slug": "spec-mandatory-gate-omission",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "mục 5 r2 có N8 git diff --check và N9 M9/K7"
+    },
+    {
+      "finding_id_truoc": "F3",
+      "class_slug": "spec-acceptance-claim-mismatch",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "N6 còn chữ 'lệnh đầu'; N9 thiếu 'mọi job success' và dạng dòng miễn"
+    },
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "kiem-1668-parallel-diagnostics",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "N5 in cặp (ca, trạng thái), có --song-song, mục 8 nêu chi phí"
+    }
+  ]
+}

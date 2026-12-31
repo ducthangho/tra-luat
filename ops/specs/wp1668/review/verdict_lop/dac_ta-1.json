@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1668",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "1d47fb9ce63905c0832f3ecb54fa413c57146c9e124577de1a870cb145913753",
+  "luc": "2026-12-31T11:15:30Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "launcher run be2c2369794744bb82f85e4065e2b566, stdout.log sha256 b3f2228c85e31d6ae65045e44a65e74f87f1279cfe082d51a25f03be7ee65874",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F1",
+      "class_slug": "kiem-1668-n3-shadow-blindspot",
+      "muc": "P2"
+    },
+    {
+      "id": "F2",
+      "class_slug": "spec-mandatory-gate-omission",
+      "muc": "P2"
+    },
+    {
+      "id": "F3",
+      "class_slug": "spec-acceptance-claim-mismatch",
+      "muc": "P3"
+    },
+    {
+      "id": "F4",
+      "class_slug": "kiem-1668-parallel-diagnostics",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-1668-n3-shadow-blindspot",
+      "finding_ids": [
+        "F1"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-mandatory-gate-omission",
+      "finding_ids": [
+        "F2"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-acceptance-claim-mismatch",
+      "finding_ids": [
+        "F3"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "kiem-1668-parallel-diagnostics",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

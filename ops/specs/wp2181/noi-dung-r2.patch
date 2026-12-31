@@ -1,5 +1,5 @@
 diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
-index ba54545388589a7665eac8d19b59bfffec3cd701..54a460c33d5123705be06a3f3a41bb359ca66dde 100644
+index ba54545388589a7665eac8d19b59bfffec3cd701..e2995a4da8e79dbc5903d867d16bf61e261e97ca 100644
 --- a/.claude/dev/packet_loop_test.py
 +++ b/.claude/dev/packet_loop_test.py
 @@ -3991,7 +3991,7 @@ MUTANTS = {
@@ -122,7 +122,7 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..54a460c33d5123705be06a3f3a41bb35
          ("bo_dau", "            if _DS_DAU: " + "ket[ten]", "            if False: ket[ten]"), ("dau_chi_khi_do", "            if _DS_DAU: " + "ket[ten]", "            if _DS_DAU and ket.get(ten) is not None: ket[ten]"),
          ("dau_khong_xoa", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', '_DS_DAU, ([] if _DS_DAU is None else _DS_DAU) if ten.startswith("ds1899_") else None'), ("khong_tra_lai", "            _DS_DAU " + "= cu_ds\n", "            pass\n"), ("canh_moi_ho", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', "_DS_DAU, []"),
          ("doi_chung_ve_cli", "        return DOI_CHUNG_" + "KHONG_CLI\n", "        return DOI_CHUNG_DOCTRINE\n"),
-@@ -23379,5 +23384,213 @@ MUTANTS.update({"t2188_" + t: (a, b, ["trung2188_" + ca]) for t, a, b, ca in [
+@@ -23379,5 +23384,243 @@ MUTANTS.update({"t2188_" + t: (a, b, ["trung2188_" + ca]) for t, a, b, ca in [
  MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2188_")}
  # --- hết #2188 -----------------------------------------------------------------------------------------------------------------
  
@@ -140,7 +140,7 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..54a460c33d5123705be06a3f3a41bb35
 +    def ca(c):
 +        try:
 +            fn(c)
-+        except Chot2181:
++        except (Chot2181, CliSapDo):
 +            raise
 +        except Exception as ex:
 +            raise CliSapDo(f"giàn cham2181: {type(ex).__name__}: {ex}") from ex
@@ -171,19 +171,31 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..54a460c33d5123705be06a3f3a41bb35
 +
 +    def tat(_):
 +        raise BoQua("x") from None
-+    sap = OSError("nền")
-+    sap.__context__ = CliSapDo("sập")
++    def sap():
++        ex = OSError("nền")
++        ex.__context__ = CliSapDo("sập")
++        return ex
++    if not isinstance(sap().__context__, CliSapDo):
++        raise CliSapDo("giàn cham2181: nguyên nhân mẫu mất lần sập bên dưới")
 +    KHONG, SAP = "BỎ QUA không có OSError đo được: x", "BoQua: x"
-+    bang = [(lambda: _nem2181(BoQua("x")), KHONG), (lambda: tat, KHONG), (lambda: _nem2181(Con("x")), KHONG),
-+            (lambda: _nem2181(BoQua("x"), RuntimeError("r")), KHONG), (lambda: _nem2181(BoQua("x"), AssertionError("a")), KHONG),
-+            (lambda: _nem2181(BoQua("x"), ngam=RuntimeError("r")), KHONG), (lambda: _nem2181(BoQua("x"), ngam=OSError("o")), KHONG),
-+            (lambda: _nem2181(BoQua("x"), CliSapDo("s")), SAP), (lambda: _nem2181(BoQua("x"), sap), SAP),
-+            *((lambda e=e: _nem2181(BoQua("x"), e("o")), None) for e in (OSError, PermissionError, FileNotFoundError))]
++    R, A, O = RuntimeError, AssertionError, OSError   # mỗi hàng: cách dựng thân ca, lớp và (nguyên nhân, ngữ cảnh) của thứ nó ném, lý do phải ghi (None = bỏ qua thật)
++    bang = [(lambda: _nem2181(BoQua("x")), BoQua, None, None, KHONG), (lambda: tat, BoQua, None, None, KHONG), (lambda: _nem2181(Con("x")), Con, None, None, KHONG),
++            (lambda: _nem2181(BoQua("x"), R("r")), BoQua, R, None, KHONG), (lambda: _nem2181(BoQua("x"), A("a")), BoQua, A, None, KHONG),
++            (lambda: _nem2181(BoQua("x"), ngam=R("r")), BoQua, None, R, KHONG), (lambda: _nem2181(BoQua("x"), ngam=O("o")), BoQua, None, O, KHONG),
++            (lambda: _nem2181(BoQua("x"), CliSapDo("s")), BoQua, CliSapDo, None, SAP), (lambda: _nem2181(BoQua("x"), sap()), BoQua, O, None, SAP),
++            *((lambda e=e: _nem2181(BoQua("x"), e("o")), BoQua, e, None, None) for e in (O, PermissionError, FileNotFoundError))]
++    for i, (dung, *khai, _) in enumerate(bang):   # thân ca không ném đúng thứ đã khai là lỗi giàn, không phải lỗi của `chay_suite`
++        try:
++            co = dung()(None)
++        except Exception as ex:
++            co = [type(ex), *(None if x is None else type(x) for x in (ex.__cause__, ex.__context__))] if str(ex) == "x" else ex
++        if co != khai:
++            raise CliSapDo(f"giàn cham2181: kiểu ném {i} ra {co!r}, khai {khai}")
 +    ho = ("thuong", "cong_b4_x", "cong_d2b_x", "cong_c_k4v_x", "sr1985_x", "wp1174_x", "ds1899_x", "r1187_x", *sorted(WINDOWS_ONLY))
 +    _doi2181(WINDOWS_ONLY, {"luong_canonical_chay_that"}, "tên ca được bỏ qua mà không cần OSError")
 +    goc = CASES
 +    try:
-+        for i, (dung, mong) in enumerate(bang):
++        for i, (dung, *_, mong) in enumerate(bang):
 +            for he in ("Linux", "Windows"):
 +                for loc in (None, set(ho)):
 +                    CASES = [(t, dung()) for t in ho]
@@ -191,6 +203,8 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..54a460c33d5123705be06a3f3a41bb35
 +                        ket = chay_suite(c.script, c.tmp / f"b{i}", loc)
 +                    for t in ho:
 +                        co = (_phan_loai_giet(ket[t]), str(ket[t]))
++                        if co[1] not in ("None", "x", KHONG, SAP, "chỉ đo lệnh pwsh trên Windows"):
++                            raise CliSapDo(f"giàn cham2181: ca {t} ra kết cục ngoài dự kiến: {co}")
 +                        doi = (("BO_QUA", "chỉ đo lệnh pwsh trên Windows") if t in WINDOWS_ONLY and he != "Windows"   # `chay_suite` tự ghi, thân ca không chạy
 +                               else ("BO_QUA", "x") if mong is None else ("TIN_DUNG_GIA", mong))
 +                        _doi2181(co, doi, f"kiểu ném {i}, ca {t}, nền {he}, lọc {loc is not None}")
@@ -247,29 +261,41 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..54a460c33d5123705be06a3f3a41bb35
 +    return types.SimpleNamespace(**{**globals(), **doi})
 +
 +
++def _so2181(xanh, do, dau=None):
++    """Sổ gồm toàn ca giả: `xanh` không làm gì, `do` ném `Chot2181` (chỉ khi `dau` có trong sản phẩm được giao, nếu có khai `dau`)."""
++    def do_(c):
++        if dau is None or dau in c.script.read_text(encoding="utf-8"):
++            raise Chot2181("đỏ có chủ đích")
++    return [*((t, lambda _: None) for t in xanh), *((t, do_) for t in do)]
++
++
 +def case_cham2181_dau_cuoi(c: Ctx):
-+    """`_legacy_main` thật, một lượt gồm đột biến của tệp này lẫn của sản phẩm: ca đích hay đối chứng mất khỏi sổ mà lượt đột biến nạp."""
++    """`_legacy_main` thật, một lượt gồm đột biến của tệp này lẫn của sản phẩm: ca đích hay đối chứng mất khỏi sổ mà lượt đột biến nạp.
++    Mọi ca bên trong là ca giả. Dòng nào không phải `ok` hay ca vắng thì tính là lỗi giàn, không phải `Chot2181`."""
 +    import contextlib, io
 +    from unittest import mock
-+    dich, dc = "cham2181_boqua", DOI_CHUNG_DOCTRINE
-+    giet = ("else _TinDungGia" + '(f"BỎ QUA không có', 'else str(f"BỎ QUA không có')
++    dich, dc = "dich_2181", DOI_CHUNG_DOCTRINE
 +    cuoi = '\nif __name__ == "__main__":\n    sys.exit(' + "main())\n"
-+    bo = lambda *ten: [(cuoi, f"\nCASES = [x for x in CASES if x[0] not in {ten!r}]\n" + cuoi)]  # noqa: E731
-+    khong_dc = [("def _doi_chung_khac_ho(phai_chet) -> " + "tuple:\n", "def _doi_chung_khac_ho(phai_chet) -> tuple:\n    return ()\n")]
++    khong_dc = ("def _doi_chung_khac_ho(phai_chet) -> " + "tuple:\n", "def _doi_chung_khac_ho(phai_chet) -> tuple:\n    return ()\n")
 +    r1187, m1174 = tuple(_controls1187("r1187_x", [dich])), tuple(_controls1174("m1174_x", [dich]))
 +    _doi2181([len(set(x)) for x in (dc, DOI_CHUNG_MAY_TRANG_THAI, DOI_CHUNG_KHONG_CLI, r1187, m1174)], [3, 3, 3, 5, 2], "số đối chứng của từng họ đột biến")
-+    sp_tim, sp_thay, sp_dich = MUTANTS["bien_nhan_sha256_khong_nhan_40_la_oid_day_du"]   # ca đích đo được trên mọi nền
-+    bang = {"t2181_lanh": (bo(), [dich], []), "t2181_tu_khai_khong_doi_chung": (khong_dc, [dich], []),   # (sửa thêm, ca đích, ca phải bị nêu là vắng)
-+            "t2181_mat_mot_doi_chung": (bo(dc[1]), [dich], [dc[1]]), "t2181_mat_het": (bo(dich, *dc), [dich], [dich, *dc]),
-+            "t2181_mat_mot_trong_hai_dich": (bo("cham2181_cham"), [dich, "cham2181_cham"], ["cham2181_cham"]),
-+            "r1187_x": (bo(*r1187), [dich], r1187), "m1174_x": (bo(*m1174), [dich], m1174),
-+            "bien_nhan_lanh": (None, sp_dich, []), "bien_nhan_thieu_dich": (None, [*sp_dich, "ca_khong_dang_ky"], ["ca_khong_dang_ky"])}
-+    mut = {k: (sp_tim, sp_thay, d) if sua is None else (*zip(giet, *sua), d) for k, (sua, d, _) in bang.items()}
-+    them = {"r1187_x": 5, "m1174_x": 2}
-+    mong = [f"  ĐỎ  đột biến {k}: ca đích hay đối chứng KHÔNG CÓ trong kết quả: {sorted(v)}" if v else
-+            f"  ok  {k} → giết {len(d)} ca đích · {len(dc) + them.get(k, 0)} đối chứng khác họ còn sống" for k, (_, d, v) in bang.items()]
-+    gia = dict(CASES=[("nen_gia", lambda _: None), *(x for x in CASES if x[0] in {*sp_dich, *dc})], MUTANTS=mut,
-+               MUTANTS_NHAM_TEST=frozenset(k for k, v in bang.items() if v[0] is not None),
++    sp_tim, sp_thay, _ = MUTANTS["bien_nhan_sha256_khong_nhan_40_la_oid_day_du"]
++    kho = CANONICAL.read_text(encoding="utf-8")
++    if kho.count(sp_tim) != 1 or sp_thay in kho:
++        raise CliSapDo("giàn cham2181: đột biến sản phẩm mượn không còn khớp đúng một chỗ")
++    sp, them = "bien_nhan_", {"r1187_x": r1187, "m1174_x": m1174}
++    bang = {"t2181_lanh": ([dich], []), "t2181_tu_khai_khong_doi_chung": ([dich], []), "t2181_mat_mot_doi_chung": ([dich], [dc[1]]),   # tên: (ca đích, ca phải bị nêu là vắng)
++            "t2181_mat_het": ([dich], [dich, *dc]), "t2181_mat_mot_trong_hai_dich": ([dich, "dich_hai"], ["dich_hai"]),
++            "r1187_x": ([dich], r1187), "m1174_x": ([dich], m1174), sp + "lanh": ([dich], []), sp + "thieu_dich": ([dich, "ca_khong_dang_ky"], ["ca_khong_dang_ky"])}
++    mut, mong = {}, []
++    for k, (d, v) in bang.items():
++        doi_chung = (*dc, *them.get(k, ()))
++        so = [[t for t in ds if t not in v] for ds in (doi_chung, d)]
++        sua = [(cuoi, f"\nCASES = _so2181(*{so!r})\n" + cuoi), *([khong_dc] if "tu_khai" in k else [])]
++        mut[k] = (sp_tim, sp_thay, d) if k.startswith(sp) else (*zip(*sua), d)
++        mong.append(f"  ĐỎ  đột biến {k}: ca đích hay đối chứng KHÔNG CÓ trong kết quả: {sorted(v)}" if v else
++                    f"  ok  {k} → giết {len(d)} ca đích · {len(doi_chung)} đối chứng khác họ còn sống")
++    gia = dict(CASES=_so2181([*dc, "nen_gia"], [dich], sp_thay), MUTANTS=mut, MUTANTS_NHAM_TEST=frozenset(k for k in bang if not k.startswith(sp)),
 +               LOP_LACH=[], LOP_BAT_OAN=[], ANH_XA_LOP_BAT_OAN={}, _WP1174_MAIN_REQUIRED=set())
 +    ra, them_ten = io.StringIO(), __name__ not in sys.modules
 +    try:
@@ -277,12 +303,16 @@ index ba54545388589a7665eac8d19b59bfffec3cd701..54a460c33d5123705be06a3f3a41bb35
 +            if them_ten:
 +                sys.modules[__name__] = _toi2181()
 +            rc = _legacy_main()
-+            so = globals()["_WP1174_LEGACY_FAILURE_COUNT"]
++            so_loi = globals()["_WP1174_LEGACY_FAILURE_COUNT"]
 +    finally:
 +        if them_ten:
 +            sys.modules.pop(__name__, None)
-+    loi = sum(len(v) for _, _, v in bang.values())
-+    _doi2181((rc, so, [d for d in ra.getvalue().splitlines() if any(f" {k}" in d for k in bang)]), (1, loi, mong), "một lượt đủ hai loại đột biến")
++    ra = ra.getvalue().splitlines()
++    dong = [d for d in ra if any(f" {k}" in d for k in bang)]
++    if ("nền: 5/5 đạt · BỎ QUA: 0" not in ra or any(not d.startswith("  ok  ") and "KHÔNG CÓ trong kết quả" not in d for d in dong)
++            or any("_lanh: " in d for d in dong)):
++        raise CliSapDo("giàn cham2181: ca giả không cho kết cục đã khai: " + " / ".join(ra)[:900])
++    _doi2181((rc, so_loi, dong), (1, sum(len(v) for _, v in bang.values()), mong), "một lượt đủ hai loại đột biến")
 +
 +
 +def case_cham2181_root_khong_tha(c: Ctx):

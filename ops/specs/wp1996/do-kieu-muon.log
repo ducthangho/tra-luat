@@ -1,0 +1,13 @@
+shared: BAT, tra ten: nhu-cu, log rc=128
+bac-cau: BAT, tra ten: nhu-cu, log rc=128
+gitfile: BAT, tra ten: nhu-cu, log rc=128
+symlink-objects: BAT, tra ten: nhu-cu, log rc=128
+worktree-qua-symlink: BAT, tra ten: nhu-cu, log rc=128
+worktree: BAT, tra ten: nhu-cu, log rc=128
+symlink-pack: BAT, tra ten: nhu-cu, log rc=128
+chi-lich-su-cu-la-muon: BAT, tra ten: nhu-cu, log rc=0
+bare: BAT, tra ten: nhu-cu, log rc=128
+alternates-tuong-doi: BAT, tra ten: nhu-cu, log rc=128
+symlink-git: BAT, tra ten: nhu-cu, log rc=128
+reference: BAT, tra ten: nhu-cu, log rc=0
+doi-chung-khong-muon: SOT, tra ten: nhu-cu, log rc=0

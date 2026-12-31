@@ -1,0 +1,371 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index 2583802..33426d7 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -623,6 +623,18 @@ def so_cay(goc: Path, ban: Path) -> bool:
+     return True
+ 
+ 
++def sua_ngam(cay: Path) -> bool:
++    """Tệp theo dõi có khác HEAD không, hỏi git bằng một chỉ mục mới: cờ `assume-unchanged`, `skip-worktree` và giờ ghi nhớ trong chỉ
++    mục thật đều không có ở đó nên git phải đọc lại từng tệp. Tệp vắng thì không có gì để mất (#1996)."""
++    with tempfile.TemporaryDirectory(prefix="don-rac-chi-muc-") as tam:
++        env = dict(os.environ, GIT_INDEX_FILE=str(Path(tam) / "index"))
++        for lenh in (["read-tree", "HEAD"], ["status", "--porcelain", "--untracked-files=no", "--ignore-submodules=none"]):
++            rc, o, e = chay(["git", "-C", cay, *lenh], env=env)
++            if rc != 0:
++                raise Dung(3, f"{cay}: git {lenh[0]} bằng chỉ mục mới rc={rc}: {e.decode('utf-8', 'replace').strip()[:200]}")
++    return any(not x.startswith(b" D ") for x in o.splitlines())
++
++
+ def ghi_manifest(thu: Path):
+     m = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(thu.iterdir()) if p.is_file()}
+     (thu / "manifest.json").write_text(json.dumps(m, indent=1) + "\n", encoding="utf-8")
+@@ -643,8 +655,17 @@ def _giai(t, dich):
+ 
+ 
+ def sao_luu_git(a, cay: Path):
+-    """H14: status, diff (không lọc), danh sách và gói tệp chưa theo dõi (gồm bị bỏ qua), manifest; đọc lại so nội dung."""
++    """H14: status, diff (không lọc), danh sách và gói tệp chưa theo dõi (gồm bị bỏ qua), manifest; đọc lại so nội dung. Hỏng thì bỏ bản dở (#1996)."""
+     goc, d = thu_muc_sao_luu(a, cay.name)
++    try:
++        _sao_luu_git(cay, d)
++    except BaseException:
++        shutil.rmtree(goc, ignore_errors=True)
++        raise
++    return goc
++
++
++def _sao_luu_git(cay: Path, d: Path) -> None:
+     (d / "status.txt").write_bytes(git(cay, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored")[1])
+     rc, diff, e = git(cay, "diff", "--binary", "HEAD")
+     if rc != 0:
+@@ -672,7 +693,6 @@ def sao_luu_git(a, cay: Path):
+             _giai(t, tam)
+         if not so_cay(cay, tam):
+             raise OSError("bản dựng lại từ sao lưu lệch thư mục gốc")
+-    return goc
+ 
+ 
+ def sao_luu_thuong(a, thu: Path):
+@@ -722,6 +742,27 @@ def tach_cho(ten: str, bay_gio: datetime):
+     return ("cho" if bay_gio - luc < CHO_XOA else "du"), goc_ten, luc
+ 
+ 
++def doc_cac_kho(a, kho, wt, tru):
++    """Mỗi kho đang thấy được (`--kho`, worktree, con trực tiếp của gốc clone) đọc được những đối tượng nào, theo lời chính git."""
++    kq = {}
++    for q in {kho, *wt, *(p for g in a.goc_thu if g.is_dir() for p in g.iterdir())} - tru:
++        gd = ".git" if os.path.lexists(q / ".git") else "." if (q / "HEAD").is_file() else None
++        if gd is not None:
++            kq[q] = git(q, f"--git-dir={gd}", "count-objects", "-v")[:2]
++    return kq
++
++
++def co_kho_can(a, kho, wt, p: Path, tam: Path) -> list:
++    """Đổi tên `p` thành `tam`, hỏi lại git, rồi trả tên cũ: kho nào đọc khác đi là kho đang dựa vào `p` hay vào tên `tam` (#1996)."""
++    truoc = doc_cac_kho(a, kho, wt, {p, tam})
++    os.rename(p, tam)
++    try:
++        sau = doc_cac_kho(a, kho, wt, {p, tam})
++    finally:
++        os.rename(tam, p)
++    return sorted(str(q) for q in truoc.keys() | sau.keys() if truoc.get(q) != sau.get(q))
++
++
+ def cay_git_dung(p: Path) -> bool:
+     if not (p / ".git").exists():
+         return False
+@@ -737,10 +778,10 @@ def lenh_may(a, bn):
+         raise Dung(3, f"--kho {kho} không phải gốc của một kho git đọc được")
+     nhanh_n = td.nhanh_packet(a.packet) if a.packet is not None else None
+     sao_luu = Path(a.sao_luu).resolve()
+-    goc_clone = [Path(x).resolve() for x in (a.goc_clone or [kho / "work"])]
++    goc_clone = a.goc_thu = [Path(x).resolve() for x in (a.goc_clone or [kho / "work"])]
+     wt = {}
+     cur = None
+-    for dong in git_ra(kho, "worktree", "list", "--porcelain").splitlines():
++    for dong in git_ra(kho, "worktree", "list", "--porcelain", "-z").split("\0"):
+         if dong.startswith("worktree "):
+             cur = Path(dong[9:]).resolve()
+             wt[cur] = None
+@@ -776,7 +817,7 @@ def lenh_may(a, bn):
+             if hong:
+                 bn.them("thu_muc", p, "giu", ma="D8.doc_loi", ghi_chu="không xoá: lượt này có thư mục không đọc được")
+             else:
+-                xu_ly_thuong(a, bn, td, p, giu)
++                xu_ly_thuong(a, bn, td, p, giu, wt, kho)
+         else:
+             try:
+                 xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho)
+@@ -905,7 +946,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p_goc=None):
+     if kq:
+         bn.them("thu_muc", p, kq, head, "D8.giu")
+         return
+-    if loai == "clone" and sum(x.startswith("worktree ") for x in git_ra(p, "worktree", "list", "--porcelain").split("\n")) > 1:
++    if loai == "clone" and sum(x.startswith("worktree ") for x in git_ra(p, "worktree", "list", "--porcelain", "-z").split("\0")) > 1:
+         bn.them("thu_muc", p, "giu", head, "D8.worktree")   # .git của clone giữ index và HEAD của worktree liên kết
+         return
+     if nhanh_n is not None and loai == "clone" and {f"refs/heads/{t}" for t in nhanh_cb} - cua_n - ref_tin({td.mac_dinh}):
+@@ -924,7 +965,10 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p_goc=None):
+     ban = git_ra(p, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored").strip()
+     if p_goc is not None:
+         chot_them(td, p, loai == "worktree")
+-    ban = bool(ban) and p_goc is not None     # lượt đổi tên còn nguyên mọi thứ: chỉ sao lưu ngay trước khi xoá thật
++        if ((gitdir_cua(p) or p / ".git") / "modules").exists():     # kho con, kể cả đã gỡ khỏi cây, có thể giữ commit riêng ở đây (#1996)
++            bn.them("thu_muc", p, "giu", head, "D8.kho_long")
++            return
++    ban = p_goc is not None and (bool(ban) or sua_ngam(p))     # lượt đổi tên còn nguyên mọi thứ: chỉ sao lưu ngay trước khi xoá thật
+     ma_lam = "D8.doi_ten" if p_goc is None else None
+     if not a.ap_dung:
+         bn.them("thu_muc", p, "se_lam", head, ma_lam, ghi_chu="đổi tên chờ xoá" if p_goc is None else "sao lưu chưa thử" if ban else "")
+@@ -932,10 +976,15 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p_goc=None):
+     ban_va = None
+     dich = ten_cho(p) if p_goc is None else None
+     try:
+-        if ban:
+-            ban_va = sao_luu_git(a, p)
+         if dich is not None and os.path.lexists(dich):
+             raise FileExistsError(f"đích đã tồn tại: {dich}")
++        if loai == "clone":     # thử cả tên gốc khi sắp xoá: kho mượn hỏng từ lúc đổi tên sẽ đọc lại được
++            can = co_kho_can(a, kho, wt, p, dich if dich is not None else p_goc if not os.path.lexists(p_goc) else ten_cho(p_goc))
++            if can:
++                bn.them("thu_muc", p, "giu", head, "D8.nguon_chung", ghi_chu=f"kho khác đang cần: {can[:5]}")
++                return
++        if ban:
++            ban_va = sao_luu_git(a, p)
+         doi_ten_hay_go(kho, loai, p, dich)
+     except OSError as ex:
+         bn.them("thu_muc", p, "loi", head, ma_lam, ban_va=ban_va, ghi_chu=str(ex)[:300])
+@@ -943,7 +992,7 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p_goc=None):
+     bn.them("thu_muc", p, "da_lam", head, ma_lam, ban_va=ban_va, ghi_chu=f"đổi tên thành {dich.name}" if dich else "")
+ 
+ 
+-def xu_ly_thuong(a, bn, td, p, giu):
++def xu_ly_thuong(a, bn, td, p, giu, wt, kho):
+     dau = p / ".don-rac.json"
+     try:
+         d = json.loads(dau.read_text(encoding="utf-8"))
+@@ -978,6 +1027,10 @@ def xu_ly_thuong(a, bn, td, p, giu):
+         return
+     ban_va = None
+     try:
++        can = co_kho_can(a, kho, wt, p, ten_cho(p))
++        if can:
++            bn.them("thu_muc", p, "giu", ma="D8.nguon_chung", ghi_chu=f"kho khác đang cần: {can[:5]}")
++            return
+         ban_va = sao_luu_thuong(a, p)
+         shutil.rmtree(p)
+     except OSError as ex:
+@@ -1009,7 +1062,7 @@ def xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n):
+         bn.them("nhanh_cuc_bo", ten, "da_lam" if rc == 0 else "loi", sha, ghi_chu="" if rc == 0 else e.decode()[:200])
+     if a.ap_dung:
+         # worktree đang chờ mà mất `.git` (hay bị dời tay) thì prune sẽ xoá index, reflog và ref riêng của nó
+-        con = [Path(d[9:]) for d in git_ra(kho, "worktree", "list", "--porcelain").splitlines() if d.startswith("worktree ")]
++        con = [Path(d[9:]) for d in git_ra(kho, "worktree", "list", "--porcelain", "-z").split("\0") if d.startswith("worktree ")]
+         if not any(DAU_CHO_XOA in p.name and not (p / ".git").exists() for p in con):
+             git(kho, "worktree", "prune")
+ 
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 5c291ad..3a24f9f 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -1665,6 +1665,134 @@ def r1997c_dung_giua_chung_van_co_bien_nhan():
+             bang(tt(d, "thu_muc", c1) == ("da_lam", "D8.doi_ten") and not c1.exists() and len(d["muc"]) >= 4, f"{kieu}: {d['muc']}")
+ 
+ 
++def _kho_muon(k, goc, kieu):
++    """Dựng kho nguồn `n` và kho `z` dựa vào nó theo `kieu`. Nhánh của `z` không có trên máy chủ nên `z` luôn được giữ."""
++    w = goc / "work"
++    n, z = dung_may(k, "n", "master")[1], w / "z"
++    if kieu == "bac_cau":
++        g(k.t, "clone", "-q", "--shared", n, w / "giua")
++        g(k.t, "clone", "-q", "--shared", w / "giua", z)
++    elif kieu == "gitfile":
++        g(k.t, "clone", "-q", "--shared", "--separate-git-dir", k.t / "meta_z", n, z)
++    elif kieu in ("symlink_objects", "symlink_git"):
++        ten = "objects" if kieu == "symlink_objects" else ""
++        (n / ".git" / ten).rename(k.t / "that")
++        tao_symlink(n / ".git" / ten, k.t / "that")
++        g(k.t, "clone", "-q", "--shared", n, z)
++        tep = z / ".git/objects/info/alternates"
++        tep.write_text((n / ".git/objects").as_posix() + "\n")
++    elif kieu == "bare":
++        g(k.t, "clone", "-q", "--bare", "--shared", n, z)
++    else:
++        g(k.t, "clone", "-q", "--shared", n, z)
++    if kieu == "lich_su":          # HEAD của z nằm trong chính z, chỉ lịch sử cũ là mượn
++        g(z, "checkout", "-q", "--orphan", "rieng")
++    if kieu != "bare":
++        ghi_commit(z, "rieng.txt", "rieng\n")
++    for x in (n, z):
++        lam_cu(x)
++    return n, z
++
++
++def doc_het(z):
++    return subprocess.run([GIT_THAT, "-C", str(z), "rev-list", "--objects", "--all"], capture_output=True, env={**os.environ, **ENV_GIT}).returncode == 0
++
++
++@ca
++def r1996a_giu_kho_dang_cho_muon():
++    """Đổi tên thử rồi hỏi git: kho nào đọc khác đi thì nguồn được giữ, tên cũ trả lại, kho mượn đọc được y như trước."""
++    kieus = ["shared", "bac_cau", "gitfile", "bare", "lich_su"] + ([] if os.name == "nt" else ["symlink_objects", "symlink_git"])
++    for kieu in kieus:
++        with kho() as k:
++            goc = dung_may(k, "le", "master")[0]
++            le = goc / "work/le"
++            n, z = _kho_muon(k, goc, kieu)
++            _, d, _ = chay_may(k, goc, ap=True)
++            m = k.muc(d, "thu_muc", str(n))[0]
++            bang((m["trang_thai"], m["ma"]) == ("giu", "D8.nguon_chung") and n.exists() and str(z) in m["ghi_chu"], f"{kieu}: {m}")
++            bang(doc_het(z), f"{kieu}: kho mượn hỏng")
++            bang(tt(d, "thu_muc", le) == ("da_lam", "D8.doi_ten") and not le.exists(), f"{kieu}: kho không ai mượn vẫn phải đổi tên: {d['muc']}")
++
++
++@ca
++def r1996b_du_han_van_thu_lai():
++    """Nguồn đã đổi tên từ trước: đủ hạn vẫn không xoá khi còn kho cần tên gốc, hay cần chính tên đang chờ."""
++    for can_ten_goc, ten_goc_bi_chiem in ((True, False), (False, False), (False, True)):
++        with kho() as k:
++            goc = dung_may(k, f"le{DUOI_CU}", "master")[0]
++            n, z = _kho_muon(k, goc, "shared")
++            cho = n.with_name("n" + DUOI_CU)
++            n.rename(cho)
++            if not can_ten_goc:
++                (z / ".git/objects/info/alternates").write_text((cho / ".git/objects").as_posix() + "\n")
++            bang(doc_het(z) != can_ten_goc, "dựng sai")
++            if ten_goc_bi_chiem:
++                n.mkdir()
++            lam_cu(cho)
++            _, d, _ = chay_may(k, goc, ap=True)
++            bang(tt(d, "thu_muc", cho) == ("giu", "D8.nguon_chung") and cho.exists() and n.exists() == ten_goc_bi_chiem, f"{can_ten_goc} {ten_goc_bi_chiem}: {d['muc']}")
++            bang(tt(d, "thu_muc", goc / f"work/le{DUOI_CU}") == ("da_lam", None), f"kho không ai mượn: {d['muc']}")
++            bang(not (k.t / "sao_luu").exists() or not any((k.t / "sao_luu").iterdir()), "mục được giữ không được để lại bản sao lưu")
++
++
++@ca
++def r1996c_thu_muc_thuong_cho_muon():
++    with kho() as k:
++        k.st["issues"]["9"] = {"state": "closed", "body": "", "comments": []}
++        k.luu()
++        goc = dung_may(k, "le", "master")[0]
++        t, z = goc / "work/t", goc / "work/z"
++        g(k.t, "clone", "-q", "--bare", k.mc, t / "kho.git")
++        (t / ".don-rac.json").write_text('{"packet_issue": 9}')
++        g(k.t, "clone", "-q", "--shared", t / "kho.git", z)
++        ghi_commit(z, "rieng.txt", "rieng\n")
++        lam_cu(t), lam_cu(z)
++        _, d, _ = chay_may(k, goc, ap=True)
++        bang(tt(d, "thu_muc", t) == ("giu", "D8.nguon_chung") and t.exists() and doc_het(z), f"{d['muc']}")
++
++
++@ca
++def r1996d_thay_doi_git_khong_bao():
++    """Tệp mang cờ ẩn đã sửa thì không xoá; kho con đã gỡ khỏi cây thì giữ; lượt hỏng không để lại bản sao lưu dở."""
++    with kho() as k:
++        nhanh_co_sub(k)
++        goc, _ = dung_may(k, "c0", "master")
++        ds = []
++        for i, co in enumerate(("--assume-unchanged", "--skip-worktree")):
++            c = dung_may(k, f"c{i + 1}{DUOI_CU}", "master")[1]
++            g(c, "update-index", co, "a")
++            (c / "a").write_text("sua ngam\n")
++            bang(g(c, "status", "--porcelain") == "", "dựng sai: status thấy thay đổi")
++            lam_cu(c), ds.append(c)
++        vang = dung_may(k, f"vang{DUOI_CU}", "master")[1]
++        g(vang, "update-index", "--skip-worktree", "a")
++        (vang / "a").unlink()
++        lam_cu(vang)
++        s = goc / f"work/s{DUOI_CU}"
++        g(k.t, "-c", "protocol.file.allow=always", "clone", "-q", "--recurse-submodules", "-b", "x_sub", k.mc, s)
++        ghi_commit(s / "sub", "rieng.txt", "chua day\n")
++        g(s, "submodule", "deinit", "-q", "-f", "sub")
++        lam_cu(s)
++        _, d, _ = chay_may(k, goc, ap=True, rc_mong=4)
++        for c in ds:
++            m = k.muc(d, "thu_muc", str(c))[0]
++            bang((m["trang_thai"], m["ban_va"]) == ("loi", None) and "lệch" in m["ghi_chu"] and (c / "a").read_text() == "sua ngam\n", f"{m}")
++        bang(tt(d, "thu_muc", s) == ("giu", "D8.kho_long") and s.exists(), f"{d['muc']}")
++        bang(tt(d, "thu_muc", vang) == ("da_lam", None) and not vang.exists(), f"tệp mang cờ mà vắng thì không có gì để giữ: {d['muc']}")
++        bang(not any((k.t / "sao_luu").iterdir()), "bản sao lưu dở còn lại")
++
++
++@ca
++def r1996e_ten_worktree_co_dau_tach_dong():
++    """Worktree đang khoá, tên có U+2028: vẫn phải nhận là worktree, tức để git từ chối, không đổi tên như một clone."""
++    with kho() as k:
++        goc, _ = dung_may(k, "c1", "master")
++        w = dung_wt(goc, goc / "work/w\u2028x", "origin/master")
++        g(goc, "worktree", "lock", w)
++        _, d, _ = chay_may(k, goc, ap=True, rc_mong=4)
++        bang(tt(d, "thu_muc", w) == ("loi", "D8.doi_ten") and w.exists() and "locked" in k.muc(d, "thu_muc", str(w))[0]["ghi_chu"], f"{d['muc']}")
++
++
+ @ca
+ def m13e_tuoi_24_gio():
+     with kho() as k:
+@@ -2001,7 +2129,7 @@ def dung_wt(goc: Path, dich: Path, ref: str, nhanh=None) -> Path:
+ def chen_cam_git(*ds: Path) -> str:
+     cam = {str(p) for p in ds}
+     return (f"goc_g = m.git\ncam = {cam!r}\n"
+-            "def _g(kho_, *a, **kw):\n    if str(m.Path(kho_).resolve()) in cam:\n"
++            "def _g(kho_, *a, **kw):\n    if str(m.Path(kho_).resolve()) in cam and 'count-objects' not in a:\n"
+             "        print('GOI_GIT_CAM', file=m.sys.stderr)\n    return goc_g(kho_, *a, **kw)\nm.git = _g")
+ 
+ def nhanh_co_sub(k: Kho, ten="x_sub") -> Path:
+@@ -2104,7 +2232,7 @@ def m18b_loi_doi_ten_va_khoi_phuc():
+         for w_loi in (w_khoa, w_sub):
+             m = k.muc(d3, "thu_muc", str(w_loi))[0]
+             bang((m["trang_thai"], m["ma"], m["ban_va"]) == ("loi", "D8.doi_ten", None) and w_loi.exists() and bool(m["ghi_chu"]), f"{m}")
+-        bang(tt(d3, "thu_muc", w_khoa2) == ("loi", None) and w_khoa2.exists() and tt(d3, "thu_muc", w_sub2) == ("da_lam", None) and not w_sub2.exists(), f"đủ hạn, khoá/submodule: {d3['muc']}")
++        bang(tt(d3, "thu_muc", w_khoa2) == ("loi", None) and w_khoa2.exists() and tt(d3, "thu_muc", w_sub2) == ("giu", "D8.kho_long") and w_sub2.exists(), f"đủ hạn, khoá/submodule: {d3['muc']}")
+ 
+ 
+ @ca
+@@ -3251,9 +3379,9 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+      "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+     ("may_bo_chot_clone_lan", "don_rac", "    if nhanh_n is not None and loai == \"clone\" and {", "    if False and {",
+      "m12c_chu_thu_muc_la_nhanh_dang_checkout"),
+-    ("may_bo_chot_worktree", "don_rac", ".split(\"\\n\")) > 1:", ".split(\"\\n\")) > 2:",
++    ("may_bo_chot_worktree", "don_rac", ".split(\"\\0\")) > 1:", ".split(\"\\0\")) > 2:",
+      "m12d_clone_con_worktree_lien_ket"),
+-    ("may_dem_theo_chuoi_con", "don_rac", "sum(x.startswith(\"worktree \") for x in git_ra(p, \"worktree\", \"list\", \"--porcelain\").split(\"\\n\"))", "git_ra(p, \"worktree\", \"list\", \"--porcelain\").count(\"worktree \")",
++    ("may_dem_theo_chuoi_con", "don_rac", "sum(x.startswith(\"worktree \") for x in git_ra(p, \"worktree\", \"list\", \"--porcelain\", \"-z\").split(\"\\0\"))", "git_ra(p, \"worktree\", \"list\", \"--porcelain\").count(\"worktree \")",
+      "m12d_clone_con_worktree_lien_ket"),
+     ("may_head_roi_khong_nhanh", "don_rac", "bool(dang) and dang <= cua_n", "dang <= cua_n",
+      "m12e_head_roi_khong_hay_mot_dau_nhanh"),
+@@ -3284,10 +3412,10 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ("cho_giu_bo_ten_cho", "don_rac", "{str(p)} | ({str(p_goc)} if p_goc is not None else set())", "({str(p_goc)} if p_goc is not None else {str(p)})", "m18f_giu_va_packet_voi_thu_muc_cho"),
+     ("cho_bo_kiem_cay_git", "don_rac", "    if p_goc is not None and not cay_git_dung(p):", "    if False:", "m18d_sua_luc_cho_do_lai_d8"),
+     ("cho_sai_ma_doi_ten", "don_rac", '    ma_lam = "D8.doi_ten" if p_goc is None else None', "    ma_lam = None", "m18a_doi_ten_cho_va_chay_kho"),
+-    ("cho_doi_ten_van_sao_luu", "don_rac", "ban = bool(ban) and p_goc is not None", "ban = bool(ban)", "m18a_doi_ten_cho_va_chay_kho"),
+-    ("cho_xoa_khong_sao_luu", "don_rac", "ban = bool(ban) and p_goc is not None", "ban = False", "m18e_xoa_sau_cho_va_sao_luu_90_ngay"),
++    ("cho_doi_ten_van_sao_luu", "don_rac", "    ban = p_goc is not None and (", "    ban = (", "m18a_doi_ten_cho_va_chay_kho"),
++    ("cho_xoa_khong_sao_luu", "don_rac", "    ban = p_goc is not None and (", "    ban = False and (", "m18e_xoa_sau_cho_va_sao_luu_90_ngay"),
+     ("cho_kho_bo_ghi_chu_doi_ten", "don_rac", '"đổi tên chờ xoá" if p_goc is None else', '"" if p_goc is None else', "m18a_doi_ten_cho_va_chay_kho"),
+-    ("cho_xoa_ngay_khong_doi_ten", "don_rac", "    dich = ten_cho(p) if p_goc is None else None", "    dich = None", "m18a_doi_ten_cho_va_chay_kho"),
++    ("cho_xoa_ngay_khong_doi_ten", "don_rac", "        doi_ten_hay_go(kho, loai, p, dich)\n", "        doi_ten_hay_go(kho, loai, p, None)\n", "m18a_doi_ten_cho_va_chay_kho"),
+     ("cho_moc_dau_luot", "don_rac", "    dich = ten_cho(p) if p_goc is None else None", "    dich = p.parent / (p.name + DAU_CHO_XOA + bn.d['luc_utc'].replace('-', '').replace(':', '') + '-0123abcd') if p_goc is None else None", "m18a_doi_ten_cho_va_chay_kho"),
+     ("cho_prune_worktree_cho", "don_rac", "if not any(DAU_CHO_XOA in p.name and not", "if not any(False and not", "m18g_thuong_khong_cho_va_nhanh_wt_cho"),
+     ("cho_khong_bao_gio_prune", "don_rac", "if not any(DAU_CHO_XOA in p.name and not (p / \".git\").exists() for p in con):", "if False:", "m18g_thuong_khong_cho_va_nhanh_wt_cho"),
+@@ -3316,6 +3444,19 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ('hong_khong_neu_ten', 'don_rac', '{hong[:5]}; sửa', '; sửa', 'r1997a_gap_thu_muc_hong_thi_chi_doi_ten'),
+     ('stderr_dong_in_lan', 'don_rac', '    if sys.stderr is None:     # fd 2', '    if False:     # fd 2', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
+     ('stdout_khong_xa', 'don_rac', '        sys.stdout.flush()\n', '', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
++    ('r1996_bo_thu_clone', 'don_rac', '        if loai == "clone":     # thử', '        if False:     # thử', 'r1996a_giu_kho_dang_cho_muon'),
++    ('r1996_bo_kho_bare', 'don_rac', '"." if (q / "HEAD").is_file() else None', 'None', 'r1996a_giu_kho_dang_cho_muon'),
++    ('r1996_chi_xem_ma_thoat', 'don_rac', '"count-objects", "-v")[:2]', '"count-objects", "-v")[:1]', 'r1996a_giu_kho_dang_cho_muon'),
++    ('r1996_khong_thu_ten_goc', 'don_rac', 'p_goc if not os.path.lexists(p_goc) else ten_cho(p_goc))', 'ten_cho(p_goc))', 'r1996b_du_han_van_thu_lai'),
++    ('r1996_ten_goc_bi_chiem_thi_bo', 'don_rac', '            can = co_kho_can(a, kho, wt, p, dich if', '            can = [] if p_goc is not None and p_goc.exists() else co_kho_can(a, kho, wt, p, dich if', 'r1996b_du_han_van_thu_lai'),
++    ('r1996_khong_tra_ten', 'don_rac', '    finally:\n        os.rename(tam, p)\n', '    finally:\n        pass\n', 'r1996a_giu_kho_dang_cho_muon'),
++    ('r1996_bo_thu_thuong', 'don_rac', '        can = co_kho_can(a, kho, wt, p, ten_cho(p))\n', '        can = []\n', 'r1996c_thu_muc_thuong_cho_muon'),
++    ('r1996_tin_status', 'don_rac', '(bool(ban) or sua_ngam(p))', 'bool(ban)', 'r1996d_thay_doi_git_khong_bao'),
++    ('r1996_giu_ca_tep_vang', 'don_rac', 'any(not x.startswith(b" D ") for x in o.splitlines())', 'bool(o)', 'r1996d_thay_doi_git_khong_bao'),
++    ('r1996_dung_chi_muc_that', 'don_rac', 'env = dict(os.environ, GIT_INDEX_FILE=str(Path(tam) / "index"))', 'env = dict(os.environ)', 'r1996d_thay_doi_git_khong_bao'),
++    ('r1996_bo_kho_con', 'don_rac', '        if ((gitdir_cua(p) or p / ".git") / "modules").exists():', '        if False:', 'r1996d_thay_doi_git_khong_bao'),
++    ('r1996_ban_do_con_lai', 'don_rac', '    except BaseException:\n        shutil.rmtree(goc, ignore_errors=True)\n        raise\n', '    except BaseException:\n        raise\n', 'r1996d_thay_doi_git_khong_bao'),
++    ('r1996_worktree_cat_dong', 'don_rac', '    for dong in git_ra(kho, "worktree", "list", "--porcelain", "-z").split("\\0"):', '    for dong in git_ra(kho, "worktree", "list", "--porcelain").splitlines():', 'r1996e_ten_worktree_co_dau_tach_dong'),
+ )
+ TU_KIEM = (   # (tên, tệp, gốc, thay, ca đích, hạng mong đợi)
+     # Lỗi vô can không được tính là giết: chốt 24 giờ luôn chặn; dừng sau khi đã ghi biên nhận

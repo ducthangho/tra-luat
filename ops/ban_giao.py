@@ -74,10 +74,12 @@ def freeze(path, data):
             tmp.unlink()
             raise
     try:
+        created = True
         try:
             os.link(tmp, path)
         except FileExistsError:
             require(path.read_bytes() == data, 'conflict: immutable record differs')
+            created = False
         tmp.unlink()
         if os.name == 'posix':
             full = path.resolve()
@@ -87,6 +89,7 @@ def freeze(path, data):
                 if os.stat(directory).st_dev != dev:
                     break
                 _fsync_path(directory)
+        return created
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -304,8 +307,7 @@ class Issue:
         if found:
             return found[1], [found[2]]
         if sent is not None:
-            require(not sent.exists(), 'delivery_unknown: earlier POST not visible on the Issue; check it before using a new --receipt')
-            freeze(sent, wire.encode())
+            require(freeze(sent, wire.encode()), 'delivery_unknown: earlier POST not visible on the Issue; check it before using a new --receipt')
         posted = self.api(f'{self.base}/{self.issue}/comments', data={'body': wire})
         if save is not None:
             save([posted])

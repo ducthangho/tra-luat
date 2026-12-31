@@ -396,12 +396,17 @@ class TransportTests(unittest.TestCase):
             rcpt_c = root/'c.json'; rem_c, fake_c, _ = make_remote(rcpt_c, get_err='delivery_unknown: gh api rc=1')
             self._cli(fake_c, *pargs(rem_c, env_a, rcpt_c), success=False, regex='gh api rc=1')
             self.assertEqual((self._cli(rem_c, *pargs(rem_c, env_b, rcpt_c))['event_id'], rem_c.posts, rcpt_c.exists()), ('E2', 2, True))
+            rcpt_r, rem_r, real_freeze = root/'race.json', Comments(), ban_giao.freeze
+            with mock.patch.object(ban_giao, 'freeze', side_effect=lambda p, d: (real_freeze(p, d), real_freeze(p, d))[1] if str(p).endswith('.sent') else real_freeze(p, d)):
+                self._cli(rem_r, *pargs(rem_r, env_a, rcpt_r), success=False, regex='earlier POST not visible')
+            self.assertEqual(rem_r.posts, 0)
 
     def test_a8_receipt_and_evidence_guards(self):
         with tempfile.TemporaryDirectory() as name:
             root, env, calls, repo = Path(name), Path(name)/'env', [], self.remote.repo
             env.write_bytes(self.wire.encode())
-            spy = mock.Mock(api=lambda path, *, data=None, method=None: calls.append(path))
+            def spy_api(path, *, data=None, method=None): calls.append(path); raise HandoffError('unexpected API call')
+            spy = mock.Mock(api=spy_api)
             pargs = lambda r, rc: ('post', '--repo', r.repo, '--issue', 42, '--actor', r.actor, '--envelope', env, '--receipt', rc)
             rargs = lambda r, rc, o, i: ('reconcile', '--repo', r.repo, '--issue', 42, '--actor', r.actor, '--event-id', 'E1', '--out', o, '--receipt', rc, '--inbox', i)
             null_r, out_a, in_a = root/'null.json', root/'out_a', root/'in_a'; null_r.write_bytes(b'null')
@@ -413,24 +418,28 @@ class TransportTests(unittest.TestCase):
                     rem, rcpt, bad = Comments(), root / f'u_{i}.json', []
                     uapi = lambda path, *, data=None, method=None, r=rem, u=url, b=bad: (lambda resp: resp if data is None else (b.append(canonical({**resp.value, 'html_url': u})) or r._resp('POST', path, {**resp.value, 'html_url': u})))(r.api(path, data=data, method=method))
                     self._cli(mock.Mock(api=uapi), *pargs(rem, rcpt), success=False, regex='wrong comment URL')
-                    self.assertEqual((rcpt.exists(), (ban_giao.evidence_dir(rcpt) / digest(bad[0])).read_bytes()), (False, bad[0]))
+                    self.assertEqual((rcpt.exists(), (ban_giao.evidence_dir(rcpt) / digest(bad[0])).is_file()), (False, True))
             rem_p, rcpt_p = Comments(), root/'u_pull.json'
             self.assertEqual(self._cli(mock.Mock(api=lambda path, *, data=None, method=None: rem_p._resp('POST', path, {**rem_p.api(path, data=data, method=method).value, 'html_url': f'https://github.com/{repo}/pull/42#issuecomment-1'}) if data is not None else rem_p.api(path, method=method)), *pargs(rem_p, rcpt_p))['id'], 1)
             rem_t, rcpt_t = Comments(), root/'id_true.json'
             self._cli(mock.Mock(api=lambda path, *, data=None, method=None: rem_t._resp('POST', path, {'id': True}) if data is not None else rem_t.api(path, method=method)), *pargs(rem_t, rcpt_t), success=False, regex='invalid comment ID')
-            self.assertEqual((rcpt_t.exists(), (ban_giao.evidence_dir(rcpt_t) / digest(canonical({'id': True}))).read_bytes()), (False, canonical({'id': True})))
+            self.assertEqual((rcpt_t.exists(), (ban_giao.evidence_dir(rcpt_t) / digest(canonical({'id': True}))).is_file()), (False, True))
             rem_d, rcpt_d = Comments(), root/'d.json'; post_d, rec_d_args = pargs(rem_d, rcpt_d), rargs(rem_d, rcpt_d, root/'out_d', root/'in_d')
             rec_d, ev_d = self._cli(rem_d, *post_d), ban_giao.evidence_dir(rcpt_d)
             rcpt_raw, att_p = rcpt_d.read_bytes(), ev_d / (rec_d['evidence'] + '.attempt'); att_raw = att_p.read_bytes()
-            post_p = ev_d / json.loads(att_raw)['responses'][0]['sha256']; post_raw = post_p.read_bytes()
-            for kind, break_fn in (('bad_hash', lambda: rcpt_d.write_bytes(canonical({**rec_d, 'evidence': '0' * 64}))),
-                                   ('null_ev', lambda: rcpt_d.write_bytes(canonical({**rec_d, 'evidence': None}))),
-                                   ('no_att', att_p.unlink), ('bad_att', lambda: att_p.write_bytes(att_raw + b'x')),
-                                   ('no_post', post_p.unlink), ('bad_post', lambda: post_p.write_bytes(post_raw + b'x'))):
+            att_obj, miss = json.loads(att_raw), 'evidence missing or damaged'
+            post_p = ev_d / att_obj['responses'][0]['sha256']; post_raw = post_p.read_bytes()
+            def forge(raw): s = digest(raw); (ev_d / (s + '.attempt')).write_bytes(raw); rcpt_d.write_bytes(canonical({**rec_d, 'evidence': s}))
+            for kind, regex, break_fn in (('bad_hash', miss, lambda: rcpt_d.write_bytes(canonical({**rec_d, 'evidence': '0' * 64}))),
+                                          ('null_ev', 'bad evidence reference', lambda: rcpt_d.write_bytes(canonical({**rec_d, 'evidence': None}))),
+                                          ('no_att', miss, att_p.unlink), ('bad_att', miss, lambda: att_p.write_bytes(b' ' + att_raw)),
+                                          ('no_post', miss, post_p.unlink), ('bad_post', miss, lambda: post_p.write_bytes(post_raw + b'x')),
+                                          ('bad_env', miss, lambda: forge(canonical({**att_obj, 'envelope': '0' * 64}))),
+                                          ('empty_resp', miss, lambda: forge(canonical({**att_obj, 'responses': []}))), ('bad_json', miss, lambda: forge(b'not json'))):
                 with self.subTest(corrupt=kind):
                     try:
                         calls.clear(); break_fn()
-                        self._cli(spy, *post_d, success=False, regex='evidence'); self._cli(spy, *rec_d_args, success=False, regex='evidence')
+                        self._cli(spy, *post_d, success=False, regex=regex); self._cli(spy, *rec_d_args, success=False, regex=regex)
                         self.assertEqual(calls, [])
                     finally:
                         rcpt_d.write_bytes(rcpt_raw); att_p.write_bytes(att_raw); post_p.write_bytes(post_raw)

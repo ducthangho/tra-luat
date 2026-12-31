@@ -20125,10 +20125,9 @@ def _kiem_r2184(mod) -> None:
                 mod.lenh_kiem_github(argparse.Namespace(tep=str(bad), goc=None))
                 chot(False, "A3_rc8_truoc_rc9: lenh_kiem_github không chặn lease đã đăng có vết #2172")
             except mod.Chan as ex:
-                chot(ex.ma == RC_NOI_DUNG and "land_obligations.[0]" in str(ex),
-                     f"A3_rc8_truoc_rc9: cần rc=8 kèm land_obligations.[0], được rc={ex.ma}: {ex}")
-                chot(len(gh_gia.calls) == 0,
-                     f"A3_rc8_truoc_rc9: phải chặn trước khi gọi GitHub, đã gọi {len(gh_gia.calls)} lần")
+                chot(ex.ma == RC_NOI_DUNG and "land_obligations.[0]" in str(ex) and not gh_gia.calls,
+                     f"A3_rc8_truoc_rc9: cần rc=8 kèm land_obligations.[0] và 0 lời gọi GitHub, "
+                     f"được rc={ex.ma}, calls={gh_gia.calls!r}: {ex}")
             # Đối chứng dương: cùng GhGia trên lease sạch phải trả RC_DA_DANG (9)
             ok = s / "posted_ok.yaml"
             ok.write_text(_yaml_lease_r2184('land_obligations:\n  - "dong #2172"\n'), encoding="utf-8")

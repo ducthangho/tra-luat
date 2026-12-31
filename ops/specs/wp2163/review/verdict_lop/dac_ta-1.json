@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2163",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "382069081a9397fdd16146815d259015b09555c83a44a9faeeca2f38827c77b3",
+  "luc": "2026-12-31T03:18:24Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "https://github.com/ducthangho/tra-luat/issues/2163#issuecomment-8242909990",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "WP2163-DT1-01",
+      "class_slug": "neo-dac-ta",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "neo-dac-ta",
+      "finding_ids": [
+        "WP2163-DT1-01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2a"
+revision: 3
+loai: "khac"
+luc: "2027-01-01T09:41:08Z"
+sha: "4bc0a5e9dc5064219f7cb3b3cb504b39e910e2e9"
+spec_sha256: "1707386274c50e42236a6324ef81f04e9bcc17b944c551e507b6adc06d7f1520"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "kiem-verdict dac_ta-3.json --truoc dac_ta-2.json", "rc": 0, "ket_qua": "changes_requested; bốn lớp xuất hiện lần thứ năm, hai chuyển tiếp liên tiếp đóng dưới 50%: dừng cứng theo ADR-0069 Q4"}
+  - {"lenh": "hỏi chủ kho trong phiên", "rc": 0, "ket_qua": "chủ kho trả lời ngày 01-01-2027: Đồng ý dừng gói 2a, soạn gói 2c tại máy. wp2244-p2a dừng; wp2244-p2c giữ phần sót và phần sửa bị che; gốc clone mặc định, cờ chỉ đọc và gói sao lưu xoá dở ở lại nợ 2133"}
+hoan_tac: "bỏ packet wp2244-p2c; wp2244-p2a vẫn dừng"

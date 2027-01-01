@@ -1,0 +1,150 @@
+diff --git a/ops/don_rac_may_boc.py b/ops/don_rac_may_boc.py
+index 73610b709d9c3cac710c7161717761fc59b5ad1b..5f94f77e6ccee70b80f6607599465ab88d4e7dc8 100644
+--- a/ops/don_rac_may_boc.py
++++ b/ops/don_rac_may_boc.py
+@@ -1,9 +1,10 @@
+ """Bộ bọc cho `ops/don_rac.py may` khi chạy theo lịch trên Windows (#2244).
+ 
+-Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, thêm hai lý do GIỮ (kho khác dùng chung; liên kết trỏ ra ngoài), và gỡ nốt phần sót `.dang-xoa-`:
++Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, thêm ba lý do GIỮ: kho khác dùng chung, hay gốc clone nằm trong; liên kết trỏ ra ngoài; phần sót `.dang-xoa-` (chủ máy tự xoá):
+ 1. Tệp chỉ đọc trong .git và đường dẫn dài làm shutil.rmtree dừng giữa chừng. Nay đổi tên thư mục trước (đang có ai mở
+-   thì đổi tên thất bại, chưa mất gì), rồi mới xoá, gỡ cờ chỉ đọc khi gặp.
+-2. Lỗi thoát ra khi xử một thư mục đi tới công cụ (#2244). Từ lúc đó lượt ấy không xoá thư mục nào, kể cả phần sót.
++   thì đổi tên thất bại, chưa mất gì), rồi mới xoá; tệp chỉ đọc thì xoá bằng `xoa_chi_doc` của công cụ.
++   Gói sao lưu cũ thì xoá tại chỗ, `manifest.json` sau cùng, để lượt sau còn nhận ra gói.
++2. Lỗi thoát ra khi xử một thư mục đi tới công cụ (#2244). Từ lúc đó lượt ấy không xoá thư mục nào.
+ 3. `gh` hết phiên đăng nhập. Nay lời gọi GET lùi về REST ẩn danh (kho công khai); lời gọi ghi thì không.
+ 4. Nhánh đổi trên máy chủ đúng lúc đang fetch làm gương lệch và huỷ cả lượt. Nay fetch lại tối đa ba lần.
+ 5. Phép kiểm commit đã có trên máy chủ gọi git một lần cho mỗi ref, hàng nghìn lần mỗi clone. Nay hỏi theo lô.
+@@ -17,6 +18,7 @@ import shutil
+ import stat
+ import sys
+ import tarfile
++import tempfile
+ import types
+ import urllib.request
+ from pathlib import Path
+@@ -29,30 +31,37 @@ def dai(p):
+     return "\\\\?\\" + s if os.name == "nt" and not s.startswith("\\\\") else s
+ 
+ 
+-def _go_chi_doc(ham, duong, _loi):
+-    os.chmod(duong, stat.S_IWRITE | stat.S_IREAD)
+-    ham(duong)
+-
+-
+-def xoa_cay(p):
+-    p = Path(p)
+-    if p.name.startswith(DAU):
+-        moi = p
++def xoa_cay(m, p):
++    """Đổi tên rồi xoá. Cờ chỉ đọc của tệp là của chung mọi hardlink nên không đổi; thư mục không có hardlink, đổi cờ rồi làm lại."""
++    def go(ham, duong, _loi):
++        if ham is os.rmdir:
++            os.chmod(duong, stat.S_IRWXU)
++            ham(duong)
++        elif os.name == "nt":
++            m.xoa_chi_doc(duong)
++        else:
++            raise
++    moi = p = Path(p)
++    if m.RE_SAO_LUU.match(p.name):
++        for x in p.glob("*/*"):
++            if x.name != "manifest.json":
++                os.unlink(dai(x))
+     else:
+         moi = p.with_name(DAU + p.name)
++        if os.path.lexists(dai(moi)):   # POSIX đổi tên đè được lên thư mục rỗng
++            raise FileExistsError(f"đã có {moi}")
+         os.rename(dai(p), dai(moi))
+-    khoa = "onexc" if sys.version_info >= (3, 12) else "onerror"
+-    shutil.rmtree(dai(moi), **{khoa: _go_chi_doc})
++    shutil.rmtree(dai(moi), **{"onexc" if sys.version_info >= (3, 12) else "onerror": go})
+ 
+ 
+ def nap(tep):
+     spec = importlib.util.spec_from_file_location("don_rac_goc", tep)
+     m = importlib.util.module_from_spec(spec)
+     spec.loader.exec_module(m)
+-    for ten in ("xu_ly_git", "xu_ly_thuong", "gh", "dung_guong", "neo_may_chu", "con_moi", "sao_luu_git", "Dung", "lenh_may", "main", "chot_them", "kiem_moi_truong"):
++    for ten in ("xu_ly_git", "xu_ly_thuong", "gh", "dung_guong", "neo_may_chu", "con_moi", "sao_luu_git", "Dung", "lenh_may", "main", "chot_them", "kiem_moi_truong", "xoa_chi_doc", "RE_SAO_LUU"):
+         if not hasattr(m, ten):
+             raise SystemExit(f"DỪNG: {tep} thiếu {ten}; bộ bọc không khớp công cụ, không xoá gì")
+-    m.shutil = types.SimpleNamespace(rmtree=xoa_cay)
++    m.shutil = types.SimpleNamespace(rmtree=lambda p: xoa_cay(m, p))
+     gh_goc = m.gh
+ 
+     def gh(duong, phuong_thuc="GET", truong=None):
+@@ -133,10 +142,14 @@ def nap(tep):
+     def sao_luu_git(a, cay):
+         """Không tệp theo dõi nào đổi so với HEAD thì chỉ gói tệp chưa theo dõi và đối chiếu chính các tệp ấy; HEAD đã có
+         trên máy chủ. Có thay đổi thì dùng nguyên đường của công cụ (dựng lại cả cây rồi so)."""
+-        rc, diff, e = m.git(cay, "diff", "--binary", "HEAD")
+-        if rc != 0:
+-            raise OSError(f"git diff lỗi: {e!r}")
+-        if diff:
++        with tempfile.TemporaryDirectory(prefix="don-rac-index-") as tam:   # index mới: không cờ che tệp, không mốc giờ cũ
++            env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tam, "index"))
++            for lenh in (("read-tree", "HEAD"), ("diff", "--name-only", "-z", "--no-ext-diff", "--ignore-submodules=none", "HEAD")):
++                rc, doi, e = m.chay(["git", "-C", cay, "-c", "core.fsmonitor=false", "-c", "core.sparseCheckout=false", *lenh], env=env)
++                if rc != 0:
++                    raise OSError(f"git {lenh[0]} lỗi: {e!r}")
++        vang = {x[2:] for x in m.git(cay, "ls-files", "-v", "-z")[1].split(b"\0") if x[:2] in (b"S ", b"s ")}   # cây lấy một phần: tệp vắng không phải phần sửa
++        if any(x not in vang or os.path.lexists(dai(cay / os.fsdecode(x))) for x in doi.split(b"\0") if x):
+             return sao_luu_goc(a, cay)
+         ds = m.chua_theo_doi(cay)
+         goc, d = m.thu_muc_sao_luu(a, cay.name)
+@@ -168,7 +181,7 @@ def nap(tep):
+     def nguon_chung(a):
+         """Thư mục đang làm nguồn cho kho khác: đích của objects/info/alternates và kho chính của worktree liên kết."""
+         kq = set()
+-        for goc in a.goc_clone or []:
++        for goc in a.goc_that:
+             for q in Path(goc).iterdir():
+                 g = q / ".git"
+                 if not q.is_dir():
+@@ -184,36 +197,24 @@ def nap(tep):
+         return kq
+ 
+     def boc(ham):
+-        def chay(a, *con):
+-            try:
+-                mot(a, *con)
+-            except (m.Dung, OSError, UnicodeError):
+-                a.hong = True
+-                raise
+-
+         def mot(a, bn, td, p, *con):
+             if not hasattr(a, "nguon"):
+-                a.nguon, a.goc_that = nguon_chung(a), {Path(x).resolve() for x in a.goc_clone or []}
++                a.goc_that = {Path(x).resolve() for x in a.goc_clone or [Path(a.kho).resolve() / "work"]}     # cùng mặc định với `lenh_may`
++                a.nguon = nguon_chung(a)
+             if con[0] != "worktree" and p.parent not in a.goc_that:
+                 bn.them("thu_muc", p, "giu", ma="may.lien_ket", ghi_chu="liên kết trỏ ra ngoài gốc clone")
+                 return
++            if any(p == x or p in x.parents for x in a.goc_that):
++                bn.them("thu_muc", p, "giu", ma="may.goc_clone", ghi_chu="là gốc clone, hay chứa một gốc clone")
++                return
+             if any(p in n.parents for n in a.nguon):
+                 bn.them("thu_muc", p, "giu", ma="may.nguon_chung", ghi_chu="kho khác đang dùng chung đối tượng")
+                 return
+-            if p.name.startswith(DAU):   # sót từ lượt trước: đã sao lưu rồi mới đổi tên
+-                if hasattr(a, "hong"):
+-                    bn.them("thu_muc", p, "giu", ma="D8.doc_loi", ghi_chu="không xoá: lượt này có thư mục không đọc được")
+-                elif a.ap_dung:
+-                    try:
+-                        xoa_cay(p)
+-                        bn.them("thu_muc", p, "da_lam", ghi_chu="xoá nốt phần sót")
+-                    except OSError as ex:
+-                        bn.them("thu_muc", p, "loi", ghi_chu=str(ex)[:300])
+-                else:
+-                    bn.them("thu_muc", p, "se_lam", ghi_chu="phần sót")
++            if any(x.name.startswith(DAU) for x in (p, *p.parents)):   # tên không chứng minh nội dung đã sao lưu: không tự gỡ
++                bn.them("thu_muc", p, "giu", ma="may.phan_sot", ghi_chu="phần sót của một lần xoá dở, hay tên trùng; xem rồi tự xoá")
+                 return
+             ham(a, bn, td, p, *con)
+-        return chay
++        return mot
+ 
+     m.xu_ly_git, m.xu_ly_thuong = boc(m.xu_ly_git), boc(m.xu_ly_thuong)
+     return m

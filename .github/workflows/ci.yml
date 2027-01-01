@@ -746,8 +746,8 @@ jobs:
     # don-nhanh, cgroup + gate_lifecycle, lifecycle nền không cgroup. KHÔNG bỏ bước nào.
     # CỔNG BẮT BUỘC: các bước này chỉ chặn merge khi ruleset `bao-ve-cong-dang-lease` có context
     # `gate-ops (ubuntu-latest)` — chú thích `PLAT-X5` bên dưới nói "job `gate`" là lời viết TRƯỚC lần tách.
-    # Cố ý KHÔNG có: bước chạm `ops/cong_cu` (không vào `JOB_G5`), bước cài actionlint (t152 đếm 5 dòng
-    # `AL_VER:` từ #668; wrapper lease-publish tự cài), Ruff (`loi_ruff_ci`). Ma trận/`timeout`/`env` bằng đúng `gate`.
+    # Cố ý KHÔNG có: bước chạm `ops/cong_cu` (không vào `JOB_G5`), dòng `AL_VER:` ở bước cài actionlint (t152 đếm 5
+    # dòng từ #668; `ops/cai_cong_cu.sh` lấy bản ghim từ `ops/cong_cu.yaml`), Ruff (`loi_ruff_ci`). Ma trận/`timeout`/`env` bằng đúng `gate`.
     needs: chuan-bi
     strategy:
       fail-fast: false
@@ -788,6 +788,12 @@ jobs:
         if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
         shell: bash
         run: bash ops/cai_cong_cu.sh rg
+      # `don-ref selftest` cần actionlint. Trước đây nó ăn theo bản mà bước lease-publish cài; từ #2228 bước ấy được nghỉ,
+      # nên job tự cài ở đây, không theo `nghi`.
+      - name: cài actionlint cho G5 (cài xong đo lại)
+        if: ${{ needs.chuan-bi.outputs.che_do != 'duong_nhanh' }}
+        shell: bash
+        run: bash ops/cai_cong_cu.sh actionlint
       # packet #674: khối này chỉ có ở đường nhanh (che_do == duong_nhanh). Danh sách bước bỏ KHỚP TỪNG CHỮ tên bước
       # mang `if:` theo `che_do` của job này; bước kiểm rẻ bù ngay dưới. Bước gọi test của chính packet KHÔNG có `if:`
       # theo `che_do`, chỉ nghỉ theo `nghi` khi PR không chạm phần nó kiểm — đó là cổng DUY NHẤT canh các `if:` cấp job/bước sau G5 (nợ Q6-i, xem ops/ci_duong_nhanh_test.py).
@@ -796,6 +802,7 @@ jobs:
         run: |
           echo "DUONG_NHANH: bo qua cài shellcheck cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua cài rg cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"
+          echo "DUONG_NHANH: bo qua cài actionlint cho G5 (cài xong đo lại) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua lease-publish selftest (đo lại setup sau G5) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua don-ref selftest (chốt xoá ref) vi diff chi gom ops/{land,leases,reviews,specs}/**"
           echo "DUONG_NHANH: bo qua don-nhanh selftest (chốt xoá nhánh) vi diff chi gom ops/{land,leases,reviews,specs}/**"
@@ -886,7 +893,7 @@ jobs:
       # lộ ra đúng lượt xoá. Bộ phản chứng `ops/don_ref_chot_test.sh` có từ 16-08 nhưng KHÔNG
       # bước CI nào gọi — đo 03-12-2026 khi soát PR #1597: 24 check xanh mà không check nào
       # chạy 164 ca của nó. Guard không nối vào đường TỰ ĐỘNG thì chỉ là tài liệu (r225).
-      # actionlint: bước ngay trên cài vào `$RUNNER_TEMP/actionlint` và ghi `GITHUB_PATH`;
+      # actionlint: bước `cài actionlint cho G5` của job này ghi `GITHUB_PATH`, không nhờ bước lease-publish (bước ấy có thể nghỉ);
       # tệp test tự ĐỎ khi thiếu actionlint (fail-close), không im lặng bỏ qua.
       # CHỈ Linux: `gh`/`git`/`sleep` giả là script bash không đuôi + `chmod +x` (cùng blocker
       # với `don-nhanh` bên dưới). Đọc dòng tổng `don_ref: N/N`, không tin rc.

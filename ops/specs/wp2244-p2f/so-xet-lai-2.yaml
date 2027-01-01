@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2f"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T13:36:18Z"
+sha: "eaa902f0cf80cbecfe0eb3ee0d348648ad155ed4"
+spec_sha256: "af9543ff21aa7d000c1ea8f1841d6d037b057855f9f8b50d0ffcb6c0e272d76a"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "ca r2244j với script bọc thật và sáu script bọc giả: chỉ đổi tên, hard link, đích sai, thiếu tệp, byte sai, tệp thay liên kết", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=ma luot=2 — gốc là so từng trường của mục tar, sửa vế này hở vế khác; quyết: thôi so từng trường, bung gói ra rồi so nguyên cây (loại, byte, đích) với ảnh chụp trước khi dọn. Script thật đạt trên Python 3.11 và 3.13, sáu script giả đều đỏ; script bọc giữ nguyên từng byte"}
+hoan_tac: "quay về đặc tả r2"

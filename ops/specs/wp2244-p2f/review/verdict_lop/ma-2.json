@@ -1,0 +1,45 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2f",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "eaa902f0cf80cbecfe0eb3ee0d348648ad155ed4",
+  "luc": "2027-01-01T13:34:30Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2f/review/ma-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F06",
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Tự chạy r2244j với boc-hard-link.py: blob ma/1 rc 0, T rc 3 tại lien-ket skip-worktree với loại tar b'1'. Bọc thật trên T rc 0 trên cả hai Python. So diff ma/1 với T thấy phép so đích mới ở 3264/3292 đổi dấu gạch chéo ngược cả trên POSIX, làm symlink còn đúng loại mà sai đích lọt chốt (F07)."
+    }
+  ]
+}

@@ -1238,6 +1238,40 @@ def hostd_cases(hostd: str, router: str, tmp: Path):
             r.run("stop")
             assert r.children_gone(), "the host did not take the secret of the stop"
 
+    def an_emptied_secret_is_replaced():
+        """A2: consistent --state-path rotation, export-client-entry, and DKMT_<ALIAS>_SECRET precedence over JSON."""
+        with Rig() as r:
+            decoy_dir = r.home / ".dkmt"
+            decoy_dir.mkdir(exist_ok=True)
+            decoy = decoy_dir / "dkmt-host-state.json"
+            decoy_bytes = b'{"port": 1, "localSecret": "untouched-default-state-file-0000000000"}\n'
+            decoy.write_bytes(decoy_bytes)
+            r.run("stop")
+            old = dict(r.old)
+            r.state.write_text(json.dumps({**old, "localSecret": ""}), encoding="utf-8")
+            r.run("start", "--transport-mode", "direct", "--public-url", "https://x.example", "--alias", "ME",
+                  "--port", str(old["port"]), "--dc-entry", str(r.dc))
+            r.old = json.loads(r.state.read_text(encoding="utf-8"))
+            assert decoy.read_bytes() == decoy_bytes, "default state file was touched despite --state-path"
+            assert re.fullmatch("[0-9a-f]{64}", r.old["localSecret"]) and r.old["localSecret"] != old["localSecret"]
+            assert {**r.old, "localSecret": 0, "mcpPid": 0} == {**old, "localSecret": 0, "mcpPid": 0}, r.old
+            (r.home / "second").write_text(json.dumps(r.old), encoding="utf-8")
+            assert r.post("/mcp", {"id": 1}, secret=old["localSecret"])[0] == 401 and r.works()
+            exported = json.loads(r.run("export-client-entry", "--alias", "ME", "--include-secret"))
+            assert exported["localSecret"] == r.old["localSecret"] and exported["transportMode"] == "direct"
+            tunnels_file = r.home / "client-tunnels.json"
+            tunnels_file.write_text(json.dumps({"devices": {"ME": {**exported, "url": f"http://127.0.0.1:{r.old['port']}"}}}), encoding="utf-8")
+            devs_json = json.dumps({"version": 2, "devices": [{"alias": "ME", "name": exported["name"]}]})
+            base_env = {**clean_env(r.home), "DKMT_DISABLE_LOOPBACK": "1", "DKMT_DEVICES_JSON": devs_json}
+            cmd = [router, "--no-daemon", "--tunnels-file", str(tunnels_file), "call", "echo", '{"text":"rotated-ok"}', "--device", "ME"]
+            log_p = r.home / "dc.js.log"
+            n_before = len(log_p.read_bytes()) if log_p.exists() else 0
+            stale_env = {**base_env, "DKMT_ME_SECRET": old["localSecret"]}
+            p_stale = run_within(60, cmd, env=stale_env, stderr=subprocess.STDOUT)
+            assert p_stale.returncode == 20 and "http_401" in p_stale.stdout and (len(log_p.read_bytes()) if log_p.exists() else 0) == n_before, p_stale.stdout
+            p_fresh = run_within(60, cmd, env=base_env, stderr=subprocess.STDOUT)
+            assert p_fresh.returncode == 0 and p_fresh.stdout.strip() == "rotated-ok", p_fresh.stdout
+
     def tunnel_survives_a_refused_switch():
         with Rig("PID: 7, Blocked: false, Runtime: 1s") as r:
             exe = r.home / f"devtunnel{EXE}"
@@ -1411,7 +1445,7 @@ def hostd_cases(hostd: str, router: str, tmp: Path):
                 tap.server_close()
 
     cases = {f.__name__: f for f in (
-        doctor_sees_the_host, tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
+        doctor_sees_the_host, an_emptied_secret_is_replaced, tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
         answers_outlive_the_host, late_command_reopens_the_gate, shutdown_needs_the_secret, refusal_reaches_router)}
     for name, replace in (("stop", False), ("start", True)):
         cases[f"waits_for_the_command:{name}"] = partial(waits_for_the_command, replace)

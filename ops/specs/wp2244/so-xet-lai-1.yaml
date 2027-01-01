@@ -1,0 +1,15 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T03:34:51Z"
+sha: "f8912f1c665bf22d295608ff6f636e1e1a4f28a0"
+spec_sha256: "3eedde13ae6f93441b8ecc8aa4528fc6a2bf31d8a3efbf7884e186ce0cf722d5"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp2244/review/dac-ta-1/VERDICT.md"}]
+phep_do:
+  - {"lenh": "python3 -B ops/don_rac_test.py --mot-ca r2244b_thu_muc_hong_va_lien_ket_ra_ngoai", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=1 — gốc là lời hứa rộng hơn mã (đường gỡ phần sót không chịu chốt); quyết: sửa mã cho mọi đường gỡ của script bọc chịu cùng một chốt, không sửa câu cho hẹp lại; đột biến r2244_sot_xoa_sau_khi_hong làm ca đỏ"}
+  - {"lenh": "python3 -B ops/don_rac_test.py --mot-ca r2244b_thu_muc_hong_va_lien_ket_ra_ngoai", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — gốc là mô tả từng mã trạng thái của công cụ không thuộc packet; quyết: chỉ nêu một bất biến về lỗi thoát ra và quyền xoá, không liệt kê trạng thái"}
+  - {"lenh": "python3 db96.py ^r2244_ (20 đột biến)", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — gốc là ca chỉ đọc biên nhận hay sự tồn tại; quyết: đo nội dung tệp ở nơi chịu hậu quả và chạy đủ tên phải có; 20/20 bị giết đúng lý do"}
+hoan_tac: "quay về đặc tả r1"

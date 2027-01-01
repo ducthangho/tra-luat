@@ -1,0 +1,40 @@
+schema_version: 1
+change_request_id: mcr-1642-49
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'CI cua nen 348a37d0 do launcher (ubuntu-latest), do san tren master, nen r47 chua tua nen. PR #2257 da chua va da vao master tai 70d67489.
+  Doi nen sang ban ay.'
+proposed_changes:
+- Chuyen nen Mission va fast-forward mission/1642/integration tu 6504f7156defc7ff10f3270a222bd521b6aab081 len 70d674892e7655cf16a3f21e1f19e4d301c8dd8e,
+  thay cho dich 348a37d0 chua dung. Chi tua khi CI cua SHA nay khong co kiem tra do.
+- 'wp1643 r23/g20: ghep ung vien r21 cua Executor voi nen moi, khong sua tay, khong goi model Executor. Cam ket, hanh vi, gioi han va ma giu nguyen
+  nhu r22.'
+- Ma-9 chi goi tren ung vien r23, khong goi tren nen khac.
+- 'Tran kich thuoc cho r23: 6 tep va +1190 dong, bang muc da duyet cho r22 (do duoc +1172/-2).'
+- 'Nang tran lan thu cua wp1643 tu 20 len 21: buoc ghep r22 da cap lease nhung chua chay, van tinh mot lan.'
+- 'Khong them loi goi Executor, Codex hay tien: Executor 69, review doc lap 53, tran chung 126, 0 USD.'
+- Van mot lan push duy nhat len PR 1652, chua dung.
+- Codex chua review dac ta r23; r23 chi doi nen so voi r22.
+- 'wp1644-wp1647: dac ta moi phai theo nen nay truoc khi cap lease; MCR nay khong cap.'
+affected_packets:
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 47
+proposed_revision: 48
+prior_plan_sha256: d75440e7990f9944deb0ab4faf2af19f1209cf3ef009b080b83d1857e009589c
+plan_sha256: 892aabeecd2e3751d415ad61e1f9bcd4f90276427a1507d60b8cd081ef92cd37
+plan_hash: 4310e47311f8663e44ee8e3002197a0f8f647b12e77a79e8715583cfd4fe9996
+spec_sha256:
+  wp1643-r23: e9dd0426970a437ad01b44c8a87968a58442c051cafad7c89e939f93fdc1c0ad
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Ref nen khac SHA cu da khai, CI nen moi co kiem tra do, ghep co xung dot, vuot tran dong, co nguoi giu write set, chua dat cac phep kiem
+  truoc ma-9, ma-9 chua approve, phep kiem sau approve buoc doi SHA, hoac da xong CI ma con thieu K3: dung va bao chu kho.'

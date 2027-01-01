@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2e"
+revision: 3
+loai: "khac"
+luc: "2027-01-01T12:39:30Z"
+sha: "9b6f1fc89803cc50865655ff87e13d239f052661"
+spec_sha256: "56a7a5b93c9f97619263cb362f5e12b983a972dfd2e22031723379d7af07641a"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "luat", "url": "https://github.com/ducthangho/tra-luat/blob/0ebd9fb76bb022c948828cd01e5e3484403f527d/docs/adr/0069-dung-som-vong-va.md"}]
+phep_do:
+  - {"lenh": "kiem-verdict dac_ta-3.json --truoc dac_ta-2.json", "rc": 0, "ket_qua": "changes_requested; một P2 ở ca kiểm (F03), hai P3 về câu mô tả (F04, F05), không finding nào đòi sửa script bọc; đã qua ba revision: chạm trần ADR-0069 Q2. Tách theo Q3 mục 2: wp2244-p2e dừng, việc còn lại sang wp2244-p2f. Chủ kho 01-01-2027 (giờ Việt Nam): 'Đồng ý mở gói 2f, giữ nguyên script, gửi băm để duyệt'"}
+  - {"lenh": "ca r2244j trước và sau khi sửa, với script bọc giả chỉ đổi tên", "rc": 0, "ket_qua": "trước khi sửa: ca đạt, tức không bắt được; sau khi sửa: ca đỏ. Với script bọc thật: đạt trên Python 3.11 và 3.13"}
+hoan_tac: "bỏ packet wp2244-p2f; wp2244-p2e vẫn dừng"

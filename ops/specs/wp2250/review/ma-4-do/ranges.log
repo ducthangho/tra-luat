@@ -1,0 +1,30 @@
+/tmp/wp2250-m4/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+control False False r3 0 
+control False False head 0 
+control False False separated 0 
+P False False r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+P False False head 0 
+P False False separated 0 
+Q False False r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+Q False False head 0 
+Q False False separated 0 
+control False True r3 0 
+control False True head 0 
+control False True separated 0 
+P False True r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+P False True head 0 
+P False True separated 0 
+Q False True r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+Q False True head 0 
+Q False True separated 0 
+control True True r3 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của dbfc20386d97 — cần cập nhật nhánh và chạy lại CI | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+control True True head 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của dbfc20386d97 — cần cập nhật nhánh và chạy lại CI | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+control True True separated 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của dbfc20386d97 — cần cập nhật nhánh và chạy lại CI | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+P True True r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+P True True head 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của fc1749fce83a — cần cập nhật nhánh và chạy lại CI | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+P True True separated 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của fc1749fce83a — cần cập nhật nhánh và chạy lại CI | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+Q True True r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+Q True True head 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+Q True True separated 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+27/27 CLI replays matched r3 fixtures and reference outcomes

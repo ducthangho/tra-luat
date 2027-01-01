@@ -1,0 +1,137 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2250",
+  "loai": "ma",
+  "luot": 4,
+  "doi_tuong": "86267affe370a9469a57d8204a7d7e24e35cc6cb",
+  "luc": "2027-01-01T06:33:33Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "41ed6f16c2e441f29cdc3e977d6e28e8",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F14",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F18",
+      "class_slug": "k2-phan-loai-loi-git",
+      "muc": "P3"
+    },
+    {
+      "id": "F19",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F20",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F21",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F22",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P3"
+    },
+    {
+      "id": "F23",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F22"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F14",
+        "F19",
+        "F20",
+        "F21",
+        "F23"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "k2-phan-cach-revision-duong-dan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "k2-phan-loai-loi-git",
+      "finding_ids": [
+        "F18"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F17",
+      "class_slug": "k2-phan-cach-revision-duong-dan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "f17.log và ranges/results.jsonl tái hiện đúng B, H, M của r3. P và Q trên r4 cùng trả 0 khi M = B hoặc M giữ workflow, 12 nêu đúng M df842b288686 khác B khi M đổi workflow. r3 báo lỗi tập tương ứng cả 6 lần. range_check.log và argv.jsonl xác nhận cả hai lệnh kết thúc bằng -- ở gốc và docs/. anchors.log và controls.log cho thấy bỏ từng dấu làm đỏ đúng trung_p hoặc trung_q và ca argv."
+    },
+    {
+      "finding_id_truoc": "F14",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa bổ sung thứ tự run đảo trong _k2b_b_cua_run_chon. Đối chiếu diff4.patch với ma-3.json. Giữ P3 theo phạm vi lượt 4, không đo lại, theo dõi tại #2201."
+    },
+    {
+      "finding_id_truoc": "F18",
+      "class_slug": "k2-phan-loai-loi-git",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa thêm đối chứng rc cho rev-parse, ls-remote và cat-file. _k2b_loi_va_argv chỉ đổi kỳ vọng rev-list. Đối chiếu diff4.patch với ma-3.json. Giữ P3 theo phạm vi lượt 4, không đo lại, theo dõi tại #2201."
+    },
+    {
+      "finding_id_truoc": "F19",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa thêm kiểm tra đúng thời điểm hết hạn và giá trị timeout. Đối chiếu diff4.patch với ma-3.json. Giữ P3 theo phạm vi lượt 4, không đo lại, theo dõi tại #2201."
+    },
+    {
+      "finding_id_truoc": "F20",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa thêm phép thử bỏ từng ngoại lệ ở _git_do. Đối chiếu diff4.patch với ma-3.json. Giữ P3 theo phạm vi lượt 4, không đo lại, theo dõi tại #2201."
+    },
+    {
+      "finding_id_truoc": "F21",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa thêm dữ liệu thừa bản ghi hoặc trường header ls-tree tại tip. Đối chiếu diff4.patch với ma-3.json. Giữ P3 theo phạm vi lượt 4, không đo lại, theo dõi tại #2201."
+    },
+    {
+      "finding_id_truoc": "F22",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa bổ sung các kiểm tra thông điệp ở nhánh chặn về ref, OID, rc và chỉ dẫn. Đối chiếu diff4.patch với ma-3.json. Giữ P3 theo phạm vi lượt 4, không đo lại, theo dõi tại #2201."
+    },
+    {
+      "finding_id_truoc": "F23",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa thêm đối chứng biên GIT_PREFIX và hai tên biến chỉ số rỗng. Đối chiếu diff4.patch với ma-3.json. Giữ P3 theo phạm vi lượt 4, không đo lại, theo dõi tại #2201."
+    }
+  ]
+}

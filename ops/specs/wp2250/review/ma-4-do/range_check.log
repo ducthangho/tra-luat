@@ -1,0 +1,53 @@
+/tmp/wp2250-m4/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+P False c340116a06ddb0fb27a9a90b90fe79519fcb9cbc 86e386155bc6c9c82e0fa0f0e3ce39ca11a4c936 c340116a06ddb0fb27a9a90b90fe79519fcb9cbc 86e386155bc6c9c82e0fa0f0e3ce39ca11a4c936 c340116a06ddb0fb27a9a90b90fe79519fcb9cbc..c340116a06ddb0fb27a9a90b90fe79519fcb9cbc/report.md
+K2 P equal r3 w rc 12 argv 7 OK KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+K2 P equal r3 docs rc 0 argv 8 OK 
+K2 P equal head w rc 0 argv 8 OK 
+K2 P equal head docs rc 0 argv 8 OK 
+CLI P equal r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+CLI P equal head 0 
+P True c340116a06ddb0fb27a9a90b90fe79519fcb9cbc f3922258f51514f313f07300cf8c1dfde7c7acde 3d756d72f4a4a6cccc35bd4c1f3946f16e49318b f3922258f51514f313f07300cf8c1dfde7c7acde c340116a06ddb0fb27a9a90b90fe79519fcb9cbc..3d756d72f4a4a6cccc35bd4c1f3946f16e49318b/report.md
+K2 P keep r3 w rc 12 argv 7 OK KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+K2 P keep r3 docs rc 0 argv 9 OK 
+K2 P keep head w rc 0 argv 9 OK 
+K2 P keep head docs rc 0 argv 9 OK 
+CLI P keep r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+CLI P keep head 0 
+P True c340116a06ddb0fb27a9a90b90fe79519fcb9cbc fc1749fce83a3b87b2484d0f98f44ea7eb4a06a6 df842b2886862a88bdb4f419598326cfb44b6e52 fc1749fce83a3b87b2484d0f98f44ea7eb4a06a6 c340116a06ddb0fb27a9a90b90fe79519fcb9cbc..df842b2886862a88bdb4f419598326cfb44b6e52/report.md
+K2 P change r3 w rc 12 argv 7 OK KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+K2 P change r3 docs rc 12 argv 9 OK .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của fc1749fce83a — cần cập nhật nhánh và chạy lại CI
+K2 P change head w rc 12 argv 9 OK .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của fc1749fce83a — cần cập nhật nhánh và chạy lại CI
+K2 P change head docs rc 12 argv 9 OK .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của fc1749fce83a — cần cập nhật nhánh và chạy lại CI
+CLI P change r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+CLI P change head 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của fc1749fce83a — cần cập nhật nhánh và chạy lại CI
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+Q False c340116a06ddb0fb27a9a90b90fe79519fcb9cbc c62656732fbe7910679cdfac80ec9c8b72c25aed c340116a06ddb0fb27a9a90b90fe79519fcb9cbc 4ec3c0d6a758f777c9ef01836d5564c942c6af4e c62656732fbe7910679cdfac80ec9c8b72c25aed..c340116a06ddb0fb27a9a90b90fe79519fcb9cbc/report.md
+K2 Q equal r3 w rc 12 argv 8 OK KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+K2 Q equal r3 docs rc 0 argv 8 OK 
+K2 Q equal head w rc 0 argv 8 OK 
+K2 Q equal head docs rc 0 argv 8 OK 
+CLI Q equal r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+CLI Q equal head 0 
+Q True c340116a06ddb0fb27a9a90b90fe79519fcb9cbc c62656732fbe7910679cdfac80ec9c8b72c25aed 3d756d72f4a4a6cccc35bd4c1f3946f16e49318b 157ee72e4a67294fae9073736af6447fd6199199 c62656732fbe7910679cdfac80ec9c8b72c25aed..3d756d72f4a4a6cccc35bd4c1f3946f16e49318b/report.md
+K2 Q keep r3 w rc 12 argv 8 OK KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+K2 Q keep r3 docs rc 0 argv 9 OK 
+K2 Q keep head w rc 0 argv 9 OK 
+K2 Q keep head docs rc 0 argv 9 OK 
+CLI Q keep r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+CLI Q keep head 0 
+Q True c340116a06ddb0fb27a9a90b90fe79519fcb9cbc c62656732fbe7910679cdfac80ec9c8b72c25aed df842b2886862a88bdb4f419598326cfb44b6e52 dc2359da0397b967c0d067aa33cbc498861b5aca c62656732fbe7910679cdfac80ec9c8b72c25aed..df842b2886862a88bdb4f419598326cfb44b6e52/report.md
+K2 Q change r3 w rc 12 argv 8 OK KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+K2 Q change r3 docs rc 12 argv 9 OK .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+K2 Q change head w rc 12 argv 9 OK .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+K2 Q change head docs rc 12 argv 9 OK .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+CLI Q change r3 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+CLI Q change head 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+24 K2 calls and 12 CLI calls checked

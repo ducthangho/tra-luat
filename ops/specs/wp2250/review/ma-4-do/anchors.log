@@ -1,0 +1,48 @@
+/tmp/wp2250-m4/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m4/r3/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+UNIQUE k2g2210_bo_ancestry_path P 3301 p_sau_b = tap("P", f"{base_sha}..{m_tip}", "--") ['k2g2210_nhanh_phu_truoc_b_cho_qua']
+UNIQUE k2g2210_p_first_parent P 3301 p_sau_b = tap("P", "--first-parent", "--ancestry-path", f"{base_sha}..{m_tip}", "--") ['k2g2156_a3_treesame_nhanh_phu']
+UNIQUE k2g2210_q_first_parent Q 3302 q_ngoai_h = tap("Q", "--first-parent", f"{h}..{m_tip}", "--") ['k2g2156_a3_treesame_nhanh_phu']
+UNIQUE k2g2210_q_cha_thu_nhat Q 3302 q_ngoai_h = tap("Q", "--exclude-first-parent-only", f"{h}..{m_tip}", "--") ['k2g2210_to_tien_h_qua_cha_thu_hai']
+UNIQUE k2g2210_p_gioi_han P 3301 p_sau_b = tap("P", "-n", "10", "--ancestry-path", f"{base_sha}..{m_tip}", "--") ['k2g2210_lich_su_dai_chan']
+UNIQUE k2g2210_q_gioi_han Q 3302 q_ngoai_h = tap("Q", "-n", "10", f"{h}..{m_tip}", "--") ['k2g2210_lich_su_dai_chan']
+UNIQUE k2g2210_p_max_parents P 3301 p_sau_b = tap("P", "--max-parents=2", "--ancestry-path", f"{base_sha}..{m_tip}", "--") ['k2g2210_gop_ba_cha_chan']
+UNIQUE k2g2210_q_max_parents Q 3302 q_ngoai_h = tap("Q", "--max-parents=2", f"{h}..{m_tip}", "--") ['k2g2210_gop_ba_cha_chan']
+UNIQUE k2g2210_p_doc_nhanh_cuc_bo P 3301 p_sau_b = tap("P", "--ancestry-path", f"{base_sha}..{target_branch}", "--") ['k2g2210_dau_mut_va_vi_tri_doc']
+UNIQUE k2g2210_q_doc_nhanh_cuc_bo Q 3302 q_ngoai_h = tap("Q", f"{h}..{target_branch}", "--") ['k2g2210_dau_mut_va_vi_tri_doc']
+UNIQUE k2g2210_q_cha_cua_h Q 3302 q_ngoai_h = tap("Q", f"{h}^..{m_tip}", "--") ['k2g2210_dau_mut_va_vi_tri_doc']
+UNIQUE k2g2210_bo_gach_p P 3301 p_sau_b = tap("P", "--ancestry-path", f"{base_sha}..{m_tip}") ['k2g2210_ten_trung_khoang_commit']
+UNIQUE k2g2210_bo_gach_q Q 3302 q_ngoai_h = tap("Q", f"{h}..{m_tip}") ['k2g2210_ten_trung_khoang_commit']
+UNIQUE k2g2210_p_ref_theo_doi P 3301 p_sau_b = tap("P", "--ancestry-path", f"{base_sha}..refs/remotes/origin/{target_branch}", "--") ['k2g2210_dau_mut_va_vi_tri_doc']
+UNIQUE k2g2210_q_ref_theo_doi Q 3302 q_ngoai_h = tap("Q", f"{h}..refs/remotes/origin/{target_branch}", "--") ['k2g2210_dau_mut_va_vi_tri_doc']
+UNIQUE k2g2210_q_tu_head Q 3302 q_ngoai_h = tap("Q", f"HEAD..{m_tip}", "--") ['k2g2210_dau_mut_va_vi_tri_doc']
+TOTAL 16 Q updated 8 new 2
+CASE r4 k2g2210_loi_git_va_argv green
+CASE r4 k2g2210_ten_trung_khoang_commit green
+CASE r3 k2g2210_loi_git_va_argv AssertionError: k2b argv: rc=0 [('/tmp/wp2250-m4/tmp4_temzec/k2g2210_-8bd37ec8e617247e/k2bu-jgl2jjhc/w', ('rev-parse', '--is-shallow-repository'), True), ('/tmp/wp2250-m4/tmp4_temzec/k2g2210_-8bd37ec8e617247e/k2bu-jgl2jjhc/w', ('l
+CASE r3 k2g2210_ten_trung_khoang_commit AssertionError: k2b trung_p: đòi rc=0 '' cấm 'KHÔNG ĐO', được rc=12 'KHÔNG ĐO ĐƯỢC: K2 tập P lỗi\n'
+CASE separated k2g2210_loi_git_va_argv green
+CASE separated k2g2210_ten_trung_khoang_commit green
+CASE k2g2210_bo_gach_p k2g2210_loi_git_va_argv AssertionError: k2b argv: rc=0 [('/tmp/wp2250-m4/tmpu79jejhx/k2g2210_-8bd37ec8e617247e/k2bu-sl2gwqzv/w', ('rev-parse', '--is-shallow-repository'), True), ('/tmp/wp2250-m4/tmpu79jejhx/k2g2210_-8bd37ec8e617247e/k2bu-sl2gwqzv/w', ('l
+CASE k2g2210_bo_gach_p k2g2210_ten_trung_khoang_commit AssertionError: k2b trung_p: đòi rc=0 '' cấm 'KHÔNG ĐO', được rc=12 'KHÔNG ĐO ĐƯỢC: K2 tập P lỗi\n'
+CASE k2g2210_bo_gach_q k2g2210_loi_git_va_argv AssertionError: k2b argv: rc=0 [('/tmp/wp2250-m4/tmpvypt5b9e/k2g2210_-8bd37ec8e617247e/k2bu-gd9tyzpi/w', ('rev-parse', '--is-shallow-repository'), True), ('/tmp/wp2250-m4/tmpvypt5b9e/k2g2210_-8bd37ec8e617247e/k2bu-gd9tyzpi/w', ('l
+CASE k2g2210_bo_gach_q k2g2210_ten_trung_khoang_commit AssertionError: k2b trung_q: đòi rc=0 '' cấm 'KHÔNG ĐO', được rc=12 'KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi\n'
+CASE k2g2210_q_cha_cua_h k2g2210_dau_mut_va_vi_tri_doc AssertionError: k2b tip_la_h: đòi rc=0 '' cấm 'khác base', được rc=12 '.github/workflows/ci.yml: tệp workflow tại 422107243745 trên master (422107243745) khác base.sha c81ef2af434c, ngoài tổ tiên của 422107243745 — cần cập nhật nh
+CASE k2g2210_q_cha_cua_h k2g2210_ten_trung_khoang_commit green
+CASE k2g2210_q_cha_thu_nhat k2g2210_ten_trung_khoang_commit green
+CASE k2g2210_q_cha_thu_nhat k2g2210_to_tien_h_qua_cha_thu_hai AssertionError: k2g2156: đòi rc=0, được rc=12; stderr='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại ce422536b40a trên master (580d09709bbe) khác base.sha 2b700ac580b6, ngoài tổ tiên của 52fbcb132333 — cần cập nhật nhán
+CASE k2g2210_q_doc_nhanh_cuc_bo k2g2210_dau_mut_va_vi_tri_doc AssertionError: k2b nhanh_cuc_bo_cu: đòi rc=12 'khác base.sha' cấm 'KHÔNG ĐO', được rc=0 ''
+CASE k2g2210_q_doc_nhanh_cuc_bo k2g2210_ten_trung_khoang_commit green
+CASE k2g2210_q_first_parent k2g2156_a3_treesame_nhanh_phu AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''
+CASE k2g2210_q_first_parent k2g2210_ten_trung_khoang_commit green
+CASE k2g2210_q_gioi_han k2g2210_lich_su_dai_chan AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''
+CASE k2g2210_q_gioi_han k2g2210_ten_trung_khoang_commit green
+CASE k2g2210_q_max_parents k2g2210_gop_ba_cha_chan AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''
+CASE k2g2210_q_max_parents k2g2210_ten_trung_khoang_commit green
+CASE k2g2210_q_ref_theo_doi k2g2210_dau_mut_va_vi_tri_doc AssertionError: k2b ref_theo_doi_cu: đòi rc=12 'khác base.sha' cấm 'KHÔNG ĐO', được rc=0 ''
+CASE k2g2210_q_ref_theo_doi k2g2210_ten_trung_khoang_commit green
+CASE k2g2210_q_tu_head k2g2210_dau_mut_va_vi_tri_doc AssertionError: k2b head_khac_h: đòi rc=12 'khác base.sha' cấm 'KHÔNG ĐO', được rc=0 ''
+CASE k2g2210_q_tu_head k2g2210_ten_trung_khoang_commit green
+All 10 targeted checks matched

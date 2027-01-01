@@ -1,0 +1,11 @@
+/tmp/wp2250-m4/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+fixture P clean, tracked, H 15bfecfcfa9fceb5a15e2bd9077d953bff2bacaa checkout 15bfecfcfa9fceb5a15e2bd9077d953bff2bacaa argv ('rev-list', '--ancestry-path', 'cd132de264b90deef1328a47f2009b0d3d18ce3f..cd132de264b90deef1328a47f2009b0d3d18ce3f', '--') rc without/with [128, 0]
+fixture P clean, tracked, H 15bfecfcfa9fceb5a15e2bd9077d953bff2bacaa checkout 15bfecfcfa9fceb5a15e2bd9077d953bff2bacaa argv ('rev-list', '15bfecfcfa9fceb5a15e2bd9077d953bff2bacaa..cd132de264b90deef1328a47f2009b0d3d18ce3f', '--') rc without/with [0, 0]
+fixture Q clean, tracked, H 5b4285cdd104546cb1c202f004f0302bbf79737b checkout 90feb56f6b4907e3bfcd5b500d07ae302a3bdad4 argv ('rev-list', '--ancestry-path', 'cd132de264b90deef1328a47f2009b0d3d18ce3f..cd132de264b90deef1328a47f2009b0d3d18ce3f', '--') rc without/with [0, 0]
+fixture Q clean, tracked, H 5b4285cdd104546cb1c202f004f0302bbf79737b checkout 90feb56f6b4907e3bfcd5b500d07ae302a3bdad4 argv ('rev-list', '5b4285cdd104546cb1c202f004f0302bbf79737b..cd132de264b90deef1328a47f2009b0d3d18ce3f', '--') rc without/with [128, 0]
+pathspec P "--ancestry-path", f"{base_sha}..{m_tip}", "--", wf) AssertionError: k2b argv: rc=0 [('/tmp/wp2250-m4/tmp83304801/path
+misplaced P "--ancestry-path", "--", f"{base_sha}..{m_tip}") AssertionError: k2b argv: rc=12 [('/tmp/wp2250-m4/tmp83304801/mis
+pathspec Q tap("Q", f"{h}..{m_tip}", "--", wf) AssertionError: k2b argv: rc=0 [('/tmp/wp2250-m4/tmp83304801/path
+misplaced Q tap("Q", "--", f"{h}..{m_tip}") AssertionError: k2b argv: rc=12 [('/tmp/wp2250-m4/tmp83304801/mis
+2/2 fixture positions and 4/4 additional argv mutants checked

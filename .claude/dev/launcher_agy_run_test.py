@@ -266,15 +266,14 @@ def _bon(so): return tuple(so.get(k) for k in ("provider", "execution_surface", 
 
 def t09_goi_deepseek_ghi_dung_danh_tinh(nguon, td):
     m, _, ws, rr, (cua_kho, cua_ws) = _san_ds(nguon, td)
-    for dau, ag in ((["python3", "-B", "ops/deepseek_ban_va.py"], ["khong"]), ([sys.executable, cua_ws], None),
-                    (["py", "-3", "-X", "utf8", cua_kho], None), ([r"C:\Py\python.exe", cua_kho], [" khong "])):
+    con = ws / "con"; con.mkdir()   # ca cuối: `--workspace` là thư mục con; tiến trình con chạy ở gốc kho đã chốt (như t08)
+    for dau, ag, vao in ((["python3", "-B", "ops/deepseek_ban_va.py"], ["khong"], ws), ([sys.executable, cua_ws], None, ws),
+                         (["py", "-3", "-X", "utf8", cua_kho], None, ws), ([r"C:\Py\python.exe", cua_kho], [" khong "], ws),
+                         ([sys.executable, "ops/deepseek_ban_va.py"], None, con)):
         lenh = [*dau, "goi", "--lease", "origin/x:ops/leases/x.yaml", "--model", "m"]
-        rc, so, dem = _cho(lambda l=lenh, a=ag: _chay_lenh_run_gia(m, ws, rr, l, agent=a), "t09", str(lenh))
-        _chot(rc == 0 and dem["phong"] == 1 and _bon(so) == _BA_DS, "t09", f"{lenh}: rc={rc} {_bon(so)}")
-        _chot(so.get("agent_da_khai") == (ag and "khong"), "t09", f"{lenh}: agent_da_khai={so.get('agent_da_khai')!r}")
-    con = ws / "con"; con.mkdir()   # `--workspace` là thư mục con; tiến trình con chạy ở gốc kho đã chốt (như t08)
-    rc, so, _ = _cho(lambda: _chay_lenh_run_gia(m, con, rr, [sys.executable, "ops/deepseek_ban_va.py", "goi"], ws_chot=ws), "t09", "goc")
-    _chot(rc == 0 and _bon(so) == _BA_DS, "t09", f"goc: {_bon(so)}")
+        rc, so, dem = _cho(lambda l=lenh, a=ag, w=vao: _chay_lenh_run_gia(m, w, rr, l, agent=a, ws_chot=ws), "t09", str(lenh))
+        _chot(rc == 0 and dem["phong"] == 1 and _bon(so) == _BA_DS, "t09", f"{lenh}: rc={rc} phong={dem['phong']} {_bon(so)}")
+        _chot("agent_da_khai" in so and so["agent_da_khai"] == (ag and "khong"), "t09", f"{lenh}: agent_da_khai={so.get('agent_da_khai', 'THIEU KHOA')!r}")
 
 
 def t10_ngoai_khuon_goi_deepseek_giu_nhu_cu(nguon, td):

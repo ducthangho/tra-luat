@@ -608,8 +608,10 @@ python .claude/dev/launcher.py run --run-root ~/.tl-runs --name <tên> --workspa
 
 Không cần `--agent`; `--agent khong` cũng được, `--agent claude|codex` bị chặn mã 2. Lệnh con `ap`, `kiem` không gọi DeepSeek, và mọi cách gọi khác khuôn
 trên (vỏ shell, `-m`, lệnh bọc, cờ hay `--` trước `goi`, `pythonw`, `py -V:…`, bản sao ở kho khác) không được nhận: chúng theo luật chung của `--agent` ở mục dưới.
+`[cờ Python]` chỉ gồm các cờ launcher biết: cụm cờ ngắn ghép từ các chữ `BuEsSIOqbdvPRtx`, `-W`, `-X` và `--check-hash-based-pycs` kèm đối số; riêng `py` thêm số phiên bản
+như `-3`, `-3.12`, `-3.12-64`. Có cờ khác đứng trước tệp (`-i`, `--`, `py -3.12-arm64`) thì lệnh cũng không được nhận.
 Danh tính này nói lệnh nào được chạy, không chứng minh DeepSeek đã trả lời: bằng chứng của lời gọi, model và số lượt nằm ở `bien_nhan.json` của công cụ.
-`transport_sha256` là băm của Python; sổ không băm tệp công cụ, nên không phân biệt bản của workspace với bản của kho chứa launcher. Phản chứng:
+`transport_sha256` là băm của tệp lệnh đầu (trình Python, hay bộ phóng `py` khi gọi bằng `py`, không phải Python mà `py` chọn); sổ không băm tệp công cụ, nên không phân biệt bản của workspace với bản của kho chứa launcher. Phản chứng:
 `python -B -u .claude/dev/launcher_agy_run_test.py`.
 
 ## Các chốt

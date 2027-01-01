@@ -1,0 +1,90 @@
+{
+  "version": "1.6.2",
+  "run_id": "864aa25aaded46248f0a33853482f1e0",
+  "short_id": "864aa25a",
+  "ten": "wp2205-dac-ta-2-claude",
+  "lenh": {
+    "chuong_trinh": "claude",
+    "so_doi_so": 8,
+    "van_tay": "aedf455dd3d8e6e2"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2027-01-01T18:49:16.929418+00:00",
+  "ket_thuc_utc": "2027-01-01T18:54:48.689791+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 43172,
+  "khoa_danh_tinh": "win:134433029569610031",
+  "workspace": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\18c479ee-d617-4e9f-a227-9be81a976c68\\scratch\\repo",
+  "head": "8174c7f3d1c249197d1bc7a40e8c10b626451222",
+  "ref": "ops/wp2205-r2-spec",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "cbd1a9ef76c2148874bc751789270c2396179cafd30c6b8ceaeb05bd4fd4a708",
+  "deadline_utc": null,
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=22B"
+    },
+    "claude_trust": {
+      "trang_thai": "DAT",
+      "chi_tiet": "exact_entry"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "claude_trust",
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "anthropic_claude",
+  "execution_surface": "claude_code",
+  "transport": "machine/local",
+  "transport_sha256": "b9aa5b08dc2cc46ea77d334dce792d1b8fdbb3a43bb290efdebdc905b1181082",
+  "thuc_thi_duong_dan": "C:\\Users\\admin\\.local\\bin\\claude.exe",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": "claude",
+  "agent_suy_ra": "claude",
+  "probe_bo_qua": [],
+  "chup_workspace": false,
+  "tam_trust_ly_do": "review dac ta wp2205 r2 luot 2 (#2205)",
+  "tam_trust_da_them": true,
+  "tam_trust_da_go": true,
+  "tam_trust_preflight_sau": "entry_missing",
+  "launcher_pid": 63196,
+  "launcher_khoa_danh_tinh": "win:134433029528052781",
+  "launcher_may": "ASUS-LAPTOP",
+  "ket_qua_tep": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\18c479ee-d617-4e9f-a227-9be81a976c68\\scratch\\runs_dacta2\\864aa25a\\ket-qua.json",
+  "ket_qua_trang_thai": "co",
+  "ket_qua_sha256": "ba4b7b129a1d843b5e18bdc2ce0ea3666afbc9215c00ba29d5b69145f013e2a5",
+  "ket_qua_byte": 2296,
+  "checkpoint_sha256": "5b4c67ca4454ccf04abbce7ca364d51d19d151bbe0485b58697dac36fecc72eb",
+  "prompt_ban_chup": "C:\\Users\\admin\\.gemini\\antigravity\\brain\\18c479ee-d617-4e9f-a227-9be81a976c68\\scratch\\runs_dacta2\\864aa25a\\prompt.snapshot",
+  "prompt_kin_hoan_toan": true,
+  "job_windows": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.011,
+  "thoi_luong_giay": 331.76,
+  "log_bam_luc_utc": "2027-01-01T18:54:48.718560+00:00",
+  "stdout_byte": 4156,
+  "stdout_sha256": "b3c0177e597a0f4d3d3a5f492bd54fe996335f751ffd5f971d69815b21cd3469",
+  "stderr_byte": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

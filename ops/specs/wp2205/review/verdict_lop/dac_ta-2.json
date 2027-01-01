@@ -1,0 +1,23 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2205",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "aa8a49127e6cbaf309fbfdff23012f333759eb06d46cf12941cb4f194a9ea30a",
+  "luc": "2027-01-01T18:53:44Z",
+  "reviewer": {"provider": "anthropic_claude", "model_family": "claude"},
+  "nguon": "Claude offline spec review wp2205 r2 luot 2",
+  "ket_luan": "approve",
+  "findings": [
+    {"id": "F03", "class_slug": "lich-su-lop-sai-slug", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {"class_slug": "bang-chung-do-thieu-neo-bam", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null},
+    {"class_slug": "khoi-phuc-sys-modules-pham-vi", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null},
+    {"class_slug": "lich-su-lop-sai-slug", "finding_ids": ["F03"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"}
+  ],
+  "doi_chieu": [
+    {"finding_id_truoc": "F01", "class_slug": "bang-chung-do-thieu-neo-bam", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "ops/specs/wp2205/r2/ket-qua-win.txt:6 ghi NGHIEM_THU_R2_SHA256 32595a89…de1b, bằng đúng sha256 tự đo của ops/specs/wp2205/r2/nghiem_thu.py tại 8174c7f3; khối A2 (dòng 62–110) giữ trọn: dòng 'nền: 21/21 đạt · BỎ QUA: 0', đủ 26 dòng 'ok <tên> → giết 1 ca đích' khớp 26 tên DB_GHIM, khối AC18/AC19, SỐ LIỆU và 'A2: ĐẠT · 21/21 ca · 26/26 đột biến'; sha đầu ra AP 5a5f1cc8… tái lập được bằng tệp đã commit (tự áp trong bộ nhớ ra cùng sha, 1.848.238 byte)."},
+    {"finding_id_truoc": "F02", "class_slug": "khoi-phuc-sys-modules-pham-vi", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "ops/specs/wp2205-r2.md:112 (mục 4.1 B3) khai rõ quyết định thiết kế: mock.patch.dict(sys.modules, {loader.name: suite}) chụp ảnh nông, gỡ wp1174_native_exact_h khi vốn vắng, giữ giá trị cũ khi caller đặt trước, và việc gỡ module import mới bên trong khối là có chủ đích; nghiem_thu.py:338 bọc cham2205_carrier trong mock.patch.dict(sys.modules), :332 chạy thêm kịch bản (False, True) đặt sentinel, :366 đòi mod_sau is sentinel_mod; đột biến t2205_carrier_bo_sys_modules có mỏ neo khớp đúng 1 chỗ trong bản biến đổi (tự đo) và được giết theo ket-qua-win.txt."}
+  ]
+}

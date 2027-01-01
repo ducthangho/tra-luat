@@ -1,0 +1,18 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2a"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T09:11:54Z"
+sha: "a4287740b9bc30fc17f936544281fa77e49a407f"
+spec_sha256: "d9a1ac5ebb092e3c8786f988a7b07c7c2004510af8befd16703ebe7becb0b5a6"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 35 đột biến", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=2 — gốc là câu đặc tả gộp nhiều chốt thành một lời hứa; quyết: viết thứ tự chốt đúng theo mã"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 35 đột biến", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=2 — gốc là cố chứng minh từng thay đổi bị che; quyết: có cờ che trên đĩa hay có kho con là giữ, không so nội dung"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 35 đột biến", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=2 — gốc là thêm đường ghi và đổi quyền khi xoá lỗi; quyết: bỏ cả hai đường"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 35 đột biến", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — gốc là sửa luôn đường dọn gói cũ, nơi công cụ quyết ở lượt khô mà không hỏi script bọc; quyết: bỏ phần ấy khỏi packet, giữ nợ 2133"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 35 đột biến", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — gốc là chỉ kiểm tên cũ đã mất; quyết: đòi không còn mục nào mang tên ấy, kể cả tên tạm"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 35 đột biến", "rc": 0, "ket_qua": "lop=kho-muon-doi-tuong-khong-duoc-giu loai=dac_ta luot=2 — gốc là gộp danh sách gốc thành tập; quyết: giữ danh sách như công cụ"}
+hoan_tac: "quay về đặc tả r2"

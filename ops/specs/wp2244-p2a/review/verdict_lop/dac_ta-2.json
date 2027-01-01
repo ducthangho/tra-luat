@@ -1,0 +1,140 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2a",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "d9a1ac5ebb092e3c8786f988a7b07c7c2004510af8befd16703ebe7becb0b5a6",
+  "luc": "2027-01-01T09:06:38Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2a/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P1"
+    },
+    {
+      "id": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dem-lop-ke-thua",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Wrapper 192–200, 222–229, 243–245 sửa gốc mặc định vắng/alias và chặn gói chứa gốc. f/j đạt trên T. Mô tả phạm vi của chốt tên, thứ tự và va chạm với clone tại đặc tả 259–263 vẫn sai."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Wrapper 177–190, 231–236 chặn trước việc xoá thật cả khi status rỗng. h đạt sáu ca che và ba đối chứng. So tên ở index ngoài vẫn bỏ sót phần sửa trong submodule và có thể bỏ phần sửa ẩn ở tên đã xuất hiện trong diff."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Glob xoá của r1 đã bỏ, callback 36–45 giới hạn loại lỗi và thao tác, i đạt. Đường ghi marker mới ở 248–250 có thể theo liên kết hoặc ghi vào inode dùng chung ngoài gói."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tách đúng đường H17 và j đo phục hồi sau mất manifest (241–256). Lượt khô ghi se_lam trước khi gọi chốt dành cho gói phải giữ (lõi 1029–1033), trái câu P4 áp chung."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "f/h/i/j đạt. cay_du 2892–2894 nay ghi loại gốc, f có liên kết và đối chứng, h có status rỗng, i kiểm đích, j đi qua H17. Các điều kiện xanh còn hở ở việc xác nhận xoá thật và một số tín hiệu hậu điều kiện."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "dem-lop-ke-thua",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dòng 307 tách lịch sử một lượt của hai lớp và số lần mang vào là 0, đúng Q3. Dòng 311 đếm dem-lop-ke-thua một lần ở lượt 1."
+    }
+  ]
+}

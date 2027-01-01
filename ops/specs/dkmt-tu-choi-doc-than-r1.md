@@ -1,6 +1,7 @@
 tran_loi_goi_codex: ADR-0055@d2e3052d479d140b7e7b91df41ec4914fab7d544
 tran_kich_thuoc_sensitive: ADR-0053@8ab100793df9831505f495543a74044b91c2c9ab
 tran_dung_som: ADR-0069
+windows: required
 
 packet_id: dkmt-tu-choi-doc-than
 revision: 1
@@ -8,16 +9,16 @@ revision: 1
 # dkmt-tu-choi-doc-than r1 — host đọc nốt thân yêu cầu bị từ chối, có giới hạn, rồi mới đóng
 
 - `packet_issue`: #2249.
-- `nguon_cap_viec`: chủ kho nhắn ngày 01-01-2027: "Soạn đặc tả cho #2249: dkmt-hostd đọc nốt thân yêu cầu có giới hạn trước khi đóng, ở mọi nhánh từ chối sớm. Codex review tới khi approve trong trần ADR-0069, rồi trình tôi duyệt băm. Chưa cấp lease, chưa thi công." Không thuộc Mission nào, nên chủ kho duyệt băm.
+- `nguon_cap_viec`: chủ kho nhắn ngày 01-01-2027: "Soạn đặc tả cho #2249: dkmt-hostd đọc nốt thân yêu cầu có giới hạn trước khi đóng, ở mọi nhánh từ chối sớm. Codex review tới khi approve trong trần ADR-0069, rồi trình tôi duyệt băm. Chưa cấp lease, chưa thi công." Không thuộc Mission nào, nên chủ kho duyệt băm (E2).
 - `review_class`: `sensitive` (`_tinh_lop_tu_write_set` của `ops/lease_publish.py`).
 - `nen_do`: `260a1affbd1b7ebf631ed6cd26ee55b7b07c5e74` (`origin/master`, đo 04:00Z 01-01-2027).
-- `executor` đề xuất: `google_antigravity`. `reviewer`: Codex. Chủ kho chốt khi cấp lease.
+- `executor` đề xuất: `google_antigravity`. `reviewer`: Codex. Chủ kho chốt khi cấp lease (E2).
 
-Đường dẫn tính từ `.agents/skills/dieu-khien-may-tinh/`. "Host" là `dkmt-hostd`; số dòng là của `rust/dkmt-hostd/src/http_server.rs` ở `nen_do`.
+Đường dẫn tính từ `.agents/skills/dieu-khien-may-tinh/`. "Host" là `dkmt-hostd`. Trừ khi ghi khác, mọi số đo là trên Linux, Rust 1.83.0, máy 4 nhân, qua loopback.
 
 ## 1. Lỗi
 
-`handle_http_connection` có năm chỗ từ chối ngay sau phần đầu, trả lời rồi đóng mà chưa đọc thân. Thân tới sau lúc đóng thì hệ điều hành gửi RST, và trên Windows RST có thể xoá câu trả lời máy gọi chưa kịp đọc.
+`handle_http_connection` có năm chỗ từ chối ngay sau phần đầu, trả lời rồi đóng mà chưa đọc thân:
 
 | chỗ | mã | khi nào |
 |---|---|---|
@@ -29,69 +30,109 @@ revision: 1
 
 Ba chỗ khác đã xử lý bằng `drain_briefly`: thân `/mcp` không đọc được (400, 413, 415), thân `/shutdown` hỏng, và `refuse_busy`.
 
-Số đo ở C3 trên Linux, mỗi ô 40 yêu cầu `POST /mcp` sai khoá, đếm kết nối có lỗi RST ở socket máy gọi:
+**Đo được** ở C3, 04:12Z 01-01-2027, mỗi ô 40 yêu cầu `POST /mcp` sai khoá. Con số là số kết nối mà `SO_ERROR` phía máy gọi khác 0 sau khi gửi thân (giá trị gặp phải luôn là `Broken pipe`); bản gốc và bản thử ở mục 3:
 
-| thân gửi sau phần đầu | nền | bản thử ở mục 3 |
+| thân gửi sau phần đầu | bản gốc | bản thử |
 |---|---|---|
 | 5 ms | 40/40 | 0/40 |
 | 50 ms | 40/40 | 0/40 |
 
-Triệu chứng đã thấy: ca `hostd:an_emptied_secret_is_replaced` đỏ một lần trên Windows với `WinError 10053` (run 53083558723), trong khi cùng nội dung `.agents/` đã đạt ở run 53075765840.
+Trong phép đo này máy gọi vẫn đọc được mã 401 ở mọi yêu cầu.
+
+**Đã thấy trên CI**: ca `hostd:an_emptied_secret_is_replaced` đỏ một lần trên Windows với `WinError 10053` (run 53083558723); cùng nội dung `.agents/` đạt ở run 53075765840.
+
+**Suy luận, chưa đo**: thân tới sau lúc host đóng làm hệ điều hành của host huỷ kết nối, và trên Windows việc ấy có thể xoá câu trả lời máy gọi chưa kịp đọc. Đây là cách giải thích khớp nhất với lần đỏ trên.
 
 ## 2. `muc_tieu`
 
 | mã | mục tiêu | tệp |
 |---|---|---|
-| M1 | Ở cả năm chỗ C1 tới C5, host gửi trọn câu trả lời trước, rồi đọc bỏ thân, rồi mới đóng. Mã trạng thái, thân và header của câu trả lời không đổi. | `rust/dkmt-hostd/src/http_server.rs` |
-| M2 | Việc đọc bỏ có giới hạn: tổng cộng không quá 1 giây cho một yêu cầu, tính từ sau câu trả lời; không quá `max_body_bytes` byte; không giữ lại byte nào. | như trên |
-| M3 | Không chờ thừa: yêu cầu không khai thân thì đóng ngay; đã nhận đủ số byte khai ở `Content-Length` thì đóng ngay, không đợi máy gọi đóng. | như trên |
-| M4 | Hai ca Rust khoá M1, M2 và M3, chạy được trên cả Linux lẫn Windows. | như trên |
+| M1 | Ở cả năm chỗ C1 tới C5, host gửi trọn câu trả lời trước, rồi đọc bỏ thân, rồi mới đóng. Câu trả lời giữ nguyên dòng trạng thái, header và thân. | `rust/dkmt-hostd/src/http_server.rs` |
+| M2 | Việc đọc bỏ kéo dài tối đa 1 giây cho mỗi yêu cầu, tính từ lúc trả lời xong, và lấy đúng số byte theo bảng ở mục 3. | như trên |
+| M3 | Không chờ thừa: đủ byte, hoặc máy gọi đã hết gửi, thì đóng ngay. | như trên |
+| M4 | Hai ca Rust khoá M1, M2 và M3 ở cả năm chỗ, chạy được trên Linux và Windows. | như trên |
 | M5 | `bin/` dựng lại khớp nguồn. | bốn tệp `bin/` ở mục 6 |
 
 ## 3. Cách làm
 
-Quy tắc số byte phải đọc bỏ:
+Số byte thân phải đọc bỏ. Xét từ trên xuống, dừng ở dòng đầu tiên khớp; `max` là `max_body_bytes`:
 
-| phần đầu của yêu cầu | đọc bỏ tới khi |
-|---|---|
-| không có `Content-Length`, không có `Transfer-Encoding` | không đọc |
-| `Content-Length` là số `n` | đủ `min(n, max_body_bytes)` byte |
-| có `Transfer-Encoding`, hoặc `Content-Length` không phải số | máy gọi hết gửi (EOF), hoặc đủ `max_body_bytes` byte |
+| thứ tự | phần đầu của yêu cầu | đóng khi đã lấy | hoặc khi |
+|---|---|---|---|
+| 1 | có `Transfer-Encoding`, dù có `Content-Length` hay không | `max` byte | máy gọi hết gửi (EOF) |
+| 2 | `Content-Length` là số `n` | `min(n, max)` byte | EOF |
+| 3 | `Content-Length` không phải số | `max` byte | EOF |
+| 4 | không có cả hai | 0 byte, tức đóng ngay | |
 
-Mọi dòng đều dừng sớm khi hết 1 giây, gặp EOF hay lỗi đọc. Hạn 1 giây là một mốc chung cho cả yêu cầu: nhận thêm byte không làm hạn lùi lại.
+- Đếm byte thô sau phần đầu, không giải mã chunked. Byte đã nằm sẵn trong bộ đệm đọc cùng phần đầu cũng được tính.
+- Mọi dòng đều dừng khi hết 1 giây. Đó là một mốc chung cho cả yêu cầu: nhận thêm byte không làm mốc lùi lại.
 
-Vì sao là 1 giây:
-- Phải dưới `LEAVE_LIMIT` (2 giây), là thời gian host chờ các kết nối đang mở khi tắt.
-- Người chưa xác thực chạm được C1, C2 và C3. Hôm nay họ đã giữ được một chỗ kết nối tới 10 giây bằng cách gửi phần đầu chậm (`HEADER_TIMEOUT`), nên 1 giây không mở thêm đường giữ chỗ lâu hơn.
-- Dài hơn 400 ms của `drain_briefly`, vì mạng chậm có thể tách phần đầu và thân xa nhau hơn.
+**Cái giá của 1 giây.** Một máy gọi không gửi nốt thân sẽ giữ chỗ kết nối lâu hơn hôm nay tối đa 1 giây. Hai khoảng chờ cộng vào nhau: phần đầu chậm vốn được phép tới 10 giây (`HEADER_TIMEOUT`), nay tổng tối đa khoảng 11 giây. C1, C2 và C3 chạm được khi chưa có khoá. Chấp nhận mức tăng này vì nó có trần và nhỏ so với 10 giây đã có sẵn. Hạn phải dưới `LEAVE_LIMIT` (2 giây), là thời gian host chờ các kết nối đang mở khi tắt. Yêu cầu hợp lệ không đi qua đường này.
 
-Không dùng thẳng `drain_briefly`: hàm ấy luôn đợi máy gọi đóng hoặc hết 400 ms, kể cả khi yêu cầu không có thân, nên trái M3.
+Không dùng thẳng `drain_briefly`: hàm ấy luôn đợi EOF hoặc hết 400 ms, kể cả khi yêu cầu không có thân, nên trái M3.
 
-Bản thử đã chạy: `ops/specs/dkmt-tu-choi-doc-than/ban-thu-r1.patch`, SHA-256 `a0e1f51ba64b04283163b018b13c470292cdb80ffaaeef946dc6b165e377d769`. Đây là tài liệu tham khảo. Executor được dùng lại hoặc viết khác; thứ ràng buộc là mục 2, bảng trên và mục 4.
+Bản thử: `ops/specs/dkmt-tu-choi-doc-than/ban-thu-r1.patch`, SHA-256 `c95fc920e62327df11a668a04aed2f21519751d4c2fa5df290f2b7a2e5742a28`, áp bằng `git apply --unidiff-zero`. Đây là tài liệu tham khảo; executor dùng lại hoặc viết khác. Thứ ràng buộc là mục 2, bảng trên và mục 4.
 
 ## 4. `nghiem_thu`
 
-Hai ca Rust nằm trong `mod tests` của `http_server.rs`, gọi thẳng `handle_http_connection` qua một kết nối loopback thật, và có đúng tên dưới đây.
+Hai ca nằm trong `mod tests` của `http_server.rs`, gọi thẳng `handle_http_connection` qua kết nối loopback thật, với `max_body_bytes` là 100. Mỗi dòng ở hai bảng dưới chạy ở **cả năm chỗ** C1 tới C5, và lần nào cũng:
+- nhận trọn câu trả lời trước khi gửi phần thân còn lại;
+- so dòng trạng thái và toàn bộ header theo từng chữ, so thân theo giá trị JSON, với giá trị của `nen_do` viết sẵn trong ca (tên máy lấy từ bridge giả);
+- "còn mở" nghĩa là đọc 100 ms chỉ gặp hết giờ; lỗi khác hay EOF đều là hỏng.
 
-| mã | mục tiêu | phép đo và kết quả phải có | thứ làm nó đỏ |
-|---|---|---|---|
-| A1 | M1, M4 | `a_refusal_takes_the_late_body_before_closing`. Với mỗi chỗ C1 tới C5 và mỗi kiểu thân (`Content-Length` đúng, `Content-Length` không phải số, chunked): máy gọi chỉ gửi phần đầu; nhận đủ câu trả lời đúng mã, có `executed: false`; sau đó trong 100 ms kết nối vẫn mở; gửi thân (hai kiểu sau thì đóng chiều gửi); máy gọi thấy host đóng bình thường, không lỗi đọc, `take_error` rỗng. | bỏ đọc ở bất kỳ chỗ nào trong năm chỗ; bỏ nhánh `Transfer-Encoding`; coi `Content-Length` hỏng là 0 |
-| A2 | M2, M3, M4 | `a_refusal_waits_no_longer_than_it_must`, ở C3. Host đóng bình thường trong nửa giây (ít nhất một trong ba lần thử) khi: không có thân; đã gửi đủ thân; khai 1000 byte với `max_body_bytes` là 100 và đã gửi 100 byte. Máy gọi im lặng thì host đóng sau 0,9 tới 2 giây. Máy gọi nhỏ giọt mỗi 50 ms một byte thì host vẫn đóng trước 2 giây. Hạn đọc bỏ nhỏ hơn `LEAVE_LIMIT`. | bỏ trần byte; không xét độ dài; luôn đợi EOF; hạn 200 ms; hạn 10 giây; tính lại hạn mỗi lần đọc |
-| A3 | M1 tới M4 | Chạy lại các đột biến ở cột cuối của A1 và A2 trên bản sao của head ứng viên. Mỗi đột biến làm ít nhất một trong hai ca đỏ bằng `panicked` trong chính ca đó; lỗi biên dịch không tính. Bản gốc xanh ngay trước và sau. | một đột biến sống, hoặc chết vì lý do khác |
-| A4 | M1 | `cargo +1.83.0 test --locked` của cả hai crate và `python scripts/test_dkmt.py` xanh trên Linux và trên Windows, ở workflow `dkmt (bin và test)` của PR. Ca `hostd:an_emptied_secret_is_replaced` giữ nguyên, không thêm bước thử lại. | một ca đỏ, hoặc diff chạm `scripts/test_dkmt.py` |
-| A5 | M5 | `bash scripts/build-release.sh --check` in `bin/ matches its sources` | sửa nguồn mà không dựng lại |
+Máy bận có thể làm trễ một lần đo, nên mỗi dòng được thử tối đa ba lần và đạt nếu một lần đạt trọn. Cái giá: lỗi chỉ thỉnh thoảng mới xảy ra có thể lọt.
 
-Đã đo trên bản thử (Linux, Rust 1.83.0, 04:12Z 01-01-2027):
-- Hai ca đạt. Chạy lặp 80 lần với 8 luồng song song trên máy 4 nhân: 80/80 đạt.
-- 14 đột biến: 5 chỗ từ chối, 2 cách xét độ dài ở A1, 7 cách ở A2 (hạn 10 giây thử hai cách). Cả 14 đều bị bắt bằng `panicked` trong ca.
+**A1**, `a_refusal_takes_the_late_body_before_closing`. Sau bước cuối, máy gọi thấy EOF, `take_error` rỗng, trong 400 ms:
+
+| phần đầu | các bước, số là byte thân |
+|---|---|
+| không khai độ dài | (không gửi gì) |
+| `Content-Length: 0` | (không gửi gì) |
+| `Content-Length: 9` | 9 gửi liền phần đầu |
+| `Content-Length: 9` | 4 gửi liền phần đầu, còn mở, 4, còn mở, 1 |
+| `Content-Length: 9` | 4, còn mở, đóng chiều gửi |
+| `Content-Length: 1000` | 99, còn mở, 1 |
+| `Content-Length: ?` | 4 gửi liền phần đầu, 95, còn mở, 1 |
+| `Content-Length: ?` | 9, còn mở, đóng chiều gửi |
+| `Transfer-Encoding: chunked` | 4 gửi liền phần đầu, 95, còn mở, 1 |
+| chunked và `Content-Length: 0` | còn mở, 9, còn mở, đóng chiều gửi |
+| chunked và `Content-Length: 9` | 9, còn mở, đóng chiều gửi |
+
+**A2**, `a_refusal_waits_no_longer_than_it_must`. Thời gian từ trước khi kết nối tới lúc host đóng nằm trong [1000 ms, 1400 ms), các con số viết thẳng trong ca, không lấy từ hằng của mã; và hạn đọc bỏ nhỏ hơn `LEAVE_LIMIT`:
+
+| phần đầu | máy gọi |
+|---|---|
+| `Content-Length: 9` | im lặng |
+| `Transfer-Encoding: chunked` | im lặng |
+| `Content-Length: 99` | mỗi 50 ms gửi một byte (không xét lỗi lúc đóng) |
+
+| mã | mục tiêu | kết quả phải có | thứ làm nó đỏ | lúc chạy (`ADR-0072`) |
+|---|---|---|---|---|
+| A1 | M1 tới M4 | ca đạt | mọi đột biến nhóm D1, D2, D4, D5 dưới đây | Q1 bước 1, tại máy, mỗi vòng vá |
+| A2 | M1, M2, M4 | ca đạt | mọi đột biến nhóm D3 | như A1 |
+| A3 | M4 | từng đột biến ở danh sách dưới làm A1 hoặc A2 đỏ bằng `panicked` trong chính ca đó (lỗi biên dịch không tính); bản gốc đạt trước và sau | một đột biến sống, hoặc chết vì lý do khác | Q1 bước 1, trước khi xin review; đổi hàm đọc bỏ hay hai ca thì chạy lại |
+| A4 | M1, M4 | `cargo +1.83.0 test --locked` của hai crate đạt; `python scripts/test_dkmt.py` đạt; `scripts/test_dkmt.py` không có trong diff | một ca đỏ, hoặc nới ca `hostd:an_emptied_secret_is_replaced` | tại máy ở Q1 bước 3, sau approve, trước khi đẩy; rồi workflow `dkmt (bin và test)` chạy lại trên Linux và Windows khi có PR, là điều kiện merge chứ không phải điều kiện đẩy |
+| A5 | M5 | `bash scripts/build-release.sh --check` in `bin/ matches its sources` | sửa nguồn mà không dựng lại | commit có `bin/` mới nằm trong SHA đưa review; chạy lại ở Q1 bước 3 |
+
+Mã nền chỉ chạy cho ca đỏ, theo Q3 của `ADR-0072`. Riêng nghĩa vụ Windows của `ADR-0060` M3 đòi hai lượt, nền và ứng viên, trên máy Windows của chủ kho; nó tách khỏi CI Windows ở A4 và chạy trước merge.
+
+Đột biến bắt buộc của A3, 27 cái:
+- **D1, chỗ gọi (5):** bỏ đọc ở từng chỗ C1 tới C5.
+- **D2, số byte (10):** chỉ đọc một lần; bỏ qua byte trong bộ đệm; đọc thiếu một byte; bỏ `max` khi biết độ dài; bỏ `max` khi không rõ độ dài; coi `Content-Length` hỏng là 0; bỏ xét `Transfer-Encoding`; ưu tiên `Content-Length` hơn `Transfer-Encoding`; không khai độ dài mà vẫn chờ; `Content-Length: 0` mà vẫn chờ.
+- **D3, thời gian (6):** hạn 200 ms; 900 ms; 1500 ms; 10 giây; hằng vẫn là 1 giây nhưng dùng thành 10 giây; tính lại hạn ở mỗi lần đọc.
+- **D4, chờ thừa (4):** đủ byte vẫn đợi EOF; EOF mà không dừng; chờ thêm 600 ms ở riêng C5; dùng thẳng `drain_briefly`.
+- **D5, câu trả lời (2):** đổi thông báo ở riêng C5; đổi `Connection: close` thành `keep-alive` ở riêng C5.
+
+Đã đo trên bản thử, 04:23Z tới 04:27Z 01-01-2027: hai ca đạt; 27 đột biến trên, cộng "đọc thân trước rồi mới trả lời", tất cả đều làm ít nhất một ca đỏ bằng `panicked`; chạy lặp 64 lần với 8 tiến trình song song và 4 tiến trình chiếm CPU: 64/64 đạt.
 
 ## 5. `chua_do_duoc`
 
-- Chưa tái hiện `WinError 10053` trên Windows, và log của run đỏ không cho biết ca hỏng ở dòng nào. Vậy M1 sửa một lỗi đo được, còn việc nó chấm dứt lần đỏ ấy là suy luận. CI Windows xanh một lần không chứng minh hết chập chờn.
-- Hai ca mới chưa chạy trên Windows. Người đo: workflow của PR (A4).
+- Chưa tái hiện `WinError 10053` trên Windows, và log của run đỏ không cho biết ca hỏng ở dòng nào. Việc bản sửa chấm dứt lần đỏ ấy là suy luận. CI Windows xanh một lần không chứng minh hết chập chờn.
+- Chưa bắt gói tin, nên mục 1 chỉ nói về `SO_ERROR`.
+- Hai ca mới chưa chạy trên Windows. Người đo: CI của PR (A4) và lượt M3.
 - Bản thử chưa dựng `bin/` (A5).
-- Trong container này, các ca `hostd:` của `test_dkmt.py` không đo được: hai ca thử lại đỏ y hệt trên nền và trên bản thử. Một ca `fileguard` của crate cũng đỏ y hệt ở hai bên. Trọn bộ do CI đo (A4).
-- Thân lớn hơn `max_body_bytes`, hoặc tới muộn hơn 1 giây, vẫn có thể gặp RST. Đó là hệ quả chủ ý của giới hạn.
+- `test_dkmt.py` chưa đạt trọn trong container soạn đặc tả. Hai ca `hostd:an_emptied_secret_is_replaced` và `hostd:one_life:start:marks` đỏ ở cả bản gốc lẫn bản thử, ít nhất một lần mỗi bên. Ca `hostd:one_life:start:empty` đỏ ở bản thử, chưa chạy trên bản gốc. Ca Rust `a_move_replaces_what_was_compared` đỏ ở cả hai bên, với cả hai thư mục tạm đã thử. Executor cần môi trường chạy được các ca này cho A4.
+- Thân lớn hơn `max`, hoặc tới muộn hơn 1 giây, vẫn có thể gặp đóng đột ngột. Đó là hệ quả chủ ý của giới hạn.
 
 ## 6. `write_set`
 
@@ -101,7 +142,7 @@ Hai ca Rust nằm trong `mod tests` của `http_server.rs`, gọi thẳng `handl
 4. `.agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe`
 5. `.agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe`
 
-Hai tệp `dkmt-router` đổi theo vì mã bản dựng lấy từ băm của toàn bộ nguồn Rust. Bản thử thêm 118 dòng, bỏ 6 dòng ở tệp 1, nên dự kiến dưới trần của `ADR-0053`.
+Hai tệp `dkmt-router` đổi theo vì mã bản dựng lấy từ băm của toàn bộ nguồn Rust. Bản thử thêm 182 dòng, bỏ 6 dòng ở tệp 1, nên dự kiến dưới trần của `ADR-0053`.
 
 Không lease nào còn hạn trên năm tệp này (quét 04:00Z 01-01-2027). PR #2212 và #2214 cũng đổi `bin/`: PR nào merge sau thì hoà `master` rồi dựng lại `bin/`. Quét lại lease ngay trước khi cấp.
 
@@ -118,4 +159,3 @@ Không lease nào còn hạn trên năm tệp này (quét 04:00Z 01-01-2027). PR
 - Trần và luật lớp lặp: `ADR-0069` Q2, Q3, Q4, Q6. Trần kích thước: `ADR-0053`.
 - `pham_vi_e`: không chạm E4 (không cài, không chạm host đang chạy; ca chỉ dùng loopback và thư mục tạm), không chạm E5.
 - `hinh_dang_ke_thua`: `khong_ap_dung`, không phải packet khắc phục.
-- Windows: theo thứ tự của `ADR-0060` M3, diff dự kiến rơi vào bước 4; reviewer mã chốt trong verdict.

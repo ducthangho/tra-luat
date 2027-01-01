@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2245
+packet_id: dot-bien-theo-ham
+revision: 3
+generation: 1
+lease_id: dot-bien-theo-ham-r3-g1-claude
+role: executor
+provider: claude
+executor: claude
+model: Claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2245
+spec_ref: refs/heads/ops/dot-bien-theo-ham-r3-spec@acd4dcd350dbf3c53e9ab7e302f1952d58abb7ae
+spec_path: ops/specs/dot-bien-theo-ham/dot-bien-theo-ham-r3.md
+spec_hash: 23c9e7242141c57cc659b70a58da782b977017478344982cbc5c4d5a08328558
+spec_sha256_required: 23c9e7242141c57cc659b70a58da782b977017478344982cbc5c4d5a08328558
+write_set:
+- .claude/dev/agy_route_test.py
+- .claude/dev/ci_dang_ky_test.py
+- .github/workflows/packet-loop-dot-bien.yml
+- ops/chon_dot_bien.py
+- ops/chon_dot_bien_test.py
+- ops/don_rac_test.py
+- ops/gate_output_doi_chieu_test.py
+- ops/land_evidence_nguon_test.py
+write_set_hash: 7a8dc26aacf74c6eab5ca2d4331095e861a23b5f2978a0802770fd3e2697dd34
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T04:46:30Z'
+  goc_quet: refs/heads/* sau fetch đủ mọi nhánh từ origin
+  ket_qua: bảy đường dẫn không ai giữ; .claude/dev/ci_dang_ky_test.py do wp1851-r3-g1-claude giữ, chủ kho miễn trùng đúng tệp này, kể cả lúc merge (ops/lease_publish.py ai-dang-giu)
+branch: agent/dot-bien-theo-ham-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 05668c667ff07643cbe4d9322aeeb838eba0f344
+start_from_sha: 05668c667ff07643cbe4d9322aeeb838eba0f344
+reviewed_sha_required: 05668c667ff07643cbe4d9322aeeb838eba0f344
+base_sha_note: head của PR #2248 (gói #2242) trên master b890a24b; PR của gói này chỉ merge sau #2248, head ấy đổi thì dựng lại.
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2245#issuecomment-8273314916
+granted_on_instruction_note: 'Chủ kho trả lời "Cấp #2245, miễn trùng" cho câu hỏi cấp lease 24 giờ và miễn trùng tệp với #1851, kể cả lúc merge. Merge duyệt riêng.'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2245#issuecomment-8272111017
+recorded_by: claude
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2027-01-01T04:46:30Z'
+heartbeat_at: '2027-01-01T04:46:30Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T04:46:30Z'
+lease_expires_at_utc: '2027-01-02T04:46:30Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Nghiệm thu A1-A6 của đặc tả r3 đạt, Antigravity approve đúng head.
+- id: M-2
+  dieu_kien: CI của PR xanh trên đúng head; full_mutant_audit xanh trên đúng SHA ứng viên trước merge, trừ khi chủ kho miễn; #2248 đã vào master; chủ kho duyệt merge neo SHA.
+land_obligations:
+- các tiêu chí sau land của đặc tả r3
+- M8, dọn hai đợt, rút lease ngay sau land, D10 và kiểm đóng
+pham_vi_e: E4, E5, chủ kho đã duyệt băm r3 kèm trần 8 tệp 800 dòng; miễn trùng một tệp với wp1851-r3-g1-claude; merge duyệt riêng.

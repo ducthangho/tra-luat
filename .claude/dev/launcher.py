@@ -3323,14 +3323,9 @@ def _chan_tl_gemini(ds: list[str]) -> None:
                 raise Chan(MA_THAM_SO, "tu choi chuyen tiep agent-creds-exec --gemini qua launcher run; dung `launcher.py thu-agy-api`")
 
 
-def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str | None = None) -> dict | None:
-    """#1808 3c: chốt hợp đồng `launcher run` cho Antigravity; trả metadata danh tính hoặc None."""
-    if not lenh:
-        return None
-    ds = [str(x) for x in lenh]
-    ten0 = _ten_lenh_chuan(ds[0])
-    _chan_tl_gemini(ds)
-    i = len(ds)   # vi tri script; khong phai Python => khong co script hop le
+def _vi_tri_script(ds: list[str]) -> int:
+    """Vị trí tệp script sau các cờ Python đã biết; `len(ds)` khi `ds[0]` không phải Python hoặc không còn token nào."""
+    ten0, i = _ten_lenh_chuan(ds[0]), len(ds)
     if _PY_TEN_RE.fullmatch(ten0):
         i = 1
         while i < len(ds):
@@ -3348,6 +3343,29 @@ def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str |
                 i += 1
                 continue
             break
+    return i
+
+
+def _la_goi_deepseek(lenh: list[str], ws: str) -> bool:
+    """#2218 (ADR-0071 điều a): đúng khuôn `<python> [cờ] <ops/deepseek_ban_va.py của workspace hay của kho này> goi …`."""
+    ds = [str(x) for x in lenh]
+    i = _vi_tri_script(ds)
+    if ds[i + 1:i + 2] != ["goi"]:
+        return False
+    for goc in (ws, Path(__file__).resolve().parents[2]):
+        with contextlib.suppress(OSError, ValueError):
+            if os.path.samefile(os.path.join(ws, ds[i]), os.path.join(goc, "ops", "deepseek_ban_va.py")):
+                return True
+    return False
+
+
+def _kiem_lenh_agy_run(lenh: list[str], agent: str | None = None, ws_hint: str | None = None) -> dict | None:
+    """#1808 3c: chốt hợp đồng `launcher run` cho Antigravity; trả metadata danh tính hoặc None."""
+    if not lenh:
+        return None
+    ds = [str(x) for x in lenh]
+    _chan_tl_gemini(ds)
+    i = _vi_tri_script(ds)
     sc = ds[i] if i < len(ds) else ""
     route_that = Path(__file__).resolve().with_name("agy_route.py")
     cwd_goc = os.path.abspath(os.path.expanduser(ws_hint)) if ws_hint else os.getcwd()
@@ -3723,6 +3741,11 @@ def lenh_run(a) -> int:
         dinh_danh.update(provider="google_antigravity", execution_surface="antigravity", transport="machine/local")
         so_agent["agent_suy_ra"] = "agy"
         so_agent.update(agy_meta)
+    elif _la_goi_deepseek(a.lenh, kq["workspace"]):
+        if qd["agent_suy_ra"] != "khong":
+            raise Chan(MA_THAM_SO, "ops/deepseek_ban_va.py goi la luot DeepSeek; bo --agent hoac khai --agent khong")
+        dinh_danh.update(provider="deepseek", execution_surface="api_ban_va", transport="machine")
+        so_agent["agent_suy_ra"] = "deepseek"
     if snapshot:
         ket = chuan_bi_xac_thuc(that_su=True, snapshot=snapshot)
         snapshot = ""

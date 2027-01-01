@@ -596,6 +596,22 @@ Khi gọi Antigravity qua `launcher.py run`, chỉ chấp nhận khuôn chuẩn 
 
 **Giới hạn:** `launcher run` là trình chạy đa dụng, không tuyên bố kiểm soát lệnh tự viết bên ngoài, mã tùy ý trong script/module khác hay tiến trình do shell sinh sau khi người dùng khai `--agent`. Chốt quét theo chuỗi nên cũng chặn lệnh khác chỉ nhắc `agy_route.py` hoặc có token đúng bằng `agy` trong argv (ví dụ prompt nội tuyến cho `claude`, tham số tìm kiếm); đưa nội dung ấy vào tệp prompt. Chốt nhận `agy` theo thành phần cuối của tên viết trong argv, không theo tệp mà hệ điều hành mở: `…\agy.exe\x\..`, `…\agy.exe::$DATA`, tên ngắn 8.3, bản sao hay liên kết mang tên khác không bị nhận ra và chạy với nguyên env, không qua lọc khoá. Đừng gọi `agy` bằng các dạng ấy; dùng khuôn chuẩn ở trên. Phản chứng ngoại tuyến: `python -B -u .claude/dev/launcher_agy_run_test.py`.
 
+### DeepSeek qua `launcher run` (#2218, `ADR-0071` điều a)
+
+DeepSeek không có CLI: lượt gọi là `ops/deepseek_ban_va.py goi`. Lệnh đúng khuôn `<python> [cờ Python] <ops/deepseek_ban_va.py> goi …`, với
+đường dẫn thực trỏ tới bản của workspace hay bản của kho chứa launcher, thì `run.json` ghi `provider: "deepseek"`,
+`execution_surface: "api_ban_va"`, `transport: "machine"`, `agent_suy_ra: "deepseek"`:
+
+```bash
+python .claude/dev/launcher.py run --run-root ~/.tl-runs --name <tên> --workspace <clone> -- python3 -B ops/deepseek_ban_va.py goi --lease … --ho-so … --model …
+```
+
+Không cần `--agent`; `--agent khong` cũng được, `--agent claude|codex` bị chặn mã 2. Lệnh con `ap`, `kiem` không gọi DeepSeek, và mọi cách gọi khác khuôn
+trên (vỏ shell, `-m`, lệnh bọc, cờ hay `--` trước `goi`, `pythonw`, `py -V:…`, bản sao ở kho khác) không được nhận: chúng theo luật chung của `--agent` ở mục dưới.
+Danh tính này nói lệnh nào được chạy, không chứng minh DeepSeek đã trả lời: bằng chứng của lời gọi, model và số lượt nằm ở `bien_nhan.json` của công cụ.
+`transport_sha256` là băm của Python; sổ không băm tệp công cụ, nên không phân biệt bản của workspace với bản của kho chứa launcher. Phản chứng:
+`python -B -u .claude/dev/launcher_agy_run_test.py`.
+
 ## Các chốt
 
 Chạy trước khi gọi agent, hoặc gói luôn lượt gọi:

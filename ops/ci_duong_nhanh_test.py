@@ -5952,6 +5952,10 @@ def tng2_nghi_xuyen_suot_main_toi_if():
 def tng3_nguon_hai_khong_tin_ma_cua_pr():
     """Chay THAT than shell cua buoc `nguon-hai` tren kho git tam: `cho_nghi=co` chi khi HEAD la merge cua dung head PR va diff khac rong, khong cham bo phan loai."""
     than = tim_buoc(doc_wf(), "chuan-bi", "nguon thu hai cua output nghi (shell, khong doc ma cua PR)")["run"]
+    sys.path.insert(0, str(ROOT_THAT / "ops"))
+    from bash_nen import tim_bash
+    bash, chan_doan = tim_bash()
+    bang(bash is not None, f"KHONG DO DUOC: khong co bash dung duoc ({chan_doan})")
     for ten, tep, dung_dau, mong in (("thuong", ["scripts/a.py"], True, True), ("ten gan giong", [".github/workflows/ci.yml.bak", "x/ops/ci_duong_nhanh.py"], True, True),
                                      ("bo phan loai", ["scripts/a.py", "ops/ci_duong_nhanh.py"], True, False), ("bo test", ["ops/ci_duong_nhanh_test.py"], True, False),
                                      ("ci.yml", [".github/workflows/ci.yml"], True, False), ("head la", ["scripts/a.py"], False, False), ("diff rong", [], True, False)):
@@ -5966,7 +5970,7 @@ def tng3_nguon_hai_khong_tin_ma_cua_pr():
                 (kho / t).write_text("x\n", encoding="utf-8")
             g("add", "-A"); g("commit", "-q", "--allow-empty", "-m", "pr"); dau = g("rev-parse", "HEAD")
             g("checkout", "-q", "master"); g("merge", "-q", "--no-ff", "-m", "gop", "pr")
-            r = subprocess.run(["bash", "-c", than], cwd=kho, capture_output=True, text=True,
+            r = subprocess.run([bash, "-c", than], cwd=kho, capture_output=True, text=True,
                                env={**os.environ, "DAU": dau if dung_dau else "0" * 40, "GITHUB_OUTPUT": str(ra)})
             bang((ra.read_text() == "cho_nghi=co\n") is mong and (mong or ra.read_text() == ""), f"{ten}: mong cho_nghi={mong}, duoc {ra.read_text()!r} rc={r.returncode} {r.stderr[-200:]}")
 

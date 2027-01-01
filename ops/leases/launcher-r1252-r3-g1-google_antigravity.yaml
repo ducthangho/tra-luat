@@ -1,0 +1,83 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2230
+packet_id: launcher-r1252
+revision: 3
+generation: 1
+lease_id: launcher-r1252-r3-g1-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp2175
+mission_issue: 2230
+spec_ref: refs/heads/ops/launcher-r1252-r3-spec@755f4fd3fed9a0aa5eecf5e31ae9bf44140f102e
+spec_path: ops/specs/launcher-r1252-r3.md
+spec_hash: d518829d13fe18c1a7180fa9b86afa36b5d46f3f9a6b8b323e5d06dc3814fa0d
+spec_sha256_required: d518829d13fe18c1a7180fa9b86afa36b5d46f3f9a6b8b323e5d06dc3814fa0d
+write_set:
+- .claude/dev/launcher_test.py
+write_set_hash: 60fdb69c76381b10705ed6795d2bafb0173e348d0bca3ff887c11d8a20624b2b
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T07:36:27Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: ai-dang-giu .claude/dev/launcher_test.py ra NGƯỜI_GIỮ 0 sau khi fetch đủ 178/178 nhánh.
+branch: agent/launcher-r1252-r3-g1-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 348a37d0b7e7f96db4254baa15b71e022d976170
+start_from_sha: 348a37d0b7e7f96db4254baa15b71e022d976170
+reviewed_sha_required: 348a37d0b7e7f96db4254baa15b71e022d976170
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2230#issuecomment-8276083379
+granted_on_instruction_note: 'Chủ kho trả lời "Tôi cho phép cấp lease 24 giờ cho #2230 (Agy qua subscription,
+  Codex review)". Merge duyệt riêng.'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2230#issuecomment-8260844053
+recorded_by: claude
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2027-01-01T07:36:27Z'
+heartbeat_at: '2027-01-01T07:36:27Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T07:36:27Z'
+lease_expires_at_utc: '2027-01-02T07:36:27Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Nghiệm thu A1-A8 của đặc tả r3 đạt, Codex approve đúng head.
+- id: M-2
+  dieu_kien: CI của PR xanh trên đúng head; chủ kho duyệt merge neo SHA.
+land_obligations:
+- M8, dọn hai đợt, rút lease ngay sau land, D10 và kiểm đóng
+pham_vi_e: Không chạm E4, E5; băm, lease và merge do chủ kho duyệt (E2).

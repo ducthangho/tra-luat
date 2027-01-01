@@ -1,0 +1,34 @@
+schema_version: 1
+change_request_id: mcr-1642-46
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'Review ma-7 (run b83e64dd) yeu cau sua: F4 P1, ban va r19 mo duong gui trung moi khi danh sach sai nguoi dang; F5 P2. F3 da dong. Luat
+  dung cua r19 da kich hoat.'
+proposed_changes:
+- Cho phep lam tiep wp1643 sau luat dung cua dac ta r19, chi trong pham vi r20.
+- 'wp1643 r20/g17: ghi dau tu moi phan hoi GitHub (danh sach, doc rieng, POST) bang mot ham chung; them ca thu. Bat dau tu 9fb0ff8431ead80ef41995e57d809d69c99c4496.'
+- Nang tran kich thuoc tu +1110 len +1190 dong, van 6 tep, chi cho r20.
+- Nang tran lan thu cua wp1643 tu 15 len 18. r18 va r19 da la lan 16 va 17, vuot tran ma ho so cu khong khai.
+- Nang tran vong review cua PR 1652 tu 10 len 14. Da dung 12 neu dem ca ma-3 va luot connector, vuot tran ma ho so cu khong khai.
+- 'Them 2 loi goi Executor Antigravity: Executor 66 -> 68. Giu nguyen 8 bao luu.'
+- 'Dung 1 suat Codex con lai cua r19 va them 1 suat: 49 -> 50. Tran chung 119 -> 122. Chi them 0 USD. Het hai suat nay la het tran 10 loi goi
+  Codex cua PR 1652.'
+- Van mot lan push duy nhat, chua dung.
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 44
+proposed_revision: 45
+prior_plan_sha256: 7b45bd37f4e33c3d2a18a2acbbb069590e211b0f0a48adb7d34f8adb2c11ae58
+plan_sha256: 41345a02997d05650d20d7cdb6ce683714220df502524d28370d746390ae8498
+plan_hash: 6bce0ef8dbf116e64a2d4662f56f76899e7d391555ff6c95eda214bb6e6c374e
+spec_sha256:
+  wp1643-r20: a69e0333785d5f25b42562e596c58442f0167f4dcb9fd003e556910e3ae91f67
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Vuot tran dong, co nguoi giu write set, het 2 loi goi Executor ma chua dat Nghiem thu 2, 3, 4, ma-8 con P0 hoac P1, hoac ma-9 chua approve:
+  dung va bao chu kho.'

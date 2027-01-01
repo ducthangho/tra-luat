@@ -1,0 +1,6 @@
+HONG comment_sai_issue: rc=2, quyet_dinh=hoi_phuc, issue_mo=[7, 8]. Danh sách 'ghi' thật có 3 mục: POST issues/7/comments khop; PATCH issues/7 khop; POST issues/8/comments lech.
+CA: 54/55 dat
+DOT BIEN: 130/130 bi giet dung ly do
+TU KIEM PHAN HANG: DAT (15 dot bien)
+TONG: DO
+Bản vá đòi 4 mục ["khop", "khop", "khop", "lech"]; kế hoạch "hoi_phuc c7 p7 c8!lech" chỉ có 3 lần ghi. Mọi phần khác đã đạt. Gửi lại TOÀN BỘ bản vá, chỉ sửa danh sách ấy.

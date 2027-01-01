@@ -1,0 +1,41 @@
+schema_version: 1
+change_request_id: mcr-1642-48
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'Tu 01-01-2027 nen Mission 6504f715 tu do vi lich: bash_nen rc 2, golden-test rc 2, selftest 1792/1794. Master da chua bang PR #2248.
+  Khong doi nen thi khong the push va CI khong the xanh, trong khi ma-9 la loi goi Codex cuoi.'
+proposed_changes:
+- Chuyen nen Mission va fast-forward mission/1642/integration tu 6504f7156defc7ff10f3270a222bd521b6aab081 len 348a37d0b7e7f96db4254baa15b71e022d976170.
+  Nen cu la to tien cua nen moi. Chi tua khi CI cua SHA nay khong co kiem tra do.
+- 'wp1643 r22/g19: ghep ung vien r21 cua Executor voi nen moi, khong sua tay, khong goi model Executor. Cam ket, hanh vi va ma cua r21 giu nguyen.'
+- 'Them gioi han 13: mat dien hay sap may tren Windows co the lam mat dau vua tao, lan sau co the gui lai.'
+- Ma-9 chi goi tren ung vien r22, khong goi tren nen cu.
+- Phan Executor cua r21 da xong sau 1 loi goi. Cai r47 thi g18 het quyen ghi.
+- 'Tran kich thuoc cho r22: 6 tep va +1190 dong, bang muc da duyet cho r21 (do duoc +1172/-2).'
+- Nang tran lan thu cua wp1643 tu 19 len 20, cho buoc ghep nen.
+- 'Khong them loi goi Executor, Codex hay tien: Executor 69, review doc lap 53, tran chung 126, 0 USD.'
+- Van mot lan push duy nhat len PR 1652, chua dung.
+- Codex chua review dac ta r22; r22 doi nen, thu tuc va them gioi han 13.
+- 'wp1644-wp1647: dac ta moi phai theo nen nay truoc khi cap lease; MCR nay khong cap.'
+affected_packets:
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 46
+proposed_revision: 47
+prior_plan_sha256: 9810e1aedab50c6a7c39d41d44153334c5605ea0ac968f4662fc79e9e52ecd93
+plan_sha256: d75440e7990f9944deb0ab4faf2af19f1209cf3ef009b080b83d1857e009589c
+plan_hash: 4431d72b50d9b1336f73d3594c8463943201528f276328f80b5725f2dd0614f2
+spec_sha256:
+  wp1643-r22: 907d8baf40a20a144f0714af81a21c1c38ed9965890a297ff337ad999972355c
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Ref nen khac SHA cu da khai, CI nen moi co kiem tra do, ghep co xung dot, vuot tran dong, co nguoi giu write set, chua dat cac phep kiem
+  truoc ma-9, ma-9 chua approve, phep kiem sau approve buoc doi SHA, hoac da xong CI ma con thieu K3: dung va bao chu kho.'

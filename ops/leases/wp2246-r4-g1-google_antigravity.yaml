@@ -1,0 +1,95 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2246
+packet_id: wp2246
+revision: 4
+generation: 1
+lease_id: wp2246-r4-g1-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2246
+spec_ref: refs/heads/ops/wp2246-spec-r1@b8cbd63582371e6f8465033a09f3cd181b0e17dc
+spec_path: ops/specs/wp2246-r4.md
+spec_hash: b8a47605d957bccb70de5c0c2ea3ee760b51c0d21245d2a1bb6f8f676e98fe35
+spec_sha256_required: b8a47605d957bccb70de5c0c2ea3ee760b51c0d21245d2a1bb6f8f676e98fe35
+write_set:
+- .claude/dev/packet_loop_test.py
+write_set_hash: 3bbf8faec919470eb0b072d2096bb5f80f84a6263c6d074f4d37a66e0cae1d3d
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set:
+- .claude/dev/packet_loop_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T10:22:00Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin, khớp ls-remote
+  ket_qua: ai-dang-giu rc 0, NGƯỜI_GIỮ 0 cho .claude/dev/packet_loop_test.py, sau khi wp2250 nhả.
+branch: agent/wp2246-r4-g1-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 5e472a8f7c4ad35089665a2bbd9eb07d7e3522ef
+start_from_sha: 5e472a8f7c4ad35089665a2bbd9eb07d7e3522ef
+reviewed_sha_required: 5e472a8f7c4ad35089665a2bbd9eb07d7e3522ef
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2246#issuecomment-8276339291
+granted_on_instruction_note: 'Chủ kho: "Duyệt băm wp2246 r4, siết điều kiện F10 trong lease".'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2246#issuecomment-8276339291
+recorded_by: claude
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2027-01-01T10:22:00Z'
+heartbeat_at: '2027-01-01T10:22:00Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T10:22:00Z'
+lease_expires_at_utc: '2027-01-02T10:22:00Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ A1 tới A7 của đặc tả wp2246 r4 trên đúng head; Codex review mã độc lập, chỉ đọc, approve trên exact head.
+- id: M-2
+  dieu_kien: Blob của .claude/dev/packet_loop_test.py ở head là 3407cbe02b41a0337756682dd8d98c431e7ba43e; chỉ chạm một tệp của write_set.
+- id: M-3
+  dieu_kien: 'F10: gộp head với origin/master ngay trước khi merge không xung đột, A2 tới A5 đạt trên bản gộp.'
+- id: M-4
+  dieu_kien: 'Sáu check Ubuntu bắt buộc, connector, kiem-merge đạt; chủ kho duyệt merge neo SHA. CI Windows, full_mutant_audit và CI hậu merge được chủ
+    kho miễn cho #2246 (issuecomment-8272843837); ca đỏ vẫn phải xử lý.'
+land_obligations:
+- 'M8 trên #2246 theo ADR-0060; dọn đợt 1 và 2 theo ADR-0070; lease cuối theo ADR-0073 mục 6'
+- 'kiem-dong-wp rc 0 từ origin/master, rồi đóng #2246'
+pham_vi_e: E2, chủ kho duyệt băm; duyệt merge riêng. Không E4, không E5.
+dieu_kien_f10:
+  cha_thu_hai_cua_merge_2253: 4a92bff9b2d1d92f47cc5ffc04fc6130641f1c50^2 = 5e472a8f7c4ad35089665a2bbd9eb07d7e3522ef
+  master_luc_do: 0ebd9fb76bb022c948828cd01e5e3484403f527d
+  ban_gop_luc_cap: 'Gộp r4 với origin/master: không xung đột, cây 94a541877ca2682d58cebc95459cf93b2aad43fb. Trên đúng cây ấy, Linux: A2 44/44, A3 25/25,
+    A4 30/30, A5 40/40, rc 0 cả.'
+  truoc_khi_merge: Gộp H với origin/master mới nhất không xung đột, và A2 tới A5 của đặc tả r4 đạt trên bản gộp. Lệch hay đỏ thì dừng, trả về người soạn.

@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2c"
+revision: 3
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T10:34:47Z"
+sha: "daf2369f5e04c78956bde1f2dd5491c24d02be56"
+spec_sha256: "936cf63c4f75ae56886f1bdbe19015c89bb2d2fd103b9671bb042a9a0d21c8b3"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "bộ r2244_ trên bản mẫu r4: 6 ca, 29 đột biến", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=3 — gốc là nhận kho git bằng tên, mà tên ở gốc có nhiều dạng; quyết: bỏ phép xem bên trong khỏi packet này, chuyển sang wp2244-p2d"}
+hoan_tac: "quay về đặc tả r3"

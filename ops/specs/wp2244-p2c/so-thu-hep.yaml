@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2c"
+revision: 3
+loai: "khac"
+luc: "2027-01-01T10:34:47Z"
+sha: "daf2369f5e04c78956bde1f2dd5491c24d02be56"
+spec_sha256: "936cf63c4f75ae56886f1bdbe19015c89bb2d2fd103b9671bb042a9a0d21c8b3"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "kiem-verdict dac_ta-3.json --truoc dac_ta-2.json", "rc": 0, "ket_qua": "changes_requested ở revision thứ ba: chạm trần revision. Chọn thu hẹp theo ADR-0069 Q3 mục 1: r4 bỏ mục giữ thư mục có kho git hay phần sót bên trong, không thêm mục; phần bỏ ra sang packet kế nhiệm wp2244-p2d, phải xong trước khi chuyển lịch hai máy"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r4: 6 ca, 29 đột biến", "rc": 0, "ket_qua": "đạt; thêm 120 dòng, r3 là 230"}
+hoan_tac: "bỏ r4, tách cả packet theo Q3 mục 2"

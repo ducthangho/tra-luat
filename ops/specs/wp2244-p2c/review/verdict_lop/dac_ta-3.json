@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2c",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "936cf63c4f75ae56886f1bdbe19015c89bb2d2fd103b9671bb042a9a0d21c8b3",
+  "luc": "2027-01-01T10:25:51Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2c/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F06",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "doi-so-git-mo-ho-giua-ref-va-duong-dan",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-so-git-mo-ho-giua-ref-va-duong-dan",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "R3 dòng 221 và 229 phân biệt lỗi P3 với lỗi hỏi tuổi như ở B; bọc 60–69 và 145–153, lõi 917–926 và 970–975 xác nhận. r2244g tự chạy rc 0, có lỗi mở/stat riêng."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "f 3104–3106 đòi rc 0 và đúng mục của ứng viên xếp cuối, h 3160–3165 và 3184–3186 đo mode trước, sau chmod và sau mỗi lượt. Cả hai ca tự chạy rc 0."
+    }
+  ]
+}

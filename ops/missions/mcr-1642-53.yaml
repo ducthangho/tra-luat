@@ -1,0 +1,38 @@
+schema_version: 1
+change_request_id: mcr-1642-53
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: Luot Antigravity cua r26 (run 491ed75b) ap dung dung ban nhap cua phien dieu phoi, nhung ban nhap ay nhan nham C:..\r tren Windows, cach
+  viet ma r25 da tu choi dung. Loi cua phien dieu phoi, khong phai cua Executor. Ma-12 chua goi, chua push.
+proposed_changes:
+- 'wp1643 r27/g24: tach chuoi go theo ca dau hai cham tren Windows; dua 41.448 chuoi duong dan vao script nghiem thu.'
+- 'Mot loi goi Executor Antigravity moi qua thue bao: Executor 71 len 72. Tran chung 131 len 132, 0 USD.'
+- Nang lan thu cua wp1643 tu 24 len 25.
+- Tran kich thuoc 6 tep va +1255 dong nhu r26, ap cho r27 (ban nhap do duoc +1244/-2).
+- 'Giu nguyen, khong tang: review doc lap 56, loi goi Codex 13 va vong review 17 cua PR 1652; luot Codex ma-12 chua dung chuyen sang r27.'
+- Nen giu nguyen 70d67489, khong tua nhanh tich hop.
+- Van mot lan push duy nhat len PR 1652, chua dung, chi sau khi ma-12 approve va kiem nang dat.
+- Ma-12 khong approve hoac bi cat thi dung packet, bao chu kho va de nghi khep lai; phien dieu phoi khong xin them luot.
+- 'Khong cap: merge, land, mien gate, luot connector K3, dong Mission. Codex chua review dac ta r27.'
+affected_packets:
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 51
+proposed_revision: 52
+prior_plan_sha256: 4f79ec34fe77ce6a8db6edd4e8e083b9c74386ea46d602946b5ebfeaa2f400b7
+plan_sha256: 96001bebf63eb976e6c6c1471b347622ef66d7fc6e0715d7320137d464aea5c2
+plan_hash: 0eed09aeac8666f415cefcaf755c405aaf4589ce1e124045f05e316db766995a
+spec_sha256:
+  wp1643-r27: 336cde09921d6264e2c98b944aeb1cd8cdd980ad6304cd1cce6a7f93db2fdb6f
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Vuot tran dong, co nguoi giu write set, luot Executor khong dung duoc, chua dat cac phep kiem truoc ma-12, ma-12 chua approve, phep kiem
+  sau approve buoc doi SHA, hoac da xong CI ma con thieu K3: dung va bao chu kho.'

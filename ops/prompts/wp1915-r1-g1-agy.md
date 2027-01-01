@@ -1,4 +1,4 @@
-WP1915 r1/g1 (Mission #1594 r18, lease wp1915-r1-g1-agy). You are the sole Antigravity Executor on ASUS-LAPTOP for the rebase step only. You are not a reviewer and you write no code. Time limit: 90 minutes from start; if you reach it, stop and report.
+WP1915 r1/g1 (Mission #1594 r18, lease wp1915-r1-g1-agy). You are the sole Antigravity Executor on DESKTOP-T9R33P2 for the rebase step only. You are not a reviewer and you write no code. Time limit: 90 minutes from start; if you reach it, stop and report.
 
 Contract: `ops/specs/wp1915.md` revision 1 (spec_sha256 c99ac5b5fd7b3c1b9d4bcec2b3fd71d4ea5a31153c17969a132f2a9c3fbbc7f8), section 2. A copy is at the path in the environment variable `WP1915_SPEC`; read its section 2 before you start. The clone in the current directory is at master, which does not hold the spec.
 

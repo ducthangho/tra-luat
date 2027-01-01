@@ -49,7 +49,7 @@ target_branch_neu_land: master
 base_sha: 05668c667ff07643cbe4d9322aeeb838eba0f344
 start_from_sha: 05668c667ff07643cbe4d9322aeeb838eba0f344
 reviewed_sha_required: 05668c667ff07643cbe4d9322aeeb838eba0f344
-base_sha_note: head của PR #2248 (gói #2242) trên master b890a24b; PR của gói này chỉ merge sau #2248, head ấy đổi thì dựng lại.
+base_sha_note: 'head của PR #2248 (gói #2242) trên master b890a24b; PR của gói này chỉ merge sau #2248, head ấy đổi thì dựng lại.'
 granted_by: ducthangho
 granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2245#issuecomment-8273314916
 granted_on_instruction_note: 'Chủ kho trả lời "Cấp #2245, miễn trùng" cho câu hỏi cấp lease 24 giờ và miễn trùng tệp với #1851, kể cả lúc merge. Merge duyệt riêng.'
@@ -83,7 +83,7 @@ merge_conditions:
 - id: M-1
   dieu_kien: Nghiệm thu A1-A6 của đặc tả r3 đạt, Antigravity approve đúng head.
 - id: M-2
-  dieu_kien: CI của PR xanh trên đúng head; full_mutant_audit xanh trên đúng SHA ứng viên trước merge, trừ khi chủ kho miễn; #2248 đã vào master; chủ kho duyệt merge neo SHA.
+  dieu_kien: 'CI của PR xanh trên đúng head; full_mutant_audit xanh trên đúng SHA ứng viên trước merge, trừ khi chủ kho miễn; #2248 đã vào master; chủ kho duyệt merge neo SHA.'
 land_obligations:
 - các tiêu chí sau land của đặc tả r3
 - M8, dọn hai đợt, rút lease ngay sau land, D10 và kiểm đóng

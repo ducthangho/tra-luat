@@ -140,7 +140,9 @@ def _is_loopback_host(hostname: str | None) -> bool:
     if h == "localhost":
         return True
     try:
-        return ipaddress.ip_address(h).is_loopback
+        ip = ipaddress.ip_address(h)
+        # An IPv4 address inside IPv6, ::ffff:127.0.0.1, is no loopback for dkmt-router and dc-mcp-server.mjs either.
+        return ip.is_loopback and getattr(ip, "ipv4_mapped", None) is None
     except ValueError:
         return False
 
@@ -1369,7 +1371,8 @@ def _open_https(
     """TLS socket to the target, via the proxy when one applies.
 
     In auto mode an unreachable proxy is skipped and rested for a while. An answer from the proxy
-    (403, 407, ...) is policy and never bypassed; manual mode never goes direct at all.
+    (403, 407, ...) is policy and never bypassed. Without `may_go_direct` (manual mode) a proxy that
+    fails is an error. Targets that need no proxy at all come here without `proxy_url`.
     """
 
     def direct() -> ssl.SSLSocket:

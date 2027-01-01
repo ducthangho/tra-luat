@@ -45,7 +45,7 @@ Chế độ `direct` chỉ chạy cầu nối trên `127.0.0.1:<port>`. TLS do l
 ```
 
 - `--public-url` được lưu vào mục ghép đôi, và tên máy chủ của nó được chấp nhận trong header `Host`. Tên khác thêm bằng `--allowed-host HOST` hoặc `host.allowedHosts` trong `config.json`. Chỉ nhận tên chính xác, không có ký tự đại diện.
-- Máy gọi khai báo `"transportMode": "direct"`, `url` bắt đầu bằng `https://` và `localSecret` từ 32 ký tự. Thiếu một trong các điều này, bộ định tuyến trả mã `2`. HTTP thuần chỉ được phép với `127.0.0.1`, `localhost` và `::1`, vì secret này cho quyền chạy lệnh trên máy đích.
+- Máy gọi khai báo `"transportMode": "direct"`, `url` bắt đầu bằng `https://` và `localSecret` từ 32 ký tự. HTTP thuần (`http://`) chỉ được phép với địa chỉ của chính máy này: `localhost`, `127.0.0.0/8` và `::1`, vì secret này cho quyền chạy lệnh trên máy đích. Thiếu `localSecret`, hoặc dùng HTTP thuần tới địa chỉ khác, thì dòng lệnh trả mã `2`, MCP trả lỗi.
 - Chế độ `direct` không bao giờ gửi `X-Tunnel-Authorization`.
 - Chế độ được ghi trong tệp trạng thái, nên `status`, `refresh-token` và `stop` về sau không cần thêm tùy chọn. `devtunnel-host.ps1` nhận `-TransportMode direct -PublicUrl ...`.
 - `stop`, và `start` khi phải thay host đang chạy, chờ lệnh đang chạy xong (tối đa 30 giây) rồi mới dừng. Còn lệnh hoặc cửa sổ lệnh đang mở thì host chạy tiếp và lệnh báo lỗi; `dkmt host stop --force` ngắt tất cả. `start` mở thử một Desktop Commander trước (lâu thêm 10 đến 60 giây); không mở được thì host cũ chạy tiếp, kể cả khi có `--force`. Desktop Commander im khoảng 45 giây thì `/health` báo `mcpReady: false` và lệnh mới bị từ chối; im khoảng 10 phút thì host tự thay nó, và mọi cửa sổ lệnh đang mở trong đó mất đầu ra.
@@ -90,7 +90,7 @@ python3 ./scripts/dkmt-cloud-creds.py pull
 ```
 
 - **Khóa riêng biệt:** Mặc định **chỉ nhận `DKMT_MASTER_KEY`** (tách biệt hẳn với `TL_MASTER_KEY` để việc lộ hoặc cấp quyền khóa khác không cho phép điều khiển máy tính; chỉ khi đặt tường minh `DKMT_ALLOW_TL_MASTER_KEY=1` mới chấp nhận `TL_MASTER_KEY`). Hãy dùng khóa ngẫu nhiên dài (256-bit), vì ai giải mã được gói này sẽ chạy được lệnh trên các máy.
-- **Địa chỉ gói**, lấy mục đầu tiên có giá trị: `DKMT_CREDS_FILE` (tệp cục bộ), `DKMT_CREDS_URL` (`https://`), `DKMT_CREDS_FILEID` (Google Drive), `cloudBundle` trong `~/.dkmt/config.json`, hoặc `references/cloud-bundle.json` (chỉ dùng cho gói Personal Skill riêng tư; **không bao giờ commit `references/cloud-bundle.json` chứa `fileId` thật lên kho GitHub công khai**).
+- **Địa chỉ gói**, lấy mục đầu tiên có giá trị: `DKMT_CREDS_FILE` (tệp cục bộ), `DKMT_CREDS_URL` (`https://`, hoặc `http://` tới loopback `localhost`, `127.0.0.0/8`, `[::1]`), `DKMT_CREDS_FILEID` (Google Drive), `cloudBundle` trong `~/.dkmt/config.json`, hoặc `references/cloud-bundle.json` (chỉ dùng cho gói Personal Skill riêng tư; **không bao giờ commit `references/cloud-bundle.json` chứa `fileId` thật lên kho GitHub công khai**).
 - **Khi nào tự tạo cấu hình:** chỉ khi chưa có `--tunnels-file`, `DKMT_TUNNELS_JSON`, `DKMT_<BÍ_DANH>_URL` hay tệp `dkmt-devtunnels.json` nào. Không tải được gói thì coi như chưa cấu hình (`list_devices` báo `Unconfigured`, `call` trả `20`). Gói tải về nhưng sai khóa, bị sửa hoặc sai cấu trúc thì trả mã `2`.
 - **Không bao giờ ghi bản giải mã vào kho Git.** Nếu `DKMT_CONFIG_DIR` nằm trong một kho Git, công cụ từ chối với mã `2`.
 - **Tự đăng lại:** sau lần `push` đầu tiên lên Drive, `~/.dkmt/dkmt-cloud-sync.json` có `"enabled": true` và host tự chạy `push` mỗi khi xoay token. Đặt `false` để tắt. Lỗi đăng không ảnh hưởng tới host.
@@ -102,9 +102,11 @@ Proxy phụ thuộc máy đang gọi, nên mỗi máy có `config.json` riêng. 
 
 - `auto` (mặc định): lấy proxy theo thứ tự `devices.<BÍ_DANH>.proxy`, `proxy.url`, `HTTPS_PROXY`/`HTTP_PROXY`, proxy hệ thống của Windows. Không nối được tới proxy trong `connectTimeoutMs` thì đi thẳng ngay trong lượt gọi đó, và bỏ qua proxy trong `cooldownSec` giây (nhân đôi mỗi lần hỏng, tối đa 5 phút, xóa khi đổi mạng).
 - Proxy trả `403` hoặc `407` là chính sách của cơ quan, công cụ không đi vòng.
-- `manual`: luôn qua `proxy.url`, không bao giờ tự đi thẳng. `direct`: không dùng proxy.
-- Proxy hỏng cú pháp trả mã `2`. Địa chỉ loopback luôn bỏ qua proxy. PAC chưa được hỗ trợ, `doctor` sẽ báo nếu Windows đang dùng PAC.
-- `dc-mcp-server.mjs` không đọc proxy hệ thống của Windows. Nếu dùng nó, hãy đặt `proxy.url` hoặc `HTTPS_PROXY`.
+- `manual`: địa chỉ loopback và đích khớp `noProxy` đi thẳng; mọi đích khác đi qua URL hiệu lực của `devices.<BÍ_DANH>.proxy.url` hoặc `proxy.url` (chế độ này không đọc `HTTPS_PROXY`/`HTTP_PROXY` hay `NO_PROXY`; thiếu URL hiệu lực khi cần qua proxy thì trả mã `2`), và proxy hỏng thì lệnh báo lỗi chứ không đi thẳng. `direct`: không dùng proxy.
+- Một tên trong `noProxy` khớp cả tên con: `example.com` khớp `nas.example.com`, không khớp `myexample.com`. Ghi kèm cổng, như `example.com:8443`, thì chỉ khớp cổng ấy. Mục `*` đứng riêng khớp mọi đích; ngoài `*`, đừng dùng ký tự mẫu khác vì các bản máy gọi hiểu chúng khác nhau.
+- `devices.<BÍ_DANH>.proxy` kế thừa từng trường đơn còn thiếu (`mode`, `url`) từ `proxy`, còn nếu khai `noProxy` riêng (kể cả mảng rỗng `[]`) thì thay thế toàn bộ danh sách `noProxy` chung.
+- Proxy hỏng cú pháp trả mã `2`. Địa chỉ loopback luôn bỏ qua proxy (IPv6 viết đúng `[::1]`; dạng viết dài chỉ được bản Python/Node chuẩn hóa, còn địa chỉ ánh xạ `::ffff:127.0.0.1` không được bản nào coi là loopback). PAC chưa được hỗ trợ, `doctor` sẽ báo nếu Windows đang dùng PAC.
+- `dc-mcp-server.mjs` không đọc proxy hệ thống của Windows. Nếu dùng nó, hãy đặt `proxy.url` (hoặc `HTTPS_PROXY` khi dùng chế độ `auto`).
 
 ### Gọi chính máy này (loopback)
 

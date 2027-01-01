@@ -1,0 +1,87 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2250
+packet_id: wp2250
+revision: 3
+generation: 1
+lease_id: wp2250-r1-g1-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+spec_ref: refs/heads/ops/wp2250-spec-r1@44302cdc3f86ad7d286f0924f3d05ab08b492c6d
+spec_path: ops/specs/wp2250.md
+spec_hash: 8379f0cf9565e21d33e9be154655e3ff344a6f0c16cdaa461a0930b9e24f0420
+spec_sha256_required: 8379f0cf9565e21d33e9be154655e3ff344a6f0c16cdaa461a0930b9e24f0420
+write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+write_set_hash: 134e67f810afd51e67417a120564d63613be165ad815e4b6f120840b693e718a
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set:
+- .claude/dev/packet_loop.py
+- .claude/dev/packet_loop_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T07:32:44Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin, khớp ls-remote
+  ket_qua: '0 người giữ cho .claude/dev/packet_loop.py và .claude/dev/packet_loop_test.py sau khi wp2192 rút hạn (commit 1a369185).'
+branch: agent/wp2250-r1-g1-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 348a37d0b7e7f96db4254baa15b71e022d976170
+start_from_sha: 348a37d0b7e7f96db4254baa15b71e022d976170
+reviewed_sha_required: 348a37d0b7e7f96db4254baa15b71e022d976170
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2250#issuecomment-8275988053
+granted_on_instruction_note: 'Chủ kho duyệt băm wp2250 r3 và cấp lease executor cho Agy ngay, base là origin/master lúc cấp.'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2250#issuecomment-8275988053
+recorded_by: anthropic_claude
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2027-01-01T07:32:44Z'
+heartbeat_at: '2027-01-01T07:32:44Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T07:32:44Z'
+lease_expires_at_utc: '2027-01-02T07:32:44Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: 'Bước 0 của đặc tả wp2250 r3 đạt trên đúng head: bản vá ops/specs/wp2250/m1-r4.patch áp sạch, patch-id dc15fbc800c054c9f567f5b445fc5419f1cf5f96, N1-N4 đạt. Bản vá đã được Codex review mã approve ở lượt 4 (Issue #2250 comment 8274997469).'
+- id: M-2
+  dieu_kien: 'Chỉ chạm 2 tệp trong write_set (.claude/dev/packet_loop.py, .claude/dev/packet_loop_test.py).'
+- id: M-3
+  dieu_kien: 'CI Ubuntu xanh, lease-pr xanh, @codex review sạch, kiem-merge rc=0 (N5), chủ kho duyệt merge neo SHA. Windows, full_mutant_audit và CI hậu merge được miễn theo chỉ thị chủ kho 28-12-2026.'
+land_obligations:
+- 'M8 trên #2250 theo ADR-0060; rút hạn lease cuối theo ADR-0073 mục 6'
+- 'kiem-dong-wp rc 0 từ origin/master, rồi đóng #2250, #2243, #2232, #2217, #2182'
+pham_vi_e: 'E2 chủ kho duyệt băm và cấp lease; duyệt merge riêng neo SHA. E5 đã quyết ở #2182. Không tự merge.'

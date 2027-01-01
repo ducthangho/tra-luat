@@ -1942,20 +1942,32 @@ function persistRefreshedTokenToFile(sourceFile, alias, newToken) {
   }
 }
 
+const SIGNER = "$s = Get-AuthenticodeSignature -LiteralPath $env:DKMT_EXE; [Console]::Write([string]$s.Status + '|'); if ($s.SignerCertificate) { [Console]::Write($s.SignerCertificate.GetNameInfo('SimpleName', $false)) }";
+function run(exe, args, options, done) { try { execFile(exe, args, { windowsHide: true, encoding: 'utf8', ...options }, done).stdin?.end(); } catch (err) { done(err, ''); } }
+
+/** Why devtunnel.exe may not be started, or ''. The host checks the same; other systems have no such signature. */
+function notFromMicrosoft(exe) {
+  if (process.platform !== 'win32') return Promise.resolve('');
+  const shell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toUpperCase() !== 'PSMODULEPATH'));
+  return new Promise((resolve) => run(shell, ['-NoProfile', '-NonInteractive', '-Command', SIGNER], { timeout: 20000, env: { ...env, DKMT_EXE: exe } }, (err, stdout) => {
+    if (err) { resolve(`its signature could not be checked (${err.code ?? err.signal ?? 'error'})`); return; }
+    const said = String(stdout || '').replace(/[\r\n]+$/, '');
+    resolve(said === 'Valid|Microsoft Corporation' ? '' : said && !said.startsWith('|') ? `it has no valid signature of Microsoft Corporation (${said.slice(0, 80)})` : 'its signature could not be checked');
+  }));
+}
+
 /** Fresh connect token from the local devtunnel CLI, or '' when that is not possible. */
-function mintConnectToken(tun) {
+async function mintConnectToken(tun) {
+  const tid = extractTunnelIdForRefresh(tun), exe = tid ? findDevTunnelCli() : '';
+  if (!exe) return '';
+  const why = await notFromMicrosoft(exe);
+  if (why) {
+    try { if (process.stderr && !process.stderr.listenerCount?.('error')) process.stderr.on?.('error', () => {}); process.stderr?.write?.(`[dkmt] ${exe}: ${why}; it is not asked for a new token\n`); } catch {}
+    return '';
+  }
   return new Promise((resolve) => {
-    const tid = extractTunnelIdForRefresh(tun);
-    const exe = tid ? findDevTunnelCli() : '';
-    if (!exe) {
-      resolve('');
-      return;
-    }
-    execFile(
-      exe,
-      ['token', tid, '--scopes', 'connect', '--json'],
-      { timeout: 8000, windowsHide: true, encoding: 'utf8' },
-      (err, stdout) => {
+    run(exe, ['token', tid, '--scopes', 'connect', '--json'], { timeout: 8000 }, (err, stdout) => {
         try {
           if (err) throw err;
           const obj = JSON.parse(stdout.slice(stdout.indexOf('{')));
@@ -1965,8 +1977,7 @@ function mintConnectToken(tun) {
         } catch {
           resolve('');
         }
-      }
-    );
+      });
   });
 }
 

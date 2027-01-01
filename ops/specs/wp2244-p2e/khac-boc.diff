@@ -1,5 +1,5 @@
 diff --git a/ops/don_rac_may_boc.py b/ops/don_rac_may_boc.py
-index 73610b709d9c3cac710c7161717761fc59b5ad1b..21661b4d0cd96793198a3ba5f258f019cae84b40 100644
+index 73610b709d9c3cac710c7161717761fc59b5ad1b..e55944d80b899a77f3f7393608bcbd9941708ba6 100644
 --- a/ops/don_rac_may_boc.py
 +++ b/ops/don_rac_may_boc.py
 @@ -1,15 +1,17 @@
@@ -78,7 +78,7 @@ index 73610b709d9c3cac710c7161717761fc59b5ad1b..21661b4d0cd96793198a3ba5f258f019
 -            except (m.Dung, OSError, UnicodeError):
 -                a.hong = True
 -                raise
-+                os.lstat(dai(cay / os.fsdecode(x)))
++                return stat.S_ISDIR(os.lstat(dai(cay / os.fsdecode(x))).st_mode)   # thư mục thế chỗ: tệp theo dõi đã mất, thứ bên trong là tệp chưa theo dõi
 +            except OSError as ex:
 +                return isinstance(ex, (FileNotFoundError, NotADirectoryError))   # lỗi khác: chưa chắc là vắng
 +        muc = ds("ls-files", "-s", "-z")

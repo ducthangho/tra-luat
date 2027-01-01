@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2e"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T12:07:05Z"
+sha: "e3c5cb020a50316730c7b6885bf66edf79f6a7ee"
+spec_sha256: "702d7604e68e9266804d04050caf6e69470cdc84ff691c221528fa27344b4af6"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca trên Python 3.11 và 3.13", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — gốc là so dấu vết của lỗi thay vì chính lỗi; quyết: kiểm đúng đối tượng lỗi giả, đặt mục .git bên trong .git của chính cây để thấy phép duyệt có đi vào không"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca trên Python 3.11 và 3.13", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=1 — gốc là hỏi có mục trên đĩa thay vì có tệp; quyết: thư mục thế chỗ coi là tệp đã vắng, đo thật trên B và T, thêm đối chứng đọc gói sao lưu và một đột biến"}
+hoan_tac: "quay về đặc tả r1"

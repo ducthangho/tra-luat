@@ -1,0 +1,86 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2143
+packet_id: dkmt-goi-dam-may-k2
+revision: 1
+generation: 2
+lease_id: dkmt-goi-dam-may-k2-r1-g2-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: ASUS-LAPTOP
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 1867
+spec_hash: 8bfa144e154a898a19ca8963322caaa363611c209c52fe61ab703f0266293db8
+spec_sha256_required: 8bfa144e154a898a19ca8963322caaa363611c209c52fe61ab703f0266293db8
+spec_visibility_note: 'Kho công khai: đặc tả và verdict lưu cục bộ theo chỉ thị bảo
+  mật, chỉ đăng công khai sau khi bản vá vào master.'
+write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/references/devtunnel.md
+- .agents/skills/dieu-khien-may-tinh/references/setup.md
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/cloud.rs
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-router/src/config.rs
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-mcp-server.mjs
+- .agents/skills/dieu-khien-may-tinh/scripts/dc-router.py
+- .agents/skills/dieu-khien-may-tinh/scripts/dkmt-cloud-creds.py
+- .agents/skills/dieu-khien-may-tinh/scripts/test_dkmt.py
+write_set_hash: f4c4802e900d6d4de0f31a64d36b16dafd59c107546171c01a84aa1716977627
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T13:45:41Z'
+  goc_quet: origin/* tại master baa4055aed06 sau khi fetch đủ ref
+  ket_qua: 'ai-dang-giu cả 12/12 tệp đều NGƯỜI_GIỮ 0 (rc=0) sau khi #2249 (PR #2255)
+    và #2166 (PR #2215) đã merge và nhả lease.'
+branch: agent/dkmt-goi-dam-may-k2-r1-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: baa4055aed0608cb75962eb6bda69140e8029e0d
+start_from_sha: cf464ed28abada4bb04c561ee7035eb5dbfd0f80
+reviewed_sha_required: cf464ed28abada4bb04c561ee7035eb5dbfd0f80
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2143#issuecomment-8282361968
+granted_on_instruction_note: 'Chủ kho duyệt cấp lease kế nhiệm 24h (ADR-0073 §2, Phương
+  án A + nhờ phiên có Docker dựng hộ bin/) ngày 01-01-2027 để ghép master mới, dựng
+  bin/, cập nhật PR nháp #2214 và kiểm CI; chưa cấp quyền merge.'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2143#issuecomment-8191330008
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2027-01-01T13:45:41Z'
+heartbeat_at: '2027-01-01T13:45:41Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T13:45:41Z'
+lease_expires_at_utc: '2027-01-02T13:45:41Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ review độc lập offline approve trên đúng HEAD mới sau khi ghép master,
+    dựng lại bin/ và chạy test tập trung (miễn M3 Windows cục bộ theo chỉ thị chủ
+    kho).
+- id: M-2
+  dieu_kien: CI PR xanh trên đúng HEAD, kiem-merge rc=0 và chủ kho duyệt merge neo
+    SHA riêng.
+land_obligations:
+- 'bản ghi M8 trên #2143 theo ADR-0060 M8 sau merge, đọc lại khớp'
+- nhả lease theo ADR-0073 §6 và dọn đợt 1/đợt 2 theo ADR-0070
+- 'kiem-dong-wp rc 0 rồi đóng #2143'

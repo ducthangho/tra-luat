@@ -10737,8 +10737,8 @@ def r2175_danh_tinh_launcher():
 
 @ca
 def r2175_launcher_song_va_status():
-    if LA_WINDOWS:
-        return "bo qua tren Windows (chi do tren Linux)"
+    if platform.system() != "Linux":   # #2236: macOS không có /proc, `_launcher_song` trả None ở đó
+        return "bo qua: chi do tren Linux"
     m = _tai_launcher_thu()
     may, goc_rt, goc_kill = platform.node(), Path.read_text, os.kill
     p_song = subprocess.Popen([PY, "-c", "import time; time.sleep(30)"])
@@ -10852,8 +10852,8 @@ def r2175_launcher_song_va_status():
 
 @ca
 def r2175_stop_mo_coi():
-    if LA_WINDOWS:
-        return "bo qua tren Windows (chi do tren Linux)"
+    if platform.system() != "Linux":   # #2236: macOS không có /proc, `_launcher_song` trả None ở đó
+        return "bo qua: chi do tren Linux"
     m = _tai_launcher_thu()
     may, song_con = platform.node(), []
     def _con():

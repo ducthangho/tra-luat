@@ -1,0 +1,49 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2g",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "9d8c856b35606edc326f7b2ee8475ac6147489cd",
+  "luc": "2027-01-01T19:53:33Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2g/review/ma-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F11",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": ["F11"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy ca h/i từ blob ma/1 với ba bọc goi_dai_hon_* sinh bởi ma trận r2, cả ba rc 0. Cùng bọc ở T đều rc 3 khi so cây sau khi áp diff.patch và bung tar. Hai bọc sai đường dẫn và hai phép dùng bản vá không áp được cũng rc 3 trên T."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r2244g của T với blob bọc ma/1, rc 3 vì lỗi đọc tiếp làm mất kết quả .git. Bọc T trả .git và ca rc 0 trên cả Python 3.13 và 3.11. Đối chứng trong_doc_het_truoc trả 3 đúng tại cùng chốt."
+    }
+  ]
+}

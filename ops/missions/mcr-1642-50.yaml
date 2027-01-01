@@ -1,0 +1,39 @@
+schema_version: 1
+change_request_id: mcr-1642-50
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: Codex ma-9 tren 3ce54901 con 1 P1 (receipt duong dan dai tren Windows bi coi la vang nen gui trung) va 1 P2 (thieu ca kiem bang chung
+  khi hai comment cung phong bi). Da het tran Codex, vong review va lan thu.
+proposed_changes:
+- 'wp1643 r24/g21: chi nhan --receipt dai toi da 150 ky tu va khong co dau hoi, kiem truoc khi doc Issue; them ca kiem cho F4, F5; siet hai script
+  do.'
+- Mot loi goi Executor Antigravity qua thue bao, la loi goi con lai cua r21. Executor giu 69.
+- 'Mot loi goi Codex ma-10: review doc lap 53 len 54, tran chung 126 len 127, 0 USD.'
+- 'Nang rieng cho PR 1652: loi goi Codex 10 len 11, vong review 14 len 15. Nang lan thu cua wp1643 tu 21 len 22.'
+- 'Tran kich thuoc cho r24: 6 tep va +1210 dong (ban nhap do duoc +1197/-2).'
+- Nen giu nguyen 70d67489, khong tua nhanh tich hop.
+- Van mot lan push duy nhat len PR 1652, chua dung, chi sau khi ma-10 approve va kiem nang dat.
+- Ma-10 khong approve thi dung packet va bao chu kho; phien dieu phoi khong xin them luot.
+- 'Khong cap: merge, land, mien gate, luot connector K3, dong Mission. Codex chua review dac ta r24.'
+affected_packets:
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 48
+proposed_revision: 49
+prior_plan_sha256: 892aabeecd2e3751d415ad61e1f9bcd4f90276427a1507d60b8cd081ef92cd37
+plan_sha256: 3c7a9b2560610b5c44680a190ac2f126e6338ffd3530fc0135b75cd9d180fe81
+plan_hash: 138919ad7c2282b8d0350d8a83d8d992d63ee1ab84016b87d045cdb9c33a644d
+spec_sha256:
+  wp1643-r24: be6d630162544c44565c282eb09e381940f494bec5625c632981c8cdb7790c5a
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Vuot tran dong, co nguoi giu write set, luot Executor khong dung duoc, chua dat cac phep kiem truoc ma-10, ma-10 chua approve, phep kiem
+  sau approve buoc doi SHA, hoac da xong CI ma con thieu K3: dung va bao chu kho.'

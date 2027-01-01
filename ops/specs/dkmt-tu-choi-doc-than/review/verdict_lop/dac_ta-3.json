@@ -1,0 +1,106 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-tu-choi-doc-than",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "426437aff9dd528c34b0d3355d11079b763135e7c439226d0f2388fbccc85bf2",
+  "luc": "2027-01-01T04:45:18Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review dkmt-tu-choi-doc-than dac_ta luot 3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "kiem-so-byte-doc-bo",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "kiem-han-doc-bo",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-so-byte-doc-bo",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "kiem-han-doc-bo",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-nguyen-ven-phan-hoi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "tinh-thoi-gian-giu-ket-noi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "loi-khai-vuot-phep-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dung-dung-ban-hostd-cho-a4",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "kiem-so-byte-doc-bo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S:52–55,64–71,81–119,126–127. A1 bắt trần 64 KiB, chỉ nhận chunked, bỏ trần hoặc dừng ở 16 byte khi có cả hai header (rc=101). Nhưng bỏ đọc nếu wants_close vẫn xanh 2/2 trước và sau, bắt đủ 40/40 đột biến (combo.txt). Thêm Connection: close như urllib ở test_dkmt.py:1114–1121,1259 thì T3 chia đợt nhận EOF ngay ở cả C1–C5, đối chứng đúng đạt. Ở C3 trễ 50 ms, SO_ERROR khác 0 là 40/40 so với 0/40. Đọc cả khối rồi trừ bão hoà cũng xanh 2/2, nhưng nuốt byte đánh dấu L+1 ở T4, T5, T7, T8 trong khi đối chứng giữ lại đủ 4/4 (logs/edge_*.log)."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "kiem-han-doc-bo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S:53,71,105–109,118,128. A2 bắt hạn 1200 ms và 400 ms riêng độ dài hỏng, A1 bắt chờ thừa 250 ms, hoãn trước connect 420 ms vẫn xanh. Tuy nhiên, đặt hạn trước read_head thay vì sau trả lời vẫn xanh cả khi tách phần đầu cách 350 ms. 40 ô im lặng C1–C5 × T3–T10 đóng sau phản hồi 652,09–682,86 ms, đối chứng 1004,72–1021,20 ms (logs/slow_bad.log và slow_control.log). Đo cận dưới từ phản hồi làm bản sai panic A2, rc=101, đối chứng rc=0 (logs/strict_*.log)."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "kiem-nguyen-ven-phan-hoi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:110–111,130. Tự chạy lại D5 trên C5, đổi thông báo, đổi Connection, tắt quảng bá gzip hoặc bỏ proof đều làm hai ca panic rc=101. Đột biến thêm một byte ở khoảng 1,052 giây rồi giữ 800 ms bị A2 bắt với Ok(1). Bản thử nguyên vẹn đạt 2/2."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "tinh-thoi-gian-giu-ket-noi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:73 và http_server.rs:460–465,687–698,765–782. Hoãn hai lần 5,8 giây trên C3, nền trả lời và đóng ở 11,601 giây. Bản thử trả 401 ở 11,601 giây, EOF ở 12,606 giây, chênh sau trả lời 1,005 giây (elapsed.log). Đã tách hai khoảng đọc header và nêu chi phí giữ Slot."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "loi-khai-vuot-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:35–46,132–145,155–157 đã ghi thời điểm và giới hạn phép đo. git apply --numstat --unidiff-zero ra +202/−6. Với C3 trễ 5 và 50 ms, mỗi mức đều có 40/40 Broken pipe ở nền, 0/40 ở bản thử, tất cả đọc được 401. Đo lại 64/64 lượt đạt dưới tải. Chưa xác minh nguyên nhân Windows hay độ tươi remote."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "dung-dung-ban-hostd-cho-a4",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:120, test_dkmt.py:1914–1915, dkmt-bin.yml:48–51. Dựng Linux bằng cargo +1.83.0 build --locked --offline --manifest-path trên bản sao không đặt CARGO_TARGET_DIR. Target có bản nền đổi băm b0c59ca1d58a… thành e82e252c4972… và target sạch ra cùng băm mới ở dkmt-hostd/target/debug/dkmt-hostd. Windows dùng bin theo A5. Chưa chạy toàn A4."
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema":"verdict_lop.v1","packet_id":"wp2242","loai":"dac_ta","luot":1,
+  "doi_tuong":"0e43f600e2eada73d6ff1a7e246f3787e35a42b53d8a908ca0c0105767e13781",
+  "luc":"2027-01-01T02:41:31Z","reviewer":{"provider":"openai_codex","model_family":"openai"},"nguon":"59ff3f08",
+  "ket_luan":"changes_requested",
+  "findings":[{"id":"f1","class_slug":"a3-thieu-doi-chung-ban-kinh","muc":"P2"}],
+  "bang_lop":[{"class_slug":"a3-thieu-doi-chung-ban-kinh","finding_ids":["f1"],"trang_thai":"mo","muc_cao_nhat_con_mo":"P2"}],
+  "doi_chieu":[]
+}

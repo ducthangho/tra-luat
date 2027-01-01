@@ -1,0 +1,15 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T08:09:33Z"
+sha: "85b54616ad52247560500806fffb71d11fde46a3"
+spec_sha256: "30af0cb78496e671d84120ea566cf187ff82a269918133678dc5c12e53a72536"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp2244-p2/review/dac-ta-2/VERDICT.md"}]
+phep_do:
+  - {"lenh": "bash do-a2.sh (8 ca, 32 đột biến r2244_ trên bản mẫu r3)", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=2 — gốc là chốt chỉ xét tên cuối của từng ứng viên; quyết: xét cả thư mục cha, không mở phần sót thành gốc, không đè đích đổi tên"}
+  - {"lenh": "bash do-a2.sh (8 ca, 32 đột biến r2244_ trên bản mẫu r3)", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — gốc là phép so cây bỏ sót thư mục rỗng và kết cục, và số lần thử suy từ nhật ký; quyết: so trọn cây, đếm lỗi do chính git báo"}
+  - {"lenh": "bash do-a2.sh (8 ca, 32 đột biến r2244_ trên bản mẫu r3)", "rc": 0, "ket_qua": "lop=pham-vi-tham-quyen-xoa loai=dac_ta luot=2 — gốc là tin tệp trên đĩa thay vì commit; quyết: đòi tệp có trong commit vừa tải, git chỉ nhận đúng cong-cu/.git"}
+hoan_tac: "quay về đặc tả r2"

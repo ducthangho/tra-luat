@@ -13,7 +13,7 @@
  $ProgressPreference = 'SilentlyContinue'
  [Console]::OutputEncoding = [Text.Encoding]::UTF8
  $Goc = $PSScriptRoot
-@@ -52,13 +55,26 @@
+@@ -52,25 +55,42 @@
          foreach ($t in $TepKhoa) { [IO.File]::WriteAllText($t, "$Toi`t$bd`t$kt`tlich don rac may`t$bd"); $Khoa += $t }
      }
      $Cc = Join-Path $Goc 'cong-cu'
@@ -22,11 +22,12 @@
 -    } else {
 -        & git -C $Cc fetch -q --depth 1 origin master; if ($LASTEXITCODE) { throw "fetch cong cu rc=$LASTEXITCODE" }
 -        & git -C $Cc reset -q --hard FETCH_HEAD; if ($LASTEXITCODE) { throw "reset cong cu rc=$LASTEXITCODE" }
-+    $Nghi = if ($null -ne $Ch.nghi_giay) { [int]$Ch.nghi_giay } else { 60 }
++    $Nghi = 60
++    $Cay = @('-C', $Cc, '--git-dir', '.git', '--work-tree', '.')   # .git hỏng thì git lỗi, không tìm lên kho cha
 +    for ($lan = 1; $true; $lan++) {
 +        if (Test-Path -LiteralPath (Join-Path $Cc '.git')) {
-+            & git -C $Cc fetch -q --depth 1 origin master
-+            if ($LASTEXITCODE -eq 0) { & git -C $Cc reset -q --hard FETCH_HEAD }
++            & git @Cay fetch -q --depth 1 origin master
++            if ($LASTEXITCODE -eq 0) { & git @Cay reset -q --hard FETCH_HEAD }
 +        } else { & git clone -q --depth 1 --branch master $Ch.remote $Cc }
 +        if ($LASTEXITCODE -eq 0) { break }
 +        $loi = "tai cong cu rc=$LASTEXITCODE lan $lan"
@@ -34,18 +35,27 @@
 +        Ghi "$loi, thu lai sau $Nghi giay"
 +        Start-Sleep $Nghi
      }
-     Ghi "cong cu $(& git -C $Cc rev-parse HEAD)"
-+    $Moi = Join-Path $Cc 'ops/don_rac_chay_may.ps1'
-+    $Lech = -not (Test-Path -LiteralPath $Moi)
+-    Ghi "cong cu $(& git -C $Cc rev-parse HEAD)"
++    $Ma = & git @Cay rev-parse HEAD; if ($LASTEXITCODE) { throw "rev-parse cong cu rc=$LASTEXITCODE" }
++    Ghi "cong cu $Ma"
++    # reset không dọn tệp ngoài commit: chỉ dùng tệp mà commit vừa tải có
++    $null = & git @Cay ls-files --error-unmatch ops/don_rac_may_boc.py ops/don_rac.py; if ($LASTEXITCODE) { throw "commit $Ma thieu cong cu" }
++    $null = & git @Cay ls-files --error-unmatch ops/don_rac_chay_may.ps1
++    $Lech = $LASTEXITCODE -ne 0
 +    if (-not $Lech) {
-+        $Chu = @($PSCommandPath, $Moi | ForEach-Object { [IO.File]::ReadAllText($_).Replace("`r", '') })
++        $Chu = @($PSCommandPath, (Join-Path $Cc 'ops/don_rac_chay_may.ps1') | ForEach-Object { [IO.File]::ReadAllText($_).Replace("`r", '') })
 +        $Lech = -not [string]::Equals($Chu[0], $Chu[1], [StringComparison]::Ordinal)
 +    }
 +    if ($Lech) { Ghi 'CANH BAO: chay-may.ps1 tren may khac ops/don_rac_chay_may.ps1 trong kho, can chep lai' }
      $GocClone = New-Object Collections.Generic.List[string]
      foreach ($g in $Goc2) {
          $GocClone.Add($g)
-@@ -70,7 +86,7 @@
+         foreach ($d in Get-ChildItem -LiteralPath $g -Directory -Force) {
+-            if ($d.LinkType -or (Test-Path -LiteralPath (Join-Path $d.FullName '.git'))) { continue }
++            if ($d.LinkType -or $d.Name.StartsWith('.dang-xoa-') -or (Test-Path -LiteralPath (Join-Path $d.FullName '.git'))) { continue }
+             $con = @(Get-ChildItem -LiteralPath $d.FullName -Directory -Force -ErrorAction SilentlyContinue | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '.git') })
+             if ($con.Count) { $GocClone.Add($d.FullName) }
+         }
      }
      $Kho = if ($Ch.kho) { $Ch.kho } else { $Cc }
      $Giu = Join-Path $Goc 'giu.txt'
@@ -54,7 +64,7 @@
          '--guong', (Join-Path $Goc 'guong'), '--kho', $Kho, '--sao-luu', (Join-Path $Goc 'sao-luu'), '--giu', $Giu, '--bien-nhan', $Bn)
      foreach ($g in $GocClone) { $Dong += @('--goc-clone', $g) }
      if ($Go) { $Dong += '--ap-dung' }
-@@ -78,6 +94,7 @@
+@@ -78,6 +98,7 @@
      & python @Dong 2>&1 | ForEach-Object { Ghi "$_" }
      $Rc = $LASTEXITCODE
      if (-not (Test-Path -LiteralPath $Bn)) { Ghi 'KHONG CO BIEN NHAN'; if ($Rc -eq 0) { $Rc = 4 } }

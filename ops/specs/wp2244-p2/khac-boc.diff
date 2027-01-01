@@ -1,12 +1,12 @@
 diff --git a/ops/don_rac_may_boc.py b/ops/don_rac_may_boc.py
-index 73610b7..6eb7de1 100644
+index 73610b7..2506c8f 100644
 --- a/ops/don_rac_may_boc.py
 +++ b/ops/don_rac_may_boc.py
 @@ -1,9 +1,9 @@
  """Bộ bọc cho `ops/don_rac.py may` khi chạy theo lịch trên Windows (#2244).
  
 -Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, thêm hai lý do GIỮ (kho khác dùng chung; liên kết trỏ ra ngoài), và gỡ nốt phần sót `.dang-xoa-`:
-+Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, thêm ba lý do GIỮ: kho khác dùng chung; liên kết trỏ ra ngoài; phần sót `.dang-xoa-` (giữ và ghi vào biên nhận, chủ máy tự xoá):
++Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, thêm ba lý do GIỮ: kho khác dùng chung; liên kết trỏ ra ngoài; phần sót `.dang-xoa-` và mọi thứ nằm trong nó (giữ và ghi vào biên nhận, chủ máy tự xoá):
  1. Tệp chỉ đọc trong .git và đường dẫn dài làm shutil.rmtree dừng giữa chừng. Nay đổi tên thư mục trước (đang có ai mở
     thì đổi tên thất bại, chưa mất gì), rồi mới xoá, gỡ cờ chỉ đọc khi gặp.
 -2. Lỗi thoát ra khi xử một thư mục đi tới công cụ (#2244). Từ lúc đó lượt ấy không xoá thư mục nào, kể cả phần sót.
@@ -14,7 +14,7 @@ index 73610b7..6eb7de1 100644
  3. `gh` hết phiên đăng nhập. Nay lời gọi GET lùi về REST ẩn danh (kho công khai); lời gọi ghi thì không.
  4. Nhánh đổi trên máy chủ đúng lúc đang fetch làm gương lệch và huỷ cả lượt. Nay fetch lại tối đa ba lần.
  5. Phép kiểm commit đã có trên máy chủ gọi git một lần cho mỗi ref, hàng nghìn lần mỗi clone. Nay hỏi theo lô.
-@@ -36,11 +36,8 @@ def _go_chi_doc(ham, duong, _loi):
+@@ -36,11 +36,10 @@ def _go_chi_doc(ham, duong, _loi):
  
  def xoa_cay(p):
      p = Path(p)
@@ -24,11 +24,13 @@ index 73610b7..6eb7de1 100644
 -        moi = p.with_name(DAU + p.name)
 -        os.rename(dai(p), dai(moi))
 +    moi = p.with_name(DAU + p.name)
++    if os.path.lexists(dai(moi)):   # POSIX đổi tên đè được lên thư mục rỗng
++        raise FileExistsError(f"đã có {moi}")
 +    os.rename(dai(p), dai(moi))
      khoa = "onexc" if sys.version_info >= (3, 12) else "onerror"
      shutil.rmtree(dai(moi), **{khoa: _go_chi_doc})
  
-@@ -184,13 +181,6 @@ def nap(tep):
+@@ -184,13 +183,6 @@ def nap(tep):
          return kq
  
      def boc(ham):
@@ -42,7 +44,7 @@ index 73610b7..6eb7de1 100644
          def mot(a, bn, td, p, *con):
              if not hasattr(a, "nguon"):
                  a.nguon, a.goc_that = nguon_chung(a), {Path(x).resolve() for x in a.goc_clone or []}
-@@ -200,20 +190,11 @@ def nap(tep):
+@@ -200,20 +192,11 @@ def nap(tep):
              if any(p in n.parents for n in a.nguon):
                  bn.them("thu_muc", p, "giu", ma="may.nguon_chung", ghi_chu="kho khác đang dùng chung đối tượng")
                  return
@@ -57,7 +59,7 @@ index 73610b7..6eb7de1 100644
 -                        bn.them("thu_muc", p, "loi", ghi_chu=str(ex)[:300])
 -                else:
 -                    bn.them("thu_muc", p, "se_lam", ghi_chu="phần sót")
-+            if p.name.startswith(DAU):   # tên không chứng minh ai đổi tên hay nội dung đã sao lưu: không tự gỡ
++            if any(x.name.startswith(DAU) for x in (p, *p.parents)):   # tên không chứng minh ai đổi tên hay nội dung đã sao lưu: không tự gỡ
 +                bn.them("thu_muc", p, "giu", ma="may.phan_sot", ghi_chu="phần sót của một lần xoá dở, hoặc tên trùng; xem rồi tự xoá")
                  return
              ham(a, bn, td, p, *con)

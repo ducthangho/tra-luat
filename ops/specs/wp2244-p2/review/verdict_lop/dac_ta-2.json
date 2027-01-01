@@ -1,0 +1,138 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "30af0cb78496e671d84120ea566cf187ff82a269918133678dc5c12e53a72536",
+  "luc": "2027-01-01T08:02:07Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lich-so-ban-chep-khong-chinh-xac",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-dem-thay-doi-bang-ca",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "A2 f trên T rc 0, với wrapper B rc 3 ở chốt mã giữ. Wrapper 37–42 và 183–199, lõi 749–791 và lịch 78–85 vẫn cho đường qua gốc lồng, worktree và đích POSIX rỗng tác động tới cây có sẵn. Giữ F01."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "So diff đóng băng và đọc cả ba điểm rmtree của lõi. T bỏ mkdir, đọc, ghi đè và unlink tệp dấu, nên các biến thể cha liên kết, symlink, hardlink hay tệp dấu có sẵn đều mất đường tác động mới của r1."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đọc wrapper B/T và lõi 763–791, 1095–1119. Không có I/O của sổ và handler gỡ lại. a.hong của B chỉ được đọc ở handler đó. Tự chạy b rc 0, thấy mục đủ hạn dùng D8.doc_loi, phần sót qua wrapper dùng may.phan_sot và lượt dừng rc 3 theo kiểm trong ca."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy g với PowerShell 7.4.6 rc 0, có clone/reset phục hồi và fetch hỏng. Lịch 7, 58–70 đưa clone/fetch/reset vào vòng nhưng số âm vẫn lọt khi tải thành công, và rev-parse HEAD chưa xét mã thoát. Giữ F04."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "lich-so-ban-chep-khong-chinh-xac",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Lịch 71–77 và 94–98 dùng Ordinal sau giải mã/bỏ CR, xử lý đường dẫn vắng và lỗi ReadAllText. Tự chạy g rc 0 cho BOM/LF với CRLF, Unicode dựng sẵn/tổ hợp và đường dẫn vắng. F08 xét nguồn commit của các tệp trong cây làm việc."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy e/f/g rc 0, tập trung 10/10 đột biến GIET. Đọc ca ở 2894–2895, 3076–3085 và 3110–3135 thấy f không đo toàn cây hoặc rename của clone thứ ba, g không quan sát độc lập lần fetch thứ ba. Giữ F06."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "so-dem-thay-doi-bang-ca",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Nạp bảng B/T và so theo ID, định nghĩa, thứ tự. CA 125→127, DOT_BIEN 362→369, TU_KIEM 15→15. Đúng hai ca và chín đột biến mới, bỏ đúng hai mục cũ, chỉ đổi thụt dòng ở neo/thay thế của r2244_go_khong_doi_ten."
+    }
+  ]
+}

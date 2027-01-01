@@ -1,0 +1,94 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 1851
+packet_id: wp1851
+revision: 3
+generation: 1
+lease_id: wp1851-r3-g1-claude
+role: executor
+executor: claude
+provider: claude
+model: claude-opus-5-6
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: desktop
+reviewer: google_antigravity
+reviewer_model_family: gemini
+reviewer_execution_surface: antigravity
+reviewer_transport: machine/local
+assurance_target: cross_approved
+assurance_ghi_chu: Executor họ claude (Claude Code Opus 5.6 qua gói đăng ký claude.ai, chủ kho chọn 2027-01-01T02:54:59Z); reviewer mã Antigravity họ gemini qua launcher.py run. Chủ kho cho mở PR nháp cùng lời cấp này.
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1851-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: a1d97f0f331f205068ac2c3eb6a8a5702f3bcc43
+start_from_sha: a1d97f0f331f205068ac2c3eb6a8a5702f3bcc43
+reviewed_sha_required: a1d97f0f331f205068ac2c3eb6a8a5702f3bcc43
+spec_ref: refs/heads/ops/wp1851-spec-r3@c3cf4e42f4655fae83c707c99234a90513bd40b7
+spec_path: ops/specs/wp1851.md
+spec_hash: 29ab5c6208f85fed47e9431d74b6e36f93e09ed89fab2d3b7cef95efa64b3a7f
+spec_sha256_required: 29ab5c6208f85fed47e9431d74b6e36f93e09ed89fab2d3b7cef95efa64b3a7f
+spec_blob: cb24baf610ddb5fb14dbf9ff7a8d5067375863e4
+prompt_path: ops/specs/wp1851.md
+prompt_sha256_required: 29ab5c6208f85fed47e9431d74b6e36f93e09ed89fab2d3b7cef95efa64b3a7f
+granted_by: ducthangho
+recorded_by: Claude Code, phiên giữ gói wp1851
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1851#issuecomment-8271586252
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1851#issuecomment-8271147821
+leased_at_utc: '2027-01-01T02:57:45Z'
+heartbeat_at: '2027-01-01T02:57:45Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T02:57:45Z'
+lease_expires_at_utc: '2027-01-02T02:57:45Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on: []
+write_set:
+- ops/gas_harness.js
+- ops/gas_harness_cases.json
+- ops/gas_registry_test.py
+- .claude/dev/ci_dang_ky_test.py
+write_set_hash: bcc9b9f984d534bc98c755de7644220aa13b2c674c62ea1ba7e4ee95ca2ead86
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- ops/gas_harness.js
+- ops/gas_harness_cases.json
+- ops/gas_registry_test.py
+- .claude/dev/ci_dang_ky_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+thay_the_cho_ghi_chu: Lease r2/g1 (wp1851-r2-g1-claude) đã hết hạn 2026-12-24T16:33:10Z theo lời chủ kho; r3 dời nền sang a1d97f0f.
+pham_vi_e: Chỉ E2 (C1-C11 mục 12 đặc tả). Không E1, E3, E4, E5.
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Antigravity họ gemini approve đúng head H qua launcher.py run (K4); K3 connector đạt trên H hoặc chủ kho miễn K3 đúng SHA (C8).
+- id: M-2
+  dieu_kien: required_checks xanh trên H (K2, K2b); Windows theo ADR-0060 M3 (L5) hoặc chủ kho miễn đúng SHA; K7 full_mutant_audit success hoặc chủ kho miễn đúng SHA.
+- id: M-3
+  dieu_kien: F0-F5 và T2 (L4b) của đặc tả r3 đo lại trên H; ≤ 6 tệp, ≤ 450 dòng thêm; kiem-merge in ĐỦ ĐIỀU KIỆN MERGE.
+uy_quyen_merge: false
+land_obligations:
+- merge do chủ kho duyệt neo SHA H (ADR-0060 M7).
+- Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land, không để tự hết hạn.
+- Sau land: M8, dọn đợt 1, nhả lease, dọn đợt 2, kiem-dong-wp (L9-L13 của đặc tả).

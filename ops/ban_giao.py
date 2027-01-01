@@ -222,31 +222,32 @@ class Issue:
         require((info['repo'], info['issue']) == (self.repo, self.issue), 'wrong envelope address')
         return wire, {**info, 'id': object_id, 'actor': obj['user']['login'], 'url': obj['html_url']}
 
-    def _fetch(self, object_id):
+    def _fetch(self, object_id, event=None, rcpt=None):
         require(positive(object_id), 'invalid GitHub object ID')
-        resp = self.api(f'{self.base}/comments/{object_id}')
+        resp = self._seen(self.api(f'{self.base}/comments/{object_id}'), event, rcpt)
         return *self._fact(resp.value, object_id), resp
 
     def fetch(self, object_id):
         return self._fetch(object_id)[:2]
 
-    def _claim_listed(self, rows, event, rcpt):
-        """Claim every authorized envelope of this event before any row can fail the page."""
-        for row in rows:
-            try:
-                seen = row['user']['login'] in self.actors and unpack(row['body'])[0]['event_id'] == event
-            except (AttributeError, KeyError, TypeError, ValueError):
-                continue
-            if seen:
-                mark_sent(rcpt, row['body'])
+    def _seen(self, resp, event, rcpt):
+        """Claim every authorized envelope of this event that a response shows, before any check can fail."""
+        if rcpt is not None:
+            for row in resp.value if isinstance(resp.value, list) else [resp.value]:
+                try:
+                    header = unpack(row['body'])[0]
+                    seen = row['user']['login'] in self.actors and (header['repo'], header['issue'], header['event_id']) == (self.repo, self.issue, event)
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    continue
+                if seen:
+                    mark_sent(rcpt, row['body'])
+        return resp
 
     def scan(self, event=None, *, role=None, work=None, store=None, rcpt=None):
         page, observed = 1, {}
         while True:
-            rows = self.api(f'{self.base}/{self.issue}/comments?per_page=100&page={page}').value
+            rows = self._seen(self.api(f'{self.base}/{self.issue}/comments?per_page=100&page={page}'), event, rcpt).value
             require(isinstance(rows, list), 'delivery_unknown: invalid listing')
-            if rcpt is not None:
-                self._claim_listed(rows, event, rcpt)
             for row in rows:
                 wire = row['body']
                 if not wire.startswith(MARKER):
@@ -294,7 +295,7 @@ class Issue:
             require(known in before, 'delivery_unknown: previously observed fact missing')
         found, observations = None, []
         for oid, listed in sorted(before.items()):
-            wire, fact, resp = self._fetch(oid)
+            wire, fact, resp = self._fetch(oid, event, rcpt)
             require(wire == listed, 'conflict: fact changed during readback')
             observations.append({'id': oid, 'sha256': fact['sha256'], 'wire': wire})
             if found and found[0] != wire:
@@ -339,6 +340,7 @@ class Issue:
             raise
         if where is not None:
             save_attempt(where, [posted])
+            self._seen(posted, header['event_id'], rcpt)
         require(isinstance(posted.value, dict) and positive(posted.value.get('id')), 'delivery_unknown: invalid comment ID')
         sent = self._fact(posted.value, posted.value['id'])
         found = self._reconcile(header['event_id'], wire, posted.value['id'], self.store, rcpt)

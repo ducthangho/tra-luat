@@ -67,13 +67,13 @@ class TransportTests(unittest.TestCase):
                 return self._refuses(regex or '^conflict', ban_giao.main)
             try:
                 return ban_giao.main()
-            except (OSError, ValueError) as exc:
+            except Exception as exc:
                 self.fail(f'CLI refused a valid request: {exc!r}')
 
     def _refuses(self, regex, call):
         try:
             call()
-        except (OSError, ValueError, KeyError, TypeError) as exc:
+        except Exception as exc:
             self.assertIsInstance(exc, HandoffError, f'wrong refusal: {exc!r}')
             self.assertRegex(str(exc), regex)
         else:
@@ -505,7 +505,7 @@ class TransportTests(unittest.TestCase):
                      ('second_listing_fails', [self.wire], None, (2,), (), 'GET failed'), ('second_listing_late', [self.wire, other], None, (), (2,), 'Issue changed while reading'),
                      ('first_listing_late', [self.wire, other], None, (), (1,), 'Issue changed while reading'),
                      ('bad_receipt', [self.wire], self.wire, (), (), 'previous receipt differs'), ('inbox_fails', [self.wire], None, (), (), 'disk'),
-                     ('malformed_first', ['plain', ban_giao.MARKER + '{bad -->\n', ban_giao.MARKER + '7 -->\n', None, self.wire], None, (), (), 'malformed authorized envelope'),
+                     ('malformed_first', ['plain', ban_giao.MARKER + '{bad -->\n', ban_giao.MARKER + '7 -->\n', None, ban_giao.MARKER + '[' * 60000 + ' -->\n', self.wire], None, (), (), 'malformed authorized envelope'),
                      ('next_page_fails', ['plain'] * 99 + [self.wire, 'plain'], None, (2,), (), 'GET failed'), ('on_page_two', ['plain'] * 100 + [self.wire], None, (3,), (), 'GET failed'))
             for tag, rows, wire, broken, late, regex in cases:
                 with self.subTest(case=tag):
@@ -536,6 +536,8 @@ class TransportTests(unittest.TestCase):
             rem.post(self.wire, actor='stranger')
             self._cli(rem, *args(rem, d, self.wire), success=False, regex='unauthorized GitHub actor')
             self.assertFalse(d.exists())
+            rem.rows[1]['body'] = ban_giao.MARKER + '[' * 60000 + ' -->\n'
+            self._cli(rem, *args(rem, d), success=False, regex='no verified Issue fact')
             rem.rows[1] = {**rem.rows[1], 'body': pack({**self.header, 'event_id': 'E9'}, 'x\n'), 'user': {'login': rem.actor}}
             self._cli(rem, *args(rem, d), success=False, regex='no verified Issue fact')
             self.assertFalse(d.exists())
@@ -548,8 +550,9 @@ class TransportTests(unittest.TestCase):
             with self.subTest(header=(key, bad)):
                 self._refuses('invalid.*' + regex, lambda: pack({**good, key: bad}, 'x'))
         line = pack(good, '').rstrip('\n')
-        for wire, regex in ((line, 'marker'), ('x' + line + '\n', 'marker'), (line[:-4] + '\n', 'marker'), (line.replace(':42', ': 42') + '\n', 'encoding')):
-            with self.subTest(wire=wire):
+        for wire, regex in ((line, 'marker'), ('x' + line + '\n', 'marker'), (line[:-4] + '\n', 'marker'), (line.replace(':42', ': 42') + '\n', 'encoding'),
+                            (ban_giao.MARKER + '[' * 60000 + ' -->\n', 'encoding'), (line + '\n\ud800', 'encoding')):
+            with self.subTest(wire=wire[:80]):
                 self._refuses('invalid envelope ' + regex, lambda: ban_giao.unpack(wire))
         for conf in (('o', 42, ['a']), (7, 42, ['a']), ('o/r', True, ['a']), ('o/r', 42, [])):
             with self.subTest(conf=conf):

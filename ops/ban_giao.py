@@ -111,7 +111,11 @@ def pack(header, body):
 def unpack(wire):
     first, sep, body = wire.partition('\n')
     require(sep and first.startswith(MARKER) and first.endswith(' -->'), 'invalid envelope marker')
-    header = json.loads(first[len(MARKER):-4])
+    try:
+        wire.encode()
+        header = json.loads(first[len(MARKER):-4])
+    except (RecursionError, UnicodeEncodeError):
+        raise HandoffError('invalid envelope encoding') from None
     require(wire == pack(header, body), 'invalid envelope encoding')
     return header, body
 

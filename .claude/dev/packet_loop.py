@@ -3659,14 +3659,25 @@ def _phan_loai_windows(root: Path, b: str, h: str, spec: bytes) -> str:
 
 
 def _dong_chu_kho(duong, tho=False) -> list[str]:
-    """Các dòng của MỘT comment readback chỉ khi tác giả là `CHU_KHO` (hằng trong mã, không có cờ đổi). `tho`: giữ nguyên dòng (#1120 K7
-    khớp `^full_mutant_audit: H mien$` đúng chữ, chỉ tách ở LF/CRLF — review offline lượt 1+3 F03: `strip()`/`splitlines()` sửa dòng)."""
-    if not duong:
+    """Các dòng của một hoặc nhiều comment readback chỉ khi MỌI comment đều của `CHU_KHO` (hằng trong mã, không có cờ đổi). `tho`: giữ nguyên
+    dòng (#1120 K7 khớp `^full_mutant_audit: H mien$` đúng chữ, chỉ tách ở LF/CRLF — review offline lượt 1+3 F03)."""
+    if duong is None or duong == "" or duong == [] or duong == ():
         return []
-    d = _doc_json(duong, RC_GATE)[0]
-    if not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str:
-        raise ValueError(f"comment không phải của chủ kho {CHU_KHO}")
-    return [x if tho else x.strip() for x in (re.split(r"\r?\n", d["body"]) if tho else d["body"].splitlines())]  # lượt 3 F03: splitlines tách cả \v \f \x85 \u2028…
+    if isinstance(duong, (str, os.PathLike)):
+        ds_ck = [duong]
+    elif isinstance(duong, (list, tuple)):
+        ds_ck = list(duong)
+    else:
+        raise ValueError(f"duong comment sai kiểu: {type(duong).__name__}")
+    kq = []
+    for idx_ck, p in enumerate(ds_ck):
+        if not isinstance(p, (str, os.PathLike)) or not str(p):
+            raise ValueError("đường dẫn comment chủ kho rỗng hoặc sai kiểu")
+        d = _doc_json(p, RC_GATE)[0]
+        if not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str:
+            raise ValueError(f"comment không phải của chủ kho {CHU_KHO}")
+        kq.extend(x if tho else x.strip() for x in (re.split(r"\r?\n", d["body"]) if tho else d["body"].splitlines()))
+    return kq
 
 
 # #1788 MIEN-CONG-K r6 (ops/specs/mien-cong-k-r6.md, D1–D3): dòng `mien_cong: <NEO40> <DS> — <lý do>` của chủ kho miễn mốc của
@@ -3695,7 +3706,13 @@ def _doc_mien_cong(duong, neo, hop_le: tuple) -> tuple:
         if not m or len(set(ma)) != len(ma) or not all(c in MIEN_MA_K + MIEN_MA_D for c in ma):
             return {}, True
         if m.group(1) == neo:
-            mien.update({c: m.group(3).strip() for c in ma if c in hop_le})
+            ly_do = m.group(3).strip()
+            for c in ma:
+                if c not in hop_le:
+                    continue
+                if c in mien and mien[c] != ly_do:
+                    return ({}, True)
+                mien[c] = ly_do
     return mien, False
 
 
@@ -8329,7 +8346,7 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--pr", type=int, required=True)
     q.add_argument("--workflow-jobs", required=True, action="append")
     q.add_argument("--p3-offline", action="append", help="khoá P3 còn mở từ review offline; lặp")
-    q.add_argument("--chu-kho-comment", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")
+    q.add_argument("--chu-kho-comment", action="append", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")
     q.add_argument("--windows-json", help="{sha, os: Windows, tests: [{id, ket_qua}]} của lượt ứng viên")
     q.add_argument("--dot-bien-du-runs", help="#1120 K7: readback trang `actions/workflows/ci-dot-bien-du.yml/runs?head_sha=H`")
     q.add_argument("--dot-bien-du-jobs", action="append", help="#1120 K7: readback trang `actions/runs/<id>/jobs`; lặp")
@@ -8375,7 +8392,7 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--bien-ban", required=True, help="khối YAML của biên bản M8")
     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")
     q.add_argument("--bien-nhan-don", action="append", help="wp1509 H20–H21: biên nhận don_rac.v1 (lặp được; bắt buộc khi cổng D5 áp)")
-    q.add_argument("--chu-kho-comment", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")
+    q.add_argument("--chu-kho-comment", action="append", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")
     q.set_defaults(fn=cmd_kiem_dong_wp)
 
     q = sub.add_parser("kiem-verdict", help="#1687 ADR-0069 Q5: kiểm biên nhận verdict_lop.v1 cục bộ (0 hợp lệ · 12 sai/thiếu/KHÔNG ĐO ĐƯỢC; không state)")

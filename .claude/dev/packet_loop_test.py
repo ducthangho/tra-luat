@@ -3991,7 +3991,7 @@ MUTANTS = {
         "        ket_qua = p.stdout.splitlines()\n", ["bien_nhan_sha256_root_xuong_dong_dem_MOT"]),
     "bien_nhan_root_xuong_dong_tha_vo_dieu_kien": (
         "        goc.mkdir()\n", '        raise BoQua("đột biến: tha vô điều kiện")\n',
-        ["bien_nhan_sha256_root_xuong_dong_dem_MOT"]),
+        ["cham2181_root_khong_tha"]),   # #2181: ca gốc bỏ qua trần thì tự nó chỉ cho tín dụng giả; ca này chấm kết quả của ca gốc
     "bien_nhan_shim_tha_vo_dieu_kien": (
         '    env["PYTHONPATH"] = os.pathsep.join([str(c.tmp), *inherited_paths])\n',
         '    env["PYTHONPATH"] = os.pathsep.join(inherited_paths)  # đột biến: bỏ shim\n',
@@ -7612,7 +7612,7 @@ def case_kg_m6_tin_dung_giet(c: Ctx):
     cu = CASES
     nhom = getattr(sys.modules["builtins"], "ExceptionGroup", None)
     try:
-        for mode in ("cause", "context", "none", "skip_cause", "skip_context", "cause_ngoai", "skip_cause_ngoai", "group")[:8 if nhom else 7]:
+        for mode in ("cause", "context", "none", "skip_cause", "skip_context", "cause_ngoai", "skip_cause_ngoai", "skip_oserror", "group")[:9 if nhom else 8]:
             def boc(ctx, mode=mode):
                 loi = None
                 try:
@@ -7622,6 +7622,8 @@ def case_kg_m6_tin_dung_giet(c: Ctx):
                     if mode not in ("group", "cause_ngoai", "skip_cause_ngoai"):
                         if mode == "skip_cause":
                             raise BoQua("bọc crash") from ex
+                        if mode == "skip_oserror":   # #2181: nguyên nhân là OSError mà bên dưới vẫn là crash thì không phải bỏ qua thật
+                            raise BoQua("bọc crash") from OSError("nền")
                         if mode == "skip_context":
                             raise BoQua("bọc crash")
                         if mode == "cause":
@@ -9326,7 +9328,7 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
             ket[ten] = None
         except BoQua as ex:
             ket[ten] = (_TinDungGia(f"{type(ex).__name__}: {ex}") if _co_sap_do(ex) else
-                        ex if isinstance(ex.__cause__, OSError) else (_TinDungGia if ten.startswith("ds1899_") else str)(f"BỎ QUA không có OSError đo được: {ex}"))
+                        ex if isinstance(ex.__cause__, OSError) else _TinDungGia(f"BỎ QUA không có OSError đo được: {ex}"))
         except Exception as ex:  # noqa: BLE001 — ca đỏ là dữ liệu, không phải sự cố
             if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
                 ket[ten] = (str if type(ex) is (ChotSr1985 if ten.startswith("sr1985_") else ChotB4) and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
@@ -12791,6 +12793,32 @@ def _controls1174(name, targets):
     return tuple(n for n in ("wp1174_admission_valid","wp1174_witness_valid","wp1174_status_closed") if n not in targets)[:2]
 
 
+def cham_dot_bien(ten_mut, phai_chet, doi_chung, ket_mut, suite):
+    """Chấm MỘT đột biến từ kết quả chạy: (các dòng báo, số lỗi). #2181: ca không có khoá trong `ket_mut` là KHÔNG ĐO, không phải
+    còn sống. `suite` là module đã sinh ra `ket_mut`, vì lớp `BoQua` và `_TinDungGia` là của riêng từng module."""
+    vang = sorted({*phai_chet, *doi_chung} - set(ket_mut))
+    dich = [t for t in phai_chet if t in ket_mut]
+    song = [t for t in dich if ket_mut[t] is None]
+    bo_qua = [t for t in dich if isinstance(ket_mut[t], suite.BoQua)]
+    hang = type(_phan_loai_giet)(_phan_loai_giet.__code__, vars(suite))   # phép xếp của harness GỐC, lớp của `suite`
+    gia = [t for t in dich if hang(ket_mut[t]) == "TIN_DUNG_GIA"]   # #822 M6
+    oan = [t for t in doi_chung if t in ket_mut and ket_mut[t] is not None]
+    dong, dau = [], f"  ĐỎ  đột biến {ten_mut}: "
+    if vang:
+        dong.append(f"{dau}ca đích hay đối chứng KHÔNG CÓ trong kết quả: {vang}")
+    if song:
+        dong.append(f"{dau}ca {song} VẪN XANH ⇒ ca đó không đo gì")
+    if gia:
+        dong.append(f"{dau}ca {gia} là TÍN DỤNG GIẢ, không phải giết: {[str(ket_mut[t])[:200] for t in gia]}")
+    if oan:
+        dong.append(f"{dau}giết cả ĐỐI CHỨNG KHÁC HỌ {oan} ⇒ đột biến không nhắm đúng tầng nó khai")
+    if bo_qua:
+        dong.append(f"  BỎ QUA  đột biến {ten_mut}: ca {bo_qua} không được tính là đã giết")
+    if not dong:
+        dong.append(f"  ok  {ten_mut} → giết {len(phai_chet)} ca đích · {len(doi_chung)} đối chứng khác họ còn sống")
+    return dong, len(vang) + len(song) + len(gia) + len(oan) + (len(bo_qua) if ten_mut.startswith("m1174_") else 0)
+
+
 def _legacy_main() -> int:
     _ = [s.reconfigure(encoding="utf-8", errors="backslashreplace")
          for s in (sys.stdout, sys.stderr) if hasattr(s, "reconfigure")]
@@ -12886,36 +12914,13 @@ def _legacy_main() -> int:
                 spec.loader.exec_module(suite)
                 suite.HERE = HERE  # fixture canonical; __file__ vẫn là harness đột biến
                 suite.ROOT = ROOT
-            doi_chung = suite._doi_chung_khac_ho(phai_chet) + suite._controls1187(ten_mut, phai_chet) + suite._controls1174(ten_mut, phai_chet)
+            # #2181: đối chứng lấy từ harness GỐC; hỏi `suite` thì đột biến tự bỏ được đối chứng của chính nó
+            doi_chung = _doi_chung_khac_ho(phai_chet) + _controls1187(ten_mut, phai_chet) + _controls1174(ten_mut, phai_chet) + _controls2192(ten_mut, phai_chet)
             ket_mut = suite.chay_suite(mut, mut_dir,
                                        chi_chay=set(phai_chet) | set(doi_chung))
-            if ten_mut.startswith("m1174_"):
-                missing_required=(set(phai_chet)|set(doi_chung))-set(ket_mut)
-                if missing_required:
-                    print("WP1174 mutation targets/controls missing: "+json.dumps(sorted(missing_required)))
-                    that_bai_tong+=len(missing_required)
-            bo_qua_mut = [t for t in phai_chet
-                           if isinstance(ket_mut.get(t), suite.BoQua)]
-            song = [t for t in phai_chet if ket_mut.get(t) is None]
-            oan = [t for t in doi_chung if ket_mut.get(t) is not None]
-            gia = [t for t in phai_chet if suite._phan_loai_giet(ket_mut.get(t)) == "TIN_DUNG_GIA"]
-            if song:
-                print(f"  ĐỎ  đột biến {ten_mut}: ca {song} VẪN XANH ⇒ ca đó không đo gì")
-                that_bai_tong += len(song)
-            if gia:   # #822 M6
-                print(f"  ĐỎ  đột biến {ten_mut}: ca {gia} chỉ chết vì CLI SẬP ⇒ TÍN DỤNG GIẢ, không phải giết")
-                that_bai_tong += len(gia)
-            if oan:
-                print(f"  ĐỎ  đột biến {ten_mut}: giết cả ĐỐI CHỨNG KHÁC HỌ {oan} ⇒ "
-                      f"đột biến không nhắm đúng tầng nó khai")
-                that_bai_tong += len(oan)
-            if bo_qua_mut:
-                print(f"  BỎ QUA  đột biến {ten_mut}: ca {bo_qua_mut} không được tính là đã giết")
-                if ten_mut.startswith("m1174_"):
-                    that_bai_tong += len(bo_qua_mut)
-            if not song and not oan and not bo_qua_mut and not gia:
-                print(f"  ok  {ten_mut} → giết {len(phai_chet)} ca đích · "
-                      f"{len(doi_chung)} đối chứng khác họ còn sống")
+            dong, loi = cham_dot_bien(ten_mut, phai_chet, doi_chung, ket_mut, suite)
+            print(*dong, sep="\n")
+            that_bai_tong += loi
 
         # --- 4. MỖI LỚP LÁCH phải có đột biến của nó -------------------------
         #
@@ -21734,7 +21739,7 @@ MUTANTS.update({
     'mc_d1_khong_phu': ('    phu = {c: "D1" for c in MIEN_MA_D[1:]} if sai else {}', '    phu = {}', ['mdw_d1_thieu_d2']),
     'mc_thua_khong_in': ('    dong_in += [f"  MIỄN-THỪA', '    dong_in += [] and [f"  MIỄN-THỪA', ['mc_thua']),
     'mc_ma_trung_lot': ('len(set(ma)) != len(ma) or ', '', ['mc_ma_trung']),
-    'mc_tac_gia_bo': ('        dong = _dong_chu_kho(duong)\n    except ValueError:\n        return {}, False', '        dong = _doc_json(duong, RC_GATE)[0]["body"].splitlines()\n    except ValueError:\n        return {}, False', ['mc_sai_tac_gia', 'mdw_sai_tac_gia']),
+    'mc_tac_gia_bo': ('        dong = _dong_chu_kho(duong)\n    except ValueError:\n        return {}, False', '        dong = [y.strip() for p in (duong if isinstance(duong, (list, tuple)) else [duong]) for y in _doc_json(p, RC_GATE)[0]["body"].splitlines()]\n    except ValueError:\n        return {}, False', ['mc_sai_tac_gia', 'mdw_sai_tac_gia']),
     'mc_bang_bo_k6': ('        phu["K6"] = "K1"', '        phu["K6"] = "K0"', ['mc_bang_phu_thuoc']),
     'mc_mdw_khong_mien': ('    mien, sai_mien = _doc_mien_cong(getattr(a, "chu_kho_comment", None), neo, MIEN_MA_D)', '    mien, sai_mien = {}, False', ['mdw_mien_d2']),
 })
@@ -22210,7 +22215,7 @@ MUTANTS.update({
         ("chi_ham_dau", "        toi += ({x.id for x in ast.walk(ten[k]) " + "if isinstance(x, ast.Name)} & ten.keys()) - set(toi) if k != \"run\" else ()\n", "        pass\n"),
         ("noi_bang", '    8: (r"state ' + 'hỏng', '    7: (r".*",), 8: (r"state hỏng'), ("nhan_assert", "str if type(ex) is ChotDs " + "and not", "str if isinstance(ex, AssertionError) and not"),
         ("nhan_lop_con", "str if type(ex) is " + "ChotDs and not", "str if isinstance(ex, ChotDs) and not"), ("bo_chuoi", "type(ex) is ChotDs and " + "not _co_sap_do(ex)", "type(ex) is ChotDs"),
-        ("bo_nhanh", '            elif ten.startswith("ds1899' + '_"):\n', "            elif False:\n"), ("bo_boqua", '(_TinDungGia if ten.startswith("ds1899' + '_") else str)', "str"),
+        ("bo_nhanh", '            elif ten.startswith("ds1899' + '_"):\n', "            elif False:\n"), ("bo_boqua", "else _TinDungGia" + '(f"BỎ QUA không có', 'else str(f"BỎ QUA không có'),
         ("bo_dau", "            if _DS_DAU: " + "ket[ten]", "            if False: ket[ten]"), ("dau_chi_khi_do", "            if _DS_DAU: " + "ket[ten]", "            if _DS_DAU and ket.get(ten) is not None: ket[ten]"),
         ("dau_khong_xoa", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', '_DS_DAU, ([] if _DS_DAU is None else _DS_DAU) if ten.startswith("ds1899_") else None'), ("khong_tra_lai", "            _DS_DAU " + "= cu_ds\n", "            pass\n"), ("canh_moi_ho", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', "_DS_DAU, []"),
         ("doi_chung_ve_cli", "        return DOI_CHUNG_" + "KHONG_CLI\n", "        return DOI_CHUNG_DOCTRINE\n"),
@@ -22964,14 +22969,15 @@ def _k2g_mod(sc):
     m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location(f"pl2156_{time.time_ns()}", sc))
     sp.loader.exec_module(m); return m
 
-def _k2g_copy_run(x, rid=101, suite=501, **kw):
+def _k2g_copy_run(x, rid=101, suite=501, manh=True, **kw):
     import copy
-    r = copy.deepcopy(x["runs"][0]); r.update(id=rid, check_suite_id=suite, **kw); x["runs"].append(r)
+    r = copy.deepcopy(x["runs"][0]); r.update({"id": rid, "check_suite_id": suite, "status": "completed", "conclusion": "success", **kw}); x["runs"].append(r)
     for i, j in enumerate(_J834):
         x["jobs"].append({"id": rid * 10 + i, "run_id": rid, "run_attempt": 1, "name": j, "head_sha": r["head_sha"],
                           "status": "completed", "conclusion": "success", "check_run_url": f"{_API834}check-runs/{suite * 10 + i}"})
         x["cr"].append({"id": suite * 10 + i, "name": j, "head_sha": r["head_sha"], "status": "completed", "conclusion": "success",
                         "check_suite": {"id": suite}, "app": {"slug": "github-actions"}, "url": f"{_API834}check-runs/{suite * 10 + i}"})
+    if manh: x["manh"].extend(_b4_manh(r["head_sha"], run=rid, id0=rid * 100))
     return r
 
 def _k2g_chay(c, doi, rc_doi, phai="", phai2="", cam=None, them=None):
@@ -23124,7 +23130,7 @@ def _k2g_a3_duong_hop_le(c):
 def _k2g_a4_schema_runs(c):
     import copy
     for sua in (lambda r: r.pop("event"), lambda r: r.update(event=1), lambda r: r.update(head_branch=""), lambda r: r.update(created_at="2026-02-30T10:00:00Z"),
-                lambda r: r.update(head_repository="x"), lambda r: r.update(pull_requests="x"), lambda r: r["pull_requests"][0].update(number=True),
+                lambda r: r.update(head_repository="x"), lambda r: r.update(pull_requests="x"), lambda r: r.update(pull_requests=""), lambda r: r.update(pull_requests={}), lambda r: r["pull_requests"][0].update(number=True),
                 lambda r: r["pull_requests"][0].update(number=0), lambda r: r["pull_requests"][0]["base"].update(repo="x")):
         def doi(x, w, h, sua=sua):
             if h: r99 = copy.deepcopy(x["runs"][0]); r99.update(id=99, head_sha="f" * 40); sua(r99); x["runs"].append(r99)
@@ -23157,7 +23163,7 @@ def _k2g_a5_k2b_khong_nhan(c):
     for mut in (lambda r: r.update(event="workflow_dispatch"), lambda r: (r.update(head_branch="pr-khac"), r["pull_requests"][0].update(number=56, url=f"{_API834}pulls/56"))):
         def doi(x, w, h, mut=mut):
             if h:
-                x["manh"] = _b4_manh(h, ("skip",)); r = _k2g_copy_run(x); mut(r)
+                x["manh"] = _b4_manh(h, ("skip",)); r = _k2g_copy_run(x, manh=False); mut(r)
                 x["manh"].extend([{**j, "id": j["id"] + 50, "run_id": 101} for j in _b4_manh(h, (_B4_SDU,))])
                 x["chay"] = lambda sc, args, sd, env: run(sc, [*args, "--siet-g5-du"], sd, {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1"})
         _k2g_chay(c, doi, 12, "LAN_G5 che_do_thuc_chay=khac")
@@ -23221,7 +23227,10 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
     ("bo_trang_du_pr_pulls", '_trang_du(d["pulls"], "items", "--pr-lich-su pulls")', 'd["pulls"]["items"]', "a4_pr_lich_su_va_dau_vao_hong"),
     ("bo_trang_du_pr_lich_su", '_trang_du(d["events"], "items", "--pr-lich-su events")', 'd["events"]["items"]', "a4_pr_lich_su_va_dau_vao_hong"),
     ("b4_bo_loc_pr", "    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]\n    if not ung:", "    if not ung:", "a5_k2b_khong_nhan_dispatch_va_pr_khac"),
-    ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan")]})
+    ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan"),
+    ("bo_loc_event_push", 'r.get("event") != "pull_request"', 'r.get("event") not in ("pull_request", "push")', "a1_push_tren_nhanh_pr_co_prs"),
+    ("bo_loc_pr_k2", 'if pr_ctx is not None: ung = [r for r in ung if _khop_pr_run(r, nc["repo"], pr_ctx)]', "pass", "a2_hai_pr_khac_nhanh_dau"),
+    ("bo_chot_thoi_gian_pr_cu", '            if t_run < pr_ctx["pr_created_at"]: _die(RC_GATE, f"{wf}: run {run[\'id\']} tạo trước khi mở PR #{pr_ctx[\'pr\']} — {_GOI_Y_RUN_MOI}")\n            if any(t_cl >= t_run for t_cl in pr_ctx["other_closed_times"]): _die(RC_GATE, f"{wf}: run {run[\'id\']} trùng thời gian với PR khác đã đóng trên cùng nhánh — {_GOI_Y_RUN_MOI}")', "            pass", "a2_pr_cu_dong_cung_nhanh")]})
 
 # --- #2188: hai ca đăng ký cùng tên -------------------------------------------------------------------------------------------
 def _ra2188(ham, *doi):
@@ -23378,6 +23387,515 @@ MUTANTS.update({"t2188_" + t: (a, b, ["trung2188_" + ca]) for t, a, b, ca in [  
     ("tra_chuoi", 'raise SystemExit(f"ĐỎ: tên ca ' + "đăng ký", 'return (f"ĐỎ: tên ca đăng ký', "ham")]})
 MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2188_")}
 # --- hết #2188 -----------------------------------------------------------------------------------------------------------------
+
+# --- #2181: ca vắng trong kết quả đột biến, và `BoQua` không có OSError --------------------------------------------------------
+class Chot2181(AssertionError):
+    """Khẳng định của ca `cham2181_*`. Mọi ngoại lệ khác là lỗi giàn: thành `CliSapDo`, tức tín dụng giả."""
+
+
+def _doi2181(co, mong, nhan):
+    if co != mong:
+        raise Chot2181(f"{nhan}: ra {str(co)[:700]} — đòi {str(mong)[:700]}")
+
+
+def _ca2181(fn):
+    def ca(c):
+        try:
+            fn(c)
+        except (Chot2181, CliSapDo):
+            raise
+        except Exception as ex:
+            raise CliSapDo(f"giàn cham2181: {type(ex).__name__}: {ex}") from ex
+    return ca
+
+
+def _nem2181(ex, tu=None, ngam=None):
+    """Thân ca ném `ex`: có `from tu` khi `tu` khác None, hay ném trong khối except của `ngam`."""
+    def ca(_):
+        if tu is not None:
+            raise ex from tu
+        if ngam is None:
+            raise ex
+        try:
+            raise ngam
+        except type(ngam):
+            raise ex
+    return ca
+
+
+def case_cham2181_boqua(c: Ctx):
+    """`BoQua` do thân ca ném: chỉ nguyên nhân khai bằng `from` một OSError mới là bỏ qua; còn lại là tín dụng giả, ở mọi họ tên ca."""
+    global CASES
+    from unittest import mock
+
+    class Con(BoQua):
+        pass
+
+    def tat(_):
+        raise BoQua("x") from None
+    def sap():
+        ex = OSError("nền")
+        ex.__context__ = CliSapDo("sập")
+        return ex
+    if not isinstance(sap().__context__, CliSapDo):
+        raise CliSapDo("giàn cham2181: nguyên nhân mẫu mất lần sập bên dưới")
+    KHONG, SAP = "BỎ QUA không có OSError đo được: x", "BoQua: x"
+    R, A, O = RuntimeError, AssertionError, OSError   # mỗi hàng: cách dựng thân ca, lớp và (nguyên nhân, ngữ cảnh) của thứ nó ném, lý do phải ghi (None = bỏ qua thật)
+    bang = [(lambda: _nem2181(BoQua("x")), BoQua, None, None, KHONG), (lambda: tat, BoQua, None, None, KHONG), (lambda: _nem2181(Con("x")), Con, None, None, KHONG),
+            (lambda: _nem2181(BoQua("x"), R("r")), BoQua, R, None, KHONG), (lambda: _nem2181(BoQua("x"), A("a")), BoQua, A, None, KHONG),
+            (lambda: _nem2181(BoQua("x"), ngam=R("r")), BoQua, None, R, KHONG), (lambda: _nem2181(BoQua("x"), ngam=O("o")), BoQua, None, O, KHONG),
+            (lambda: _nem2181(BoQua("x"), CliSapDo("s")), BoQua, CliSapDo, None, SAP), (lambda: _nem2181(BoQua("x"), sap()), BoQua, O, None, SAP),
+            *((lambda e=e: _nem2181(BoQua("x"), e("o")), BoQua, e, None, None) for e in (O, PermissionError, FileNotFoundError))]
+    for i, (dung, *khai, _) in enumerate(bang):   # thân ca không ném đúng thứ đã khai là lỗi giàn, không phải lỗi của `chay_suite`
+        try:
+            co = dung()(None)
+        except Exception as ex:
+            co = [type(ex), *(None if x is None else type(x) for x in (ex.__cause__, ex.__context__))] if str(ex) == "x" else ex
+        if co != khai:
+            raise CliSapDo(f"giàn cham2181: kiểu ném {i} ra {co!r}, khai {[x and x.__name__ for x in khai]}")
+    ho = ("thuong", "cong_b4_x", "cong_d2b_x", "cong_c_k4v_x", "sr1985_x", "wp1174_x", "ds1899_x", "r1187_x", *sorted(WINDOWS_ONLY))
+    _doi2181(WINDOWS_ONLY, {"luong_canonical_chay_that"}, "tên ca được bỏ qua mà không cần OSError")
+    goc = CASES
+    try:
+        for i, (dung, *_, mong) in enumerate(bang):
+            for he in ("Linux", "Windows"):
+                for loc in (None, set(ho)):
+                    CASES = [(t, dung()) for t in ho]
+                    with mock.patch.object(platform, "system", lambda he=he: he):
+                        ket = chay_suite(c.script, c.tmp / f"b{i}", loc)
+                    for t in ho:
+                        co = (_phan_loai_giet(ket[t]), str(ket[t]))
+                        if co[1] not in ("None", "x", KHONG, SAP, "chỉ đo lệnh pwsh trên Windows"):
+                            raise CliSapDo(f"giàn cham2181: ca {t} ra kết cục ngoài dự kiến: {co}")
+                        doi = (("BO_QUA", "chỉ đo lệnh pwsh trên Windows") if t in WINDOWS_ONLY and he != "Windows"   # `chay_suite` tự ghi, thân ca không chạy
+                               else ("BO_QUA", "x") if mong is None else ("TIN_DUNG_GIA", mong))
+                        _doi2181(co, doi, f"kiểu ném {i}, ca {t}, nền {he}, lọc {loc is not None}")
+    finally:
+        CASES = goc
+
+
+def _mong2181(ten_mut, dich, doi_chung, ket):
+    """Bản tính riêng của `cham_dot_bien`, viết theo TỪNG ca: (các dòng báo, số lỗi)."""
+    nhom = {k: [] for k in ("vang", "song", "gia", "oan", "bo_qua")}
+    for t in dich:
+        if t not in ket:
+            nhom["vang"].append(t)
+        elif ket[t] is None:
+            nhom["song"].append(t)
+        elif type(ket[t]) in (_TinDungGia, CliSapDo):
+            nhom["gia"].append(t)
+        elif type(ket[t]) is BoQua:
+            nhom["bo_qua"].append(t)
+    for t in doi_chung:
+        if t not in ket:
+            nhom["vang"].append(t)
+        elif ket[t] is not None:
+            nhom["oan"].append(t)
+    nhom["vang"].sort()
+    mau = {"vang": "ca đích hay đối chứng KHÔNG CÓ trong kết quả: {}", "song": "ca {} VẪN XANH ⇒ ca đó không đo gì",
+           "gia": "ca {} là TÍN DỤNG GIẢ, không phải giết: " + str([str(ket[t]) for t in nhom["gia"]]).replace("{", "{{").replace("}", "}}"),
+           "oan": "giết cả ĐỐI CHỨNG KHÁC HỌ {} ⇒ đột biến không nhắm đúng tầng nó khai"}
+    dong = [f"  ĐỎ  đột biến {ten_mut}: " + mau[k].format(nhom[k]) for k in mau if nhom[k]]
+    if nhom["bo_qua"]:
+        dong.append(f"  BỎ QUA  đột biến {ten_mut}: ca {nhom['bo_qua']} không được tính là đã giết")
+    loi = sum(len(v) for k, v in nhom.items() if k != "bo_qua" or ten_mut.startswith("m1174_"))
+    return dong or [f"  ok  {ten_mut} → giết {len(dich)} ca đích · {len(doi_chung)} đối chứng khác họ còn sống"], loi
+
+
+def case_cham2181_cham(c: Ctx):
+    """`cham_dot_bien` trên mọi tổ hợp của bảy trạng thái (tới hai đích hai đối chứng, và ba đích), của ba trạng thái (tới ba và ba)."""
+    import itertools
+    VANG, suite = object(), _toi2181(_phan_loai_giet=lambda v: "GIET")   # bộ phân hạng của module đột biến có hỏng cũng không được tin
+    het = (VANG, None, "Chot: x", _TinDungGia("vì {sao}"), CliSapDo("sập"), BoQua("o"), AssertionError("x"))
+    gon = (VANG, None, "Chot: x")
+    for so_dich, so_dc, tt in [(d, k, het) for d in (1, 2) for k in (0, 1, 2)] + [(3, 0, het), (1, 3, gon), (2, 3, gon), (3, 1, gon), (3, 2, gon), (3, 3, gon)]:
+        dich, dc = [f"d{9 - i}" for i in range(so_dich)], tuple(f"c{9 - i}" for i in range(so_dc))   # tên ngược thứ tự chữ cái
+        for gia_tri in itertools.product(tt, repeat=so_dich + so_dc):
+            ket = {t: v for t, v in zip((*dich, *dc), gia_tri) if v is not VANG}
+            for ten_mut in ("dot", "m1174_dot", "r1187_dot"):
+                _doi2181(cham_dot_bien(ten_mut, dich, dc, ket, suite), _mong2181(ten_mut, dich, dc, ket),
+                         f"{ten_mut} đích {dich} đối chứng {dc} kết quả {ket}")
+
+
+def _toi2181(**doi):
+    """Module này dưới dạng một đối tượng; bản đột biến của harness không nằm trong `sys.modules`."""
+    import types
+    return types.SimpleNamespace(**{**globals(), **doi})
+
+
+def _so2181(xanh, do, dau=None):
+    """Sổ gồm toàn ca giả: `xanh` không làm gì, `do` ném `Chot2181` (chỉ khi `dau` có trong sản phẩm được giao, nếu có khai `dau`)."""
+    def do_(c):
+        if dau is None or dau in c.script.read_text(encoding="utf-8"):
+            raise Chot2181("đỏ có chủ đích")
+    return [*((t, lambda _: None) for t in xanh), *((t, do_) for t in do)]
+
+
+def case_cham2181_dau_cuoi(c: Ctx):
+    """`_legacy_main` thật, một lượt gồm đột biến của tệp này lẫn của sản phẩm: ca đích hay đối chứng mất khỏi sổ mà lượt đột biến nạp.
+    Mọi ca bên trong là ca giả. Dòng nào không phải `ok` hay ca vắng thì tính là lỗi giàn, không phải `Chot2181`."""
+    import contextlib, io
+    from unittest import mock
+    dich, dc = "dich_2181", DOI_CHUNG_DOCTRINE
+    cuoi = '\nif __name__ == "__main__":\n    sys.exit(' + "main())\n"
+    khong_dc = ("def _doi_chung_khac_ho(phai_chet) -> " + "tuple:\n", "def _doi_chung_khac_ho(phai_chet) -> tuple:\n    return ()\n")
+    r1187, m1174 = tuple(_controls1187("r1187_x", [dich])), tuple(_controls1174("m1174_x", [dich]))
+    _doi2181([len(set(x)) for x in (dc, DOI_CHUNG_MAY_TRANG_THAI, DOI_CHUNG_KHONG_CLI, r1187, m1174)], [3, 3, 3, 5, 2], "số đối chứng của từng họ đột biến")
+    sp_tim, sp_thay, _ = MUTANTS["bien_nhan_sha256_khong_nhan_40_la_oid_day_du"]
+    kho = CANONICAL.read_text(encoding="utf-8")
+    if kho.count(sp_tim) != 1 or sp_thay in kho:
+        raise CliSapDo("giàn cham2181: đột biến sản phẩm mượn không còn khớp đúng một chỗ")
+    sp, them = "bien_nhan_", {"r1187_x": r1187, "m1174_x": m1174}
+    bang = {"t2181_lanh": ([dich], []), "t2181_tu_khai_khong_doi_chung": ([dich], []), "t2181_mat_mot_doi_chung": ([dich], [dc[1]]),   # tên: (ca đích, ca phải bị nêu là vắng)
+            "t2181_mat_het": ([dich], [dich, *dc]), "t2181_mat_mot_trong_hai_dich": ([dich, "dich_hai"], ["dich_hai"]),
+            "r1187_x": ([dich], r1187), "m1174_x": ([dich], m1174), sp + "lanh": ([dich], []), sp + "thieu_dich": ([dich, "ca_khong_dang_ky"], ["ca_khong_dang_ky"])}
+    mut, mong = {}, []
+    for k, (d, v) in bang.items():
+        doi_chung = (*dc, *them.get(k, ()))
+        so = [[t for t in ds if t not in v] for ds in (doi_chung, d)]
+        sua = [(cuoi, f"\nCASES = _so2181(*{so!r})\n" + cuoi), *([khong_dc] if "tu_khai" in k else [])]
+        mut[k] = (sp_tim, sp_thay, d) if k.startswith(sp) else (*zip(*sua), d)
+        mong.append(f"  ĐỎ  đột biến {k}: ca đích hay đối chứng KHÔNG CÓ trong kết quả: {sorted(v)}" if v else
+                    f"  ok  {k} → giết {len(d)} ca đích · {len(doi_chung)} đối chứng khác họ còn sống")
+    gia = dict(CASES=_so2181([*dc, "nen_gia"], [dich], sp_thay), MUTANTS=mut, MUTANTS_NHAM_TEST=frozenset(k for k in bang if not k.startswith(sp)),
+               LOP_LACH=[], LOP_BAT_OAN=[], ANH_XA_LOP_BAT_OAN={}, _WP1174_MAIN_REQUIRED=set())
+    ra, them_ten = io.StringIO(), __name__ not in sys.modules
+    try:
+        with mock.patch.dict(globals(), gia), contextlib.redirect_stdout(ra):
+            if them_ten:
+                sys.modules[__name__] = _toi2181()
+            rc = _legacy_main()
+            so_loi = globals()["_WP1174_LEGACY_FAILURE_COUNT"]
+    finally:
+        if them_ten:
+            sys.modules.pop(__name__, None)
+    ra = ra.getvalue().splitlines()
+    dong = [d for d in ra if any(f" {k}" in d for k in bang)]
+    nen = "nền: 5/5 đạt · BỎ QUA: 0"
+    la = [d for d in ra if (d.startswith("nền: ") and d != nen) or ((d in dong or d.startswith("  ĐỎ  ")) and not d.startswith("  ok  ")
+                                                                      and ("KHÔNG CÓ trong kết quả" not in d or "_lanh: " in d))]
+    if la or nen not in ra:   # nêu dòng lạ đầu tiên, để mỗi kiểu hỏng giàn ra một lý do riêng
+        raise CliSapDo(f"giàn cham2181: dòng ngoài dự kiến: {(la or ['không có dòng nền'])[0].strip()}")
+    _doi2181((rc, so_loi, dong), (1, sum(len(v) for _, v in bang.values()), mong), "một lượt đủ hai loại đột biến")
+
+
+def case_cham2181_root_khong_tha(c: Ctx):
+    """Ca `bien_nhan_sha256_root_xuong_dong_dem_MOT` chỉ được ĐẠT, hay bỏ qua vì một OSError có thật. Nó hỏng vì lý do khác thì đó
+    không phải khẳng định của ca này."""
+    ten = "bien_nhan_sha256_root_xuong_dong_dem_MOT"
+    v = chay_suite(c.script, c.tmp / "kt", {ten})[ten]
+    if type(v) is _TinDungGia and v.startswith("BỎ QUA không có OSError"):
+        raise Chot2181(f"{ten} tự tha: {v}")
+    if _phan_loai_giet(v) not in ("SONG", "BO_QUA"):
+        raise CliSapDo(f"ca lồng hỏng vì lý do khác: {v!r}")
+
+
+def case_cham2181_khoa(c: Ctx):
+    """Khoá nguyên văn bốn hàm quyết định một đột biến được tính là gì: không bộ thử nào liệt kê hết mọi điều kiện có thể thêm vào."""
+    import ast
+    nguon = Path(__file__).read_text(encoding="utf-8")
+    cay = ast.parse(nguon)
+    nut = list(ast.walk(cay))
+    BAM = {"chay_suite": "54b7c7953f95d4ee5a29b7ae086ede7b168ff18634d15a00455622038c3ea264", "_phan_loai_giet": "6cfad3a8b5f29b24ec3b9a3b7b80a8062f0f6fd0b7be9fd3b68d27a5aefef752", "cham_dot_bien": "d8e71610189cf57787acef9978abef3a30c268b1cd2e8c81f732922cf7355851", "_legacy_main": "15e0f67bba43e86d52ea232f22acca40577f63bd02463ceb776adde80fa6aeaf"}
+    ham = [n for n in nut if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name in BAM]
+    gan = [n.lineno for n in nut if (isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)) and n.id in BAM)
+           or (isinstance(n, ast.alias) and (n.asname or n.name) in BAM)]
+    _doi2181((sorted(n.name for n in ham), [n.name for n in ham if n not in cay.body or n.decorator_list], gan), (sorted(BAM), [], []),
+             "mỗi hàm khoá phải có đúng một định nghĩa ở mức module, không decorator, không bị gán lại")
+    _doi2181({n.name: hashlib.sha256(ast.get_source_segment(nguon, n).encode()).hexdigest() for n in ham}, BAM, "hàm khoá đã đổi; soát rằng ca "
+             "vắng vẫn đỏ và nêu tên, `BoQua` không có OSError vẫn là tín dụng giả, đối chứng vẫn lấy từ harness gốc, rồi mới sửa băm này")
+
+
+CASES += [(k[5:], _ca2181(f)) for k, f in list(globals().items()) if k.startswith("case_cham2181_")]
+MUTANTS.update({"t2181_" + t: (a, b, ["cham2181_" + ca]) for t, a, b, ca in [   # mỏ neo ghép bằng dấu cộng để không tự khớp
+    ("boqua_ve_str", "else _TinDungGia" + '(f"BỎ QUA không có', 'else str(f"BỎ QUA không có', "boqua"),
+    ("boqua_chi_ds", "else _TinDungGia" + '(f"BỎ QUA không có', 'else (_TinDungGia if ten.startswith("ds1899_") else str)(f"BỎ QUA không có', "boqua"),
+    ("boqua_moi_nguon", "ex if isinstance(ex.__cause__, " + "OSError) else", "ex if ex.__cause__ else", "boqua"),
+    ("boqua_ngu_canh", "ex if isinstance(ex.__cause__, " + "OSError) else", "ex if isinstance(ex.__cause__ or ex.__context__, OSError) else", "boqua"),
+    ("vang_bo_dich", "vang = sorted({*phai_chet, " + "*doi_chung}", "vang = sorted({*doi_chung}", "cham"),
+    ("vang_bo_doi_chung", "vang = sorted({*phai_chet, " + "*doi_chung}", "vang = sorted({*phai_chet}", "cham"),
+    ("vang_chi_m1174", "    if " + "vang:\n", '    if vang and ten_mut.startswith("m1174_"):\n', "cham"),
+    ("vang_khong_dem", "return dong, len(vang) " + "+ len(song)", "return dong, len(song)", "cham"),
+    ("vang_cat_danh_sach", "trong kết quả: " + "{vang}", "trong kết quả: {vang[:2]}", "cham"),
+    ("gia_khong_dem", " + len(gia) " + "+ len(oan)", " + len(oan)", "cham"),
+    ("doi_chung_tu_dot_bien", "            doi_chung = _doi_chung" + "_khac_ho(phai_chet)", "            doi_chung = suite._doi_chung_khac_ho(phai_chet)", "dau_cuoi"),
+    ("bo_so_loi", "            that_bai_tong " + "+= loi\n", "            that_bai_tong += loi if not dot_bien_test else 0\n", "dau_cuoi"),
+    ("bo_dong_bao", "            print(*dong, " + 'sep="\\n")\n', "", "dau_cuoi"),
+    ("phan_hang_tu_dot_bien", "    hang = type(_phan_loai_giet)(" + "_phan_loai_giet.__code__, vars(suite))", "    hang = suite._phan_loai_giet", "cham"),
+    ("vang_nhieu_dich", "    if " + "vang:\n", "    if vang and (len(phai_chet) < 3 or not doi_chung):\n", "cham"),
+    ("khoa_dieu_kien_hiem", "    if " + "vang:\n", '    if vang and os.environ.get("TERM") != "x2181":\n', "khoa"),
+    ("khoa_gan_lai", "\ndef _legacy_main" + "() -> int:\n", "\n_phan_loai_giet = _phan_loai_giet\n\n\ndef _legacy_main() -> int:\n", "khoa")]})
+MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2181_")}
+# --- hết #2181 -----------------------------------------------------------------------------------------------------------------
+
+# --- #2192 (wp2192 r1): lặp `--chu-kho-comment` ở `kiem-merge` và `kiem-dong-wp` -----------------------------------------------
+def _controls2192(name, targets):
+    if not name.startswith("m2192_"):
+        return ()
+    pairs = {
+        "m2192_km_bo_append": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_mdw_bo_append": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_chi_doc_dau": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_chi_kiem_tac_gia_dau": ("wp2192_km_ba_comment_ket_hop",),
+        "m2192_bo_qua_comment_sai_tac_gia": ("wp2192_km_ba_comment_ket_hop",),
+        "m2192_mien_cong_ghi_de_mau_thuan": ("wp2192_km_hai_comment_tach_mien",),
+        "m2192_mien_cong_chan_ca_luy_dang": ("wp2192_km_hai_comment_tach_mien",),
+        "m2192_mien_p3_khu_trung": ("wp2192_km_ba_comment_ket_hop",),
+    }
+    return tuple(t for t in pairs.get(name, ()) if t not in targets)
+
+
+def _p2192_err(e_bytes: bytes):
+    txt = e_bytes.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    thieu, mien, mien_thua, sai = set(), set(), set(), False
+    for ln in txt.splitlines():
+        if ln == "  THIẾU  MIỄN: dòng mien_cong sai cú pháp":
+            sai = True
+            continue
+        if (m := re.match(r"^  THIẾU  ([A-Z][0-9]+[a-z]?)(?:[\s:]|$)", ln)):
+            thieu.add(m.group(1))
+        elif (m := re.match(r"^  MIỄN  ([A-Z][0-9]+[a-z]?)(?:[\s:]|$)", ln)):
+            mien.add(m.group(1))
+        elif (m := re.match(r"^  MIỄN-THỪA  ([A-Z][0-9]+[a-z]?)$", ln)):
+            mien_thua.add(m.group(1))
+    return thieu, mien, mien_thua, sai, txt
+
+
+def _p2192_assert(res, rc_doi, thieu_doi, mien_doi, thua_doi=None, sai_doi=False, khong_do=False):
+    rc, o, e = res
+    if _co_banner(o) or _co_banner(e):
+        raise CliSapDo(f"wp2192 SẬP: rc={rc}; err={_txt(e)[-300:]!r}")
+    thieu, mien, thua, sai, txt = _p2192_err(e)
+    thua_doi = set() if thua_doi is None else set(thua_doi)
+    if rc != rc_doi or thieu != set(thieu_doi) or mien != set(mien_doi) or thua != thua_doi or sai is not sai_doi:
+        raise AssertionError(f"wp2192 lệch: got rc={rc} T={sorted(thieu)} M={sorted(mien)} MT={sorted(thua)} sai={sai}; "
+                             f"want rc={rc_doi} T={sorted(thieu_doi)} M={sorted(mien_doi)} MT={sorted(thua_doi)} sai={sai_doi}; err={txt[-400:]!r}")
+    if khong_do and "KHÔNG ĐO ĐƯỢC:" not in txt:
+        raise AssertionError(f"wp2192 thiếu KHÔNG ĐO ĐƯỢC: err={txt[-300:]!r}")
+    if "Traceback" in txt:
+        raise AssertionError(f"wp2192 có Traceback: err={txt[-300:]!r}")
+
+
+def _p2192_km(c: Ctx, cmts, them=None, extra_doi=None):
+    def doi(x, w, h):
+        if extra_doi:
+            extra_doi(x, w, h)
+        if not h:
+            return
+        x["cmt"] = None
+        ps = []
+        for i, item in enumerate(cmts):
+            if isinstance(item, tuple) and item[0] == "__RAW__":
+                p = Path(w).parent / f"wp2192_c_{i}.json"
+                p.write_text(item[1], encoding="utf-8", newline="\n")
+                ps.append(str(p))
+            elif isinstance(item, tuple) and item[0] == "__MISSING__":
+                ps.append(str(Path(w).parent / f"wp2192_missing_{i}.json"))
+            elif isinstance(item, tuple) and item[0] == "__EMPTY__":
+                ps.append("")
+            else:
+                login, body = item
+                p = Path(w).parent / f"wp2192_c_{i}.json"
+                b = body.replace("<H>", h).replace("<H7>", h[:7]).replace("--", "\u2014")
+                p.write_text(json.dumps({"user": {"login": login}, "body": b}), encoding="utf-8", newline="\n")
+                ps.append(str(p))
+        def chay(script, args, sd, env):
+            a2 = list(args)
+            for p in ps:
+                a2.extend(["--chu-kho-comment", p])
+            return run(script, a2, sd, {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1", **(env or {})})
+        x["chay"] = chay
+    return _c1106(c, them=them, doi=doi)
+
+
+def _p2192_mdw(c: Ctx, cmts, do=None):
+    import yaml
+    x = _d1106_kho(c)
+    m = x["bb"]["merge_commit"]
+    bb, ls = json.loads(json.dumps(x["bb"])), dict(x["ls"])
+    if do:
+        do(bb, ls)
+    (x["goc"] / "bb.yaml").write_text(yaml.safe_dump(bb, allow_unicode=True), encoding="utf-8", newline="\n")
+    (x["goc"] / "ls.yaml").write_text(yaml.safe_dump(ls), encoding="utf-8", newline="\n")
+    args = ["kiem-dong-wp", "--root", x["w"], "--bien-ban", x["goc"] / "bb.yaml", "--lease", x["goc"] / "ls.yaml"]
+    for i, item in enumerate(cmts):
+        if isinstance(item, tuple) and item[0] == "__RAW__":
+            p = x["goc"] / f"wp2192_c_{i}.json"
+            p.write_text(item[1], encoding="utf-8", newline="\n")
+            args.extend(["--chu-kho-comment", p])
+        elif isinstance(item, tuple) and item[0] == "__MISSING__":
+            args.extend(["--chu-kho-comment", x["goc"] / f"wp2192_missing_{i}.json"])
+        else:
+            login, body = item
+            p = x["goc"] / f"wp2192_c_{i}.json"
+            b = body.replace("<M>", m).replace("<M7>", m[:7]).replace("--", "\u2014")
+            p.write_text(json.dumps({"user": {"login": login}, "body": b}), encoding="utf-8", newline="\n")
+            args.extend(["--chu-kho-comment", p])
+    return run(c.script, args, c.sd())
+
+
+def _p2192_d2(bb, ls):
+    bb["ci_master"]["conclusion"] = "failure"
+
+
+def _p2192_d2_d2b(bb, ls):
+    _p2192_d2(bb, ls)
+    bb["gate_output_nguon"] = {"oid": "0" * 40, "tep": "missing.txt"}
+
+
+def _p2192_d2_d2b_d4(bb, ls):
+    _p2192_d2_d2b(bb, ls)
+    ls["lease_until"] = "2099-01-01T00:00:00Z"
+
+
+def case_wp2192_mot_comment_tuong_thich(c: Ctx):
+    spec = importlib.util.spec_from_file_location("_wp2192_pl", c.script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    p = c.tmp / "wp2192_single.json"
+    p.write_text(json.dumps({"user": {"login": "ducthangho"}, "body": "a\n b \n"}), encoding="utf-8", newline="\n")
+    if mod._dong_chu_kho(str(p)) != ["a", "b"] or mod._dong_chu_kho(p) != ["a", "b"] or mod._dong_chu_kho("") != []:
+        raise AssertionError("wp2192: _dong_chu_kho không tương thích đường dẫn đơn")
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok")], them=_DEV), 0, set(), {"K6"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok")], do=_p2192_d2), 0, set(), {"D2"})
+
+
+def case_wp2192_km_hai_comment_tach_mien(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["runs"], x["ddr"] = [], None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6,K7 -- ly do 1"), ("ducthangho", "mien_cong: <H> K2,K2b -- ly do 2")],
+                            them=_DEV, extra_doi=red), 0, set(), {"K2", "K2b", "K6", "K7"})
+
+
+def case_wp2192_km_ba_comment_ket_hop(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["p3off"], x["runs"], x["ddr"] = ["p1"], [], None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_p3: <H> p1"), ("ducthangho", "windows: <H> mien"),
+                                ("ducthangho", "full_mutant_audit: <H> mien\nmien_cong: <H> K2,K2b -- ly do")],
+                            them=_DEV, extra_doi=red), 0, set(), {"K2", "K2b"})
+
+
+def case_wp2192_mdw_hai_va_ba_comment_tach_d2_d2b(c: Ctx):
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1")], do=_p2192_d2_d2b), 12, {"D2b"}, {"D2"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1"), ("ducthangho", "mien_cong: <M> D2b -- ly do 2")],
+                             do=_p2192_d2_d2b), 0, set(), {"D2", "D2b"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1"), ("ducthangho", "mien_cong: <M> D2b -- ly do 2"),
+                                 ("ducthangho", "mien_cong: <M> D4 -- ly do 3")], do=_p2192_d2_d2b_d4), 0, set(), {"D2", "D2b", "D4"})
+
+
+def case_wp2192_sai_tac_gia_ba_vi_tri(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["ddr"] = None
+    ok1, ok2, bad = ("ducthangho", "mien_cong: <H> K6 -- ok"), ("ducthangho", "mien_cong: <H> K7 -- ok"), ("nguoi-la", "mien_cong: <H> K2b -- x")
+    for perm in ([bad, ok1, ok2], [ok1, bad, ok2], [ok1, ok2, bad]):
+        _p2192_assert(_p2192_km(c, perm, them=_DEV, extra_doi=red), 12, {"K5", "K6", "K7"}, set())
+    d1, d2, db = ("ducthangho", "mien_cong: <M> D2 -- ok"), ("ducthangho", "mien_cong: <M> D2b -- ok"), ("nguoi-la", "mien_cong: <M> D4 -- x")
+    for perm in ([db, d1, d2], [d1, db, d2], [d1, d2, db]):
+        _p2192_assert(_p2192_mdw(c, perm, do=_p2192_d2_d2b), 12, {"D2", "D2b"}, set())
+
+
+def case_wp2192_sha_rut_gon_o_comment_sau(c: Ctx):
+    def red7(x, w, h):
+        if h:
+            x["ddr"] = None
+    def red5(x, w, h):
+        if h:
+            x["p3off"] = ["p1"]
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("ducthangho", "mien_cong: <H7> K7 -- ok")],
+                            them=_DEV, extra_doi=red7), 12, {"K6", "K7"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("ducthangho", "mien_cong: <M7> D2b -- ok")],
+                             do=_p2192_d2_d2b), 12, {"D2", "D2b"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> mien"), ("ducthangho", "full_mutant_audit: <H7> mien")],
+                            them=_DEV, extra_doi=red7), 12, {"K7"}, set())
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> mien"), ("ducthangho", "mien_p3: <H7> p1")],
+                            them=_DEV, extra_doi=red5), 12, {"K5"}, set())
+
+
+def case_wp2192_json_hong_o_comment_sau(c: Ctx):
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("__RAW__", "{bad")], them=_DEV), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("__MISSING__", "")], them=_DEV), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("__RAW__", "{bad")], do=_p2192_d2_d2b), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("__MISSING__", "")], do=_p2192_d2_d2b), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_km(c, [("__EMPTY__", "")], them=_DEV), 12, {"K5", "K6"}, set())
+
+
+def case_wp2192_mot_comment_mau_thuan(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["ddr"] = None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A\nmien_cong: <H> K6 -- ly do B")],
+                            them=_DEV, extra_doi=red), 12, {"K6", "K7"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6,K7 -- ly do A\nmien_cong: <H> K6 -- ly do B")],
+                            them=_DEV, extra_doi=red), 12, {"K6", "K7"}, set(), sai_doi=True)
+
+
+def case_wp2192_mien_cong_mau_thuan_va_luy_dang(c: Ctx):
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A"), ("ducthangho", "mien_cong: <H> K6 -- ly do B")],
+                            them=_DEV), 12, {"K6"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do A"), ("ducthangho", "mien_cong: <M> D2 -- ly do B")],
+                             do=_p2192_d2), 12, {"D2"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A"), ("ducthangho", "mien_cong: <H> K6 --   ly do A  ")],
+                            them=_DEV), 0, set(), {"K6"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do A"), ("ducthangho", "mien_cong: <M> D2 --   ly do A  ")],
+                             do=_p2192_d2), 0, set(), {"D2"})
+
+
+def case_wp2192_mien_p3_khong_khu_trung_va_k6_mau_thuan(c: Ctx):
+    def red5(x, w, h):
+        if h:
+            x["p3off"] = ["p1"]
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_p3: <H> p1"), ("ducthangho", "mien_p3: <H> p1")], extra_doi=red5), 12, {"K5"}, set())
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> required"), ("ducthangho", "windows: <H> not_required")],
+                            them={"data/x.txt": "1\n"}), 12, {"K6"}, set())
+
+
+CASES += [(k[5:], f) for k, f in list(globals().items()) if k.startswith("case_wp2192_")]
+MUTANTS.update({
+    "m2192_km_bo_append": (
+        '    q.add_argument("--chu-kho-comment", action="append", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")',
+        '    q.add_argument("--chu-kho-comment", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")',
+        ["wp2192_km_hai_comment_tach_mien"],
+    ),
+    "m2192_mdw_bo_append": (
+        '    q.add_argument("--chu-kho-comment", action="append", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")',
+        '    q.add_argument("--chu-kho-comment", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")',
+        ["wp2192_mdw_hai_va_ba_comment_tach_d2_d2b"],
+    ),
+    "m2192_chi_doc_dau": (
+        "    for idx_ck, p in enumerate(ds_ck):",
+        "    for idx_ck, p in enumerate(ds_ck[:1]):",
+        ["wp2192_km_hai_comment_tach_mien", "wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_chi_kiem_tac_gia_dau": (
+        '        if not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str:',
+        '        if idx_ck == 0 and (not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str):',
+        ["wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_bo_qua_comment_sai_tac_gia": (
+        '            raise ValueError(f"comment không phải của chủ kho {CHU_KHO}")',
+        "            continue",
+        ["wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_mien_cong_ghi_de_mau_thuan": (
+        "                if c in mien and mien[c] != ly_do:\n                    return ({}, True)",
+        "                if False:\n                    return ({}, True)",
+        ["wp2192_mien_cong_mau_thuan_va_luy_dang", "wp2192_mot_comment_mau_thuan"],
+    ),
+    "m2192_mien_cong_chan_ca_luy_dang": (
+        "                if c in mien and mien[c] != ly_do:\n                    return ({}, True)",
+        "                if c in mien:\n                    return ({}, True)",
+        ["wp2192_mien_cong_mau_thuan_va_luy_dang"],
+    ),
+    "m2192_mien_p3_khu_trung": (
+        '        mien = [m[1] for x in _dong_chu_kho(a.chu_kho_comment) for m in [re.fullmatch(rf"mien_p3: {h} (\\S+)", x)] if m]',
+        '        mien = list(dict.fromkeys(m[1] for x in _dong_chu_kho(a.chu_kho_comment) for m in [re.fullmatch(rf"mien_p3: {h} (\\S+)", x)] if m))',
+        ["wp2192_mien_p3_khong_khu_trung_va_k6_mau_thuan"],
+    ),
+})
+# --- hết #2192 -----------------------------------------------------------------------------------------------------------------
 
 if __name__ == "__main__":
     sys.exit(main())

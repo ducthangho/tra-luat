@@ -24,7 +24,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from functools import partial
+from functools import cache, partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
@@ -284,9 +284,9 @@ def run_within(limit, args, **kw):
     return subprocess.CompletedProcess(args, p.wait(limit), "".join(out))
 
 
-def clean_env(home: Path) -> dict[str, str]:
-    env = {k: v for k, v in os.environ.items()
-           if not k.upper().startswith("DKMT_") and k.upper() != "TL_MASTER_KEY"}
+def clean_env(home: Path, src=None) -> dict[str, str]:
+    env = {k: v for k, v in (os.environ if src is None else src).items()
+           if not k.upper().startswith(("DKMT_", "PYTHON", "NODE_OPTIONS")) and k.upper() != "TL_MASTER_KEY"}
     env.update(HOME=str(home), USERPROFILE=str(home), DKMT_DISABLE_CLOUD_CREDS="1", PYTHONUTF8="1")
     return env
 
@@ -317,15 +317,17 @@ def run_case(router, tmp, *, rc=0, here=None, relay=None, third=None, dead=False
             "devices": {"ME": {"name": name, "url": url or f"http://127.0.0.1:{relay.port}", "token": "relay-token",
                                "localSecret": "r" * 40, "tunnelId": "abc.asse"}}})
         e.update(env or {})
-        p = subprocess.run(router + command, env=e, input=stdin, capture_output=True, text=True,
-                           encoding="utf-8", timeout=60)
-        out = p.stdout + p.stderr
+        p = subprocess.run(router + command, env=e, input=stdin.encode("utf-8") if isinstance(stdin, str) else stdin,
+                           capture_output=True, timeout=60)
+        stdout, stderr = p.stdout.decode("utf-8").replace("\r\n", "\n"), p.stderr.decode("utf-8").replace("\r\n", "\n")
+        out = stdout + stderr
         assert rc is None or p.returncode == rc, f"exit code {p.returncode}, expected {rc}: {out}"
         assert not any(c in out for c in CREDENTIALS), f"a credential was printed: {out}"
         stray = [{k: v for k, v in q.items() if k not in ("authorization", "x-tunnel-authorization", "x-dkmt-secret")} for q in third.seen]
         assert may_fall_back or not third.seen, f"the fallback service was asked: {stray}, relay ran {relay.ran}: {out}"
         mints = len(minted.read_text().splitlines()) if minted.exists() else 0
-        return SimpleNamespace(out=out, stdout=p.stdout, stderr=p.stderr, here=here, relay=relay, third=third, mints=mints)
+        return SimpleNamespace(out=out, stdout=stdout, stderr=stderr, raw_out=p.stdout, raw_err=p.stderr,
+                               here=here, relay=relay, third=third, mints=mints)
     finally:
         for host in (relay, third, here):
             host.close()
@@ -558,7 +560,7 @@ def router_cases(router, tmp):
     return cases
 
 
-REFUSALS = ("HASH_MISMATCH", "BUSY", "STUCK_WRITE", "BACKUP_FAILED", "WRITE_TIMEOUT", "BAD_PATH", "DRAINING")
+REFUSALS = ("HASH_MISMATCH", "BUSY", "STUCK_WRITE", "BACKUP_FAILED", "WRITE_TIMEOUT", "WRITE_FAILED", "BAD_PATH", "DRAINING")
 GUARD_ARGS = {"path": "t", "content": "x", "expected_sha256": "ab" * 32, "want_sha256": True}
 NO_GUARD = "không có khóa"
 SILENT, CUT = "silent", "cut"
@@ -777,6 +779,12 @@ def far_cases(router, tmp, kind):
     return {f"far:{n}": f for n, f in cases.items()}
 
 
+def check_cli_refusal(raw_out: bytes, raw_err: bytes, want: str) -> None:
+    out_b, err_b = raw_out.replace(b"\r\n", b"\n"), raw_err.replace(b"\r\n", b"\n")
+    assert b"\r" not in out_b and b"\r" not in err_b, (raw_out, raw_err)
+    assert out_b == (want + "\n").encode("utf-8") and err_b == b"[MCP isError]\n", (raw_out, raw_err)
+
+
 def guard_cases(router, tmp, kind):
     """What the host's file guard says reaches the caller, and never becomes a write without it."""
     run = partial(run_case, router, tmp, name="OTHER-PC")
@@ -788,17 +796,27 @@ def guard_cases(router, tmp, kind):
         result = {"content": [{"type": "text", "text": text}], "_dkmt": meta}
         return Host(pc="OTHER-PC", result={**result, "isError": True} if "refused" in meta else result)
 
+    def check_relay(rv):
+        assert rv.relay.ran == ["write_file"] and rv.relay.args[0]["expected_sha256"] == "ab" * 32, (rv.relay.ran, rv.relay.args)
+
     def refusal(code):
-        text = f"DKMT_REFUSED {code}: x"
-        if kind != "cli":
-            r = run(relay=host(text, refused=code), stdin=line, command=[])
-            assert json.loads(r.stdout)["result"]["isError"] is True and text in r.stdout, r.out
-        else:
-            r = run(relay=host(text, refused=code), command=write, rc=1)
-            assert text in r.stdout and r.relay.ran == ["write_file"], r.out
-            r = run(relay=host(text, refused=code), command=write + ["--json"])
-            assert json.loads(r.stdout)["ok"] is False, r.out
-        assert r.relay.ran == ["write_file"] and r.relay.args[0]["expected_sha256"] == "ab" * 32, r.relay.args
+        for text in (f"DKMT_REFUSED {code}: chưa ghi gì — dòng 1\ndòng 2", f"DKMT_REFUSED {code}"):
+            if kind != "cli":
+                r = run(relay=host(text, refused=code), stdin=line, command=[])
+                env = json.loads(r.stdout)
+                res = env["result"]
+                assert env.get("jsonrpc") == "2.0" and env.get("id") == 7 and "ok" not in env, r.out
+                assert res.get("isError") is True and res.get("_dkmt", {}).get("refused") == code and res["content"][0]["text"] == text, r.out
+            else:
+                r = run(relay=host(text, refused=code), command=write, rc=1)
+                check_cli_refusal(r.raw_out, r.raw_err, text)
+                check_relay(r)
+                r = run(relay=host(text, refused=code), command=write + ["--json"])
+                obj = json.loads(r.stdout)
+                res = obj["result"]
+                assert obj.get("ok") is False and res.get("isError") is True and res.get("_dkmt", {}).get("refused") == code, r.out
+                assert res["content"][0]["text"] == text, r.out
+            check_relay(r)
 
     def hash_and_warnings():
         if kind != "cli":
@@ -1220,6 +1238,40 @@ def hostd_cases(hostd: str, router: str, tmp: Path):
             r.run("stop")
             assert r.children_gone(), "the host did not take the secret of the stop"
 
+    def an_emptied_secret_is_replaced():
+        """A2: consistent --state-path rotation, export-client-entry, and DKMT_<ALIAS>_SECRET precedence over JSON."""
+        with Rig() as r:
+            decoy_dir = r.home / ".dkmt"
+            decoy_dir.mkdir(exist_ok=True)
+            decoy = decoy_dir / "dkmt-host-state.json"
+            decoy_bytes = b'{"port": 1, "localSecret": "untouched-default-state-file-0000000000"}\n'
+            decoy.write_bytes(decoy_bytes)
+            r.run("stop")
+            old = dict(r.old)
+            r.state.write_text(json.dumps({**old, "localSecret": ""}), encoding="utf-8")
+            r.run("start", "--transport-mode", "direct", "--public-url", "https://x.example", "--alias", "ME",
+                  "--port", str(old["port"]), "--dc-entry", str(r.dc))
+            r.old = json.loads(r.state.read_text(encoding="utf-8"))
+            assert decoy.read_bytes() == decoy_bytes, "default state file was touched despite --state-path"
+            assert re.fullmatch("[0-9a-f]{64}", r.old["localSecret"]) and r.old["localSecret"] != old["localSecret"]
+            assert {**r.old, "localSecret": 0, "mcpPid": 0} == {**old, "localSecret": 0, "mcpPid": 0}, r.old
+            (r.home / "second").write_text(json.dumps(r.old), encoding="utf-8")
+            assert r.post("/mcp", {"id": 1}, secret=old["localSecret"])[0] == 401 and r.works()
+            exported = json.loads(r.run("export-client-entry", "--alias", "ME", "--include-secret"))
+            assert exported["localSecret"] == r.old["localSecret"] and exported["transportMode"] == "direct"
+            tunnels_file = r.home / "client-tunnels.json"
+            tunnels_file.write_text(json.dumps({"devices": {"ME": {**exported, "url": f"http://127.0.0.1:{r.old['port']}"}}}), encoding="utf-8")
+            devs_json = json.dumps({"version": 2, "devices": [{"alias": "ME", "name": exported["name"]}]})
+            base_env = {**clean_env(r.home), "DKMT_DISABLE_LOOPBACK": "1", "DKMT_DEVICES_JSON": devs_json}
+            cmd = [router, "--no-daemon", "--tunnels-file", str(tunnels_file), "call", "echo", '{"text":"rotated-ok"}', "--device", "ME"]
+            log_p = r.home / "dc.js.log"
+            n_before = len(log_p.read_bytes()) if log_p.exists() else 0
+            stale_env = {**base_env, "DKMT_ME_SECRET": old["localSecret"]}
+            p_stale = run_within(60, cmd, env=stale_env, stderr=subprocess.STDOUT)
+            assert p_stale.returncode == 20 and "http_401" in p_stale.stdout and (len(log_p.read_bytes()) if log_p.exists() else 0) == n_before, p_stale.stdout
+            p_fresh = run_within(60, cmd, env=base_env, stderr=subprocess.STDOUT)
+            assert p_fresh.returncode == 0 and p_fresh.stdout.strip() == "rotated-ok", p_fresh.stdout
+
     def tunnel_survives_a_refused_switch():
         with Rig("PID: 7, Blocked: false, Runtime: 1s") as r:
             exe = r.home / f"devtunnel{EXE}"
@@ -1330,9 +1382,71 @@ def hostd_cases(hostd: str, router: str, tmp: Path):
             p.kill()
             p.wait()
 
+    def refusal_reaches_router():
+        import gzip
+        with Rig() as r:
+            calls: list[dict] = []
+
+            class Tap(BaseHTTPRequestHandler):
+                def log_message(self, *_):
+                    pass
+
+                def _fwd(self, method: str):
+                    body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                    if method == "POST" and self.path == "/mcp" and body:
+                        is_gz = (self.headers.get("Content-Encoding") or "").lower() == "gzip"
+                        msg = json.loads((gzip.decompress(body) if is_gz else body).decode("utf-8"))
+                        if msg.get("method") == "tools/call":
+                            calls.append(msg)
+                    hdrs = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "content-length", "connection")}
+                    req = Request(f"http://127.0.0.1:{r.old['port']}{self.path}", data=(body if method == "POST" else None), headers=hdrs, method=method)
+                    try:
+                        with build_opener(ProxyHandler({})).open(req, timeout=30) as resp:
+                            st, out, rh = resp.status, resp.read(), resp.headers
+                    except HTTPError as e:
+                        st, out, rh = e.code, e.read(), e.headers
+                    self.send_response(st)
+                    for k, v in rh.items():
+                        if k.lower() not in ("transfer-encoding", "connection", "content-length"):
+                            self.send_header(k, v)
+                    self.send_header("Content-Length", str(len(out)))
+                    self.end_headers()
+                    self.wfile.write(out)
+
+                def do_GET(self):
+                    self._fwd("GET")
+
+                def do_POST(self):
+                    self._fwd("POST")
+
+            tap = ThreadingHTTPServer(("127.0.0.1", 0), Tap)
+            threading.Thread(target=tap.serve_forever, daemon=True).start()
+            try:
+                tunnels = {"devices": {"ME": {"name": PC, "url": f"http://127.0.0.1:{tap.server_address[1]}",
+                                              "token": "t", "localSecret": r.old["localSecret"]}}}
+                env = {**clean_env(r.home), "DKMT_DISABLE_LOOPBACK": "1",
+                       "DKMT_DEVICES_JSON": json.dumps([{"alias": "ME", "name": PC, "deviceId": "d"}]),
+                       "DKMT_TUNNELS_JSON": json.dumps(tunnels)}
+                miss, want = str(r.home / "missing.txt"), "DKMT_REFUSED HASH_MISMATCH: chưa ghi gì\ntệp đích không tồn tại"
+                for idx, cmd in enumerate(([router, "--no-daemon"], [sys.executable, str(HERE / "dc-router.py")])):
+                    for is_js, h in ((False, f"{idx * 2 + 1}" * 64), (True, f"{idx * 2 + 2}" * 64)):
+                        c0 = len(calls)
+                        cli = [*cmd, "call", "write_file", json.dumps({"path": miss, "content": "x", "expected_sha256": h}), "--device", "ME", *(["--json"] if is_js else [])]
+                        p = subprocess.run(cli, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=60)
+                        want_p = {"name": "write_file", "arguments": {"path": miss, "content": "x", "expected_sha256": h, "_expectedComputer": PC}}
+                        assert p.returncode == (0 if is_js else 1) and len(calls) == c0 + 1 and calls[-1]["params"] == want_p, (cmd, is_js, len(calls) - c0, calls[-1:])
+                        if is_js:
+                            obj = json.loads(p.stdout.decode("utf-8"))
+                            assert obj["ok"] is False and obj["result"]["isError"] is True and obj["result"]["_dkmt"]["refused"] == "HASH_MISMATCH" and obj["result"]["content"][0]["text"] == want, (cmd, obj)
+                        else:
+                            check_cli_refusal(p.stdout, p.stderr, want)
+            finally:
+                tap.shutdown()
+                tap.server_close()
+
     cases = {f.__name__: f for f in (
-        doctor_sees_the_host, tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
-        answers_outlive_the_host, late_command_reopens_the_gate, shutdown_needs_the_secret)}
+        doctor_sees_the_host, an_emptied_secret_is_replaced, tunnel_survives_a_refused_switch, force_stops_at_once, only_one_drain_and_reading_is_refused,
+        answers_outlive_the_host, late_command_reopens_the_gate, shutdown_needs_the_secret, refusal_reaches_router)}
     for name, replace in (("stop", False), ("start", True)):
         cases[f"waits_for_the_command:{name}"] = partial(waits_for_the_command, replace)
         cases[f"open_terminal_keeps_the_host:{name}"] = partial(open_terminal_keeps_the_host, replace)
@@ -1469,6 +1583,130 @@ def launcher_cases(tmp: Path):
     return {f"launcher:{n}": f for n, f in cases.items()}
 
 
+FAKE_TUNNEL = 'using System.IO; class P { static void Main() { File.WriteAllText(System.Reflection.Assembly.GetExecutingAssembly().Location + ".ran", "x"); System.Console.WriteLine("{\\"token\\": \\"new-token\\"}"); } }'
+SIG_ANSWERS = (("0", "Valid|Microsoft Corporation", ""), ("0", "Valid|Microsoft Corporation\r\n", ""), ("0", " Valid|Microsoft Corporation", "no valid"), ("0", "Valid|Microsoft Corporation ", "no valid"), ("0", "Valid|Microsoft Corporation \r\n", "no valid"), ("0", "Valid|Microsoft Corporation LLC", "no valid"), ("0", "Valid|Sub Microsoft Corporation", "no valid"), ("0", "Valid|Microsoft Corp", "no valid"), ("0", "Valid|Microsoft Windows", "no valid"), ("0", "Valid|Contoso", "no valid"),
+               ("0", "NotValid|Microsoft Corporation", "no valid"), ("0", "NotSigned|", "no valid"), ("0", "HashMismatch|Microsoft Corporation", "no valid"), ("0", "Microsoft Corporation", "no valid"), ("0", "|", "not be checked"), ("0", "", "not be checked"), ("1", "Valid|Microsoft Corporation", "not be checked"), ("1", "NotSigned|", "not be checked"), ("timeout", "Valid|Microsoft Corporation", "not be checked"), ("throws", "", "not be checked"))
+
+def _expected_sig_reason(h: str, t: str, s: str) -> bool | str:
+    return "" if not s else f"it has no valid signature of Microsoft Corporation ({t.rstrip(chr(13) + chr(10))[:80]})" if s == "no valid" else "its signature could not be checked" if h == "0" else True
+
+def reads_the_signature(who: str):
+    env = clean_env(Path(tempfile.gettempdir()))
+    if who == "py":
+        c = ("import importlib.util as u,json,subprocess as s,sys;sp=u.spec_from_file_location('d',sys.argv[1]);m=u.module_from_spec(sp);sp.loader.exec_module(m);m.os=type('O',(),{'name':'nt','environ':{'SystemRoot':'C:/Windows'}});setattr(m.subprocess,'CREATE_NO_WINDOW',0)\nfor h,t,_ in json.loads(sys.argv[2]):\n m.subprocess.run=lambda *a,h=h,t=t,**k:(_ for _ in ()).throw(PermissionError('EPERM') if h=='throws' else s.TimeoutExpired(a[0],20,output=t.encode())) if h in ('throws','timeout') else s.CompletedProcess(a[0],int(h),t.encode(),b'');print(json.dumps(m._not_from_microsoft('x')))\n")
+        p = subprocess.run([sys.executable, "-B", "-c", c, str(HERE / "dc-router.py"), json.dumps(SIG_ANSWERS)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    else:
+        js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
+        drv = "import path from 'node:path';Object.defineProperty(process,'platform',{value:'win32'});let cur=['0',''];const execFile=(e,a,o,cb)=>{const[h,t]=cur;if(h==='throws')throw Object.assign(new Error('x'),{code:'EPERM'});cb(h==='timeout'?Object.assign(new Error('t'),{killed:true,signal:'SIGTERM'}):h!=='0'?Object.assign(new Error('e'),{code:Number(h)}):null,t);return{};};\n" + js[js.index("const SIGNER ="):js.index("/** Fresh connect token")] + "\nfor(const r of JSON.parse(process.argv[1])){cur=r;console.log(JSON.stringify(await notFromMicrosoft('x')));}\n"
+        p = subprocess.run(["node", "--input-type=module", "-e", drv, json.dumps(SIG_ANSWERS)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+    lines = p.stdout.splitlines()
+    assert p.returncode == 0 and len(lines) == len(SIG_ANSWERS), (who, p.returncode, p.stdout, p.stderr[-420:])
+    for (h, t, s), raw in zip(SIG_ANSWERS, lines):
+        a, exp = json.loads(raw), _expected_sig_reason(h, t, s)
+        assert (a.startswith("its signature could not be checked (") and a.endswith(")")) if exp is True else a == exp, (who, h, t, s, a)
+
+def caller_signature_flow(who: str, tmp: Path):
+    root = Path(tempfile.mkdtemp(dir=tmp)); env = clean_env(root)
+    assert {"PYTHONUNBUFFERED", "DKMT_DISABLE_TOKEN_AUTOREFRESH", "NODE_OPTIONS"}.isdisjoint(clean_env(root, {**os.environ, "PYTHONUNBUFFERED": "1", "DKMT_DISABLE_TOKEN_AUTOREFRESH": "1", "NODE_OPTIONS": "--no-warnings"}))
+    if who == "py":
+        c = ("import importlib.util as u,io,os,pathlib,subprocess as s,sys;sp=u.spec_from_file_location('d',sys.argv[1]);m=u.module_from_spec(sp);sp.loader.exec_module(m);b=pathlib.Path(sys.argv[2]);eo=dict(os.environ,SystemRoot='C:/Windows');m.os=type('O',(),{**os.__dict__,'name':'nt','environ':eo});setattr(m.subprocess,'CREATE_NO_WINDOW',0)\nfor src in ('absent','local','path'):\n h,pb=b/src/'h',b/src/'pb';(h/'.local/bin').mkdir(parents=True);pb.mkdir(parents=True);m._home=lambda h=h:h\n if src=='local': (h/'.local/bin/devtunnel.exe').write_text('x');(pb/'devtunnel.exe').write_text('y')\n elif src=='path': (pb/'devtunnel.exe').write_text('x')\n exp='' if src=='absent' else str((h/'.local/bin/devtunnel.exe') if src=='local' else (pb/'devtunnel.exe'));m.shutil=type('S',(),{'which':lambda n,pb=pb:str(pb/'devtunnel.exe') if (pb/'devtunnel.exe').is_file() else None})\n"
+             " for md,rc,out,em in [('ok',0,'Valid|Microsoft Corporation','ok'),('bad',0,'NotSigned|','ok'),('rc1',1,'Valid|Microsoft Corporation','ok'),('open_err',-1,'','ok'),('n',-1,'','n'),('c',-1,'','c'),('p',-1,'','p')]:\n"
+             "  cs,bc=[],[0]\n  def r(cmd,*a,rc=rc,out=out,**k):\n   if 'powershell' in str(cmd[0]).lower():\n    cs.append(['ps',k['env']['DKMT_EXE']])\n    if rc<0: raise OSError('x')\n    return s.CompletedProcess(cmd,rc,out.encode(),b'')\n   cs.append(['cli',str(cmd[0]),list(cmd[1:])]); return s.CompletedProcess(cmd,0,'{\"token\":\"cli-tok\"}','')\n"
+             "  m.subprocess.run=r;m._bundle_with_fresh_token=lambda t,bc=bc:(bc.__setitem__(0,bc[0]+1) or type('B',(),{'tunnels':{'me':{'token':'bundle-tok'}}})());oe,oo,co,ce=m.sys.stderr,m.sys.stdout,io.StringIO(),io.StringIO();m.sys.stdout=co;cl=io.StringIO();cl.close();m.sys.stderr=None if em=='n' else cl if em=='c' else type('E',(),{'write':staticmethod(lambda *_:(_ for _ in ()).throw(BrokenPipeError()))})() if em=='p' else ce\n"
+             "  try: tun={'alias':'ME','url':'https://abc-80.asse.devtunnels.ms','token':'old'}; ok=m._try_auto_refresh_tunnel_token(tun)\n  finally: m.sys.stderr,m.sys.stdout=oe,oo\n  et=ce.getvalue()\n"
+             "  if src=='absent': assert co.getvalue()=='' and et=='' and ok and (cs,bc[0],tun['token'])==([],1,'bundle-tok'),(src,md,cs,bc,tun,et)\n  elif md=='ok': assert co.getvalue()=='' and et=='' and ok and (cs,bc[0],tun['token'])==([['ps',exp],['cli',exp,['token','abc.asse','--scopes','connect','--json']]],0,'cli-tok'),(src,md,cs,bc,tun,et)\n  else:\n   assert co.getvalue()=='' and ok and (cs,bc[0],tun['token'])==([['ps',exp]],1,'bundle-tok'),(src,md,cs,bc,tun)\n   if em=='ok': assert (et==f'[dkmt] {exp}: it has no valid signature of Microsoft Corporation (NotSigned|); it is not asked for a new token\\n' if md=='bad' else (et.startswith(f'[dkmt] {exp}: its signature could not be checked (') and et.endswith('); it is not asked for a new token\\n'))),(src,md,et)\n"
+             "eo['DKMT_DISABLE_TOKEN_AUTOREFRESH']='1';cs,bc=[],[0];tun={'alias':'ME','url':'https://abc-80.asse.devtunnels.ms','token':'old'};assert not m._try_auto_refresh_tunnel_token(tun) and (cs,bc[0],tun['token'])==([],0,'old')\n")
+        p = subprocess.run([sys.executable, "-B", "-c", c, str(HERE / "dc-router.py"), str(root)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        assert p.returncode == 0 and p.stdout == "", (who, p.returncode, p.stdout, p.stderr[-420:])
+        relay = Host("expired", pc="FAR-PC")
+        try:
+            pe = {**env, "DKMT_TUNNELS_JSON": json.dumps({"devices": {"ME": {"name": "FAR-PC", "url": f"http://127.0.0.1:{relay.port}", "token": "old", "tunnelId": "abc.asse"}}})}
+            pc = "import importlib.util as u,os,subprocess as s,sys;sp=u.spec_from_file_location('d',sys.argv[1]);m=u.module_from_spec(sp);sp.loader.exec_module(m);md,ex=sys.argv[2],sys.argv[3];m.os=type('O',(),{**os.__dict__,'name':'nt','environ':dict(os.environ,SystemRoot='C:/Windows')});setattr(m.subprocess,'CREATE_NO_WINDOW',0);m._find_devtunnel_cli=lambda:'' if md=='absent' else ex;m.subprocess.run=lambda c,*a,**k:(_ for _ in ()).throw(OSError('x')) if md=='open_err' else s.CompletedProcess(c,0,b'NotSigned|',b'');sys.stdout.write('R\\n');sys.stdout.flush();sys.stdin.read();sys.exit(m.main(['call','start_process','{\"command\":\"x\"}','--device','ME','--json']))\n"
+            for md in ("absent", "bad", "open_err"):
+                pr = subprocess.Popen([sys.executable, "-B", "-c", pc, str(HERE / "dc-router.py"), md, str(root / "local/h/.local/bin/devtunnel.exe")], env=pe, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+                assert pr.stdout.readline().strip() == "R"; pr.stderr.close(); pr.stdin.close(); out = pr.stdout.read(); pr.stdout.close(); rc = pr.wait(30); doc = json.loads(out)
+                assert rc == 20 and doc.get("fallback_required") is True and doc.get("reason") == "http_401", (md, rc, out)
+        finally: relay.close()
+    else:
+        js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
+        drv = ("import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { Writable } from 'node:stream'; Object.defineProperty(process,'platform',{value:'win32'});const extractTunnelIdForRefresh=()=>'abc.asse',isDirect=()=>false,isInsideGitRepo=()=>false,assertHeaderSafeAscii=()=>{},REFRESHED_TOKENS_BY_ALIAS=new Map(),persistRefreshedTokenToFile=()=>{},CONFIG_DIR='',writeCloudState=()=>{};let cs=[],bc=0,pm=['0','']; const bundleWithFreshToken=async()=>{bc++;return{tunnels:new Map([['me',{token:'bundle-tok'}]])};};const execFile=(e,a,o,cb)=>{ if(String(e).toLowerCase().includes('powershell')){cs.push(['ps',o.env.DKMT_EXE]);const[h,t]=pm;if(h==='throws')throw new Error('x');cb(h!=='0'?Object.assign(new Error('e'),{code:1}):null,t);return{};} cs.push(['cli',String(e),[...a]]);cb(null,'{\"token\":\"cli-tok\"}');return{}; };\n"
+               + js[js.index("function findDevTunnelCli()"):js.index("function isStale(")] + "\n" + js[js.index("const SIGNER ="):js.index("// -- cloud credential bundle")]
+               + "\nconst b=process.argv[1];\nfor(const src of['absent','local','path']){const h=path.join(b,src,'h'),pb=path.join(b,src,'pb');fs.mkdirSync(path.join(h,'.local','bin'),{recursive:true});fs.mkdirSync(pb,{recursive:true});if(src==='local'){fs.writeFileSync(path.join(h,'.local','bin','devtunnel.exe'),'x');fs.writeFileSync(path.join(pb,'devtunnel.exe'),'y');}else if(src==='path')fs.writeFileSync(path.join(pb,'devtunnel.exe'),'x');const exp=src==='absent'?'':src==='local'?path.join(h,'.local','bin','devtunnel.exe'):path.join(pb,'devtunnel.exe');os.homedir=()=>h;process.env.PATH=pb;"
+               "for(const[md,m,em]of[['ok',['0','Valid|Microsoft Corporation'],'ok'],['bad',['0','NotSigned|'],'ok'],['rc1',['1','Valid|Microsoft Corporation'],'ok'],['open_err',['throws',''],'ok'],['n',['throws',''],'n'],['t',['throws',''],'t'],['ep',['0','NotSigned|'],'ep']]){cs=[];bc=0;pm=m;let et='';const mk=()=>em==='n'?null:em==='t'?{write(){throw new Error('e');}}:em==='ep'?new Writable({write(_c,_e,cb){setImmediate(()=>cb(Object.assign(new Error('ep'),{code:'EPIPE'})));}}):{write(s){et+=String(s);}};Object.defineProperty(process,'stderr',{value:mk(),configurable:true});"
+               "const tun={alias:'ME',url:'https://abc-80.asse.devtunnels.ms',token:'old'};const ok=await tryAutoRefreshTunnelToken(tun);await new Promise(r=>setImmediate(r));const want=src==='absent'?[[],1,'bundle-tok']:md==='ok'?[[['ps',exp],['cli',exp,['token','abc.asse','--scopes','connect','--json']]],0,'cli-tok']:[[['ps',exp]],1,'bundle-tok'];if(!ok||JSON.stringify([cs,bc,tun.token])!==JSON.stringify(want))throw new Error(src+':'+md+':'+JSON.stringify([cs,bc,tun.token]));"
+               "if(src==='absent'||md==='ok'){if(et!=='')throw new Error('et:'+et);}else if(em==='ok'){const okEt=md==='bad'?et===`[dkmt] ${exp}: it has no valid signature of Microsoft Corporation (NotSigned|); it is not asked for a new token\\n`:et.startsWith(`[dkmt] ${exp}: its signature could not be checked (`)&&et.endsWith('); it is not asked for a new token\\n');if(!okEt)throw new Error(md+':'+et);}}}\n"
+               "process.env.DKMT_DISABLE_TOKEN_AUTOREFRESH='1';cs=[];bc=0;const tun={alias:'ME',url:'https://abc-80.asse.devtunnels.ms',token:'old'};if((await tryAutoRefreshTunnelToken(tun))||cs.length||bc||tun.token!=='old')throw new Error('off');\n")
+        p = subprocess.run(["node", "--input-type=module", "-e", drv, str(root)], env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        assert p.returncode == 0 and p.stdout == "", (who, p.returncode, p.stdout, p.stderr[-420:])
+
+
+def signature_cases(routers, mcp, hostd, tmp: Path):
+    """Windows only. A program called devtunnel.exe is not started unless Microsoft signed it, from ~/.local/bin or PATH."""
+    system, one_at_a_time = Path(os.environ["SystemRoot"]), threading.Lock()
+    csc = system / r"Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+
+    @cache
+    def unsigned():
+        folder = Path(tempfile.mkdtemp(dir=tmp))
+        (folder / "p.cs").write_text(FAKE_TUNNEL, encoding="utf-8")
+        p = subprocess.run([str(csc), "/nologo", f"/out:{folder / 'devtunnel.exe'}", str(folder / "p.cs")], capture_output=True, text=True, timeout=60)
+        assert p.returncode == 0, p.stdout
+        p2 = subprocess.run([str(folder / "devtunnel.exe")], capture_output=True, text=True, timeout=60)
+        assert p2.returncode == 0 and json.loads(p2.stdout) == {"token": "new-token"} and (folder / "devtunnel.exe.ran").exists()
+        return folder / "devtunnel.exe"
+
+    def not_started(label, cmd, kind, in_path=False):
+        relay, home = Host("expired", pc="FAR-PC"), Path(tempfile.mkdtemp(dir=tmp))
+        exe = (home / "pbin" if in_path else home / ".local" / "bin") / "devtunnel.exe"
+        exe.parent.mkdir(parents=True)
+        base_e = clean_env(home)
+        sys_p = os.pathsep.join(d for d in base_e.get("PATH", "").split(os.pathsep) if "devtunnel" not in d.lower())
+        tunnels = {"devices": {"ME": {"name": "FAR-PC", "url": f"http://127.0.0.1:{relay.port}", "token": "relay-token", "tunnelId": "abc.asse"}}}
+        env = {**base_e, "DKMT_TUNNELS_JSON": json.dumps(tunnels), "LOCALAPPDATA": str(home), "PATH": f"{exe.parent}{os.pathsep}{sys_p}" if in_path else sys_p}
+        try:
+            with one_at_a_time:
+                shutil.copy(unsigned(), exe)
+                p = subprocess.run([*cmd, *(CALL if kind == "cli" else [])], env=env, input="" if kind == "cli" else mcp_line("start_process"), capture_output=True, text=True, encoding="utf-8", timeout=90)
+            why_tag = "0x800B0100" if "rust" in label else "it has no valid signature of Microsoft Corporation (NotSigned|"
+            assert relay.asked and not relay.ran and not Path(f"{exe}.ran").exists() and why_tag in p.stderr and "it is not asked for a new token" in p.stderr, p.stderr
+            if kind == "cli":
+                doc = json.loads(p.stdout)
+                assert p.returncode == 20 and isinstance(doc, dict) and doc.get("fallback_required") is True, (p.returncode, p.stdout, p.stderr)
+            else:
+                lines = p.stdout.splitlines()
+                assert p.returncode == 0 and len(lines) == 1, (p.returncode, p.stdout, p.stderr)
+                ans = json.loads(lines[0])
+                assert ans.get("jsonrpc") == "2.0" and ans.get("id") == 7 and "error" not in ans and ans["result"]["isError"] is True and "FALLBACK_REQUIRED" in ans["result"]["content"][0]["text"], ans
+        finally:
+            relay.close()
+
+    js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
+    js = "import path from 'node:path'; import { execFile } from 'node:child_process';\n" + js[js.index("const SIGNER ="):js.index("/** Fresh connect token")]
+    ask = {"py": [sys.executable, "-c", "import runpy, sys; print('WHY', runpy.run_path(sys.argv[1])['_not_from_microsoft'](sys.argv[2]))", str(HERE / "dc-router.py")],
+           "node": ["node", "--input-type=module", "-e", js + "console.log('WHY', await notFromMicrosoft(process.argv[1]));"], "rust": [hostd, "verify-signature", "--path"]}
+
+    def verdict(who, exe, kind_tag, detail="", rust_err=""):
+        with one_at_a_time:
+            p = subprocess.run([*ask[who], str(exe() if callable(exe) else exe)], env=clean_env(tmp), capture_output=True, text=True, encoding="utf-8", timeout=90)
+        if who == "rust":
+            assert (p.returncode == 0 and p.stdout.rstrip("\r\n") == "Valid" and "\n" not in p.stdout.rstrip("\r\n")) if not kind_tag \
+                else (p.returncode == 1 and p.stdout == "" and rust_err in p.stderr), (p.returncode, p.stdout, p.stderr)
+        else:
+            out = p.stdout.rstrip("\r\n")
+            head, _, tail = out.partition(" (")
+            assert p.returncode == 0 and "\n" not in out and (out == "WHY " if not kind_tag else (head == f"WHY {kind_tag}" and (not detail or detail in f"({tail}"))), (p.returncode, out, p.stderr)
+
+    ms_exe = next((Path(p) for p in (shutil.which("pwsh"), shutil.which("dotnet"), Path(os.environ.get("ProgramFiles(x86)", "")) / r"Microsoft\Edge\Application\msedge.exe") if p and Path(p).is_file()), csc)
+    no_valid, unchecked = "it has no valid signature of Microsoft Corporation", "its signature could not be checked"
+    files = {"microsoft": (ms_exe, "", "", ""), "nobody": (unsigned, no_valid, "(NotSigned|", "0x800B0100"), "absent": (tmp / "no.exe", unchecked, "", "0x80092003"),
+             "somebody_else": (shutil.which("node") or tmp / "no.exe", no_valid, "(Valid|", "signer is not Microsoft Corporation (signer:")}
+    named = {**{(who, n): f for who in ask for n, f in files.items()}, **{(who, "another_microsoft"): (system / r"System32\cmd.exe", no_valid, "(Valid|Microsoft Windows", "") for who in ("py", "node")}}
+    callers = [(n, c, "cli") for n, c in routers.items()] + [(n, c, k) for n, (c, k) in mcp.items()]
+    return {**{f"{n}:signature:not_started": partial(not_started, n, c, k, False) for n, c, k in callers},
+            **{f"{n}:signature:not_started_path": partial(not_started, n, c, k, True) for n, c, k in callers},
+            **{f"signature:{who}:{n}": partial(verdict, who, *f) for (who, n), f in named.items()}}
+
+
 def bin_matches_its_sums():
     sums = (SKILL / "bin/SHA256SUMS").read_text(encoding="utf-8")
     files = dict(reversed(line.split("  ")) for line in sums.splitlines() if not line.startswith("#"))
@@ -1562,6 +1800,238 @@ def watchdog_runs_every_30_minutes():
     assert not [p for p in about if re.search(r"(?<!\d)(6|sáu) giờ", p)], about
 
 
+FAKE_CARGO_PY = r"""import json, os, pathlib, sys
+noted = pathlib.Path(sys.argv[1])
+router_stub = sys.argv[2]
+argv = sys.argv[3:]
+tgt = os.environ.get("CARGO_TARGET_DIR", "")
+t1 = os.environ.get("TEMP" if os.name == "nt" else "TMPDIR", "")
+t2 = os.environ.get("TMP" if os.name == "nt" else "TMPDIR", "")
+for td in {t1, t2}:
+    if td:
+        p = pathlib.Path(td)
+        p.mkdir(parents=True, exist_ok=True)
+        probe = p / "rustc-probe.tmp"
+        probe.write_text("x", encoding="utf-8")
+        probe.unlink()
+marker = pathlib.Path(tgt) / "cache-marker.txt" if tgt else None
+saw_cache = bool(marker and marker.is_file())
+with noted.open("a", encoding="utf-8") as f:
+    f.write(json.dumps({"target": tgt, "t1": t1, "t2": t2, "argv": argv, "saw_cache": saw_cache}) + "\n")
+if "--manifest-path" in argv:
+    mp = pathlib.Path(argv[argv.index("--manifest-path") + 1])
+    if not mp.is_file():
+        sys.exit(101)
+    crate = mp.parent.name
+    if marker:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("cached", encoding="utf-8")
+    if os.environ.get("FAKE_CARGO_FAIL") == crate:
+        sys.exit(13)
+    rel = pathlib.Path(tgt) / "release"
+    rel.mkdir(parents=True, exist_ok=True)
+    ext = ".exe" if os.name == "nt" else ""
+    out = rel / (crate + ext)
+    if crate == "dkmt-router" and os.name != "nt" and router_stub:
+        out.write_text(pathlib.Path(router_stub).read_text(encoding="utf-8"), encoding="utf-8")
+        out.chmod(0o755)
+    else:
+        out.write_text(f"artifact:{crate}", encoding="utf-8")
+"""
+
+FAKE_ROUTER_PY = r"""import json, os, pathlib, sys
+with pathlib.Path(sys.argv[1]).open("a", encoding="utf-8") as f:
+    f.write(json.dumps({"argv": sys.argv[2:], "TMPDIR": os.environ.get("TMPDIR"),
+                        "CARGO_TARGET_DIR": os.environ.get("CARGO_TARGET_DIR"),
+                        "DKMT_BUILD_ID": os.environ.get("DKMT_BUILD_ID")}) + "\n")
+"""
+
+PS_BUILD_WRAPPER = r"""param([string]$Script, [string]$OutFile, [string]$W1, [string]$W2, [string]$Probe, [string]$ExpectedHome)
+if ($ExpectedHome -and -not $HOME.StartsWith($ExpectedHome, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "unsafe HOME outside test sandbox: $HOME vs $ExpectedHome"
+}
+$watchers = @(); $idx = 0
+foreach ($w in @($W1, $W2) | Where-Object { $_ }) {
+    $fsw = New-Object System.IO.FileSystemWatcher $w
+    $fsw.IncludeSubdirectories = $true; $fsw.EnableRaisingEvents = $true
+    foreach ($ev in 'Created', 'Changed', 'Deleted', 'Renamed') {
+        $idx++; [void](Register-ObjectEvent -InputObject $fsw -EventName $ev -SourceIdentifier "dkmt_fsw_$idx")
+    }
+    $watchers += $fsw
+}
+$ec = 0
+try {
+    if ($Probe) {
+        [System.IO.File]::WriteAllText($Probe, 'x'); [System.IO.File]::Delete($Probe)
+    } else {
+        & $Script -NoDaemon
+        $ec = if ($null -ne $LASTEXITCODE) { $LASTEXITCODE } else { 0 }
+    }
+} catch {
+    $ec = if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { $LASTEXITCODE } else { 1 }
+} finally {
+    Start-Sleep -Milliseconds 80
+    $cnt = @(Get-Event -SourceIdentifier 'dkmt_fsw_*' -ErrorAction SilentlyContinue).Count
+    Get-EventSubscriber -SourceIdentifier 'dkmt_fsw_*' -ErrorAction SilentlyContinue | Unregister-Event -Force -ErrorAction SilentlyContinue
+    Remove-Event -SourceIdentifier 'dkmt_fsw_*' -ErrorAction SilentlyContinue
+    foreach ($fsw in $watchers) { $fsw.EnableRaisingEvents = $false; $fsw.Dispose() }
+    $snap = [ordered]@{ cnt = $cnt }
+    foreach ($k in 'TEMP', 'TMP', 'CARGO_TARGET_DIR', 'DKMT_BUILD_ID') {
+        $snap[$k] = if (Test-Path "Env:$k") { (Get-Item "Env:$k").Value } else { $null }
+    }
+    [System.IO.File]::WriteAllText($OutFile, ($snap | ConvertTo-Json -Compress))
+}
+exit $ec
+"""
+
+
+@contextmanager
+def watch_shared_temp(*dirs: Path):
+    """Independent kernel-level observer for transient create-then-delete activity in shared temp directories."""
+    events: list[str] = []
+    if sys.platform.startswith("linux"):
+        import ctypes
+        libc = ctypes.CDLL("libc.so.6", use_errno=True)
+        fd = libc.inotify_init1(os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
+        assert fd >= 0, f"inotify_init1 errno={ctypes.get_errno()}"
+        try:
+            for d in dirs:
+                assert libc.inotify_add_watch(fd, os.fsencode(d), 0x000003C6) >= 0, d
+            yield events
+            while True:
+                try:
+                    chunk = os.read(fd, 4096)
+                    if not chunk:
+                        break
+                    events.append(f"inotify:{len(chunk)}")
+                except BlockingIOError:
+                    break
+        finally:
+            os.close(fd)
+    else:
+        yield events
+
+
+def own_build_uses_a_folder_of_the_user(tmp, cache):
+    """A1: private CARGO_TARGET_DIR & compiler temp, 0 shared-temp events, cache reuse, distinct outputs, daemon env isolation, and set/unset caller env recovery."""
+    root = Path(tempfile.mkdtemp(dir=tmp)).resolve()
+    home, shared_temp, shared_tmp = root / "home", root / "shared_temp", root / "shared_tmp"
+    probe_dir, scripts, trap = root / "probe_dir", root / "skill" / "scripts", root / "trap"
+    for d in (home, shared_temp, shared_tmp, probe_dir, scripts, trap,
+              root / "skill" / "rust" / "dkmt-router", root / "skill" / "rust" / "dkmt-hostd"):
+        d.mkdir(parents=True)
+    for crate in ("dkmt-router", "dkmt-hostd"):
+        (root / "skill" / "rust" / crate / "Cargo.toml").write_text(f"[package]\nname = \"{crate}\"\n", encoding="utf-8")
+    name, noted, helper, wrapper = ("build-rust.ps1" if WINDOWS else "build-rust.sh"), root / "noted.jsonl", root / "fake_cargo.py", root / "wrap.ps1"
+    daemon_log, router_py, router_stub = root / "daemon_env.jsonl", root / "fake_router.py", root / "router_stub.sh"
+    shutil.copy(HERE / name, scripts / name)
+    helper.write_text(FAKE_CARGO_PY, encoding="utf-8")
+    router_py.write_text(FAKE_ROUTER_PY, encoding="utf-8")
+    router_stub.write_text(f'#!/bin/sh\n# artifact:dkmt-router\nexec "{sys.executable}" -B "{router_py}" "{daemon_log}" "$@"\n', encoding="utf-8")
+    router_stub.chmod(0o755)
+    wrapper.write_text(PS_BUILD_WRAPPER, encoding="utf-8")
+    cargo = trap / ("cargo.cmd" if WINDOWS else "cargo")
+    cargo.write_text(f'@"{sys.executable}" -B "{helper}" "{noted}" "" %*\r\n' if WINDOWS
+                     else f'#!/bin/sh\nexec "{sys.executable}" -B "{helper}" "{noted}" "{router_stub}" "$@"\n', encoding="utf-8")
+    cargo.chmod(0o755)
+    if not WINDOWS:
+        (home / ".dkmt/bin").mkdir(parents=True, exist_ok=True)
+        shutil.copy(router_stub, home / ".dkmt/bin/dkmt-router")
+        (home / ".dkmt/bin/dkmt-router").chmod(0o755)
+    base_env = clean_env(home)
+    base_env.pop("XDG_CACHE_HOME", None)
+    base_env.pop("LOCALAPPDATA", None)
+    base_env.pop("CARGO_TARGET_DIR", None)
+    base_env.pop("DKMT_BUILD_ID", None)
+    base_env.update(PATH=f"{trap}{os.pathsep}{base_env['PATH']}", TMPDIR=str(shared_temp), TEMP=str(shared_temp), TMP=str(shared_tmp))
+    exp_prev_tgt = exp_prev_bid = None
+    if cache:
+        base_env["LOCALAPPDATA" if WINDOWS else "XDG_CACHE_HOME"] = str(home / cache)
+        exp_prev_tgt, exp_prev_bid = str(root / "caller_target"), "caller-build-id"
+        base_env.update(CARGO_TARGET_DIR=exp_prev_tgt, DKMT_BUILD_ID=exp_prev_bid)
+    want = ((home / cache) if cache else (home / "AppData" / "Local" if WINDOWS else home / ".cache")) / "dkmt-rust-target"
+    after, ext = root / "after_temp.json", (".exe" if WINDOWS else "")
+    crates = [root / "skill" / "rust" / crate / "Cargo.toml" for crate in ("dkmt-router", "dkmt-hostd")]
+
+    # Positive self-test: prove the observer catches a transient create-then-delete before trusting 0-event assertions.
+    if WINDOWS:
+        subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(wrapper),
+                        "-OutFile", str(after), "-W1", str(probe_dir), "-Probe", str(probe_dir / "t.tmp"), "-ExpectedHome", str(home)],
+                       env=base_env, capture_output=True, text=True, timeout=60, check=True)
+        assert json.loads(after.read_text(encoding="utf-8"))["cnt"] >= 1, after.read_text(encoding="utf-8")
+    elif sys.platform.startswith("linux"):
+        with watch_shared_temp(probe_dir) as seen:
+            (probe_dir / "t.tmp").write_text("x", encoding="utf-8")
+            (probe_dir / "t.tmp").unlink()
+        assert len(seen) >= 1
+
+    def invoke(fail_crate: str = "", extra_args: tuple[str, ...] = ("--no-daemon",), unset_tmpdir: bool = False):
+        noted.unlink(missing_ok=True)
+        daemon_log.unlink(missing_ok=True)
+        after.unlink(missing_ok=True)
+        env = {**base_env, **({"FAKE_CARGO_FAIL": fail_crate} if fail_crate else {})}
+        if unset_tmpdir:
+            env.pop("TMPDIR", None)
+        cmd = (["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(wrapper),
+                "-Script", str(scripts / name), "-OutFile", str(after), "-W1", str(shared_temp), "-W2", str(shared_tmp), "-ExpectedHome", str(home)]
+               if WINDOWS else ["bash", str(scripts / name), *extra_args])
+        with watch_shared_temp(shared_temp, shared_tmp) as seen:
+            p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        if WINDOWS:
+            st = json.loads(after.read_text(encoding="utf-8"))
+            assert (st["TEMP"], st["TMP"], st["CARGO_TARGET_DIR"], st["DKMT_BUILD_ID"]) == (
+                str(shared_temp), str(shared_tmp), exp_prev_tgt, exp_prev_bid), st
+            seen.extend(["fsw"] * int(st["cnt"]))
+        assert not seen and not list(shared_temp.iterdir()) and not list(shared_tmp.iterdir()), (seen, p.stdout, p.stderr)
+        calls = [json.loads(ln) for ln in noted.read_text(encoding="utf-8").splitlines()] if noted.exists() else []
+        dcalls = [json.loads(ln) for ln in daemon_log.read_text(encoding="utf-8").splitlines()] if daemon_log.exists() else []
+        return p, calls, dcalls
+
+    def exp_call(idx: int, saw: bool):
+        return {"target": str(want), "t1": str(want / "tmp"), "t2": str(want / "tmp"),
+                "argv": ["build", "--release", "--locked", "--manifest-path", str(crates[idx])], "saw_cache": saw}
+
+    def check_installed():
+        for crate in ("dkmt-router", "dkmt-hostd"):
+            txt = (scripts / f"{crate}{ext}").read_text(encoding="utf-8")
+            assert f"artifact:{crate}" in txt and (crate == "dkmt-router" or "artifact:dkmt-router" not in txt), txt
+            if not WINDOWS:
+                btxt = (home / ".dkmt/bin" / crate).read_text(encoding="utf-8")
+                assert f"artifact:{crate}" in btxt and (crate == "dkmt-router" or "artifact:dkmt-router" not in btxt), btxt
+
+    if not WINDOWS:
+        psha, csha, dsha = invoke(extra_args=("--source-sha",))
+        assert psha.returncode == 0 and len(psha.stdout.strip()) == 64 and not csha and not dsha, (psha.returncode, psha.stdout, psha.stderr)
+
+    # 1. Clean build: 0 shared-temp events, exact argv/order, cache created, crate-distinct binaries installed, daemon stop gets caller env.
+    p1, c1, d1 = invoke()
+    assert p1.returncode == 0 and c1 == [exp_call(0, False), exp_call(1, True)], (p1.returncode, c1, p1.stdout + p1.stderr)
+    check_installed()
+    if not WINDOWS:
+        assert d1 and all((row["TMPDIR"], row["CARGO_TARGET_DIR"], row["DKMT_BUILD_ID"]) == (
+            str(shared_temp), exp_prev_tgt, exp_prev_bid) for row in d1), d1
+
+    # 2. Rebuild on the same cache (without --no-daemon on POSIX, and with unset TMPDIR in default): cache-marker survived and daemon gets caller env.
+    for crate in ("dkmt-router", "dkmt-hostd"):
+        (scripts / f"{crate}{ext}").unlink()
+        if not WINDOWS:
+            (home / ".dkmt/bin" / crate).unlink()
+    drop_tmp = not WINDOWS and not cache
+    p2, c2, d2 = invoke(extra_args=() if not WINDOWS else ("--no-daemon",), unset_tmpdir=drop_tmp)
+    assert p2.returncode == 0 and c2 == [exp_call(0, True), exp_call(1, True)] and (want / "cache-marker.txt").is_file(), (p2.returncode, c2)
+    check_installed()
+    if not WINDOWS:
+        exp_t = None if drop_tmp else str(shared_temp)
+        assert any(row["argv"] == ["daemon", "start"] for row in d2) and all(
+            (row["TMPDIR"], row["CARGO_TARGET_DIR"], row["DKMT_BUILD_ID"]) == (exp_t, exp_prev_tgt, exp_prev_bid) for row in d2), d2
+
+    # 3. Failure on each crate: non-zero exit at the exact crate and caller TEMP/TMP/CARGO_TARGET_DIR/DKMT_BUILD_ID still restored.
+    pf1, cf1, _ = invoke(fail_crate="dkmt-router")
+    assert pf1.returncode != 0 and cf1 == [exp_call(0, True)], (pf1.returncode, cf1)
+    pf2, cf2, _ = invoke(fail_crate="dkmt-hostd")
+    assert pf2.returncode != 0 and cf2 == [exp_call(0, True), exp_call(1, True)], (pf2.returncode, cf2)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--router", default=str(BIN / f"dkmt-router{EXE}"))
@@ -1592,16 +2062,26 @@ def main() -> int:
         cases["docs:one_entry_point"] = docs_name_one_entry_point
         cases["docs:watchdog"] = watchdog_runs_every_30_minutes
         cases["bin:matches_its_sums"] = bin_matches_its_sums
+        for w in ("py", "node"):
+            cases[f"signature:{w}:answers"] = partial(reads_the_signature, w)
+            cases[f"signature:{w}:caller_flow"] = partial(caller_signature_flow, w, tmp)
+        if WINDOWS:
+            cases.update(signature_cases(routers, mcp, a.hostd, tmp))
+        cases.update({f"build:private_folder:{'ps1' if WINDOWS else 'sh'}:{(c or 'default').replace(' ', '_')}": partial(own_build_uses_a_folder_of_the_user, tmp, c)
+                      for c in (["", "lo cal"] if WINDOWS else ["", "x dg"])})
         cases.update({**lock_cases(tmp), **hostd_cases(a.hostd, a.router, tmp), **proof_cases(a.hostd, tmp), **launcher_cases(tmp)})
         todo = {n: f for n, f in cases.items() if not a.only or a.only in n}
 
         def attempt(item) -> bool:
+            import traceback
             name, fn = item
             try:
                 fn()
                 return True
-            except Exception as exc:  # noqa: BLE001 - every failure is reported by name
-                print(f"FAIL {name}: {type(exc).__name__}: {str(exc)[:500]}")
+            except Exception as exc:  # noqa: BLE001 - every failure is reported by name and site
+                tb = traceback.extract_tb(exc.__traceback__)
+                site = f"@{tb[-1].name}:{tb[-1].lineno}" if tb else "@?:0"
+                print(f"FAIL {name}: {type(exc).__name__}{site}: {str(exc)[:500]}")
                 return False
 
         with ThreadPoolExecutor(min(8, 2 * (os.cpu_count() or 1))) as pool:

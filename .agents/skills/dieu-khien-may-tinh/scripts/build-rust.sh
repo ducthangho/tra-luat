@@ -28,6 +28,9 @@ print(h.hexdigest())
 PY
 }
 
+USER_TARGET_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dkmt-rust-target"
+BUILD_TMP="${USER_TARGET_DIR}/tmp"
+
 INSTALL_RUST=0
 START_DAEMON=1
 ROUTER_ONLY=0
@@ -36,7 +39,7 @@ for arg in "$@"; do
     --install-rust) INSTALL_RUST=1 ;;
     --no-daemon) START_DAEMON=0 ;;
     --router-only) ROUTER_ONLY=1 ;;
-    --source-sha) source_sha; exit ;;
+    --source-sha) mkdir -p "${BUILD_TMP}"; TMPDIR="${BUILD_TMP}" source_sha; exit ;;
   esac
 done
 
@@ -53,8 +56,15 @@ if ! command -v cargo >/dev/null 2>&1; then
 fi
 
 mkdir -p "${OUT_BIN_DIR}"
-CARGO_TARGET_DIR="${TMPDIR:-/tmp}/dkmt-rust-target"
+HAS_TMPDIR="${TMPDIR+1}"; OLD_TMPDIR="${TMPDIR-}"
+HAS_CARGO_TARGET="${CARGO_TARGET_DIR+1}"; OLD_CARGO_TARGET="${CARGO_TARGET_DIR-}"
+HAS_BUILD_ID="${DKMT_BUILD_ID+1}"; OLD_BUILD_ID="${DKMT_BUILD_ID-}"
+
+# In the home, like the downloads of build-release.sh: in a shared folder somebody else could have made it first.
+CARGO_TARGET_DIR="${USER_TARGET_DIR}"
 export CARGO_TARGET_DIR
+mkdir -p "${BUILD_TMP}"  # what the compiler writes on its way
+export TMPDIR="${BUILD_TMP}"
 
 if DKMT_BUILD_ID="$(source_sha 2>/dev/null)"; then
   DKMT_BUILD_ID="src-${DKMT_BUILD_ID:0:12}"
@@ -63,10 +73,14 @@ else
   unset DKMT_BUILD_ID
 fi
 
-cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-router/Cargo.toml"
+TMPDIR="${BUILD_TMP}" cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-router/Cargo.toml"
 if [[ "$ROUTER_ONLY" -eq 0 ]]; then
-  cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-hostd/Cargo.toml"
+  TMPDIR="${BUILD_TMP}" cargo build --release --locked --manifest-path "${RUST_DIR}/dkmt-hostd/Cargo.toml"
 fi
+
+if [[ -n "${HAS_TMPDIR}" ]]; then export TMPDIR="${OLD_TMPDIR}"; else unset TMPDIR; fi
+if [[ -n "${HAS_CARGO_TARGET}" ]]; then export CARGO_TARGET_DIR="${OLD_CARGO_TARGET}"; else unset CARGO_TARGET_DIR; fi
+if [[ -n "${HAS_BUILD_ID}" ]]; then export DKMT_BUILD_ID="${OLD_BUILD_ID}"; else unset DKMT_BUILD_ID; fi
 
 # Stop existing daemon before replacing binary
 if [[ -x "${OUT_BIN_DIR}/dkmt-router" ]]; then
@@ -76,7 +90,7 @@ if [[ -x "${SCRIPT_DIR}/dkmt-router" ]]; then
   "${SCRIPT_DIR}/dkmt-router" daemon stop >/dev/null 2>&1 || true
 fi
 
-install -m 755 "${CARGO_TARGET_DIR}/release/dkmt-router" "${OUT_BIN_DIR}/dkmt-router.new"
+install -m 755 "${USER_TARGET_DIR}/release/dkmt-router" "${OUT_BIN_DIR}/dkmt-router.new"
 mv -f "${OUT_BIN_DIR}/dkmt-router.new" "${OUT_BIN_DIR}/dkmt-router"
 if [[ "$ROUTER_ONLY" -eq 1 ]]; then
   # Calling side only: no host binary and nothing written into the skill (it may be a git checkout).
@@ -84,13 +98,13 @@ if [[ "$ROUTER_ONLY" -eq 1 ]]; then
   echo "{\"ok\":true,\"platform\":\"$(uname -s)-$(uname -m)\",\"router\":\"${OUT_BIN_DIR}/dkmt-router\"}"
   exit 0
 fi
-install -m 755 "${CARGO_TARGET_DIR}/release/dkmt-hostd" "${OUT_BIN_DIR}/dkmt-hostd.new"
+install -m 755 "${USER_TARGET_DIR}/release/dkmt-hostd" "${OUT_BIN_DIR}/dkmt-hostd.new"
 mv -f "${OUT_BIN_DIR}/dkmt-hostd.new" "${OUT_BIN_DIR}/dkmt-hostd"
 
 # Also place in scripts/ if skill directory is writable
 if [[ -w "${SCRIPT_DIR}" ]]; then
-  cp -f "${CARGO_TARGET_DIR}/release/dkmt-router" "${SCRIPT_DIR}/dkmt-router" || true
-  cp -f "${CARGO_TARGET_DIR}/release/dkmt-hostd" "${SCRIPT_DIR}/dkmt-hostd" || true
+  cp -f "${USER_TARGET_DIR}/release/dkmt-router" "${SCRIPT_DIR}/dkmt-router" || true
+  cp -f "${USER_TARGET_DIR}/release/dkmt-hostd" "${SCRIPT_DIR}/dkmt-hostd" || true
   chmod 755 "${SCRIPT_DIR}/dkmt-router" "${SCRIPT_DIR}/dkmt-hostd" 2>/dev/null || true
 fi
 

@@ -43,7 +43,7 @@ Nhiều phiên (Claude Code, Codex, Antigravity) có thể đang làm việc tr�
 - Tệp dùng chung thì đọc lại rồi gửi kèm `expected_sha256`, hoặc dùng `edit_block`. Băm nằm ở `stderr` (`[dkmt] sha256: …`) và ở `result._dkmt.sha256` với `--json`. Ghi đè không kèm băm thì máy đích lưu bản cũ và nêu đường dẫn trong cảnh báo.
 - Chỉ đọc, gửi lệnh vào hay dừng PID do chính phiên mở. Dừng hoặc cài lại host bằng `dkmt host stop`; chỉ thêm `--force` khi chủ máy đồng ý, vì nó ngắt lệnh của phiên khác.
 - Không gọi `set_config_value` khi phiên khác đang dùng máy.
-- Gặp mã `4` thì kiểm tra trạng thái, không chạy lặp. Câu trả lời `DKMT_REFUSED` nghĩa là chưa ghi gì: làm theo lý do ghi kèm, đừng ghi lại qua Remote Desktop Commander, vì kênh đó không có khóa.
+- Gặp mã `4` thì kiểm tra trạng thái, không chạy lặp. `DKMT_REFUSED …: chưa ghi gì` nghĩa là tệp đích chưa bị sửa: làm theo lý do ghi kèm; riêng `DKMT_REFUSED WRITE_FAILED: ghi lỗi, đã khôi phục nội dung cũ` nghĩa là ghi dở đã hoàn tác về byte cũ nhưng giờ sửa có thể đã đổi, nên kiểm tra lại trước khi thao tác tiếp. Cả hai trường hợp đều không tự chạy lặp và không ghi vòng qua Remote Desktop Commander vì kênh đó không có khóa. `DKMT_TORN` nghĩa là tệp đích đang ghi dở hoặc đã mất khỏi đường dẫn đích: dừng ngay, đối chiếu đường dẫn `nội dung mới` (tệp tạm) và `bản cũ` (bản lưu kèm `sha256`) nêu trong câu trả lời; nếu câu trả lời báo không còn tệp tạm hay bản lưu nào thì dừng hẳn và khôi phục từ nguồn gốc hoặc bản sao độc lập, không tự ghi đè.
 - Tệp trên Google Drive: ưu tiên tạo tệp mới, mỗi tệp chỉ một máy ghi.
 
 ## Dự phòng khi bản Rust không chạy được

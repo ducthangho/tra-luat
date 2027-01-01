@@ -54,8 +54,8 @@ thay_the_cho: []
 leased_at_utc: '2026-12-31T17:02:53Z'
 heartbeat_at: '2026-12-31T17:02:53Z'
 heartbeat_required_minutes: 360
-lease_until: '2027-01-01T17:02:53Z'
-lease_expires_at_utc: '2027-01-01T17:02:53Z'
+lease_until: '2027-01-01T03:28:47Z'
+lease_expires_at_utc: '2027-01-01T03:28:47Z'
 packet_attempt: 1
 windows: required
 requires_live: false
@@ -89,3 +89,7 @@ land_obligations:
 - 'M8 trên #2195 theo ADR-0060; dọn đợt 1 và 2 theo ADR-0070; lease cuối theo ADR-0073 mục 6'
 - 'kiem-dong-wp rc 0 từ origin/master, rồi đóng #2195'
 pham_vi_e: 'E2, chủ kho duyệt băm; duyệt merge riêng. Không E4, không E5.'
+thu_hoi_bang_rut_han:
+  ly_do: 'wp2195 dừng, tách sang #2246; chủ kho: "Tách packet kế nhiệm, sửa M01–M04, nhả lease wp2195"'
+  han_cu: '2027-01-01T17:02:53Z'
+  han_moi: '2027-01-01T03:28:47Z'

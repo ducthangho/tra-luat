@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "229457865742e3ba5af2889a0dffdcbb6f7b0b164f05b1a1c49cef7156b0cee6",
+  "luc": "2027-01-01T04:14:21Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy do-m-t.py rc 0, stdout trùng log cho cả ba bố trí. Diff M–T khớp byte với tệp delta và diff nhúng. Đã rà luồng G1 cho clone, worktree, mục chờ, thư mục thường, phần sót, lịch và --packet. r3 thay lời khai quá rộng bằng bất biến và ba phép đo có đúng phạm vi."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r2244a–e tại T đều rc 0, đối chứng r2244b trên M rc 3 vì lượt dọn trả 0, và 20/20 đột biến mới GIET. c so header_items, thân và hai lý do lỗi. d so danh sách cặp của từng clone, hai rc và đối tượng không có ref. e so byte sau apply và cây giữ trừ index."
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 diff --git a/ops/don_rac_may_boc.py b/ops/don_rac_may_boc.py
-index 73610b709d9c3cac710c7161717761fc59b5ad1b..e55944d80b899a77f3f7393608bcbd9941708ba6 100644
+index 73610b709d9c3cac710c7161717761fc59b5ad1b..309fca2f5f8a49545a210da6b0c45b9a1483d86d 100644
 --- a/ops/don_rac_may_boc.py
 +++ b/ops/don_rac_may_boc.py
 @@ -1,15 +1,17 @@
@@ -59,12 +59,17 @@ index 73610b709d9c3cac710c7161717761fc59b5ad1b..e55944d80b899a77f3f7393608bcbd99
  def nap(tep):
      spec = importlib.util.spec_from_file_location("don_rac_goc", tep)
      m = importlib.util.module_from_spec(spec)
-@@ -183,14 +208,57 @@ def nap(tep):
+@@ -183,14 +208,52 @@ def nap(tep):
                                 for d in alt.read_text(encoding="utf-8", errors="replace").splitlines() if d.strip()}
          return kq
  
 -    def boc(ham):
 -        def chay(a, *con):
+-            try:
+-                mot(a, *con)
+-            except (m.Dung, OSError, UnicodeError):
+-                a.hong = True
+-                raise
 +    def sua_bi_che(cay):
 +        """Tên các tệp theo dõi có thể có phần sửa bị index của clone che, hay chỉ còn trong index."""
 +        def ds(*lenh, **kw):
@@ -72,15 +77,6 @@ index 73610b709d9c3cac710c7161717761fc59b5ad1b..e55944d80b899a77f3f7393608bcbd99
 +            if rc != 0:
 +                raise m.Dung(3, f"{cay}: git {lenh} lỗi: {e!r}")
 +            return {x for x in o.split(b"\0") if x}
-+        def vang(x):
-             try:
--                mot(a, *con)
--            except (m.Dung, OSError, UnicodeError):
--                a.hong = True
--                raise
-+                return stat.S_ISDIR(os.lstat(dai(cay / os.fsdecode(x))).st_mode)   # thư mục thế chỗ: tệp theo dõi đã mất, thứ bên trong là tệp chưa theo dõi
-+            except OSError as ex:
-+                return isinstance(ex, (FileNotFoundError, NotADirectoryError))   # lỗi khác: chưa chắc là vắng
 +        muc = ds("ls-files", "-s", "-z")
 +        che = {x.split(b"\t", 1)[1] for x in muc if x.startswith(b"160000 ")}   # 160000: kho con, có index riêng
 +        moi, so = ("-c", "core.fsmonitor=false", "-c", "core.sparseCheckout=false"), ("diff", "--name-only", "-z", "--no-ext-diff", "--no-renames")
@@ -90,7 +86,7 @@ index 73610b709d9c3cac710c7161717761fc59b5ad1b..e55944d80b899a77f3f7393608bcbd99
 +                shutil.copy2(dai(cay / os.fsdecode(*ds("rev-parse", "--git-path", "index")).rstrip("\n")), goc["GIT_INDEX_FILE"])
 +            env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tam, "index"))
 +            ds(*moi, "read-tree", "HEAD", env=env)
-+            che |= {x for x in ds(*moi, *so, "HEAD", "--", env=env) - ds(*so, "HEAD", "--", env=goc) if not vang(x)}   # vắng trên đĩa thì nội dung còn ở HEAD
++            che |= ds(*moi, *so, "--diff-filter=d", "HEAD", "--", env=env) - ds(*so, "HEAD", "--", env=goc)   # d: bỏ tệp mà git coi là đã xoá, nội dung của nó còn ở HEAD
 +            env = dict(env, GIT_INDEX_FILE=os.path.join(tam, "index-2"))   # cùng nội dung với index của clone, cũng không mang mốc giờ
 +            ds("update-index", "-z", "--index-info", env=env, nhap=b"".join(x + b"\0" for x in muc))
 +            che |= ds(*so, "--cached", "HEAD", "--", env=goc) & ds(*moi, *so, "--", env=env)   # bản đã add khác HEAD, và khác tệp trên đĩa
@@ -123,7 +119,7 @@ index 73610b709d9c3cac710c7161717761fc59b5ad1b..e55944d80b899a77f3f7393608bcbd99
          def mot(a, bn, td, p, *con):
              if not hasattr(a, "nguon"):
                  a.nguon, a.goc_that = nguon_chung(a), {Path(x).resolve() for x in a.goc_clone or []}
-@@ -200,22 +268,16 @@ def nap(tep):
+@@ -200,22 +263,16 @@ def nap(tep):
              if any(p in n.parents for n in a.nguon):
                  bn.them("thu_muc", p, "giu", ma="may.nguon_chung", ghi_chu="kho khác đang dùng chung đối tượng")
                  return

@@ -1,0 +1,51 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2e",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "714fcf96438ec76bcead7aa35a439c7dd843cef21be788b2e607c45aeef305db",
+  "luc": "2027-01-01T12:19:26Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2e/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r2244g trên Python 3.13 và 3.11, cả hai rc 0. Test 3195–3197 đặt marker trong .git gốc và 3204–3220 so đúng đối tượng OSError của hai nhánh bằng is."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy h hai Python rc 0 và soi12 trên B/r1/T. T gỡ ba mẫu thư mục thế chỗ có index như HEAD và tar có a/note.txt, còn giữ mẫu có blob staged riêng. Hai mẫu có cờ bị r1 giữ. Ở bọc 218–232, lstat chỉ không theo symlink cuối đường và vẫn phân giải symlink cha. Khi cha d của tệp tracked d/a được thay bằng symlink tới thư mục còn có a, phép kiểm còn có thể giữ thừa. Biến thể tầng cha kết luận từ mã, CHỜ ĐIỀU PHỐI ĐO."
+    }
+  ]
+}

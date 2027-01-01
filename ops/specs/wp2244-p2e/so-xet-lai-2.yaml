@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2e"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T12:23:11Z"
+sha: "3becab39c75ba8d186929591f910f17647c96355"
+spec_sha256: "714fcf96438ec76bcead7aa35a439c7dd843cef21be788b2e607c45aeef305db"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "ca r2244j với script bọc của r2 rồi của r3", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=2 — gốc là script tự hỏi đĩa để đoán tệp đã mất, khác cách git hiểu; quyết: bỏ hàm tự hỏi đĩa, lấy phân loại đã xoá của chính git diff; ca mới đỏ với r2, đạt với r3"}
+hoan_tac: "quay về đặc tả r2"

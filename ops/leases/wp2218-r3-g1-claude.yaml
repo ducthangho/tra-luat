@@ -1,0 +1,84 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2218
+packet_id: wp2218
+revision: 3
+generation: 1
+lease_id: wp2218-r3-g1-claude
+role: executor
+provider: claude
+executor: claude
+model: Claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp2175
+mission_issue: 2218
+spec_ref: refs/heads/ops/wp2218-r3-spec@9056f51b87d6717dc1c223acef6c07ef499723b5
+spec_path: ops/specs/wp2218-r3.md
+spec_hash: 910095d9d08a919fa24a5c6a9bdc0c0b7af6f49ca061b8eb3a9cc4d11fd07a7c
+spec_sha256_required: 910095d9d08a919fa24a5c6a9bdc0c0b7af6f49ca061b8eb3a9cc4d11fd07a7c
+write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_agy_run_test.py
+- docs/GOI_AGENT_DA_NEN.md
+write_set_hash: 51ad9b79db93bda0620025b4df2ea989a8e7ebf001079ebfaec2b9d587364787
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T10:17:22Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: ai-dang-giu cho cả ba tệp ra NGƯỜI_GIỮ 0 sau khi fetch đủ 166/166 nhánh.
+branch: agent/wp2218-r3-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 70d674892e7655cf16a3f21e1f19e4d301c8dd8e
+start_from_sha: 70d674892e7655cf16a3f21e1f19e4d301c8dd8e
+reviewed_sha_required: 70d674892e7655cf16a3f21e1f19e4d301c8dd8e
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2218#issuecomment-8278753659
+granted_on_instruction_note: Chủ kho trả lời "Cấp, Codex review". Merge duyệt riêng.
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2218#issuecomment-8253159016
+recorded_by: claude
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2027-01-01T10:17:22Z'
+heartbeat_at: '2027-01-01T10:17:22Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T10:17:22Z'
+lease_expires_at_utc: '2027-01-02T10:17:22Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Nghiệm thu A1-A5 của đặc tả r3 đạt, Codex approve đúng head.
+- id: M-2
+  dieu_kien: CI của PR xanh trên đúng head; chủ kho duyệt merge neo SHA.
+land_obligations:
+- M8, dọn hai đợt, rút lease ngay sau land, D10 và kiểm đóng
+pham_vi_e: Không chạm E4, E5; băm, lease và merge do chủ kho duyệt (E2).

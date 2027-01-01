@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2238"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T02:42:13Z"
+sha: "d6a72d776cfb167fc294f7db69ead2f21dcdbfe3"
+spec_sha256: "fc9d51b40e67769bcdc9def22c0d3f67337af5bf9f4dd91e4b4a1a093ad2a472"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp2238/review/dac-ta-1/VERDICT.md"}]
+phep_do: [{"lenh": "python3 -B ops/don_rac_test.py --mot-ca r2238a_thay_doi_git_khong_bao", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=1 — gốc là tả kết quả theo thư mục trong khi mã so theo đường dẫn; quyết: tả theo đường dẫn ở mọi câu; mã không đổi"}]
+hoan_tac: "quay về đặc tả r1"

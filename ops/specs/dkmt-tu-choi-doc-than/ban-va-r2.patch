@@ -1,57 +1,81 @@
 diff --git a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
-index 21ac87fd42e83e59af92ce374bd7d77d4f678f5d..5dcfd523ccb5e21ae08d54fce4ae87af5792c9cc 100644
+index 21ac87f..1484cd6 100644
 --- a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
 +++ b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
 @@ -29,0 +30,2 @@ const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(65);
-+/// How long a refused request may still send its body. Below `LEAVE_LIMIT`, and below what a slow header may take.
++/// How long a refused request may still send its body. Below `LEAVE_LIMIT`, which the end of this process allows.
 +const REFUSED_BODY_LIMIT: Duration = Duration::from_secs(1);
-@@ -294,0 +297,20 @@ fn drain_briefly(reader: &mut BufReader<TcpStream>) {
-+/// Read the body of a refused request after the answer: closing with unread input resets the connection, and
-+/// Windows then throws the answer away. At most `max` bytes, and no longer than `REFUSED_BODY_LIMIT`.
-+fn drain_refused(reader: &mut BufReader<TcpStream>, headers: &HashMap<String, String>, max: usize) {
-+    let mut left = match headers.get("content-length") {
-+        // No usable length: the client ends it.
-+        _ if headers.contains_key("transfer-encoding") => max,
-+        Some(v) => v.parse::<usize>().map_or(max, |n| n.min(max)),
-+        None => 0,
-+    };
-+    let mut sink = vec![0u8; left.min(64 * 1024)];
-+    let deadline = Instant::now() + REFUSED_BODY_LIMIT;
-+    while left > 0 && arm(reader, deadline).is_ok() {
-+        let want = left.min(sink.len());
-+        match reader.read(&mut sink[..want]) {
-+            Ok(0) | Err(_) => break,
-+            Ok(n) => left -= n,
+@@ -294,0 +297,39 @@ fn drain_briefly(reader: &mut BufReader<TcpStream>) {
++/// Why a request is refused before its body is read: status and message.
++fn early_refusal(head: &RequestHead, cfg: &BridgeServerConfig) -> Option<(u16, &'static str)> {
++    let header = |k: &str| head.headers.get(k).map(|s| s.as_str());
++    if !is_allowed_host_header(header("host"), &cfg.allowed_hosts) {
++        return Some((403, "Forbidden host header"));
++    }
++    if head.headers.contains_key("origin") {
++        return Some((403, "Cross-origin requests are forbidden"));
++    }
++    if !cfg.secret.is_empty() && !timing_safe_equal_secret(header("x-dkmt-secret").unwrap_or(""), &cfg.secret) {
++        return Some((401, "Unauthorized"));
++    }
++    match (head.method.as_str(), head.path.as_str()) {
++        ("POST", "/mcp") if !is_json_content_type(header("content-type")) => {
++            Some((415, "Unsupported Media Type: Content-Type must be application/json"))
 +        }
++        ("GET", "/health") | ("POST", "/mcp" | "/shutdown") => None,
++        _ => Some((404, "Not found")),
 +    }
 +}
 +
-@@ -547 +569 @@ fn handle_http_connection(
++/// How many bytes of a refused body to wait for. Without a usable length the client ends it.
++fn refused_body_len(transfer_encoding: Option<&String>, content_length: Option<&String>, max: usize) -> usize {
++    match (transfer_encoding, content_length) {
++        (Some(_), _) => max,
++        (None, Some(n)) => n.parse().map_or(max, |n: usize| n.min(max)),
++        (None, None) => 0,
++    }
++}
++
++/// Drop `left` bytes that follow an answer. Closing with unread input resets the connection, and Windows then
++/// throws the answer away. Ends early with the client, or after `REFUSED_BODY_LIMIT`.
++fn drain_refused(reader: &mut BufReader<TcpStream>, left: usize) {
++    let deadline = Instant::now() + REFUSED_BODY_LIMIT;
++    let mut rest = reader.take(left as u64);
++    let mut sink = [0u8; 16 * 1024];
++    while rest.limit() > 0 && arm(rest.get_ref(), deadline).is_ok() && matches!(rest.read(&mut sink), Ok(1..)) {}
++}
++
+@@ -547 +588 @@ fn handle_http_connection(
 -            // Refusals below leave the body unread, so they always close.
-+            // Refusals below read the body only to drop it, so they always close.
-@@ -553 +575,2 @@ fn handle_http_connection(
++            // A refusal may leave some of the body unread, so it always closes.
+@@ -552,11 +593,7 @@ fn handle_http_connection(
+-        if !is_allowed_host_header(header("host"), &cfg.allowed_hosts) {
 -            return reply.refuse_plain(reader.get_mut(), 403, "Forbidden host header");
-+            reply.refuse_plain(reader.get_mut(), 403, "Forbidden host header");
-+            return drain_refused(&mut reader, &head.headers, cfg.max_body_bytes);
-@@ -557 +580,2 @@ fn handle_http_connection(
+-        }
+-        if head.headers.contains_key("origin") {
+-            let why = "Cross-origin requests are forbidden";
 -            return reply.refuse_plain(reader.get_mut(), 403, why);
-+            reply.refuse_plain(reader.get_mut(), 403, why);
-+            return drain_refused(&mut reader, &head.headers, cfg.max_body_bytes);
-@@ -562 +586,2 @@ fn handle_http_connection(
+-        }
+-        if !cfg.secret.is_empty()
+-            && !timing_safe_equal_secret(header("x-dkmt-secret").unwrap_or(""), &cfg.secret)
+-        {
 -            return reply.refuse_plain(reader.get_mut(), 401, "Unauthorized");
-+            reply.refuse_plain(reader.get_mut(), 401, "Unauthorized");
-+            return drain_refused(&mut reader, &head.headers, cfg.max_body_bytes);
-@@ -575 +600,2 @@ fn handle_http_connection(
--                    return reply.refuse(reader.get_mut(), 415, -32600, why);
-+                    reply.refuse(reader.get_mut(), 415, -32600, why);
-+                    return drain_refused(&mut reader, &head.headers, cfg.max_body_bytes);
-@@ -610 +636,4 @@ fn handle_http_connection(
--            _ => return reply.refuse_plain(reader.get_mut(), 404, "Not found"),
-+            _ => {
-+                reply.refuse_plain(reader.get_mut(), 404, "Not found");
-+                return drain_refused(&mut reader, &head.headers, cfg.max_body_bytes);
++        if let Some((status, why)) = early_refusal(&head, cfg) {
++            match status {
++                415 => reply.refuse(reader.get_mut(), status, -32600, why),
++                _ => reply.refuse_plain(reader.get_mut(), status, why),
 +            }
-@@ -830,0 +860,167 @@ mod tests {
++            let (coding, length) = (head.headers.get("transfer-encoding"), head.headers.get("content-length"));
++            return drain_refused(&mut reader, refused_body_len(coding, length, cfg.max_body_bytes));
+@@ -573,4 +609,0 @@ fn handle_http_connection(
+-                if !is_json_content_type(header("content-type")) {
+-                    let why = "Unsupported Media Type: Content-Type must be application/json";
+-                    return reply.refuse(reader.get_mut(), 415, -32600, why);
+-                }
+@@ -610 +643 @@ fn handle_http_connection(
+-            _ => return reply.refuse_plain(reader.get_mut(), 404, "Not found"),
++            _ => return, // Refused above.
+@@ -830,0 +864,198 @@ mod tests {
 +    /// How the client behaves once the host may read a body of `len` bytes.
 +    #[derive(Clone, Copy, Debug, PartialEq)]
 +    enum Client {
@@ -96,11 +120,11 @@ index 21ac87fd42e83e59af92ce374bd7d77d4f678f5d..5dcfd523ccb5e21ae08d54fce4ae87af
 +    ];
 +
 +    /// One refused request, from the connection to the close. `Err` says what was not as it must be.
-+    fn refused(host: &(Arc<DesktopCommanderBridge>, Arc<FileGuard>), early: usize, body: usize, how: Client) -> Result<(), String> {
++    fn refused(host: &(Arc<DesktopCommanderBridge>, Arc<FileGuard>), early: usize, body: usize, close: bool, how: Client) -> Result<(), String> {
 +        let ((line, header, status, answer), (framing, max, len)) = (EARLY[early], BODIES[body]);
 +        let (secret, challenge) = ("0123456789abcdef0123456789abcdef", "5".repeat(64));
 +        // Half of the requests also ask for what may be added to the answer.
-+        let options = body % 2 == 1;
++        let options = (body % 2 == 1) != close;
 +        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
 +        let port = listener.local_addr().unwrap().port();
 +        let mut client = TcpStream::connect(("127.0.0.1", port)).unwrap();
@@ -110,8 +134,9 @@ index 21ac87fd42e83e59af92ce374bd7d77d4f678f5d..5dcfd523ccb5e21ae08d54fce4ae87af
 +            let slot = Slot(Arc::new(Connections { open: Mutex::new(1), ..Default::default() }));
 +            handle_http_connection(stream, &cfg, &bridge, &guard, &slot, Instant::now());
 +        });
-+        let extra = if options { format!("X-DKMT-Challenge: {challenge}\r\n") } else { String::new() };
-+        let request = format!("{line} HTTP/1.1\r\n{header}\r\n{extra}{framing}\r\n").replace('@', &format!("127.0.0.1:{port}"));
++        let mut extra = if options { format!("X-DKMT-Challenge: {challenge}\r\n") } else { String::new() };
++        extra += if close { "Connection: close\r\n" } else { "" };
++        let request = format!("{line} HTTP/1.1\r\n{header}\r\n{extra}{framing}").replace('@', &format!("127.0.0.1:{port}"));
 +        let with_head = match how {
 +            Together => len,
 +            Silent => 0,
@@ -119,8 +144,13 @@ index 21ac87fd42e83e59af92ce374bd7d77d4f678f5d..5dcfd523ccb5e21ae08d54fce4ae87af
 +        };
 +        client.set_nodelay(true).unwrap();
 +        client.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
++        client.write_all(request.as_bytes()).unwrap();
++        if matches!(how, Silent | Trickle) {
++            // A slow head must not use up the time of the body.
++            thread::sleep(Duration::from_millis(300));
++        }
 +        let sent = Instant::now();
-+        client.write_all(&[request.as_bytes(), &vec![b'x'; with_head]].concat()).map_err(|e| format!("send: {e}"))?;
++        client.write_all(&[b"\r\n", &*vec![b'x'; with_head]].concat()).map_err(|e| format!("send: {e}"))?;
 +
 +        let (mut head, mut byte) = (Vec::new(), [0]);
 +        while !head.ends_with(b"\r\n\r\n") {
@@ -192,14 +222,15 @@ index 21ac87fd42e83e59af92ce374bd7d77d4f678f5d..5dcfd523ccb5e21ae08d54fce4ae87af
 +        let host = (Arc::clone(&f.bridge), guard);
 +        let bad = Mutex::new(Vec::new());
 +        thread::scope(|s| {
-+            for (early, body) in (0..EARLY.len()).flat_map(|e| (0..BODIES.len()).map(move |b| (e, b))) {
++            for n in 0..EARLY.len() * BODIES.len() * 2 {
++                let (early, body, close) = (n / 2 / BODIES.len(), n / 2 % BODIES.len(), n % 2 == 1);
 +                let (host, bad) = (&host, &bad);
 +                s.spawn(move || {
 +                    // A trickle ends a short body before the limit.
 +                    for &how in clients.iter().filter(|how| **how != Trickle || BODIES[body].2 != 9) {
-+                        let once = |_| refused(host, early, body, how);
++                        let once = |_| refused(host, early, body, close, how);
 +                        if let Err(why) = once(()).or_else(|_| once(())).or_else(|_| once(())) {
-+                            bad.lock().unwrap().push(format!("C{} {:?} {how:?}: {why}", early + 1, BODIES[body].0));
++                            bad.lock().unwrap().push(format!("C{} {:?} close={close} {how:?}: {why}", early + 1, BODIES[body].0));
 +                        }
 +                    }
 +                });
@@ -217,5 +248,29 @@ index 21ac87fd42e83e59af92ce374bd7d77d4f678f5d..5dcfd523ccb5e21ae08d54fce4ae87af
 +    #[test]
 +    fn a_refusal_waits_no_longer_than_it_must() {
 +        every_refusal(&[Silent, Trickle]);
++    }
++
++    #[test]
++    fn a_refusal_reads_what_the_head_allows_and_no_more() {
++        let len = |coding: Option<&str>, length: Option<&str>| {
++            refused_body_len(coding.map(String::from).as_ref(), length.map(String::from).as_ref(), 100)
++        };
++        for (length, want) in [("0", 0), ("9", 9), ("100", 100), ("101", 100), ("99999999999999999999999", 100), ("?", 100), ("-1", 100), ("", 100)] {
++            assert_eq!(len(None, Some(length)), want, "{length}");
++            assert_eq!((len(Some("chunked"), Some(length)), len(Some("gzip"), Some(length))), (100, 100), "{length}");
++        }
++        assert_eq!((len(None, None), len(Some("chunked"), None)), (0, 100));
++
++        for left in [0, 9, 16 * 1024, 70_000] {
++            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
++            let mut client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
++            let mut reader = BufReader::with_capacity(64 * 1024, listener.accept().unwrap().0);
++            client.write_all(&[vec![b'x'; left], b"next".to_vec()].concat()).unwrap();
++            client.shutdown(std::net::Shutdown::Write).unwrap();
++            drain_refused(&mut reader, left);
++            let mut rest = String::new();
++            reader.read_to_string(&mut rest).unwrap();
++            assert_eq!(rest, "next", "{left}");
++        }
 +    }
 +

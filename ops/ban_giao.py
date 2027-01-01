@@ -181,7 +181,7 @@ def receipt_path(path):
     """One absolute spelling for every use of --receipt. Windows can report an existing file as missing behind a long or '?' path, and '..'
     can lengthen a path before it is resolved or lead elsewhere through a link, so those are refused."""
     full = os.path.abspath(path)
-    require('..' not in Path(path).parts and '?' not in full and len(full.encode('utf-16-le', 'surrogatepass')) <= 2 * 150,
+    require('..' not in re.split(r'[/\\:]' if os.name == 'nt' else '/', str(path)) and '?' not in full and len(full.encode('utf-16-le', 'surrogatepass')) <= 2 * 150,
             'invalid --receipt: use a path without ".." or "?" and at most 150 characters long in absolute form')
     return Path(full)
 

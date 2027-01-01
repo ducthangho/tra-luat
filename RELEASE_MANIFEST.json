@@ -6,9 +6,9 @@
   "webapp_target": "2.21.2q",
   "root_name": "tra-luat",
   "file_count": 190,
-  "total_bytes": 9701581,
-  "package_hash": "d39e6942430ef0a0c495fde2eafc0217b871905efe44f75276fd72b6aac8f5c8",
-  "content_hash": "d39e6942430ef0a0c495fde2eafc0217b871905efe44f75276fd72b6aac8f5c8",
+  "total_bytes": 9702320,
+  "package_hash": "d9be7a591eca44ce06ffbfc090a75abf016727f9d2ec77a6a22643e6bab56b22",
+  "content_hash": "d9be7a591eca44ce06ffbfc090a75abf016727f9d2ec77a6a22643e6bab56b22",
   "required_missing": [],
   "files": [
     {
@@ -278,8 +278,8 @@
     },
     {
       "path": "references/golden/hygiene_ops_plan_fixture_config.json",
-      "size": 3798,
-      "sha256": "a77aaef574ec1b7b61985d6128f2f3026a10e6ca48e5dc51b6284581188fa499"
+      "size": 4193,
+      "sha256": "370e089f3f27e7f42661092181adc54b98c1faef580dc0396dd03a9f4eed2e11"
     },
     {
       "path": "references/golden/hygiene_reg_query_corpus.json",
@@ -893,8 +893,8 @@
     },
     {
       "path": "scripts/tl_selftest.py",
-      "size": 2304236,
-      "sha256": "2a87dfdbcbc8fa2dc7c8279c50ae78bb7f457221cc604fef29272902e4d1921d"
+      "size": 2304580,
+      "sha256": "f43a21167e227feb56edb73831d7c7f0346562b37376ea1370e4354642f73d27"
     },
     {
       "path": "scripts/tl_test_fragments_bundled.py",

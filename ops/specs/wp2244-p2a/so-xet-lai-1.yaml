@@ -1,0 +1,17 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2a"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T08:57:57Z"
+sha: "aa9e15eda593bb5dcdd948ac7274b2688426760e"
+spec_sha256: "fc2ee6c30a5f2b8cd851d49dd1fd0ed07186f09d850dae30c4facbc98b9141fb"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca, 36 đột biến", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=1 — gốc là script bọc tự tính tập gốc khác công cụ và không xét đường dọn gói cũ; quyết: một hàm tính gốc như lenh_may, dùng cho mọi chốt"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca, 36 đột biến", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=1 — gốc là chữa ở bước sao lưu, bước mà công cụ bỏ qua khi git status rỗng; quyết: trả bước sao lưu về như cũ, thêm chốt GIỮ trước mỗi lần xoá thật"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca, 36 đột biến", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=1 — gốc là tự duyệt cây bằng mẫu tên và xử mọi lỗi như lỗi quyền; quyết: chỉ dùng rmtree, chỉ xử PermissionError của đúng thao tác, không đụng gói là liên kết"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca, 36 đột biến", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — gốc là nhận loại thư mục theo tên; quyết: bọc riêng hàm dọn gói cũ, xoá dở thì đặt lại dấu nhận ra"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca, 36 đột biến", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — gốc là ca thiếu đối chứng và ảnh cây thiếu loại mục; quyết: ảnh cây gồm cả gốc, thêm liên kết, đối chứng bị xoá và đường may thật"}
+hoan_tac: "quay về đặc tả r1"

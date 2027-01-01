@@ -1,0 +1,8 @@
+mã: B
+muon [('a', 'da_lam', None), ('m', 'giu', 'D8.neo'), ('z', 'da_lam', None)] {'a': False, 'm': True, 'z': False}
+gitdir [('a', 'da_lam', None), ('m', 'khong_do_duoc', 'D8.cho_xoa'), ('z', 'da_lam', None)] {'a': False, 'm': True, 'z': False}
+rieng [('a', 'da_lam', None), ('m', 'da_lam', None), ('z', 'da_lam', None)] {'a': False, 'm': False, 'z': False}
+mã: T
+muon [('a', 'giu', 'D8.kho_long'), ('m', 'da_lam', None), ('z', 'da_lam', None)] {'a': True, 'm': False, 'z': False}
+gitdir [('a', 'giu', 'D8.kho_long'), ('m', 'da_lam', None), ('z', 'da_lam', None)] {'a': True, 'm': False, 'z': False}
+rieng [('a', 'giu', 'D8.kho_long'), ('m', 'da_lam', None), ('z', 'da_lam', None)] {'a': True, 'm': False, 'z': False}

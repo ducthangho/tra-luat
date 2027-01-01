@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2238"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T02:51:02Z"
+sha: "2494cb2568330b835cd786b61df628bb6ba013a3"
+spec_sha256: "c23bbe04114fbbf648d21a5eb9fcff0ba3071e9f6a6bf6d300fdb1ef2b44619b"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp2238/review/dac-ta-2/VERDICT.md"}]
+phep_do: [{"lenh": "python3 -B ops/specs/wp2238/do-muc-khac.py <cay-T>/ops <don_rac.py>", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=2 — gốc là giải thích cơ chế của B cho mục khác mà không đo; quyết: bỏ giải thích, chỉ nói không hứa và nêu kết quả đo trên B và T, kèm đối chứng; mã không đổi"}]
+hoan_tac: "quay về đặc tả r2"

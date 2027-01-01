@@ -147,6 +147,8 @@ PHU_THUOC_LAUNCHER = (".claude/dev/launcher.py", ".claude/dev/launcher_test.py",
 # `ci.yml`, ca y17 khoa hai chieu); gia tri = TIEN TO cua moi tep ma selftest ay THUC SU doc (cach do o dac ta). Bo sung tep phu thuoc
 # moi cua mot selftest = them vao day, CUNG PR. Lop bu: luat nay khong ap cho push vao master.
 NGHI_CHUNG = (".github/workflows/ci.yml", "ops/cai_", "ops/ci_duong_nhanh.py", "ops/cong_cu.")   # cham mot tep nay => khong nhom nao nghi
+# Luat Git o BAT KY thu muc nao doi cach Git (va `eol_policy.py`) doc tep ma selftest tu tao, vd dau do DO5 cua `t56` => khong nhom nao nghi.
+TEP_LUAT_GIT = (".gitattributes", ".gitignore")
 _GOI = ("scripts/", "references/", "templates/", "agents/", ".github/checks/", "VERSION", "SKILL.md", "CHANGELOG.md", "requirements", "tl-setup", "tra_luat_config",
         "RELEASE_MANIFEST.json", ".gitattributes", ".editorconfig", ".gitignore", "AGENTS.md", "CONTEXT.md", "INSTALL.md", "README.md")
 # Muc cap mot da biet cua kho, so BANG ca ten (khong tien to; thu muc mang `/` cuoi). Tep doi o muc LA (goi phat hanh nhan theo danh sach LOAI TRU
@@ -157,7 +159,7 @@ CAP_MOT_DA_BIET = frozenset((".agents/", ".claude/", ".githooks/", ".github/", "
 NHOM_NGHI = {
     "phan_loai": ("ops/ci_duong_nhanh", "ops/lease_publish", ".github/workflows/", ".claude/dev/packet_loop", ".claude/dev/ci_dang_ky_test.py",
                   "ops/kiem_ho_so_land", "ops/land_evidence_nguon", "ops/cong_cu_test.py", "ops/bash_nen.py", ".claude/dev/launcher.py", "ops/bien_dich_py311.py",
-                  "ops/specs/wp1448-r2/", "ops/reviews/wp461-review-1-codex-verdict", "ops/land/pr1614-wp1604", "ops/land/pr909-wp748"),
+                  ".githooks/eol_policy.py", "docs/", "references/", "CHANGELOG.md", "SKILL.md", "CLAUDE.md", "CONTEXT.md", *ALLOWLIST_TIEN_TO),   # `t56` dat dau do vao cay ho so THAT va tim trich dan trong tai lieu
     "bien_nhan": ("ops/bien_nhan_v2", "docs/PROTOCOL_DA_PHIEN.md", "AGENTS.md", "ops/KE_HOACH_THI_CONG_DA_PROVIDER.md", ".claude/dev/launcher.py", "ops/reviews/",
                   "ops/land/pr933-wp929-provenance/"),
     "lease": ("ops/lease_publish", "ops/chay_lease_publish_test.sh", "ops/environment/", ".github/workflows/", ".claude/dev/launcher.py",
@@ -479,7 +481,7 @@ def phan_loai_nghi(su_kien, doi, nhanh_dich=None, mac_dinh=None):
         return "", f"NGHI: khong nhom nao vi khong phai PR vao nhanh mac dinh (su_kien={su_kien!r}, nhanh_dich={nhanh_dich!r})"
     if not doi or not all(type(x) is str and _duong_dan_sach(x) for x in doi):
         return "", "NGHI: khong nhom nao (diff rong / KHONG DO DUOC / duong dan la => fail-closed)"
-    chung = sorted(x for x in doi if x.startswith(NGHI_CHUNG) or x[:x.find("/") + 1] + x * ("/" not in x) not in CAP_MOT_DA_BIET)
+    chung = sorted(x for x in doi if x.startswith(NGHI_CHUNG) or x.rsplit("/", 1)[-1] in TEP_LUAT_GIT or x[:x.find("/") + 1] + x * ("/" not in x) not in CAP_MOT_DA_BIET)
     if chung:
         return "", f"NGHI: khong nhom nao vi diff cham {chung[0]!r}"
     cham = {k: min((x for x in doi if x.startswith(p)), default=None) for k, p in NHOM_NGHI.items()}

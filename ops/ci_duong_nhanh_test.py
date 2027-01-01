@@ -4571,7 +4571,7 @@ def main_bong(m, env, chay, kho=None, co_output=True):
 
 def output_mong(che_do, pl, cap=None, la=None, nghi=None):
     """`nghi` mac dinh theo `pl`: PR do duoc (`bo_qua`) va diff khong cham nhom nao => moi nhom nghi; con lai rong."""
-    nghi = (NGHI_HET if pl == "bo_qua" else "") if nghi is None else nghi
+    nghi = (NGHI_CHAM_HO_SO if pl == "bo_qua" else "") if nghi is None else nghi
     goc, dau, hop = cap or ("", "", "")
     return f"che_do={che_do}\ngoc={goc}\ndau={dau}\nhop={hop}\npacket_loop={pl}\nlauncher={la or pl}\nnghi={nghi}\n".encode()
 
@@ -5861,15 +5861,16 @@ NGHI_BUOC = {
                   ("gate", "ci-phamvi selftest (phan chung — cong co rang)")}}
 NGHI_THU_TU = ("phan_loai", "bien_nhan", "lease", "vong_doi_gate", "eol", "phat_hanh", "tl")
 NGHI_HET, NGHI_CHAM_SCRIPTS = f",{','.join(NGHI_THU_TU)},", ",phan_loai,bien_nhan,lease,vong_doi_gate,"
-NGHI_CHAM_DOCS, NGHI_CHAM_SPECS = NGHI_HET.replace(",tl,", ","), NGHI_HET.replace(",lease,", ",")
-NGHI_T16 = {"hoso": NGHI_HET, "ma": NGHI_CHAM_SCRIPTS, "schedule": ""}
-NGHI_TEP_CHUNG = (".github/workflows/ci.yml", "ops/cai_", "ops/ci_duong_nhanh.py", "ops/cong_cu.")
+NGHI_CHAM_HO_SO = NGHI_HET.replace(",phan_loai,", ",")
+NGHI_CHAM_DOCS, NGHI_CHAM_SPECS = NGHI_CHAM_HO_SO.replace(",tl,", ","), NGHI_CHAM_HO_SO.replace(",lease,", ",")
+NGHI_T16 = {"hoso": NGHI_CHAM_HO_SO, "ma": NGHI_CHAM_SCRIPTS, "schedule": ""}
+NGHI_TEP_CHUNG = (".github/workflows/ci.yml", "ops/cai_", "ops/ci_duong_nhanh.py", "ops/cong_cu.", ".gitattributes", ".gitignore")
 _NG_GOI = """scripts/ references/ templates/ agents/ .github/checks/ VERSION SKILL.md CHANGELOG.md requirements tl-setup tra_luat_config RELEASE_MANIFEST.json
     .gitattributes .editorconfig .gitignore AGENTS.md CONTEXT.md INSTALL.md README.md""".split()
 NGHI_TEP = {
     "phan_loai": """ops/ci_duong_nhanh ops/lease_publish .github/workflows/ .claude/dev/packet_loop .claude/dev/ci_dang_ky_test.py ops/kiem_ho_so_land
-        ops/land_evidence_nguon ops/cong_cu_test.py ops/bash_nen.py .claude/dev/launcher.py ops/bien_dich_py311.py ops/specs/wp1448-r2/
-        ops/reviews/wp461-review-1-codex-verdict ops/land/pr1614-wp1604 ops/land/pr909-wp748""".split(),
+        ops/land_evidence_nguon ops/cong_cu_test.py ops/bash_nen.py .claude/dev/launcher.py ops/bien_dich_py311.py .githooks/eol_policy.py
+        docs/ references/ CHANGELOG.md SKILL.md CLAUDE.md CONTEXT.md ops/land/ ops/leases/ ops/reviews/ ops/specs/""".split(),
     "bien_nhan": """ops/bien_nhan_v2 docs/PROTOCOL_DA_PHIEN.md AGENTS.md ops/KE_HOACH_THI_CONG_DA_PROVIDER.md .claude/dev/launcher.py ops/reviews/
         ops/land/pr933-wp929-provenance/""".split(),
     "lease": """ops/lease_publish ops/chay_lease_publish_test.sh ops/environment/ .github/workflows/ .claude/dev/launcher.py .claude/dev/launcher_test.py
@@ -5910,7 +5911,7 @@ def tng1_nhom_nghi_chi_khi_khong_cham():
     pr = lambda doi, dich="master", mac_dinh="master": f("pull_request", doi, dich, mac_dinh)
     that = {"requirements": "requirements.txt", "tl-setup": "tl-setup.cmd", "tra_luat_config": "tra_luat_config.example.json"}   # ten that: muc cap mot so BANG
     dai_dien = lambda p: that.get(p, p + "x" * p.endswith(("/", "_", ".")))
-    for doi in ({"changelog.d/x.md", "ops/land/x.yaml"}, {"ops/handoff/" + p for t in NGHI_TEP.values() for p in map(dai_dien, t)}, {".claude/dev/agy_route.py", "ops/cong_cu_khac.py"}):
+    for doi in ({"changelog.d/x.md", "ops/handoff/x.yaml"}, {"ops/handoff/" + p for t in NGHI_TEP.values() for p in map(dai_dien, t) if p not in NGHI_TEP_CHUNG}, {".claude/dev/agy_route.py", "ops/cong_cu_khac.py"}):
         bang(pr(doi)[0] == NGHI_HET, f"khong cham nhom nao thi moi nhom nghi, dung thu tu va dau phay: {pr(doi)}")
     for p in sorted({p for t in NGHI_TEP.values() for p in t}):
         gt, ly = pr({"changelog.d/x.md", dai_dien(p)})
@@ -5918,6 +5919,14 @@ def tng1_nhom_nghi_chi_khi_khong_cham():
         bang(_ng_the(gt) == mong and repr(dai_dien(p)) in ly, f"cham {p!r}: phai nghi dung {sorted(mong)} va neu ten tep, duoc {gt!r} {ly!r}")
     for p in map(dai_dien, NGHI_TEP_CHUNG):
         bang(pr({"changelog.d/x.md", p}) [0] == "" and p in pr({p})[1], f"cham {p!r} thi khong nhom nao duoc nghi")
+    m = nap_module()
+    for p in {"ops/land/zz-nen.md", *(d for thay, _, _ in DAU_DO.values() if isinstance(thay, dict) for d in thay), *(x + "x" for x in m.ALLOWLIST_TIEN_TO),
+              *(x if "." in x else x + "/x.md" for x in m.TAI_LIEU_TRICH)}:   # cho `t56` dat dau do va cho no tim trich dan
+        bang("phan_loai" not in _ng_the(pr({"changelog.d/x.md", p})[0]), f"cham {p!r}: selftest cua bo phan loai phai chay")
+    for thu_muc in ("ops/", "ops/specs/", "ops/land/", "ops/reviews/", "ops/leases/", "docs/", ".claude/dev/"):   # luat Git cua thu muc con: dau do DO5 cua t56 mat rang
+        for x in (".gitattributes", ".gitignore"):
+            bang(pr({"changelog.d/x.md", thu_muc + x})[0] == "" and thu_muc + x in pr({thu_muc + x})[1], f"cham {thu_muc + x!r}: phai chay het")
+        bang(pr({thu_muc + "x.gitattributes", thu_muc + ".gitignore.md"})[0] != "", f"ten chi gan giong o {thu_muc!r}: khong keo het")
     for la in ("LICENSE", "tools/x.py", "x/ops/lease_publish.py", ".mcp.json.txt", ".mcp.json_extra/a.py", "CLAUDE.md_x/a.py", "VERSION_extra/a.py", "requirements-dev.txt", "docs", "VERSION/a.py"):   # goi phat hanh nhan theo danh sach loai tru: muc cap mot la thi chay het
         bang(pr({"changelog.d/x.md", la})[0] == "" and la in pr({la})[1], f"muc cap mot la {la!r}: phai chay het")
     for doi in (None, set(), {"scripts/../x"}, {b"x"}, {"changelog.d/x.md", ""}):
@@ -5934,9 +5943,9 @@ def tng2_nghi_xuyen_suot_main_toi_if():
     m, het = nap_module(), set(NGHI_THU_TU)
     pr = lambda *ten, **kw: (env_pr(), chay_gia_bong(out=nul(*ten), dong_gop=nul(*ten), **kw))
     for ten, (env, chay), mong in (
-            ("tai lieu", pr("changelog.d/x.md"), set()), ("ho so land", pr("ops/land/x.yaml"), set()), ("ho so review", pr("ops/reviews/x.yaml"), {"bien_nhan", "lease"}),
+            ("tai lieu", pr("changelog.d/x.md"), set()), ("ho so land", pr("ops/land/x.yaml"), {"phan_loai"}), ("ho so review", pr("ops/reviews/x.yaml"), {"phan_loai", "bien_nhan", "lease"}),
             ("lease_publish", pr("ops/lease_publish.py"), {"phan_loai", "lease", "tl"}), ("scripts", pr("scripts/tl.py"), {"eol", "phat_hanh", "tl"}),
-            ("protocol", pr("docs/PROTOCOL_DA_PHIEN.md"), {"bien_nhan", "lease", "tl"}), ("ci.yml", pr(".github/workflows/ci.yml", "changelog.d/x.md"), het), ("bien_dich", pr("ops/bien_dich_py311.py"), {"phan_loai"}),
+            ("protocol", pr("docs/PROTOCOL_DA_PHIEN.md"), {"phan_loai", "bien_nhan", "lease", "tl"}), ("ci.yml", pr(".github/workflows/ci.yml", "changelog.d/x.md"), het), ("bien_dich", pr("ops/bien_dich_py311.py"), {"phan_loai"}),
             ("don rasoat", pr("rasoat/x.md"), {"tl"}), ("nhanh khac", (env_pr(CI_DUONG_NHANH_NHANH_DICH="mission/1/x"), pr("changelog.d/x.md")[1]), het), ("khong do duoc", pr("changelog.d/x.md", rc=128), het),
             ("push", (env_pr("push", dau=""), chay_gia_bong(out=nul("changelog.d/x.md"), merge_ref=nul("changelog.d/x.md"))), het)):
         rc, out, _log, _bong = main_bong(m, env, chay)
@@ -6935,7 +6944,10 @@ DOT_BIEN += [
     ("ng_push_theo_diff", _ma(_NG_DK, _NG_DK.replace('su_kien != "pull_request"', 'su_kien not in ("pull_request", "push")')), _NG_1),
     ("ng_khong_do_duoc_thi_nghi", _ma('        return "", "NGHI: khong nhom nao (diff rong', '        return ("," + ",".join(NHOM_NGHI) + ",") if doi is None else "", "NGHI: khong nhom nao (diff rong'), _NG_1 + _NG_2),
     ("ng_diff_rong_thi_nghi", _ma('        return "", "NGHI: khong nhom nao (diff rong', '        return ("," + ",".join(NHOM_NGHI) + ",") if doi == set() else "", "NGHI: khong nhom nao (diff rong'), _NG_1),
-    ("ng_bo_chot_chung", _ma(" if x.startswith(NGHI_CHUNG) or x[", " if x["), _NG_1 + _NG_2),
+    ("ng_bo_chot_chung", _ma(" if x.startswith(NGHI_CHUNG) or x.r", " if x.r"), _NG_1 + _NG_2),
+    ("ng_bo_luat_git", _ma(' or x.rsplit("/", 1)[-1] in TEP_LUAT_GIT', ""), _NG_1),
+    ("ng_luat_git_chi_o_goc", _ma('x.rsplit("/", 1)[-1] in TEP_LUAT_GIT', "x in TEP_LUAT_GIT"), _NG_1),
+    ("ng_luat_git_so_duoi", _ma('x.rsplit("/", 1)[-1] in TEP_LUAT_GIT', "x.endswith(TEP_LUAT_GIT)"), _NG_1),
     ("ng_bo_cap_mot_la", _ma(_NG_CM, ")"), _NG_1),
     ("ng_cap_mot_so_tien_to", _ma(_NG_CM, " or not x.startswith(tuple(CAP_MOT_DA_BIET)))"), _NG_1),
     ("ng_yml_import_ngoai_nhom", _yml("          import gate_lifecycle as gl\n", "          import packet_loop as gl\n"), ("y17_buoc_nghi_khop_bang_hai_chieu",)),
@@ -6952,7 +6964,7 @@ DOT_BIEN += [
     ("ng_yml_doi_the", _yml("nghi, ',lease,')", "nghi, ',eol,')"), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep", "y17_buoc_nghi_khop_bang_hai_chieu")),
     ("ng_yml_bo_phu_dinh", _yml("!contains(needs.chuan-bi.outputs.nghi, ',bien_nhan,')", "contains(needs.chuan-bi.outputs.nghi, ',bien_nhan,')"), ("y12_moi_if_cap_buoc_khop_dung_danh_sach_cho_phep", "y17_buoc_nghi_khop_bang_hai_chieu")),
     ("ng_bang_bo_chinh_test", _ma('"vong_doi_gate": (".claude/dev/gate_lifecycle",)', '"vong_doi_gate": ("khong/co",)'), ("y17_buoc_nghi_khop_bang_hai_chieu",) + _NG_1),
-] + [(f"ng_bo_tep_{i}", _ma(a, ""), _NG_1) for i, a in enumerate(('"ops/NO_KY_THUAT.md", ', '"ops/prompts/", ', '"INSTALL.md", ', ' + (".githooks/",)', '"docs/", "rasoat/", ', '"ops/cai_", '))]
+] + [(f"ng_bo_tep_{i}", _ma(a, ""), _NG_1) for i, a in enumerate(('"ops/NO_KY_THUAT.md", ', '"ops/prompts/", ', '"INSTALL.md", ', '".githooks/eol_policy.py", ', ' + (".githooks/",)', '"docs/", "rasoat/", ', '"docs/", "references/", ', ', *ALLOWLIST_TIEN_TO', '"ops/cai_", '))]
 _LA_A, _LA_B, _LA_C = (tuple(c for c in CA if c.startswith(f"t2151{x}_")) for x in "abc")
 DOT_BIEN += [
     ("la_cham_van_bo_qua", _ma('        return PL_CHAY, "LAUNCHER: chay vi', '        return PL_BO_QUA, "LAUNCHER: chay vi'), _LA_A),

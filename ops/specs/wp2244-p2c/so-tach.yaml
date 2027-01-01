@@ -1,0 +1,15 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2c"
+revision: 4
+loai: "khac"
+luc: "2027-01-01T11:23:53Z"
+sha: "2d772ec37af955fd14e66347a0ce6c0d2b7b119c"
+spec_sha256: "cc7495f4b1014714ae4968312318f5e65f681c4447d370c5e398b7df02eacbc4"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "luat", "url": "https://github.com/ducthangho/tra-luat/blob/0ebd9fb76bb022c948828cd01e5e3484403f527d/docs/adr/0069-dung-som-vong-va.md"}]
+phep_do:
+  - {"lenh": "kiem-verdict ma-1.json", "rc": 0, "ket_qua": "review mã lượt 1 trên d6227bdecc341e0bcc495a8cacac2613dc05e0a5: changes_requested, một P2 (F08). Đo trên clone và worktree: không mất nội dung, nhưng mã khác lời hứa của đặc tả"}
+  - {"lenh": "so byte index trước và sau lượt chạy khô", "rc": 0, "ket_qua": "điều phối tự đo: git diff trong chốt ghi lại index của clone, trái đặc tả r4. Sửa thì cần revision mới, mà r4 là revision cuối theo ADR-0069 Q3"}
+  - {"lenh": "hỏi chủ kho trong phiên", "rc": 0, "ket_qua": "chủ kho trả lời ngày 01-01-2027: Đồng ý dừng gói 2c, rút lease của nó và gộp phần đã làm vào gói 2d bản 2. Ghi sổ quyết định lên #2244, sửa đặc tả 2d bản 2 và cho Codex review tại máy, chưa đẩy mã. Packet wp2244-p2c dừng; việc còn lại sang wp2244-p2d; lease g1 đã rút ở commit 2d772ec"}
+hoan_tac: "bỏ phần gộp khỏi wp2244-p2d và mở packet mới cho phần của wp2244-p2c; wp2244-p2c vẫn dừng"

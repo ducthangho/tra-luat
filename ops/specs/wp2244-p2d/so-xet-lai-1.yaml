@@ -1,0 +1,15 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2d"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T11:25:57Z"
+sha: "533bc5efb65f35e65254c812570c1ef9030ee91e"
+spec_sha256: "6759282402e040d860502fd1886cf813051406827d48b0a3c201c1185f37995e"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca, 42 đột biến", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=1 — gốc là lời hứa rộng hơn chỗ script bọc chạy được; quyết: khai rõ công cụ xếp loại trước, và so với B theo từng ứng viên trên cùng trạng thái đĩa"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca, 42 đột biến", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=1 — gốc là lẫn trạng thái index với nội dung tệp; quyết: chỉ bảo vệ nội dung, bỏ luật giữ theo cờ, mọi phép so chạy trên index tạm"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 9 ca, 42 đột biến", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — gốc là ca so ảnh cây mà không so index; quyết: so byte index thật, đọc lại bản đã add sau từng lượt, đọc gói sao lưu của đối chứng, kiểm đúng lỗi giả"}
+hoan_tac: "quay về đặc tả r1"

@@ -1,0 +1,32 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2236",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "d3bf90a77bd8f4a258f843314108b72d2e38dc4015c4fa3d166697c291ce3904",
+ "luc": "2027-01-01T07:36:05Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "8d585346",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "f01",
+   "class_slug": "spec-provider-placeholder",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "spec-provider-placeholder",
+   "finding_ids": [
+    "f01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": []
+}

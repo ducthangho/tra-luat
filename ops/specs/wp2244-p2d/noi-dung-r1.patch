@@ -104,10 +104,28 @@ index 3e1fd79b3a610f0ce319a218dfc936258776b138..a5da3ff85382b526e2501c1e692e9b3f
  
  
 diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
-index 7924999fd0031ad81c70ee0dd1398619c80a93ce..4c26b21de8b84346320725f6d678e2911ba7c1a4 100644
+index 7924999fd0031ad81c70ee0dd1398619c80a93ce..8213ce8b6c7c2c8848c4d75ca147e5e4b8f67491 100644
 --- a/ops/don_rac_test.py
 +++ b/ops/don_rac_test.py
-@@ -3120,6 +3120,120 @@ def r2244h_khong_mat_phan_sua_bi_che():
+@@ -3072,7 +3072,7 @@ def r2244h_khong_mat_phan_sua_bi_che():
+     with kho() as k:
+         dung_packet(k)
+         ds = {}
+-        for x in ("assume-unchanged", "skip-worktree", "moc-gio", "assume-unchanged+moi", "skip-worktree+moi", "moc-gio+moi", "add-roi-assume-unchanged", "add-roi-skip-worktree", "kho-con", "worktree", "sach", "mot-phan", "da-add", "tep-HEAD"):
++        for x in ("assume-unchanged", "skip-worktree", "moc-gio", "assume-unchanged+moi", "skip-worktree+moi", "moc-gio+moi", "add-roi-assume-unchanged", "add-roi-skip-worktree", "chi-co-assume-unchanged", "chi-co-skip-worktree", "kho-con", "worktree", "sach", "mot-phan", "da-add", "tep-HEAD"):
+             if x == "tep-HEAD":     # tệp theo dõi trùng tên với ref
+                 k.nhanh("them-head", tep={"HEAD": "x\n"}), k.gop("them-head")
+             goc, c = dung_may(k, x.replace("+", "-") + DUOI_CU, "master")
+@@ -3095,6 +3095,8 @@ def r2244h_khong_mat_phan_sua_bi_che():
+                 (c / "a").chmod(0o755)
+                 bang(os.name == "nt" or (c / "a").stat().st_mode != quyen, f"{x}: mẫu không đổi được quyền")
+                 bang("mode" not in g(c, "diff", "HEAD", "--"), f"{x}: git thấy lần đổi quyền")
++            elif x.startswith("chi-co-"):     # có cờ mà không đổi gì: vẫn giữ
++                g(c, "update-index", "--" + x.removeprefix("chi-co-"), "a")
+             elif x == "kho-con":
+                 (c / "con").mkdir(), g(c, "update-index", "--add", "--cacheinfo", f"160000,{g(c, 'rev-parse', 'HEAD')},con")
+             elif x == "da-add":     # tệp mới và tệp đổi tên, đã `git add` mà chưa commit
+@@ -3120,6 +3122,120 @@ def r2244h_khong_mat_phan_sua_bi_che():
          bang(b"+moi add" in va and b"rename to a2" in va, f"thay đổi đã add không có trong gói sao lưu: {va!r}")
  
  
@@ -228,7 +246,7 @@ index 7924999fd0031ad81c70ee0dd1398619c80a93ce..4c26b21de8b84346320725f6d678e291
  DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
      ("z_dung_ban_sao_guong_cu", "don_rac", "        self.g = dung_guong(a)", "        self.g = dung_guong(a)\n        cu = Path(f\"{self.g}-cu\")\n        shutil.rmtree(cu, ignore_errors=True)\n        shutil.copytree(self.g, cu)\n        git_ra(cu, \"update-ref\", \"-d\", \"refs/heads/x\")\n        self.g = cu", "z01_guong_lech_thi_do_lai"),
      ("z_do_mot_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1)", "z01_guong_lech_thi_do_lai"),
-@@ -3574,16 +3688,31 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+@@ -3574,16 +3690,31 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
      ('stdout_khong_xa', 'don_rac', '        sys.stdout.flush()\n', '', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
      ('r2244_nuot_loi_thu_muc', 'boc', '            except Giu as e:\n', '            except m.Dung:\n                bn.them("thu_muc", p, "khong_do_duoc")\n            except Giu as e:\n', 'r2244b_thu_muc_hong_va_lien_ket_ra_ngoai'),
      ('r2244_thieu_ten_chi_hoi_mot', 'boc', 'if not hasattr(m, ten):', 'if ten == "chot_them" and not hasattr(m, ten):', 'r2244b_thu_muc_hong_va_lien_ket_ra_ngoai'),

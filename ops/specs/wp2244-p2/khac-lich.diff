@@ -1,0 +1,56 @@
+--- may
++++ kho
+@@ -1,5 +1,7 @@
+-<# Lịch dọn máy tra-luat (ADR-0070 D6b, D8). Mặc định CHẠY KHÔ; làm thật khi có -Go. Cấu hình ở cau-hinh.json cạnh tệp này.
+-   ĐỪNG xoá thư mục này: Scheduled Task `tra-luat-don-rac-may` chạy từ đây. #>
++<# Lịch dọn máy tra-luat (ADR-0070 D6b, D8; #2244). Mặc định CHẠY KHÔ; làm thật khi có -Go. Trên máy, tệp này là bản chép tên
++   `chay-may.ps1`, cấu hình ở cau-hinh.json cạnh nó. Mỗi lượt tải `master` về `cong-cu/` rồi chạy `ops/don_rac_may_boc.py` ở đó.
++   Bản chép khác bản trong kho thì lượt vẫn chạy, ghi CANH BAO và thoát mã 5 (khi không có lỗi nào khác): chép lại tệp này.
++   ĐỪNG xoá thư mục chứa bản chép: Scheduled Task `tra-luat-don-rac-may` chạy từ đó. #>
+ param([switch]$Go)
+ $ErrorActionPreference = 'Stop'
+ $ProgressPreference = 'SilentlyContinue'
+@@ -52,13 +54,21 @@
+         foreach ($t in $TepKhoa) { [IO.File]::WriteAllText($t, "$Toi`t$bd`t$kt`tlich don rac may`t$bd"); $Khoa += $t }
+     }
+     $Cc = Join-Path $Goc 'cong-cu'
+-    if (-not (Test-Path -LiteralPath (Join-Path $Cc '.git'))) {
+-        & git clone -q --depth 1 --branch master $Ch.remote $Cc; if ($LASTEXITCODE) { throw "clone cong cu rc=$LASTEXITCODE" }
+-    } else {
+-        & git -C $Cc fetch -q --depth 1 origin master; if ($LASTEXITCODE) { throw "fetch cong cu rc=$LASTEXITCODE" }
+-        & git -C $Cc reset -q --hard FETCH_HEAD; if ($LASTEXITCODE) { throw "reset cong cu rc=$LASTEXITCODE" }
++    $Nghi = if ($null -ne $Ch.nghi_giay) { [int]$Ch.nghi_giay } else { 60 }
++    for ($lan = 1; $true; $lan++) {
++        $moi = -not (Test-Path -LiteralPath (Join-Path $Cc '.git'))
++        if ($moi) { & git clone -q --depth 1 --branch master $Ch.remote $Cc } else { & git -C $Cc fetch -q --depth 1 origin master }
++        if ($LASTEXITCODE -eq 0) { break }
++        $loi = "tai cong cu rc=$LASTEXITCODE lan $lan"
++        if ($lan -ge 3) { throw $loi }
++        Ghi "$loi, thu lai sau $Nghi giay"
++        Start-Sleep $Nghi
+     }
++    if (-not $moi) { & git -C $Cc reset -q --hard FETCH_HEAD; if ($LASTEXITCODE) { throw "reset cong cu rc=$LASTEXITCODE" } }
+     Ghi "cong cu $(& git -C $Cc rev-parse HEAD)"
++    $Chu = @($PSCommandPath, (Join-Path $Cc 'ops/don_rac_chay_may.ps1') | ForEach-Object { [IO.File]::ReadAllText($_).Replace("`r", '') })
++    $Lech = $Chu[0] -cne $Chu[1]
++    if ($Lech) { Ghi 'CANH BAO: chay-may.ps1 tren may khac ops/don_rac_chay_may.ps1 trong kho, can chep lai' }
+     $GocClone = New-Object Collections.Generic.List[string]
+     foreach ($g in $Goc2) {
+         $GocClone.Add($g)
+@@ -70,7 +80,7 @@
+     }
+     $Kho = if ($Ch.kho) { $Ch.kho } else { $Cc }
+     $Giu = Join-Path $Goc 'giu.txt'
+-    $Dong = @((Join-Path $Goc 'don_rac_may_boc.py'), (Join-Path $Cc 'ops/don_rac.py'), 'may', '--repo', $Ch.repo, '--remote', $Ch.remote,
++    $Dong = @((Join-Path $Cc 'ops/don_rac_may_boc.py'), (Join-Path $Cc 'ops/don_rac.py'), 'may', '--repo', $Ch.repo, '--remote', $Ch.remote,
+         '--guong', (Join-Path $Goc 'guong'), '--kho', $Kho, '--sao-luu', (Join-Path $Goc 'sao-luu'), '--giu', $Giu, '--bien-nhan', $Bn)
+     foreach ($g in $GocClone) { $Dong += @('--goc-clone', $g) }
+     if ($Go) { $Dong += '--ap-dung' }
+@@ -78,6 +88,7 @@
+     & python @Dong 2>&1 | ForEach-Object { Ghi "$_" }
+     $Rc = $LASTEXITCODE
+     if (-not (Test-Path -LiteralPath $Bn)) { Ghi 'KHONG CO BIEN NHAN'; if ($Rc -eq 0) { $Rc = 4 } }
++    if ($Lech -and $Rc -eq 0) { $Rc = 5 }
+ } catch { Ghi "LOI: $($_.Exception.Message)"; $Rc = 1 }
+ finally {
+     foreach ($t in $Khoa) { if (([IO.File]::ReadAllText($t)).StartsWith("$Toi`t")) { [IO.File]::WriteAllText($t, '') } }

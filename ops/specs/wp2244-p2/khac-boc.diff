@@ -1,0 +1,90 @@
+diff --git a/ops/don_rac_may_boc.py b/ops/don_rac_may_boc.py
+index 73610b7..367440b 100644
+--- a/ops/don_rac_may_boc.py
++++ b/ops/don_rac_may_boc.py
+@@ -1,8 +1,9 @@
+ """Bộ bọc cho `ops/don_rac.py may` khi chạy theo lịch trên Windows (#2244).
+ 
+-Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, thêm hai lý do GIỮ (kho khác dùng chung; liên kết trỏ ra ngoài), và gỡ nốt phần sót `.dang-xoa-`:
++Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, thêm hai lý do GIỮ (kho khác dùng chung; liên kết trỏ ra ngoài), và gỡ nốt phần sót `.dang-xoa-` của chính nó:
+ 1. Tệp chỉ đọc trong .git và đường dẫn dài làm shutil.rmtree dừng giữa chừng. Nay đổi tên thư mục trước (đang có ai mở
+-   thì đổi tên thất bại, chưa mất gì), rồi mới xoá, gỡ cờ chỉ đọc khi gặp.
++   thì đổi tên thất bại, chưa mất gì), rồi mới xoá, gỡ cờ chỉ đọc khi gặp. Xoá dở thì lượt sau gỡ nốt, nhờ dấu vết ghi
++   trong thư mục sao lưu trước lúc đổi tên; thư mục `.dang-xoa-*` không có dấu vết thì giữ.
+ 2. Lỗi thoát ra khi xử một thư mục đi tới công cụ (#2244). Từ lúc đó lượt ấy không xoá thư mục nào, kể cả phần sót.
+ 3. `gh` hết phiên đăng nhập. Nay lời gọi GET lùi về REST ẩn danh (kho công khai); lời gọi ghi thì không.
+ 4. Nhánh đổi trên máy chủ đúng lúc đang fetch làm gương lệch và huỷ cả lượt. Nay fetch lại tối đa ba lần.
+@@ -34,15 +35,31 @@ def _go_chi_doc(ham, duong, _loi):
+     ham(duong)
+ 
+ 
+-def xoa_cay(p):
+-    p = Path(p)
+-    if p.name.startswith(DAU):
+-        moi = p
+-    else:
++def dau_vet(so, p):
++    """Tệp dấu vết của thư mục `p`, đặt tên theo ổ và số hiệu tệp: đổi tên `p` thì không đổi, tạo thư mục khác cùng tên thì khác."""
++    st = os.lstat(dai(p))
++    return Path(so) / "phan-sot" / f"{st.st_dev}-{st.st_ino}.txt"
++
++
++def xoa_cay(p, so=None):
++    """Công cụ chỉ gọi sau khi sao lưu xong. Có `so` thì ghi dấu vết trước khi đổi tên, xoá hết mới bỏ dấu: phần sót có dấu là của ta."""
++    p, dau = Path(p), dau_vet(so, p) if so else None
++    moi = p
++    if not p.name.startswith(DAU):
+         moi = p.with_name(DAU + p.name)
+-        os.rename(dai(p), dai(moi))
++        if dau:
++            dau.parent.mkdir(parents=True, exist_ok=True)
++            dau.write_text(str(moi), encoding="utf-8")
++        try:
++            os.rename(dai(p), dai(moi))
++        except OSError:
++            if dau:
++                dau.unlink()
++            raise
+     khoa = "onexc" if sys.version_info >= (3, 12) else "onerror"
+     shutil.rmtree(dai(moi), **{khoa: _go_chi_doc})
++    if dau:
++        dau.unlink(missing_ok=True)
+ 
+ 
+ def nap(tep):
+@@ -52,7 +69,8 @@ def nap(tep):
+     for ten in ("xu_ly_git", "xu_ly_thuong", "gh", "dung_guong", "neo_may_chu", "con_moi", "sao_luu_git", "Dung", "lenh_may", "main", "chot_them", "kiem_moi_truong"):
+         if not hasattr(m, ten):
+             raise SystemExit(f"DỪNG: {tep} thiếu {ten}; bộ bọc không khớp công cụ, không xoá gì")
+-    m.shutil = types.SimpleNamespace(rmtree=xoa_cay)
++    so = []     # thư mục sao lưu của lượt này
++    m.shutil = types.SimpleNamespace(rmtree=lambda p: xoa_cay(p, *so))
+     gh_goc = m.gh
+ 
+     def gh(duong, phuong_thuc="GET", truong=None):
+@@ -193,6 +211,7 @@ def nap(tep):
+ 
+         def mot(a, bn, td, p, *con):
+             if not hasattr(a, "nguon"):
++                so[:] = [Path(a.sao_luu).resolve()]
+                 a.nguon, a.goc_that = nguon_chung(a), {Path(x).resolve() for x in a.goc_clone or []}
+             if con[0] != "worktree" and p.parent not in a.goc_that:
+                 bn.them("thu_muc", p, "giu", ma="may.lien_ket", ghi_chu="liên kết trỏ ra ngoài gốc clone")
+@@ -200,12 +219,15 @@ def nap(tep):
+             if any(p in n.parents for n in a.nguon):
+                 bn.them("thu_muc", p, "giu", ma="may.nguon_chung", ghi_chu="kho khác đang dùng chung đối tượng")
+                 return
+-            if p.name.startswith(DAU):   # sót từ lượt trước: đã sao lưu rồi mới đổi tên
++            if p.name.startswith(DAU):   # chỉ gỡ khi có dấu vết của chính thư mục này: đã sao lưu rồi mới đổi tên
++                dau = dau_vet(*so, p)
+                 if hasattr(a, "hong"):
+                     bn.them("thu_muc", p, "giu", ma="D8.doc_loi", ghi_chu="không xoá: lượt này có thư mục không đọc được")
++                elif not dau.is_file() or dau.read_text(encoding="utf-8") != str(p):
++                    bn.them("thu_muc", p, "giu", ma="may.phan_sot", ghi_chu="không có dấu vết là công cụ đã sao lưu rồi đổi tên")
+                 elif a.ap_dung:
+                     try:
+-                        xoa_cay(p)
++                        xoa_cay(p, *so)
+                         bn.them("thu_muc", p, "da_lam", ghi_chu="xoá nốt phần sót")
+                     except OSError as ex:
+                         bn.them("thu_muc", p, "loi", ghi_chu=str(ex)[:300])

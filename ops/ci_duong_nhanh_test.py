@@ -6870,7 +6870,7 @@ DOT_BIEN += [   # wp1343: N1 (phan loai), N2/M7 (phan hoach), N3 (gom), M6 (chot
     ('bong_bo_thanh_phan_scripts', _ma('        return "scripts_ten"\n', '        pass   # dot bien: bo thanh phan scripts_ten\n'), ("t111_bong_cong_cu_hai_chieu_va_ba_trang_thai",)),
     ('bong_bo_thanh_phan_github', _ma('        return "github"\n', '        pass   # dot bien: bo thanh phan github\n'), ("t111_bong_cong_cu_hai_chieu_va_ba_trang_thai",)),
     ('bong_bo_thanh_phan_cau_hinh_goc', _ma('        return "cau_hinh_goc"\n', '        pass   # dot bien: bo thanh phan cau_hinh_goc\n'), ("t111_bong_cong_cu_hai_chieu_va_ba_trang_thai",)),
-    ('bong_cau_hinh_goc_bo_gitignore', _ma('(".gitattributes", ".gitignore")', '(".gitattributes",)'), ("t111_bong_cong_cu_hai_chieu_va_ba_trang_thai",)),
+    ('bong_cau_hinh_goc_bo_gitignore', _ma('(".toml", ".cfg"), (".gitattributes", ".gitignore")', '(".toml", ".cfg"), (".gitattributes",)'), ("t111_bong_cong_cu_hai_chieu_va_ba_trang_thai",)),
     ('bong_cau_hinh_goc_bo_requirements', _ma(' or duong in BAO_DONG_CAU_HINH_TEN\n                         or (duong.startswith(BAO_DONG_CAU_HINH_REQ[0]) and duong.endswith(BAO_DONG_CAU_HINH_REQ[1]))):\n', ' or duong in BAO_DONG_CAU_HINH_TEN):\n'), ("t111_bong_cong_cu_hai_chieu_va_ba_trang_thai",)),
     ('bong_cau_hinh_goc_moi_thu_muc', _ma('    if len(tp) == 1 and (duong.endswith(BAO_DONG_CAU_HINH_DUOI)', '    if (duong.endswith(BAO_DONG_CAU_HINH_DUOI)'), ("t111_bong_cong_cu_hai_chieu_va_ba_trang_thai",)),
     ('bong_bo_thanh_phan_git_quet_py', _ma('        return "git_quet_py"\n', '        pass   # dot bien: bo thanh phan git_quet_py\n'), ("t111_bong_cong_cu_hai_chieu_va_ba_trang_thai",)),

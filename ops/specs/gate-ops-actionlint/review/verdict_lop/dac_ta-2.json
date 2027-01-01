@@ -1,0 +1,31 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "gate-ops-actionlint",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "d6c2d117a9505acc0ec04ebe20be78f55231ab437f923a7259e1335301faaada",
+  "luc": "2027-01-01T19:32:21Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review gate-ops-actionlint dac_ta luot 2",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-lenh-cai-actionlint",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "N01",
+      "class_slug": "kiem-lenh-cai-actionlint",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "HEAD bcb729951276e12613e935ad9e69a9a1623cba14, tree e46b65eadbcafe208fb8884d1006f6552853f613. Trên bản sao tạm, y17 với lệnh thật rc 0. Tám biến thể thân run gồm echo, true ||, false &&, đổi sang rg, true kèm chú thích, echo có ngoặc kép, thêm || true và chỉ true đều rc 3 đúng y17. Xoá bước, thêm điều kiện nghỉ theo lease, chuyển sau lease hoặc sau don-ref cũng đều rc 3. Cả hai đột biến ng_yml_don_ref_* trả GIET. Đổi if thành false hoặc đảo điều kiện đường nhanh thì y17 rc 0, y12 và y13 cùng rc 3, đúng phạm vi M2. A1 Linux với lease nghỉ, PATH ban đầu thiếu actionlint, dùng gói cục bộ 1.7.7 qua AL_GOI và AL_SHA256. Mã nền và echo cùng đạt 179/180 rc 1. Lệnh thật rc 0 ghi GITHUB_PATH, don_ref đạt 180/180 rc 0. Quét 10 job và 10 bước có điều kiện outputs.nghi, chưa thấy bước sau còn phụ thuộc vào bước có thể nghỉ."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "gate-ops-actionlint",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "65893ba0fbb0afc01af379261de614810076b897be244e8a87136d9b89d759ac",
+  "luc": "2027-01-01T19:25:01Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review gate-ops-actionlint dac_ta luot 1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "N01",
+      "class_slug": "kiem-lenh-cai-actionlint",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-lenh-cai-actionlint",
+      "finding_ids": [
+        "N01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

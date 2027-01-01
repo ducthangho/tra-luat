@@ -3411,20 +3411,23 @@ def main(argv):
     if argv:
         print("dung: don_rac_test.py [--mot-ca TEN]", file=sys.stderr)
         return 2
+    from chon_dot_bien import dong_tong, loc
+    tep_cua = {k: p.relative_to(ROOT).as_posix() for k, p in GOC_MA.items()} | {"don_rac_test": "ops/don_rac_test.py"}
+    chay, bo_qua, tu_kiem = loc(ROOT, "ops/don_rac_test.py", DOT_BIEN, lambda d: (d[0], tep_cua[d[1]], d[2], d[4]), TU_KIEM)
     kq = [chay_ca(ten) for ten in CA]
     print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
     dat = sum(rc == 0 for rc, _ in kq)
     print(f"CA: {dat}/{len(kq)} dat")
-    xau = [f"{ten}: {h} {ct}" for ten, tep, cu, moi, dich in DOT_BIEN for h, ct in [chay_dot_bien(ten, tep, cu, moi, dich)]
+    xau = [f"{ten}: {h} {ct}" for ten, tep, cu, moi, dich in chay for h, ct in [chay_dot_bien(ten, tep, cu, moi, dich)]
            if h != "GIET"]
     for x in xau:
         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
-    print(f"DOT BIEN: {len(DOT_BIEN) - len(xau)}/{len(DOT_BIEN)} bi giet dung ly do")
-    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, tep, cu, moi, dich, mong in TU_KIEM
+    print(dong_tong(len(chay) - len(xau), len(chay), bo_qua))
+    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, tep, cu, moi, dich, mong in tu_kiem
               for h in [chay_dot_bien(ten, tep, cu, moi, dich)[0]] if h != mong]
     for x in loi_tk:
         print(f"[TU KIEM] {x}")
-    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
+    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(tu_kiem)} dot bien)")
     ok = dat == len(kq) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
     print(f"TONG: {'DAT' if ok else 'DO'}")
     return 0 if ok else 1

@@ -1722,21 +1722,23 @@ def main(argv):
     if argv:
         print("dung: land_evidence_nguon_test.py [--wave-c | --mot-ca TEN]", file=sys.stderr)
         return 2
+    from chon_dot_bien import dong_tong, loc
+    chay, bo_qua, tu_kiem = loc(HERE.parent, "ops/land_evidence_nguon_test.py", DOT_BIEN, lambda d: (d[0], "ops/land_evidence_nguon.py", d[1], d[3]), TU_KIEM)
     rc_c = chay_wave_c()
     ca_c = {ten for _, ten, _ in MA_TRAN}
     kq = [chay_ca(ten) for ten in CA if ten not in ca_c]
     print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
     dat = sum(rc == 0 for rc, _ in kq)
     print(f"CA: {dat}/{len(kq)} dat")
-    xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in DOT_BIEN for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
+    xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in chay for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
     for x in xau:
         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
-    print(f"DOT BIEN: {len(DOT_BIEN) - len(xau)}/{len(DOT_BIEN)} bi giet dung ly do")
-    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in TU_KIEM
+    print(dong_tong(len(chay) - len(xau), len(chay), bo_qua))
+    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in tu_kiem
               for h in [chay_dot_bien(ten, cu, moi, dich)[0]] if h != mong]
     for x in loi_tk:
         print(f"[TU KIEM] {x}")
-    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
+    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(tu_kiem)} dot bien)")
     ok = rc_c == 0 and dat == len(kq) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
     print(f"TONG: {'DAT' if ok else 'DO'}")
     return 0 if ok else 1

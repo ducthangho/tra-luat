@@ -61,6 +61,7 @@ k2g2210_giu_git_dir
 k2g2210_giu_git_namespace
 k2g2210_giu_git_shallow_file
 k2g2210_goc_khong_sach
+k2g2210_q_cha_thu_nhat
 k2g2210_quay_lai_lenh_gop
 k2g2210_so_voi_h
 k2g2210_tha_vang

@@ -1,4 +1,4 @@
-"""wp2232 r1: tệp kỳ vọng rỗng thì ghi 0 byte (nền sau wp2208 không còn dòng ĐỎ); wp2211 r1: không đổi mã; wp2210 r3 (A13 thêm vào đích của giu_bien_git, bo_sach; r2: thêm danh_sach_cu, bo_sach_tip, ca giu_van_chuyen_chi_so_0; r1: nền wp2206 r3, thêm giu_git_namespace, giu_git_shallow_file, bo_sach_merge_base, chi_giu_mot_chu_so; từ wp2200 r3, đổi tiền tố và bảng đột biến của A9, A10, A11, A14, A15; thêm A18, A19): dựng ba tệp kỳ vọng từ bảng ca/đột biến và tt_manh_nen.log, rồi đo ba diff của mục 5 trên chính log nền; in giờ UTC lúc xong."""
+"""wp2243 r3: A8 thêm đích q_cha_thu_nhat; wp2232 r1: tệp kỳ vọng rỗng thì ghi 0 byte (nền sau wp2208 không còn dòng ĐỎ); wp2211 r1: không đổi mã; wp2210 r3 (A13 thêm vào đích của giu_bien_git, bo_sach; r2: thêm danh_sach_cu, bo_sach_tip, ca giu_van_chuyen_chi_so_0; r1: nền wp2206 r3, thêm giu_git_namespace, giu_git_shallow_file, bo_sach_merge_base, chi_giu_mot_chu_so; từ wp2200 r3, đổi tiền tố và bảng đột biến của A9, A10, A11, A14, A15; thêm A18, A19): dựng ba tệp kỳ vọng từ bảng ca/đột biến và tt_manh_nen.log, rồi đo ba diff của mục 5 trên chính log nền; in giờ UTC lúc xong."""
 import re, subprocess, sys, time
 from pathlib import Path
 D = Path(__file__).resolve().parent
@@ -6,7 +6,7 @@ L = (D / "tt_manh_nen.log").read_text(encoding="utf-8").splitlines()
 P = "k2g2210_"
 CA = {"gop_master_vao_nhanh_phu": ["bo_ancestry"], "ours_nhanh_re_tu_b": ["chi_hai_dau"], "ff_toi_ours": ["bo_commit_gop"],
       "ours_nhanh_re_truoc_b": ["bo_ancestry"], "doi_mode": ["chi_blob"], "xoa_roi_them_lai": ["tha_vang"], "bo_sot_qua_v": ["quay_lai_lenh_gop"],
-      "loai_to_tien_h": ["chi_P"], "graft": ["bo_graft_file", "uu_tien_graft_thua_ke", "bo_sach"],
+      "loai_to_tien_h": ["chi_P", "q_cha_thu_nhat"], "graft": ["bo_graft_file", "uu_tien_graft_thua_ke", "bo_sach"],
       "replace": ["bo_no_replace", "bo_sach_ban", "bo_sach_p", "bo_sach_q", "bo_sach"],
       "bien_thua_ke": ["giu_bien_git", "giu_git_shallow_file", "bo_sach_nong", "bo_sach_merge_base", "bo_sach"],
       "bien_chon_kho": ["bo_sach_ls_remote", "giu_bien_git", "giu_git_dir", "giu_git_namespace", "bo_sach"], "giu_van_chuyen": ["bo_giu_van_chuyen", "chi_giu_chi_so_0", "chi_giu_mot_chu_so"], "giu_van_chuyen_chi_so_0": ["bo_giu_van_chuyen"],

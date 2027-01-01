@@ -1,0 +1,12 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244"
+revision: 4
+loai: "khac"
+luc: "2027-01-01T04:15:51Z"
+sha: "92886822d820ce400da1cd213a40cfcef33f6cea"
+spec_sha256: "229457865742e3ba5af2889a0dffdcbb6f7b0b164f05b1a1c49cef7156b0cee6"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp2244/review/dac-ta-3/VERDICT.md"}]
+phep_do: [{"lenh": "python3 <lease_publish.py của origin/master> ai-dang-giu .claude/dev/ci_dang_ky_test.py --root .", "rc": 11, "ket_qua": "wp1851-r3-g1-claude giữ tệp tới 2027-01-02T02:57:45Z; quyết: thu hẹp theo ADR-0069 đường ra 1, bỏ G3, chuyển việc đăng ký sang phần 2 của #2244; loi_phu_thuoc() vẫn rỗng khi không đăng ký"}]
+hoan_tac: "quay về đặc tả r3 sau khi lease wp1851 nhả"

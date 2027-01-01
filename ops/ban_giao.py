@@ -177,6 +177,17 @@ def delivery_dir(receipt_path, envelope):
     return Path(receipt_path).parent / (envelope[:32] + '.delivery')
 
 
+def read_receipt(path):
+    """Bytes already at --receipt, or None. Windows can report an existing file as missing behind a long or '?' path, so those are refused."""
+    full = os.path.abspath(path)
+    require('?' not in full and max(len(x.encode('utf-16-le', 'surrogatepass')) for x in (str(path), full)) <= 2 * 150,
+            'invalid --receipt: use a path without "?" and at most 150 characters long, absolute form included')
+    try:
+        return Path(path).read_bytes()
+    except FileNotFoundError:
+        return None
+
+
 def mark_sent(receipt_path, wire):
     """Claim an envelope before its POST; True only for the first claim."""
     data = wire.encode()
@@ -276,7 +287,7 @@ class Issue:
     def _reconcile(self, event, expected=None, known=None, store=None, rcpt=None):
         require(identifier(event), 'invalid event ID')
         require(known is None or positive(known), 'invalid GitHub object ID')
-        old = Path(rcpt).read_bytes() if rcpt is not None and Path(rcpt).exists() else None
+        old = read_receipt(rcpt) if rcpt is not None else None
         before = self.scan(event)
         require(before == self.scan(event), 'delivery_unknown: Issue changed while reading')
         if known is not None:

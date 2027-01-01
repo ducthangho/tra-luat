@@ -1,0 +1,15 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2d"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T11:42:17Z"
+sha: "653f206409a51b0d0ec150034e0afb7249491b18"
+spec_sha256: "f8422bf7601adf7f2c1a6843638604bb3547fc9ef6d0abc3b4d4c6ced2baa3bd"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 42 đột biến", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — gốc là mẫu dựa vào quyền chạy mà không hỏi git có thấy quyền không; quyết: mẫu che sau khi add sửa nội dung, mẫu quyền tách riêng và kỳ vọng theo core.filemode của chính clone"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 42 đột biến", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=2 — gốc là giới hạn của công cụ đứng trước script bọc; quyết: giữ nguyên giới hạn đã khai ở r2, không mở rộng mã, phần còn lại là P3 ngoài ranh giới"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 9 ca, 42 đột biến", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=2 — gốc là trạng thái xoá đã add không mang nội dung; quyết: giữ nguyên giới hạn đã khai ở r2, chỉ bảo vệ nội dung tệp, phần còn lại là P3 ngoài ranh giới"}
+hoan_tac: "quay về đặc tả r2"

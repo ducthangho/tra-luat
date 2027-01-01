@@ -1,0 +1,39 @@
+schema_version: 1
+change_request_id: mcr-1642-51
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'Codex ma-10 tren aa65a4fa bi bo loc noi dung cat, khong co verdict. Con 1 P1 tai hien duoc: go duong dan tuong doi tu thu muc sau tren
+  Windows van gui trung. Da het tran Codex, vong review, lan thu va luot Executor cho packet.'
+proposed_changes:
+- 'wp1643 r25/g22: doi --receipt sang duong dan day du mot lan va dung chung cho moi thao tac; tu choi duong dan co thanh phan hai cham; them
+  ca thu thu muc sau va phep vet duong dan.'
+- 'Mot loi goi Executor Antigravity moi qua thue bao: Executor 69 len 70.'
+- 'Mot loi goi Codex ma-11: review doc lap 54 len 55. Tran chung 127 len 129, 0 USD.'
+- 'Nang rieng cho PR 1652: loi goi Codex 11 len 12, vong review 15 len 16. Nang lan thu cua wp1643 tu 22 len 23.'
+- 'Tran kich thuoc cho r25: 6 tep va +1220 dong (ban nhap do duoc +1212/-2).'
+- Nen giu nguyen 70d67489, khong tua nhanh tich hop.
+- Van mot lan push duy nhat len PR 1652, chua dung, chi sau khi ma-11 approve va kiem nang dat.
+- Ma-11 khong approve hoac lai bi cat thi dung packet, bao chu kho va de nghi khep lai; phien dieu phoi khong xin them luot.
+- 'Khong cap: merge, land, mien gate, luot connector K3, dong Mission. Codex chua review dac ta r25.'
+affected_packets:
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 49
+proposed_revision: 50
+prior_plan_sha256: 3c7a9b2560610b5c44680a190ac2f126e6338ffd3530fc0135b75cd9d180fe81
+plan_sha256: 39081411a907036546019fa581df439ad4b6b56ae117697f2b961143736f5b1c
+plan_hash: 1ff9e620048f5489e4c210168533948c18a61be3b63095b08d1807e013e7ff25
+spec_sha256:
+  wp1643-r25: cfe2f9cba7a69c6506736c9ee6f52256d0219a433f1f62743eed8fcb7f84137c
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Vuot tran dong, co nguoi giu write set, luot Executor khong dung duoc, chua dat cac phep kiem truoc ma-11, ma-11 chua approve, phep kiem
+  sau approve buoc doi SHA, hoac da xong CI ma con thieu K3: dung va bao chu kho.'

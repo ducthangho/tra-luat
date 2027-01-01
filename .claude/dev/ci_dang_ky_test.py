@@ -86,6 +86,7 @@ MOI = {
     "ops/gate_output_doi_chieu_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z",
     "ops/canh_tuoi_audit_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z",
     "ops/canh_do_lien_tiep_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
+    "ops/chon_dot_bien_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTONG: DAT\n?\Z",
     "ops/deepseek_ban_va_test.py": r'^deepseek_ban_va tests: ([1-9]\d*)/(\1) ca QUA · ([1-9]\d*)/(\3) dot bien GIET$',   # #1927
     "ops/kiem_dong_wp_gate_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
     "ops/kiem_dong_wp_mo_lai_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
@@ -973,10 +974,20 @@ PHU_THUOC = {
     "ops/gate_output_doi_chieu_test.py": ("ops/ci_provenance.py", "ops/danh_gia_gate.py", "ops/danh_gia_gate_test.py", "ops/land_evidence_nguon_test.py", "ops/land_evidence_nguon.py",
                                           ".claude/dev/packet_loop.py", "ops/kiem_ho_so_land.py", _CDK, "ops/land/", "ops/specs/wp1473-r2.md"),
     "ops/canh_tuoi_audit_test.py": (_WF + "canh-tuoi-audit.yml", _HD), "ops/canh_do_lien_tiep_test.py": (_CDK, _WF),
+    "ops/chon_dot_bien_test.py": (),
     "ops/deepseek_ban_va_test.py": ("ops/lease_publish.py", "scripts/pkg_secret_scan.py", ".claude/dev/packet_loop.py"),
     "ops/kiem_dong_wp_gate_test.py": (*_PL, _CDK),
     "ops/kiem_dong_wp_mo_lai_test.py": ("ops/kiem_dong_wp_gate.py", "ops/kiem_dong_wp_gate_test.py", *_PL, _CDK, _WF + "ops-kiem-dong-wp.yml"),
 }
+# Bộ biết chọn đột biến theo phần sửa (`ops/chon_dot_bien.py`): PR/push đặt SHA gốc, bộ chạy trọn ca nền và chỉ đột biến bị chạm. Sửa mô-đun chọn
+# hay vùng chung, hoặc không đo được diff (lượt tuần) ⇒ đủ. Lượt chọn in dòng RIÊNG, chỉ được nhận ở chế độ chọn; bộ tự lùi về đủ thì in dòng đủ.
+CHE_DO_CHON, BIEN_CHON, TEP_CHON = "chon", "TL_CHON_DOT_BIEN", "ops/chon_dot_bien.py"
+_DONG_CHON = (r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/\1 dat\nDOT BIEN CHON: (?!0/0 bi giet dung ly do, bo qua 0 )"
+              r"(\d+)/\2 bi giet dung ly do, bo qua (\d+) khong bi cham\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z")
+MAU_CHON = {**dict.fromkeys(("ops/don_rac_test.py", "ops/gate_output_doi_chieu_test.py", "ops/land_evidence_nguon_test.py"), _DONG_CHON),
+            ".claude/dev/agy_route_test.py": r"^agy_route tests: ([1-9]\d*)/\1 ca QUA · (?!0/0 dot bien GIET, bo qua 0 )(\d+)/\2 dot bien GIET, bo qua (\d+) khong bi cham$"}
+for _p in MAU_CHON:
+    PHU_THUOC[_p] += (TEP_CHON,)
 PHU_THUOC_PHAN_CHUNG = (_CDK, _WF + "ci-dot-bien-du.yml", _WF + "launcher-windows.yml", "ops/bash_nen.py", _HD)
 
 
@@ -1019,7 +1030,10 @@ def lap_lich(doi, doi_che_do, manh=None):
     ds = {p: m for p, m in MOI.items() if chon[p][0]}
     dong = [f"CI_DANG_KY_CHON {p}: {'chay' if co else 'bo_qua'} — {ly}" for p, (co, ly) in chon.items()]
     dong += [f"CI_DANG_KY_CHON phan_chung: {'chay' if can else 'bo_qua'}", f"CI_DANG_KY_CHON tong: chay={len(ds)} bo_qua={len(MOI) - len(ds)} so={len(MOI)}"]
-    return ds, {p: v for p, v in ke_hoach(doi_che_do, manh=manh).items() if p in ds}, can, dong
+    kh = ke_hoach(doi_che_do, manh=manh)
+    if doi and not any(_cham_vung(x, {*VUNG_CHUNG, TEP_CHON}) for x in doi):
+        kh.update({p: (CHE_DO_CHON, "chỉ đột biến bị diff chạm") for p in MAU_CHON})
+    return ds, {p: v for p, v in kh.items() if p in ds}, can, dong
 
 
 def loi_phu_thuoc(moi=None, bang=None, root=ROOT):
@@ -1032,7 +1046,8 @@ def loi_phu_thuoc(moi=None, bang=None, root=ROOT):
 
 def env_theo_che_do(path, che_do):
     """M2: nhẹ ⇒ ĐẶT cờ; đủ ⇒ GỠ cờ dù cha có — cờ rò từ cha không được lặng lẽ biến đủ thành nhẹ."""
-    return {k: (v if che_do == CHE_DO_NHE else None) for k, v in NHE.get(path, {}).items()}
+    return {k: (v if che_do == CHE_DO_NHE else None) for k, v in NHE.get(path, {}).items()} | (
+        {BIEN_CHON: os.environ.get(BIEN_GOC) if che_do == CHE_DO_CHON else None} if path in MAU_CHON else {})
 
 
 def bam_gate_registry(data):
@@ -1524,7 +1539,8 @@ def chay_moi(moi=MOI, cach_ly=CACH_LY, chay_mot=_chay_that,
             continue
         ok = rc == 0 and any(bang_chung_xanh(ban_in, m)
                              for m in mau_theo_nen(path, mau, la_windows)
-                             + ([MAU_NHE[path]] if che_do == CHE_DO_NHE and path in MAU_NHE else []))
+                             + ([MAU_NHE[path]] if che_do == CHE_DO_NHE and path in MAU_NHE else [])
+                             + ([MAU_CHON[path]] if che_do == CHE_DO_CHON else []))
         # #647: Windows không chạy đột biến của bộ có trong `MOI_WINDOWS` ⇒ không đòi dòng đủ ở đó.
         if (ok and che_do == DAY_DU and path in MAU_DAY_DU and not (la_windows and path in MOI_WINDOWS)
                 and not bang_chung_xanh(ban_in, MAU_DAY_DU[path])):
@@ -4106,6 +4122,26 @@ def ca_chon_bo(M):
     kq["lich-du"] = set(d) == tat and set(kh) == set(M.NHE) and kh[M.BO_MANH][0] == M.CHE_DO_NHE and all(v[0] == M.DAY_DU for p, v in kh.items() if p != M.BO_MANH) and can is True
     d, kh, _, _ = M.lap_lich(None, {"docs/x.md"})
     kq["nhanh-khac-du-bo-giu-che-do"] = set(d) == tat and {v[0] for v in kh.values()} == {M.CHE_DO_NHE}
+    # Chọn đột biến theo phần sửa: chế độ, biến SHA gốc, và dòng tổng nào được nhận ở chế độ nào.
+    che = lambda *x: {p for p, v in M.lap_lich(set(x), set(x))[1].items() if v[0] == M.CHE_DO_CHON}
+    kq["chon-khi-cham-tep-khac"] = che(".claude/dev/packet_loop.py") == {"ops/don_rac_test.py", "ops/gate_output_doi_chieu_test.py"} and che(".claude/dev/agy_route.py") == {".claude/dev/agy_route_test.py"}
+    kq["chon-dung-bon-bo"] = set(M.MAU_CHON) == {ds.replace("deepseek_ban_va", x) for x in ("don_rac", "gate_output_doi_chieu", "land_evidence_nguon")} | {".claude/dev/agy_route_test.py"} and {v[0] for v in M.lap_lich(set(), set())[1].values()} & {M.CHE_DO_CHON} == set()
+    kq["chon-khong-khi-vung-chung"] = not any(che("ops/don_rac.py", x) for x in (M.TEP_CHON, *M.VUNG_CHUNG, "ops/cong_cu.yaml"))
+    kq["sua-mo-dun-chon-chay-cac-bo-dung-no"] = chay({M.TEP_CHON}) == set(M.MAU_CHON) | {"ops/chon_dot_bien_test.py"}
+    p = "ops/don_rac_test.py"
+    with patch.dict(os.environ, {M.BIEN_GOC: "f" * 40}):
+        kq["chon-env"] = M.env_theo_che_do(p, M.CHE_DO_CHON) == {M.BIEN_CHON: "f" * 40} and M.env_theo_che_do(p, M.DAY_DU) == {M.BIEN_CHON: None} and M.env_theo_che_do(ds, M.CHE_DO_CHON) == {}
+    du = "CA: 2/2 dat\nDOT BIEN: 3/3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (1 dot bien)\nTONG: DAT\n"
+    ch = lambda a, b, c=2, k=9: f"CA: {c}/2 dat\nDOT BIEN CHON: {a}/{b} bi giet dung ly do, bo qua {k} khong bi cham\nTU KIEM PHAN HANG: DAT (0 dot bien)\nTONG: DAT\n"
+    agy = lambda a, b, k: f"agy_route tests: 2/2 ca QUA · {a}/{b} dot bien GIET, bo qua {k} khong bi cham\n"
+    def do(ra, cd, p=p):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return M.chay_moi({p: M.MOI[p]}, chay_mot=lambda _: (0, ra), kh={p: (cd, "")}, doc_nen_windows=lambda: False)
+    kq["chon-dong-tong"] = [do(ch(1, 1), M.CHE_DO_CHON), do(ch(0, 0), M.CHE_DO_CHON), do(du, M.CHE_DO_CHON), do(du, M.DAY_DU), do(ch(1, 1), M.DAY_DU), do(ch(1, 2), M.CHE_DO_CHON), do(ch(1, 1, 1), M.CHE_DO_CHON)] == [0, 0, 0, 0, 1, 1, 1]
+    kq["chon-bang-rong-la-do"] = [do(ch(0, 0, k=0), M.CHE_DO_CHON), do(ch(1, 1, k=0), M.CHE_DO_CHON), do("TONG: DO\n" + ch(1, 1), M.CHE_DO_CHON)] == [1, 0, 1]
+    kq["chon-du-dong-ket"] = [do(ch(1, 1).replace(x, ""), M.CHE_DO_CHON) for x in ("TU KIEM PHAN HANG: DAT (0 dot bien)\n", "TONG: DAT\n")] == [1, 1]
+    a = ".claude/dev/agy_route_test.py"
+    kq["chon-dong-agy"] = [do(agy(*x), cd, a) for x, cd in (((0, 0, 9), M.CHE_DO_CHON), ((1, 1, 0), M.CHE_DO_CHON), ((0, 0, 0), M.CHE_DO_CHON), ((1, 2, 9), M.CHE_DO_CHON), ((1, 1, 9), M.DAY_DU))] == [0, 0, 1, 1, 1] and do(agy(1, 1, 9).replace("2/2 ca", "1/2 ca"), M.CHE_DO_CHON, a) == 1
     nk = []
     with contextlib.redirect_stdout(io.StringIO()):
         kq["bo-phan-chung-van-chay-bo"] = [M.chay_cung_phan_chung(True, lambda: (nk.append("bo"), r)[1], n, chay_con=lambda: (nk.append("con"), (1, "", None))[1], tai_cho=lambda: nk.append("tc"), can=False)
@@ -4123,13 +4159,30 @@ DOT_BIEN_CHON_BO = [
     ("phan-chung-rong-bo-qua", "    return not doi or bool(_cham(doi", "    return doi is None or bool(_cham(doi", {"khong-do-duoc-va-rong-chay-du"}),
     ("bo-vung-chung", "if _cham_vung(x, set(tep) | set(VUNG_CHUNG)) or x.startswith(tuple(dau))", "if x in tep or x.startswith(tuple(dau))", {"vung-chung-chay-du"}),
     ("bo-tien-to", " or x.startswith(tuple(dau)))\n\n\ndef chon_bo", ")\n\n\ndef chon_bo", {"tung-phu-thuoc", "vung-dot-bien-nam-trong-chon", "phan-chung-theo-phu-thuoc"}),
-    ("bo-tep-dich", 'muc = (p, p[:-len("_test.py")] + ".py", *PHU_THUOC[p]', "muc = (p, *PHU_THUOC[p]", {"chinh-bo-va-tep-dich", "agy-dung-ba-bo", "deepseek-rieng", "lich-hep"}),
+    ("bo-tep-dich", 'muc = (p, p[:-len("_test.py")] + ".py", *PHU_THUOC[p]', "muc = (p, *PHU_THUOC[p]", {"chinh-bo-va-tep-dich", "chon-khi-cham-tep-khac", "sua-mo-dun-chon-chay-cac-bo-dung-no", "agy-dung-ba-bo", "deepseek-rieng", "lich-hep"}),
     ("bang-thieu-vung-dot-bien", '": ("scripts/",),', '": (),', {"vung-dot-bien-nam-trong-chon"}),
     ("che-do-theo-tap-chon", "ke_hoach(doi_che_do, manh=manh)", "ke_hoach(doi, manh=manh)", {"nhanh-khac-du-bo-giu-che-do"}),
     ("nhanh-dich-nao-cung-duoc", ' and env.get("GITHUB_BASE_REF") != "master" else', " and False else", {"nhanh-dich"}),
-    ("chay-het", "        ra[p] = (bool(cham), ", "        ra[p] = (True, ", {"tai-lieu-khong-chay-gi", "agy-dung-ba-bo", "launcher-dung-bay-bo", "deepseek-rieng", "lich-hep"}),
+    ("chay-het", "        ra[p] = (bool(cham), ", "        ra[p] = (True, ", {"tai-lieu-khong-chay-gi", "chon-khi-cham-tep-khac", "sua-mo-dun-chon-chay-cac-bo-dung-no", "agy-dung-ba-bo", "launcher-dung-bay-bo", "deepseek-rieng", "lich-hep"}),
     ("phan-chung-luon-chay", "    if not can:\n        return chay_bo() is True\n", "", {"bo-phan-chung-van-chay-bo"}),
     ("phan-chung-nuot-do", "    if not can:\n        return chay_bo() is True\n", "    if not can:\n        chay_bo()\n        return True\n", {"bo-phan-chung-van-chay-bo"}),
+    ("chon-moi-luot", "    if doi and not any(_cham_vung(", "    if True or not any(_cham_vung(", {"lich-du", "chon-dung-bon-bo", "chon-khong-khi-vung-chung", "nhanh-khac-du-bo-giu-che-do"}),
+    ("chon-bo-vung-chung", "    if doi and not any(_cham_vung(x, {*VUNG_CHUNG, TEP_CHON}) for x in doi):", "    if doi:", {"chon-khong-khi-vung-chung"}),
+    ("chon-khong-dat", "kh.update({p: (CHE_DO_CHON", "({}).update({p: (CHE_DO_CHON", {"chon-khi-cham-tep-khac"}),
+    ("chon-ro-bien", "if che_do == CHE_DO_CHON else None} if path", "} if path", {"chon-env"}),
+    ("chon-nhan-dong-o-luot-du", "([MAU_CHON[path]] if che_do == CHE_DO_CHON else [])", "([MAU_CHON[path]] if path in MAU_CHON else [])", {"chon-dong-tong", "chon-dong-agy"}),
+    ("chon-nhan-lech-so", r"(\d+)/\2 bi giet dung ly do, bo qua", r"(\d+)/\d+ bi giet dung ly do, bo qua", {"chon-dong-tong"}),
+    ("chon-nhan-bang-rong", "(?!0/0 bi giet dung ly do, bo qua 0 )", "", {"chon-bang-rong-la-do"}),
+    ("chon-bo-cam-do", r'r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/\1 dat\nDOT BIEN CHON', r'r"(?ms)\A.*^CA: ([1-9]\d*)/\1 dat\nDOT BIEN CHON', {"chon-bang-rong-la-do"}),
+    ("chon-agy-nhan-bang-rong", "(?!0/0 dot bien GIET, bo qua 0 )", "", {"chon-dong-agy"}),
+    ("chon-agy-nhan-lech-so", r"(\d+)/\2 dot bien GIET, bo qua", r"(\d+)/\d+ dot bien GIET, bo qua", {"chon-dong-agy"}),
+    ("chon-theo-nhanh-khac", "    if doi and not any(_cham_vung(x, {*VUNG_CHUNG, TEP_CHON}) for x in doi):", "    if doi_che_do and not any(_cham_vung(x, {*VUNG_CHUNG, TEP_CHON}) for x in doi_che_do):", {"nhanh-khac-du-bo-giu-che-do"}),
+    ("chon-khong-doi-tu-kiem", "\\nTU KIEM PHAN HANG: DAT \\(\\d+ dot bien\\)\\nTONG: DAT\\n?\\Z\")\nMAU_CHON", ".*\\nTONG: DAT\\n?\\Z\")\nMAU_CHON", {"chon-du-dong-ket"}),
+    ("chon-khong-doi-tong", "dot bien\\)\\nTONG: DAT\\n?\\Z\")\nMAU_CHON", "dot bien\\)\")\nMAU_CHON", {"chon-du-dong-ket"}),
+    ("chon-agy-khong-doi-du-ca", "agy_route tests: ([1-9]\\d*)/\\1 ca QUA · (?!0/0", "agy_route tests: ([1-9]\\d*)/\\d+ ca QUA · (?!0/0", {"chon-dong-agy"}),
+    ("chon-diff-rong", "    if doi and not any(_cham_vung(", "    if doi is not None and not any(_cham_vung(", {"chon-dung-bon-bo"}),
+    ("chon-thieu-mot-bo", '"ops/gate_output_doi_chieu_test.py", "ops/land_evidence_nguon_test.py"), _DONG_CHON)', '"ops/gate_output_doi_chieu_test.py"), _DONG_CHON)', {"chon-dung-bon-bo"}),
+    ("chon-quen-phu-thuoc", "    PHU_THUOC[_p] += (TEP_CHON,)\n", "    pass\n", {"sua-mo-dun-chon-chay-cac-bo-dung-no"}),
     ("bang-khong-kiem-duong", "                  if not ((root / x).is_dir()", "                  if False and not ((root / x).is_dir()", {"bang-thieu-thua-go-sai"}),
 ]
 

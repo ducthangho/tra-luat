@@ -12915,7 +12915,7 @@ def _legacy_main() -> int:
                 suite.HERE = HERE  # fixture canonical; __file__ vẫn là harness đột biến
                 suite.ROOT = ROOT
             # #2181: đối chứng lấy từ harness GỐC; hỏi `suite` thì đột biến tự bỏ được đối chứng của chính nó
-            doi_chung = _doi_chung_khac_ho(phai_chet) + _controls1187(ten_mut, phai_chet) + _controls1174(ten_mut, phai_chet)
+            doi_chung = _doi_chung_khac_ho(phai_chet) + _controls1187(ten_mut, phai_chet) + _controls1174(ten_mut, phai_chet) + _controls2192(ten_mut, phai_chet)
             ket_mut = suite.chay_suite(mut, mut_dir,
                                        chi_chay=set(phai_chet) | set(doi_chung))
             dong, loi = cham_dot_bien(ten_mut, phai_chet, doi_chung, ket_mut, suite)
@@ -21739,7 +21739,7 @@ MUTANTS.update({
     'mc_d1_khong_phu': ('    phu = {c: "D1" for c in MIEN_MA_D[1:]} if sai else {}', '    phu = {}', ['mdw_d1_thieu_d2']),
     'mc_thua_khong_in': ('    dong_in += [f"  MIỄN-THỪA', '    dong_in += [] and [f"  MIỄN-THỪA', ['mc_thua']),
     'mc_ma_trung_lot': ('len(set(ma)) != len(ma) or ', '', ['mc_ma_trung']),
-    'mc_tac_gia_bo': ('        dong = _dong_chu_kho(duong)\n    except ValueError:\n        return {}, False', '        dong = _doc_json(duong, RC_GATE)[0]["body"].splitlines()\n    except ValueError:\n        return {}, False', ['mc_sai_tac_gia', 'mdw_sai_tac_gia']),
+    'mc_tac_gia_bo': ('        dong = _dong_chu_kho(duong)\n    except ValueError:\n        return {}, False', '        dong = [y.strip() for p in (duong if isinstance(duong, (list, tuple)) else [duong]) for y in _doc_json(p, RC_GATE)[0]["body"].splitlines()]\n    except ValueError:\n        return {}, False', ['mc_sai_tac_gia', 'mdw_sai_tac_gia']),
     'mc_bang_bo_k6': ('        phu["K6"] = "K1"', '        phu["K6"] = "K0"', ['mc_bang_phu_thuoc']),
     'mc_mdw_khong_mien': ('    mien, sai_mien = _doc_mien_cong(getattr(a, "chu_kho_comment", None), neo, MIEN_MA_D)', '    mien, sai_mien = {}, False', ['mdw_mien_d2']),
 })
@@ -23596,7 +23596,7 @@ def case_cham2181_khoa(c: Ctx):
     nguon = Path(__file__).read_text(encoding="utf-8")
     cay = ast.parse(nguon)
     nut = list(ast.walk(cay))
-    BAM = {"chay_suite": "54b7c7953f95d4ee5a29b7ae086ede7b168ff18634d15a00455622038c3ea264", "_phan_loai_giet": "6cfad3a8b5f29b24ec3b9a3b7b80a8062f0f6fd0b7be9fd3b68d27a5aefef752", "cham_dot_bien": "d8e71610189cf57787acef9978abef3a30c268b1cd2e8c81f732922cf7355851", "_legacy_main": "6db3bd1d1a329f013d4322d9fe555d60049f6ab55a917b143f32a0989ee4d9e2"}
+    BAM = {"chay_suite": "54b7c7953f95d4ee5a29b7ae086ede7b168ff18634d15a00455622038c3ea264", "_phan_loai_giet": "6cfad3a8b5f29b24ec3b9a3b7b80a8062f0f6fd0b7be9fd3b68d27a5aefef752", "cham_dot_bien": "d8e71610189cf57787acef9978abef3a30c268b1cd2e8c81f732922cf7355851", "_legacy_main": "15e0f67bba43e86d52ea232f22acca40577f63bd02463ceb776adde80fa6aeaf"}
     ham = [n for n in nut if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name in BAM]
     gan = [n.lineno for n in nut if (isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)) and n.id in BAM)
            or (isinstance(n, ast.alias) and (n.asname or n.name) in BAM)]
@@ -23627,6 +23627,275 @@ MUTANTS.update({"t2181_" + t: (a, b, ["cham2181_" + ca]) for t, a, b, ca in [   
     ("khoa_gan_lai", "\ndef _legacy_main" + "() -> int:\n", "\n_phan_loai_giet = _phan_loai_giet\n\n\ndef _legacy_main() -> int:\n", "khoa")]})
 MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2181_")}
 # --- hết #2181 -----------------------------------------------------------------------------------------------------------------
+
+# --- #2192 (wp2192 r1): lặp `--chu-kho-comment` ở `kiem-merge` và `kiem-dong-wp` -----------------------------------------------
+def _controls2192(name, targets):
+    if not name.startswith("m2192_"):
+        return ()
+    pairs = {
+        "m2192_km_bo_append": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_mdw_bo_append": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_chi_doc_dau": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_chi_kiem_tac_gia_dau": ("wp2192_km_ba_comment_ket_hop",),
+        "m2192_bo_qua_comment_sai_tac_gia": ("wp2192_km_ba_comment_ket_hop",),
+        "m2192_mien_cong_ghi_de_mau_thuan": ("wp2192_km_hai_comment_tach_mien",),
+        "m2192_mien_cong_chan_ca_luy_dang": ("wp2192_km_hai_comment_tach_mien",),
+        "m2192_mien_p3_khu_trung": ("wp2192_km_ba_comment_ket_hop",),
+    }
+    return tuple(t for t in pairs.get(name, ()) if t not in targets)
+
+
+def _p2192_err(e_bytes: bytes):
+    txt = e_bytes.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    thieu, mien, mien_thua, sai = set(), set(), set(), False
+    for ln in txt.splitlines():
+        if ln == "  THIẾU  MIỄN: dòng mien_cong sai cú pháp":
+            sai = True
+            continue
+        if (m := re.match(r"^  THIẾU  ([A-Z][0-9]+[a-z]?)(?:[\s:]|$)", ln)):
+            thieu.add(m.group(1))
+        elif (m := re.match(r"^  MIỄN  ([A-Z][0-9]+[a-z]?)(?:[\s:]|$)", ln)):
+            mien.add(m.group(1))
+        elif (m := re.match(r"^  MIỄN-THỪA  ([A-Z][0-9]+[a-z]?)$", ln)):
+            mien_thua.add(m.group(1))
+    return thieu, mien, mien_thua, sai, txt
+
+
+def _p2192_assert(res, rc_doi, thieu_doi, mien_doi, thua_doi=None, sai_doi=False, khong_do=False):
+    rc, o, e = res
+    if _co_banner(o) or _co_banner(e):
+        raise CliSapDo(f"wp2192 SẬP: rc={rc}; err={_txt(e)[-300:]!r}")
+    thieu, mien, thua, sai, txt = _p2192_err(e)
+    thua_doi = set() if thua_doi is None else set(thua_doi)
+    if rc != rc_doi or thieu != set(thieu_doi) or mien != set(mien_doi) or thua != thua_doi or sai is not sai_doi:
+        raise AssertionError(f"wp2192 lệch: got rc={rc} T={sorted(thieu)} M={sorted(mien)} MT={sorted(thua)} sai={sai}; "
+                             f"want rc={rc_doi} T={sorted(thieu_doi)} M={sorted(mien_doi)} MT={sorted(thua_doi)} sai={sai_doi}; err={txt[-400:]!r}")
+    if khong_do and "KHÔNG ĐO ĐƯỢC:" not in txt:
+        raise AssertionError(f"wp2192 thiếu KHÔNG ĐO ĐƯỢC: err={txt[-300:]!r}")
+    if "Traceback" in txt:
+        raise AssertionError(f"wp2192 có Traceback: err={txt[-300:]!r}")
+
+
+def _p2192_km(c: Ctx, cmts, them=None, extra_doi=None):
+    def doi(x, w, h):
+        if extra_doi:
+            extra_doi(x, w, h)
+        if not h:
+            return
+        x["cmt"] = None
+        ps = []
+        for i, item in enumerate(cmts):
+            if isinstance(item, tuple) and item[0] == "__RAW__":
+                p = Path(w).parent / f"wp2192_c_{i}.json"
+                p.write_text(item[1], encoding="utf-8", newline="\n")
+                ps.append(str(p))
+            elif isinstance(item, tuple) and item[0] == "__MISSING__":
+                ps.append(str(Path(w).parent / f"wp2192_missing_{i}.json"))
+            elif isinstance(item, tuple) and item[0] == "__EMPTY__":
+                ps.append("")
+            else:
+                login, body = item
+                p = Path(w).parent / f"wp2192_c_{i}.json"
+                b = body.replace("<H>", h).replace("<H7>", h[:7]).replace("--", "\u2014")
+                p.write_text(json.dumps({"user": {"login": login}, "body": b}), encoding="utf-8", newline="\n")
+                ps.append(str(p))
+        def chay(script, args, sd, env):
+            a2 = list(args)
+            for p in ps:
+                a2.extend(["--chu-kho-comment", p])
+            return run(script, a2, sd, {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1", **(env or {})})
+        x["chay"] = chay
+    return _c1106(c, them=them, doi=doi)
+
+
+def _p2192_mdw(c: Ctx, cmts, do=None):
+    import yaml
+    x = _d1106_kho(c)
+    m = x["bb"]["merge_commit"]
+    bb, ls = json.loads(json.dumps(x["bb"])), dict(x["ls"])
+    if do:
+        do(bb, ls)
+    (x["goc"] / "bb.yaml").write_text(yaml.safe_dump(bb, allow_unicode=True), encoding="utf-8", newline="\n")
+    (x["goc"] / "ls.yaml").write_text(yaml.safe_dump(ls), encoding="utf-8", newline="\n")
+    args = ["kiem-dong-wp", "--root", x["w"], "--bien-ban", x["goc"] / "bb.yaml", "--lease", x["goc"] / "ls.yaml"]
+    for i, item in enumerate(cmts):
+        if isinstance(item, tuple) and item[0] == "__RAW__":
+            p = x["goc"] / f"wp2192_c_{i}.json"
+            p.write_text(item[1], encoding="utf-8", newline="\n")
+            args.extend(["--chu-kho-comment", p])
+        elif isinstance(item, tuple) and item[0] == "__MISSING__":
+            args.extend(["--chu-kho-comment", x["goc"] / f"wp2192_missing_{i}.json"])
+        else:
+            login, body = item
+            p = x["goc"] / f"wp2192_c_{i}.json"
+            b = body.replace("<M>", m).replace("<M7>", m[:7]).replace("--", "\u2014")
+            p.write_text(json.dumps({"user": {"login": login}, "body": b}), encoding="utf-8", newline="\n")
+            args.extend(["--chu-kho-comment", p])
+    return run(c.script, args, c.sd())
+
+
+def _p2192_d2(bb, ls):
+    bb["ci_master"]["conclusion"] = "failure"
+
+
+def _p2192_d2_d2b(bb, ls):
+    _p2192_d2(bb, ls)
+    bb["gate_output_nguon"] = {"oid": "0" * 40, "tep": "missing.txt"}
+
+
+def _p2192_d2_d2b_d4(bb, ls):
+    _p2192_d2_d2b(bb, ls)
+    ls["lease_until"] = "2099-01-01T00:00:00Z"
+
+
+def case_wp2192_mot_comment_tuong_thich(c: Ctx):
+    spec = importlib.util.spec_from_file_location("_wp2192_pl", c.script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    p = c.tmp / "wp2192_single.json"
+    p.write_text(json.dumps({"user": {"login": "ducthangho"}, "body": "a\n b \n"}), encoding="utf-8", newline="\n")
+    if mod._dong_chu_kho(str(p)) != ["a", "b"] or mod._dong_chu_kho(p) != ["a", "b"] or mod._dong_chu_kho("") != []:
+        raise AssertionError("wp2192: _dong_chu_kho không tương thích đường dẫn đơn")
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok")], them=_DEV), 0, set(), {"K6"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok")], do=_p2192_d2), 0, set(), {"D2"})
+
+
+def case_wp2192_km_hai_comment_tach_mien(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["runs"], x["ddr"] = [], None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6,K7 -- ly do 1"), ("ducthangho", "mien_cong: <H> K2,K2b -- ly do 2")],
+                            them=_DEV, extra_doi=red), 0, set(), {"K2", "K2b", "K6", "K7"})
+
+
+def case_wp2192_km_ba_comment_ket_hop(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["p3off"], x["runs"], x["ddr"] = ["p1"], [], None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_p3: <H> p1"), ("ducthangho", "windows: <H> mien"),
+                                ("ducthangho", "full_mutant_audit: <H> mien\nmien_cong: <H> K2,K2b -- ly do")],
+                            them=_DEV, extra_doi=red), 0, set(), {"K2", "K2b"})
+
+
+def case_wp2192_mdw_hai_va_ba_comment_tach_d2_d2b(c: Ctx):
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1")], do=_p2192_d2_d2b), 12, {"D2b"}, {"D2"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1"), ("ducthangho", "mien_cong: <M> D2b -- ly do 2")],
+                             do=_p2192_d2_d2b), 0, set(), {"D2", "D2b"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1"), ("ducthangho", "mien_cong: <M> D2b -- ly do 2"),
+                                 ("ducthangho", "mien_cong: <M> D4 -- ly do 3")], do=_p2192_d2_d2b_d4), 0, set(), {"D2", "D2b", "D4"})
+
+
+def case_wp2192_sai_tac_gia_ba_vi_tri(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["ddr"] = None
+    ok1, ok2, bad = ("ducthangho", "mien_cong: <H> K6 -- ok"), ("ducthangho", "mien_cong: <H> K7 -- ok"), ("nguoi-la", "mien_cong: <H> K2b -- x")
+    for perm in ([bad, ok1, ok2], [ok1, bad, ok2], [ok1, ok2, bad]):
+        _p2192_assert(_p2192_km(c, perm, them=_DEV, extra_doi=red), 12, {"K5", "K6", "K7"}, set())
+    d1, d2, db = ("ducthangho", "mien_cong: <M> D2 -- ok"), ("ducthangho", "mien_cong: <M> D2b -- ok"), ("nguoi-la", "mien_cong: <M> D4 -- x")
+    for perm in ([db, d1, d2], [d1, db, d2], [d1, d2, db]):
+        _p2192_assert(_p2192_mdw(c, perm, do=_p2192_d2_d2b), 12, {"D2", "D2b"}, set())
+
+
+def case_wp2192_sha_rut_gon_o_comment_sau(c: Ctx):
+    def red7(x, w, h):
+        if h:
+            x["ddr"] = None
+    def red5(x, w, h):
+        if h:
+            x["p3off"] = ["p1"]
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("ducthangho", "mien_cong: <H7> K7 -- ok")],
+                            them=_DEV, extra_doi=red7), 12, {"K6", "K7"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("ducthangho", "mien_cong: <M7> D2b -- ok")],
+                             do=_p2192_d2_d2b), 12, {"D2", "D2b"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> mien"), ("ducthangho", "full_mutant_audit: <H7> mien")],
+                            them=_DEV, extra_doi=red7), 12, {"K7"}, set())
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> mien"), ("ducthangho", "mien_p3: <H7> p1")],
+                            them=_DEV, extra_doi=red5), 12, {"K5"}, set())
+
+
+def case_wp2192_json_hong_o_comment_sau(c: Ctx):
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("__RAW__", "{bad")], them=_DEV), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("__MISSING__", "")], them=_DEV), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("__RAW__", "{bad")], do=_p2192_d2_d2b), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("__MISSING__", "")], do=_p2192_d2_d2b), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_km(c, [("__EMPTY__", "")], them=_DEV), 12, {"K5", "K6"}, set())
+
+
+def case_wp2192_mot_comment_mau_thuan(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["ddr"] = None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A\nmien_cong: <H> K6 -- ly do B")],
+                            them=_DEV, extra_doi=red), 12, {"K6", "K7"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6,K7 -- ly do A\nmien_cong: <H> K6 -- ly do B")],
+                            them=_DEV, extra_doi=red), 12, {"K6", "K7"}, set(), sai_doi=True)
+
+
+def case_wp2192_mien_cong_mau_thuan_va_luy_dang(c: Ctx):
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A"), ("ducthangho", "mien_cong: <H> K6 -- ly do B")],
+                            them=_DEV), 12, {"K6"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do A"), ("ducthangho", "mien_cong: <M> D2 -- ly do B")],
+                             do=_p2192_d2), 12, {"D2"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A"), ("ducthangho", "mien_cong: <H> K6 --   ly do A  ")],
+                            them=_DEV), 0, set(), {"K6"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do A"), ("ducthangho", "mien_cong: <M> D2 --   ly do A  ")],
+                             do=_p2192_d2), 0, set(), {"D2"})
+
+
+def case_wp2192_mien_p3_khong_khu_trung_va_k6_mau_thuan(c: Ctx):
+    def red5(x, w, h):
+        if h:
+            x["p3off"] = ["p1"]
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_p3: <H> p1"), ("ducthangho", "mien_p3: <H> p1")], extra_doi=red5), 12, {"K5"}, set())
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> required"), ("ducthangho", "windows: <H> not_required")],
+                            them={"data/x.txt": "1\n"}), 12, {"K6"}, set())
+
+
+CASES += [(k[5:], f) for k, f in list(globals().items()) if k.startswith("case_wp2192_")]
+MUTANTS.update({
+    "m2192_km_bo_append": (
+        '    q.add_argument("--chu-kho-comment", action="append", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")',
+        '    q.add_argument("--chu-kho-comment", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")',
+        ["wp2192_km_hai_comment_tach_mien"],
+    ),
+    "m2192_mdw_bo_append": (
+        '    q.add_argument("--chu-kho-comment", action="append", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")',
+        '    q.add_argument("--chu-kho-comment", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")',
+        ["wp2192_mdw_hai_va_ba_comment_tach_d2_d2b"],
+    ),
+    "m2192_chi_doc_dau": (
+        "    for idx_ck, p in enumerate(ds_ck):",
+        "    for idx_ck, p in enumerate(ds_ck[:1]):",
+        ["wp2192_km_hai_comment_tach_mien", "wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_chi_kiem_tac_gia_dau": (
+        '        if not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str:',
+        '        if idx_ck == 0 and (not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str):',
+        ["wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_bo_qua_comment_sai_tac_gia": (
+        '            raise ValueError(f"comment không phải của chủ kho {CHU_KHO}")',
+        "            continue",
+        ["wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_mien_cong_ghi_de_mau_thuan": (
+        "                if c in mien and mien[c] != ly_do:\n                    return ({}, True)",
+        "                if False:\n                    return ({}, True)",
+        ["wp2192_mien_cong_mau_thuan_va_luy_dang", "wp2192_mot_comment_mau_thuan"],
+    ),
+    "m2192_mien_cong_chan_ca_luy_dang": (
+        "                if c in mien and mien[c] != ly_do:\n                    return ({}, True)",
+        "                if c in mien:\n                    return ({}, True)",
+        ["wp2192_mien_cong_mau_thuan_va_luy_dang"],
+    ),
+    "m2192_mien_p3_khu_trung": (
+        '        mien = [m[1] for x in _dong_chu_kho(a.chu_kho_comment) for m in [re.fullmatch(rf"mien_p3: {h} (\\S+)", x)] if m]',
+        '        mien = list(dict.fromkeys(m[1] for x in _dong_chu_kho(a.chu_kho_comment) for m in [re.fullmatch(rf"mien_p3: {h} (\\S+)", x)] if m))',
+        ["wp2192_mien_p3_khong_khu_trung_va_k6_mau_thuan"],
+    ),
+})
+# --- hết #2192 -----------------------------------------------------------------------------------------------------------------
 
 if __name__ == "__main__":
     sys.exit(main())

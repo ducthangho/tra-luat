@@ -1212,11 +1212,14 @@ def run() -> int:
                   any(w.startswith("VBHN_GOC_VERIFY") for w in _sm11d["warnings"])
                   and not any(w.startswith("VBHN_RECHECK_REQUIRED") for w in _sm11d["warnings"])))
     # (A3) canonical OMNIBUS → OMNIBUS_AMENDS_OTHER, KHÔNG UNLINKED/LOW_CONF/RECHECK → hết REVIEW lặp.
-    _omn11 = {"id": "om1", "drive_id": "om1", "name": "Luat_90-2025-QH15_sua_doi_8_luat_Thi_dua_Khen_thuong_va_khac",
-              "so_hieu": "90/2025/QH15", "cat": "29", "corpus": "true", "nlm_source_id": "no1"}
-    _cand11 = {"id": "c2", "drive_id": "c2", "name": "Luat_99-2026-QH16_SuaDoi_Thi_dua_Khen_thuong",
-               "so_hieu": "99/2026/QH16", "cat": "29"}
-    _sm11e = _source_map_one("90/2025/QH15", [_omn11, _cand11])
+    # năm ĐỘNG (#2242, khuôn r273): năm chết 2025 rơi vào trần cur−2 của gate VBHN khi sang 2027.
+    import time as _t2242
+    _yr11 = _t2242.localtime().tm_year
+    _omn11 = {"id": "om1", "drive_id": "om1", "name": f"Luat_90-{_yr11 - 1}-QH15_sua_doi_8_luat_Thi_dua_Khen_thuong_va_khac",
+              "so_hieu": f"90/{_yr11 - 1}/QH15", "cat": "29", "corpus": "true", "nlm_source_id": "no1"}
+    _cand11 = {"id": "c2", "drive_id": "c2", "name": f"Luat_99-{_yr11}-QH16_SuaDoi_Thi_dua_Khen_thuong",
+               "so_hieu": f"99/{_yr11}/QH16", "cat": "29"}
+    _sm11e = _source_map_one(f"90/{_yr11 - 1}/QH15", [_omn11, _cand11])
     cases.append(("r11_omnibus_canonical_amends_other",
                   _is_omnibus_entry(_omn11)
                   and any(w.startswith("OMNIBUS_AMENDS_OTHER") for w in _sm11e["warnings"])
@@ -1523,8 +1526,9 @@ def run() -> int:
                   _p16a is None and _p16b is not None and _p16b["suggested"] == "04"))
     # (B) review-queue: gom đúng nhóm — BLHS → web LƯỢT-2 (★ high-velocity); luật 2025 sạch → clean;
     # dòng Luật thiếu sohieu → đếm LOUD; VBHN không thành mục hàng đợi riêng.
-    _rq_new16 = {"id": "n1", "drive_id": "n1", "name": "Luat_91-2025-QH15_Bao_ve_du_lieu_ca_nhan",
-                 "so_hieu": "91/2025/QH15", "loai": "Luật", "cat": "03", "corpus": "true", "nlm_source_id": "sn1"}
+    _yr16 = _t2242.localtime().tm_year - 1   # năm ĐỘNG (#2242): «luật rất mới» phải còn mới ở mọi năm
+    _rq_new16 = {"id": "n1", "drive_id": "n1", "name": f"Luat_91-{_yr16}-QH15_Bao_ve_du_lieu_ca_nhan",
+                 "so_hieu": f"91/{_yr16}/QH15", "loai": "Luật", "cat": "03", "corpus": "true", "nlm_source_id": "sn1"}
     _rq_nosh16 = {"id": "n2", "drive_id": "n2", "name": "Luat_khong_ro_so_hieu", "loai": "Luật", "corpus": "true"}
     _rq16 = _review_queue_report([_blhs15, _rq_new16, _rq_nosh16, _v13], limit=None)
     cases.append(("r16_review_queue_groups",

@@ -1,0 +1,30 @@
+/tmp/wp2250-m1/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+k2g2210_graft_va_replace_khong_tac_dung head {} None
+k2g2210_graft_va_replace_khong_tac_dung head {'GIT_GRAFT_FILE': '/dev/null'} 'CliSapDo: k2b: graft không có hiệu lực trong môi trường thường'
+k2g2210_graft_va_replace_khong_tac_dung head {'GIT_NO_REPLACE_OBJECTS': '1'} 'CliSapDo: k2b: replace không có hiệu lực trong môi trường thường'
+k2g2210_graft_va_replace_khong_tac_dung head {'GIT_NAMESPACE': 'test'} "AssertionError: k2g2156: đòi 'K2 CI'/'khác base.sha', cấm 'KHÔNG ĐO ĐƯỢC', out='THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: không đọc được tip remote refs/heads/master\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI\\n'"
+k2g2210_graft_va_replace_khong_tac_dung head {'GIT_SHALLOW_FILE': '/dev/null'} None
+k2g2210_nhanh_phu_truoc_b_cho_qua k2g2210_chi_q {} "AssertionError: k2g2156: đòi rc=0, được rc=12; stderr='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 7d16d984e533 trên master (3e30e020655d) khác base.sha d992b724d17c, ngoài tổ tiên của 9c7846c1f2b7 — cần cập nhật nhánh và chạy lại CI\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI'"
+k2g2210_to_tien_h_qua_cha_thu_hai k2g2210_chi_p {} "AssertionError: k2g2156: đòi rc=0, được rc=12; stderr='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 2cfe5efb9fce trên master (37663bc09ee4) khác base.sha 5d977cffe99c, ngoài tổ tiên của c60f22c482c1 — cần cập nhật nhánh và chạy lại CI\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI'"
+k2g2210_doi_roi_khoi_phuc_chan k2g2210_chi_tip {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2156_a3_wf_doi_tren_master k2g2210_bo_so_sanh {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2156_a3_wf_doi_tren_master k2g2210_goc_la_tip {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_goc_vang_tai_base k2g2210_bo_goc_vang {} "AssertionError: k2g2156: đòi 'KHÔNG ĐO ĐƯỢC'/'vắng tại base.sha', cấm None, out='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại e4a8b79b3d01 trên master (e4a8b79b3d01) khác base.sha 33c3d4a458bb, ngoài tổ tiên của da4b9ddfcb62 — cần cập nhật nhánh và chạy lại CI\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI\\n'"
+k2g2210_doi_roi_khoi_phuc_chan k2g2210_ban_bo_mode {} "AssertionError: k2g2156: đòi 'K2 CI'/'khác base.sha', cấm 'KHÔNG ĐO ĐƯỢC', out='THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại 4e41fe472d1e48f8b668e10888d28eea4c50f470 không phải blob tệp thường\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI\\n'"
+k2g2210_nhanh_phu_truoc_b_cho_qua k2g2210_bo_ancestry_path {} "AssertionError: k2g2156: đòi rc=0, được rc=12; stderr='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 057149d6d8a5 trên master (62feaa2d3c09) khác base.sha 2b5d389c7ff3, ngoài tổ tiên của 68ba5050a681 — cần cập nhật nhánh và chạy lại CI\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI'"
+k2g2156_a3_treesame_nhanh_phu k2g2210_p_first_parent {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2156_a3_treesame_nhanh_phu k2g2210_q_first_parent {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_to_tien_h_qua_cha_thu_hai k2g2210_q_cha_thu_nhat {} "AssertionError: k2g2156: đòi rc=0, được rc=12; stderr='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 94d4ccb3732d trên master (fd954b4b9fc5) khác base.sha f17915963cad, ngoài tổ tiên của b65d20905fd4 — cần cập nhật nhánh và chạy lại CI\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI'"
+k2g2210_lich_su_dai_chan k2g2210_p_gioi_han {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_lich_su_dai_chan k2g2210_q_gioi_han {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_gop_ba_cha_chan k2g2210_p_max_parents {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_gop_ba_cha_chan k2g2210_q_max_parents {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_graft_va_replace_khong_tac_dung k2g2210_bo_sach_k2 {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_graft_va_replace_khong_tac_dung k2g2210_bo_no_replace {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_graft_va_replace_khong_tac_dung k2g2210_bo_graft_file {} "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''"
+k2g2210_bien_git_thua_ke_khong_tac_dung k2g2210_giu_bien_git {} "AssertionError: k2g2156: đòi 'K2 CI'/'khác base.sha', cấm 'KHÔNG ĐO ĐƯỢC', out='THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: kho nông không kiểm được phiên bản workflow\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI\\n'"
+k2g2210_moi_truong_sach_dung_hop_dong k2g2210_bo_danh_sach_giu {} "AssertionError: k2b môi trường: thừa [], thiếu ['GIT_ASKPASS', 'GIT_CONFIG_COUNT', 'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_KEY_11', 'GIT_CONFIG_NOSYSTEM', 'GIT_CONFIG_PARAMETERS', 'GIT_CONFIG_SYSTEM', 'GIT_CONFIG_VALUE_0', 'GIT_CONFIG_VALUE_11', 'GIT_SSH', 'GIT_SSH_COMMAND', 'GIT_SSL_CAINFO', 'GIT_TERMINAL_PROMPT'], lệch []"
+k2g2210_moi_truong_sach_dung_hop_dong k2g2210_chi_so_mot_chu_so {} "AssertionError: k2b môi trường: thừa [], thiếu ['GIT_CONFIG_KEY_11', 'GIT_CONFIG_VALUE_11'], lệch []"
+k2g2210_moi_truong_sach_dung_hop_dong k2g2210_sach_van_scoped {} 'AssertionError: k2b _git_do(sach=True, deadline=1798780341.710175): [([\'git\', \'--no-replace-objects\', \'-C\', \'/r\', \'rev-parse\', \'HEAD\'], {\'PATH\': \'/p\', \'HOME\': \'/h\', \'GIT_ASKPASS\': \'a\', \'GIT_SSL_CAINFO\': \'ca\', \'GIT_TERMINAL_PROMPT\': \'0\', \'GIT_SSH\': \'s\', \'GIT_SSH_COMMAND\': \'sc\', \'GIT_CONFIG_COUNT\': \'12\', \'GIT_CONFIG_KEY_0\': \'k0\', \'GIT_CONFIG_VALUE_0\': \'v0\', \'GIT_CONFIG_KEY_11\': \'k11\', \'GIT_CONFIG_VALUE_11\': \'v11\', \'GIT_CONFIG_GLOBAL\': \'/cg\', \'GIT_CONFIG_SYSTEM\': \'/cs\',
+k2g2210_moi_truong_sach_dung_hop_dong k2g2210_sach_dung_env_1174 {} "AssertionError: k2b _git_do(sach=True, deadline=None): [(['git', '-C', '/r', 'rev-parse', 'HEAD'], {'PATH': '/p', 'HOME': '/h', 'GIT_ASKPASS': 'a', 'GIT_SSL_CAINFO': 'ca', 'GIT_TERMINAL_PROMPT': '0', 'GIT_SSH': 's', 'GIT_SSH_COMMAND': 'sc', 'GIT_SSH_VARIANT': 'v', 'git_dir': '/y'})]"

@@ -1,0 +1,31 @@
+/tmp/wp2250-m1/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+collision head rc 12 {'ls-remote': ['fa741e9e510a91f2a24325679395c1b415c92c35\trefs/heads/master', '054bd693ac438b30811968862f2b8f0ec50261a2\trefs/heads/team/refs/heads/master'], 'P': 0, 'Q': 0, 'd': 0, 'diff': []} | THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: không đọc được tip remote refs/heads/master
+collision old rc 12 {'ls-remote': ['fa741e9e510a91f2a24325679395c1b415c92c35\trefs/heads/master', '054bd693ac438b30811968862f2b8f0ec50261a2\trefs/heads/team/refs/heads/master'], 'P': 0, 'Q': 0, 'd': 0, 'diff': []} | THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: không đọc được tip remote refs/heads/master
+normal head rc 0 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | 
+missing head rc 12 {'merge-base_rc': 128} | THIẾU  K2 CI: .github/workflows/ci.yml: base.sha 8888888888888888888888888888888888888888 của PR không là tổ tiên master 3a1db432e9005ec73d5d09930121ad33e15ecec3
+unrelated head rc 12 {'merge-base_rc': 1} | THIẾU  K2 CI: .github/workflows/ci.yml: base.sha 0cbff830b47380f56c2b51b1c5293abc7fba7d8f của PR không là tổ tiên master c6813da7266334a3fc70a5e56ce0070291d073e5
+different head rc 12 {'P': 1, 'Q': 1, 'd': 1, 'diff': ['fb98472b4656']} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại fb98472b4656 trên master (fb98472b4656) khác base.sha c6813da72663, ngoài tổ tiên của b1e2fb92f417 — cần cập nhật nhánh và chạy lại CI
+different baseH rc 0 {'P': 1, 'Q': 1, 'd': 1, 'diff': ['d89514326cbd']} | 
+same head rc 0 {'P': 1, 'Q': 1, 'd': 1, 'diff': []} | 
+same baseH rc 12 {'P': 1, 'Q': 1, 'd': 1, 'diff': []} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại a02b759ccfe6 trên master (a02b759ccfe6) khác base.sha 19599453ed46, ngoài tổ tiên của 2b6a1be66db0 — cần cập nhật nhánh và chạy lại CI
+ancestor head rc 0 {'P': 1, 'Q': 0, 'd': 0, 'diff': []} | 
+ancestor qPrev rc 12 {'P': 1, 'Q': 0, 'd': 0, 'diff': []} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 466c8a08125b trên master (466c8a08125b) khác base.sha ecbbff8f62a9, ngoài tổ tiên của 466c8a08125b — cần cập nhật nhánh và chạy lại CI
+stale head rc 12 {'P': 1, 'Q': 1, 'd': 1, 'diff': ['6b37cd95da73']} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 6b37cd95da73 trên master (6b37cd95da73) khác base.sha 84e195774a07, ngoài tổ tiên của 021d8400cf97 — cần cập nhật nhánh và chạy lại CI
+stale Pdest rc 0 {'P': 1, 'Q': 1, 'd': 1, 'diff': ['6b37cd95da73']} | 
+stale Qdest rc 0 {'P': 1, 'Q': 1, 'd': 1, 'diff': ['005848009659']} | 
+release head rc 12 {'P': 1, 'Q': 1, 'd': 1, 'diff': ['005848009659']} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 005848009659 trên release (005848009659) khác base.sha 178aeaf6ba05, ngoài tổ tiên của 02e3ef851786 — cần cập nhật nhánh và chạy lại CI
+release fixed rc 0 {'P': 1, 'Q': 1, 'd': 1, 'diff': ['59b2554d7091']} | 
+Bnew head rc 0 {'P': 0, 'Q': 1, 'd': 0, 'diff': []} | 
+Bnew prBase rc 12 {'P': 0, 'Q': 1, 'd': 0, 'diff': []} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 5e4bcfd2bbb5 trên master (5e4bcfd2bbb5) khác base.sha 79fd455f096d, ngoài tổ tiên của c8358a55be80 — cần cập nhật nhánh và chạy lại CI
+mode head rc 12 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | THIẾU  K6 Windows: Windows `required`: thiếu lượt ứng viên xanh (sha = head, os Windows, tests khác rỗng, mọi ca passed) hoặc dòng miễn
+mode blob755 rc 12 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại 64877037b8ccf3a16e09d61cda764cbe3b625165 không phải blob tệp thường |   THIẾU  K6 Windows: Windows `required`: thiếu lượt ứng viên xanh (sha = head, os Windows, tests khác rỗng, mọi ca passed) hoặc dòng miễn
+two head rc 12 {'first': 'b10fb543df10', 'last': 'b8e1c1f8c3f9', 'tip': '8c2f7bbf265b', 'P': 3, 'Q': 3, 'd': 3, 'diff': ['b10fb543df10', 'b8e1c1f8c3f9']} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại b10fb543df10 trên master (8c2f7bbf265b) khác base.sha 27a26b6329d4, ngoài tổ tiên của f45561be7681 — cần cập nhật nhánh và chạy lại CI
+two order rc 12 {'first': 'b10fb543df10', 'last': 'b8e1c1f8c3f9', 'tip': '8c2f7bbf265b', 'P': 3, 'Q': 3, 'd': 3, 'diff': ['b10fb543df10', 'b8e1c1f8c3f9']} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại b8e1c1f8c3f9 trên master (8c2f7bbf265b) khác base.sha 27a26b6329d4, ngoài tổ tiên của f45561be7681 — cần cập nhật nhánh và chạy lại CI
+two oid rc 12 {'first': '0b96de2daa38', 'last': '3a19bfef6a0b', 'tip': '17f5de6fe009', 'P': 3, 'Q': 3, 'd': 3, 'diff': ['0b96de2daa38', '3a19bfef6a0b']} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 17f5de6fe009 trên master (17f5de6fe009) khác base.sha 52424dc3664c, ngoài tổ tiên của 30d6ca462393 — cần cập nhật nhánh và chạy lại CI
+subdir head rc 0 {'P': 1, 'Q': 1, 'd': 1, 'diff': []} | 
+subdir fullTree rc 12 {'P': 1, 'Q': 1, 'd': 1, 'diff': []} | THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại 0b9a06ed3d8d7734dde7a7070eac518191517c90 không phải blob tệp thường
+mock head rc 12 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | THIẾU  K1 hiệu lực M10: K1: 1 dòng khai dieu_kien_merge; cần 0 hoặc đúng 1 dòng hợp lệ với OID land ADR-0060 trên first-parent master |   THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC (TypeError: _rev_list_loi.<locals>.<lambda>() got an unexpected keyword argument 'sach')
+mock old rc 12 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | THIẾU  K1 hiệu lực M10: K1: 1 dòng khai dieu_kien_merge; cần 0 hoặc đúng 1 dòng hợp lệ với OID land ADR-0060 trên first-parent master |   THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: rev-list phiên bản .github/workflows/ci.yml lỗi
+modeChange head rc 12 {'v': '4877158520c8', 'P': 2, 'Q': 2, 'd': 2, 'diff': ['4877158520c8']} | THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 4877158520c8 trên master (5a76143e60c7) khác base.sha 19de77997c48, ngoài tổ tiên của 82f365c5369b — cần cập nhật nhánh và chạy lại CI
+modeChange noMode rc 0 {'v': '49d0b6742d74', 'P': 2, 'Q': 2, 'd': 2, 'diff': ['49d0b6742d74']} | 

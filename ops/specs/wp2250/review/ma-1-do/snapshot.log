@@ -1,0 +1,7 @@
+rev-parse HEAD HEAD^{tree} rc=0 82 b'30415a143f5019046e2c168bfd986b1952284e87\n69856c84f3f4ddae36f8d884a2e292a2d5eb1d6e\n' e126de5bb6879e65ea949d25910d68ca104e786ee233883253c42050a096b147
+status --porcelain=v1 --ignored=matching --untracked-files=all rc=0 11 b'!! .codex/\n' 7a26e2a87df7447fae58bdb1eb41dca70c4e41f40c2b821cb7466761d682cb52
+diff --binary rc=0 0 b'' e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+diff --cached --binary rc=0 0 b'' e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ls-files --others --exclude-standard rc=0 0 b'' e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+ls-files --others --ignored --exclude-standard rc=0 0 b'' e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+22920 e32a1806a43148fe56588d449439527893920a99e21971162dcaab1154725529

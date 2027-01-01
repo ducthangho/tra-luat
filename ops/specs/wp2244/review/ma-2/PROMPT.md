@@ -1,0 +1,16 @@
+Bạn là reviewer độc lập (Codex), chỉ đọc, review MÃ tại máy trước khi đẩy, lượt ma/2, của packet wp2244 r4 g1. Executor là Antigravity; điều phối là Claude.
+Đối tượng: H = 35a4aa77c407e0306819f917dacc2b57942fa960 (`cay-kho/`), merge commit có hai cha: T = 334ef0913b73d3e61a2f7abd5e77c5d6280132c7 (bản bạn đã `approve` ở lượt ma/1, `ho-so/review/ma-1/VERDICT.md`) và master = 519d305f4426569695a30c21fa3d7be67ff2cb07 (`cay-master/`). T có đúng một cha B = b890a24b26be7a3602904ea2f1eb4107c1aed50e. Đặc tả đóng băng `wp2244-r4.md` (sha256 b2ada46a22a1ba4c3d1f5db0fbfcc9af7a0d9ee939c4b1267c9b9a05b9fcc992), lease `LEASE.yaml`. Kiểm OID và băm trước; lệch thì `blocked`.
+
+Lý do có lượt này: head đổi vì gộp master. Trên T, `scripts/tl.py --selftest` đỏ 16 ca, B đỏ đúng 16 ca ấy. Hai ca (`r11_omnibus_canonical_amends_other`, `r16_review_queue_groups`) đỏ vì sang năm 2027, PR #2248 trên master đã chữa, nên phải gộp master. Mười bốn ca còn lại đỏ vì thư mục `/tmp/.git` rỗng do hộp cát của lượt ma/1 để lại; gỡ thư mục ấy rồi H đạt 1794/1794. Log `selftest-M.log` đo khi thư mục ấy còn, nên có 14 ca đỏ đó.
+
+RANH GIỚI NGHIỆM THU do chủ kho duyệt: mục ranh_gioi_nghiem_thu của đặc tả; P2 trở lên chỉ khi nằm trong bốn điều ấy. Hai P3 F01, F02 còn mở, không vá trong packet này; điều phối xin chủ kho miễn neo đúng SHA H. Áp ADR-0053, 0060, 0067, 0068, 0069, 0070, 0072 trong `cay-kho/docs/adr/`. Giữ class_slug cũ; luôn kèm bảng lớp. approve chỉ khi 0 P0, P1, P2 mở.
+
+Việc phải làm, không cần viết chương trình hay ca thử mới; hướng cần đo thêm thì ghi `CHỜ ĐIỀU PHỐI ĐO`:
+1. `git diff master H` trùng nội dung với `git diff B T`, đúng hai tệp của lease; không mất hay đổi gì của master; `git diff --check`, ruff F (`--no-cache`). A1 của T vẫn `A1 DAT` (`bash a1.sh <cay-kho tuyệt đối> <B> <T> <bản vá tuyệt đối>`).
+2. Các tệp master đổi trong `B..master` có tương tác gì với hai tệp của packet không (công cụ gốc `ops/don_rac.py`, hạ tầng ca kiểm, chọn bộ CI).
+3. Ở `cay-kho`: sáu ca nêu ở A2 bằng `python3 -B ops/don_rac_test.py --mot-ca`, chạy song song. Không chạy trọn bộ hay selftest (log ở `do-san/`; trọn bộ `don_rac_test` đo trên T, hai tệp và công cụ gốc ở H cùng blob).
+4. Chốt phân loại Windows theo đúng thứ tự ADR-0060 M3; chủ kho đã miễn CI Windows, đo Windows và full mutant audit cho kế hoạch này.
+
+Không có mạng, đừng gọi GitHub. Không sửa `cay-*`, không push. `export TMPDIR="$PWD/tmp"`, tổng không quá 1 GB.
+Ghi `VERDICT.md` ở gốc sandbox NGAY từ đầu với `verdict: blocked`, ghi dần; cuối cùng đủ: verdict, reviewed_sha (H), T, master, spec_sha256, ĐỐI CHIẾU LƯỢT TRƯỚC (F01, F02), FINDING (mới thì từ F03), BẢNG LỚP, BẢNG SĂN, BẢNG ĐO, CHỐT WINDOWS, NGOÀI RANH GIỚI, GHI NHẬN. Ghi bản ghi `verdict_lop.v1` (ADR-0069 Q5) ra đường dẫn KET_QUA nêu trong lời gọi và chép y hệt ra `ma-2.json` ở gốc sandbox: `packet_id` wp2244, `loai` ma, `luot` 2, `doi_tuong` là H, `nguon` là `ops/specs/wp2244/review/ma-2/VERDICT.md`, `luc` là giờ UTC thật, `doi_chieu` theo `ho-so/ma-1.json`; kiểm bằng `python3 cay-kho/.claude/dev/packet_loop.py kiem-verdict ma-2.json --truoc ho-so/ma-1.json`.
+Câu trả lời cuối tóm tắt ngắn; dòng KHÔNG RỖNG cuối cùng đúng một trong hai: `KET_LUAN: approve` hoặc `KET_LUAN: changes_requested`.

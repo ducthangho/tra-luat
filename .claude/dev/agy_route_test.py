@@ -890,6 +890,9 @@ def chay_ca(ca, modun):
 
 def main():
     nguon = MODUN_GOC.read_text(encoding="utf-8")
+    sys.path.insert(0, str(GOC.parents[1] / "ops"))
+    from chon_dot_bien import loc
+    chay, so_bo_qua, _ = loc(GOC.parents[1], ".claude/dev/agy_route_test.py", DB, lambda d: (d[0], ".claude/dev/agy_route.py", d[1], d[3]))
     qua, hong = 0, []
     for ca in CA:
         loi = chay_ca(ca, MODUN_GOC)
@@ -901,7 +904,7 @@ def main():
         print("CA HONG", h)
     ten_ca = {c.__name__: c for c in CA}
     giet, song, bo_qua = 0, [], []
-    for ten, cu, moi, dich in DB:
+    for ten, cu, moi, dich in chay:
         if ten in CHI_POSIX and os.name == "nt":
             bo_qua.append(ten)   # KHÔNG tính là giết: tương đương trên Windows, trừ khỏi mẫu số — xem CHI_POSIX
             continue
@@ -926,8 +929,8 @@ def main():
         print("DOT BIEN SONG", s)
     for ten in bo_qua:
         print("DOT BIEN BO QUA (chi POSIX)", ten)
-    print(f"agy_route tests: {qua}/{len(CA)} ca QUA · {giet}/{len(DB) - len(bo_qua)} dot bien GIET")
-    return 0 if qua == len(CA) and giet == len(DB) - len(bo_qua) else 1
+    print(f"agy_route tests: {qua}/{len(CA)} ca QUA · {giet}/{len(chay) - len(bo_qua)} dot bien GIET" + ("" if so_bo_qua is None else f", bo qua {so_bo_qua} khong bi cham"))
+    return 0 if qua == len(CA) and DB and giet == len(chay) - len(bo_qua) else 1
 
 
 if __name__ == "__main__":

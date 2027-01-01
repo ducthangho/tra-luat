@@ -2902,6 +2902,8 @@ def main(argv):
     if argv:
         print("dung: gate_output_doi_chieu_test.py [--wave-c | --mot-ca TEN]", file=sys.stderr)
         return 2
+    from chon_dot_bien import dong_tong, loc
+    chay, bo_qua, tu_kiem = loc(HERE.parent, "ops/gate_output_doi_chieu_test.py", DOT_BIEN, lambda d: (d[0], "ops/gate_output_doi_chieu.py", d[1], d[3]), TU_KIEM)
     rc_c = chay_wave_c()
     ca_c = {ten for _, ten, _ in MA_TRAN}
     kq = [chay_ca(ten) for ten in CA if ten not in ca_c]
@@ -2911,22 +2913,22 @@ def main(argv):
     sai_khai_bao = CHI_POSIX - danh_sach
     if sai_khai_bao:
         print(f"[DOT BIEN CHI POSIX KHONG TON TAI] {sorted(sai_khai_bao)}")
-    duoc_do = DOT_BIEN
+    duoc_do = chay
     if os.name != "posix" and CHI_POSIX:
         print(f"BO QUA chi-POSIX: {', '.join(sorted(CHI_POSIX))}")
-        duoc_do = [db for db in DOT_BIEN if db[0] not in CHI_POSIX]
+        duoc_do = [db for db in chay if db[0] not in CHI_POSIX]
     xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in duoc_do
            for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
     for x in xau:
         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
     print(f"CA: {dat}/{len(kq)} dat")
-    print(f"DOT BIEN: {len(duoc_do) - len(xau)}/{len(duoc_do)} bi giet dung ly do")
-    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in TU_KIEM
+    print(dong_tong(len(duoc_do) - len(xau), len(duoc_do), bo_qua))
+    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in tu_kiem
               for h in [chay_dot_bien(ten, cu, moi, dich)[0]] if h != mong]
     for x in loi_tk:
         print(f"[TU KIEM] {x}")
-    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
-    ok = rc_c == 0 and dat == len(kq) > 0 and len(duoc_do) > 0 and not xau and not loi_tk and not sai_khai_bao
+    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(tu_kiem)} dot bien)")
+    ok = rc_c == 0 and dat == len(kq) > 0 and (len(duoc_do) > 0 or bo_qua) and not xau and not loi_tk and not sai_khai_bao
     print(f"TONG: {'DAT' if ok else 'DO'}")
     return 0 if ok else 1
 

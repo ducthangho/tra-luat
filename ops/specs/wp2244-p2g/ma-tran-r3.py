@@ -1,5 +1,5 @@
 """Ma trận của wp2244-p2g: `python3 ma-tran-r3.py <checkout T> [tên...]`. Mỗi script bọc giả vi phạm một điều mà bảng ca của đặc tả hứa;
-ca được giao (chữ cái a..j của r2244) phải ĐỎ, mã 3. Đạt khi không dòng nào mở đầu bằng `***` và dòng cuối là `XONG 217`."""
+ca được giao (chữ cái a..j của r2244) phải ĐỎ, mã 3. Đạt khi không dòng nào mở đầu bằng `***` và dòng cuối là `XONG 218`."""
 import os,re,sys,subprocess,tempfile
 from concurrent.futures import ThreadPoolExecutor
 P=sys.argv[1]; loc=sys.argv[2:]; G=tempfile.mkdtemp(prefix='ma-tran-'); b=open(P+'/ops/don_rac_may_boc.py',encoding='utf-8').read()
@@ -135,6 +135,7 @@ DS+=[
  ('goi_sai_rieng_quyen_tat',luu(['if '+co_ten('doi-quyen-git-bo-qua')+':','    for f in Path(g).rglob("diff.patch"):','        f.write_bytes(f.read_bytes().replace(b"+sua", b"+suy"))']),'h'),
  ('show_mat_chi_ap',giu('may.sua_bi_che',['if a.ap_dung:','    s = m.git_ra(p, "rev-parse", ":" + m.git_ra(p, "diff", "--cached", "--name-only").split()[0]).strip()','    x = p / ".git/objects" / s[:2] / s[2:]','    x.exists() and (os.chmod(x, 0o644), os.remove(x))']),'i'),
  ('packet_sai_ma',[('                ham(a, bn, td, p, *con)\n','                ham(a, bn, td, p, *con)\n                if a.packet:\n                    bn.them("thu_muc", p, "giu", ma="may.thua")\n')],'f'),
+ ('worktree_con_sot',[('                ham(a, bn, td, p, *con)\n','                ham(a, bn, td, p, *con)\n                if a.ap_dung and p.name.startswith("wt-gon") and not p.exists():\n                    p.with_name(p.name + ".cu").mkdir()\n')],'f'),
  ('packet_sai_rc',[('    return m\n\n\nif __name__','    main_goc = m.main\n\n    def main(ds):\n        rc = main_goc(ds)\n        return 4 if "--packet" in ds else rc\n    m.main = main\n    return m\n\n\nif __name__')],'f'),
 ]
 DS+=[(f'mau_giu_thua_f_{x}',[('        trong = ben_trong(p, cua_no)\n',f'        trong = ben_trong(p, cua_no) or ("x" if p.name.split(".")[0] == {x!r} else None)\n')],'f') for x in ('sach','wt-gon','thuong','zz-packet-7')]

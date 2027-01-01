@@ -89,3 +89,6 @@ land_obligations:
 - M8, dọn hai đợt, nhả lease sau đợt 1, D10 và kiểm đóng
 - Lưu CI hậu merge dù miễn, xử lý đỏ. Không nhập nhánh đặc tả hay lease.
 pham_vi_e: E5, chủ kho duyệt riêng. Không E4.
+da_bi_thay_the: wp2175-r3-g2-google_antigravity
+da_bi_thay_the_ly_do: Chủ kho cấp lease kế nhiệm 24 giờ, giữ nguyên mã d0bd2a9 (#2175 issuecomment-8271470581).
+  Lease này còn hạn lúc ghi bia mộ.

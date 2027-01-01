@@ -55,8 +55,8 @@ thay_the_cho: []
 leased_at_utc: '2027-01-01T10:17:22Z'
 heartbeat_at: '2027-01-01T10:17:22Z'
 heartbeat_required_minutes: 360
-lease_until: '2027-01-02T10:17:22Z'
-lease_expires_at_utc: '2027-01-02T10:17:22Z'
+lease_until: '2027-01-01T14:31:44Z'
+lease_expires_at_utc: '2027-01-01T14:31:44Z'
 packet_attempt: 1
 windows: required
 requires_live: false

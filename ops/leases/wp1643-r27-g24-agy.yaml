@@ -1,0 +1,68 @@
+schema_version: 2
+event: executor_lease_granted
+mission_id: gh-1642
+mission_issue: 1642
+mission_revision: 52
+plan_hash: 0eed09aeac8666f415cefcaf755c405aaf4589ce1e124045f05e316db766995a
+packet_issue: 1643
+packet_id: wp1643
+revision: 27
+generation: 24
+lease_id: wp1643-r27-g24-agy
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: human_audited
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp1643-g2-agy
+target_branch: mission/1642/integration
+base_sha: 70d674892e7655cf16a3f21e1f19e4d301c8dd8e
+start_from_sha: 77593f624201ab42f0ff01580cfc9148d2feea53
+reviewed_sha_required: 77593f624201ab42f0ff01580cfc9148d2feea53
+spec_ref: refs/heads/ops/gh1642-r38@0075f82d275ec6ab98715493f4a3c9110cc1ccf3
+spec_path: ops/specs/wp1643-r27.md
+spec_hash: 336cde09921d6264e2c98b944aeb1cd8cdd980ad6304cd1cce6a7f93db2fdb6f
+prompt_path: ops/specs/wp1643-r27.md
+prompt_sha256_required: 336cde09921d6264e2c98b944aeb1cd8cdd980ad6304cd1cce6a7f93db2fdb6f
+write_set:
+- ops/ban_giao.py
+- ops/ban_giao_test.py
+effective_write_set:
+- ops/ban_giao.py
+- ops/ban_giao_test.py
+write_set_hash: 495a31dc9d60e4789893a7f4afc4d8c3e7788c40574dc02332b0ddd0836cb435
+write_set_hash_rule: sha256 UTF-8 sorted repo-relative paths, LF separated, trailing LF
+granted_by: ducthangho
+recorded_by: Dispatcher, Claude Code session_015GtxrYNBJ2pLr8drY5bAws
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-8289091424
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/1643#issuecomment-8289091604
+leased_at_utc: '2027-01-01T19:28:50Z'
+heartbeat_at: '2027-01-01T19:28:50Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T15:28:50Z'
+lease_expires_at_utc: '2027-01-02T15:28:50Z'
+thay_the_cho:
+- wp1643-r26-g23-agy
+nang_tran:
+  ai_nang: ducthangho
+  can_cu: ban nhap do +1244/-2; duyet cung MCR-1642-53
+  tran_cu: 6 tep va +1255 dong, chi cho wp1643 r26
+  tran_moi: 6 tep va +1255 dong, chi cho wp1643 r27, khong cong them
+  decision_url: https://github.com/ducthangho/tra-luat/issues/1642#issuecomment-8289091424
+executor_calls_max: 1
+executor_calls_used: 0
+push_toi_da: 1
+push_da_dung: 0
+dieu_kien_push: Codex approve dung SHA ung vien
+uy_quyen_merge: false

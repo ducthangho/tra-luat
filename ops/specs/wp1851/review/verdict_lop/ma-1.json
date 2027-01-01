@@ -1,0 +1,17 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1851",
+ "loai": "ma",
+ "luot": 1,
+ "doi_tuong": "7fdc3725d765d31b7b1d63c0fb5706cadfbd805e",
+ "luc": "2026-12-24T08:37:06Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "https://github.com/ducthangho/tra-luat/issues/1851#issuecomment-8026808873",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [],
+ "doi_chieu": []
+}

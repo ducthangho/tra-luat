@@ -1,0 +1,64 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1851",
+ "loai": "dac_ta",
+ "luot": 3,
+ "doi_tuong": "29ab5c6208f85fed47e9431d74b6e36f93e09ed89fab2d3b7cef95efa64b3a7f",
+ "luc": "2026-12-31T19:21:34Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "https://github.com/ducthangho/tra-luat/issues/1851#issuecomment-8263423005",
+ "ket_luan": "approve",
+ "findings": [
+  {
+   "id": "R1-07",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "muc": "P3"
+  },
+  {
+   "id": "R3-02",
+   "class_slug": "tich-hop-va-thu-tu",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "lenh-kiem-chay-duoc",
+   "finding_ids": [
+    "R1-07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  },
+  {
+   "class_slug": "tran-kich-thuoc",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "tich-hop-va-thu-tu",
+   "finding_ids": [
+    "R3-02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "R1-07",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "năm biểu hiện lượt 2 đã sửa; lệch mới: cha H tạm Linux, dòng 5628 của main() không phải 5630 của phan_chung, ci.yml dòng 604, f5-r3.txt thiếu dòng rc, ca-thu.json chưa chép; mang sang id R1-07 (review gọi R3-01)"
+  },
+  {
+   "finding_id_truoc": "R2-02",
+   "class_slug": "tran-kich-thuoc",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "F5 và ba biến thể đỏ đo trên đúng blob 29ab5c62, log f5-r3.txt in băm tệp đo"
+  }
+ ]
+}

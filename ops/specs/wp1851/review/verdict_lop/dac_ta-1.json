@@ -1,0 +1,127 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp1851",
+ "loai": "dac_ta",
+ "luot": 1,
+ "doi_tuong": "da9d0c4bae2a54d47c57693b86bb91bb4b60c87a78bf9ebe6c41a72856c6918b",
+ "luc": "2026-12-23T16:46:10Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "https://github.com/ducthangho/tra-luat/issues/1851#issuecomment-8001067855",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "R1-01",
+   "class_slug": "phep-so-do-gia",
+   "muc": "P2"
+  },
+  {
+   "id": "R1-02",
+   "class_slug": "phep-so-do-gia",
+   "muc": "P2"
+  },
+  {
+   "id": "R1-03",
+   "class_slug": "phep-so-do-gia",
+   "muc": "P3"
+  },
+  {
+   "id": "R1-04",
+   "class_slug": "do-phu-ca-hanh-vi",
+   "muc": "P2"
+  },
+  {
+   "id": "R1-05",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "muc": "P2"
+  },
+  {
+   "id": "R1-06",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "muc": "P2"
+  },
+  {
+   "id": "R1-07",
+   "class_slug": "lenh-kiem-chay-duoc",
+   "muc": "P3"
+  },
+  {
+   "id": "R1-08",
+   "class_slug": "tran-kich-thuoc",
+   "muc": "P2"
+  },
+  {
+   "id": "R1-09",
+   "class_slug": "tham-quyen-va-land",
+   "muc": "P2"
+  },
+  {
+   "id": "R1-10",
+   "class_slug": "tham-quyen-va-land",
+   "muc": "P2"
+  },
+  {
+   "id": "R1-11",
+   "class_slug": "tich-hop-va-thu-tu",
+   "muc": "P2"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "phep-so-do-gia",
+   "finding_ids": [
+    "R1-01",
+    "R1-02",
+    "R1-03"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "do-phu-ca-hanh-vi",
+   "finding_ids": [
+    "R1-04"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "lenh-kiem-chay-duoc",
+   "finding_ids": [
+    "R1-05",
+    "R1-06",
+    "R1-07"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "tran-kich-thuoc",
+   "finding_ids": [
+    "R1-08"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "tham-quyen-va-land",
+   "finding_ids": [
+    "R1-09",
+    "R1-10"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "tich-hop-va-thu-tu",
+   "finding_ids": [
+    "R1-11"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  }
+ ],
+ "doi_chieu": []
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2e",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "56a7a5b93c9f97619263cb362f5e12b983a972dfd2e22031723379d7af07641a",
+  "luc": "2027-01-01T12:32:55Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2e/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "mo-ta-duong-sao-luu",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "mo-ta-duong-sao-luu",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r2244j trên T với Python 3.13 và 3.11, cả hai rc 0. Bọc r2 rc 3 vì giữ thừa mẫu thư mục cha bị symlink thế chỗ. Soi12 trên T gỡ ba mẫu index như HEAD, tar có a/note.txt, và giữ mẫu có bản đã add. Bọc 227 dùng phân loại D của Git; dòng 230 vẫn xét riêng bản đã add."
+    }
+  ]
+}

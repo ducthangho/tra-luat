@@ -10,34 +10,42 @@ if (-not (Get-Command 'cargo' -ErrorAction SilentlyContinue)) {
     throw 'cargo not found in PATH. Install Rust (rustup.rs) or use python scripts/dc-router.py.'
 }
 
-$TargetDir = Join-Path $env:TEMP 'dkmt-rust-target'
-$env:CARGO_TARGET_DIR = $TargetDir
+# Not in TEMP: for some accounts that is a folder everybody writes to.
+$LocalBase = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { Join-Path $HOME 'AppData\Local' }
+$TargetDir = Join-Path $LocalBase 'dkmt-rust-target'
 
-$sha = [System.Security.Cryptography.SHA256]::Create()
+# What the compiler writes on its way goes there too. This may be the user's own session, so put session variables back.
+$oldCargoTarget, $oldBuildId, $oldTemp, $oldTmp = $env:CARGO_TARGET_DIR, $env:DKMT_BUILD_ID, $env:TEMP, $env:TMP
 try {
-    $srcFiles = Get-ChildItem -LiteralPath $RustDir -Recurse -File |
-        Where-Object { $_.FullName -notmatch '[\\/]target[\\/]' -and $_.Name -match '\.(rs|toml|lock|html)$' } |
-        Sort-Object { $_.FullName.Substring($RustDir.Length).Replace('\', '/') }
-    foreach ($f in $srcFiles) {
-        $rel = [System.Text.Encoding]::UTF8.GetBytes($f.FullName.Substring($RustDir.Length).Replace('\', '/') + "`n")
-        [void]$sha.TransformBlock($rel, 0, $rel.Length, $null, 0)
-        $raw = [System.IO.File]::ReadAllBytes($f.FullName)
-        $txt = [System.Text.Encoding]::UTF8.GetString($raw).Replace("`r`n", "`n")
-        $lf = [System.Text.Encoding]::UTF8.GetBytes($txt)
-        [void]$sha.TransformBlock($lf, 0, $lf.Length, $null, 0)
+    $env:CARGO_TARGET_DIR = $TargetDir
+    $env:TEMP = $env:TMP = (New-Item -ItemType Directory -Force -Path (Join-Path $TargetDir 'tmp')).FullName
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $srcFiles = Get-ChildItem -LiteralPath $RustDir -Recurse -File |
+            Where-Object { $_.FullName -notmatch '[\\/]target[\\/]' -and $_.Name -match '\.(rs|toml|lock|html)$' } |
+            Sort-Object { $_.FullName.Substring($RustDir.Length).Replace('\', '/') }
+        foreach ($f in $srcFiles) {
+            $rel = [System.Text.Encoding]::UTF8.GetBytes($f.FullName.Substring($RustDir.Length).Replace('\', '/') + "`n")
+            [void]$sha.TransformBlock($rel, 0, $rel.Length, $null, 0)
+            $raw = [System.IO.File]::ReadAllBytes($f.FullName)
+            $txt = [System.Text.Encoding]::UTF8.GetString($raw).Replace("`r`n", "`n")
+            $lf = [System.Text.Encoding]::UTF8.GetBytes($txt)
+            [void]$sha.TransformBlock($lf, 0, $lf.Length, $null, 0)
+        }
+        [void]$sha.TransformFinalBlock([byte[]]@(), 0, 0)
+        $hashHex = ([System.BitConverter]::ToString($sha.Hash)).Replace('-', '').ToLowerInvariant().Substring(0, 12)
+        $env:DKMT_BUILD_ID = "src-$hashHex"
+    } finally {
+        $sha.Dispose()
     }
-    [void]$sha.TransformFinalBlock([byte[]]@(), 0, 0)
-    $hashHex = ([System.BitConverter]::ToString($sha.Hash)).Replace('-', '').ToLowerInvariant().Substring(0, 12)
-    $env:DKMT_BUILD_ID = "src-$hashHex"
+
+    foreach ($crate in 'dkmt-router', 'dkmt-hostd') {
+        cargo build --release --locked --manifest-path (Join-Path $RustDir "$crate\Cargo.toml")
+        if ($LASTEXITCODE -ne 0) { throw "Failed building $crate (exit $LASTEXITCODE)" }
+    }
 } finally {
-    $sha.Dispose()
+    $env:CARGO_TARGET_DIR, $env:DKMT_BUILD_ID, $env:TEMP, $env:TMP = $oldCargoTarget, $oldBuildId, $oldTemp, $oldTmp
 }
-
-cargo build --release --locked --manifest-path (Join-Path $RustDir 'dkmt-router\Cargo.toml')
-if ($LASTEXITCODE -ne 0) { throw "Failed building dkmt-router (exit $LASTEXITCODE)" }
-
-cargo build --release --locked --manifest-path (Join-Path $RustDir 'dkmt-hostd\Cargo.toml')
-if ($LASTEXITCODE -ne 0) { throw "Failed building dkmt-hostd (exit $LASTEXITCODE)" }
 
 $RouterDst = Join-Path $ScriptDir 'dkmt-router.exe'
 $HostdDst = Join-Path $ScriptDir 'dkmt-hostd.exe'

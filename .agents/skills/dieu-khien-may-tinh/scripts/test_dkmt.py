@@ -1676,6 +1676,238 @@ def watchdog_runs_every_30_minutes():
     assert not [p for p in about if re.search(r"(?<!\d)(6|sáu) giờ", p)], about
 
 
+FAKE_CARGO_PY = r"""import json, os, pathlib, sys
+noted = pathlib.Path(sys.argv[1])
+router_stub = sys.argv[2]
+argv = sys.argv[3:]
+tgt = os.environ.get("CARGO_TARGET_DIR", "")
+t1 = os.environ.get("TEMP" if os.name == "nt" else "TMPDIR", "")
+t2 = os.environ.get("TMP" if os.name == "nt" else "TMPDIR", "")
+for td in {t1, t2}:
+    if td:
+        p = pathlib.Path(td)
+        p.mkdir(parents=True, exist_ok=True)
+        probe = p / "rustc-probe.tmp"
+        probe.write_text("x", encoding="utf-8")
+        probe.unlink()
+marker = pathlib.Path(tgt) / "cache-marker.txt" if tgt else None
+saw_cache = bool(marker and marker.is_file())
+with noted.open("a", encoding="utf-8") as f:
+    f.write(json.dumps({"target": tgt, "t1": t1, "t2": t2, "argv": argv, "saw_cache": saw_cache}) + "\n")
+if "--manifest-path" in argv:
+    mp = pathlib.Path(argv[argv.index("--manifest-path") + 1])
+    if not mp.is_file():
+        sys.exit(101)
+    crate = mp.parent.name
+    if marker:
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("cached", encoding="utf-8")
+    if os.environ.get("FAKE_CARGO_FAIL") == crate:
+        sys.exit(13)
+    rel = pathlib.Path(tgt) / "release"
+    rel.mkdir(parents=True, exist_ok=True)
+    ext = ".exe" if os.name == "nt" else ""
+    out = rel / (crate + ext)
+    if crate == "dkmt-router" and os.name != "nt" and router_stub:
+        out.write_text(pathlib.Path(router_stub).read_text(encoding="utf-8"), encoding="utf-8")
+        out.chmod(0o755)
+    else:
+        out.write_text(f"artifact:{crate}", encoding="utf-8")
+"""
+
+FAKE_ROUTER_PY = r"""import json, os, pathlib, sys
+with pathlib.Path(sys.argv[1]).open("a", encoding="utf-8") as f:
+    f.write(json.dumps({"argv": sys.argv[2:], "TMPDIR": os.environ.get("TMPDIR"),
+                        "CARGO_TARGET_DIR": os.environ.get("CARGO_TARGET_DIR"),
+                        "DKMT_BUILD_ID": os.environ.get("DKMT_BUILD_ID")}) + "\n")
+"""
+
+PS_BUILD_WRAPPER = r"""param([string]$Script, [string]$OutFile, [string]$W1, [string]$W2, [string]$Probe, [string]$ExpectedHome)
+if ($ExpectedHome -and -not $HOME.StartsWith($ExpectedHome, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "unsafe HOME outside test sandbox: $HOME vs $ExpectedHome"
+}
+$watchers = @(); $idx = 0
+foreach ($w in @($W1, $W2) | Where-Object { $_ }) {
+    $fsw = New-Object System.IO.FileSystemWatcher $w
+    $fsw.IncludeSubdirectories = $true; $fsw.EnableRaisingEvents = $true
+    foreach ($ev in 'Created', 'Changed', 'Deleted', 'Renamed') {
+        $idx++; [void](Register-ObjectEvent -InputObject $fsw -EventName $ev -SourceIdentifier "dkmt_fsw_$idx")
+    }
+    $watchers += $fsw
+}
+$ec = 0
+try {
+    if ($Probe) {
+        [System.IO.File]::WriteAllText($Probe, 'x'); [System.IO.File]::Delete($Probe)
+    } else {
+        & $Script -NoDaemon
+        $ec = if ($null -ne $LASTEXITCODE) { $LASTEXITCODE } else { 0 }
+    }
+} catch {
+    $ec = if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { $LASTEXITCODE } else { 1 }
+} finally {
+    Start-Sleep -Milliseconds 80
+    $cnt = @(Get-Event -SourceIdentifier 'dkmt_fsw_*' -ErrorAction SilentlyContinue).Count
+    Get-EventSubscriber -SourceIdentifier 'dkmt_fsw_*' -ErrorAction SilentlyContinue | Unregister-Event -Force -ErrorAction SilentlyContinue
+    Remove-Event -SourceIdentifier 'dkmt_fsw_*' -ErrorAction SilentlyContinue
+    foreach ($fsw in $watchers) { $fsw.EnableRaisingEvents = $false; $fsw.Dispose() }
+    $snap = [ordered]@{ cnt = $cnt }
+    foreach ($k in 'TEMP', 'TMP', 'CARGO_TARGET_DIR', 'DKMT_BUILD_ID') {
+        $snap[$k] = if (Test-Path "Env:$k") { (Get-Item "Env:$k").Value } else { $null }
+    }
+    [System.IO.File]::WriteAllText($OutFile, ($snap | ConvertTo-Json -Compress))
+}
+exit $ec
+"""
+
+
+@contextmanager
+def watch_shared_temp(*dirs: Path):
+    """Independent kernel-level observer for transient create-then-delete activity in shared temp directories."""
+    events: list[str] = []
+    if sys.platform.startswith("linux"):
+        import ctypes
+        libc = ctypes.CDLL("libc.so.6", use_errno=True)
+        fd = libc.inotify_init1(os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
+        assert fd >= 0, f"inotify_init1 errno={ctypes.get_errno()}"
+        try:
+            for d in dirs:
+                assert libc.inotify_add_watch(fd, os.fsencode(d), 0x000003C6) >= 0, d
+            yield events
+            while True:
+                try:
+                    chunk = os.read(fd, 4096)
+                    if not chunk:
+                        break
+                    events.append(f"inotify:{len(chunk)}")
+                except BlockingIOError:
+                    break
+        finally:
+            os.close(fd)
+    else:
+        yield events
+
+
+def own_build_uses_a_folder_of_the_user(tmp, cache):
+    """A1: private CARGO_TARGET_DIR & compiler temp, 0 shared-temp events, cache reuse, distinct outputs, daemon env isolation, and set/unset caller env recovery."""
+    root = Path(tempfile.mkdtemp(dir=tmp)).resolve()
+    home, shared_temp, shared_tmp = root / "home", root / "shared_temp", root / "shared_tmp"
+    probe_dir, scripts, trap = root / "probe_dir", root / "skill" / "scripts", root / "trap"
+    for d in (home, shared_temp, shared_tmp, probe_dir, scripts, trap,
+              root / "skill" / "rust" / "dkmt-router", root / "skill" / "rust" / "dkmt-hostd"):
+        d.mkdir(parents=True)
+    for crate in ("dkmt-router", "dkmt-hostd"):
+        (root / "skill" / "rust" / crate / "Cargo.toml").write_text(f"[package]\nname = \"{crate}\"\n", encoding="utf-8")
+    name, noted, helper, wrapper = ("build-rust.ps1" if WINDOWS else "build-rust.sh"), root / "noted.jsonl", root / "fake_cargo.py", root / "wrap.ps1"
+    daemon_log, router_py, router_stub = root / "daemon_env.jsonl", root / "fake_router.py", root / "router_stub.sh"
+    shutil.copy(HERE / name, scripts / name)
+    helper.write_text(FAKE_CARGO_PY, encoding="utf-8")
+    router_py.write_text(FAKE_ROUTER_PY, encoding="utf-8")
+    router_stub.write_text(f'#!/bin/sh\n# artifact:dkmt-router\nexec "{sys.executable}" -B "{router_py}" "{daemon_log}" "$@"\n', encoding="utf-8")
+    router_stub.chmod(0o755)
+    wrapper.write_text(PS_BUILD_WRAPPER, encoding="utf-8")
+    cargo = trap / ("cargo.cmd" if WINDOWS else "cargo")
+    cargo.write_text(f'@"{sys.executable}" -B "{helper}" "{noted}" "" %*\r\n' if WINDOWS
+                     else f'#!/bin/sh\nexec "{sys.executable}" -B "{helper}" "{noted}" "{router_stub}" "$@"\n', encoding="utf-8")
+    cargo.chmod(0o755)
+    if not WINDOWS:
+        (home / ".dkmt/bin").mkdir(parents=True, exist_ok=True)
+        shutil.copy(router_stub, home / ".dkmt/bin/dkmt-router")
+        (home / ".dkmt/bin/dkmt-router").chmod(0o755)
+    base_env = clean_env(home)
+    base_env.pop("XDG_CACHE_HOME", None)
+    base_env.pop("LOCALAPPDATA", None)
+    base_env.pop("CARGO_TARGET_DIR", None)
+    base_env.pop("DKMT_BUILD_ID", None)
+    base_env.update(PATH=f"{trap}{os.pathsep}{base_env['PATH']}", TMPDIR=str(shared_temp), TEMP=str(shared_temp), TMP=str(shared_tmp))
+    exp_prev_tgt = exp_prev_bid = None
+    if cache:
+        base_env["LOCALAPPDATA" if WINDOWS else "XDG_CACHE_HOME"] = str(home / cache)
+        exp_prev_tgt, exp_prev_bid = str(root / "caller_target"), "caller-build-id"
+        base_env.update(CARGO_TARGET_DIR=exp_prev_tgt, DKMT_BUILD_ID=exp_prev_bid)
+    want = ((home / cache) if cache else (home / "AppData" / "Local" if WINDOWS else home / ".cache")) / "dkmt-rust-target"
+    after, ext = root / "after_temp.json", (".exe" if WINDOWS else "")
+    crates = [root / "skill" / "rust" / crate / "Cargo.toml" for crate in ("dkmt-router", "dkmt-hostd")]
+
+    # Positive self-test: prove the observer catches a transient create-then-delete before trusting 0-event assertions.
+    if WINDOWS:
+        subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(wrapper),
+                        "-OutFile", str(after), "-W1", str(probe_dir), "-Probe", str(probe_dir / "t.tmp"), "-ExpectedHome", str(home)],
+                       env=base_env, capture_output=True, text=True, timeout=60, check=True)
+        assert json.loads(after.read_text(encoding="utf-8"))["cnt"] >= 1, after.read_text(encoding="utf-8")
+    elif sys.platform.startswith("linux"):
+        with watch_shared_temp(probe_dir) as seen:
+            (probe_dir / "t.tmp").write_text("x", encoding="utf-8")
+            (probe_dir / "t.tmp").unlink()
+        assert len(seen) >= 1
+
+    def invoke(fail_crate: str = "", extra_args: tuple[str, ...] = ("--no-daemon",), unset_tmpdir: bool = False):
+        noted.unlink(missing_ok=True)
+        daemon_log.unlink(missing_ok=True)
+        after.unlink(missing_ok=True)
+        env = {**base_env, **({"FAKE_CARGO_FAIL": fail_crate} if fail_crate else {})}
+        if unset_tmpdir:
+            env.pop("TMPDIR", None)
+        cmd = (["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(wrapper),
+                "-Script", str(scripts / name), "-OutFile", str(after), "-W1", str(shared_temp), "-W2", str(shared_tmp), "-ExpectedHome", str(home)]
+               if WINDOWS else ["bash", str(scripts / name), *extra_args])
+        with watch_shared_temp(shared_temp, shared_tmp) as seen:
+            p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        if WINDOWS:
+            st = json.loads(after.read_text(encoding="utf-8"))
+            assert (st["TEMP"], st["TMP"], st["CARGO_TARGET_DIR"], st["DKMT_BUILD_ID"]) == (
+                str(shared_temp), str(shared_tmp), exp_prev_tgt, exp_prev_bid), st
+            seen.extend(["fsw"] * int(st["cnt"]))
+        assert not seen and not list(shared_temp.iterdir()) and not list(shared_tmp.iterdir()), (seen, p.stdout, p.stderr)
+        calls = [json.loads(ln) for ln in noted.read_text(encoding="utf-8").splitlines()] if noted.exists() else []
+        dcalls = [json.loads(ln) for ln in daemon_log.read_text(encoding="utf-8").splitlines()] if daemon_log.exists() else []
+        return p, calls, dcalls
+
+    def exp_call(idx: int, saw: bool):
+        return {"target": str(want), "t1": str(want / "tmp"), "t2": str(want / "tmp"),
+                "argv": ["build", "--release", "--locked", "--manifest-path", str(crates[idx])], "saw_cache": saw}
+
+    def check_installed():
+        for crate in ("dkmt-router", "dkmt-hostd"):
+            txt = (scripts / f"{crate}{ext}").read_text(encoding="utf-8")
+            assert f"artifact:{crate}" in txt and (crate == "dkmt-router" or "artifact:dkmt-router" not in txt), txt
+            if not WINDOWS:
+                btxt = (home / ".dkmt/bin" / crate).read_text(encoding="utf-8")
+                assert f"artifact:{crate}" in btxt and (crate == "dkmt-router" or "artifact:dkmt-router" not in btxt), btxt
+
+    if not WINDOWS:
+        psha, csha, dsha = invoke(extra_args=("--source-sha",))
+        assert psha.returncode == 0 and len(psha.stdout.strip()) == 64 and not csha and not dsha, (psha.returncode, psha.stdout, psha.stderr)
+
+    # 1. Clean build: 0 shared-temp events, exact argv/order, cache created, crate-distinct binaries installed, daemon stop gets caller env.
+    p1, c1, d1 = invoke()
+    assert p1.returncode == 0 and c1 == [exp_call(0, False), exp_call(1, True)], (p1.returncode, c1, p1.stdout + p1.stderr)
+    check_installed()
+    if not WINDOWS:
+        assert d1 and all((row["TMPDIR"], row["CARGO_TARGET_DIR"], row["DKMT_BUILD_ID"]) == (
+            str(shared_temp), exp_prev_tgt, exp_prev_bid) for row in d1), d1
+
+    # 2. Rebuild on the same cache (without --no-daemon on POSIX, and with unset TMPDIR in default): cache-marker survived and daemon gets caller env.
+    for crate in ("dkmt-router", "dkmt-hostd"):
+        (scripts / f"{crate}{ext}").unlink()
+        if not WINDOWS:
+            (home / ".dkmt/bin" / crate).unlink()
+    drop_tmp = not WINDOWS and not cache
+    p2, c2, d2 = invoke(extra_args=() if not WINDOWS else ("--no-daemon",), unset_tmpdir=drop_tmp)
+    assert p2.returncode == 0 and c2 == [exp_call(0, True), exp_call(1, True)] and (want / "cache-marker.txt").is_file(), (p2.returncode, c2)
+    check_installed()
+    if not WINDOWS:
+        exp_t = None if drop_tmp else str(shared_temp)
+        assert any(row["argv"] == ["daemon", "start"] for row in d2) and all(
+            (row["TMPDIR"], row["CARGO_TARGET_DIR"], row["DKMT_BUILD_ID"]) == (exp_t, exp_prev_tgt, exp_prev_bid) for row in d2), d2
+
+    # 3. Failure on each crate: non-zero exit at the exact crate and caller TEMP/TMP/CARGO_TARGET_DIR/DKMT_BUILD_ID still restored.
+    pf1, cf1, _ = invoke(fail_crate="dkmt-router")
+    assert pf1.returncode != 0 and cf1 == [exp_call(0, True)], (pf1.returncode, cf1)
+    pf2, cf2, _ = invoke(fail_crate="dkmt-hostd")
+    assert pf2.returncode != 0 and cf2 == [exp_call(0, True), exp_call(1, True)], (pf2.returncode, cf2)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--router", default=str(BIN / f"dkmt-router{EXE}"))
@@ -1706,6 +1938,8 @@ def main() -> int:
         cases["docs:one_entry_point"] = docs_name_one_entry_point
         cases["docs:watchdog"] = watchdog_runs_every_30_minutes
         cases["bin:matches_its_sums"] = bin_matches_its_sums
+        cases.update({f"build:private_folder:{'ps1' if WINDOWS else 'sh'}:{(c or 'default').replace(' ', '_')}": partial(own_build_uses_a_folder_of_the_user, tmp, c)
+                      for c in (["", "lo cal"] if WINDOWS else ["", "x dg"])})
         cases.update({**lock_cases(tmp), **hostd_cases(a.hostd, a.router, tmp), **proof_cases(a.hostd, tmp), **launcher_cases(tmp)})
         todo = {n: f for n, f in cases.items() if not a.only or a.only in n}
 

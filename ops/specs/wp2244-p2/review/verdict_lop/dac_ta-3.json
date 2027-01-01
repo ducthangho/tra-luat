@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "a6954ef4d35716404e434ff1494b014e3d9c5d491e9ee42d67ab2b0909a24b38",
+  "luc": "2027-01-01T08:17:04Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P1"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy e/f rc 0, f với wrapper B rc 3. Wrapper 40–41, 195 và lịch 86 chặn đích nhìn thấy, tên ứng viên/cha và tự mở rộng gốc. Lõi 749–756, 939, 982 vẫn có thể xóa qua ứng viên tổ tiên của phần sót là con trực tiếp của gốc khác."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Lịch 58–71 cố định 60 giây, xét mã clone/fetch/reset và lỗi rev-parse. G chạy bằng pwsh thật rc 0, có clone/reset phục hồi và ba lỗi fetch. Xác thực đúng Git directory và tệp của commit được xét ở F08."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy e/f/g rc 0 và 15/15 đột biến tập trung. Test 3068–3092 còn mất phân biệt kiểu mục và đích rename, 3143–3146 chỉ nhìn ops của kho cha, 3059–3060 chỉ kiểm đích là thư mục."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "G rc 0, chặn tệp tồn dư ngoài index và .git hỏng. Lịch 59, 71–80, 93–98 vẫn dùng Gitfile hợp lệ, đối chiếu index rồi mở tệp worktree, thiếu liên kết với cây của SHA đã ghi cho cả ba tệp."
+    }
+  ]
+}

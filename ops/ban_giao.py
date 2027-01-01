@@ -177,11 +177,16 @@ def delivery_dir(receipt_path, envelope):
     return Path(receipt_path).parent / (envelope[:32] + '.delivery')
 
 
-def read_receipt(path):
-    """Bytes already at --receipt, or None. Windows can report an existing file as missing behind a long or '?' path, so those are refused."""
+def receipt_path(path):
+    """One absolute spelling for every use of --receipt. Windows can report an existing file as missing behind a long or '?' path, and '..'
+    can lengthen a path before it is resolved or lead elsewhere through a link, so those are refused."""
     full = os.path.abspath(path)
-    require('?' not in full and max(len(x.encode('utf-16-le', 'surrogatepass')) for x in (str(path), full)) <= 2 * 150,
-            'invalid --receipt: use a path without "?" and at most 150 characters long, absolute form included')
+    require('..' not in Path(path).parts and '?' not in full and len(full.encode('utf-16-le', 'surrogatepass')) <= 2 * 150,
+            'invalid --receipt: use a path without ".." or "?" and at most 150 characters long in absolute form')
+    return Path(full)
+
+
+def read_receipt(path):
     try:
         return Path(path).read_bytes()
     except FileNotFoundError:
@@ -387,6 +392,8 @@ def main():
     if a.cmd == 'receive':
         wire = Path(a.envelope).read_bytes().decode()
         return {**persist(a.inbox, wire), 'status': 'received'}
+    if a.cmd != 'inbox':
+        a.receipt = receipt_path(a.receipt)
     target = Issue(a.repo, a.issue, a.actor, store=getattr(a, 'inbox', None))
     if a.cmd == 'inbox':
         return target.inbox(a.to, a.work_id)

@@ -700,7 +700,7 @@ class TransportTests(unittest.TestCase):
             self._cli(hide, *rargs(rem_d, rcpt_emp, d_emp/'out', d_emp/'in'), success=False, regex='previous receipt differs')
             self.assertEqual((rem_d.posts, list(d_emp.iterdir())), (0, [rcpt_emp]))
             rem_2 = Comments(); rem_2.post(self.wire); rem_2.post(self.wire)
-            log, plain = [], rem_2.api; rem_2.api = lambda path, **kw: (log.append(plain(path, **kw)), log[-1])[1]
+            log, plain = [], rem_2.api; rem_2.api = lambda path, **kw: (log.append(plain(path, **kw)._replace(at=f'read {len(log)}')), log[-1])[1]
             raw2 = canonical(Issue(rem_2.repo, rem_2.issue, [rem_2.actor], rem_2.api).fetch(2)[1])
             d2 = root / 'dup_r2'; d2.mkdir(); rcpt2 = d2 / 'r.json'; rcpt2.write_bytes(raw2)
             self.assertEqual((self._cli(rem_2, *pargs(rem_2, rcpt2))['id'], rcpt2.read_bytes()), (2, raw2))
@@ -753,13 +753,21 @@ class TransportTests(unittest.TestCase):
             rec_g = self._cli(Comments(), *pargs(self.remote, named(150)))
             self.assertEqual(named(150).read_bytes(), canonical(rec_g))
             long_dir.mkdir(); (long_dir / ('r' * 200)).write_bytes(canonical(rec_g))
-            seen = Comments(); seen.post(self.wire); before = sorted(root.rglob('*')); cwd = os.getcwd(); os.chdir(s)
+            seen = Comments(); seen.post(self.wire); deep = root.resolve() / ('s' * (200 - len(s))); deep.mkdir()
+            kept = named(148); kept.write_bytes(canonical(rec_g)); before = sorted(root.rglob('*')); cwd = os.getcwd(); os.chdir(s)
             try:
                 for bad in (Path(s) / ('d' * 90) / ('r' * 200), named(151), Path(named(151).name), root.resolve() / '\U00010400' / ('r' * (147 - len(s))),
-                            root.resolve() / ('x/../' * 30) / 'r', Path('\\\\?\\' + s) / 'r', root / 'r?'):
+                            root.resolve() / ('x/../' * 30) / 'r', Path('\\\\?\\' + s) / 'r', root / 'r?', deep / '..' / kept.name):
                     for args in (pargs(seen, bad), rargs(seen, bad, root / 'g_out', root / 'g_in')):
                         with self.subTest(receipt=str(bad), cmd=args[0]):
                             self._cli(self._hide_listings(seen, 2), *args, success=False, regex='^invalid --receipt')
+                self.assertEqual(ban_giao.receipt_path('r'), root.resolve() / 'r')
+                for here, good, bad in ((s, kept.name, None), (deep, kept, Path('..') / kept.name)):
+                    os.chdir(here)
+                    for rc, why in ((good, '^conflict: previous receipt differs'), (bad, '^invalid --receipt')):
+                        for args in (pargs(seen, rc), rargs(seen, rc, root / 'g_out', root / 'g_in')) if rc else ():
+                            with self.subTest(cwd=len(str(here)), receipt=str(rc), cmd=args[0]):
+                                self._cli(self._hide_listings(seen, 2), *args, success=False, regex=why)
             finally:
                 os.chdir(cwd)
             with mock.patch.object(Path, 'read_bytes', side_effect=PermissionError('denied')):

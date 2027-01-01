@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-tu-choi-doc-than",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "5b0ff799b766c01838d8598e65244b1841d47ef6fe0b5d2c3304769b71139960",
+  "luc": "2027-01-01T05:04:33Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review dkmt-tu-choi-doc-than dac_ta luot 4",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F10",
+      "class_slug": "bang-chung-nguyen-nhan-dot-bien",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "loi-khai-vuot-phep-do",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-so-byte-doc-bo",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-han-doc-bo",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "bang-chung-nguyen-nhan-dot-bien",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-khai-vuot-phep-do",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "kiem-so-byte-doc-bo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đối chiếu b7ea5eae8204c0709c034c21608ab0bf708bde69 với e53956a3973c89ffb9bd8c9ea919f3a328680cf2. Bản vá trên nen_do khớp A7, ba ca đạt trước và sau. D1_wants_close làm A1 và A2 panic rc=101, C3/T3 chia đợt gặp Ok(0) ngay. D2_qua_tran_khoi_cuoi làm A6 panic rc=101 vì mất next sau 9 byte. Cả 16 D2 bị bắt. Biến thể bỏ TE rỗng và áp trần phụ 1 MiB cho độ dài chưa biết qua được ba ca, nhưng đều trượt A7. Hàm bắt buộc trả đúng 100000 và 16777216 byte ở hai đối chứng."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "kiem-han-doc-bo",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tại e53956a3973c89ffb9bd8c9ea919f3a328680cf2, D3_han_truoc_phan_dau làm A2 panic rc=101. Sau phản hồi, 80 ô Silent đóng trong 714,12–732,63 ms. Cả 9 D3 bị bắt. Trên bản bắt buộc mốc đặt sau khi trả lời. C3/T3 đo 1032,02 ms. Đặt mốc trước khi ghi và mô phỏng ghi chậm 300 ms vẫn qua ba ca với 706,89–712,56 ms sau phản hồi, nhưng trượt A7. Đối chứng đúng cùng độ trễ đạt 1013,47 ms."
+    }
+  ]
+}

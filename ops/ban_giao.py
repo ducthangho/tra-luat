@@ -30,6 +30,13 @@ class ConflictingFacts(HandoffError):
         super().__init__('conflict: authorized Issue facts disagree')
 
 
+class BadResponse(HandoffError):
+    """GitHub answered, but the answer is unusable; keeps what arrived."""
+    def __init__(self, reason, response):
+        self.response = response
+        super().__init__(reason)
+
+
 def require(ok, reason):
     if not ok:
         raise HandoffError(reason)
@@ -150,24 +157,38 @@ def gh_api(endpoint, *, data=None, method=None):
         args += ['--method', verb, '--input', '-']
     result = subprocess.run(args, input=canonical(data) if data is not None else None,
                             capture_output=True, timeout=60)
-    at = _utc_now()
-    require(result.returncode == 0, f'delivery_unknown: gh api rc={result.returncode}')
-    raw = result.stdout
-    require(raw, 'delivery_unknown: empty gh api response')
+    got = Response(verb, endpoint, None, result.stdout, result.returncode, _utc_now())
+    if got.rc != 0:
+        raise BadResponse(f'delivery_unknown: gh api rc={got.rc}', got)
+    if not got.raw:
+        raise BadResponse('delivery_unknown: empty gh api response', got)
     try:
-        value = strict(raw.decode())
-    except ValueError as exc:
-        raise HandoffError(f'delivery_unknown: invalid JSON response: {exc}') from None
-    return Response(verb, endpoint, value, raw, result.returncode, at)
+        return got._replace(value=strict(got.raw.decode()))
+    except (ValueError, RecursionError) as exc:
+        raise BadResponse(f'delivery_unknown: invalid JSON response: {exc}', got) from None
 
 
 def delivery_dir(receipt_path, envelope):
     return Path(receipt_path).parent / (envelope[:32] + '.delivery')
 
 
+def mark_sent(receipt_path, wire):
+    """Claim an envelope before POST or on sight; True only for the first claim."""
+    data = wire.encode()
+    return freeze(delivery_dir(receipt_path, digest(data)) / 'sent', data)
+
+
+def _audit(resp):
+    row = resp._replace(value=None)._asdict()
+    try:
+        return {**row, 'raw': resp.raw.decode()}
+    except UnicodeDecodeError:
+        return {**row, 'raw': None, 'raw_hex': resp.raw.hex()}
+
+
 def save_attempt(where, responses, fact=None):
     """Record an attempt for audit only; later runs never trust it."""
-    data = canonical({'fact': fact, 'responses': [r._replace(value=None, raw=r.raw.decode())._asdict() for r in responses]})
+    data = canonical({'fact': fact, 'responses': [_audit(r) for r in responses]})
     freeze(Path(where) / digest(data), data)
 
 
@@ -205,11 +226,23 @@ class Issue:
     def fetch(self, object_id):
         return self._fetch(object_id)[:2]
 
-    def scan(self, event=None, *, role=None, work=None, store=None):
+    def _claim_listed(self, rows, event, rcpt):
+        """Claim every authorized envelope of this event before any row can fail the page."""
+        for row in rows:
+            try:
+                seen = row['user']['login'] in self.actors and unpack(row['body'])[0]['event_id'] == event
+            except (AttributeError, KeyError, TypeError, ValueError):
+                continue
+            if seen:
+                mark_sent(rcpt, row['body'])
+
+    def scan(self, event=None, *, role=None, work=None, store=None, rcpt=None):
         page, observed = 1, {}
         while True:
             rows = self.api(f'{self.base}/{self.issue}/comments?per_page=100&page={page}').value
             require(isinstance(rows, list), 'delivery_unknown: invalid listing')
+            if rcpt is not None:
+                self._claim_listed(rows, event, rcpt)
             for row in rows:
                 wire = row['body']
                 if not wire.startswith(MARKER):
@@ -251,8 +284,8 @@ class Issue:
         require(identifier(event), 'invalid event ID')
         require(known is None or positive(known), 'invalid GitHub object ID')
         old = Path(rcpt).read_bytes() if rcpt is not None and Path(rcpt).exists() else None
-        before = self.scan(event)
-        require(before == self.scan(event), 'delivery_unknown: Issue changed while reading')
+        before = self.scan(event, rcpt=rcpt)
+        require(before == self.scan(event, rcpt=rcpt), 'delivery_unknown: Issue changed while reading')
         if known is not None:
             require(known in before, 'delivery_unknown: previously observed fact missing')
         found, observations = None, []
@@ -261,8 +294,6 @@ class Issue:
             require(wire == listed, 'conflict: fact changed during readback')
             observations.append({'id': oid, 'sha256': fact['sha256'], 'wire': wire})
             if found and found[0] != wire:
-                for obs in observations if rcpt is not None else ():
-                    freeze(delivery_dir(rcpt, obs['sha256']) / 'sent', obs['wire'].encode())
                 if store is not None:
                     for obs in observations:
                         try:
@@ -276,8 +307,6 @@ class Issue:
             require(expected == found[0], 'conflict: expected event bytes differ')
         if old is not None:
             require(found and canonical(found[1]) == old, 'conflict: previous receipt differs')
-        if found and rcpt is not None:
-            freeze(delivery_dir(rcpt, found[1]['sha256']) / 'sent', found[0].encode())
         if found and store is not None:
             persist(store, found[0])
         return found
@@ -296,14 +325,19 @@ class Issue:
             return found[1], [found[2]]
         where = delivery_dir(rcpt, digest(wire.encode())) if rcpt is not None else None
         if where is not None:
-            require(freeze(where / 'sent', wire.encode()),
+            require(mark_sent(rcpt, wire),
                     'delivery_unknown: earlier delivery not visible on the Issue; check it before using a --receipt in a new directory')
-        posted = self.api(f'{self.base}/{self.issue}/comments', data={'body': wire})
+        try:
+            posted = self.api(f'{self.base}/{self.issue}/comments', data={'body': wire})
+        except BadResponse as exc:
+            if where is not None:
+                save_attempt(where, [exc.response])
+            raise
         if where is not None:
             save_attempt(where, [posted])
         require(isinstance(posted.value, dict) and positive(posted.value.get('id')), 'delivery_unknown: invalid comment ID')
         sent = self._fact(posted.value, posted.value['id'])
-        found = self._reconcile(header['event_id'], wire, posted.value['id'], self.store)
+        found = self._reconcile(header['event_id'], wire, posted.value['id'], self.store, rcpt)
         require((sent[0], sent[1]['actor'], posted.value['created_at']) == (found[0], found[1]['actor'], found[2].value['created_at']),
                 'conflict: posted fact differs from readback')
         return found[1], [posted, found[2]]

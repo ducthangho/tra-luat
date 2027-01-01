@@ -1,0 +1,93 @@
+"""Ma trận của wp2244-p2g: `python3 ma-tran.py <checkout T> [tên...]`. Mỗi script bọc giả vi phạm một điều mà bảng ca của đặc tả hứa;
+ca được giao (chữ cái a..j của r2244) phải ĐỎ, mã 3. Đạt khi không dòng nào mở đầu bằng `***` và dòng cuối là `XONG 93`."""
+import os,re,sys,subprocess,tempfile
+from concurrent.futures import ThreadPoolExecutor
+P=sys.argv[1]; loc=sys.argv[2:]; G=tempfile.mkdtemp(prefix='ma-tran-'); b=open(P+'/ops/don_rac_may_boc.py',encoding='utf-8').read()
+CA={c[5]:c for c in re.findall(r'(?m)^def (r2244[a-j]_\w+)',open(P+'/ops/don_rac_test.py',encoding='utf-8').read())}
+GIU='                bn.them("thu_muc", p, "giu", ma=e.args[0], ghi_chu=e.args[1][:300])\n'
+SOT='                bn.them("thu_muc", p, "giu", ma="may.phan_sot"'
+C='    m.chot_them = chot_them\n'; N='def nap(tep):\n'; T='                t.add(cay / x, arcname=x, recursive=False)\n'
+L='    m.sao_luu_git = sao_luu_git\n'
+def giu(ma,than): return [(GIU,f'                if e.args[0] == "{ma}":\n'+''.join('                    '+x+'\n' for x in than)+GIU)]
+def sot(than): return [(SOT,''.join('                '+x+'\n' for x in than)+SOT)]
+def che(than): return [(C,'    che_goc = sua_bi_che\n\n    def che_gia(cay):\n'+''.join('        '+x+'\n' for x in than)+'    sua_bi_che = che_gia\n'+C)]
+def trong(than): return [(N,'trong_goc = ben_trong\n\n\ndef ben_trong(cay, cua_no):\n'+''.join('    '+x+'\n' for x in than)+'\n\n'+N)]
+def luu(than): return [(L,L+'    luu_goc = m.sao_luu_git\n\n    def luu_gia(a, cay):\n        g = luu_goc(a, cay)\n'+''.join('        '+x+'\n' for x in than)+'        return g\n    m.sao_luu_git = luu_gia\n')]
+def sua_goi(ten,cu,moi): return luu([f'for f in Path(g).rglob("{ten}"):',f'    f.write_bytes(f.read_bytes().replace({cu!r}, {moi!r}))'])
+IDX='Path(m.git_ra(p, "rev-parse", "--absolute-git-dir").strip()) / "index"'
+CO='m.git_ra(cay, "ls-files", "-v").splitlines()'
+sau=lambda dk,than:[('        if che:\n','        if che:\n            pass\n        elif '+dk+':\n            '+than+'\n        if che:\n')]
+DS=[
+ # phan sot (b, e)
+ ('sot_ghi_them',sot(['(p / "la").write_bytes(b"la")']),'be'),
+ ('sot_ghi_them_chi_kho',sot(['if not a.ap_dung:','    (p / "la").write_bytes(b"la")']),'e'),
+ ('sot_mat_noi_dung',sot(['for f in [f for f in p.rglob("*") if f.is_file()]:','    os.remove(f)']),'be'),
+ ('sot_mat_thu_muc',sot(['for f in sorted(p.rglob("*"), reverse=True):','    if f.is_dir() and not any(f.iterdir()):','        f.rmdir()']),'be'),
+ ('sot_ma_khac',[('ma="may.phan_sot"','ma="may.khac"')],'be'),
+ ('sot_chi_ap',[('if p.name.startswith(DAU):   #','if a.ap_dung and p.name.startswith(DAU):   #')],'e'),
+ # giu vi che (h, i, j, f)
+ ('che_ghi_cay',giu('may.sua_bi_che',['(p / "la").write_bytes(b"la")']),'hijf'),
+ ('che_ghi_cay_chi_kho',giu('may.sua_bi_che',['if not a.ap_dung:','    (p / "la").write_bytes(b"la")']),'hijf'),
+ ('che_ghi_index',giu('may.sua_bi_che',[f'i = {IDX}','i.write_bytes(i.read_bytes() + b"x")']),'hijf'),
+ ('che_index_ve_HEAD',giu('may.sua_bi_che',['m.git(p, "read-tree", "HEAD")']),'hijf'),
+ ('che_mat_quyen',giu('may.sua_bi_che',['if (p / "a").is_file():','    os.chmod(p / "a", 0o644)']),'h'),
+ ('che_ma_khac',[('Giu("may.sua_bi_che"','Giu("may.khac"')],'hijf'),
+ ('che_bo_worktree',[('        che = sua_bi_che(p)\n','        che = [] if la_worktree else sua_bi_che(p)\n')],'hf'),
+ ('che_bo_khi_co_tep_moi',che(['return [] if m.chua_theo_doi(cay) else che_goc(cay)']),'h'),
+ ('che_bo_khi_khong_tep_moi',che(['return che_goc(cay) if m.chua_theo_doi(cay) else []']),'hi'),
+ ('che_bo_co_S',che([f'return [] if any(x[0] in "Ss" for x in {CO}) else che_goc(cay)']),'hij'),
+ ('che_bo_co_h',che([f'return [] if any(x[0].islower() for x in {CO}) else che_goc(cay)']),'hj'),
+ ('che_bo_khong_co',che([f'return che_goc(cay) if any(x[0] != "H" for x in {CO}) else []']),'hi'),
+ ('che_bo_tep_vang',che(['return [x for x in che_goc(cay) if os.path.lexists(cay / x)]']),'i'),
+ ('che_bo_quyen',che(['return [x for x in che_goc(cay) if m.git_ra(cay, "show", ":" + x) != ((cay / x).read_text() if (cay / x).is_file() else "")]']),'h'),
+ ('che_giu_moi_co',che([f'return che_goc(cay) or [x for x in {CO} if x[0] != "H"]']),'hj'),
+ ('che_giu_moi_ban_add',che(['return che_goc(cay) or m.git_ra(cay, "diff", "--cached", "--name-only").split()']),'hi'),
+ ('che_giu_clone_sach',che(['return che_goc(cay) or ["x"]']),'hijf'),
+ ('kho_ghi_index_thu_sap_xoa',sau('not m.__dict__.get("dang_ap")',f'i = {IDX}; i.write_bytes(i.read_bytes() + b"x")'),'hij'),
+ # goi sao luu (h, i, e, j)
+ ('goi_mat_tep_moi_add',sua_goi('diff.patch',b'+moi add',b'+khac'),'h'),
+ ('goi_mat_doi_ten',sua_goi('diff.patch',b'rename to a2',b'rename to a3'),'h'),
+ ('goi_mat_ban_add',sua_goi('diff.patch',b'+da add',b'+khac'),'i'),
+ ('goi_mat_sua',sua_goi('diff.patch',b'+sua',b'+suy'),'e'),
+ ('chi_doi_ten',[('    shutil.rmtree(dai(moi), **{khoa: _go_chi_doc})\n','    os.rename(dai(moi), dai(str(p) + ".cu"))\n')],'hijfe'),
+ ('khong_xoa_ma_bao_da_lam',[('    m.shutil = types.SimpleNamespace(rmtree=xoa_cay)','    m.shutil = types.SimpleNamespace(rmtree=lambda p: None)')],'hijfe'),
+ # ben trong (f, g)
+ ('trong_ghi_cay',giu('may.ben_trong',['(p / "la").write_bytes(b"la")']),'f'),
+ ('trong_ghi_cay_chi_kho',giu('may.ben_trong',['if not a.ap_dung:','    (p / "la").write_bytes(b"la")']),'f'),
+ ('trong_ma_khac',[('Giu("may.ben_trong"','Giu("may.khac"')],'f'),
+ ('trong_chi_tang_goc',trong(['r = trong_goc(cay, cua_no)','return r if r and os.sep not in r else None']),'fg'),
+ ('trong_bo_tep_git',trong(['r = trong_goc(cay, cua_no)','return None if r and os.path.basename(r) == ".git" and os.path.isfile(os.path.join(cay, r)) else r']),'f'),
+ ('trong_bo_git_treo',trong(['r = trong_goc(cay, cua_no)','return r if r and os.path.exists(os.path.join(cay, r)) else None']),'f'),
+ ('trong_bo_HOA_goc',trong(['r = trong_goc(cay, cua_no)','return None if r == ".GIT" else r']),'f'),
+ ('trong_bo_clone_con',trong(['r = trong_goc(cay, cua_no)','return None if cua_no and r == os.path.join("trong", ".git") else r']),'f'),
+ ('trong_bo_sot_sau',trong(['r = trong_goc(cay, cua_no)','return None if r and ".dang-xoa-" in r else r']),'fg'),
+ ('trong_sai_duong',trong(['r = trong_goc(cay, cua_no)','return r and os.path.basename(r)']),'g'),
+ ('trong_vao_git_cua_no',[('                continue\n            if ten.startswith','                cho.append(x.path)\n                continue\n            if ten.startswith')],'g'),
+ ('trong_nuot_loi_stat',[('            s = x.stat(follow_symlinks=False)\n','            try:\n                s = x.stat(follow_symlinks=False)\n            except OSError:\n                continue\n')],'g'),
+ ('trong_nuot_loi_mo',[('        for x in list(os.scandir(thu)):\n','        try:\n            cac = list(os.scandir(thu))\n        except OSError:\n            continue\n        for x in cac:\n')],'g'),
+ ('trong_boc_loi',trong(['try:','    return trong_goc(cay, cua_no)','except OSError as e:','    raise OSError(*e.args) from e']),'g'),
+ ('trong_giu_moi_thuong',trong(['return trong_goc(cay, cua_no) or (None if cua_no else "x")']),'f'),
+ ('trong_giu_moi_clone',trong(['return trong_goc(cay, cua_no) or ("x" if cua_no else None)']),'f'),
+ ('trong_truoc_dau',[('            thuong_goc(*con)\n','            chot_ben_trong(con[3]), thuong_goc(*con)\n')],'f'),
+ # the cho (j)
+ ('dich_them',[(T,T+'                if (cay / x).is_symlink():\n                    (Path(os.readlink(cay / x)) / "la").write_bytes(b"la")\n')],'j'),
+ ('goi_thieu_lien_ket',[(T,'                if not (cay / x).is_symlink():\n    '+T),('                i, p = co[x.rstrip("/")], cay / x\n','                continue\n'),('            if set(co) != {x.rstrip("/") for x in ds}:','            if False:')],'j'),
+ ('goi_them_muc',[(T,T+'                t.add(cay / x, arcname="thua", recursive=False)\n'),('            if set(co) != {x.rstrip("/") for x in ds}:','            if False:')],'j'),
+ ('the_cho_bi_giu',che(['r = che_goc(cay)','return r or (["d/b"] if (cay / "d").is_symlink() or (cay / "d/b").is_dir() else [])']),'j'),
+]
+ten=[x[0] for x in DS]; assert len(set(ten))==len(ten)
+viec=[]
+for n,sua,cas in DS:
+    if loc and n not in loc: continue
+    c=b
+    for x,y in sua:
+        assert c.count(x)==1,(n,c.count(x),x); c=c.replace(x,y)
+    compile(c,n,'exec'); f=f'{G}/{n}.py'; open(f,'w',encoding='utf-8').write(c); viec+=[(n,f,x) for x in cas]
+def chay(v):
+    n,f,x=v
+    try: r=subprocess.run([sys.executable,'-B','ops/don_rac_test.py','--mot-ca',CA[x]],cwd=P,env=dict(os.environ,DON_RAC_BOC=f),capture_output=True,text=True,timeout=170)
+    except subprocess.TimeoutExpired: return n,x,'QUA_GIO',''
+    return n,x,r.returncode,(r.stdout+r.stderr).strip()[:230].replace('\n',' ')
+with ThreadPoolExecutor(6) as e:
+    for n,x,rc,o in e.map(chay,viec): print(('OK ' if rc==3 else '*** '),n,x,rc,o,flush=True)
+print('XONG',len(viec))

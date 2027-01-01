@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "2ad81ff45b6774de33d5802c8ba65de85ab6c242ce76f2a9180a66b23244962d",
+  "luc": "2027-01-01T03:53:22Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r2244b trên T rc 0, trên M rc 3 với rc=0 mong 3. r2244b đo phần sót còn .git, mã D8.doc_loi và byte tệp x sau lỗi. Đột biến r2244_sot_xoa_sau_khi_hong nằm trong 20/20 GIET. Đã quét đường gỡ ở công cụ và wrapper. Bố trí tag riêng r1 chưa đo lại trực tiếp."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy r2244b và r1997a đều rc 0 ở tuyến clone chưa chờ trong lịch. Qua diff và đọc các nhánh tiền kiểm, p_goc, thư mục thường và --packet, dòng 50, 55–59 vẫn mô tả quá rộng lỗi thoát, việc dừng và mã giữ phần sót. Còn F02."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tự chạy a–e rc 0 và 20/20 đột biến GIET. Đọc phép đo thấy r2244c bỏ header không chuyển hướng và dấu hiệu lỗi REST, r2244d chỉ đọc mục đầu và chưa kiểm tiền điều kiện gương mồ côi, r2244e so text hoặc tồn tại ở các chỗ cần đo byte. Còn F03."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T03:56:23Z"
+sha: "6cc09fb41220d826158240ee0c117751d21445a9"
+spec_sha256: "2ad81ff45b6774de33d5802c8ba65de85ab6c242ce76f2a9180a66b23244962d"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp2244/review/dac-ta-2/VERDICT.md"}]
+phep_do:
+  - {"lenh": "python3 -B ops/specs/wp2244/do-m-t.py <cay-T>/ops ops/specs/wp2244/may-20270101.py", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — gốc là kể cơ chế bằng lời cho nhiều tuyến lỗi; quyết: bỏ phần kể, thay bằng nguyên văn diff giữa M và T và bảng đo cùng bố trí qua M và T"}
+  - {"lenh": "python3 db96.py ^r2244_ (20 đột biến)", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — gốc là lời khai của ca rộng hơn phép khẳng định; quyết: vá các phép so Codex nêu (đủ header, dấu hiệu lỗi REST, đủ mục biên nhận, tiền điều kiện của mo_coi, byte sau khi áp bản vá, cả cây của clone lệch) và viết bảng đúng bằng phép khẳng định; 20/20 bị giết đúng lý do"}
+hoan_tac: "quay về đặc tả r2"

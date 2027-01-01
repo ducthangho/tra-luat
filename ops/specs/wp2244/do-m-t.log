@@ -1,0 +1,6 @@
+clone_hong M rc=0 {'a0_du_han': ('không còn', ('da_lam', None)), 'b1_hong': ('còn', ('khong_do_duoc', 'may.doc_loi')), 'c1_doi_ten': ('không còn', ('da_lam', 'D8.doi_ten')), 'd0_du_han': ('không còn', ('da_lam', None)), 't0_thuong': ('không còn', ('da_lam', None)), 'sot': ('không còn', ('da_lam', None))}
+clone_hong T rc=3 {'a0_du_han': ('không còn', ('da_lam', None)), 'b1_hong': ('còn', ('khong_do_duoc', 'D8.doc_loi')), 'c1_doi_ten': ('không còn', ('da_lam', 'D8.doi_ten')), 'd0_du_han': ('còn', ('giu', 'D8.doc_loi')), 't0_thuong': ('còn', ('giu', 'D8.doc_loi')), 'sot': ('còn', ('giu', 'D8.doc_loi'))}
+dung_som M rc=3 {'b1_hong': ('còn', ('khong_do_duoc', 'may.doc_loi')), 'c1_doi_ten': ('không còn', ('da_lam', 'D8.doi_ten')), 'd0_du_han_tag_rieng': ('còn', None), 'sot': ('còn', None)}
+dung_som T rc=3 {'b1_hong': ('còn', ('khong_do_duoc', 'D8.doc_loi')), 'c1_doi_ten': ('không còn', ('da_lam', 'D8.doi_ten')), 'd0_du_han_tag_rieng': ('còn', ('giu', 'D8.doc_loi')), 'sot': ('còn', ('giu', 'D8.doc_loi'))}
+thuong_hong M rc=0 {'b0_hong': ('còn', ('khong_do_duoc', 'may.doc_loi')), 'c1_doi_ten': ('không còn', ('da_lam', 'D8.doi_ten')), 'sot': ('không còn', ('da_lam', None))}
+thuong_hong T rc=3 {'b0_hong': ('còn', None), 'c1_doi_ten': ('còn', None), 'sot': ('còn', None)}

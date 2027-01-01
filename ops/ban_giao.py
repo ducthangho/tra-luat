@@ -1,6 +1,7 @@
 """Durable handoff envelopes shared by direct delivery and GitHub Issue comments.
 Local files do not prove delivery; a receipt is accepted only when it matches the fact just read from the Issue.
-Delivery state lives beside the receipt, keyed only by envelope. Check the Issue before placing --receipt in a new directory to start a new delivery."""
+Each envelope is POSTed at most once per receipt directory: the claim is written there before the POST. Nothing else is claimed, so an envelope
+delivered from elsewhere can be POSTed again while GitHub listings lag. Check the Issue before placing --receipt in a new directory."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -177,7 +178,7 @@ def delivery_dir(receipt_path, envelope):
 
 
 def mark_sent(receipt_path, wire):
-    """Claim an envelope before POST or on sight; True only for the first claim."""
+    """Claim an envelope before its POST; True only for the first claim."""
     data = wire.encode()
     return freeze(delivery_dir(receipt_path, digest(data)) / 'sent', data)
 
@@ -222,31 +223,18 @@ class Issue:
         require((info['repo'], info['issue']) == (self.repo, self.issue), 'wrong envelope address')
         return wire, {**info, 'id': object_id, 'actor': obj['user']['login'], 'url': obj['html_url']}
 
-    def _fetch(self, object_id, event=None, rcpt=None):
+    def _fetch(self, object_id):
         require(positive(object_id), 'invalid GitHub object ID')
-        resp = self._seen(self.api(f'{self.base}/comments/{object_id}'), event, rcpt)
+        resp = self.api(f'{self.base}/comments/{object_id}')
         return *self._fact(resp.value, object_id), resp
 
     def fetch(self, object_id):
         return self._fetch(object_id)[:2]
 
-    def _seen(self, resp, event, rcpt):
-        """Claim every authorized envelope of this event that a response shows, before any check can fail."""
-        if rcpt is not None:
-            for row in resp.value if isinstance(resp.value, list) else [resp.value]:
-                try:
-                    header = unpack(row['body'])[0]
-                    seen = row['user']['login'] in self.actors and (header['repo'], header['issue'], header['event_id']) == (self.repo, self.issue, event)
-                except (AttributeError, KeyError, TypeError, ValueError):
-                    continue
-                if seen:
-                    mark_sent(rcpt, row['body'])
-        return resp
-
-    def scan(self, event=None, *, role=None, work=None, store=None, rcpt=None):
+    def scan(self, event=None, *, role=None, work=None, store=None):
         page, observed = 1, {}
         while True:
-            rows = self._seen(self.api(f'{self.base}/{self.issue}/comments?per_page=100&page={page}'), event, rcpt).value
+            rows = self.api(f'{self.base}/{self.issue}/comments?per_page=100&page={page}').value
             require(isinstance(rows, list), 'delivery_unknown: invalid listing')
             for row in rows:
                 wire = row['body']
@@ -289,13 +277,13 @@ class Issue:
         require(identifier(event), 'invalid event ID')
         require(known is None or positive(known), 'invalid GitHub object ID')
         old = Path(rcpt).read_bytes() if rcpt is not None and Path(rcpt).exists() else None
-        before = self.scan(event, rcpt=rcpt)
-        require(before == self.scan(event, rcpt=rcpt), 'delivery_unknown: Issue changed while reading')
+        before = self.scan(event)
+        require(before == self.scan(event), 'delivery_unknown: Issue changed while reading')
         if known is not None:
             require(known in before, 'delivery_unknown: previously observed fact missing')
         found, observations = None, []
         for oid, listed in sorted(before.items()):
-            wire, fact, resp = self._fetch(oid, event, rcpt)
+            wire, fact, resp = self._fetch(oid)
             require(wire == listed, 'conflict: fact changed during readback')
             observations.append({'id': oid, 'sha256': fact['sha256'], 'wire': wire})
             if found and found[0] != wire:
@@ -340,10 +328,9 @@ class Issue:
             raise
         if where is not None:
             save_attempt(where, [posted])
-            self._seen(posted, header['event_id'], rcpt)
         require(isinstance(posted.value, dict) and positive(posted.value.get('id')), 'delivery_unknown: invalid comment ID')
         sent = self._fact(posted.value, posted.value['id'])
-        found = self._reconcile(header['event_id'], wire, posted.value['id'], self.store, rcpt)
+        found = self._reconcile(header['event_id'], wire, posted.value['id'], self.store)
         require((sent[0], sent[1]['actor'], posted.value['created_at']) == (found[0], found[1]['actor'], found[2].value['created_at']),
                 'conflict: posted fact differs from readback')
         return found[1], [posted, found[2]]

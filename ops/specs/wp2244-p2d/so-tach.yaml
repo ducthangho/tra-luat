@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2d"
+revision: 3
+loai: "khac"
+luc: "2027-01-01T11:54:36Z"
+sha: "f5c41a3769f79af56e625eb3d4f09daa2adb2745"
+spec_sha256: "6425b50e1a762e4cb42772081c63d501d2ffa2c93d8f6fc6b434fbf349b1ed16"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "luat", "url": "https://github.com/ducthangho/tra-luat/blob/0ebd9fb76bb022c948828cd01e5e3484403f527d/docs/adr/0069-dung-som-vong-va.md"}]
+phep_do:
+  - {"lenh": "kiem-verdict dac_ta-3.json --truoc dac_ta-2.json", "rc": 0, "ket_qua": "changes_requested; một P2 ở ca kiểm (F05), hai P3 đã khai ngoài ranh giới; ba lớp xuất hiện lần thứ năm: dừng cứng theo ADR-0069 Q4. Chọn tách theo Q3 mục 2: wp2244-p2d dừng, việc còn lại sang wp2244-p2e, cùng phạm vi chủ kho đã giao cho gói 2d"}
+  - {"lenh": "PY311=/usr/bin/python3.11 python3 -I ops/bien_dich_py311.py trên bản mẫu đã chữa F05", "rc": 0, "ket_qua": "112/112; trước khi chữa là 111/112"}
+hoan_tac: "bỏ packet wp2244-p2e; wp2244-p2d vẫn dừng"

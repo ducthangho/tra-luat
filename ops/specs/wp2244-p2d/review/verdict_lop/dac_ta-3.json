@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2d",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6425b50e1a762e4cb42772081c63d501d2ffa2c93d8f6fc6b434fbf349b1ed16",
+  "luc": "2027-01-01T11:50:28Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2d/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P3"
+    },
+    {
+      "id": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": ["F01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": ["F02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": ["F05"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "f/g rc 0 trên Linux, xác nhận các marker ở gốc hoặc lồng và đối chứng sạch. Phần bọc r2/r3 khớp byte; giới hạn phân loại trên ổ không phân biệt hoa thường và thứ tự ứng viên ở đặc tả 225–226 còn nguyên. P3 ngoài ranh giới."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "i rc 0; soi10.py lặp ba mẫu stage xoá đi tiếp ở lượt khô, byte index nguyên. Bọc 223–235 chỉ dựng từ mục hiện có, và dòng 230 loại trạng thái stage xoá khỏi hợp đồng nội dung. P3 ngoài ranh giới."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "h rc 0: hai ca sửa nội dung sau add và cờ ở 3097–3099 giữ blob; 3100–3108 và 3128–3133 phân nhánh theo core.filemode của clone, gồm đối chứng false chạy thật và mẫu true so quyền sau mỗi lượt. F05 là biểu hiện riêng trong ca g đã có từ r2."
+    }
+  ]
+}

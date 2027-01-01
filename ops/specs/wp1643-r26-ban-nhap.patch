@@ -1,0 +1,86 @@
+diff --git a/ops/ban_giao.py b/ops/ban_giao.py
+index 40a97af..0e4128c 100644
+--- a/ops/ban_giao.py
++++ b/ops/ban_giao.py
+@@ -181,7 +181,7 @@ def receipt_path(path):
+     """One absolute spelling for every use of --receipt. Windows can report an existing file as missing behind a long or '?' path, and '..'
+     can lengthen a path before it is resolved or lead elsewhere through a link, so those are refused."""
+     full = os.path.abspath(path)
+-    require('..' not in Path(path).parts and '?' not in full and len(full.encode('utf-16-le', 'surrogatepass')) <= 2 * 150,
++    require('..' not in str(path).replace(os.altsep or os.sep, os.sep).split(os.sep) and '?' not in full and len(full.encode('utf-16-le', 'surrogatepass')) <= 2 * 150,
+             'invalid --receipt: use a path without ".." or "?" and at most 150 characters long in absolute form')
+     return Path(full)
+ 
+diff --git a/ops/ban_giao_test.py b/ops/ban_giao_test.py
+index 6e85c18..07778e1 100644
+--- a/ops/ban_giao_test.py
++++ b/ops/ban_giao_test.py
+@@ -380,6 +380,21 @@ class TransportTests(unittest.TestCase):
+                 self.assertEqual((kept['fact'], got['method'], got['endpoint'], got['rc']), (None, 'POST', f'repos/{rem2.repo}/issues/42/comments', rc))
+                 self._recent(got['at'])
+                 self.assertEqual(bytes.fromhex(got.get('raw_hex', '')) if got['raw'] is None else got['raw'].encode(), out)
++                late = Comments(); late.post(self.wire); self.assertEqual(self._claims(bad_r.parent), [self.wire])
++                for again in ('r.json', 'R.json', 's.json'):
++                    self._cli(self._hide_listings(late, 2), *post_args[:-1], bad_r.parent / again, success=False, regex='earlier delivery not visible')
++                self.assertEqual((self._cli(late, *post_args[:-1], bad_r)['id'], late.posts), (1, 0))
++            live, sent, live_r = Comments(), [], root / 'live' / 'r.json'
++            def run(args, *, input=None, **_):
++                resp = live.api(args[2], data=json.loads(input) if input else None); raw = resp.raw + b'\r\n'
++                sent.append({**resp._asdict(), 'value': None, 'raw': raw.decode(), 'at': None})
++                return subprocess.CompletedProcess(args, 0, raw, b'')
++            with mock.patch.object(ban_giao.subprocess, 'run', run):
++                self._cli(mock.Mock(api=ban_giao.gh_api), *post_args[:-1], live_r)
++            rows = sorted((r['responses'] for r in self._attempts(live_r, 2)), key=len)
++            for got in (x for row in rows for x in row):
++                self._recent(got['at'])
++            self.assertEqual([[{**x, 'at': None} for x in row] for row in rows], [[sent[2]], [sent[2], sent[5]]])
+ 
+     def test_a6_failed_readback_and_new_guards(self):
+         with tempfile.TemporaryDirectory() as name:
+@@ -464,6 +479,16 @@ class TransportTests(unittest.TestCase):
+                     with mock.patch.object(ban_giao, 'freeze', side_effect=lambda p, d, o=other: (real_freeze(o, d), real_freeze(p, d))[1] if Path(p).name == 'sent' else real_freeze(p, d)):
+                         self._cli(rem_r, *pargs(rem_r, env_a, rcpt_r), success=False, regex=not_vis)
+                     self.assertEqual(rem_r.posts, 0)
++            for tag, last in (('noise', 'plain'), ('bad_after', ban_giao.MARKER + '{bad -->\n')):
++                rem_n, rcpt_n = Comments(), root / tag / 'r.json'
++                for body in (ban_giao.MARKER + '{bad -->\n', ban_giao.MARKER + '[' * 60000 + ' -->\n', *['plain'] * 99): rem_n.post(body, 'stranger')
++                def api(path, *, data=None, method=None):
++                    resp = rem_n.api(path, data=data, method=method)
++                    if data is not None: rem_n.post(last)
++                    return resp
++                with self.subTest(after_post=tag):
++                    self._cli(mock.Mock(api=api), *pargs(rem_n, env_a, rcpt_n), success=tag == 'noise', regex='malformed authorized envelope')
++                    self.assertEqual((rem_n.posts, self._claims(rcpt_n.parent)), (1, [self.wire]))
+             rem_f, rcpt_f = Comments(), root/'fail_rcpt'/'r.json'
+             with mock.patch.object(ban_giao, 'freeze', side_effect=lambda p, d: (_ for _ in ()).throw(OSError('rcpt')) if Path(p) == rcpt_f else real_freeze(p, d)):
+                 self._cli(rem_f, *pargs(rem_f, env_a, rcpt_f), success=False, regex='rcpt', kind=OSError)
+@@ -669,6 +694,9 @@ class TransportTests(unittest.TestCase):
+                 return real_link(src, dst)
+             with mock.patch.object(os, 'fsync', lambda fd: (sizes.append(os.fstat(fd).st_size), real_sync(fd))), mock.patch.object(os, 'link', link):
+                 ban_giao.freeze(Path(name)/'d'/'f', b'12345')
++            with mock.patch.object(os, 'fsync', side_effect=OSError('disk full')):
++                self._refuses('disk full', lambda: ban_giao.freeze(Path(name)/'full'/'f', b'12345'), OSError)
++            self.assertEqual(list((Path(name)/'full').iterdir()), [])
+             self.assertTrue(os.name != 'posix' or sizes[1] == 5 and len(sizes) > 3)
+             self.assertEqual([p.name for p in (Path(name)/'d').iterdir()], ['f'])
+ 
+@@ -754,7 +782,7 @@ class TransportTests(unittest.TestCase):
+             self.assertEqual(named(150).read_bytes(), canonical(rec_g))
+             long_dir.mkdir(); (long_dir / ('r' * 200)).write_bytes(canonical(rec_g))
+             seen = Comments(); seen.post(self.wire); deep = root.resolve() / ('s' * (200 - len(s))); deep.mkdir()
+-            kept = named(148); kept.write_bytes(canonical(rec_g)); before = sorted(root.rglob('*')); cwd = os.getcwd(); os.chdir(s)
++            kept = root.resolve() / f'a..{named(145).name}'; kept.write_bytes(canonical(rec_g)); before = sorted(root.rglob('*')); cwd = os.getcwd(); os.chdir(s)
+             try:
+                 for bad in (Path(s) / ('d' * 90) / ('r' * 200), named(151), Path(named(151).name), root.resolve() / '\U00010400' / ('r' * (147 - len(s))),
+                             root.resolve() / ('x/../' * 30) / 'r', Path('\\\\?\\' + s) / 'r', root / 'r?', deep / '..' / kept.name):
+@@ -762,6 +790,10 @@ class TransportTests(unittest.TestCase):
+                         with self.subTest(receipt=str(bad), cmd=args[0]):
+                             self._cli(self._hide_listings(seen, 2), *args, success=False, regex='^invalid --receipt')
+                 self.assertEqual(ban_giao.receipt_path('r'), root.resolve() / 'r')
++                if os.name == 'nt':
++                    for bad in ('\\\\.\\..\\' + s + '\\r', '//./../' + s + '/r', '\\\\..\\share\\r', '\\\\host\\..\\r'):
++                        with self.subTest(receipt=bad):
++                            self._refuses('^invalid --receipt', lambda: ban_giao.receipt_path(Path(bad)))
+                 for here, good, bad in ((s, kept.name, None), (deep, kept, Path('..') / kept.name)):
+                     os.chdir(here)
+                     for rc, why in ((good, '^conflict: previous receipt differs'), (bad, '^invalid --receipt')):

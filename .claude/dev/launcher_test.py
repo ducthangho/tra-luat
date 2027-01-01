@@ -17508,6 +17508,8 @@ def r1252_ngat_khi_chup():
                  f"ngat lan {lan_ngat}: rc={rc} {so.get('trang_thai')} {so.get('snapshot_ly_do')}")
             if lan_ngat == 1:
                 bang(not dau.exists() and so["pid"] is None, "ngat khi chup dau ma van sinh con")
+                bang("chup workspace truoc" in (so["ly_do_dung"] or ""),
+                     f"ngat khi chup dau phai do nhanh chup chot, khong roi xuong luoi _voi_tin_hieu: {so['ly_do_dung']!r}")
             else:
                 bang(so["ma_thoat"] == 0 and dau.exists(), f"ngat khi chup sau: ma_thoat={so.get('ma_thoat')}")
 

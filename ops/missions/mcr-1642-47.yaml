@@ -1,0 +1,39 @@
+schema_version: 1
+change_request_id: mcr-1642-47
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'Review ma-8 (run 2a369a7d) yeu cau sua: F4 P1, F5 P2, F6 P3. Loi hua "da thay thi khong gui lai" qua rong, moi ban va lai lo them duong.
+  Luat dung cua r20 da kich hoat.'
+proposed_changes:
+- Cho phep lam tiep wp1643 sau luat dung cua dac ta r20, chi trong pham vi r21.
+- 'wp1643 r21/g18: thu hep cam ket chong gui trung ve "moi phong bi POST toi da mot lan moi thu muc receipt"; bo ghi dau khi doc; them ca thu.
+  g17 het quyen ghi ngay khi cai r46. Bat dau tu 813e8df84965f36f0fe771af3bbd2314931e6d23.'
+- 'Chap nhan gioi han moi: phong bi da duoc gui tu noi khac, hoac lenh truoc chi doc thay, co the bi gui lai khi danh sach GitHub tre. Ben nhan
+  gop hai comment cung phong bi lam mot.'
+- 'Nang tran kich thuoc cho r21: 6 tep va +1190 dong (tran ADR-0053 la 6 tep va +450; muc +1190 cua r20 chi cho r20).'
+- Nang tran lan thu cua wp1643 tu 18 len 19.
+- 'Tran 14 vong review va 10 loi goi Codex cua PR 1652 giu nguyen; ma-9 la luot cuoi cua ca hai. Luot connector ma ADR-0060 M6 doi tren SHA moi
+  CHUA duoc cap: sau ma-9, push va CI thi dung, giu draft, trinh chu kho chon nang moi tran them mot hoac mien K3.'
+- 'Executor 68 -> 69: dung 1 loi goi Antigravity con lai cua r20 va them 1. Giu nguyen 8 bao luu.'
+- 'Review doc lap 50 -> 53: 3 luot Codex review dac ta r21 va 1 luot ma-9. Tran chung 122 -> 126. Them 0 USD.'
+- Van mot lan push duy nhat, chua dung.
+- 'Review dac ta: 3 luot Codex, luot 3 con 4 P2 (D1, D6, D7, D11), 0 P0, 0 P1. Chu kho chon sua bon diem va duyet thang bam nay, khong review
+  dac ta them.'
+affected_packets:
+- wp1643
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 45
+proposed_revision: 46
+prior_plan_sha256: 41345a02997d05650d20d7cdb6ce683714220df502524d28370d746390ae8498
+plan_sha256: 9810e1aedab50c6a7c39d41d44153334c5605ea0ac968f4662fc79e9e52ecd93
+plan_hash: c7978e541d9f259922e2aad642a53a7ec96466735b16fb98a96fd844be57bb0c
+spec_sha256:
+  wp1643-r21: 3a5334205466d07d3da038e8946460d1bc33844f2137848626c7c51ad8625242
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Vuot tran dong, co nguoi giu write set, het 2 loi goi Executor ma chua dat cac phep kiem den han truoc ma-9 theo Nghiem thu 6, ma-9 chua
+  approve, phep kiem sau approve buoc doi SHA, hoac da xong CI ma con thieu K3: dung va bao chu kho.'

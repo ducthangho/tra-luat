@@ -1,0 +1,91 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2244
+packet_id: wp2244
+revision: 4
+generation: 1
+lease_id: wp2244-r4-g1-antigravity
+role: executor
+executor: google_antigravity
+provider: google_antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+assurance_target: cross_approved
+risk: sensitive
+review_class: sensitive
+effective_review_class: sensitive
+access: read-write
+branch: agent/wp2244-r4-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: b890a24b26be7a3602904ea2f1eb4107c1aed50e
+start_from_sha: b890a24b26be7a3602904ea2f1eb4107c1aed50e
+reviewed_sha_required: b890a24b26be7a3602904ea2f1eb4107c1aed50e
+spec_ref: refs/heads/claude/friendly-goldberg-odkzdu@258afd8c6f1b3fe06fa673bfc6e22e5ccf8dd253
+spec_path: ops/specs/wp2244-r4.md
+spec_hash: b2ada46a22a1ba4c3d1f5db0fbfcc9af7a0d9ee939c4b1267c9b9a05b9fcc992
+spec_sha256_required: b2ada46a22a1ba4c3d1f5db0fbfcc9af7a0d9ee939c4b1267c9b9a05b9fcc992
+spec_blob: bc7ff8b82fb889f6691bc32f36b15aaa8a88f1fe
+prompt_path: ops/specs/wp2244-r4.md
+prompt_sha256_required: b2ada46a22a1ba4c3d1f5db0fbfcc9af7a0d9ee939c4b1267c9b9a05b9fcc992
+granted_by: ducthangho
+recorded_by: Claude Code, phiên session_015Gtxra992EfsMQe1eYdtWe
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2244#issuecomment-8274434882
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2244#issuecomment-8274352158
+leased_at_utc: '2027-01-01T06:00:11Z'
+heartbeat_at: '2027-01-01T06:00:11Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T06:00:11Z'
+lease_expires_at_utc: '2027-01-02T06:00:11Z'
+max_run_minutes: 1200
+packet_attempt: 1
+depends_on:
+- wp1997
+write_set:
+- ops/don_rac_may_boc.py
+- ops/don_rac_test.py
+write_set_hash: 0c06e8ccbd3da7317e8fee345f715d500d394efe9dd782c6c79b2b3dfb556d7c
+write_set_hash_cong_thuc: sha256 cua JSON gon (separators , :) UTF-8 cua danh sach duong dan da chuan hoa NFC, casefold, sap xep
+effective_write_set:
+- ops/don_rac_may_boc.py
+- ops/don_rac_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+change_policy_sha: null
+chi_doi_qua_merge: []
+thay_the_cho: []
+pham_vi_e: Chạm E4, không chạm E5. Chủ kho đã duyệt băm và lease; đẩy nhánh mã, miễn cổng và merge hỏi chủ kho riêng.
+windows: required
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Codex approve đúng head T, tại máy, trước khi đẩy.
+- id: M-2
+  dieu_kien: required_checks xanh trên head cuối; Windows theo ADR-0060 M3, chủ kho chốt K6 đúng SHA.
+- id: M-3
+  dieu_kien: A1, A2, A3 của đặc tả r4; hai P3 còn mở phải đóng hoặc được chủ kho miễn đúng SHA. Chủ kho đã miễn CI Windows, đo Windows, full_mutant_audit và CI hậu merge cho kế hoạch này (Issue 2100, comment 8148417511); ghi lại neo đúng SHA.
+uy_quyen_merge: false
+land_obligations:
+- 'T là một commit trên base_sha, cây đúng bằng base_sha cộng bản vá noi-dung-r4.patch; gộp master sau đó nếu #2245 vào trước, rồi kiểm lại.'
+- merge do chủ kho duyệt neo SHA (ADR-0060 M7); chủ kho đọc lại trước land.
+- Tệp lease và đặc tả không vào nhánh mã; rút hạn lease ngay sau land.
+xung_dot_write_set:
+  tep: ops/don_rac_test.py
+  voi_lease: dot-bien-theo-ham-r3-g1-claude
+  mien: https://github.com/ducthangho/tra-luat/issues/2244#issuecomment-8274434882
+  pham_vi: đúng tệp này, đúng cặp lease này, kể cả lúc merge; gói nào merge sau thì gộp master và kiểm lại

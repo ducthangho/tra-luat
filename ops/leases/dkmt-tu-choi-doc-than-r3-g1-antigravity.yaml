@@ -1,0 +1,104 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2249
+packet_id: dkmt-tu-choi-doc-than
+revision: 3
+generation: 1
+lease_id: dkmt-tu-choi-doc-than-r3-g1-antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: ASUS-LAPTOP
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2249
+spec_ref: refs/heads/ops/dkmt-tu-choi-doc-than-spec-r3@7af72bcd516788ed0d9001cca2477cdfd366de64
+spec_path: ops/specs/dkmt-tu-choi-doc-than-r3.md
+spec_hash: 4d14667398f058e03a0e52037a807b3d4cdebc025c570ad64e86644cc0340936
+spec_sha256_required: 4d14667398f058e03a0e52037a807b3d4cdebc025c570ad64e86644cc0340936
+write_set:
+- .agents/skills/dieu-khien-may-tinh/bin/SHA256SUMS
+- .agents/skills/dieu-khien-may-tinh/bin/linux-x64/dkmt-router
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe
+- .agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe
+- .agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
+write_set_hash: 60805b05af255a0f7daee3fd8d7e329a9f04ad471d4428abcbb4a346943589c4
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T05:41:40Z'
+  goc_quet: refs/heads/* sau khi fetch đủ 180/180 nhánh từ origin
+  ket_qua: 'ai-dang-giu cho cả năm tệp đều NGƯỜI_GIỮ 0. PR #2214 đang mở cũng đổi bin/, không đổi http_server.rs,
+    và không còn lease.'
+branch: agent/dkmt-tu-choi-doc-than-r3-g1-antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 08475d3f101e549b0a155354539a46307f27a98f
+start_from_sha: 08475d3f101e549b0a155354539a46307f27a98f
+reviewed_sha_required: 08475d3f101e549b0a155354539a46307f27a98f
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2249#issuecomment-8274156821
+granted_on_instruction_note: Chủ kho duyệt băm r3 và cấp lease cho Antigravity thi công, Codex review mã. Chưa duyệt
+  merge, chưa miễn phép kiểm nào.
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2249#issuecomment-8274156821
+recorded_by: claude
+recorder_is_executor: false
+dung_bin: Phiên điều phối chạy scripts/build-release.sh trong container có Docker vì ASUS-LAPTOP không có Docker;
+  bản dựng lặp lại được từng byte. Executor đối chiếu source sha và SHA256SUMS rồi tự đưa bin/ vào commit. CI chạy
+  lại build-release.sh --check.
+thay_the_cho: []
+leased_at_utc: '2027-01-01T05:42:16Z'
+heartbeat_at: '2027-01-01T05:42:16Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T05:42:16Z'
+lease_expires_at_utc: '2027-01-02T05:42:16Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/dkmt-bin.yml
+  - bin
+- - .github/workflows/dkmt-bin.yml
+  - test (ubuntu-latest)
+- - .github/workflows/dkmt-bin.yml
+  - test (windows-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ nghiệm thu A1 tới A7 của đặc tả r3, Codex approve đúng head, selftest N/N sau approve.
+- id: M-2
+  dieu_kien: CI PR xanh gồm dkmt (bin và test) trên Linux và Windows, hai lượt đo nền và ứng viên trên máy Windows
+    theo ADR-0060 M3, lease-pr, connector, kiem-merge.
+- id: M-3
+  dieu_kien: Chủ kho duyệt merge neo đúng SHA.
+- id: M-4
+  dieu_kien: 'master đổi rust/ hay bin/ của skill trước khi merge (ví dụ PR #2214) thì nhập master rồi dựng lại
+    bin/, không gộp tay.'
+land_obligations:
+- 'Bản ghi M8 trên #2249, CI hậu merge, rút lease, D10 rồi kiem-dong-wp.'
+- Không nhập nhánh đặc tả hay nhánh lease vào PR mã.
+- 'Cài lên máy thật: hỏi chủ kho sau khi merge (E4).'
+pham_vi_e: Chủ kho duyệt trực tiếp băm và lease. Không chạm E4, E5.

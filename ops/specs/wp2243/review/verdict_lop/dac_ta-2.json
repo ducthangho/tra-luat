@@ -1,0 +1,76 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2243",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "04dc2ffeaa70eda0e6a3b3f9fcae5cda999881417427d4c1348790f9227e9de1",
+  "luc": "2027-01-01T03:54:32Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "836c0800baa74d89b91bf01eba1bd49d",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F49",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F51",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    },
+    {
+      "id": "F52",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F49",
+        "F52"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "muc-tieu-va-pham-vi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F51"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F49",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "wp2243 r1 910e6c001ded7c8e59c53300aa6ba842c1244315 → r2 fc46e23205915160846090254f68349aa9c909ae. Đã chạy lại hai đối chứng cũ. Đổi B theo run cuối làm [101,100] từ rc 12 sang 0. Xoá GIT_INDEX_FILE lúc import làm bản cô lập muộn từ 0/19 lên 19/19. Dòng 49–55, 67, 494–500 đã loại cả hai. Nhưng ngay trong M1 dòng 211–215, base mô phỏng 9ffe13aa918cf2a0f4df7f442c530613521ee3d8 qua cả sáu rc của bước 0. H 76dac0c3b3bb5be1efbe30b1747eeb8a10d92ab2 giữ --exclude-first-parent-only trong Q, qua (a)–(h) và R1. Với V đổi workflow rồi R khôi phục, R chỉ vào H qua cha thứ hai của một merge, Q đúng chỉ có M, K2 rc 0. Q sai có V,R,M, K2 rc 12. Đã chạy riêng qua _k2g_chay, A8 cũ cho qua cả hai, lượt bổ sung bắt bản sai và chi_P. F52 cùng lớp đo riêng lỗi khôi phục giữa các ca mới."
+    },
+    {
+      "finding_id_truoc": "F50",
+      "class_slug": "muc-tieu-va-pham-vi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp2243 r1 910e6c001ded7c8e59c53300aa6ba842c1244315 → r2 fc46e23205915160846090254f68349aa9c909ae. Dòng 65, 314–316 và 435 xác định hai ID phải vắng trên H, chỉ xoá đăng ký còn lại. Đã chạy bước 0 trên b890a24 đủ hai ID, thiếu từng ID và thiếu cả hai. Mỗi bản sáu rc 0. Bốn H đều có tree a7e6534c250acc0b933270a13ac4d230717a5a96, diff test lần lượt +231/-8, -7, -7, -6. Xoá bo_loc_pr_k2 thì cmp ke/do/ok trả 1/0/1. Dòng 414–417 cho sửa lỗi thi công trong mục 4 và dừng nếu cần vượt phạm vi."
+    },
+    {
+      "finding_id_truoc": "F51",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "wp2243 r1 910e6c001ded7c8e59c53300aa6ba842c1244315 → r2 fc46e23205915160846090254f68349aa9c909ae. git diff --name-status a1d97f0 b890a24 cho 97 đường dẫn, khớp từng dòng buoc0_name_status.log, trong đó 0 đường dẫn thuộc nhóm năm. So hai cây do của wp2232 và wp2243 có 21 tệp giữ nguyên, 2 D, 2 A. Đã sửa phạm vi quan sát và bỏ câu không có số mới, nhưng dòng 12–13 vẫn chỉ trừ buoc0_b890a24.log. Log mới lúc 2027-01-01T03:36:00Z cũng đo trên b890a24 theo dòng 497–498, 511, 518–520."
+    }
+  ]
+}

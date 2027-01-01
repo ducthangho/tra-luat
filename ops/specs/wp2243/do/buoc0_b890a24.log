@@ -1,0 +1,18 @@
+# bước 0 của wp2243 r1 (đầu tệp), nguyên văn, trên clone sạch ở HEAD b890a24b26be7a3602904ea2f1eb4107c1aed50e (origin/master lúc đo)
+tt_manh rc=0
+dung_ky_vong rc=0
+cmp ky_vong_ke.txt rc=0
+cmp ky_vong_do.txt rc=0
+cmp ky_vong_ok.txt rc=0
+diff rc=0
+xong_utc=2027-01-01T03:10:47Z
+## chiều đỏ: như trên, thêm một commit cục bộ đổi tên đột biến bo_loc_event_push thành bo_loc_event_push_v2
+tt_manh rc=0
+dung_ky_vong rc=0
+cmp ky_vong_ke.txt rc=1
+cmp ky_vong_do.txt rc=0
+cmp ky_vong_ok.txt rc=1
+ .claude/dev/packet_loop_test.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff rc=0
+xong_utc=2027-01-01T03:12:47Z

@@ -1,0 +1,87 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2263
+packet_id: cong-cu-nghi-pr
+revision: 2
+generation: 1
+lease_id: cong-cu-nghi-pr-r2-g1-claude
+role: executor
+provider: claude
+executor: claude
+model: Claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: [2228]
+mission_issue: 2263
+spec_ref: refs/heads/ops/cong-cu-nghi-pr-r2-spec@dc7050005e13ec9fba1bca02d72214f16421dd95
+spec_path: ops/specs/cong-cu-nghi-pr/cong-cu-nghi-pr-r2.md
+spec_hash: 6d3bb4f349873d53b3d863dfb6e3deb3cdd6c5c4d006a96c1597ad87e992b021
+spec_sha256_required: 6d3bb4f349873d53b3d863dfb6e3deb3cdd6c5c4d006a96c1597ad87e992b021
+write_set:
+- .claude/dev/ci_dang_ky_test.py
+- .github/workflows/ci.yml
+- ops/ci_duong_nhanh_test.py
+- ops/cong_cu_chon.py
+- ops/cong_cu_chon_test.py
+write_set_hash: 7b00ee1696133947e9178f6f6290ffb7d76e07bc83dd329c597f8cb958940264
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T15:05:56Z'
+  goc_quet: refs/heads/* sau fetch đủ mọi nhánh từ origin
+  ket_qua: cả năm đường dẫn 0 người giữ (ops/lease_publish.py ai-dang-giu)
+branch: agent/cong-cu-nghi-pr-r2-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 2a4603bfa553ac0648e6de70ad47938f772cf825
+start_from_sha: 2a4603bfa553ac0648e6de70ad47938f772cf825
+reviewed_sha_required: 2a4603bfa553ac0648e6de70ad47938f772cf825
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2263#issuecomment-8283876399
+granted_on_instruction_note: 'Chủ kho trả lời "Đồng ý cấp lease cong-cu-nghi-pr-r2-g1-claude 24 giờ". Merge duyệt riêng.'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2263#issuecomment-8283641797
+recorded_by: claude
+recorder_is_executor: true
+thay_the_cho: []
+thay_the_cho_note: 'Packet mới, không thay lease nào; #2259 chưa từng có lease.'
+leased_at_utc: '2027-01-01T15:05:56Z'
+heartbeat_at: '2027-01-01T15:05:56Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T15:05:56Z'
+lease_expires_at_utc: '2027-01-02T15:05:56Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Nghiệm thu A1-A6 của đặc tả r2 đạt trên đúng head, Codex approve đúng head.
+- id: M-2
+  dieu_kien: CI của PR xanh trên đúng head; lời miễn CI Windows và full_mutant_audit ghi theo đúng SHA; hai P3 N02, N07 xử lý hoặc được chủ kho miễn; chủ kho duyệt merge neo SHA.
+land_obligations:
+- A8, A9, A10 sau land
+- M8, rút lease ngay sau land, D10 và kiểm đóng
+pham_vi_e: E5, chủ kho đã duyệt băm r2 kèm ba điều nêu ở freeze_receipt; merge duyệt riêng.

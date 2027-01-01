@@ -1,0 +1,68 @@
+/tmp/wp2250-m5/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+N2 base AssertionError k2g2156: đòi rc=0, được rc=12; stderr='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow đã đổi trên master (dfb728a81dc1) ngoài tổ tiên của 5cba2a24a132 — cần cập nhật nhánh và chạy lại CI\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI'
+N2 head green
+/tmp/wp2250-m5/tmp/packet_loop_test_2kj5ltcy/mut_60e5b9e667645db3/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/tmp/packet_loop_test_2kj5ltcy/mut_597d298a7fc5b7bf/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/tmp/packet_loop_test_2kj5ltcy/mut_de13f1779b5a7f84/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/tmp/packet_loop_test_2kj5ltcy/mut_426bb9c5f2c50c69/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/tmp/packet_loop_test_2kj5ltcy/mut_e12f2f7adfd1182d/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/tmp/packet_loop_test_2kj5ltcy/mut_f63c7eed7209274a/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/tmp/packet_loop_test_2kj5ltcy/mut_268e541c455a5445/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+<unknown>:3865: SyntaxWarning: invalid escape sequence '\d'
+SUPPLEMENT {'cong_c_k1_git_loi': None, 'k2g2156_a3_duong_hop_le': None, 'cham2181_boqua': None, 'cham2181_cham': None, 'cham2181_dau_cuoi': None, 'cham2181_root_khong_tha': None, 'cham2181_khoa': None}
+nền: 0/0 đạt · BỎ QUA: 0
+
+AC 19 — ánh xạ lớp lách → ca bắt-oan:
+  ok  78/78 lớp lách đều có ca bắt-oan (33 ca riêng biệt)
+
+tự chứng minh suite KHÔNG RỖNG (ca đích ĐỎ · đối chứng khác họ XANH):
+TRACE k2g2156_bo_base_sha_to_tien targets [('k2g2156_a2_le_truong_pr', "AssertionError: k2g2156: đòi rc=12, được rc=0; stderr=''")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None)]
+  ok  k2g2156_bo_base_sha_to_tien → giết 1 ca đích · 3 đối chứng khác họ còn sống
+TRACE k2g2210_chi_q targets [('k2g2210_nhanh_phu_truoc_b_cho_qua', "AssertionError: k2g2156: đòi rc=0, được rc=12; stderr='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 434fcf5d")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None)]
+  ok  k2g2210_chi_q → giết 1 ca đích · 3 đối chứng khác họ còn sống
+TRACE m2192_km_bo_append targets [('wp2192_km_hai_comment_tach_mien', "AssertionError: wp2192 lệch: got rc=12 T=['K6', 'K7'] M=['K2', 'K2b'] MT=[] sai=False; want rc=0 T=[] M=['K2', 'K2b', 'K")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None), ('wp2192_mot_comment_tuong_thich', None)]
+OMIT m2192_km_bo_append wp2192_mot_comment_tuong_thich rejected
+  ok  m2192_km_bo_append → giết 1 ca đích · 4 đối chứng khác họ còn sống
+TRACE m2192_mdw_bo_append targets [('wp2192_mdw_hai_va_ba_comment_tach_d2_d2b', "AssertionError: wp2192 lệch: got rc=12 T=['D2'] M=['D2b'] MT=[] sai=False; want rc=0 T=[] M=['D2', 'D2b'] MT=[] sai=Fals")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None), ('wp2192_mot_comment_tuong_thich', None)]
+OMIT m2192_mdw_bo_append wp2192_mot_comment_tuong_thich rejected
+  ok  m2192_mdw_bo_append → giết 1 ca đích · 4 đối chứng khác họ còn sống
+TRACE m2192_chi_doc_dau targets [('wp2192_km_hai_comment_tach_mien', "AssertionError: wp2192 lệch: got rc=12 T=['K2', 'K2b'] M=['K6', 'K7'] MT=[] sai=False; want rc=0 T=[] M=['K2', 'K2b', 'K"), ('wp2192_sai_tac_gia_ba_vi_tri', "AssertionError: wp2192 lệch: got rc=12 T=['K7'] M=['K6'] MT=[] sai=False; want rc=12 T=['K5', 'K6', 'K7'] M=[] MT=[] sai")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None), ('wp2192_mot_comment_tuong_thich', None)]
+OMIT m2192_chi_doc_dau wp2192_mot_comment_tuong_thich rejected
+  ok  m2192_chi_doc_dau → giết 2 ca đích · 4 đối chứng khác họ còn sống
+TRACE m2192_chi_kiem_tac_gia_dau targets [('wp2192_sai_tac_gia_ba_vi_tri', "AssertionError: wp2192 lệch: got rc=0 T=[] M=['K6', 'K7'] MT=['K2b'] sai=False; want rc=12 T=['K5', 'K6', 'K7'] M=[] MT=")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None), ('wp2192_km_ba_comment_ket_hop', None)]
+OMIT m2192_chi_kiem_tac_gia_dau wp2192_km_ba_comment_ket_hop rejected
+  ok  m2192_chi_kiem_tac_gia_dau → giết 1 ca đích · 4 đối chứng khác họ còn sống
+TRACE m2192_bo_qua_comment_sai_tac_gia targets [('wp2192_sai_tac_gia_ba_vi_tri', "AssertionError: wp2192 lệch: got rc=0 T=[] M=['K6', 'K7'] MT=[] sai=False; want rc=12 T=['K5', 'K6', 'K7'] M=[] MT=[] sa")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None), ('wp2192_km_ba_comment_ket_hop', None)]
+OMIT m2192_bo_qua_comment_sai_tac_gia wp2192_km_ba_comment_ket_hop rejected
+  ok  m2192_bo_qua_comment_sai_tac_gia → giết 1 ca đích · 4 đối chứng khác họ còn sống
+TRACE m2192_mien_cong_ghi_de_mau_thuan targets [('wp2192_mien_cong_mau_thuan_va_luy_dang', "AssertionError: wp2192 lệch: got rc=0 T=[] M=['K6'] MT=[] sai=False; want rc=12 T=['K6'] M=[] MT=[] sai=True; err='  MIỄ"), ('wp2192_mot_comment_mau_thuan', "AssertionError: wp2192 lệch: got rc=12 T=['K7'] M=['K6'] MT=[] sai=False; want rc=12 T=['K6', 'K7'] M=[] MT=[] sai=True;")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None), ('wp2192_km_hai_comment_tach_mien', None)]
+OMIT m2192_mien_cong_ghi_de_mau_thuan wp2192_km_hai_comment_tach_mien rejected
+  ok  m2192_mien_cong_ghi_de_mau_thuan → giết 2 ca đích · 4 đối chứng khác họ còn sống
+TRACE m2192_mien_cong_chan_ca_luy_dang targets [('wp2192_mien_cong_mau_thuan_va_luy_dang', "AssertionError: wp2192 lệch: got rc=12 T=['K6'] M=[] MT=[] sai=True; want rc=0 T=[] M=['K6'] MT=[] sai=False; err='  THI")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None), ('wp2192_km_hai_comment_tach_mien', None)]
+OMIT m2192_mien_cong_chan_ca_luy_dang wp2192_km_hai_comment_tach_mien rejected
+  ok  m2192_mien_cong_chan_ca_luy_dang → giết 1 ca đích · 4 đối chứng khác họ còn sống
+TRACE m2192_mien_p3_khu_trung targets [('wp2192_mien_p3_khong_khu_trung_va_k6_mau_thuan', "AssertionError: wp2192 lệch: got rc=0 T=[] M=[] MT=[] sai=False; want rc=12 T=['K5'] M=[] MT=[] sai=False; err=''")] controls [('doctrine_scan_sach_xanh', None), ('ac18_nfkc_hai_cham_toan_rong', None), ('ac19_oan_claude_md_master', None), ('wp2192_km_ba_comment_ket_hop', None)]
+OMIT m2192_mien_p3_khu_trung wp2192_km_ba_comment_ket_hop rejected
+  ok  m2192_mien_p3_khu_trung → giết 1 ca đích · 4 đối chứng khác họ còn sống
+
+AC 18 — mỗi LỚP LÁCH phải có đột biến của nó:
+  ok  78 lớp lách đều có đột biến giết · 44 đột biến PHỐI HỢP · 0 ngoại lệ
+
+SỐ LIỆU (đếm bằng máy — chép vào hồ sơ TỪ ĐÂY, đừng gõ tay):
+  ca               : 2144
+  đột biến         : 2489
+  lớp lách         : 78
+  ca bắt-oan       : 35
+  ngoại lệ AC 18   : 0
+WP1174 carrier: KHÔNG chạy ở mảnh này (cả nhóm wp1174_* ở mảnh 0; job gom đòi đúng một mảnh đã chạy)
+
+TỔNG: ĐẠT
+TRACE COMPLETE 0 0 False 10 10

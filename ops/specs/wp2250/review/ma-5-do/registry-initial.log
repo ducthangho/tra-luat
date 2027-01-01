@@ -1,0 +1,18 @@
+/tmp/wp2250-m5/oldbase/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/r4/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/base/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+t_oldbase 2120 2421 129
+t_r4 2135 2481 129
+t_base 2130 2429 129
+t_head 2145 2489 129
+cases new K2 15 new wp2192 10 intersection 0
+Traceback (most recent call last):
+  File "/tmp/wp2250-m5/registry.py", line 21, in <module>
+    assert A[i]<=O[i] and A[i]<=B[i] and H[i]==B[i]|O[i] and A[i]==B[i]&O[i]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

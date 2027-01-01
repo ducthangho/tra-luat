@@ -1,0 +1,18 @@
+.claude/dev/packet_loop.py:2059:13: F841 Local variable `n` is assigned to but never used
+.claude/dev/packet_loop.py:7253:30: F841 Local variable `current_lock` is assigned to but never used
+.claude/dev/packet_loop.py:7334:9: F841 Local variable `spec` is assigned to but never used
+.claude/dev/packet_loop_test.py:12420:16: F401 [*] `copy` imported but unused
+.claude/dev/packet_loop_test.py:12967:11: F541 [*] f-string without any placeholders
+.claude/dev/packet_loop_test.py:12972:11: F541 [*] f-string without any placeholders
+.claude/dev/packet_loop_test.py:13231:66: F811 Redefinition of unused `lock_fd` from line 13221: `lock_fd` redefined here
+.claude/dev/packet_loop_test.py:13707:62: F811 Redefinition of unused `lock_fd` from line 13697: `lock_fd` redefined here
+.claude/dev/packet_loop_test.py:13854:66: F811 Redefinition of unused `lock_fd` from line 13845: `lock_fd` redefined here
+.claude/dev/packet_loop_test.py:14277:28: F401 [*] `copy` imported but unused
+.claude/dev/packet_loop_test.py:14614:31: F401 [*] `unittest.mock.patch` imported but unused
+.claude/dev/packet_loop_test.py:14870:12: F401 [*] `contextlib` imported but unused
+.claude/dev/packet_loop_test.py:14870:23: F401 [*] `io` imported but unused
+.claude/dev/packet_loop_test.py:16389:24: F401 [*] `copy` imported but unused
+.claude/dev/packet_loop_test.py:16616:28: F401 [*] `argparse` imported but unused
+.claude/dev/packet_loop_test.py:17692:12: F401 [*] `contextlib` imported but unused
+Found 16 errors.
+[*] 10 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).

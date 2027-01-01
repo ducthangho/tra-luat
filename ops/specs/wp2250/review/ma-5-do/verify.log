@@ -1,0 +1,14 @@
+same including whitespace apart from index OIDs and hunk offsets m4.patch m5.patch e3b6ad5013f95b223b62504e22499d5a9cdb947234882cce5cdae3c1e47e4461
+same including whitespace apart from index OIDs and hunk offsets drift.patch combined.patch 068923a70f98f56cf4d2658f355595ede5c354ed8f686e77cb7ef607580dbdb6
+focus OK 47 105 targets 107 controls 323
+k2g2156_ 35 35 105
+k2g2210_ 62 62 186
+m2192_ 8 10 32
+history 1 30415a143f5019046e2c168bfd986b1952284e87 5aff93a1ab902e1bfbcdef8b51c0314835c0c9a068e2be2f343074ebbeee587a changes_requested Counter({'P2': 8, 'P3': 2})
+history 2 a69a2bf2896da99c1a724376e5a7baca6b86f3b5 e2ff7cd2155208e8e5f52585bd2257ac93cd16c32ca9ba1c7fa0e09b73c2711d changes_requested Counter({'P2': 5, 'P3': 2})
+closed 1 of 5
+history 3 4648541b219d23489a32a2cb1d2ee0adbf58b51a 263dd8eb8dd3078d99735dc77b0596bd8b5807f3a371436b374d940f7ea5ac28 changes_requested Counter({'P3': 7, 'P2': 1})
+closed 1 of 4
+history 4 86267affe370a9469a57d8204a7d7e24e35cc6cb d9b1d7b51767e9af3e501053278b6b3855728e3af04dcd802bda04a21b6f0832 approve Counter({'P3': 7})
+closed 1 of 4
+CHECKS OK

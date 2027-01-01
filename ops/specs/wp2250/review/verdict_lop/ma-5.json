@@ -1,0 +1,125 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2250",
+  "loai": "ma",
+  "luot": 5,
+  "doi_tuong": "28ea453a0d97623a89c832efba3ff467c93ccd8a",
+  "luc": "2027-01-01T09:22:42Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "3826c1d6698f4f09812bd99d25663f76",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F14",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F18",
+      "class_slug": "k2-phan-loai-loi-git",
+      "muc": "P3"
+    },
+    {
+      "id": "F19",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F20",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F21",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F22",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P3"
+    },
+    {
+      "id": "F23",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F22"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F14",
+        "F19",
+        "F20",
+        "F21",
+        "F23"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "k2-phan-loai-loi-git",
+      "finding_ids": [
+        "F18"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F14",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "_k2b_b_cua_run_chon vẫn thiếu trường hợp đảo thứ tự các run. Đối chiếu ma-4.json với combined.patch và registry.log trên HEAD. Các hàm và ca K2 liên quan giữ nguyên từ lượt 4. Giữ P3 theo #2201, không đo lại phản chứng cũ trong lượt 5."
+    },
+    {
+      "finding_id_truoc": "F18",
+      "class_slug": "k2-phan-loai-loi-git",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "_k2b_loi_va_argv chưa có đối chứng riêng cho mã thoát của rev-parse, ls-remote và cat-file. Đối chiếu ma-4.json với combined.patch và registry.log trên HEAD. Các hàm và ca K2 liên quan giữ nguyên từ lượt 4. Giữ P3 theo #2201, không đo lại phản chứng cũ trong lượt 5."
+    },
+    {
+      "finding_id_truoc": "F19",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa bổ sung phép thử đúng thời điểm hết hạn và giá trị timeout. Đối chiếu ma-4.json với combined.patch và registry.log trên HEAD. Các hàm và ca K2 liên quan giữ nguyên từ lượt 4. Giữ P3 theo #2201, không đo lại phản chứng cũ trong lượt 5."
+    },
+    {
+      "finding_id_truoc": "F20",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa có phép thử bỏ riêng từng loại ngoại lệ trong _git_do. Đối chiếu ma-4.json với combined.patch và registry.log trên HEAD. Các hàm và ca K2 liên quan giữ nguyên từ lượt 4. Giữ P3 theo #2201, không đo lại phản chứng cũ trong lượt 5."
+    },
+    {
+      "finding_id_truoc": "F21",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa bổ sung dữ liệu ls-tree có bản ghi thừa hoặc trường thừa trong header tại tip. Đối chiếu ma-4.json với combined.patch và registry.log trên HEAD. Các hàm và ca K2 liên quan giữ nguyên từ lượt 4. Giữ P3 theo #2201, không đo lại phản chứng cũ trong lượt 5."
+    },
+    {
+      "finding_id_truoc": "F22",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa kiểm đủ ref, OID, mã thoát và chỉ dẫn trong thông báo chặn. Đối chiếu ma-4.json với combined.patch và registry.log trên HEAD. Các hàm và ca K2 liên quan giữ nguyên từ lượt 4. Giữ P3 theo #2201, không đo lại phản chứng cũ trong lượt 5."
+    },
+    {
+      "finding_id_truoc": "F23",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "Chưa có đối chứng biên GIT_PREFIX và hai tên biến có chỉ số rỗng. Đối chiếu ma-4.json với combined.patch và registry.log trên HEAD. Các hàm và ca K2 liên quan giữ nguyên từ lượt 4. Giữ P3 theo #2201, không đo lại phản chứng cũ trong lượt 5."
+    }
+  ]
+}

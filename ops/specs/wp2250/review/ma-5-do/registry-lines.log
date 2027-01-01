@@ -1,0 +1,40 @@
+/tmp/wp2250-m5/oldbase/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/r4/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/base/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m5/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+t_oldbase 2120 2421 129
+t_r4 2135 2481 129
+t_base 2130 2429 129
+t_head 2145 2489 129
+removed at r4 and HEAD []
+cases new K2 15 new wp2192 10 intersection 0
+removed at r4 and HEAD ['k2g2156_bo_full_history', 'k2g2156_bo_rev_list_wf']
+mutants new K2 62 new wp2192 8 intersection 0
+changes to old keys ['k2g2156_bo_base_sha_to_tien', 'k2g2156_bo_cat_file_m_tip', 'k2g2156_bo_kiem_shallow', 'k2g2156_bo_ls_remote_dich', 'm1174_legacy_env_isolation'] ['mc_tac_gia_bo']
+CASES Counter({'k2g2156': 22, 'k2g2210': 15, 'wp2192': 10}) MUTANTS Counter({'k2g2210': 62, 'k2g2156': 35, 'm2192': 8})
+<unknown>:3865: SyntaxWarning: invalid escape sequence '\d'
+registration counts Counter({1: 107})
+anchor count differences from t_base {}
+anchor count differences from t_r4 {}
+focus + adjusted 107 anchors 107 all unique
+missing anchors all 0
+<unknown>:3865: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3865: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3865: SyntaxWarning: invalid escape sequence '\d'
+same t_r4 packet_loop_test.py 48 functions _k2g_mod,_k2g_copy_run,_k2g_chay,_k2g_a1_ev,_k2g_a2_hai_pr_khac,_k2g_a2_pr_cu
+same t_r4 packet_loop.py 6 functions _kiem_ci,_kiem_phien_ban_wf,_ngu_canh_pr_merge,_git_do,_git_env_sach,cmd_kiem_merge
+same t_base packet_loop.py 4 functions _dong_chu_kho,_doc_mien_cong,build_parser,_ap_mien
+<unknown>:3865: SyntaxWarning: invalid escape sequence '\d'
+<unknown>:3865: SyntaxWarning: invalid escape sequence '\d'
+same t_base packet_loop_test.py 6 functions _legacy_main,case_cham2181_khoa,_controls2192,cham_dot_bien,chay_suite,_phan_loai_giet
+same t_r4 launcher.py 1 functions ky_ban_ghi_luot
+<unknown>:3865: SyntaxWarning: invalid escape sequence '\d'
+Traceback (most recent call last):
+  File "/tmp/wp2250-m5/registry.py", line 97, in <module>
+    assert actual==bang and len(bang)==4
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

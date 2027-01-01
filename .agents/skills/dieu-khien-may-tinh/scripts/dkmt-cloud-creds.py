@@ -82,8 +82,6 @@ def default_host_state() -> Path:
 
 def token_expiry(token: str) -> float:
     """`exp` of a JWT, 0 when unreadable."""
-    import base64
-
     try:
         body = token.split(".")[1]
         exp = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))["exp"]

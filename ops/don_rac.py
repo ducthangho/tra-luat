@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import traceback
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -51,6 +52,8 @@ class Dung(Exception):
 
 
 def _utf8() -> None:
+    if sys.stderr is None:     # fd 2 bị đóng: print(file=None) sẽ in lẫn vào stdout, nơi có thể đang chứa biên nhận (wp1997)
+        sys.stderr = open(os.devnull, "w", encoding="utf-8")
     for s in (sys.stdout, sys.stderr):
         try:
             s.reconfigure(encoding="utf-8", errors="replace")
@@ -756,6 +759,7 @@ def lenh_may(a, bn):
             raise Dung(2, f"--sao-luu nằm trong ứng viên {p}")
     bay_gio = datetime.strptime(bn.d["luc_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
     giu = doc_giu(a)
+    hong = []     # thư mục không đọc được: từ đó trở đi lượt này chỉ đổi tên, không xoá gì (wp1997)
     for p, loai in ung:
         cho = tach_cho(p.name, bay_gio)
         if cho is not None:
@@ -764,12 +768,25 @@ def lenh_may(a, bn):
                 bn.them("thu_muc", p, "khong_do_duoc", ma="D8.cho_xoa")
             elif kieu == "cho":
                 bn.them("thu_muc", p, "giu", ma="D8.cho_xoa", ghi_chu=f"chờ tới {(luc + CHO_XOA).strftime('%Y-%m-%dT%H:%M:%SZ')}")
+            elif hong:
+                bn.them("thu_muc", p, "giu", ma="D8.doc_loi", ghi_chu="không xoá: lượt này có thư mục không đọc được")
             else:
                 xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p.parent / goc_ten)
         elif loai == "thuong":
-            xu_ly_thuong(a, bn, td, p, giu)
+            if hong:
+                bn.them("thu_muc", p, "giu", ma="D8.doc_loi", ghi_chu="không xoá: lượt này có thư mục không đọc được")
+            else:
+                xu_ly_thuong(a, bn, td, p, giu)
         else:
-            xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho)
+            try:
+                xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho)
+            except (Dung, OSError, UnicodeError) as ex:
+                if a.packet is not None:
+                    raise
+                bn.them("thu_muc", p, "khong_do_duoc", ma="D8.doc_loi", ghi_chu=str(ex)[:300])
+                hong.append(str(p))
+    if hong:     # kho hỏng có thể đang dùng chung đối tượng với mục sắp xoá: đổi tên thì lùi lại được, xoá thì không (#2167)
+        raise Dung(3, f"{len(hong)} thư mục không đọc được nên từ đó lượt này không xoá gì: {hong[:5]}; sửa hay chuyển đi rồi chạy lại")
     xu_ly_nhanh_cuc_bo(a, bn, td, kho, giu, wt, nhanh_n)
     xu_ly_sao_luu_cu(a, bn, sao_luu)
 
@@ -1086,15 +1103,29 @@ def main(argv=None) -> int:
     try:
         kiem_moi_truong()
         {"nhanh": lenh_nhanh, "pr": lenh_pr, "may": lenh_may}[a.lenh](a, bn)
-    except Dung as e:
-        print(f"DỪNG [{e.ma}]: {e.ly_do}", file=sys.stderr)
-        return e.ma
+    except Exception as e:
+        dung = isinstance(e, Dung)
+        if a.lenh != "may" and not dung:
+            raise
+        ma, ly_do = (e.ma, e.ly_do) if dung else (3, f"{type(e).__name__}: {e}")
+        if a.lenh == "may" and bn.d["muc"]:     # lượt dừng giữa chừng có thể đã đổi tên hay xoá: để lại dấu trước, stderr có thể hỏng (wp1997)
+            bn.d["dung"] = {"ma": ma, "ly_do": ly_do}
+            ghi_bien_nhan(a, bn)
+        if not dung:
+            traceback.print_exc()
+        print(f"DỪNG [{ma}]: {ly_do}", file=sys.stderr)
+        return ma
+    ghi_bien_nhan(a, bn)
+    return 4 if bn.co_loi() else 0
+
+
+def ghi_bien_nhan(a, bn):
     ra = json.dumps(bn.d, ensure_ascii=False, indent=1) + "\n"
     if a.bien_nhan:
         Path(a.bien_nhan).write_text(ra, encoding="utf-8")
     else:
         sys.stdout.write(ra)
-    return 4 if bn.co_loi() else 0
+        sys.stdout.flush()
 
 
 if __name__ == "__main__":

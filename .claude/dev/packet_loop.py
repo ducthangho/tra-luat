@@ -2663,13 +2663,26 @@ def _1174_scoped(fn):
     return scoped
 
 
-def _git_do(root: Path, *args, deadline=None) -> tuple[int, bytes]:
+# #2182: biến GIT_* được giữ khi chạy Git "sạch" — chỉ vận chuyển/xác thực và kênh cấu hình (kênh cấu hình là nợ #2197).
+_GIT_GIU_SACH = re.compile(r"GIT_(ASKPASS|SSL_CAINFO|TERMINAL_PROMPT|SSH|SSH_COMMAND|CONFIG_COUNT|CONFIG_(KEY|VALUE)_[0-9]+"
+                           r"|CONFIG_GLOBAL|CONFIG_SYSTEM|CONFIG_NOSYSTEM|CONFIG_PARAMETERS)")
+
+
+def _git_env_sach() -> dict:
+    """#2182: môi trường Git đọc đúng đồ thị thật — bỏ mọi GIT_* thừa kế ngoài danh sách giữ, tắt replace ref và graft."""
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_") or _GIT_GIU_SACH.fullmatch(k.upper())}
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_GRAFT_FILE=os.devnull)
+    return env
+
+
+def _git_do(root: Path, *args, deadline=None, sach=False) -> tuple[int, bytes]:
     try:
         remaining=300 if deadline is None else min(300,deadline-time.time())
         if remaining<=0:return -1,b""
-        scoped = _1174_SCOPED.get() or deadline is not None
+        scoped = not sach and (_1174_SCOPED.get() or deadline is not None)
+        env = _git_env_sach() if sach else _1174_git_env() if scoped else None
         p = subprocess.run(["git", *(["--no-replace-objects"] if scoped else []), "-C", str(root), *args],
-                           **({"env": _1174_git_env()} if scoped else {}), capture_output=True, timeout=remaining)
+                           **({"env": env} if env is not None else {}), capture_output=True, timeout=remaining)
         if deadline is not None and time.time()>=deadline:return -1,b""
         return p.returncode, p.stdout
     except (OSError, subprocess.SubprocessError, ValueError):
@@ -3246,27 +3259,50 @@ def _khop_pr_run(r: dict, repo: str, pr_ctx: dict) -> bool:
 
 
 def _kiem_phien_ban_wf(root: Path, h: str, wf: str, base_sha: str, target_branch: str) -> None:
-    """#2156: kiểm phiên bản tệp workflow wf theo đúng tip remote M_tip của target_branch (read-only Git)."""
+    """#2156, #2182: CI chạy trên H gộp vào base.sha B, nên K2 chặn khi một commit C ở sau B (ancestry-path B..M_tip) và ngoài tổ
+    tiên của H (H..M_tip) mang wf khác B (mode, kiểu, blob, đường dẫn từ gốc kho). Mọi lời gọi Git chạy trong _git_env_sach()."""
+    g = lambda *a: _git_do(root, *a, sach=True)  # noqa: E731
     if not _duong_dan_wf_hop_le(wf): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: đường dẫn workflow không hợp lệ: {wf!r}")
-    if (0, b"false\n") != _git_do(root, "rev-parse", "--is-shallow-repository"): _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: kho nông không kiểm được phiên bản workflow")
+    if (0, b"false\n") != g("rev-parse", "--is-shallow-repository"): _die(RC_GATE, "KHÔNG ĐO ĐƯỢC: kho nông không kiểm được phiên bản workflow")
     ref_dich = f"refs/heads/{target_branch}"
-    xa = _git_do(root, "ls-remote", "--heads", "origin", ref_dich)
-    dong = [x for x in xa[1].splitlines() if x] if xa[0] == 0 else []
-    tach = dong[0].split() if len(dong) == 1 else []
-    m_tip = tach[0].decode("ascii", "replace") if len(tach) == 2 and tach[1] == ref_dich.encode() else ""
+    xa = g("ls-remote", "--heads", "origin", ref_dich)
+    dong = [x.split() for x in xa[1].splitlines() if x] if xa[0] == 0 else [[]]
+    # #2182 F01: `ls-remote` khớp theo HẬU TỐ (refs/heads/team/refs/heads/master cũng khớp) ⇒ lọc đúng tên ref rồi mới đếm
+    dung = [t[0] for t in dong if len(t) == 2 and t[1] == ref_dich.encode()]
+    m_tip = dung[0].decode("ascii", "replace") if len(dung) == 1 and all(len(t) == 2 for t in dong) else ""
     if not SHA_RE.fullmatch(m_tip): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: không đọc được tip remote {ref_dich}")
-    if _git_do(root, "cat-file", "-e", f"{m_tip}^{{commit}}")[0] != 0:
+    if g("cat-file", "-e", f"{m_tip}^{{commit}}")[0] != 0:
         _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: commit remote {m_tip} của {target_branch} chưa có cục bộ — chạy git fetch origin {target_branch}")
-    if _git_do(root, "merge-base", "--is-ancestor", base_sha, m_tip)[0] != 0: _die(RC_GATE, f"{wf}: base.sha {base_sha} của PR không là tổ tiên {target_branch} {m_tip}")
-    lt = _git_do(root, "ls-tree", "-z", m_tip, "--", wf)
-    muc = [x for x in lt[1].split(b"\x00") if x] if lt[0] == 0 else []
+    mb = g("merge-base", "--is-ancestor", base_sha, m_tip)[0]  # #2182 F02: rc 1 = không là tổ tiên; rc khác = không đo được
+    if mb == 1: _die(RC_GATE, f"{wf}: base.sha {base_sha} của PR không là tổ tiên {target_branch} {m_tip}")
+    if mb != 0: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: K2 merge-base {base_sha[:12]} {m_tip[:12]} lỗi rc {mb}")
+
+    def ban(x: str) -> bytes:
+        lt = g("ls-tree", "-z", "--full-tree", x, "--", wf)
+        if lt[0] != 0: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: K2 ls-tree tại {x[:12]} lỗi")
+        return lt[1]
+
+    muc = [x for x in ban(m_tip).split(b"\x00") if x]
     hdr, _, duong_b = muc[0].partition(b"\t") if len(muc) == 1 else (b"", b"", b"")
     toks = hdr.split()
     if not (len(toks) == 3 and toks[0] in (b"100644", b"100755") and toks[1] == b"blob" and duong_b == wf.encode("utf-8")):
         _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: {wf} tại {m_tip} không phải blob tệp thường")
-    rv = _git_do(root, "rev-list", "-n", "1", "--full-history", f"{h}..{m_tip}", "--", wf)
-    if rv[0] != 0: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: rev-list phiên bản {wf} lỗi")
-    if rv[1].strip(): _die(RC_GATE, f"{wf}: tệp workflow đã đổi trên {target_branch} ({m_tip[:12]}) ngoài tổ tiên của {h[:12]} — cần cập nhật nhánh và chạy lại CI")
+    goc = ban(base_sha)
+    if not goc: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: K2 {wf} vắng tại base.sha {base_sha[:12]}")
+
+    def tap(ten: str, *dai) -> set:
+        rv = g("rev-list", *dai)
+        ds = rv[1].decode("ascii", "replace").splitlines() if rv[0] == 0 else None
+        if ds is None: _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: K2 tập {ten} lỗi")
+        if any(not re.fullmatch(r"[0-9a-f]{40}", d) for d in ds): _die(RC_GATE, f"KHÔNG ĐO ĐƯỢC: K2 tập {ten} có dòng không phải OID")
+        return set(ds)
+
+    # #2182 F17: `--` chấm dứt phần revision — thư mục trùng tên khoảng commit (vd. `<B>..<B>/`) không được làm Git nhập nhằng
+    p_sau_b = tap("P", "--ancestry-path", f"{base_sha}..{m_tip}", "--")
+    q_ngoai_h = tap("Q", f"{h}..{m_tip}", "--")
+    for c in sorted(p_sau_b & q_ngoai_h):
+        if ban(c) != goc:
+            _die(RC_GATE, f"{wf}: tệp workflow tại {c[:12]} trên {target_branch} ({m_tip[:12]}) khác base.sha {base_sha[:12]}, ngoài tổ tiên của {h[:12]} — cần cập nhật nhánh và chạy lại CI")
 
 
 def _kiem_ci(a, nc: dict, h: str, state_dir: Path, ket=("success",), pr_ctx: dict | None = None) -> dict:
@@ -3659,14 +3695,25 @@ def _phan_loai_windows(root: Path, b: str, h: str, spec: bytes) -> str:
 
 
 def _dong_chu_kho(duong, tho=False) -> list[str]:
-    """Các dòng của MỘT comment readback chỉ khi tác giả là `CHU_KHO` (hằng trong mã, không có cờ đổi). `tho`: giữ nguyên dòng (#1120 K7
-    khớp `^full_mutant_audit: H mien$` đúng chữ, chỉ tách ở LF/CRLF — review offline lượt 1+3 F03: `strip()`/`splitlines()` sửa dòng)."""
-    if not duong:
+    """Các dòng của một hoặc nhiều comment readback chỉ khi MỌI comment đều của `CHU_KHO` (hằng trong mã, không có cờ đổi). `tho`: giữ nguyên
+    dòng (#1120 K7 khớp `^full_mutant_audit: H mien$` đúng chữ, chỉ tách ở LF/CRLF — review offline lượt 1+3 F03)."""
+    if duong is None or duong == "" or duong == [] or duong == ():
         return []
-    d = _doc_json(duong, RC_GATE)[0]
-    if not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str:
-        raise ValueError(f"comment không phải của chủ kho {CHU_KHO}")
-    return [x if tho else x.strip() for x in (re.split(r"\r?\n", d["body"]) if tho else d["body"].splitlines())]  # lượt 3 F03: splitlines tách cả \v \f \x85 \u2028…
+    if isinstance(duong, (str, os.PathLike)):
+        ds_ck = [duong]
+    elif isinstance(duong, (list, tuple)):
+        ds_ck = list(duong)
+    else:
+        raise ValueError(f"duong comment sai kiểu: {type(duong).__name__}")
+    kq = []
+    for idx_ck, p in enumerate(ds_ck):
+        if not isinstance(p, (str, os.PathLike)) or not str(p):
+            raise ValueError("đường dẫn comment chủ kho rỗng hoặc sai kiểu")
+        d = _doc_json(p, RC_GATE)[0]
+        if not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str:
+            raise ValueError(f"comment không phải của chủ kho {CHU_KHO}")
+        kq.extend(x if tho else x.strip() for x in (re.split(r"\r?\n", d["body"]) if tho else d["body"].splitlines()))
+    return kq
 
 
 # #1788 MIEN-CONG-K r6 (ops/specs/mien-cong-k-r6.md, D1–D3): dòng `mien_cong: <NEO40> <DS> — <lý do>` của chủ kho miễn mốc của
@@ -3695,7 +3742,13 @@ def _doc_mien_cong(duong, neo, hop_le: tuple) -> tuple:
         if not m or len(set(ma)) != len(ma) or not all(c in MIEN_MA_K + MIEN_MA_D for c in ma):
             return {}, True
         if m.group(1) == neo:
-            mien.update({c: m.group(3).strip() for c in ma if c in hop_le})
+            ly_do = m.group(3).strip()
+            for c in ma:
+                if c not in hop_le:
+                    continue
+                if c in mien and mien[c] != ly_do:
+                    return ({}, True)
+                mien[c] = ly_do
     return mien, False
 
 
@@ -8329,7 +8382,7 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--pr", type=int, required=True)
     q.add_argument("--workflow-jobs", required=True, action="append")
     q.add_argument("--p3-offline", action="append", help="khoá P3 còn mở từ review offline; lặp")
-    q.add_argument("--chu-kho-comment", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")
+    q.add_argument("--chu-kho-comment", action="append", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")
     q.add_argument("--windows-json", help="{sha, os: Windows, tests: [{id, ket_qua}]} của lượt ứng viên")
     q.add_argument("--dot-bien-du-runs", help="#1120 K7: readback trang `actions/workflows/ci-dot-bien-du.yml/runs?head_sha=H`")
     q.add_argument("--dot-bien-du-jobs", action="append", help="#1120 K7: readback trang `actions/runs/<id>/jobs`; lặp")
@@ -8375,7 +8428,7 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("--bien-ban", required=True, help="khối YAML của biên bản M8")
     q.add_argument("--lease", required=True, help="tệp lease cuối của packet")
     q.add_argument("--bien-nhan-don", action="append", help="wp1509 H20–H21: biên nhận don_rac.v1 (lặp được; bắt buộc khi cổng D5 áp)")
-    q.add_argument("--chu-kho-comment", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")
+    q.add_argument("--chu-kho-comment", action="append", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")
     q.set_defaults(fn=cmd_kiem_dong_wp)
 
     q = sub.add_parser("kiem-verdict", help="#1687 ADR-0069 Q5: kiểm biên nhận verdict_lop.v1 cục bộ (0 hợp lệ · 12 sai/thiếu/KHÔNG ĐO ĐƯỢC; không state)")

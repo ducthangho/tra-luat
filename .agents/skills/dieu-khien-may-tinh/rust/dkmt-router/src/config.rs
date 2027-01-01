@@ -4,7 +4,7 @@ pub use crate::appconfig::{parse_transport_mode, AppConfig};
 pub use crate::basics::*;
 use crate::cloud;
 use crate::netroute::{port_owner, usable_secret};
-use crate::osutil::{atomic_write_private, find_executable, run_with_timeout, FileLock};
+use crate::osutil::{atomic_write_private, find_executable, run_with_timeout, verify_microsoft_signature, FileLock};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
@@ -781,12 +781,18 @@ pub fn can_refresh_token(cfg: &Loaded, tun: &TunnelEntry) -> bool {
 
 /// New connect token from the local `devtunnel` CLI, when it is signed in to the owner's account.
 fn mint_token(env: &EnvCtx, tun: &TunnelEntry) -> Option<String> {
-    let tid = extract_tunnel_id_for_refresh(tun)?;
-    let mut cmd = Command::new(find_executable(&env.home_dir(), "devtunnel")?);
-    cmd.args(["token", &tid, "--scopes", "connect", "--json"]);
-    let out = run_with_timeout(&mut cmd, TOKEN_CMD_TIMEOUT).ok()?;
-    let brace = out.stdout.find('{').filter(|_| out.success)?;
-    let obj = serde_json::Deserializer::from_str(&out.stdout[brace..])
+    mint_token_with(tun, || find_executable(&env.home_dir(), "devtunnel"), |p| verify_microsoft_signature(p), |exe, args| { let mut c = Command::new(exe); c.args(args); run_with_timeout(&mut c, TOKEN_CMD_TIMEOUT).ok().map(|o| (o.success, o.stdout)) })
+}
+
+fn mint_token_with(tun: &TunnelEntry, find_exe: impl FnOnce() -> Option<PathBuf>, check_sig: impl FnOnce(&Path) -> Result<(), String>, run_cli: impl FnOnce(&Path, &[&str]) -> Option<(bool, String)>) -> Option<String> {
+    let (tid, exe) = (extract_tunnel_id_for_refresh(tun)?, find_exe()?);
+    if let Err(why) = check_sig(&exe) {
+        let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("[dkmt] {}; it is not asked for a new token\n", why));
+        return None;
+    }
+    let (ok, stdout) = run_cli(&exe, &["token", &tid, "--scopes", "connect", "--json"])?;
+    let brace = stdout.find('{').filter(|_| ok)?;
+    let obj = serde_json::Deserializer::from_str(&stdout[brace..])
         .into_iter::<Value>()
         .next()?
         .ok()?;
@@ -810,11 +816,15 @@ pub fn try_auto_refresh_tunnel_token(
     tun: &mut TunnelEntry,
     secrets: &mut Vec<String>,
 ) -> bool {
+    try_auto_refresh_with(cfg, tun, secrets, |env, t| mint_token(env, t))
+}
+
+fn try_auto_refresh_with(cfg: &Loaded, tun: &mut TunnelEntry, secrets: &mut Vec<String>, mint: impl FnOnce(&EnvCtx, &TunnelEntry) -> Option<String>) -> bool {
     let env = &cfg.env;
     if tun.direct || env.is_on("DKMT_DISABLE_TOKEN_AUTOREFRESH") {
         return false;
     }
-    if let Some(token) = mint_token(env, tun) {
+    if let Some(token) = mint(env, tun) {
         adopt_token(tun, &token, secrets);
         let _ = persist_refreshed_token(&tun.source_file, &tun.alias, &token);
         return true;
@@ -901,5 +911,21 @@ mod tests {
         t.direct = false;
         t.url = "https://nas.example.com".into();
         assert!(extract_tunnel_id_for_refresh(&t).is_none());
+        let mk_cfg = |off: &str| Loaded { env: serde_json::from_value(json!({ "vars": { "HOME": "/nonexistent-dkmt-test", "USERPROFILE": "/nonexistent-dkmt-test", "DKMT_DISABLE_CLOUD_CREDS": "1", "DKMT_DISABLE_TOKEN_AUTOREFRESH": off } })).unwrap(), app: AppConfig::default().into(), devices: Vec::new(), has_devices_source: false, tunnels: TunnelsConfig::default(), secrets: Vec::new() };
+        let mk_tun = || TunnelEntry { alias: "ME".into(), url: "https://abc-def-18765.asse.devtunnels.ms".into(), token: "old".into(), ..Default::default() };
+        for p in [None, Some(PathBuf::from("/h/.local/bin/devtunnel.exe")), Some(PathBuf::from("/p/devtunnel.exe"))] {
+            for ok_sig in [false, true] {
+                let (mut tun, mut sec, log) = (mk_tun(), Vec::new(), std::cell::RefCell::new(Vec::new()));
+                let ok = try_auto_refresh_with(&mk_cfg("0"), &mut tun, &mut sec, |_, t| mint_token_with(t, || p.clone(), |e| { log.borrow_mut().push(format!("sig:{}", e.display())); ok_sig.then_some(()).ok_or_else(|| "unsigned".into()) }, |e, a| { log.borrow_mut().push(format!("cli:{}:{}", e.display(), a.join(" "))); Some((true, "{\"token\":\"cli-tok\"}".into())) }));
+                let lg = log.into_inner();
+                match (&p, ok_sig) {
+                    (None, _) => assert!(!ok && lg.is_empty() && tun.token == "old"),
+                    (Some(ep), false) => assert!(!ok && lg == [format!("sig:{}", ep.display())] && tun.token == "old"),
+                    (Some(ep), true) => assert!(ok && lg == [format!("sig:{}", ep.display()), format!("cli:{}:token abc-def.asse --scopes connect --json", ep.display())] && tun.token == "cli-tok" && sec == ["cli-tok"]),
+                }
+            }
+        }
+        let (mut tun_off, mut sec_off, mut called) = (mk_tun(), Vec::new(), false);
+        assert!(!try_auto_refresh_with(&mk_cfg("1"), &mut tun_off, &mut sec_off, |_, _| { called = true; Some("x".into()) }) && !called && tun_off.token == "old");
     }
 }

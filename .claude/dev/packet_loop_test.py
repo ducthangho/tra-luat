@@ -27,6 +27,7 @@ import os
 import platform
 import re
 import subprocess
+import shutil
 import sys
 import tempfile
 import time
@@ -3991,7 +3992,7 @@ MUTANTS = {
         "        ket_qua = p.stdout.splitlines()\n", ["bien_nhan_sha256_root_xuong_dong_dem_MOT"]),
     "bien_nhan_root_xuong_dong_tha_vo_dieu_kien": (
         "        goc.mkdir()\n", '        raise BoQua("đột biến: tha vô điều kiện")\n',
-        ["bien_nhan_sha256_root_xuong_dong_dem_MOT"]),
+        ["cham2181_root_khong_tha"]),   # #2181: ca gốc bỏ qua trần thì tự nó chỉ cho tín dụng giả; ca này chấm kết quả của ca gốc
     "bien_nhan_shim_tha_vo_dieu_kien": (
         '    env["PYTHONPATH"] = os.pathsep.join([str(c.tmp), *inherited_paths])\n',
         '    env["PYTHONPATH"] = os.pathsep.join(inherited_paths)  # đột biến: bỏ shim\n',
@@ -7612,7 +7613,7 @@ def case_kg_m6_tin_dung_giet(c: Ctx):
     cu = CASES
     nhom = getattr(sys.modules["builtins"], "ExceptionGroup", None)
     try:
-        for mode in ("cause", "context", "none", "skip_cause", "skip_context", "cause_ngoai", "skip_cause_ngoai", "group")[:8 if nhom else 7]:
+        for mode in ("cause", "context", "none", "skip_cause", "skip_context", "cause_ngoai", "skip_cause_ngoai", "skip_oserror", "group")[:9 if nhom else 8]:
             def boc(ctx, mode=mode):
                 loi = None
                 try:
@@ -7622,6 +7623,8 @@ def case_kg_m6_tin_dung_giet(c: Ctx):
                     if mode not in ("group", "cause_ngoai", "skip_cause_ngoai"):
                         if mode == "skip_cause":
                             raise BoQua("bọc crash") from ex
+                        if mode == "skip_oserror":   # #2181: nguyên nhân là OSError mà bên dưới vẫn là crash thì không phải bỏ qua thật
+                            raise BoQua("bọc crash") from OSError("nền")
                         if mode == "skip_context":
                             raise BoQua("bọc crash")
                         if mode == "cause":
@@ -9305,9 +9308,8 @@ def doi_ten_rieng(cases):
         raise SystemExit(f"ĐỎ: tên ca đăng ký trùng: {trung}")
 
 
-def chay_suite(script: Path, tmp: Path, chi_chay=None):
+def _chay_mot_luot(script: Path, tmp: Path, chi_chay=None):
     global _DS_DAU
-    doi_ten_rieng(CASES)
     ket = {}
     for ten, fn in CASES:
         if chi_chay and ten not in chi_chay:
@@ -9326,9 +9328,9 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
             ket[ten] = None
         except BoQua as ex:
             ket[ten] = (_TinDungGia(f"{type(ex).__name__}: {ex}") if _co_sap_do(ex) else
-                        ex if isinstance(ex.__cause__, OSError) else (_TinDungGia if ten.startswith("ds1899_") else str)(f"BỎ QUA không có OSError đo được: {ex}"))
+                        ex if isinstance(ex.__cause__, OSError) else _TinDungGia(f"BỎ QUA không có OSError đo được: {ex}"))
         except Exception as ex:  # noqa: BLE001 — ca đỏ là dữ liệu, không phải sự cố
-            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
+            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_", "gd2065_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
                 ket[ten] = (str if type(ex) is (ChotSr1985 if ten.startswith("sr1985_") else ChotB4) and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
                 continue
             if ten.startswith("wp1174_"):
@@ -9343,6 +9345,91 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
     return ket
 
 
+# #2065: MỘT lượt đỏ không phân biệt được đột biến với sự cố hạ tầng, dù sự cố đi đường nào. Ca `sr1985_` và `gd2065_` chỉ GIẾT khi
+# kẹp M–G–M đạt: đỏ trên bản đột biến, xanh trên bản gốc chạy NGAY SAU, rồi đỏ lại trên bản đột biến. Sự cố một lần không lặp lại ở M
+# thứ hai; sự cố kéo dài phủ cả hai M thì phủ luôn G ở giữa. Không liệt kê đường lỗi nào, không đọc thông điệp để đoán nguyên nhân.
+def _gd_kep(v1, goc: Path, mut: Path, luot):
+    """`luot(tệp)` chạy trọn ca một lượt trên bản ấy và trả kết quả của `_chay_mot_luot`."""
+    try:
+        if goc.read_bytes() == mut.read_bytes():
+            return _TinDungGia(f"bản nguyên vẹn, không có gì để giết: {v1}")
+        g, m = luot(goc), luot(mut)
+    except Exception as ex:  # noqa: BLE001 — chính bước kẹp hỏng: không có đối chứng thì không cấp điểm
+        return _TinDungGia(f"kẹp M–G–M hỏng: {type(ex).__name__}: {ex}; lượt đầu: {v1}")
+    if g is not None:
+        return _TinDungGia(f"bản gốc cũng đỏ: {g}; lượt đầu: {v1}")
+    if _phan_loai_giet(m) != "GIET":
+        return _TinDungGia(f"đỏ không lặp lại: {m}; lượt đầu: {v1}")
+    return f"{m} · lượt đầu: {v1}"
+
+
+def _gd_ban_sp(script: Path, tmp: Path, ten: str):
+    """Hàm chạy một lượt của ca `ten` trên thư mục mới, chỉ khác nhau nội dung tệp script: `ban` là bản gốc hay bản đột biến của SẢN PHẨM.
+    Tệp kèm chụp MỘT lần cho cả hai lượt, bằng `os.listdir`: lỗi liệt kê ném ra (`Path.glob` nuốt nó, lượt sau thiếu tệp mà không ai biết).
+    Mỗi lượt soát lại cả tên lẫn byte của thư mục vừa dựng trước khi chạy: bản chép thiếu hay sai mà không báo lỗi thì bước kẹp hỏng."""
+    kem, nguon = {}, Path(script).parent
+
+    def luot(ban: Path):
+        if not kem:
+            kem.update({p: (nguon / p).read_bytes() for p in sorted(os.listdir(nguon)) if p.endswith(".py")})
+        d, doi = Path(tempfile.mkdtemp(prefix="k-", dir=tmp)), {**kem, Path(script).name: ban.read_bytes()}
+        for p in kem:
+            shutil.copyfile(nguon / p, d / p)
+        (d / Path(script).name).write_bytes(doi[Path(script).name])
+        if (co := {p: (d / p).read_bytes() for p in os.listdir(d)}) != doi:
+            raise OSError(f"bản chép khác nguồn: {sorted(p for p in {*co, *doi} if co.get(p) != doi.get(p))}")
+        return _chay_mot_luot(d / Path(script).name, d, {ten})[ten]
+    return luot
+
+
+class _GdGiu:
+    """Nạp module không để lại dấu ở tiến trình: `sys.path` và `os.environ` về đúng như trước, kể cả khi nạp hỏng."""
+    def __enter__(self):
+        self.duong, self.mt = sys.path[:], dict(os.environ)
+
+    def __exit__(self, loai, *_):
+        sys.path[:] = self.duong
+        if dict(os.environ) != self.mt:
+            os.environ.clear(), os.environ.update(self.mt)
+
+
+def _gd_nap_goc():
+    """Bộ test GỐC (module mới nạp từ `HERE`). Đột biến của giàn do mã gốc chấm: bản đột biến không tự chấm chính nó."""
+    m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location("gd2065_goc", HERE / "packet_loop_test.py"))
+    with _GdGiu():
+        sp.loader.exec_module(m)
+    return m
+
+
+def _gd_ban_test(o, la_goc: bool, script: Path, ten: str):
+    """Một lượt của ca `ten` trên thư mục mới, bằng bộ test gốc `o` hay bộ đang chạy; kết quả đổi về lớp của `o`, bên chấm."""
+    chay, phan = (o._chay_mot_luot, o._phan_loai_giet) if la_goc else (_chay_mot_luot, _phan_loai_giet)
+    with tempfile.TemporaryDirectory(prefix="k-", ignore_cleanup_errors=True) as d:   # ngoài `tmp`: lồng thêm một tầng là quá 260 ký tự của Windows
+        return _gd_doi(chay(script, Path(d), {ten})[ten], phan, o._TinDungGia)
+
+
+def _gd_doi(v, phan, lop):
+    """Kết quả đi qua biên giữa hai module: `phan` là bộ phân loại của bên sinh, `lop` là lớp tín dụng giả của bên nhận (`isinstance` không qua biên)."""
+    return None if v is None else str(v) if phan(v) == "GIET" else lop(str(v))
+
+
+def chay_suite(script: Path, tmp: Path, chi_chay=None):
+    doi_ten_rieng(CASES)
+    ket = _chay_mot_luot(script, tmp, chi_chay)
+    for ten, v in ket.items():
+        if not ten.startswith(("sr1985_", "gd2065_")) or _phan_loai_giet(v) != "GIET":
+            continue
+        if ten.startswith("sr1985_"):
+            ket[ten] = _gd_kep(v, CANONICAL, Path(script), _gd_ban_sp(script, tmp, ten))
+        else:   # ca của giàn: sản phẩm giữ nguyên, hai bản là tệp test gốc và tệp test đang chạy
+            try:
+                o, goc = _gd_nap_goc(), HERE / "packet_loop_test.py"
+                kq = o._gd_kep(v, goc, Path(__file__), lambda ban: _gd_ban_test(o, ban is goc, script, ten))  # noqa: B023
+                ket[ten] = _gd_doi(kq, o._phan_loai_giet, _TinDungGia)
+            except Exception as ex:  # noqa: BLE001 — không nạp được bộ gốc: không có đối chứng
+                ket[ten] = _TinDungGia(f"kẹp giàn hỏng: {type(ex).__name__}: {ex}; lượt đầu: {v}")
+    return ket
+
 
 # --- #1106 ADR-0060 packet C: `kiem-merge` (K0–K6) · `kiem-dong-wp` (D1–D4). Kho thật: L đưa ADR-0060 vào master, L2 sau nó; H rẽ từ L2,
 # đẩy lên `refs/pull/55/head`. Mỗi ca đổi đúng một yếu tố, đòi rc + tên điều kiện; CLI sập ⇒ TÍN DỤNG GIẢ.
@@ -9352,7 +9439,7 @@ def _rev_list_loi(script, args, sd, env=None, lenh="rev-list"):
     sys.path.insert(0, str(script.parent)), sp.loader.exec_module(m)
     that, loi, sym, tf, di = m._git_do, __import__("io").StringIO(), os.symlink, __import__("tarfile").TarFile, os.walk
     bung = tf.extractall
-    m._git_do = lambda root, *x: (lambda r: (-15, r[1]) if lenh in x[:3] else r)(that(root, *x))  # `x[:3]`: phân biệt `cat-file blob` (H1) với `cat-file -t`
+    m._git_do = lambda root, *x, **kw: (lambda r: (-15, r[1]) if lenh in x[:3] else r)(that(root, *x, **kw))  # #2182 F09: chuyển tiếp `sach`  # `x[:3]`: phân biệt `cat-file blob` (H1) với `cat-file -t`
     if lenh in ("win", "win_posix"):  # wp1553 N4: bộ bung của Windows ghi `/` của đích thành `\` (`_D2B_NEN`); `win` đặt hằng `D2B_SEP` là `\`, `win_posix` ép `/` (đối chứng, kể cả khi chạy trên Windows thật)
         m.D2B_SEP = "\\" if lenh == "win" else "/"
     if lenh == "symlink":  # nền không tạo được symlink (Windows thiếu quyền): `tarfile` lùi về CHÉP đích
@@ -9671,7 +9758,7 @@ CASES += [
     ("cong_c_k1_tag_hong", _c1106_ca(2, "YAML hỏng", doi=lambda x, w, h: h and x.update(lease="spec_hash: !!bool nope\n"))),
     ("cong_c_d1_tag_hong", _c1106_ca(2, "YAML hỏng", bb=1, raw="packet: !!timestamp nope\n")),
     ("cong_c_d3_git_loi", _c1106_ca(12, "D3", bb=1, git_loi=True)),
-    ("cong_c_k1_git_loi", _c1106_ca(12, "K1", git_loi=True)),
+    ("cong_c_k1_git_loi", _c1106_ca(12, "K1", cam="TypeError", git_loi=True)),  # #2182 F09: K2 không được dừng vì hàm giả sai chữ ký
     ("cong_c_fixture_crlf", _c1106_crlf),
     # P2 viết trên head CŨ mà GitHub dời `commit_id` sang head mới (dòng không đổi) ⇒ đã cũ, không chặn K3 (PR #1116, comment 4435201341)
     ("cong_c_k3_p2_commit_doi", _c1106_ca(0, doi=lambda x, w, h: h and x["review_comments"].append(
@@ -12791,6 +12878,32 @@ def _controls1174(name, targets):
     return tuple(n for n in ("wp1174_admission_valid","wp1174_witness_valid","wp1174_status_closed") if n not in targets)[:2]
 
 
+def cham_dot_bien(ten_mut, phai_chet, doi_chung, ket_mut, suite):
+    """Chấm MỘT đột biến từ kết quả chạy: (các dòng báo, số lỗi). #2181: ca không có khoá trong `ket_mut` là KHÔNG ĐO, không phải
+    còn sống. `suite` là module đã sinh ra `ket_mut`, vì lớp `BoQua` và `_TinDungGia` là của riêng từng module."""
+    vang = sorted({*phai_chet, *doi_chung} - set(ket_mut))
+    dich = [t for t in phai_chet if t in ket_mut]
+    song = [t for t in dich if ket_mut[t] is None]
+    bo_qua = [t for t in dich if isinstance(ket_mut[t], suite.BoQua)]
+    hang = type(_phan_loai_giet)(_phan_loai_giet.__code__, vars(suite))   # phép xếp của harness GỐC, lớp của `suite`
+    gia = [t for t in dich if hang(ket_mut[t]) == "TIN_DUNG_GIA"]   # #822 M6
+    oan = [t for t in doi_chung if t in ket_mut and ket_mut[t] is not None]
+    dong, dau = [], f"  ĐỎ  đột biến {ten_mut}: "
+    if vang:
+        dong.append(f"{dau}ca đích hay đối chứng KHÔNG CÓ trong kết quả: {vang}")
+    if song:
+        dong.append(f"{dau}ca {song} VẪN XANH ⇒ ca đó không đo gì")
+    if gia:
+        dong.append(f"{dau}ca {gia} là TÍN DỤNG GIẢ, không phải giết: {[str(ket_mut[t])[:200] for t in gia]}")
+    if oan:
+        dong.append(f"{dau}giết cả ĐỐI CHỨNG KHÁC HỌ {oan} ⇒ đột biến không nhắm đúng tầng nó khai")
+    if bo_qua:
+        dong.append(f"  BỎ QUA  đột biến {ten_mut}: ca {bo_qua} không được tính là đã giết")
+    if not dong:
+        dong.append(f"  ok  {ten_mut} → giết {len(phai_chet)} ca đích · {len(doi_chung)} đối chứng khác họ còn sống")
+    return dong, len(vang) + len(song) + len(gia) + len(oan) + (len(bo_qua) if ten_mut.startswith("m1174_") else 0)
+
+
 def _legacy_main() -> int:
     _ = [s.reconfigure(encoding="utf-8", errors="backslashreplace")
          for s in (sys.stdout, sys.stderr) if hasattr(s, "reconfigure")]
@@ -12886,36 +12999,13 @@ def _legacy_main() -> int:
                 spec.loader.exec_module(suite)
                 suite.HERE = HERE  # fixture canonical; __file__ vẫn là harness đột biến
                 suite.ROOT = ROOT
-            doi_chung = suite._doi_chung_khac_ho(phai_chet) + suite._controls1187(ten_mut, phai_chet) + suite._controls1174(ten_mut, phai_chet)
+            # #2181: đối chứng lấy từ harness GỐC; hỏi `suite` thì đột biến tự bỏ được đối chứng của chính nó
+            doi_chung = _doi_chung_khac_ho(phai_chet) + _controls1187(ten_mut, phai_chet) + _controls1174(ten_mut, phai_chet) + _controls2192(ten_mut, phai_chet)
             ket_mut = suite.chay_suite(mut, mut_dir,
                                        chi_chay=set(phai_chet) | set(doi_chung))
-            if ten_mut.startswith("m1174_"):
-                missing_required=(set(phai_chet)|set(doi_chung))-set(ket_mut)
-                if missing_required:
-                    print("WP1174 mutation targets/controls missing: "+json.dumps(sorted(missing_required)))
-                    that_bai_tong+=len(missing_required)
-            bo_qua_mut = [t for t in phai_chet
-                           if isinstance(ket_mut.get(t), suite.BoQua)]
-            song = [t for t in phai_chet if ket_mut.get(t) is None]
-            oan = [t for t in doi_chung if ket_mut.get(t) is not None]
-            gia = [t for t in phai_chet if suite._phan_loai_giet(ket_mut.get(t)) == "TIN_DUNG_GIA"]
-            if song:
-                print(f"  ĐỎ  đột biến {ten_mut}: ca {song} VẪN XANH ⇒ ca đó không đo gì")
-                that_bai_tong += len(song)
-            if gia:   # #822 M6
-                print(f"  ĐỎ  đột biến {ten_mut}: ca {gia} chỉ chết vì CLI SẬP ⇒ TÍN DỤNG GIẢ, không phải giết")
-                that_bai_tong += len(gia)
-            if oan:
-                print(f"  ĐỎ  đột biến {ten_mut}: giết cả ĐỐI CHỨNG KHÁC HỌ {oan} ⇒ "
-                      f"đột biến không nhắm đúng tầng nó khai")
-                that_bai_tong += len(oan)
-            if bo_qua_mut:
-                print(f"  BỎ QUA  đột biến {ten_mut}: ca {bo_qua_mut} không được tính là đã giết")
-                if ten_mut.startswith("m1174_"):
-                    that_bai_tong += len(bo_qua_mut)
-            if not song and not oan and not bo_qua_mut and not gia:
-                print(f"  ok  {ten_mut} → giết {len(phai_chet)} ca đích · "
-                      f"{len(doi_chung)} đối chứng khác họ còn sống")
+            dong, loi = cham_dot_bien(ten_mut, phai_chet, doi_chung, ket_mut, suite)
+            print(*dong, sep="\n")
+            that_bai_tong += loi
 
         # --- 4. MỖI LỚP LÁCH phải có đột biến của nó -------------------------
         #
@@ -14563,7 +14653,7 @@ MUTANTS["m1174_human_skip_run_readback"] = ('_1174_bytes(run) == _1174_bytes(cla
 MUTANTS["m1174_human_skip_k2_readback"] = ('_1174_bytes(sorted(rows, key=key)) == _1174_bytes(sorted(caller, key=key))','True',["wp1174_lifecycle_human_negative"])
 MUTANTS["m1174_receipt_swap"] = ('signature(receipt_path.stat()) == signature(before)','True',["wp1174_lifecycle_identity_advisory"])
 MUTANTS["m1174_postwrite_status"] = ('"durability_unknown" if _1174_IO_STARTED else ex.status if isinstance(ex, _1174Error) and','ex.status if isinstance(ex, _1174Error) and',["wp1174_durability_ordinary_pair"])
-MUTANTS["m1174_legacy_env_isolation"] = ('scoped = _1174_SCOPED.get() or deadline is not None','scoped = True',["wp1174_init_preflight"])
+MUTANTS["m1174_legacy_env_isolation"] = ('scoped = not sach and (_1174_SCOPED.get() or deadline is not None)','scoped = not sach',["wp1174_init_preflight"])
 
 
 MUTANTS["m1174_human_snapshot_reread"] = ('_owner_record(args.human_audit_comment, _1174_REPO, args.pr, "human_exact_head_audit.v1")','_owner_record(a.human_audit_comment, _1174_REPO, args.pr, "human_exact_head_audit.v1")',["wp1174_lifecycle_human_negative"])
@@ -21403,12 +21493,13 @@ def _sr_kho_nho(c):
 def _sr_nap(c):
     """(module bộ thu THẬT của cây, module `c.script`). Nạp hỏng ⇒ CliSapDo."""
     try:
-        sys.path.insert(0, str(c.script.parent))
         ra = []
-        for ten, p in (("sr_bo_thu", ROOT / "ops/kiem_dong_wp_gate.py"), ("sr_pl", c.script)):
-            m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location(ten, p))
-            sp.loader.exec_module(m)
-            ra.append(m)
+        with _GdGiu():
+            sys.path.insert(0, str(c.script.parent))
+            for ten, p in (("sr_bo_thu", ROOT / "ops/kiem_dong_wp_gate.py"), ("sr_pl", c.script)):
+                m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location(ten, p))
+                sp.loader.exec_module(m)
+                ra.append(m)
         return ra
     except Exception as ex:  # noqa: BLE001
         raise CliSapDo(f"sr: nạp module hỏng: {type(ex).__name__}: {ex}") from ex
@@ -21677,7 +21768,7 @@ CASES += [
 
 
 def _sr_cham_ha_tang(c):
-    """#1985 HT: tiêm một lỗi hạ tầng trong tiến trình (hoàn nguyên trong `finally`), chạy từng ID qua `chay_suite` của chính tệp này,
+    """#1985 HT: tiêm một lỗi hạ tầng trong tiến trình (hoàn nguyên trong `finally`), chạy từng ID qua `_chay_mot_luot` (đo riêng lớp phân loại một lượt, không qua kẹp #2065),
     đòi `_phan_loai_giet` của kết quả (Q8). Lỗi hạ tầng không bao giờ được thành GIẾT."""
     import pathlib
     N2, I, G, D, T = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_dung", {"TIN_DUNG_GIA"}
@@ -21698,7 +21789,7 @@ def _sr_cham_ha_tang(c):
         for i in ids:
             try:
                 _ = sua and sua(i)
-                ket = chay_suite(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
+                ket = _chay_mot_luot(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
             finally:
                 globals().update(_g=g, run=r)
                 tempfile.mkdtemp, pathlib.Path.write_text = mk, wt
@@ -21707,6 +21798,280 @@ def _sr_cham_ha_tang(c):
                 lech.append(f"{ten} ({i}): {k} — {str(ket.get(i))[:160]}")
     if lech:
         raise ChotSr1985("sr1985_cham_ha_tang", "HT lệch: " + "; ".join(lech))
+
+
+_GD_CON = """import os, pathlib, subprocess
+that, chay = pathlib.Path.read_bytes, subprocess.run
+def hong(ma):
+    open(os.environ["GD_DAU"], "a").close()
+    raise OSError(ma, "gd")
+pathlib.Path.read_bytes = lambda p: hong(5) if os.environ["GD_KIEU"] == "doc_tep" and p.name == "cmt.json" else that(p)
+subprocess.run = lambda argv, *a, **k: hong(24) if os.environ["GD_KIEU"] == "git_con" and "check-ref-format" in argv else chay(argv, *a, **k)
+"""
+_GD_B02, _GD_D10 = ("if rc != 0 or loai.strip()", "if loai.strip()"), ('thieu.append(f"D4 spec_ref: {ly_do}")', 'thieu.append(f"D4 spec_ref: {ly_do} thừa")')
+_GD_A02, _GD_G = ('if "spec_ref" not in ls:', 'if not ls.get("spec_ref"):'), ("if (ly_do := _kiem_spec_ref(root, ls)) is not None:", "if (ly_do := _kiem_spec_ref(root, ls) or _kiem_spec_ref(root, ls)) is not None:")
+
+
+def _gd_tiem(kieu, luot, dem):
+    """Cài sự cố `kieu` cho các lượt ca có số thứ tự thuộc `luot` (1 = M, 2 = G, 3 = M); trả hàm gỡ.
+    `dem["trung"]`: lượt sự cố ĐÃ xảy ra, chỉ ghi ở chỗ ném, hoặc sau khi thấy dấu do CLI con để lại; `thu`: lượt đã thử tiêm.
+    `dem["kq"]`: kết quả từng lượt, để nơi gọi đọc hậu quả ở ĐÚNG lượt thay vì tin dấu."""
+    dem["kq"] = []
+    mot, chay, nap, ch, sao, thu = _chay_mot_luot, subprocess.run, _sr_nap, run, shutil.copyfile, []
+
+    def dem_luot(*a, **k):
+        dem["luot"] += 1
+        ket = mot(*a, **k)
+        dem["kq"].append("; ".join(map(str, ket.values())))
+        return ket
+
+    def den():
+        return dem["luot"] in luot and dem["luot"] not in thu and not thu.append(dem["luot"])
+
+    def nem(ex, tu=None):
+        dem["trung"].append(dem["luot"])
+        raise ex from tu
+
+    def git(argv, *a, **k):
+        if sys._getframe(1).f_code.co_name == "_git_do" and "ls-tree" in argv and den():
+            nem(OSError(24, "EMFILE"))
+        return chay(argv, *a, **k)
+
+    def nap_thu(c):
+        if kieu in ("boqua", "boqua_os") and den():
+            nem(BoQua("gd"), OSError(1, "gd") if kieu == "boqua_os" else None)
+        G, P = nap(c)
+        cu = G._chay
+        G._chay = lambda *a, **k: nem(OSError(24, "EMFILE")) if kieu == "bo_thu" and den() else cu(*a, **k)
+        return G, P
+
+    def con(script, ds, sd=None, env_extra=None):
+        if not den():
+            return ch(script, ds, sd, env_extra)
+        d = Path(tempfile.mkdtemp(prefix="gd-", dir=Path(sd).parent))
+        (d / "sitecustomize.py").write_text(_GD_CON, encoding="utf-8", newline="\n")
+        ra = ch(script, ds, sd, dict(env_extra or {}, PYTHONPATH=str(d), GD_DAU=str(d / "dau"), GD_KIEU=kieu))
+        if not (d / "dau").exists():
+            raise CliSapDo("gd: sự cố không xảy ra trong CLI con")
+        dem["trung"].append(dem["luot"])
+        return ra
+    globals().update(_chay_mot_luot=dem_luot, **({"_sr_nap": nap_thu} if kieu in ("boqua", "boqua_os", "bo_thu") else {"run": con} if kieu in ("doc_tep", "git_con") else {}))
+    if kieu == "git":
+        subprocess.run = git
+    if kieu == "sao":
+        shutil.copyfile = lambda *a, **k: nem(OSError(28, "ENOSPC"))
+
+    def go():
+        globals().update(_chay_mot_luot=mot, _sr_nap=nap, run=ch)
+        subprocess.run, shutil.copyfile = chay, sao
+    return go
+
+
+def _gd_kep_mgm(c):
+    """#2065: bảng của chốt kẹp M–G–M, đo qua `chay_suite` + `_phan_loai_giet`. Mỗi hàng: (tên, sửa sản phẩm, ca, sự cố, lượt dính, đòi).
+    Dừng ở hàng lệch đầu tiên. Lệch vì giàn hỏng cũng ném ở đây; phép kẹp ở `chay_suite` mới là thứ phân biệt nó với đột biến của giàn."""
+    N2, I, G, D, K = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_dung", "sr1985_n1_mien_kep"
+    tt, gia, goc = ("", ""), "TIN_DUNG_GIA", c.script.read_text(encoding="utf-8")
+    lap, hong = "đỏ không lặp lại: ", "kẹp M–G–M hỏng: OSError: "
+    # hậu quả của từng sự cố, đọc trong thông điệp do SẢN PHẨM hay chốt kẹp sinh ra: dấu do bộ tiêm tự ghi không chứng minh lỗi đã được ném
+    hq = {"git": "(ls-tree rc -1)", "bo_thu": "bộ thu 'KHÔNG ĐO ĐƯỢC'", "boqua": "không có OSError đo được: gd", "git_con": "git check-ref-format trả mã -1",
+          "doc_tep": "cmt.json: OSError: [Errno 5] gd", "sao": "OSError: [Errno 28] ENOSPC"}
+    bang = [("sach", tt, I, None, (), "SONG", 1, ""), ("git_mot_lan", tt, I, "git", (1,), gia, 3, lap), ("git_keo_dai", tt, I, "git", (1, 2, 3), gia, 3, "bản gốc cũng đỏ: "),
+            ("nguyen_ven", None, I, "git", (1, 3), gia, 1, "bản nguyên vẹn, "), ("bo_thu_mot_lan", tt, N2, "bo_thu", (1,), gia, 3, lap), ("boqua_hai_lan", tt, I, "boqua", (1, 3), gia, 1, "BỎ QUA không có OSError"),
+            ("git_con_mot_lan", tt, D, "git_con", (1,), gia, 3, lap), ("doc_tep_mot_lan", tt, K, "doc_tep", (1,), gia, 3, lap), ("doc_tep_keo_dai", tt, K, "doc_tep", (1, 2, 3), gia, 3, "bản gốc cũng đỏ: "),
+            ("kep_hong", _GD_B02, I, "sao", (), gia, 1, hong), ("that_git_mot_lan", _GD_B02, I, "git", (1,), "GIET", 3, "ChotSr1985: "),
+            ("that_n2", _GD_A02, N2, None, (), "GIET", 3, "ChotSr1985: "), ("that_g", _GD_G, G, None, (), "GIET", 3, "ChotSr1985: "), ("that_n1", _GD_D10, K, None, (), "GIET", 3, "ChotSr1985: ")]
+    truoc = sys.path[:], dict(os.environ)
+    for ten, cap, ca, kieu, luot, doi, so, ly in bang:
+        if cap and cap[0] and goc.count(cap[0]) != 1:
+            raise CliSapDo(f"gd {ten}: mỏ neo phải khớp đúng một chỗ: {cap[0]!r}")
+        dem = {"luot": 0, "trung": []}
+        with tempfile.TemporaryDirectory(prefix="h-", ignore_cleanup_errors=True) as d:   # ngoài `c.tmp`: xem `_gd_ban_test`
+            d = Path(d)
+            (d / "packet_loop.py").write_text(goc if cap is None else goc.replace(*cap) if cap[0] else goc + "\n# trung tính\n", encoding="utf-8", newline="\n")
+            (d / "launcher.py").write_bytes((HERE / "launcher.py").read_bytes())
+            go = _gd_tiem(kieu, luot, dem)
+            try:
+                ket = chay_suite(d / "packet_loop.py", d, {ca})
+            finally:
+                go()
+        if set(ket) != {ca}:
+            raise ChotB4("gd2065_kep_mgm", f"{ten}: kết quả phải có đúng ca {ca}, được {sorted(ket)}")
+        v = ket[ca]
+        trung = [] if kieu is None else [1] if kieu in ("sao", "boqua") or cap is None else list(luot)
+        dau = "" if v is None else str(v)
+        if (_phan_loai_giet(v), dem["trung"], dem["luot"]) != (doi, trung, so) or not dau.startswith(ly) or (v is None) != (not ly):
+            raise ChotB4("gd2065_kep_mgm", f"{ten}: đòi {doi}/{trung}/{so} lượt/{ly!r}, được {_phan_loai_giet(v)}/{dem['trung']}/{dem['luot']} — {dau[:300]}")
+        thay = [1] * (hq["sao"] in dau) if kieu == "sao" else [i for i, x in enumerate(dem["kq"], 1) if kieu and hq[kieu] in x]
+        if thay != trung:   # từng lượt một: kéo dài phải hỏng thật ở cả M thứ hai, lượt sạch thì không được mang dấu
+            raise ChotB4("gd2065_kep_mgm", f"{ten}: hậu quả {hq.get(kieu)!r} hiện ở lượt {thay}, đòi {trung} — {dau[:300]}")
+        if (sys.path, dict(os.environ)) != truoc:
+            raise ChotB4("gd2065_kep_mgm", f"{ten}: để lại {len(sys.path) - len(truoc[0])} mục sys.path, hoặc biến môi trường đổi")
+
+
+def _gd_kep_canh(c):
+    """#2195: `chay_suite` chấm ca `sr1985_` và `gd2065_` ra sao, đo VÉT CẠN trên ca giả có kịch bản từng lượt. KET là mọi cách một lượt của hai nhóm
+    ấy kết thúc mà `_chay_mot_luot` phân biệt, nên sự cố đi đường nào cũng là một trong đó. Luật: GIET khi và chỉ khi hai bản khác byte, bước kẹp không
+    hỏng, M đỏ bằng chốt của chính ca, G xanh, M lại đỏ bằng chốt ấy. `_gd_kep` của bộ đang chạy bị thay bằng bản luôn cấp điểm: ca `gd2065_` phải do bộ gốc chấm."""
+    global CASES, __file__
+    KET = ("", "do", "ten_khac", "loai_khac", "sap", "chot_sap", "boqua", "boqua_os")
+    goc, nap_that, lech = HERE / "packet_loop_test.py", _gd_nap_goc, []
+    cu = (CASES, nap_that, _gd_kep, __file__, shutil.copyfile, tempfile.mkdtemp, os.listdir)
+    khac, ban_sao, sp, sp_sao = c.tmp / "khac.py", c.tmp / "ban_sao.py", c.tmp / "sp" / "packet_loop.py", c.tmp / "s0" / "packet_loop.py"
+    for d, duoi in ((khac, b"\n# kh\xc3\xa1c\n"), (ban_sao, b"")):
+        d.write_bytes(goc.read_bytes() + duoi)
+    for d, duoi in ((sp, b"\n# kh\xc3\xa1c\n"), (sp_sao, b"")):
+        d.parent.mkdir()
+        d.write_bytes(CANONICAL.read_bytes() + duoi)
+        (d.parent / "phu.py").write_text("x = 1\n", encoding="utf-8")
+
+    def tra():
+        global CASES, __file__
+        CASES, nap, kep, __file__, shutil.copyfile, tempfile.mkdtemp, os.listdir = cu
+        globals().update(_gd_nap_goc=nap, _gd_kep=kep)
+
+    def ca(m, ten, ben, kich, ghi):
+        def chay(x):
+            la_goc = x.script.read_bytes() == CANONICAL.read_bytes()
+            ghi.append((ben or ("G" if la_goc else "M"), x.script, x.tmp.parent, sorted(p.name for p in os.scandir(x.script.parent) if p.name.endswith(".py"))))
+            k, chot = kich[len(ghi) - 1], m["ChotSr1985" if ten.startswith("sr1985_") else "ChotB4"]
+            if k:
+                raise {"do": chot(ten, f"đỏ ở lượt {len(ghi)}"), "chot_sap": chot(ten, "đỏ"), "ten_khac": chot("ca khác", "đỏ"), "loai_khac": AssertionError("đỏ"), "sap": m["CliSapDo"]("đỏ")}.get(k) or m["BoQua"]("đỏ") from (
+                    OSError(24, "gd") if k == "boqua_os" else m["CliSapDo"]("sập") if k == "chot_sap" else None)
+        return ten, chay
+
+    def chay_thu(ds, script, tep, kich, nap=None, hong=None):
+        """Chạy `chay_suite` thật trên các ca giả `ds`, cùng một kịch bản. `hong`: (thao tác, lần gọi thứ mấy của bước kẹp, ngoại lệ, hay hàm chạy thay mà không báo lỗi)."""
+        global CASES, __file__
+        ghi, dem = {ten: [] for ten in ds}, []
+
+        def dem_loi(ham, cua):
+            def goi(*a, **k):
+                if cua(a, k) and (dem.append(1) or len(dem) == hong[1]):
+                    if callable(hong[2]):
+                        return hong[2](*a)
+                    raise hong[2]
+                return ham(*a, **k)
+            return goi
+        try:
+            CASES, __file__ = [ca(globals(), ten, "M" if ten.startswith("gd2065_") else "", kich, ghi[ten]) for ten in ds], str(tep)
+            o.CASES = [ca(vars(o), ten, "G", kich, ghi[ten]) for ten in ds]
+            globals()["_gd_nap_goc"] = (lambda: o) if nap is None else lambda: _sr_nem(nap)   # không gán bằng tên: `cham2181_khoa` khoá tên ấy
+            if ds[0].startswith("gd2065_"):
+                globals()["_gd_kep"] = lambda v1, *a: v1
+            if hong and hong[0] == "mkdtemp":
+                tempfile.mkdtemp = dem_loi(tempfile.mkdtemp, lambda a, k: "k-" in (*a, *k.values()))
+            if hong and hong[0] == "listdir":
+                os.listdir = dem_loi(os.listdir, lambda a, k: Path(a[0]) == script.parent)
+            if hong and hong[0] == "copyfile":
+                shutil.copyfile = dem_loi(shutil.copyfile, lambda a, k: True)
+            return chay_suite(script, c.tmp / "x", set(ds)), ghi
+        finally:
+            tra()
+
+    def loi_nhan(ten, n):
+        chot = (ChotSr1985 if ten.startswith("sr1985_") else ChotB4)(ten, f"đỏ ở lượt {n}")
+        return f"{type(chot).__name__}: {chot}"
+
+    def dung_loi(ten, v, hang, dau):
+        """GIET giữ đủ hai lượt M, đúng thứ tự; kết cục bị bác nêu lý do rồi lượt đầu."""
+        return v == f"{loi_nhan(ten, 3)} · lượt đầu: {loi_nhan(ten, 1)}" if hang == "GIET" else not dau or str(v).startswith(dau) and str(v).endswith(loi_nhan(ten, 1))
+
+    def do(ten, script, tep, kich, hang, dau, thu_tu, **k):
+        ket, ghi = chay_thu([ten], script, tep, kich, **k)
+        v, ghi = ket[ten], ghi[ten]
+        co = (_phan_loai_giet(v), dung_loi(ten, v, hang, dau), "".join(x[0] for x in ghi))
+        if co != (hang, True, thu_tu):
+            lech.append(f"{ten} {tep.name} {kich} {k}: đòi {hang}/{thu_tu}/{dau!r}, được {co[0]}/{co[2]} — {str(v)[:200]}")
+        if thu_tu == "MGM" == co[2]:   # G và M thứ hai chỉ được khác nhau ở nội dung bản đang xét
+            (_, sg, dg, pg), (_, sm, dm, pm) = ghi[1:]
+            gd = ten.startswith("gd2065_")
+            dung = dg != dm and len(str(dg)) == len(str(dm)) and ((sg, sm) == (script, script) and not dg.exists() and not dm.exists() if gd else
+                                                                 (sg, sm) == (dg / script.name, dm / script.name) and pg == pm == ["packet_loop.py", "phu.py"])
+            if not dung:
+                lech.append(f"{ten} {kich}: G và M thứ hai không cùng khuôn: {ghi[1:]}")
+    ten_mt, truoc = "GIT_AUTHOR_NAME", (sys.path[:], dict(os.environ))
+    try:   # nạp bộ gốc, và nạp hỏng ở `_sr_nap`, đều không được để lại dấu ở tiến trình
+        globals()["__file__"], os.environ[ten_mt] = str(khac), "gd thử"
+        giua = sys.path[:], dict(os.environ)
+        o = nap_that()
+        try:
+            _sr_nap(Ctx(c.tmp / "khong-co" / "packet_loop.py", c.tmp))
+        except CliSapDo:
+            pass
+        if (sys.path, dict(os.environ)) != giua:
+            lech.append(f"nạp module để lại dấu: sys.path thêm {len(sys.path) - len(giua[0])} mục, {ten_mt}={os.environ.get(ten_mt)!r}")
+    finally:
+        tra()
+        sys.path[:] = truoc[0]
+        os.environ.clear(), os.environ.update(truoc[1])
+    if Path(o.__file__) != goc or o._gd_kep is _gd_kep:
+        lech.append(f"bộ gốc nạp từ {o.__file__}")
+    LOI = (OSError(24, "gd"), UnicodeDecodeError("utf-8", b"\xff", 0, 1, "gd"), ImportError("gd"), SyntaxError("gd"), RuntimeError("gd"), MemoryError("gd"), AssertionError("gd"))
+    GIA, DU = "TIN_DUNG_GIA", ("do", "", "do")
+    for ten, script, tep in (("gd2065_thu", c.script, khac), ("sr1985_thu", sp, goc)):
+        for m1 in KET:
+            for g, m2 in [(g, m2) for g in KET for m2 in KET] if m1 == "do" else [("", "do")]:
+                that = m1 == m2 == "do" and not g
+                hang = {"": "SONG", "boqua_os": "BO_QUA"}.get(m1, "GIET" if that else GIA)
+                do(ten, script, tep, (m1, g, m2), hang, "" if m1 != "do" or that else "bản gốc cũng đỏ: " if g else "đỏ không lặp lại: ", "MGM" if m1 == "do" else "M")
+        for ex in LOI:   # bước kẹp hỏng trước lượt G, rồi trước lượt M thứ hai
+            for viec, lan, thu_tu in (("mkdtemp", 1, "M"), ("mkdtemp", 2, "MG"), *((("listdir", 1, "M"), ("copyfile", 1, "M"), ("copyfile", 3, "MG")) if ten == "sr1985_thu" else ())):
+                do(ten, script, tep, DU, GIA, f"kẹp M–G–M hỏng: {type(ex).__name__}: ", thu_tu, hong=(viec, lan, ex))
+    for chep in (lambda a, b: Path(b).write_bytes(b""), lambda a, b: Path(b).write_bytes(Path(a).read_bytes()[::-1]), lambda a, b: None,
+                 lambda a, b: [Path(b).write_bytes(Path(a).read_bytes()), (Path(b).parent / "la.py").write_bytes(b"")]):   # rỗng, sai byte cùng cỡ, không tạo, thừa tệp
+        for lan, thu_tu in ((2, "M"), (4, "MG")):   # lần 1 và 3 chép tệp script, rồi bị ghi đè
+            do("sr1985_thu", sp, goc, DU, GIA, "kẹp M–G–M hỏng: OSError: bản chép khác nguồn: ", thu_tu, hong=("copyfile", lan, chep))
+    do("sr1985_thu", sp, goc, DU, "GIET", "", "MGM", hong=("listdir", 2, LOI[0]))   # liệt kê đúng một lần: lần thứ hai không được xảy ra
+    do("gd2065_thu", c.script, ban_sao, DU, GIA, "bản nguyên vẹn, ", "M")
+    do("sr1985_thu", sp_sao, goc, DU, GIA, "bản nguyên vẹn, ", "G")
+    do("gd2065_thu", c.script, c.tmp / "khong-co.py", DU, GIA, "kẹp M–G–M hỏng: ", "M")
+    for ex in LOI:
+        do("gd2065_thu", c.script, khac, DU, GIA, f"kẹp giàn hỏng: {type(ex).__name__}: ", "M", nap=ex)
+    for dau, script in (("gd2065_", c.script), ("sr1985_", sp)):   # mọi tên đang đăng ký, chạy CHUNG một lượt: không tên nào được miễn kẹp
+        ds = [t for t, _ in CASES if t.startswith(dau)]
+        for kich, hang in ((("do", "", ""), GIA), (("do", "do", "do"), GIA), (DU, "GIET")):
+            ket, ghi = chay_thu(ds, script, khac, kich)
+            dau_ly = "" if hang == "GIET" else "bản gốc cũng đỏ: " if kich[1] else "đỏ không lặp lại: "
+            if sai := {t: str(v)[:80] for t, v in ket.items() if _phan_loai_giet(v) != hang or not dung_loi(t, v, hang, dau_ly)
+                       or "".join(x[0] for x in ghi[t]) != "MGM"} or set(ds) ^ set(ket):
+                lech.append(f"{len(ds)} ca {dau} {kich}: đòi {hang} cho mọi tên, lệch {sai}")
+    if lech:
+        raise ChotB4("gd2065_kep_canh", f"{len(lech)} chỗ lệch; đầu tiên: {lech[0]}")
+
+
+CASES += [("gd2065_kep_mgm", _gd_kep_mgm), ("gd2065_kep_canh", _gd_kep_canh)]
+MUTANTS.update({
+    "gd2065_t_canh_khong_kep": ("                ket[ten] = _gd_doi(" + "kq,", "                _ = lambda: _gd_doi(kq,", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_khong_doi_lop": ("ket[ten] = _gd_doi(kq, o._phan_loai_giet, _TinDungGia)\n", "ket[ten] = kq\n", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_lap_gia": ("return _gd_doi(chay(script, Path(d), {ten})[ten], phan, o._TinDungGia)\n", "return chay(script, Path(d), {ten})[ten]\n", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_nap_hong_giet": ("ket[ten] = _TinDungGia(f\"kẹp giàn hỏng", "ket[ten] = str(f\"kẹp giàn hỏng", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_tu_cham": ("kq = o._gd" + "_kep(", "kq = _gd_kep(", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_nuot_loi_nap": ("            except Exception as ex:  # noqa: BLE001 — không nạp " + "được", "            except RuntimeError:\n                pass\n            except Exception as ex:  # noqa: BLE001 — không nạp " + "được", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_ban_sp_khong_chep": ("    return _chay_mot_luot(d / Path(script)" + ".name, d, {ten})[ten]\n", "    return _chay_mot_luot(ban, d, {ten})[ten]\n", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_ban_test_nuot_loi": ("    with tempfile.TemporaryDirectory(prefix=\"k-\", ignore_cleanup_errors=True) as d:   # ngo" + "ài `tmp`", "    try:\n        tempfile.TemporaryDirectory(prefix=\"k-\").cleanup()\n    except OSError:\n        return None\n    with tempfile.TemporaryDirectory(prefix=\"k-\", ignore_cleanup_errors=True) as d:   # ngoài `tmp`", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_liet_ke_nuot_loi": ("for p in sorted(os.listdir(" + "nguon)) if p", "for p in sorted(x.name for x in nguon.glob(\"*\")) if p", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_khong_soat_byte": ("for p in os.listdir(" + "d)}) != doi:", "for p in os.listdir(d)}) and False:", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_chi_soat_ten": ("for p in os.listdir(" + "d)}) != doi:", "for p in os.listdir(d)}).keys() != doi.keys():", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_mat_luot_dau": ("    return f\"{m} · lượt " + "đầu: {v1}\"\n", "    return str(m)\n", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_dao_luot": ("    return f\"{m} · lượt " + "đầu: {v1}\"\n", "    return f\"{v1} · lượt đầu: {m}\"\n", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_ro_moi_truong": ("            os.environ.clear(), os.environ" + ".update(self.mt)\n", "            pass\n", ["gd2065_kep_canh"]),
+    "gd2065_t_canh_ro_khi_hong": ("        sys.path[:] = self" + ".duong\n", "        if loai is not None:\n            return\n        sys.path[:] = self.duong\n", ["gd2065_kep_canh"]),
+    "gd2065_t_ro_duong_dan": ("        sys.path[:] = self" + ".duong\n", "        pass\n", ["gd2065_kep_mgm"]),
+    "gd2065_t_tat_git_con": ("== \"git_con\" and \"check-ref" + "-format\" in argv", "== \"git_con\" and \"khong-co\" in argv", ["gd2065_kep_mgm"]),
+    "gd2065_t_tat_doc_tep": ("== \"doc_tep\" and p.name == \"cmt" + ".json\"", "== \"doc_tep\" and p.name == \"khong-co\"", ["gd2065_kep_mgm"]),
+    "gd2065_t_giu_dau_bo_loi_git": ("    raise OSError(" + "ma, \"gd\")\n", "    if ma == 24:\n        return subprocess.CompletedProcess([], 1, b\"\", b\"\")\n    raise OSError(ma, \"gd\")\n", ["gd2065_kep_mgm"]),
+    "gd2065_t_giu_dau_bo_loi_tep": ("    raise OSError(" + "ma, \"gd\")\n", "    if ma == 5:\n        return b\"{}\"\n    raise OSError(ma, \"gd\")\n", ["gd2065_kep_mgm"]),
+    "gd2065_t_m2_giu_dau_bo_loi": ("GD_DAU=str(d / \"dau\"), GD_KIEU" + "=kieu))\n", "GD_DAU=str(d / \"dau\"), GD_KIEU=\"\" if dem[\"luot\"] == 3 and not (d / \"dau\").touch() else kieu))\n", ["gd2065_kep_mgm"]),
+    "gd2065_t_bo_nguyen_ven": ("        if goc.read_bytes() == mut.read_bytes():\n", "        if False:\n", ["gd2065_kep_mgm"]),
+    "gd2065_t_bo_goc": ("    if g is not None:\n", "    if False:\n", ["gd2065_kep_mgm"]),
+    "gd2065_t_bo_lap": ("    if _phan_loai_giet(" + "m) != \"GIET\":", "    if False:", ["gd2065_kep_mgm"]),
+    "gd2065_t_kep_hong_van_giet": ("        return _TinDungGia(f\"kẹp M–G–M hỏng", "        return str(f\"kẹp M–G–M hỏng", ["gd2065_kep_mgm"]),
+    "gd2065_t_khong_kep": (":\n            ket[ten] = _gd_kep(v, CANONICAL,", ":\n            _ = lambda: (v, CANONICAL,", ["gd2065_kep_mgm"]),
+    "gd2065_sp_n2": (*_GD_A02, ["sr1985_n2_dong_nhat_bo_thu"]), "gd2065_sp_i": (*_GD_B02, ["sr1985_tiem_loi_git"]),
+    "gd2065_sp_g": (*_GD_G, ["sr1985_goi_d4"]), "gd2065_sp_n1": (*_GD_D10, ["sr1985_n1_mien_kep"]),
+})
+MUTANTS_NHAM_TEST |= {k for k in MUTANTS if k.startswith("gd2065_t_")}
 
 
 def _mc_bang_phu_thuoc(c):
@@ -21734,7 +22099,7 @@ MUTANTS.update({
     'mc_d1_khong_phu': ('    phu = {c: "D1" for c in MIEN_MA_D[1:]} if sai else {}', '    phu = {}', ['mdw_d1_thieu_d2']),
     'mc_thua_khong_in': ('    dong_in += [f"  MIỄN-THỪA', '    dong_in += [] and [f"  MIỄN-THỪA', ['mc_thua']),
     'mc_ma_trung_lot': ('len(set(ma)) != len(ma) or ', '', ['mc_ma_trung']),
-    'mc_tac_gia_bo': ('        dong = _dong_chu_kho(duong)\n    except ValueError:\n        return {}, False', '        dong = _doc_json(duong, RC_GATE)[0]["body"].splitlines()\n    except ValueError:\n        return {}, False', ['mc_sai_tac_gia', 'mdw_sai_tac_gia']),
+    'mc_tac_gia_bo': ('        dong = _dong_chu_kho(duong)\n    except ValueError:\n        return {}, False', '        dong = [y.strip() for p in (duong if isinstance(duong, (list, tuple)) else [duong]) for y in _doc_json(p, RC_GATE)[0]["body"].splitlines()]\n    except ValueError:\n        return {}, False', ['mc_sai_tac_gia', 'mdw_sai_tac_gia']),
     'mc_bang_bo_k6': ('        phu["K6"] = "K1"', '        phu["K6"] = "K0"', ['mc_bang_phu_thuoc']),
     'mc_mdw_khong_mien': ('    mien, sai_mien = _doc_mien_cong(getattr(a, "chu_kho_comment", None), neo, MIEN_MA_D)', '    mien, sai_mien = {}, False', ['mdw_mien_d2']),
 })
@@ -22210,7 +22575,7 @@ MUTANTS.update({
         ("chi_ham_dau", "        toi += ({x.id for x in ast.walk(ten[k]) " + "if isinstance(x, ast.Name)} & ten.keys()) - set(toi) if k != \"run\" else ()\n", "        pass\n"),
         ("noi_bang", '    8: (r"state ' + 'hỏng', '    7: (r".*",), 8: (r"state hỏng'), ("nhan_assert", "str if type(ex) is ChotDs " + "and not", "str if isinstance(ex, AssertionError) and not"),
         ("nhan_lop_con", "str if type(ex) is " + "ChotDs and not", "str if isinstance(ex, ChotDs) and not"), ("bo_chuoi", "type(ex) is ChotDs and " + "not _co_sap_do(ex)", "type(ex) is ChotDs"),
-        ("bo_nhanh", '            elif ten.startswith("ds1899' + '_"):\n', "            elif False:\n"), ("bo_boqua", '(_TinDungGia if ten.startswith("ds1899' + '_") else str)', "str"),
+        ("bo_nhanh", '            elif ten.startswith("ds1899' + '_"):\n', "            elif False:\n"), ("bo_boqua", "else _TinDungGia" + '(f"BỎ QUA không có', 'else str(f"BỎ QUA không có'),
         ("bo_dau", "            if _DS_DAU: " + "ket[ten]", "            if False: ket[ten]"), ("dau_chi_khi_do", "            if _DS_DAU: " + "ket[ten]", "            if _DS_DAU and ket.get(ten) is not None: ket[ten]"),
         ("dau_khong_xoa", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', '_DS_DAU, ([] if _DS_DAU is None else _DS_DAU) if ten.startswith("ds1899_") else None'), ("khong_tra_lai", "            _DS_DAU " + "= cu_ds\n", "            pass\n"), ("canh_moi_ho", '_DS_DAU, [] if ten.startswith("ds1899' + '_") else None', "_DS_DAU, []"),
         ("doi_chung_ve_cli", "        return DOI_CHUNG_" + "KHONG_CLI\n", "        return DOI_CHUNG_DOCTRINE\n"),
@@ -22964,14 +23329,15 @@ def _k2g_mod(sc):
     m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location(f"pl2156_{time.time_ns()}", sc))
     sp.loader.exec_module(m); return m
 
-def _k2g_copy_run(x, rid=101, suite=501, **kw):
+def _k2g_copy_run(x, rid=101, suite=501, manh=True, **kw):
     import copy
-    r = copy.deepcopy(x["runs"][0]); r.update(id=rid, check_suite_id=suite, **kw); x["runs"].append(r)
+    r = copy.deepcopy(x["runs"][0]); r.update({"id": rid, "check_suite_id": suite, "status": "completed", "conclusion": "success", **kw}); x["runs"].append(r)
     for i, j in enumerate(_J834):
         x["jobs"].append({"id": rid * 10 + i, "run_id": rid, "run_attempt": 1, "name": j, "head_sha": r["head_sha"],
                           "status": "completed", "conclusion": "success", "check_run_url": f"{_API834}check-runs/{suite * 10 + i}"})
         x["cr"].append({"id": suite * 10 + i, "name": j, "head_sha": r["head_sha"], "status": "completed", "conclusion": "success",
                         "check_suite": {"id": suite}, "app": {"slug": "github-actions"}, "url": f"{_API834}check-runs/{suite * 10 + i}"})
+    if manh: x["manh"].extend(_b4_manh(r["head_sha"], run=rid, id0=rid * 100))
     return r
 
 def _k2g_chay(c, doi, rc_doi, phai="", phai2="", cam=None, them=None):
@@ -23124,7 +23490,7 @@ def _k2g_a3_duong_hop_le(c):
 def _k2g_a4_schema_runs(c):
     import copy
     for sua in (lambda r: r.pop("event"), lambda r: r.update(event=1), lambda r: r.update(head_branch=""), lambda r: r.update(created_at="2026-02-30T10:00:00Z"),
-                lambda r: r.update(head_repository="x"), lambda r: r.update(pull_requests="x"), lambda r: r["pull_requests"][0].update(number=True),
+                lambda r: r.update(head_repository="x"), lambda r: r.update(pull_requests="x"), lambda r: r.update(pull_requests=""), lambda r: r.update(pull_requests={}), lambda r: r["pull_requests"][0].update(number=True),
                 lambda r: r["pull_requests"][0].update(number=0), lambda r: r["pull_requests"][0]["base"].update(repo="x")):
         def doi(x, w, h, sua=sua):
             if h: r99 = copy.deepcopy(x["runs"][0]); r99.update(id=99, head_sha="f" * 40); sua(r99); x["runs"].append(r99)
@@ -23157,7 +23523,7 @@ def _k2g_a5_k2b_khong_nhan(c):
     for mut in (lambda r: r.update(event="workflow_dispatch"), lambda r: (r.update(head_branch="pr-khac"), r["pull_requests"][0].update(number=56, url=f"{_API834}pulls/56"))):
         def doi(x, w, h, mut=mut):
             if h:
-                x["manh"] = _b4_manh(h, ("skip",)); r = _k2g_copy_run(x); mut(r)
+                x["manh"] = _b4_manh(h, ("skip",)); r = _k2g_copy_run(x, manh=False); mut(r)
                 x["manh"].extend([{**j, "id": j["id"] + 50, "run_id": 101} for j in _b4_manh(h, (_B4_SDU,))])
                 x["chay"] = lambda sc, args, sd, env: run(sc, [*args, "--siet-g5-du"], sd, {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1"})
         _k2g_chay(c, doi, 12, "LAN_G5 che_do_thuc_chay=khac")
@@ -23204,14 +23570,12 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
     ("bo_url_pr", ' and p.get("url") == f"{repo_url}/pulls/{pr_ctx[\'pr\']}"', "", "a2_le_truong_pr"),
     ("bo_nhanh_dich", 'bs.get("ref") == pr_ctx["target_branch"]', "True", "a2_le_truong_pr"),
     ("bo_lease_branch", 'if lease_branch is not None and d["head_branch"] != lease_branch:', "if False:", "a2_le_truong_pr"),
-    ("bo_base_sha_to_tien", 'if _git_do(root, "merge-base", "--is-ancestor", base_sha, m_tip)[0] != 0:', "if False:", "a2_le_truong_pr"),
+    ("bo_base_sha_to_tien", 'mb = g("merge-base", "--is-ancestor", base_sha, m_tip)[0]', "mb = 0", "a2_le_truong_pr"),
     ("bo_kiem_duong_dan_wf", "if not _duong_dan_wf_hop_le(wf):", "if False:", "a3_wf_duong_dan_la"),
-    ("bo_ls_remote_dich", 'xa = _git_do(root, "ls-remote", "--heads", "origin", ref_dich)', 'xa = (0, _git_do(root, "rev-parse", f"refs/remotes/origin/{target_branch}")[1].strip() + b"\\t" + ref_dich.encode() + b"\\n")', "a3_remote_chua_fetch"),
-    ("bo_cat_file_m_tip", 'if _git_do(root, "cat-file", "-e", f"{m_tip}^{{commit}}")[0] != 0:', "if False:", "a3_remote_chua_fetch"),
-    ("bo_rev_list_wf", "if rv[1].strip():", "if False:", "a3_wf_doi_tren_master"),
-    ("bo_full_history", '"-n", "1", "--full-history", f"{h}..{m_tip}"', '"-n", "1", f"{h}..{m_tip}"', "a3_treesame_nhanh_phu"),
+    ("bo_ls_remote_dich", 'xa = g("ls-remote", "--heads", "origin", ref_dich)', 'xa = (0, g("rev-parse", f"refs/remotes/origin/{target_branch}")[1].strip() + b"\\t" + ref_dich.encode() + b"\\n")', "a3_remote_chua_fetch"),
+    ("bo_cat_file_m_tip", 'if g("cat-file", "-e", f"{m_tip}^{{commit}}")[0] != 0:', "if False:", "a3_remote_chua_fetch"),
     ("bo_kiem_ls_tree_blob", 'if not (len(toks) == 3 and toks[0] in (b"100644", b"100755") and toks[1] == b"blob" and duong_b == wf.encode("utf-8")):', "if False:", "a3_ls_tree_to_tien"),
-    ("bo_kiem_shallow", 'if (0, b"false\\n") != _git_do(root, "rev-parse", "--is-shallow-repository"):', "if False:", "a3_kho_nong"),
+    ("bo_kiem_shallow", 'if (0, b"false\\n") != g("rev-parse", "--is-shallow-repository"):', "if False:", "a3_kho_nong"),
     ("bo_schema_event", 'if type(r.get("event")) is not str or not r["event"]:', "if False:", "a4_schema_runs_hong"),
     ("bo_schema_prs", 'or type(prs) is not list):', 'or False):', "a4_schema_runs_hong"),
     ("bo_pr_duong", 'and type(a.pr) is int and a.pr >= 1):', 'and True):', "a4_pr_lich_su_va_dau_vao_hong"),
@@ -23221,7 +23585,393 @@ MUTANTS.update({"k2g2156_" + i: (t, th, ["k2g2156_" + ca]) for i, t, th, ca in [
     ("bo_trang_du_pr_pulls", '_trang_du(d["pulls"], "items", "--pr-lich-su pulls")', 'd["pulls"]["items"]', "a4_pr_lich_su_va_dau_vao_hong"),
     ("bo_trang_du_pr_lich_su", '_trang_du(d["events"], "items", "--pr-lich-su events")', 'd["events"]["items"]', "a4_pr_lich_su_va_dau_vao_hong"),
     ("b4_bo_loc_pr", "    ung = [r for r in ung if _khop_pr_run(r, a.repo, pr_ctx)]\n    if not ung:", "    if not ung:", "a5_k2b_khong_nhan_dispatch_va_pr_khac"),
-    ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan")]})
+    ("b4_doc_lai_lease", '    pr_ctx = getattr(a, "_pr_ctx", None)', '    _yaml_cay(Path(a.lease).read_bytes()); pr_ctx = getattr(a, "_pr_ctx", None)', "a5_doc_lease_mot_lan"),
+    ("bo_loc_event_push", 'r.get("event") != "pull_request"', 'r.get("event") not in ("pull_request", "push")', "a1_push_tren_nhanh_pr_co_prs"),
+    ("bo_loc_pr_k2", 'if pr_ctx is not None: ung = [r for r in ung if _khop_pr_run(r, nc["repo"], pr_ctx)]', "pass", "a2_hai_pr_khac_nhanh_dau"),
+    ("bo_chot_thoi_gian_pr_cu", '            if t_run < pr_ctx["pr_created_at"]: _die(RC_GATE, f"{wf}: run {run[\'id\']} tạo trước khi mở PR #{pr_ctx[\'pr\']} — {_GOI_Y_RUN_MOI}")\n            if any(t_cl >= t_run for t_cl in pr_ctx["other_closed_times"]): _die(RC_GATE, f"{wf}: run {run[\'id\']} trùng thời gian với PR khác đã đóng trên cùng nhánh — {_GOI_Y_RUN_MOI}")', "            pass", "a2_pr_cu_dong_cung_nhanh")]})
+
+# ── #2182 (wp2243 kế nhiệm): K2 theo base B — ds = P ∩ Q, P = ancestry-path B..M_tip, Q = H..M_tip; mọi C ∈ ds mang đúng wf của B;
+# mọi lời gọi Git của K2 chạy trong _git_env_sach() (không graft, không replace, không biến GIT_* ngoài danh sách giữ) ──
+_K2B_WF = ".github/workflows/ci.yml"
+_K2B_WF2 = ".github/workflows/a b.yml"
+
+_K2B_GIU_FIXTURE = re.compile(r"GIT_(CONFIG_GLOBAL|CONFIG_SYSTEM|CONFIG_NOSYSTEM|CONFIG_COUNT|CONFIG_(KEY|VALUE)_[0-9]+|CONFIG_PARAMETERS"
+                              r"|AUTHOR_[A-Z]+|COMMITTER_[A-Z]+|ASKPASS|TERMINAL_PROMPT|SSH|SSH_COMMAND|SSL_CAINFO)")
+
+def _k2b_co_lap(fn):
+    # #2182 F07: fixture dựng bằng Git của tiến trình test; biến GIT_* chọn kho/đồ thị của tiến trình cha không được lọt vào đó
+    def ca(c):
+        from unittest import mock
+        giu = {k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_") or _K2B_GIU_FIXTURE.fullmatch(k.upper())}
+        with mock.patch.dict(os.environ, giu, clear=True): return fn(c)
+    return ca
+
+def _k2b_cm(w, wf=None, xoa=False, mode=None, msg="c"):
+    if wf is not None: (w / _K2B_WF).parent.mkdir(parents=True, exist_ok=True), (w / _K2B_WF).write_text(wf, encoding="utf-8", newline="\n"), _g(w, "add", _K2B_WF)
+    if xoa: _g(w, "rm", "-q", _K2B_WF)
+    if mode: os.chmod(w / _K2B_WF, 0o755 if mode == "+x" else 0o644), _g(w, "update-index", f"--chmod={mode}", _K2B_WF)
+    _g(w, "commit", "-q", "--allow-empty", "-m", msg)
+    return _g(w, "rev-parse", "HEAD")
+
+def _k2b_master(w, lam):
+    _g(w, "checkout", "-q", "master"); lam(); _g(w, "push", "-q", "origin", "master"), _g(w, "fetch", "-q", "origin"), _g(w, "checkout", "-q", "pr")
+
+def _k2b_chan(c, doi, **kw):
+    _k2g_chay(c, doi, 12, "K2 CI", "khác base.sha", cam="KHÔNG ĐO ĐƯỢC", **kw)
+
+def _k2b_nhanh_phu_truoc_b(c):
+    # #2182 gốc: nhánh phụ rẽ TRƯỚC B đổi wf, gộp `-s ours` vào master sau B ⇒ không commit nào sau B mang wf khác ⇒ cho qua
+    def lam(w, x):
+        _g(w, "checkout", "-qb", "side", f"{x['L2']}^"), _k2b_cm(w, "name: s\n", msg="s"), _g(w, "checkout", "-q", "master")
+        _g(w, "merge", "-q", "-s", "ours", "--no-edit", "side")
+    _k2g_chay(c, lambda x, w, h: _k2b_master(w, lambda: lam(w, x)) if h else None, 0, cam="K2 CI")
+
+def _k2b_doi_roi_khoi_phuc(c):
+    # V đổi wf rồi R khôi phục, sau H: tip giống B mà CI không chạy bản của B ⇒ chặn; ba dạng đổi: nội dung, mode, xoá
+    for v, r in ((dict(wf="name: v\n"), dict(wf="name: ci\n")), (dict(mode="+x"), dict(mode="-x")), (dict(xoa=True), dict(wf="name: ci\n"))):
+        _k2b_chan(c, lambda x, w, h, v=v, r=r: _k2b_master(w, lambda: (_k2b_cm(w, msg="V", **v), _k2b_cm(w, msg="R", **r), _k2b_cm(w, msg="M"))) if h else None)
+
+def _k2b_to_tien_h_cha_hai(c):
+    # lượt (i): H có V, R làm tổ tiên qua CHA THỨ HAI của J (J = gộp --no-ff R vào T) ⇒ Q = {M} ⇒ cho qua
+    # lượt (ii): cùng V, R nhưng H không gộp R ⇒ V ∈ P ∩ Q ⇒ chặn
+    for gop in (True, False):
+        def doi(x, w, h, gop=gop):
+            if h is None:
+                _k2b_cm(w, "name: v\n", msg="V"), _k2b_cm(w, "name: ci\n", msg="R"); r_oid = _g(w, "rev-parse", "HEAD")
+                _g(w, "checkout", "-qb", "t", x["L2"]); t_oid = _k2b_cm(w, msg="T")
+                if gop:
+                    _g(w, "merge", "-q", "--no-ff", "--no-edit", "master")
+                    if _g(w, "rev-list", "--parents", "-n", "1", "HEAD").split()[1:] != [t_oid, r_oid]: raise CliSapDo("k2b: J phải có cha T, R")
+            else:
+                _k2b_master(w, lambda: _k2b_cm(w, msg="M"))
+        if gop: _k2g_chay(c, doi, 0, cam="K2 CI")
+        else: _k2b_chan(c, doi)
+
+def _k2b_lich_su_dai(c):
+    # U đổi wf, R khôi phục, rồi 11 commit không đổi wf ⇒ U cách tip 12 commit vẫn phải bị thấy
+    _k2b_chan(c, lambda x, w, h: _k2b_master(w, lambda: (_k2b_cm(w, "name: u\n", msg="U"), _k2b_cm(w, "name: ci\n", msg="R"),
+              [_k2b_cm(w, msg=f"k{i}") for i in range(11)])) if h else None)
+
+def _k2b_gop_ba_cha(c):
+    # U là commit gộp ba cha (B, S, T) và là commit duy nhất đổi wf; M khôi phục ⇒ chặn
+    def lam(w, x):
+        for ten in ("s1", "s2"):
+            _g(w, "checkout", "-qb", ten, f"{x['L2']}^"), (w / f"{ten}.txt").write_text(ten, encoding="utf-8", newline="\n"), _g(w, "add", f"{ten}.txt"), _k2b_cm(w, msg=ten)
+        _g(w, "checkout", "-q", "master"), _g(w, "merge", "-q", "--no-ff", "--no-commit", "s1", "s2"), _k2b_cm(w, "name: u\n", msg="U")
+        if len(_g(w, "rev-list", "--parents", "-n", "1", "HEAD").split()) != 4: raise CliSapDo("k2b: U phải có ba cha")
+        _k2b_cm(w, "name: ci\n", msg="M")
+    _k2b_chan(c, lambda x, w, h: _k2b_master(w, lambda: lam(w, x)) if h else None)
+
+def _k2b_goc_vang(c):
+    def doi(x, w, h):
+        if h is None:
+            _g(w, "rm", "-q", _K2B_WF), _g(w, "commit", "-qm", "bo-wf"); x["L2"] = x["base"] = _g(w, "rev-parse", "HEAD")
+        else:
+            x["runs"][0]["pull_requests"][0]["base"]["sha"] = x["pr_pulls"][0]["base"]["sha"] = x["L2"]
+            _k2b_master(w, lambda: _k2b_cm(w, "name: ci\n", msg="them-wf"))
+    _k2g_chay(c, doi, 12, "KHÔNG ĐO ĐƯỢC", "vắng tại base.sha")
+
+def _k2b_graft_va_replace(c):
+    # V đổi wf, R khôi phục, M; rồi trong kho cục bộ khai M có cha B bằng (i) info/grafts, (ii) replace ref ⇒ K2 vẫn đọc cha thật ⇒ chặn
+    def lam(w, x, kieu):
+        _k2b_cm(w, "name: v\n", msg="V"), _k2b_cm(w, "name: ci\n", msg="R"); m = _k2b_cm(w, msg="M")
+        return m
+    for kieu in ("graft", "replace"):
+        def doi(x, w, h, kieu=kieu):
+            if h:
+                _k2b_master(w, lambda: x.update(M=lam(w, x, kieu)))
+                if kieu == "graft": (w / ".git/info").mkdir(exist_ok=True), (w / ".git/info/grafts").write_text(f"{x['M']} {x['L2']}\n", encoding="utf-8", newline="\n")
+                else: _g(w, "replace", x["M"], _g(w, "commit-tree", f"{x['M']}^{{tree}}", "-p", x["L2"], "-m", "gia"))
+                if _g(w, "rev-list", "--count", f"{x['L2']}..{x['M']}") != "1": raise CliSapDo(f"k2b: {kieu} không có hiệu lực trong môi trường thường")
+        _k2b_chan(c, doi)
+
+def _k2b_bien_git_thua_ke(c):
+    # biến GIT_* thừa kế chỉ đặt quanh _kiem_phien_ban_wf (phần còn lại của kiem-merge chạy như thường) ⇒ K2 vẫn đọc đúng kho ⇒ chặn đúng lý do
+    import contextlib, io
+    from unittest import mock
+    rong = Path(tempfile.mkdtemp(prefix="k2bdir-", dir=c.tmp))
+    for bien in ({"GIT_DIR": str(rong)}, {"GIT_NAMESPACE": "x"}, {"GIT_SHALLOW_FILE": "__M__"}, {"GIT_OBJECT_DIRECTORY": str(rong)}):
+        def chay_inproc(sc, args, sd, env, bien=bien):
+            m = _k2g_mod(sc); goc_k2 = m._kiem_phien_ban_wf
+            def k2(root, *a):
+                b = {k: (str(rong / "shallow") if v == "__M__" else v) for k, v in bien.items()}
+                if "GIT_SHALLOW_FILE" in b: (rong / "shallow").write_text(_g(root, "rev-parse", "HEAD") + "\n", encoding="utf-8", newline="\n")
+                with mock.patch.dict(os.environ, b): return goc_k2(root, *a)
+            m._kiem_phien_ban_wf = k2
+            ns = m.build_parser().parse_args([str(v) for v in args]); out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                try: rc = ns.fn(ns, sd)
+                except SystemExit as ex: rc = ex.code if isinstance(ex.code, int) else 1
+            return rc, out.getvalue().encode(), err.getvalue().encode()
+        _k2b_chan(c, lambda x, w, h, ch=chay_inproc: (x.update(chay=ch), _k2b_master(w, lambda: _k2b_cm(w, "name: v\n", msg="V"))) if h else None)
+
+def _k2b_goi(c, dung):
+    # gọi thẳng _kiem_phien_ban_wf trên kho dựng tại chỗ: B trên master (origin), H rẽ từ B; `dung(w, b, h)` dựng thêm và trả tham số
+    import contextlib, io
+    m = _k2g_mod(c.script)
+    goc = Path(tempfile.mkdtemp(prefix="k2bu-", dir=c.tmp)); w = goc / "w"
+    _g(goc, "init", "-q", "--bare", "o.git"), _g(goc, "init", "-q", "-b", "master", "w"), _g(w, "remote", "add", "origin", "../o.git")
+    _k2b_cm(w, msg="A"); (w / _K2B_WF2).parent.mkdir(parents=True, exist_ok=True), (w / _K2B_WF2).write_text("name: ab\n", encoding="utf-8", newline="\n")
+    _g(w, "add", _K2B_WF2); b = _k2b_cm(w, "name: ci\n", msg="B"); _g(w, "push", "-q", "origin", "master")
+    _g(w, "checkout", "-qb", "pr"); h = _k2b_cm(w, msg="H")
+    t = {"root": w, "h": h, "base": b, "nhanh": "master", "wf": _K2B_WF, "gia": {}, "moc": None, **(dung(w, b, h) or {})}
+    # #2182 F12/F16: ghi argv + `sach` của mọi lời gọi Git; `gia[lenh]` thay kết quả THẬT của lệnh ấy (giữ stdout khi đổi rc)
+    that, t["goi"] = m._git_do, []
+    def boc(root, *a, **kw):
+        t["goi"].append((str(root), a, kw.get("sach"))); r = that(root, *a, **kw)
+        return t["gia"][a[0]](r) if a and a[0] in t["gia"] else r
+    m._git_do = boc
+    if t["moc"]: t["moc"](m)
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(err):
+        try: m._kiem_phien_ban_wf(t["root"], t["h"], t["wf"], t["base"], t["nhanh"]); return 0, err.getvalue(), t
+        except SystemExit as ex: return ex.code, err.getvalue(), t
+
+def _k2b_doi_goi(c, ten, dung, rc_doi, phai, cam=None):
+    rc, e, t = _k2b_goi(c, dung)
+    phai = phai(t) if callable(phai) else phai
+    if rc != rc_doi or phai not in e or (cam and cam in e): raise AssertionError(f"k2b {ten}: đòi rc={rc_doi} {phai!r} cấm {cam!r}, được rc={rc} {e[-300:]!r}")
+
+def _k2b_tren(w, nhanh, lam):
+    _g(w, "checkout", "-q", nhanh); r = lam(); _g(w, "push", "-q", "origin", nhanh), _g(w, "checkout", "-q", "pr"); return r
+
+def _k2b_dau_mut(c):
+    # F04: mỗi lượt tách một đầu mút / vị trí đọc; rc và thông điệp đòi đúng
+    ok, chan = (0, ""), (12, "khác base.sha")
+    def ban_h(w, b, h, gop):  # H đổi wf; master sau H mang wf của H (chặn) / wf của B (cho qua)
+        _g(w, "checkout", "-q", "pr"), _k2b_cm(w, "name: pr\n", msg="H2"); h2 = _g(w, "rev-parse", "HEAD")
+        _k2b_tren(w, "master", lambda: _k2b_cm(w, "name: pr\n" if gop else None, msg="M")); return {"h": h2}
+    def nhanh_cu(w, b, h):  # master cục bộ cũ, remote đã đổi wf ⇒ phải đọc tip remote
+        wn = w.parent / "wn"; _g(w.parent, "clone", "-q", "o.git", str(wn)), _k2b_cm(wn, "name: v\n", msg="V"), _g(wn, "push", "-q", "origin", "master")
+        _g(w, "fetch", "-q", "origin")
+    def tip_la_h(w, b, h):  # master tua nhanh tới H, H đổi wf ⇒ ds rỗng ⇒ cho qua
+        _g(w, "checkout", "-q", "pr"), _k2b_cm(w, "name: pr\n", msg="H2"); h2 = _g(w, "rev-parse", "HEAD")
+        _g(w, "push", "-q", "origin", "pr:master"), _g(w, "fetch", "-q", "origin"); return {"h": h2}
+    def thu_muc_con(w, b, h):  # root là thư mục con có wf trùng tên không đổi; wf ở gốc kho đổi ⇒ phải đọc từ gốc kho
+        def lam():
+            (w / "sub" / _K2B_WF).parent.mkdir(parents=True, exist_ok=True), (w / "sub" / _K2B_WF).write_text("name: ci\n", encoding="utf-8", newline="\n")
+            _g(w, "add", "sub"), _k2b_cm(w, msg="sub")
+        _k2b_tren(w, "master", lam); _g(w, "checkout", "-q", "pr"), _g(w, "merge", "-q", "--no-edit", "master")
+        h2 = _g(w, "rev-parse", "HEAD"); _k2b_tren(w, "master", lambda: _k2b_cm(w, "name: v\n", msg="V"))
+        _g(w, "fetch", "-q", "origin"); return {"h": h2, "root": w / "sub"}
+    def nhanh_rel(w, b, h):  # đích là rel: rel đổi wf, master giữ nguyên
+        _g(w, "branch", "rel", b), _k2b_tren(w, "rel", lambda: _k2b_cm(w, "name: v\n", msg="V")); _g(w, "fetch", "-q", "origin"); return {"nhanh": "rel"}
+    def chi_hau_to(w, b, h):  # chỉ có nhánh mang hậu tố trùng ref đích
+        _g(w, "push", "-q", "origin", f"{b}:refs/heads/team/refs/heads/rel2"); return {"nhanh": "rel2"}
+    def hau_to_va_that(w, b, h):  # F01: master = B và thêm nhánh hậu tố ⇒ vẫn đọc đúng master
+        _g(w, "push", "-q", "origin", f"{b}:refs/heads/team/refs/heads/master")
+    def hau_to_hai_phia(w, b, h, doi_vai):  # F11: hai nhánh hậu tố xếp TRƯỚC (a/…) và SAU (team/…) master, OID khác master
+        m_ = _k2b_tren(w, "master", lambda: _k2b_cm(w, "name: v\n", msg="V"))
+        thu = b if not doi_vai else m_
+        if doi_vai: _g(w, "push", "-q", "origin", "-f", f"{b}:refs/heads/master")
+        for ten in ("a", "team"): _g(w, "push", "-q", "origin", f"{thu}:refs/heads/{ten}/refs/heads/master")
+        _g(w, "fetch", "-q", "origin")
+    def ref_theo_doi_cu(w, b, h):  # F04: object M có cục bộ nhưng refs/remotes/origin/master kéo về B ⇒ phải đọc tip REMOTE
+        nhanh_cu(w, b, h); m_ = _g(w, "rev-parse", "origin/master"); _g(w, "update-ref", "refs/remotes/origin/master", b)
+        if _g(w, "cat-file", "-t", m_) != "commit": raise CliSapDo("k2b: M phải còn cục bộ")
+    def head_khac_h(w, b, h):  # F04: checkout đang ở M, PR vẫn ở H ⇒ Q phải tính từ H, không từ HEAD
+        nhanh_cu(w, b, h); _g(w, "checkout", "-q", "master"), _g(w, "merge", "-q", "--ff-only", "origin/master")
+    def mode_755(w, b, h):  # wf hợp lệ mode 100755 ở B và tip
+        _g(w, "checkout", "-q", "master"); b2 = _k2b_cm(w, mode="+x", msg="B755"); _g(w, "push", "-q", "origin", "master")
+        _g(w, "checkout", "-q", "pr"), _g(w, "merge", "-q", "--no-edit", "master"); return {"base": b2, "h": _g(w, "rev-parse", "HEAD")}
+    for ten, dung, (rc_d, phai), cam in (
+        ("ban_h_chan", lambda w, b, h: ban_h(w, b, h, True), chan, "KHÔNG ĐO"), ("ban_h_cho_qua", lambda w, b, h: ban_h(w, b, h, False), ok, "khác base"),
+        ("nhanh_cuc_bo_cu", nhanh_cu, chan, "KHÔNG ĐO"), ("tip_la_h", tip_la_h, ok, "khác base"), ("thu_muc_con", thu_muc_con, chan, "KHÔNG ĐO"),
+        ("nhanh_rel", nhanh_rel, chan, "KHÔNG ĐO"), ("chi_hau_to", chi_hau_to, (12, "KHÔNG ĐO ĐƯỢC: không đọc được tip remote"), None),
+        ("hau_to_va_that", hau_to_va_that, ok, "KHÔNG ĐO"), ("mode_755", mode_755, ok, "KHÔNG ĐO"),
+        ("hau_to_hai_phia", lambda w, b, h: hau_to_hai_phia(w, b, h, False), chan, "KHÔNG ĐO"),
+        ("hau_to_doi_vai", lambda w, b, h: hau_to_hai_phia(w, b, h, True), ok, "KHÔNG ĐO"),
+        ("ref_theo_doi_cu", ref_theo_doi_cu, chan, "KHÔNG ĐO"), ("head_khac_h", head_khac_h, chan, "KHÔNG ĐO"),
+        ("wf_ten_khac", lambda w, b, h: (_k2b_tren(w, "master", lambda: _k2b_cm(w, "name: v\n", msg="V")), {"wf": _K2B_WF2})[1], ok, "KHÔNG ĐO")):
+        _k2b_doi_goi(c, ten, dung, rc_d, phai, cam)
+
+def _k2b_merge_base(c):
+    # F02: B không tồn tại ⇒ KHÔNG ĐO ĐƯỢC; B tồn tại mà không là tổ tiên tip ⇒ thông điệp "không là tổ tiên"
+    _k2b_doi_goi(c, "b_vang", lambda w, b, h: {"base": "1" * 40}, 12, "KHÔNG ĐO ĐƯỢC: K2 merge-base")
+    _k2b_doi_goi(c, "b_khong_to_tien", lambda w, b, h: {"base": h}, 12, "không là tổ tiên", "KHÔNG ĐO")
+
+def _k2b_loi_va_argv(c):
+    # F12: rc âm (bị ngắt) của ls-remote / merge-base, stdout giữ nguyên ⇒ KHÔNG ĐO ĐƯỢC; B = M nên mọi bản bỏ chốt đều cho qua
+    _k2b_doi_goi(c, "ls_remote_rc_am", lambda w, b, h: {"gia": {"ls-remote": lambda r: (-15, r[1])}}, 12, "KHÔNG ĐO ĐƯỢC: không đọc được tip remote")
+    for rc_gia in (-1, -15, 128):
+        _k2b_doi_goi(c, f"merge_base_rc_{rc_gia}", lambda w, b, h, x=rc_gia: {"gia": {"merge-base": lambda r, x=x: (x, r[1])}}, 12, "KHÔNG ĐO ĐƯỢC: K2 merge-base")
+    # F11: dữ liệu giả của ls-remote — hai dòng đúng tên; một dòng đúng tên kèm một dòng cụt
+    hai = lambda r: (0, r[1] + r[1])  # noqa: E731
+    cut = lambda r: (0, r[1] + b"abc\n")  # noqa: E731
+    for ten, gia in (("hai_dong_dung_ten", hai), ("dong_cut", cut)):
+        _k2b_doi_goi(c, ten, lambda w, b, h, g_=gia: {"gia": {"ls-remote": g_}}, 12, "KHÔNG ĐO ĐƯỢC: không đọc được tip remote")
+    # F16: header ls-tree tại tip sai kiểu / sai đường dẫn ⇒ KHÔNG ĐO ĐƯỢC
+    for ten, doi in (("cay", lambda x: x.replace(b" blob ", b" tree ")), ("duong", lambda x: x.replace(b"ci.yml", b"cj.yml"))):
+        _k2b_doi_goi(c, f"tip_{ten}", lambda w, b, h, d=doi: {"gia": {"ls-tree": lambda r, d=d: (r[0], d(r[1]))}}, 12, "không phải blob tệp thường")
+    # F16: argv của mọi lời gọi Git trên kho B = M (ds rỗng), đúng thứ tự, đúng cwd, tất cả sach=True
+    rc, e, t = _k2b_goi(c, lambda w, b, h: None)
+    b, h, r = t["base"], t["h"], str(t["root"])
+    mong = [(r, ("rev-parse", "--is-shallow-repository"), True), (r, ("ls-remote", "--heads", "origin", "refs/heads/master"), True),
+            (r, ("cat-file", "-e", f"{b}^{{commit}}"), True), (r, ("merge-base", "--is-ancestor", b, b), True),
+            (r, ("ls-tree", "-z", "--full-tree", b, "--", _K2B_WF), True), (r, ("ls-tree", "-z", "--full-tree", b, "--", _K2B_WF), True),
+            (r, ("rev-list", "--ancestry-path", f"{b}..{b}", "--"), True), (r, ("rev-list", f"{h}..{b}", "--"), True)]
+    if rc != 0 or t["goi"] != mong: raise AssertionError(f"k2b argv: rc={rc} {t['goi']!r}")
+
+def _k2b_ten_trung_khoang(c):
+    # F17: cây làm việc có thư mục trùng tên khoảng commit của P (`<B>..<B>`) hoặc của Q (`<H>..<B>`), B = M ⇒ ds rỗng ⇒ cho qua
+    def dung(w, b, h, vi_tri):
+        ten = f"{b}..{b}" if vi_tri == "p" else f"{h}..{b}"
+        (w / ten).mkdir(), (w / ten / "report.md").write_text("r\n", encoding="utf-8", newline="\n"), _g(w, "add", "-A"), _k2b_cm(w, msg="ten")
+        return {"h": _g(w, "rev-parse", "HEAD") if vi_tri == "p" else h}
+    for vi_tri in ("p", "q"):
+        _k2b_doi_goi(c, f"trung_{vi_tri}", lambda w, b, h, v=vi_tri: dung(w, b, h, v), 0, "", "KHÔNG ĐO")
+
+def _k2b_commit_gay_chan(c):
+    # F10: hai commit sau B, ngoài H, cùng đổi wf rồi khôi phục ⇒ thông điệp nêu OID nhỏ nhất trong hai (thứ tự sorted), không nêu tip
+    def dung(w, b, h):
+        v = _k2b_tren(w, "master", lambda: [_k2b_cm(w, "name: v1\n", msg="V1"), _k2b_cm(w, "name: v2\n", msg="V2"), _k2b_cm(w, "name: ci\n", msg="R"), _k2b_cm(w, msg="M")])
+        return {"v": v}
+    class _SetNguoc(set):  # F15: duyệt theo OID GIẢM dần ⇒ bỏ `sorted` là luôn lộ, không phụ thuộc hash seed
+        def __iter__(self): return iter(sorted(set.__iter__(self), reverse=True))
+        def __and__(self, o): return _SetNguoc(set.__and__(self, o))
+    def dung_rel(w, b, h):
+        _g(w, "branch", "rel", b); v = _k2b_tren(w, "rel", lambda: [_k2b_cm(w, "name: v1\n", msg="V1"), _k2b_cm(w, "name: v2\n", msg="V2"),
+                                                             _k2b_cm(w, "name: ci\n", msg="R"), _k2b_cm(w, msg="M")])
+        return {"v": v, "nhanh": "rel", "moc": lambda m: setattr(m, "set", _SetNguoc)}
+    rc, e, t = _k2b_goi(c, dung_rel)
+    chon, tip = min(t["v"][:2]), t["v"][3]
+    dong = f"{_K2B_WF}: tệp workflow tại {chon[:12]} trên rel ({tip[:12]}) khác base.sha {t['base'][:12]}, ngoài tổ tiên của {t['h'][:12]}"
+    if rc != 12 or dong not in e: raise AssertionError(f"k2b commit gây chặn: rc={rc} đòi {dong!r} {e[-300:]!r}")
+
+def _k2b_b_cua_run_chon(c):
+    # F14: B lấy từ run ĐÃ CHỌN (id lớn nhất), không từ runs[0]; master sau H đổi wf ⇒ B cũ chặn, B = tip cho qua
+    for b_moi_tip, rc_d in ((True, 0), (False, 12)):
+        def doi(x, w, h, b_moi_tip=b_moi_tip):
+            if h:
+                _k2b_master(w, lambda: _k2b_cm(w, "name: v\n", msg="V")); m_ = _g(w, "rev-parse", "origin/master")
+                r = _k2g_copy_run(x)
+                r["pull_requests"][0]["base"]["sha"] = x["L2"] if not b_moi_tip else m_
+                x["runs"][0]["pull_requests"][0]["base"]["sha"] = m_ if not b_moi_tip else x["L2"]
+        if rc_d: _k2b_chan(c, doi)
+        else: _k2g_chay(c, doi, 0, cam="K2 CI")
+
+def _k2b_moi_truong(c):
+    # hợp đồng môi trường sạch, đo đúng từng khoá; _git_do(sach=True) dùng đúng môi trường ấy, không --no-replace-objects, kể cả có deadline
+    from unittest import mock
+    m = _k2g_mod(c.script)
+    giu = {"PATH": "/p", "HOME": "/h", "GIT_ASKPASS": "a", "GIT_SSL_CAINFO": "ca", "GIT_TERMINAL_PROMPT": "0", "GIT_SSH": "s",
+           "GIT_SSH_COMMAND": "sc", "GIT_CONFIG_COUNT": "12", "GIT_CONFIG_KEY_0": "k0", "GIT_CONFIG_VALUE_0": "v0",
+           "GIT_CONFIG_KEY_11": "k11", "GIT_CONFIG_VALUE_11": "v11", "GIT_CONFIG_GLOBAL": "/cg", "GIT_CONFIG_SYSTEM": "/cs",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_PARAMETERS": "'a.b'='c'"}
+    bo = {"GIT_DIR": "/x", "GIT_NAMESPACE": "n", "GIT_SHALLOW_FILE": "/s", "GIT_GRAFT_FILE": "/g", "GIT_NO_REPLACE_OBJECTS": "0",
+          "GIT_INDEX_FILE": "/i", "GIT_OBJECT_DIRECTORY": "/o", "GIT_ALTERNATE_OBJECT_DIRECTORIES": "/ao", "GIT_WORK_TREE": "/wt",
+          "GIT_COMMON_DIR": "/cd", "GIT_REPLACE_REF_BASE": "refs/r/", "GIT_CONFIG": "/c", "GIT_CONFIG_KEY_X": "kx", "GIT_SSH_VARIANT": "v"}
+    if os.name != "nt": bo["git_dir"], giu["git_ssh"] = "/y", "gs"
+    giu.update(GITHUB_ACTIONS="true", GITLAB_CI="1")
+    mong = {**giu, "GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": os.devnull}
+    with mock.patch.dict(os.environ, {**giu, **bo}, clear=True):
+        co = m._git_env_sach()
+        if co != mong: raise AssertionError(f"k2b môi trường: thừa {sorted(set(co) - set(mong))}, thiếu {sorted(set(mong) - set(co))}, lệch {sorted(k for k in mong if k in co and co[k] != mong[k])}")
+        # #2182 F05: đường cũ `sach=False`, đáp án viết tay (không gọi hàm đang thử): scoped ⇔ ContextVar bật hoặc có deadline
+        bo_1174 = {"GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_REPLACE_REF_BASE",
+                   "GIT_INDEX_FILE", "GIT_GRAFT_FILE", "GIT_SHALLOW_FILE", "GIT_NAMESPACE", "GIT_CONFIG", "GIT_NO_REPLACE_OBJECTS"}
+        mong_1174 = {k: v for k, v in {**giu, **bo}.items() if k not in bo_1174 and not k.startswith("GIT_CONFIG_")}
+        root = Path(c.tmp) / "r"
+        goi = []
+        def gia(argv, **kw): goi.append((argv, kw.get("env", "VANG"))); return subprocess.CompletedProcess(argv, 0, b"", b"")
+        with mock.patch.object(m.subprocess, "run", gia):
+            for ctx in (False, True):
+                tok = m._1174_SCOPED.set(True) if ctx else None
+                try:
+                    for dl in (None, time.time() + 60):
+                        for kw, scoped in (({"sach": True}, None), ({}, ctx or dl is not None), ({"sach": False}, ctx or dl is not None)):
+                            goi.clear(), m._git_do(root, "rev-parse", "HEAD", deadline=dl, **kw)
+                            if scoped is None: mong_goi = [(["git", "-C", str(root), "rev-parse", "HEAD"], mong)]
+                            elif scoped: mong_goi = [(["git", "--no-replace-objects", "-C", str(root), "rev-parse", "HEAD"], mong_1174)]
+                            else: mong_goi = [(["git", "-C", str(root), "rev-parse", "HEAD"], "VANG")]
+                            if goi != mong_goi: raise AssertionError(f"k2b _git_do({kw}, ctx={ctx}, deadline={dl}): {goi!r}")
+                finally:
+                    if tok is not None: m._1174_SCOPED.reset(tok)
+    with mock.patch.dict(os.environ, {"GIT_DIR": "/x"}, clear=True), mock.patch.object(m.subprocess, "run", gia):
+        tok = m._1174_SCOPED.set(True)
+        try:  # F13: sau lọc 1174 môi trường RỖNG vẫn phải truyền `env={}` tường minh (không để Git thừa kế GIT_DIR)
+            goi.clear(), m._git_do(root, "rev-parse", "HEAD")
+            if goi != [(["git", "--no-replace-objects", "-C", str(root), "rev-parse", "HEAD"], {})]: raise AssertionError(f"k2b env rỗng: {goi!r}")
+        finally: m._1174_SCOPED.reset(tok)
+    han = []
+    with mock.patch.object(m.subprocess, "run", lambda argv, **kw: (han.append(kw.get("timeout")), subprocess.CompletedProcess(argv, 0, b"", b""))[1]):
+        if m._git_do(root, "x", deadline=time.time() - 1) != (-1, b"") or han: raise AssertionError(f"k2b deadline đã qua vẫn gọi Git: {han!r}")
+        m._git_do(root, "x", deadline=time.time() + 801)
+        if len(han) != 1 or not 0 < han[0] <= 300: raise AssertionError(f"k2b trần timeout 300: {han!r}")
+
+
+CASES += [("k2g2210_" + n, _k2b_co_lap(f)) for n, f in [
+    ("nhanh_phu_truoc_b_cho_qua", _k2b_nhanh_phu_truoc_b), ("doi_roi_khoi_phuc_chan", _k2b_doi_roi_khoi_phuc),
+    ("to_tien_h_qua_cha_thu_hai", _k2b_to_tien_h_cha_hai), ("lich_su_dai_chan", _k2b_lich_su_dai), ("gop_ba_cha_chan", _k2b_gop_ba_cha),
+    ("goc_vang_tai_base", _k2b_goc_vang), ("graft_va_replace_khong_tac_dung", _k2b_graft_va_replace),
+    ("bien_git_thua_ke_khong_tac_dung", _k2b_bien_git_thua_ke), ("moi_truong_sach_dung_hop_dong", _k2b_moi_truong),
+    ("dau_mut_va_vi_tri_doc", _k2b_dau_mut), ("merge_base_phan_loai", _k2b_merge_base), ("commit_gay_chan_dung", _k2b_commit_gay_chan),
+    ("loi_git_va_argv", _k2b_loi_va_argv), ("b_cua_run_duoc_chon", _k2b_b_cua_run_chon), ("ten_trung_khoang_commit", _k2b_ten_trung_khoang)]]
+MUTANTS.update({"k2g2210_" + i: (t, th, [("k2g2156_" if ca.startswith("a3_") else "k2g2210_") + ca]) for i, t, th, ca in [
+    ("chi_q", "for c in sorted(p_sau_b & q_ngoai_h):", "for c in sorted(q_ngoai_h):", "nhanh_phu_truoc_b_cho_qua"),
+    ("chi_p", "for c in sorted(p_sau_b & q_ngoai_h):", "for c in sorted(p_sau_b):", "to_tien_h_qua_cha_thu_hai"),
+    ("chi_tip", "for c in sorted(p_sau_b & q_ngoai_h):", "for c in [m_tip]:", "doi_roi_khoi_phuc_chan"),
+    ("bo_so_sanh", "if ban(c) != goc:", "if False:", "a3_wf_doi_tren_master"),
+    ("goc_la_tip", "goc = ban(base_sha)", "goc = ban(m_tip)", "a3_wf_doi_tren_master"),
+    ("bo_goc_vang", "if not goc: _die", "if False: _die", "goc_vang_tai_base"),
+    ("ban_bo_mode", "if ban(c) != goc:", "if ban(c)[7:] != goc[7:]:", "doi_roi_khoi_phuc_chan"),
+    ("bo_ancestry_path", '"--ancestry-path", f"{base_sha}..{m_tip}"', 'f"{base_sha}..{m_tip}"', "nhanh_phu_truoc_b_cho_qua"),
+    ("p_first_parent", 'tap("P", "--ancestry-path",', 'tap("P", "--first-parent", "--ancestry-path",', "a3_treesame_nhanh_phu"),
+    ("q_first_parent", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", "--first-parent", f"{h}..{m_tip}", "--")', "a3_treesame_nhanh_phu"),
+    ("q_cha_thu_nhat", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", "--exclude-first-parent-only", f"{h}..{m_tip}", "--")', "to_tien_h_qua_cha_thu_hai"),
+    ("p_gioi_han", 'tap("P", "--ancestry-path",', 'tap("P", "-n", "10", "--ancestry-path",', "lich_su_dai_chan"),
+    ("q_gioi_han", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", "-n", "10", f"{h}..{m_tip}", "--")', "lich_su_dai_chan"),
+    ("p_max_parents", 'tap("P", "--ancestry-path",', 'tap("P", "--max-parents=2", "--ancestry-path",', "gop_ba_cha_chan"),
+    ("q_max_parents", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", "--max-parents=2", f"{h}..{m_tip}", "--")', "gop_ba_cha_chan"),
+    ("bo_sach_k2", "g = lambda *a: _git_do(root, *a, sach=True)", "g = lambda *a: _git_do(root, *a, sach=False)", "graft_va_replace_khong_tac_dung"),
+    ("bo_no_replace", 'env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_GRAFT_FILE=os.devnull)', "env.update(GIT_GRAFT_FILE=os.devnull)", "graft_va_replace_khong_tac_dung"),
+    ("bo_graft_file", 'env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_GRAFT_FILE=os.devnull)', 'env.update(GIT_NO_REPLACE_OBJECTS="1")', "graft_va_replace_khong_tac_dung"),
+    ("giu_bien_git", 'if not k.upper().startswith("GIT_") or _GIT_GIU_SACH', "if True or _GIT_GIU_SACH", "bien_git_thua_ke_khong_tac_dung"),
+    ("bo_danh_sach_giu", " or _GIT_GIU_SACH.fullmatch(k.upper())}", "}", "moi_truong_sach_dung_hop_dong"),
+    ("chi_so_mot_chu_so", "CONFIG_(KEY|VALUE)_[0-9]+", "CONFIG_(KEY|VALUE)_[0-9]", "moi_truong_sach_dung_hop_dong"),
+    ("sach_van_scoped", "scoped = not sach and (", "scoped = (", "moi_truong_sach_dung_hop_dong"),
+    ("sach_dung_env_1174", "env = _git_env_sach() if sach else", "env = _1174_git_env() if sach else", "moi_truong_sach_dung_hop_dong"),
+    ("cu_bo_contextvar", "scoped = not sach and (_1174_SCOPED.get() or deadline is not None)", "scoped = not sach and (deadline is not None)", "moi_truong_sach_dung_hop_dong"),
+    ("cu_bo_deadline", "scoped = not sach and (_1174_SCOPED.get() or deadline is not None)", "scoped = not sach and (_1174_SCOPED.get())", "moi_truong_sach_dung_hop_dong"),
+    ("cu_env_mac_dinh_sach", "if scoped else None", "if scoped else _git_env_sach()", "moi_truong_sach_dung_hop_dong"),
+    ("tien_to_git_thieu_gach", 'if not k.upper().startswith("GIT_") or _GIT_GIU_SACH', 'if not k.upper().startswith("GIT") or _GIT_GIU_SACH', "moi_truong_sach_dung_hop_dong"),
+    ("giu_khong_upper", "_GIT_GIU_SACH.fullmatch(k.upper())}", "_GIT_GIU_SACH.fullmatch(k)}", "moi_truong_sach_dung_hop_dong"),
+    ("goc_la_h", "goc = ban(base_sha)", "goc = ban(h)", "dau_mut_va_vi_tri_doc"),
+    ("p_doc_nhanh_cuc_bo", '"--ancestry-path", f"{base_sha}..{m_tip}"', '"--ancestry-path", f"{base_sha}..{target_branch}"', "dau_mut_va_vi_tri_doc"),
+    ("q_doc_nhanh_cuc_bo", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", f"{h}..{target_branch}", "--")', "dau_mut_va_vi_tri_doc"),
+    ("q_cha_cua_h", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", f"{h}^..{m_tip}", "--")', "dau_mut_va_vi_tri_doc"),
+    ("bo_full_tree", '"ls-tree", "-z", "--full-tree", x,', '"ls-tree", "-z", x,', "dau_mut_va_vi_tri_doc"),
+    ("dich_co_dinh_master", 'ref_dich = f"refs/heads/{target_branch}"\n    xa = g(', 'ref_dich = "refs/heads/master"\n    xa = g(', "dau_mut_va_vi_tri_doc"),
+    ("bo_so_ten_ref", "if len(t) == 2 and t[1] == ref_dich.encode()]", "if len(t) == 2]", "dau_mut_va_vi_tri_doc"),
+    ("chi_nhan_644", 'toks[0] in (b"100644", b"100755")', 'toks[0] in (b"100644",)', "dau_mut_va_vi_tri_doc"),
+    ("merge_base_gop_loi", "if mb == 1: _die", "if mb != 0: _die", "merge_base_phan_loai"),
+    ("bo_merge_base_loi", "if mb != 0: _die(RC_GATE, f\"KHÔNG ĐO ĐƯỢC: K2 merge-base", "if False: _die(RC_GATE, f\"KHÔNG ĐO ĐƯỢC: K2 merge-base", "merge_base_phan_loai"),
+    ("bao_tip_thay_c", "tệp workflow tại {c[:12]} trên", "tệp workflow tại {m_tip[:12]} trên", "commit_gay_chan_dung"),
+    ("dao_thu_tu", "for c in sorted(p_sau_b & q_ngoai_h):", "for c in sorted(p_sau_b & q_ngoai_h, reverse=True):", "commit_gay_chan_dung"),
+    ("bo_gach_p", '"--ancestry-path", f"{base_sha}..{m_tip}", "--")', '"--ancestry-path", f"{base_sha}..{m_tip}")', "ten_trung_khoang_commit"),
+    ("bo_gach_q", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", f"{h}..{m_tip}")', "ten_trung_khoang_commit"),
+    ("bo_sorted", "for c in sorted(p_sau_b & q_ngoai_h):", "for c in p_sau_b & q_ngoai_h:", "commit_gay_chan_dung"),
+    ("p_ref_theo_doi", '"--ancestry-path", f"{base_sha}..{m_tip}"', '"--ancestry-path", f"{base_sha}..refs/remotes/origin/{target_branch}"', "dau_mut_va_vi_tri_doc"),
+    ("q_ref_theo_doi", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", f"{h}..refs/remotes/origin/{target_branch}", "--")', "dau_mut_va_vi_tri_doc"),
+    ("q_tu_head", 'tap("Q", f"{h}..{m_tip}", "--")', 'tap("Q", f"HEAD..{m_tip}", "--")', "dau_mut_va_vi_tri_doc"),
+    ("tip_dong_dau", 'm_tip = dung[0].decode(', 'm_tip = dong[0][0].decode(', "dau_mut_va_vi_tri_doc"),
+    ("tip_dong_cuoi", 'm_tip = dung[0].decode(', 'm_tip = dong[-1][0].decode(', "dau_mut_va_vi_tri_doc"),
+    ("nhieu_dong_dung_ten", 'if len(dung) == 1 and all(', 'if dung and all(', "loi_git_va_argv"),
+    ("bo_dong_cut", ' and all(len(t) == 2 for t in dong) else ""', ' else ""', "loi_git_va_argv"),
+    ("bo_rc_ls_remote", "if xa[0] == 0 else [[]]", "", "loi_git_va_argv"),
+    ("merge_base_chi_duong", "if mb != 0: _die(RC_GATE, f\"KHÔNG ĐO ĐƯỢC: K2 merge-base", "if mb > 1: _die(RC_GATE, f\"KHÔNG ĐO ĐƯỢC: K2 merge-base", "loi_git_va_argv"),
+    ("env_rong_bi_bo", "**({\"env\": env} if env is not None else {})", "**({\"env\": env} if env else {})", "moi_truong_sach_dung_hop_dong"),
+    ("bo_chot_het_han", 'if remaining<=0:return -1,b""', 'if False:return -1,b""', "moi_truong_sach_dung_hop_dong"),
+    ("bo_tran_300", "min(300,deadline-time.time())", "deadline-time.time()", "moi_truong_sach_dung_hop_dong"),
+    ("b_cua_run_dau", 'run["pull_requests"][0]["base"]["sha"], pr_ctx["target_branch"])', 'runs[0]["pull_requests"][0]["base"]["sha"], pr_ctx["target_branch"])', "b_cua_run_duoc_chon"),
+    ("wf_co_dinh", '"ls-tree", "-z", "--full-tree", x, "--", wf)', '"ls-tree", "-z", "--full-tree", x, "--", ".github/workflows/ci.yml")', "dau_mut_va_vi_tri_doc"),
+    ("bo_heads", '"ls-remote", "--heads", "origin"', '"ls-remote", "origin"', "loi_git_va_argv"),
+    ("bo_boc_commit", 'g("cat-file", "-e", f"{m_tip}^{{commit}}")', 'g("cat-file", "-e", m_tip)', "loi_git_va_argv"),
+    ("bo_gach_gach", '"--full-tree", x, "--", wf)', '"--full-tree", x, wf)', "loi_git_va_argv"),
+    ("bo_kiem_kieu_blob", 'and toks[1] == b"blob" and', "and", "loi_git_va_argv"),
+    ("bo_kiem_duong_tip", 'and duong_b == wf.encode("utf-8")):', "):", "loi_git_va_argv"),
+]})
+
 
 # --- #2188: hai ca đăng ký cùng tên -------------------------------------------------------------------------------------------
 def _ra2188(ham, *doi):
@@ -23378,6 +24128,522 @@ MUTANTS.update({"t2188_" + t: (a, b, ["trung2188_" + ca]) for t, a, b, ca in [  
     ("tra_chuoi", 'raise SystemExit(f"ĐỎ: tên ca ' + "đăng ký", 'return (f"ĐỎ: tên ca đăng ký', "ham")]})
 MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2188_")}
 # --- hết #2188 -----------------------------------------------------------------------------------------------------------------
+
+# --- #2181: ca vắng trong kết quả đột biến, và `BoQua` không có OSError --------------------------------------------------------
+class Chot2181(AssertionError):
+    """Khẳng định của ca `cham2181_*`. Mọi ngoại lệ khác là lỗi giàn: thành `CliSapDo`, tức tín dụng giả."""
+
+
+def _doi2181(co, mong, nhan):
+    if co != mong:
+        raise Chot2181(f"{nhan}: ra {str(co)[:700]} — đòi {str(mong)[:700]}")
+
+
+def _ca2181(fn):
+    def ca(c):
+        try:
+            fn(c)
+        except (Chot2181, CliSapDo):
+            raise
+        except Exception as ex:
+            raise CliSapDo(f"giàn cham2181: {type(ex).__name__}: {ex}") from ex
+    return ca
+
+
+def _nem2181(ex, tu=None, ngam=None):
+    """Thân ca ném `ex`: có `from tu` khi `tu` khác None, hay ném trong khối except của `ngam`."""
+    def ca(_):
+        if tu is not None:
+            raise ex from tu
+        if ngam is None:
+            raise ex
+        try:
+            raise ngam
+        except type(ngam):
+            raise ex
+    return ca
+
+
+def case_cham2181_boqua(c: Ctx):
+    """`BoQua` do thân ca ném: chỉ nguyên nhân khai bằng `from` một OSError mới là bỏ qua; còn lại là tín dụng giả, ở mọi họ tên ca."""
+    global CASES
+    from unittest import mock
+
+    class Con(BoQua):
+        pass
+
+    def tat(_):
+        raise BoQua("x") from None
+    def sap():
+        ex = OSError("nền")
+        ex.__context__ = CliSapDo("sập")
+        return ex
+    if not isinstance(sap().__context__, CliSapDo):
+        raise CliSapDo("giàn cham2181: nguyên nhân mẫu mất lần sập bên dưới")
+    KHONG, SAP = "BỎ QUA không có OSError đo được: x", "BoQua: x"
+    R, A, O = RuntimeError, AssertionError, OSError   # mỗi hàng: cách dựng thân ca, lớp và (nguyên nhân, ngữ cảnh) của thứ nó ném, lý do phải ghi (None = bỏ qua thật)
+    bang = [(lambda: _nem2181(BoQua("x")), BoQua, None, None, KHONG), (lambda: tat, BoQua, None, None, KHONG), (lambda: _nem2181(Con("x")), Con, None, None, KHONG),
+            (lambda: _nem2181(BoQua("x"), R("r")), BoQua, R, None, KHONG), (lambda: _nem2181(BoQua("x"), A("a")), BoQua, A, None, KHONG),
+            (lambda: _nem2181(BoQua("x"), ngam=R("r")), BoQua, None, R, KHONG), (lambda: _nem2181(BoQua("x"), ngam=O("o")), BoQua, None, O, KHONG),
+            (lambda: _nem2181(BoQua("x"), CliSapDo("s")), BoQua, CliSapDo, None, SAP), (lambda: _nem2181(BoQua("x"), sap()), BoQua, O, None, SAP),
+            *((lambda e=e: _nem2181(BoQua("x"), e("o")), BoQua, e, None, None) for e in (O, PermissionError, FileNotFoundError))]
+    for i, (dung, *khai, _) in enumerate(bang):   # thân ca không ném đúng thứ đã khai là lỗi giàn, không phải lỗi của `chay_suite`
+        try:
+            co = dung()(None)
+        except Exception as ex:
+            co = [type(ex), *(None if x is None else type(x) for x in (ex.__cause__, ex.__context__))] if str(ex) == "x" else ex
+        if co != khai:
+            raise CliSapDo(f"giàn cham2181: kiểu ném {i} ra {co!r}, khai {[x and x.__name__ for x in khai]}")
+    ho = ("thuong", "cong_b4_x", "cong_d2b_x", "cong_c_k4v_x", "sr1985_x", "wp1174_x", "ds1899_x", "r1187_x", *sorted(WINDOWS_ONLY))
+    _doi2181(WINDOWS_ONLY, {"luong_canonical_chay_that"}, "tên ca được bỏ qua mà không cần OSError")
+    goc = CASES
+    try:
+        for i, (dung, *_, mong) in enumerate(bang):
+            for he in ("Linux", "Windows"):
+                for loc in (None, set(ho)):
+                    CASES = [(t, dung()) for t in ho]
+                    with mock.patch.object(platform, "system", lambda he=he: he):
+                        ket = chay_suite(c.script, c.tmp / f"b{i}", loc)
+                    for t in ho:
+                        co = (_phan_loai_giet(ket[t]), str(ket[t]))
+                        if co[1] not in ("None", "x", KHONG, SAP, "chỉ đo lệnh pwsh trên Windows"):
+                            raise CliSapDo(f"giàn cham2181: ca {t} ra kết cục ngoài dự kiến: {co}")
+                        doi = (("BO_QUA", "chỉ đo lệnh pwsh trên Windows") if t in WINDOWS_ONLY and he != "Windows"   # `chay_suite` tự ghi, thân ca không chạy
+                               else ("BO_QUA", "x") if mong is None else ("TIN_DUNG_GIA", mong))
+                        _doi2181(co, doi, f"kiểu ném {i}, ca {t}, nền {he}, lọc {loc is not None}")
+    finally:
+        CASES = goc
+
+
+def _mong2181(ten_mut, dich, doi_chung, ket):
+    """Bản tính riêng của `cham_dot_bien`, viết theo TỪNG ca: (các dòng báo, số lỗi)."""
+    nhom = {k: [] for k in ("vang", "song", "gia", "oan", "bo_qua")}
+    for t in dich:
+        if t not in ket:
+            nhom["vang"].append(t)
+        elif ket[t] is None:
+            nhom["song"].append(t)
+        elif type(ket[t]) in (_TinDungGia, CliSapDo):
+            nhom["gia"].append(t)
+        elif type(ket[t]) is BoQua:
+            nhom["bo_qua"].append(t)
+    for t in doi_chung:
+        if t not in ket:
+            nhom["vang"].append(t)
+        elif ket[t] is not None:
+            nhom["oan"].append(t)
+    nhom["vang"].sort()
+    mau = {"vang": "ca đích hay đối chứng KHÔNG CÓ trong kết quả: {}", "song": "ca {} VẪN XANH ⇒ ca đó không đo gì",
+           "gia": "ca {} là TÍN DỤNG GIẢ, không phải giết: " + str([str(ket[t]) for t in nhom["gia"]]).replace("{", "{{").replace("}", "}}"),
+           "oan": "giết cả ĐỐI CHỨNG KHÁC HỌ {} ⇒ đột biến không nhắm đúng tầng nó khai"}
+    dong = [f"  ĐỎ  đột biến {ten_mut}: " + mau[k].format(nhom[k]) for k in mau if nhom[k]]
+    if nhom["bo_qua"]:
+        dong.append(f"  BỎ QUA  đột biến {ten_mut}: ca {nhom['bo_qua']} không được tính là đã giết")
+    loi = sum(len(v) for k, v in nhom.items() if k != "bo_qua" or ten_mut.startswith("m1174_"))
+    return dong or [f"  ok  {ten_mut} → giết {len(dich)} ca đích · {len(doi_chung)} đối chứng khác họ còn sống"], loi
+
+
+def case_cham2181_cham(c: Ctx):
+    """`cham_dot_bien` trên mọi tổ hợp của bảy trạng thái (tới hai đích hai đối chứng, và ba đích), của ba trạng thái (tới ba và ba)."""
+    import itertools
+    VANG, suite = object(), _toi2181(_phan_loai_giet=lambda v: "GIET")   # bộ phân hạng của module đột biến có hỏng cũng không được tin
+    het = (VANG, None, "Chot: x", _TinDungGia("vì {sao}"), CliSapDo("sập"), BoQua("o"), AssertionError("x"))
+    gon = (VANG, None, "Chot: x")
+    for so_dich, so_dc, tt in [(d, k, het) for d in (1, 2) for k in (0, 1, 2)] + [(3, 0, het), (1, 3, gon), (2, 3, gon), (3, 1, gon), (3, 2, gon), (3, 3, gon)]:
+        dich, dc = [f"d{9 - i}" for i in range(so_dich)], tuple(f"c{9 - i}" for i in range(so_dc))   # tên ngược thứ tự chữ cái
+        for gia_tri in itertools.product(tt, repeat=so_dich + so_dc):
+            ket = {t: v for t, v in zip((*dich, *dc), gia_tri) if v is not VANG}
+            for ten_mut in ("dot", "m1174_dot", "r1187_dot"):
+                _doi2181(cham_dot_bien(ten_mut, dich, dc, ket, suite), _mong2181(ten_mut, dich, dc, ket),
+                         f"{ten_mut} đích {dich} đối chứng {dc} kết quả {ket}")
+
+
+def _toi2181(**doi):
+    """Module này dưới dạng một đối tượng; bản đột biến của harness không nằm trong `sys.modules`."""
+    import types
+    return types.SimpleNamespace(**{**globals(), **doi})
+
+
+def _so2181(xanh, do, dau=None):
+    """Sổ gồm toàn ca giả: `xanh` không làm gì, `do` ném `Chot2181` (chỉ khi `dau` có trong sản phẩm được giao, nếu có khai `dau`)."""
+    def do_(c):
+        if dau is None or dau in c.script.read_text(encoding="utf-8"):
+            raise Chot2181("đỏ có chủ đích")
+    return [*((t, lambda _: None) for t in xanh), *((t, do_) for t in do)]
+
+
+def case_cham2181_dau_cuoi(c: Ctx):
+    """`_legacy_main` thật, một lượt gồm đột biến của tệp này lẫn của sản phẩm: ca đích hay đối chứng mất khỏi sổ mà lượt đột biến nạp.
+    Mọi ca bên trong là ca giả. Dòng nào không phải `ok` hay ca vắng thì tính là lỗi giàn, không phải `Chot2181`."""
+    import contextlib, io
+    from unittest import mock
+    dich, dc = "dich_2181", DOI_CHUNG_DOCTRINE
+    cuoi = '\nif __name__ == "__main__":\n    sys.exit(' + "main())\n"
+    khong_dc = ("def _doi_chung_khac_ho(phai_chet) -> " + "tuple:\n", "def _doi_chung_khac_ho(phai_chet) -> tuple:\n    return ()\n")
+    r1187, m1174 = tuple(_controls1187("r1187_x", [dich])), tuple(_controls1174("m1174_x", [dich]))
+    _doi2181([len(set(x)) for x in (dc, DOI_CHUNG_MAY_TRANG_THAI, DOI_CHUNG_KHONG_CLI, r1187, m1174)], [3, 3, 3, 5, 2], "số đối chứng của từng họ đột biến")
+    sp_tim, sp_thay, _ = MUTANTS["bien_nhan_sha256_khong_nhan_40_la_oid_day_du"]
+    kho = CANONICAL.read_text(encoding="utf-8")
+    if kho.count(sp_tim) != 1 or sp_thay in kho:
+        raise CliSapDo("giàn cham2181: đột biến sản phẩm mượn không còn khớp đúng một chỗ")
+    sp, them = "bien_nhan_", {"r1187_x": r1187, "m1174_x": m1174}
+    bang = {"t2181_lanh": ([dich], []), "t2181_tu_khai_khong_doi_chung": ([dich], []), "t2181_mat_mot_doi_chung": ([dich], [dc[1]]),   # tên: (ca đích, ca phải bị nêu là vắng)
+            "t2181_mat_het": ([dich], [dich, *dc]), "t2181_mat_mot_trong_hai_dich": ([dich, "dich_hai"], ["dich_hai"]),
+            "r1187_x": ([dich], r1187), "m1174_x": ([dich], m1174), sp + "lanh": ([dich], []), sp + "thieu_dich": ([dich, "ca_khong_dang_ky"], ["ca_khong_dang_ky"])}
+    mut, mong = {}, []
+    for k, (d, v) in bang.items():
+        doi_chung = (*dc, *them.get(k, ()))
+        so = [[t for t in ds if t not in v] for ds in (doi_chung, d)]
+        sua = [(cuoi, f"\nCASES = _so2181(*{so!r})\n" + cuoi), *([khong_dc] if "tu_khai" in k else [])]
+        mut[k] = (sp_tim, sp_thay, d) if k.startswith(sp) else (*zip(*sua), d)
+        mong.append(f"  ĐỎ  đột biến {k}: ca đích hay đối chứng KHÔNG CÓ trong kết quả: {sorted(v)}" if v else
+                    f"  ok  {k} → giết {len(d)} ca đích · {len(doi_chung)} đối chứng khác họ còn sống")
+    gia = dict(CASES=_so2181([*dc, "nen_gia"], [dich], sp_thay), MUTANTS=mut, MUTANTS_NHAM_TEST=frozenset(k for k in bang if not k.startswith(sp)),
+               LOP_LACH=[], LOP_BAT_OAN=[], ANH_XA_LOP_BAT_OAN={}, _WP1174_MAIN_REQUIRED=set())
+    ra, them_ten = io.StringIO(), __name__ not in sys.modules
+    try:
+        with mock.patch.dict(globals(), gia), contextlib.redirect_stdout(ra):
+            if them_ten:
+                sys.modules[__name__] = _toi2181()
+            rc = _legacy_main()
+            so_loi = globals()["_WP1174_LEGACY_FAILURE_COUNT"]
+    finally:
+        if them_ten:
+            sys.modules.pop(__name__, None)
+    ra = ra.getvalue().splitlines()
+    dong = [d for d in ra if any(f" {k}" in d for k in bang)]
+    nen = "nền: 5/5 đạt · BỎ QUA: 0"
+    la = [d for d in ra if (d.startswith("nền: ") and d != nen) or ((d in dong or d.startswith("  ĐỎ  ")) and not d.startswith("  ok  ")
+                                                                      and ("KHÔNG CÓ trong kết quả" not in d or "_lanh: " in d))]
+    if la or nen not in ra:   # nêu dòng lạ đầu tiên, để mỗi kiểu hỏng giàn ra một lý do riêng
+        raise CliSapDo(f"giàn cham2181: dòng ngoài dự kiến: {(la or ['không có dòng nền'])[0].strip()}")
+    _doi2181((rc, so_loi, dong), (1, sum(len(v) for _, v in bang.values()), mong), "một lượt đủ hai loại đột biến")
+
+
+def case_cham2181_root_khong_tha(c: Ctx):
+    """Ca `bien_nhan_sha256_root_xuong_dong_dem_MOT` chỉ được ĐẠT, hay bỏ qua vì một OSError có thật. Nó hỏng vì lý do khác thì đó
+    không phải khẳng định của ca này."""
+    ten = "bien_nhan_sha256_root_xuong_dong_dem_MOT"
+    v = chay_suite(c.script, c.tmp / "kt", {ten})[ten]
+    if type(v) is _TinDungGia and v.startswith("BỎ QUA không có OSError"):
+        raise Chot2181(f"{ten} tự tha: {v}")
+    if _phan_loai_giet(v) not in ("SONG", "BO_QUA"):
+        raise CliSapDo(f"ca lồng hỏng vì lý do khác: {v!r}")
+
+
+def case_cham2181_khoa(c: Ctx):
+    """Khoá nguyên văn mười lăm hàm quyết định một đột biến được tính là gì: không bộ thử nào liệt kê hết mọi điều kiện có thể thêm vào."""
+    import ast
+    nguon = Path(__file__).read_text(encoding="utf-8")
+    cay = ast.parse(nguon)
+    nut = list(ast.walk(cay))
+    BAM = {"chay_suite": "a243cdddac3f3316f706f4e25e09a7b5d44b94690f64100e892bfdd207de6fa3", "_chay_mot_luot": "a073e377f56200fbff6d2ea1f769197b676f6b980d858ba89743a727bb53905c",
+           "_gd_kep": "17efb666dc36f5ba6a2e5c29edf0628a3e1b1b290f347166a67eaebdd5a96d0c", "_phan_loai_giet": "6cfad3a8b5f29b24ec3b9a3b7b80a8062f0f6fd0b7be9fd3b68d27a5aefef752",
+           "cham_dot_bien": "d8e71610189cf57787acef9978abef3a30c268b1cd2e8c81f732922cf7355851", "_legacy_main": "15e0f67bba43e86d52ea232f22acca40577f63bd02463ceb776adde80fa6aeaf",
+           "_co_sap_do": "27a757a93fb6acf3bf81ecdbc5870f7d73277a48351981fc67827321c4334fc0", "_gd_ban_sp": "def1940c674187ea404c2858888627a9ff2b62e7dda57692873ce1f30de49140",
+           "_GdGiu": "c1bdf7f6dc1685883aac1f759231d55d300322faeb76d0defc72c6c09805904b", "_gd_nap_goc": "3166d12799d26b3aae5852870650cea5696b5406d9b885a7fefccc654f4bc785",
+           "_gd_ban_test": "6c5f6c24997843f3259010b35a7e15d339d51c89184eabe397c87286656ad7b4", "_gd_doi": "ec41f4216fa4f8fb4796b6bf98b8b8ce630e90f9732774a9b0ea5c8befba8140",
+           "_gd_tiem": "f2ddec5aa0af633fadc02029f766fbd2a8e1b9a3c21841d356751020ecad51bd", "_gd_kep_mgm": "eb10c14c3ef60710d78865c460b2489ea30d2c827a0fbbd8fa9a4e78b427904c",
+           "_gd_kep_canh": "abeb0669a318f929095318866def381c067af8c6b7c961715dcd233183e0a7c4"}
+    ham = [n for n in nut if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name in BAM]
+    gan = [n.lineno for n in nut if (isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)) and n.id in BAM)
+           or (isinstance(n, ast.alias) and (n.asname or n.name) in BAM)]
+    _doi2181((sorted(n.name for n in ham), [n.name for n in ham if n not in cay.body or n.decorator_list], gan), (sorted(BAM), [], []),
+             "mỗi hàm khoá phải có đúng một định nghĩa ở mức module, không decorator, không bị gán lại")
+    _doi2181({n.name: hashlib.sha256(ast.get_source_segment(nguon, n).encode()).hexdigest() for n in ham}, BAM, "hàm khoá đã đổi; soát rằng ca "
+             "vắng vẫn đỏ và nêu tên, `BoQua` không có OSError vẫn là tín dụng giả, đối chứng vẫn lấy từ harness gốc, rồi mới sửa băm này")
+
+
+CASES += [(k[5:], _ca2181(f)) for k, f in list(globals().items()) if k.startswith("case_cham2181_")]
+MUTANTS.update({"t2181_" + t: (a, b, ["cham2181_" + ca]) for t, a, b, ca in [   # mỏ neo ghép bằng dấu cộng để không tự khớp
+    ("boqua_ve_str", "else _TinDungGia" + '(f"BỎ QUA không có', 'else str(f"BỎ QUA không có', "boqua"),
+    ("boqua_chi_ds", "else _TinDungGia" + '(f"BỎ QUA không có', 'else (_TinDungGia if ten.startswith("ds1899_") else str)(f"BỎ QUA không có', "boqua"),
+    ("boqua_moi_nguon", "ex if isinstance(ex.__cause__, " + "OSError) else", "ex if ex.__cause__ else", "boqua"),
+    ("boqua_ngu_canh", "ex if isinstance(ex.__cause__, " + "OSError) else", "ex if isinstance(ex.__cause__ or ex.__context__, OSError) else", "boqua"),
+    ("vang_bo_dich", "vang = sorted({*phai_chet, " + "*doi_chung}", "vang = sorted({*doi_chung}", "cham"),
+    ("vang_bo_doi_chung", "vang = sorted({*phai_chet, " + "*doi_chung}", "vang = sorted({*phai_chet}", "cham"),
+    ("vang_chi_m1174", "    if " + "vang:\n", '    if vang and ten_mut.startswith("m1174_"):\n', "cham"),
+    ("vang_khong_dem", "return dong, len(vang) " + "+ len(song)", "return dong, len(song)", "cham"),
+    ("vang_cat_danh_sach", "trong kết quả: " + "{vang}", "trong kết quả: {vang[:2]}", "cham"),
+    ("gia_khong_dem", " + len(gia) " + "+ len(oan)", " + len(oan)", "cham"),
+    ("doi_chung_tu_dot_bien", "            doi_chung = _doi_chung" + "_khac_ho(phai_chet)", "            doi_chung = suite._doi_chung_khac_ho(phai_chet)", "dau_cuoi"),
+    ("bo_so_loi", "            that_bai_tong " + "+= loi\n", "            that_bai_tong += loi if not dot_bien_test else 0\n", "dau_cuoi"),
+    ("bo_dong_bao", "            print(*dong, " + 'sep="\\n")\n', "", "dau_cuoi"),
+    ("phan_hang_tu_dot_bien", "    hang = type(_phan_loai_giet)(" + "_phan_loai_giet.__code__, vars(suite))", "    hang = suite._phan_loai_giet", "cham"),
+    ("vang_nhieu_dich", "    if " + "vang:\n", "    if vang and (len(phai_chet) < 3 or not doi_chung):\n", "cham"),
+    ("khoa_dieu_kien_hiem", "    if " + "vang:\n", '    if vang and os.environ.get("TERM") != "x2181":\n', "khoa"),
+    ("khoa_gan_lai", "\ndef _legacy_main" + "() -> int:\n", "\n_phan_loai_giet = _phan_loai_giet\n\n\ndef _legacy_main() -> int:\n", "khoa")]})
+MUTANTS_NHAM_TEST = MUTANTS_NHAM_TEST | {k for k in MUTANTS if k.startswith("t2181_")}
+# --- hết #2181 -----------------------------------------------------------------------------------------------------------------
+
+# --- #2192 (wp2192 r1): lặp `--chu-kho-comment` ở `kiem-merge` và `kiem-dong-wp` -----------------------------------------------
+def _controls2192(name, targets):
+    if not name.startswith("m2192_"):
+        return ()
+    pairs = {
+        "m2192_km_bo_append": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_mdw_bo_append": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_chi_doc_dau": ("wp2192_mot_comment_tuong_thich",),
+        "m2192_chi_kiem_tac_gia_dau": ("wp2192_km_ba_comment_ket_hop",),
+        "m2192_bo_qua_comment_sai_tac_gia": ("wp2192_km_ba_comment_ket_hop",),
+        "m2192_mien_cong_ghi_de_mau_thuan": ("wp2192_km_hai_comment_tach_mien",),
+        "m2192_mien_cong_chan_ca_luy_dang": ("wp2192_km_hai_comment_tach_mien",),
+        "m2192_mien_p3_khu_trung": ("wp2192_km_ba_comment_ket_hop",),
+    }
+    return tuple(t for t in pairs.get(name, ()) if t not in targets)
+
+
+def _p2192_err(e_bytes: bytes):
+    txt = e_bytes.decode("utf-8", errors="replace").replace("\r\n", "\n")
+    thieu, mien, mien_thua, sai = set(), set(), set(), False
+    for ln in txt.splitlines():
+        if ln == "  THIẾU  MIỄN: dòng mien_cong sai cú pháp":
+            sai = True
+            continue
+        if (m := re.match(r"^  THIẾU  ([A-Z][0-9]+[a-z]?)(?:[\s:]|$)", ln)):
+            thieu.add(m.group(1))
+        elif (m := re.match(r"^  MIỄN  ([A-Z][0-9]+[a-z]?)(?:[\s:]|$)", ln)):
+            mien.add(m.group(1))
+        elif (m := re.match(r"^  MIỄN-THỪA  ([A-Z][0-9]+[a-z]?)$", ln)):
+            mien_thua.add(m.group(1))
+    return thieu, mien, mien_thua, sai, txt
+
+
+def _p2192_assert(res, rc_doi, thieu_doi, mien_doi, thua_doi=None, sai_doi=False, khong_do=False):
+    rc, o, e = res
+    if _co_banner(o) or _co_banner(e):
+        raise CliSapDo(f"wp2192 SẬP: rc={rc}; err={_txt(e)[-300:]!r}")
+    thieu, mien, thua, sai, txt = _p2192_err(e)
+    thua_doi = set() if thua_doi is None else set(thua_doi)
+    if rc != rc_doi or thieu != set(thieu_doi) or mien != set(mien_doi) or thua != thua_doi or sai is not sai_doi:
+        raise AssertionError(f"wp2192 lệch: got rc={rc} T={sorted(thieu)} M={sorted(mien)} MT={sorted(thua)} sai={sai}; "
+                             f"want rc={rc_doi} T={sorted(thieu_doi)} M={sorted(mien_doi)} MT={sorted(thua_doi)} sai={sai_doi}; err={txt[-400:]!r}")
+    if khong_do and "KHÔNG ĐO ĐƯỢC:" not in txt:
+        raise AssertionError(f"wp2192 thiếu KHÔNG ĐO ĐƯỢC: err={txt[-300:]!r}")
+    if "Traceback" in txt:
+        raise AssertionError(f"wp2192 có Traceback: err={txt[-300:]!r}")
+
+
+def _p2192_km(c: Ctx, cmts, them=None, extra_doi=None):
+    def doi(x, w, h):
+        if extra_doi:
+            extra_doi(x, w, h)
+        if not h:
+            return
+        x["cmt"] = None
+        ps = []
+        for i, item in enumerate(cmts):
+            if isinstance(item, tuple) and item[0] == "__RAW__":
+                p = Path(w).parent / f"wp2192_c_{i}.json"
+                p.write_text(item[1], encoding="utf-8", newline="\n")
+                ps.append(str(p))
+            elif isinstance(item, tuple) and item[0] == "__MISSING__":
+                ps.append(str(Path(w).parent / f"wp2192_missing_{i}.json"))
+            elif isinstance(item, tuple) and item[0] == "__EMPTY__":
+                ps.append("")
+            else:
+                login, body = item
+                p = Path(w).parent / f"wp2192_c_{i}.json"
+                b = body.replace("<H>", h).replace("<H7>", h[:7]).replace("--", "\u2014")
+                p.write_text(json.dumps({"user": {"login": login}, "body": b}), encoding="utf-8", newline="\n")
+                ps.append(str(p))
+        def chay(script, args, sd, env):
+            a2 = list(args)
+            for p in ps:
+                a2.extend(["--chu-kho-comment", p])
+            return run(script, a2, sd, {"PACKET_LOOP_CAM_DOC_CONG_TAC": "1", **(env or {})})
+        x["chay"] = chay
+    return _c1106(c, them=them, doi=doi)
+
+
+def _p2192_mdw(c: Ctx, cmts, do=None):
+    import yaml
+    x = _d1106_kho(c)
+    m = x["bb"]["merge_commit"]
+    bb, ls = json.loads(json.dumps(x["bb"])), dict(x["ls"])
+    if do:
+        do(bb, ls)
+    (x["goc"] / "bb.yaml").write_text(yaml.safe_dump(bb, allow_unicode=True), encoding="utf-8", newline="\n")
+    (x["goc"] / "ls.yaml").write_text(yaml.safe_dump(ls), encoding="utf-8", newline="\n")
+    args = ["kiem-dong-wp", "--root", x["w"], "--bien-ban", x["goc"] / "bb.yaml", "--lease", x["goc"] / "ls.yaml"]
+    for i, item in enumerate(cmts):
+        if isinstance(item, tuple) and item[0] == "__RAW__":
+            p = x["goc"] / f"wp2192_c_{i}.json"
+            p.write_text(item[1], encoding="utf-8", newline="\n")
+            args.extend(["--chu-kho-comment", p])
+        elif isinstance(item, tuple) and item[0] == "__MISSING__":
+            args.extend(["--chu-kho-comment", x["goc"] / f"wp2192_missing_{i}.json"])
+        else:
+            login, body = item
+            p = x["goc"] / f"wp2192_c_{i}.json"
+            b = body.replace("<M>", m).replace("<M7>", m[:7]).replace("--", "\u2014")
+            p.write_text(json.dumps({"user": {"login": login}, "body": b}), encoding="utf-8", newline="\n")
+            args.extend(["--chu-kho-comment", p])
+    return run(c.script, args, c.sd())
+
+
+def _p2192_d2(bb, ls):
+    bb["ci_master"]["conclusion"] = "failure"
+
+
+def _p2192_d2_d2b(bb, ls):
+    _p2192_d2(bb, ls)
+    bb["gate_output_nguon"] = {"oid": "0" * 40, "tep": "missing.txt"}
+
+
+def _p2192_d2_d2b_d4(bb, ls):
+    _p2192_d2_d2b(bb, ls)
+    ls["lease_until"] = "2099-01-01T00:00:00Z"
+
+
+def case_wp2192_mot_comment_tuong_thich(c: Ctx):
+    spec = importlib.util.spec_from_file_location("_wp2192_pl", c.script)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    p = c.tmp / "wp2192_single.json"
+    p.write_text(json.dumps({"user": {"login": "ducthangho"}, "body": "a\n b \n"}), encoding="utf-8", newline="\n")
+    if mod._dong_chu_kho(str(p)) != ["a", "b"] or mod._dong_chu_kho(p) != ["a", "b"] or mod._dong_chu_kho("") != []:
+        raise AssertionError("wp2192: _dong_chu_kho không tương thích đường dẫn đơn")
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok")], them=_DEV), 0, set(), {"K6"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok")], do=_p2192_d2), 0, set(), {"D2"})
+
+
+def case_wp2192_km_hai_comment_tach_mien(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["runs"], x["ddr"] = [], None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6,K7 -- ly do 1"), ("ducthangho", "mien_cong: <H> K2,K2b -- ly do 2")],
+                            them=_DEV, extra_doi=red), 0, set(), {"K2", "K2b", "K6", "K7"})
+
+
+def case_wp2192_km_ba_comment_ket_hop(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["p3off"], x["runs"], x["ddr"] = ["p1"], [], None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_p3: <H> p1"), ("ducthangho", "windows: <H> mien"),
+                                ("ducthangho", "full_mutant_audit: <H> mien\nmien_cong: <H> K2,K2b -- ly do")],
+                            them=_DEV, extra_doi=red), 0, set(), {"K2", "K2b"})
+
+
+def case_wp2192_mdw_hai_va_ba_comment_tach_d2_d2b(c: Ctx):
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1")], do=_p2192_d2_d2b), 12, {"D2b"}, {"D2"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1"), ("ducthangho", "mien_cong: <M> D2b -- ly do 2")],
+                             do=_p2192_d2_d2b), 0, set(), {"D2", "D2b"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do 1"), ("ducthangho", "mien_cong: <M> D2b -- ly do 2"),
+                                 ("ducthangho", "mien_cong: <M> D4 -- ly do 3")], do=_p2192_d2_d2b_d4), 0, set(), {"D2", "D2b", "D4"})
+
+
+def case_wp2192_sai_tac_gia_ba_vi_tri(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["ddr"] = None
+    ok1, ok2, bad = ("ducthangho", "mien_cong: <H> K6 -- ok"), ("ducthangho", "mien_cong: <H> K7 -- ok"), ("nguoi-la", "mien_cong: <H> K2b -- x")
+    for perm in ([bad, ok1, ok2], [ok1, bad, ok2], [ok1, ok2, bad]):
+        _p2192_assert(_p2192_km(c, perm, them=_DEV, extra_doi=red), 12, {"K5", "K6", "K7"}, set())
+    d1, d2, db = ("ducthangho", "mien_cong: <M> D2 -- ok"), ("ducthangho", "mien_cong: <M> D2b -- ok"), ("nguoi-la", "mien_cong: <M> D4 -- x")
+    for perm in ([db, d1, d2], [d1, db, d2], [d1, d2, db]):
+        _p2192_assert(_p2192_mdw(c, perm, do=_p2192_d2_d2b), 12, {"D2", "D2b"}, set())
+
+
+def case_wp2192_sha_rut_gon_o_comment_sau(c: Ctx):
+    def red7(x, w, h):
+        if h:
+            x["ddr"] = None
+    def red5(x, w, h):
+        if h:
+            x["p3off"] = ["p1"]
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("ducthangho", "mien_cong: <H7> K7 -- ok")],
+                            them=_DEV, extra_doi=red7), 12, {"K6", "K7"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("ducthangho", "mien_cong: <M7> D2b -- ok")],
+                             do=_p2192_d2_d2b), 12, {"D2", "D2b"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> mien"), ("ducthangho", "full_mutant_audit: <H7> mien")],
+                            them=_DEV, extra_doi=red7), 12, {"K7"}, set())
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> mien"), ("ducthangho", "mien_p3: <H7> p1")],
+                            them=_DEV, extra_doi=red5), 12, {"K5"}, set())
+
+
+def case_wp2192_json_hong_o_comment_sau(c: Ctx):
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("__RAW__", "{bad")], them=_DEV), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ok"), ("__MISSING__", "")], them=_DEV), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("__RAW__", "{bad")], do=_p2192_d2_d2b), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ok"), ("__MISSING__", "")], do=_p2192_d2_d2b), 12, set(), set(), khong_do=True)
+    _p2192_assert(_p2192_km(c, [("__EMPTY__", "")], them=_DEV), 12, {"K5", "K6"}, set())
+
+
+def case_wp2192_mot_comment_mau_thuan(c: Ctx):
+    def red(x, w, h):
+        if h:
+            x["ddr"] = None
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A\nmien_cong: <H> K6 -- ly do B")],
+                            them=_DEV, extra_doi=red), 12, {"K6", "K7"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6,K7 -- ly do A\nmien_cong: <H> K6 -- ly do B")],
+                            them=_DEV, extra_doi=red), 12, {"K6", "K7"}, set(), sai_doi=True)
+
+
+def case_wp2192_mien_cong_mau_thuan_va_luy_dang(c: Ctx):
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A"), ("ducthangho", "mien_cong: <H> K6 -- ly do B")],
+                            them=_DEV), 12, {"K6"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do A"), ("ducthangho", "mien_cong: <M> D2 -- ly do B")],
+                             do=_p2192_d2), 12, {"D2"}, set(), sai_doi=True)
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_cong: <H> K6 -- ly do A"), ("ducthangho", "mien_cong: <H> K6 --   ly do A  ")],
+                            them=_DEV), 0, set(), {"K6"})
+    _p2192_assert(_p2192_mdw(c, [("ducthangho", "mien_cong: <M> D2 -- ly do A"), ("ducthangho", "mien_cong: <M> D2 --   ly do A  ")],
+                             do=_p2192_d2), 0, set(), {"D2"})
+
+
+def case_wp2192_mien_p3_khong_khu_trung_va_k6_mau_thuan(c: Ctx):
+    def red5(x, w, h):
+        if h:
+            x["p3off"] = ["p1"]
+    _p2192_assert(_p2192_km(c, [("ducthangho", "mien_p3: <H> p1"), ("ducthangho", "mien_p3: <H> p1")], extra_doi=red5), 12, {"K5"}, set())
+    _p2192_assert(_p2192_km(c, [("ducthangho", "windows: <H> required"), ("ducthangho", "windows: <H> not_required")],
+                            them={"data/x.txt": "1\n"}), 12, {"K6"}, set())
+
+
+CASES += [(k[5:], f) for k, f in list(globals().items()) if k.startswith("case_wp2192_")]
+MUTANTS.update({
+    "m2192_km_bo_append": (
+        '    q.add_argument("--chu-kho-comment", action="append", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")',
+        '    q.add_argument("--chu-kho-comment", help="readback JSON một comment của chủ kho (dòng `mien_p3:` / `windows:` / `full_mutant_audit:`)")',
+        ["wp2192_km_hai_comment_tach_mien"],
+    ),
+    "m2192_mdw_bo_append": (
+        '    q.add_argument("--chu-kho-comment", action="append", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")',
+        '    q.add_argument("--chu-kho-comment", help="#1788: readback JSON một comment của chủ kho (dòng `mien_cong: <merge_commit> D… — lý do`)")',
+        ["wp2192_mdw_hai_va_ba_comment_tach_d2_d2b"],
+    ),
+    "m2192_chi_doc_dau": (
+        "    for idx_ck, p in enumerate(ds_ck):",
+        "    for idx_ck, p in enumerate(ds_ck[:1]):",
+        ["wp2192_km_hai_comment_tach_mien", "wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_chi_kiem_tac_gia_dau": (
+        '        if not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str:',
+        '        if idx_ck == 0 and (not isinstance(d, dict) or not isinstance(d.get("user"), dict) or d["user"].get("login") != CHU_KHO or type(d.get("body")) is not str):',
+        ["wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_bo_qua_comment_sai_tac_gia": (
+        '            raise ValueError(f"comment không phải của chủ kho {CHU_KHO}")',
+        "            continue",
+        ["wp2192_sai_tac_gia_ba_vi_tri"],
+    ),
+    "m2192_mien_cong_ghi_de_mau_thuan": (
+        "                if c in mien and mien[c] != ly_do:\n                    return ({}, True)",
+        "                if False:\n                    return ({}, True)",
+        ["wp2192_mien_cong_mau_thuan_va_luy_dang", "wp2192_mot_comment_mau_thuan"],
+    ),
+    "m2192_mien_cong_chan_ca_luy_dang": (
+        "                if c in mien and mien[c] != ly_do:\n                    return ({}, True)",
+        "                if c in mien:\n                    return ({}, True)",
+        ["wp2192_mien_cong_mau_thuan_va_luy_dang"],
+    ),
+    "m2192_mien_p3_khu_trung": (
+        '        mien = [m[1] for x in _dong_chu_kho(a.chu_kho_comment) for m in [re.fullmatch(rf"mien_p3: {h} (\\S+)", x)] if m]',
+        '        mien = list(dict.fromkeys(m[1] for x in _dong_chu_kho(a.chu_kho_comment) for m in [re.fullmatch(rf"mien_p3: {h} (\\S+)", x)] if m))',
+        ["wp2192_mien_p3_khong_khu_trung_va_k6_mau_thuan"],
+    ),
+})
+# --- hết #2192 -----------------------------------------------------------------------------------------------------------------
 
 if __name__ == "__main__":
     sys.exit(main())

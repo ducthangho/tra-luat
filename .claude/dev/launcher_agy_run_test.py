@@ -41,8 +41,8 @@ def _ns(ws, rr, lenh, agent=None):
     )
 
 
-def _chay_lenh_run_gia(m, ws, rr, lenh, agent=None, ws_chot=None):
-    so_ghi, dem = {}, {"chot": 0, "phong": 0}
+def _chay_lenh_run_gia(m, ws, rr, lenh, agent=None, ws_chot=None, vet=None):   # vet: nơi ca đọc số lần khi lượt bị chặn
+    so_ghi, dem = {}, {"chot": 0, "phong": 0, "ghi": 0} if vet is None else vet
     m.chay_cac_chot = lambda a: (dem.__setitem__("chot", dem["chot"] + 1) or {
         "workspace": str(ws_chot or ws), "head": "0" * 40, "ref": "main", "deadline_utc": None, "prompt_sha256": None,
     })
@@ -52,7 +52,7 @@ def _chay_lenh_run_gia(m, ws, rr, lenh, agent=None, ws_chot=None):
         "transport_sha256": "a" * 64, "thuc_thi_duong_dan": sys.executable, "thuc_thi_ly_do": None,
     }
     m.chay_cac_probe = lambda *a, **k: ({"workspace": {"trang_thai": "DAT", "chi_tiet": "ok"}}, None)
-    m._ghi_so = lambda thu_muc, ban_ghi, khoa_ky=None: so_ghi.update(ban_ghi)
+    m._ghi_so = lambda thu_muc, ban_ghi, khoa_ky=None: (dem.__setitem__("ghi", dem["ghi"] + 1), so_ghi.update(ban_ghi))
     m._doc_so = lambda thu_muc: {}
     m._cho_cay_chet_truoc_bam = lambda *a, **k: True
     m._khoa_danh_tinh = lambda pid: "k"
@@ -249,11 +249,64 @@ def t08_resolve_theo_workspace_cua_con(nguon, td):
     _chot(rc == 0 and so.get("agy_kenh") == "sub", "t08", f"so={so}")
 
 
+def _san_ds(nguon, td):   # hai bản công cụ: của kho chứa launcher (`root`) và của workspace (`ws`)
+    m, root, ws, rr, *_ = _tao_san(nguon, td)
+    cu = []
+    for goc in (root, ws):
+        tep = goc / "ops" / "deepseek_ban_va.py"; tep.parent.mkdir(); tep.write_text("# stub\n", encoding="utf-8"); cu.append(str(tep))
+    return m, root, ws, rr, cu
+
+
+_BA_DS = ("deepseek", "api_ban_va", "machine", "deepseek")
+_BA_KHONG = ("local_process", "subprocess", "machine", "khong")
+
+
+def _bon(so): return tuple(so.get(k) for k in ("provider", "execution_surface", "transport", "agent_suy_ra"))
+
+
+def t09_goi_deepseek_ghi_dung_danh_tinh(nguon, td):
+    m, _, ws, rr, (cua_kho, cua_ws) = _san_ds(nguon, td)
+    con = ws / "con"; con.mkdir()   # ca cuối: `--workspace` là thư mục con; tiến trình con chạy ở gốc kho đã chốt (như t08)
+    for dau, ag, vao in ((["python3", "-B", "ops/deepseek_ban_va.py"], ["khong"], ws), ([sys.executable, cua_ws], None, ws),
+                         (["py", "-3", "-X", "utf8", cua_kho], None, ws), ([r"C:\Py\python.exe", cua_kho], [" khong "], ws),
+                         ([sys.executable, "ops/deepseek_ban_va.py"], None, con)):
+        lenh = [*dau, "goi", "--lease", "origin/x:ops/leases/x.yaml", "--model", "m"]
+        rc, so, dem = _cho(lambda l=lenh, a=ag, w=vao: _chay_lenh_run_gia(m, w, rr, l, agent=a, ws_chot=ws), "t09", str(lenh))
+        _chot(rc == 0 and dem["phong"] == 1 and _bon(so) == _BA_DS, "t09", f"{lenh}: rc={rc} phong={dem['phong']} {_bon(so)}")
+        _chot("agent_da_khai" in so and so["agent_da_khai"] == (ag and "khong"), "t09", f"{lenh}: agent_da_khai={so.get('agent_da_khai', 'THIEU KHOA')!r}")
+
+
+def t10_ngoai_khuon_goi_deepseek_giu_nhu_cu(nguon, td):
+    m, root, ws, rr, (cua_kho, cua_ws) = _san_ds(nguon, td)
+    la = root / "fake" / "deepseek_ban_va.py"; la.write_text("# khac\n", encoding="utf-8")
+    for lenh in ([sys.executable, cua_ws, "ap"], [sys.executable, cua_ws, "kiem"], [sys.executable, cua_ws], [sys.executable, cua_ws, "--goc", "x", "goi"],
+                 [sys.executable, str(la), "goi"], [sys.executable, "ops/khong_co.py", "goi"], [sys.executable, "-m", "ops.deepseek_ban_va", "goi"],
+                 [sys.executable], ["git", "grep", "goi", cua_kho], [cua_ws, "goi"], ["bash", "-c", "python ops/deepseek_ban_va.py goi"]):
+        rc, so, dem = _cho(lambda l=lenh: _chay_lenh_run_gia(m, ws, rr, l, agent=["khong"]), "t10", str(lenh))
+        _chot(rc == 0 and dem["phong"] == 1 and _bon(so) == _BA_KHONG, "t10", f"{lenh}: rc={rc} {_bon(so)}")
+
+
+def t11_goi_deepseek_khai_agent_khac_bi_chan(nguon, td):
+    m, _, ws, rr, (_, cua_ws) = _san_ds(nguon, td)
+    vet = {"chot": 0, "phong": 0, "ghi": 0}
+    cu = os.environ.pop("ANTHROPIC_BASE_URL", None)   # chốt #1774 cũng trả mã 2: gỡ biến để chỉ còn chốt của M3
+    try:
+        for ag in ("claude", "codex"):
+            try: _chay_lenh_run_gia(m, ws, rr, [sys.executable, cua_ws, "goi"], agent=[ag], vet=vet)
+            except Exception as e: _chot(getattr(e, "ma", None) == 2 and "luot DeepSeek" in str(e), "t11", f"{ag}: {type(e).__name__}: {e}")
+            else: raise LoiCa(f"t11/{ag}: khong bi chan")
+    finally:
+        if cu is not None: os.environ["ANTHROPIC_BASE_URL"] = cu
+    _chot(vet == {"chot": 2, "phong": 0, "ghi": 0} and not list(rr.iterdir()), "t11", f"da ghi so hoac sinh con: {vet}")
+
+
+
 CAC_CA = (
     t01_chap_nhan_khuon_chuan_va_khong_bia_model, t02_metadata_model_va_co_hop_le,
     t03_chan_agy_tran_va_duong_dan, t04_chan_agy_route_sai_khuon,
     t05_chan_tl_gemini_giu_claude, t06_python_binh_thuong_khong_chan_oan,
     t07_lenh_run_tu_choi_khong_sinh_tien_trinh, t08_resolve_theo_workspace_cua_con,
+    t09_goi_deepseek_ghi_dung_danh_tinh, t10_ngoai_khuon_goi_deepseek_giu_nhu_cu, t11_goi_deepseek_khai_agent_khac_bi_chan,
 )
 
 DOT_BIEN = (
@@ -303,6 +356,18 @@ DOT_BIEN = (
      "            ten = y", t05_chan_tl_gemini_giu_claude),
     ("sai_nguon_model_do_may", '"agy_model_nguon": "khai_bao_cli" if model_khai else "khong_co",',
      '"agy_model_nguon": "do_may" if model_khai else "khong_co",', t02_metadata_model_va_co_hop_le),
+    ("ds_bo_nhan_danh_tinh", '    elif _la_goi_deepseek(a.lenh, kq["workspace"]):', "    elif False:", t09_goi_deepseek_ghi_dung_danh_tinh),
+    ("ds_bo_goc_workspace", "for goc in (ws, Path(__file__).resolve().parents[2]):", "for goc in (Path(__file__).resolve().parents[2],):", t09_goi_deepseek_ghi_dung_danh_tinh),
+    ("ds_bo_goc_kho", "for goc in (ws, Path(__file__).resolve().parents[2]):", "for goc in (ws,):", t09_goi_deepseek_ghi_dung_danh_tinh),
+    ("ds_resolve_theo_cwd_launcher", "os.path.samefile(os.path.join(ws, ds[i]),", "os.path.samefile(ds[i],", t09_goi_deepseek_ghi_dung_danh_tinh),
+    ("ds_resolve_theo_hint_khong_theo_con", '_la_goi_deepseek(a.lenh, kq["workspace"])', "_la_goi_deepseek(a.lenh, a.workspace)", t09_goi_deepseek_ghi_dung_danh_tinh),
+    ("ds_sai_be_mat", 'execution_surface="api_ban_va"', 'execution_surface="subprocess"', t09_goi_deepseek_ghi_dung_danh_tinh),
+    ("ds_khong_ghi_agent_suy_ra", 'so_agent["agent_suy_ra"] = "deepseek"', "pass", t09_goi_deepseek_ghi_dung_danh_tinh),
+    ("ds_bo_lenh_con_goi", 'if ds[i + 1:i + 2] != ["goi"]:', "if i + 1 >= len(ds):", t10_ngoai_khuon_goi_deepseek_giu_nhu_cu),
+    ("ds_nhan_goi_o_bat_ky_dau", 'if ds[i + 1:i + 2] != ["goi"]:', 'if "goi" not in ds[i + 1:]:', t10_ngoai_khuon_goi_deepseek_giu_nhu_cu),
+    ("ds_so_theo_ten_tep", 'if os.path.samefile(os.path.join(ws, ds[i]), os.path.join(goc, "ops", "deepseek_ban_va.py")):',
+     'if os.path.basename(ds[i]) == "deepseek_ban_va.py":', t10_ngoai_khuon_goi_deepseek_giu_nhu_cu),
+    ("ds_bo_chan_agent_khac", 'if qd["agent_suy_ra"] != "khong":', "if False:", t11_goi_deepseek_khai_agent_khac_bi_chan),
 )
 
 

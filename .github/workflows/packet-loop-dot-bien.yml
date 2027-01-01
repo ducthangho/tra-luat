@@ -1,11 +1,11 @@
-name: packet-loop đột biến (hằng đêm)
+name: packet-loop đột biến (hằng tuần)
 
 # wp1343 (CI-PACKET-LOOP-NHANH r3, M3 + M7): bảng đột biến của `.claude/dev/packet_loop_test.py` và hai ca dài `CA_DAI`
 # (ghim theo tên trong `.claude/dev/packet_loop_test_manh.py`) không còn ở cổng bắt buộc `gate-packet-loop`; chạy ở đây theo
 # lịch và theo yêu cầu, KHÔNG chặn merge. Mảnh j: đột biến chỉ số k % 16 == j; riêng mảnh 0 chạy thêm `CA_DAI` (~45 phút).
 on:
   schedule:
-    - cron: "43 18 * * *"
+    - cron: "17 19 * * 6"   # 02:17 Chủ nhật giờ Việt Nam, cùng khung `ci-dot-bien-du.yml` (chủ kho 31-12-2026: "Một tuần một lần thôi")
   workflow_dispatch:
 permissions:
   contents: read

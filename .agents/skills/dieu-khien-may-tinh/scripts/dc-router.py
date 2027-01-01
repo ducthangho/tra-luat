@@ -140,7 +140,9 @@ def _is_loopback_host(hostname: str | None) -> bool:
     if h == "localhost":
         return True
     try:
-        return ipaddress.ip_address(h).is_loopback
+        ip = ipaddress.ip_address(h)
+        # An IPv4 address inside IPv6, ::ffff:127.0.0.1, is no loopback for dkmt-router and dc-mcp-server.mjs either.
+        return ip.is_loopback and getattr(ip, "ipv4_mapped", None) is None
     except ValueError:
         return False
 
@@ -1394,7 +1396,8 @@ def _open_https(
     """TLS socket to the target, via the proxy when one applies.
 
     In auto mode an unreachable proxy is skipped and rested for a while. An answer from the proxy
-    (403, 407, ...) is policy and never bypassed; manual mode never goes direct at all.
+    (403, 407, ...) is policy and never bypassed. Without `may_go_direct` (manual mode) a proxy that
+    fails is an error. Targets that need no proxy at all come here without `proxy_url`.
     """
 
     def direct() -> ssl.SSLSocket:
@@ -2010,11 +2013,34 @@ def _persist_refreshed_token_to_file(source_file: str, alias: str, new_token: st
         _release_lock(lock, code)
 
 
+SIGNER = "$s = Get-AuthenticodeSignature -LiteralPath $env:DKMT_EXE; [Console]::Write([string]$s.Status + '|'); if ($s.SignerCertificate) { [Console]::Write($s.SignerCertificate.GetNameInfo('SimpleName', $false)) }"
+
+def _not_from_microsoft(exe: str) -> str:
+    """Why devtunnel.exe may not be started, or "". The host checks the same; other systems have no such signature."""
+    if os.name != "nt": return ""
+    shell = Path(os.environ.get("SystemRoot") or r"C:\Windows") / r"System32\WindowsPowerShell\v1.0\powershell.exe"
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
+    try:
+        done = subprocess.run([str(shell), "-NoProfile", "-NonInteractive", "-Command", SIGNER], env={**env, "DKMT_EXE": exe}, timeout=20.0, stdin=subprocess.DEVNULL, capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
+    except (OSError, subprocess.TimeoutExpired) as e: return f"its signature could not be checked ({type(e).__name__})"
+    if done.returncode != 0: return f"its signature could not be checked (exit {done.returncode})"
+    said = done.stdout.decode("utf-8", "replace").rstrip("\r\n")
+    if said == "Valid|Microsoft Corporation": return ""
+    return f"it has no valid signature of Microsoft Corporation ({said[:80]})" if said.partition("|")[0] else "its signature could not be checked"
+
 def _mint_connect_token(tunnel: dict[str, str]) -> str:
     """Fresh 24h connect token from the local devtunnel CLI, if it is signed in to the owner account."""
     tid = _extract_tunnel_id_for_refresh(tunnel)
     exe = _find_devtunnel_cli() if tid else ""
     if not exe:
+        return ""
+    if why := _not_from_microsoft(exe):
+        msg, err = f"[dkmt] {exe}: {why}; it is not asked for a new token\n", sys.stderr
+        if err is not None and not getattr(err, "closed", False):
+            try: fd = err.fileno()
+            except Exception: fd = None
+            try: os.write(fd, msg.encode("utf-8", "backslashreplace")) if fd is not None else (err.write(msg), err.flush())
+            except Exception: pass
         return ""
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
     try:

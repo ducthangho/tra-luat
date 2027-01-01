@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-tu-choi-doc-than",
+  "loai": "dac_ta",
+  "luot": 5,
+  "doi_tuong": "4d14667398f058e03a0e52037a807b3d4cdebc025c570ad64e86644cc0340936",
+  "luc": "2027-01-01T05:34:47Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review dkmt-tu-choi-doc-than dac_ta luot 5",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "bang-chung-nguyen-nhan-dot-bien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "loi-khai-vuot-phep-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "bang-chung-nguyen-nhan-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên f74544b94080925c29ea763bf949691c8b24a713, dot_bien.py trùng bộ đo. Hai lần rc=1 do SIGKILL (2 rồi 37 kết luận sai), không tính các tiến trình bị dừng là GIET. Giới hạn hai lệnh Cargo đồng thời, giữ nguyên công cụ và bản vá, rc=0. Kiểm độc lập 56 log trong /dev/shm/dk/rv/6/r5paired/log, cả 49 đột biến rc=101 và GIET đúng ca, bản vá đạt 3/3 trước và sau. D3_han_truoc_phan_dau có 150 tổ hợp A2 đóng sớm. AddrInUse, lỗi biên dịch, máy gọi chậm và sai chỗ từ chối đều ra KHONG_DO_DUOC, mã đúng ra SONG."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "loi-khai-vuot-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên f74544b94080925c29ea763bf949691c8b24a713, ban-va-r3.patch dòng 39–40 đã bỏ khẳng định Windows làm mất câu trả lời. Đặc tả dòng 41–52, 159, 166–177 tách số đo khỏi giả thuyết. Chạy do_rst.py trên Linux, rc=0 mỗi bản. Với C3 trễ 5 và 50 ms, mỗi mức SO_ERROR báo Broken pipe 40/40 trên nền và 0/40 trên bản vá, mọi lần đều đọc được 401. Không đo gói RST hay WinError 10053. Đã kiểm lại băm bản vá, A7 và diff Rust +254/−17."
+    }
+  ]
+}

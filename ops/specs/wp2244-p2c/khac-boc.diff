@@ -1,5 +1,5 @@
 diff --git a/ops/don_rac_may_boc.py b/ops/don_rac_may_boc.py
-index 73610b709d9c3cac710c7161717761fc59b5ad1b..bcd8b0068c1cf66d1a2b7de05f8c45ea05b43311 100644
+index 73610b709d9c3cac710c7161717761fc59b5ad1b..d7513f37e1fabf6748361443384cf95793aa2e35 100644
 --- a/ops/don_rac_may_boc.py
 +++ b/ops/don_rac_may_boc.py
 @@ -1,9 +1,10 @@
@@ -23,27 +23,41 @@ index 73610b709d9c3cac710c7161717761fc59b5ad1b..bcd8b0068c1cf66d1a2b7de05f8c45ea
  import types
  import urllib.request
  from pathlib import Path
-@@ -183,14 +185,34 @@ def nap(tep):
+@@ -45,6 +47,28 @@ def xoa_cay(p):
+     shutil.rmtree(dai(moi), **{khoa: _go_chi_doc})
+ 
+ 
++class Giu(Exception):
++    """Chốt của script này thấy lý do giữ: (mã, ghi chú)."""
++
++
++def ben_trong(cay):
++    """Đường tới tên đầu tiên trong `cay` là kho git khác, phần sót, hay không đọc được. Không đi qua liên kết và junction: gỡ `cay` không gỡ đích của chúng."""
++    goc = dai(cay)
++    cho = [goc]
++    while cho:
++        duong = thu = cho.pop()
++        try:
++            for x in list(os.scandir(thu)):
++                duong, ten = x.path, x.name.lower()
++                if ten.startswith(DAU) or ten == ".git" and thu != goc:
++                    return os.path.relpath(duong, goc)
++                s = x.stat(follow_symlinks=False)
++                if stat.S_ISDIR(s.st_mode) and getattr(s, "st_reparse_tag", 0) != 0xA0000003:
++                    cho.append(duong)
++        except OSError:
++            return os.path.relpath(duong, goc)
++
++
+ def nap(tep):
+     spec = importlib.util.spec_from_file_location("don_rac_goc", tep)
+     m = importlib.util.module_from_spec(spec)
+@@ -183,14 +207,51 @@ def nap(tep):
                                 for d in alt.read_text(encoding="utf-8", errors="replace").splitlines() if d.strip()}
          return kq
  
 -    def boc(ham):
 -        def chay(a, *con):
--            try:
--                mot(a, *con)
--            except (m.Dung, OSError, UnicodeError):
--                a.hong = True
--                raise
-+    def ben_trong(cay):
-+        """Tên kho git khác hay phần sót nằm trong `cay`; xoá `cay` là xoá luôn nó."""
-+        def nem(e):
-+            raise e
-+        goc = dai(cay)
-+        for thu, ds, tep in os.walk(goc, onerror=nem):
-+            for x in ds + tep:
-+                if x.lower().startswith(DAU) or x.lower() == ".git" and thu != goc:
-+                    return os.path.relpath(os.path.join(thu, x), goc)
-+
 +    def sua_bi_che(cay):
 +        """Tên các tệp theo dõi mà thay đổi của chúng có thể bị index của clone che."""
 +        def ds(*lenh, env=None):
@@ -51,21 +65,52 @@ index 73610b709d9c3cac710c7161717761fc59b5ad1b..bcd8b0068c1cf66d1a2b7de05f8c45ea
 +            if rc != 0:
 +                raise m.Dung(3, f"{cay}: git {lenh} lỗi: {e!r}")
 +            return {x for x in o.split(b"\0") if x}
++        def vang(x):
+             try:
+-                mot(a, *con)
+-            except (m.Dung, OSError, UnicodeError):
+-                a.hong = True
+-                raise
++                os.lstat(dai(cay / os.fsdecode(x)))
++            except OSError as ex:
++                return isinstance(ex, (FileNotFoundError, NotADirectoryError))   # lỗi khác: chưa chắc là vắng
 +        co = {x[2:]: x[:1] for x in ds("ls-files", "-v", "-z")}   # chữ thường: assume-unchanged; S: skip-worktree
-+        vang = {x for x, c in co.items() if c in b"Ss" and not os.path.lexists(dai(cay / os.fsdecode(x)))}   # cây chỉ lấy một phần
 +        che = {x for x, c in co.items() if c.islower() or c == b"S"} | {x.split(b"\t", 1)[1] for x in ds("ls-files", "-s", "-z") if x.startswith(b"160000 ")}   # 160000: kho con, có index riêng
 +        moi, so = ("-c", "core.fsmonitor=false", "-c", "core.sparseCheckout=false"), ("diff", "--name-only", "-z", "--no-ext-diff", "--no-renames", "HEAD")
 +        with tempfile.TemporaryDirectory(prefix="don-rac-index-") as tam:   # index dựng mới từ HEAD: không mang mốc giờ cũ
 +            env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tam, "index"))
 +            ds(*moi, "read-tree", "HEAD", env=env)
 +            che |= ds(*moi, *so, env=env) - ds(*so)
-+        return sorted(os.fsdecode(x) for x in che - vang)
++        return sorted(os.fsdecode(x) for x in che if co.get(x) not in (b"S", b"s") or not vang(x))   # cây chỉ lấy một phần thì bỏ qua
++
++    def chot_ben_trong(p):
++        trong = ben_trong(p)
++        if trong:
++            raise Giu("may.ben_trong", f"bên trong còn kho git khác, phần sót, hay mục không đọc được: {trong!r}")
  
++    chot_goc, thuong_goc = m.chot_them, m.xu_ly_thuong
++
++    def chot_them(td, p, la_worktree):   # công cụ gọi ở lượt xoá thật, sau mọi lý do giữ của nó
++        chot_goc(td, p, la_worktree)
++        chot_ben_trong(p)
++        che = sua_bi_che(p)
++        if che:
++            raise Giu("may.sua_bi_che", f"{len(che)} mục có thể có phần sửa bị index che: {che[:3]}")
++
++    def xu_ly_thuong(*con):
++        m.con_moi = lambda p: con_moi(p) or chot_ben_trong(p)   # công cụ hỏi tuổi sau khi đã xét dấu, Issue và danh sách giữ
++        try:
++            thuong_goc(*con)
++        finally:
++            m.con_moi = con_moi
++
++    m.chot_them = chot_them
++
 +    def boc(ham):
          def mot(a, bn, td, p, *con):
              if not hasattr(a, "nguon"):
                  a.nguon, a.goc_that = nguon_chung(a), {Path(x).resolve() for x in a.goc_clone or []}
-@@ -200,20 +222,22 @@ def nap(tep):
+@@ -200,22 +261,16 @@ def nap(tep):
              if any(p in n.parents for n in a.nguon):
                  bn.them("thu_muc", p, "giu", ma="may.nguon_chung", ghi_chu="kho khác đang dùng chung đối tượng")
                  return
@@ -83,20 +128,16 @@ index 73610b709d9c3cac710c7161717761fc59b5ad1b..bcd8b0068c1cf66d1a2b7de05f8c45ea
 +            if p.name.startswith(DAU):   # tên không chứng minh nội dung đã sao lưu: không tự gỡ
 +                bn.them("thu_muc", p, "giu", ma="may.phan_sot", ghi_chu="phần sót của một lần xoá dở; xem rồi tự xoá")
                  return
-+            that = len(con) > 5 and m.cay_git_dung(p)   # clone hay worktree ở lượt xoá thật (có p_goc)
-+            if that or len(con) == 1 and (p / ".don-rac.json").exists():
-+                trong = ben_trong(p)
-+                if trong:
-+                    bn.them("thu_muc", p, "giu", ma="may.ben_trong", ghi_chu=f"còn kho git khác hay phần sót bên trong: {trong}"[:300])
-+                    return
-+            if that:
-+                che = sua_bi_che(p)
-+                if che:
-+                    bn.them("thu_muc", p, "giu", ma="may.sua_bi_che", ghi_chu=f"{len(che)} mục có thể có phần sửa bị index che: {che[:3]}"[:300])
-+                    return
-             ham(a, bn, td, p, *con)
+-            ham(a, bn, td, p, *con)
 -        return chay
++            try:
++                ham(a, bn, td, p, *con)
++            except Giu as e:
++                bn.them("thu_muc", p, "giu", ma=e.args[0], ghi_chu=e.args[1][:300])
 +        return mot
  
-     m.xu_ly_git, m.xu_ly_thuong = boc(m.xu_ly_git), boc(m.xu_ly_thuong)
+-    m.xu_ly_git, m.xu_ly_thuong = boc(m.xu_ly_git), boc(m.xu_ly_thuong)
++    m.xu_ly_git, m.xu_ly_thuong = boc(m.xu_ly_git), boc(xu_ly_thuong)
      return m
+ 
+ 

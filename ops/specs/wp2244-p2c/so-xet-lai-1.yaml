@@ -1,0 +1,16 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2c"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T10:00:10Z"
+sha: "6fc881d19b416f1efbc679cce8127149a4715085"
+spec_sha256: "dac5ca43c580a093ea45495a8767d7b627995e27eb43fc4363cecc60753c7941"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 8 ca, 39 đột biến", "rc": 0, "ket_qua": "lop=ban-sao-luu-khong-phuc-hoi-du loai=dac_ta luot=1 — gốc là script bọc dò lại điều công cụ cũng dò; quyết: chạy chốt trong bước công cụ gọi ngay trước khi xoá, không dò riêng"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 8 ca, 39 đột biến", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=1 — gốc là phép duyệt rộng hơn phép gỡ; quyết: tự duyệt, không qua liên kết và junction"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 8 ca, 39 đột biến", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — gốc là chốt đứng trước bộ lọc của công cụ; quyết: đứng sau mọi lý do giữ, mục bên trong không đọc được thì giữ ứng viên"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r2: 8 ca, 39 đột biến", "rc": 0, "ket_qua": "lop=chay-kho-khong-co-bien-ghi-ro loai=dac_ta luot=1 — gốc là đưa tên thô vào biên nhận; quyết: viết tên ở dạng thoát ký tự và đo bằng tên lạ thật"}
+hoan_tac: "quay về đặc tả r1"

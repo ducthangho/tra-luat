@@ -1,0 +1,164 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dkmt-tu-choi-doc-than",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "c9b350e0a0ca601b0cfdf272e1e62b02daa20e8c7092099d27643bcb8f08c66f",
+  "luc": "2027-01-01T04:33:03Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review dkmt-tu-choi-doc-than dac_ta luot 2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "kiem-so-byte-doc-bo",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "kiem-han-doc-bo",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "kiem-nguyen-ven-phan-hoi",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "tinh-thoi-gian-giu-ket-noi",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "loi-khai-vuot-phep-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F09",
+      "class_slug": "dung-dung-ban-hostd-cho-a4",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kiem-so-byte-doc-bo",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "quy-tac-do-dai-chong-lan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "kiem-han-doc-bo",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kiem-nguyen-ven-phan-hoi",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "tinh-thoi-gian-giu-ket-noi",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "loi-khai-vuot-phep-do",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thoi-diem-va-nen-nghiem-thu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ma-e-cho-quyen-chu-kho",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dung-dung-ban-hostd-cho-a4",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "kiem-so-byte-doc-bo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S:58–68,78–99,111–124. one_read, bypass_buffer, limit_minus_one và limit_unknown đều làm A1 panic, rc=101. Chặn ở 64 KiB vẫn xanh A1/A2 và bắt 27/27 đột biến A3 (combo.log). Với max 16 MiB, khai 65.537 byte và gửi 65.536, đối chứng còn mở, bản sai EOF ở cả C1–C5 (test-cap_buffer.log). Chỉ xét chunked hoặc bỏ trần riêng khi có cả hai header cũng xanh."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "quy-tac-do-dai-chong-lan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:58–67 quy định dừng ở dòng khớp đầu tiên và tính cả byte đệm. te_and_cl làm A1 panic, rc=101. C3 có Transfer-Encoding kèm Content-Length 0 im lặng đóng ở 1.023,69 ms, chỉ Content-Length 0 đóng ở 0,09 ms (elapsed.log)."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "kiem-han-doc-bo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S:68,81–85,101–107. cl_zero, deadline_1500, wait_c5, no_eof_stop đều bị bắt, rc=101. Hạn thực 1.200 ms, hạn riêng 400 ms khi độ dài hỏng và chờ thừa 250 ms khi không khai đều xanh 2/2. Đối chứng chỉ hoãn trước connect 420 ms làm A2 đỏ dù thời gian sau trả lời khoảng 1,02 s (control_lag.log)."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "kiem-nguyen-ven-phan-hoi",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S:50,78–81,124. different_body và different_header đều làm A1 panic. Tắt riêng advertise_gzip ở C5 vẫn xanh 2/2 (c5_only.log). Đối chứng bật compression và đòi Accept-Encoding cùng Vary theo H:125–128 đạt trên bản thử và bắt bản sai, rc=101 (advert-c5_only.log)."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "tinh-thoi-gian-giu-ket-noi",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S:70 và H:460–465. Đã nhận thêm một giây nhưng tính thiếu thời gian chờ byte đầu trước khi tạo deadline mới. Một kết nối chờ 5,8 s trước dòng đầu và 5,8 s trước phần còn lại, C3 trả 401 ở 11.601,06 ms, EOF ở 12.607,80 ms thay vì tổng tối đa khoảng 11 s (elapsed.log)."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "loi-khai-vuot-phep-do",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S:33–44,126,130–145. Đo lại SO_ERROR khác 0 tại C3 với trễ 5 và 50 ms đều 40/40 trên nền, 0/40 trên bản thử, vẫn đọc được 401. Đã tách suy luận Windows. git apply --numstat xác nhận +182/−6 nhưng S:145 thiếu thời điểm ngay cạnh phép đếm theo soan-spec §2 L5, S:134 cũng thiếu mốc thử các ca đỏ."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "thoi-diem-va-nen-nghiem-thu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "S:109–117 ghi Q1 bước 1 cho A1–A3, bước 3 sau approve cho A4 và kiểm lại A5, dẫn Q3 cho ca đỏ và tách M3. Đã đối chiếu ADR-0072 Q1–Q3 và dkmt-bin.yml:32–51. Việc chọn đúng binary Linux tại A4 được xét riêng ở F09."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "ma-e-cho-quyen-chu-kho",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đã rà các câu về quyền chủ kho. S:12,15 ghi E2 cho duyệt băm ngoài Mission và chốt lease. S:155 ghi E4 cho cài máy thật ngoài phạm vi. S:159–161 không thêm điểm hỏi, phù hợp ADR-0067 và L7."
+    }
+  ]
+}

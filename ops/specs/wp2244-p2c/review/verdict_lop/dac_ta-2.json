@@ -1,0 +1,88 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2c",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "ab98ad17d1f15c8bd762dc8a4aa363a35266a6f3b581b5442f02fecf87100a9f",
+  "luc": "2027-01-01T10:08:30Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2c/review/dac-ta-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Lõi 886–889 chỉ dò cây Git một lần. Lõi 924–939 gọi chốt trước cả lượt khô và gỡ, bọc 238–252 tích hợp P3 rồi P2. f/h đều rc 0."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bọc 54–69 xét tên rồi stat không theo liên kết và loại junction theo tag mount-point. g rc 0, đo symlink thật, junction giả và thư mục thật đối chứng."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Lọc packet đứng trước chốt ở lõi 892–900 và 947–970, f rc 0. Tuy nhiên bọc 145–151, 246 và lõi 917 gọi phép hỏi tuổi có thể ném lỗi đọc trước P3. Cả nhánh clone/worktree tới hạn và thư mục thường thoát về main với rc 3, dừng ở ứng viên hiện tại."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "chay-kho-khong-co-bien-ghi-ro",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bọc 234 và 243 escape tên con qua repr. f 3086, 3093–3107 đọc được biên nhận tệp từ lượt khô và áp dụng với tên có byte lạ và LF. Đột biến bỏ repr bị giết trong 39/39."
+    }
+  ]
+}

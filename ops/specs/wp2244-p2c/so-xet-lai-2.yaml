@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2c"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T10:14:10Z"
+sha: "888699083b81d9433dcf59440fdf49cd5a6a48de"
+spec_sha256: "ab98ad17d1f15c8bd762dc8a4aa363a35266a6f3b581b5442f02fecf87100a9f"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 8 ca, 39 đột biến", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=2 — gốc là đặc tả hứa cho cả ứng viên trong khi chỉ một phép duyệt được sửa; quyết: thu lời hứa về đúng phép duyệt P3, lỗi ở phép hỏi tuổi dừng lượt như cũ"}
+  - {"lenh": "bộ r2244_ trên bản mẫu r3: 8 ca, 39 đột biến", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=2 — gốc là ca không đòi lượt đi hết và không đo bước dựng mẫu; quyết: đòi mã 0, có ứng viên canh ở cuối, đo quyền tệp trước và sau"}
+hoan_tac: "quay về đặc tả r2"

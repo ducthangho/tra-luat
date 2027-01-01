@@ -2812,7 +2812,9 @@ ANH_CHUP_DONG_CUNG = {
 # packet, sau `ANH_CHUP_DONG_CUNG` (r13) và chính bảng này.
 # Ngày so theo **UTC** để phán quyết không đổi theo múi giờ người chạy; `quet(hom_nay=...)`
 # cho ca đo tiêm ngày, nên luật này ĐỎ được mà không phải chờ tới cuối năm.
-_NGAY_GO = "2026-12-31"
+# #2242: gia hạn LẦN 1 ngày 2027-01-01 theo quyết định chủ kho. Đo lúc ấy: bốn mục còn đúng số khai (7, 1, 2, 1),
+# chưa tệp nào được chuyển. Quá hạn mới thì cổng ĐỎ lại — đó là chủ ý.
+_NGAY_GO = "2027-03-31"
 CHUA_CHUYEN = {
     ".claude/dev/launcher_test.py": (7,
         f"Dòng 6004-6005 là BẢN SAO THỨ TƯ THẬT: `shutil.which(\"bash\")` cộng "

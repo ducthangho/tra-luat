@@ -407,6 +407,10 @@ def ca_comment_sai_issue():
                   ({"loi": {("GET", "issues/comments/500"): [(200, False, b"{}")]}}, "hong:khong_dau_github")):  # GET đọc lại comment thiếu dấu
         g, rc, j = chay1("comment_sai_issue", "hoi_phuc c7!" + kq, D("x", "d"), [IS(7)], **k)
         chot("comment_sai_issue", rc == 2 and gx(g) == [("POST", "issues/7/comments")] and j["ghi"][0]["ket_qua"] == kq, (k, j))
+    g, rc, j = chay1("comment_sai_issue", "hoi_phuc c7 p7 c8!lech", D("x", "d"), [IS(7), IS(8)],
+                     loi={("GET", "issues/comments/501"): [(200, True, json.dumps({"id": 501, "issue_url": GOC + "issues/8", "body": "khac"}).encode())]})
+    chot("comment_sai_issue", rc == 2 and g.issue[0]["state"] == "closed" and g.issue[1]["state"] == "open"
+         and [r["ket_qua"] for r in j["ghi"]] == ["khop", "khop", "lech"], (rc, j))
 def ca_patch_so_khac():
     g, rc, j = chay1("patch_so_khac", "hoi_phuc c7 p7!hong:doi_tuong_sai", D("x", "d"), [IS(7), IS(8, w=W1, state="closed")], so_patch=8)
     chot("patch_so_khac", rc == 2 and j["ghi"][-1]["ket_qua"].startswith("hong") and g.get(GOC + "issues/8") == 0, j["ghi"])
@@ -421,6 +425,10 @@ def _loi1(ca, kh, k, m, dau=True, b=b"[]", n=1):
 def ca_khong_dau():
     g, rc, j = _loi1("khong_dau", "I:khong_dau_github", ("GET", "issues"), 200, dau=False)
     chot("khong_dau", rc == 1 and g.get(URL_I) == 1 and g.get(URL_R(W0)) == 0 and not g.ghi(), (rc, j))
+    g = Gia({W0: D("d", "d")})
+    g._dau = lambda: {"x-GitHub-request-ID": "x"}
+    rc, ds = chay(g, "khong_dau", "canh_bao P")
+    chot("khong_dau", rc == 0 and ds[W0]["ghi"][0]["ket_qua"] == "khop", (rc, ds))
 def ca_http_403():
     for m, b, ma in ((403, b"[]", "http:403"), (200, b"{}", "json_sai_kieu")):  # 200 mà I là object, không phải danh sách
         g, rc, j = _loi1("http_403", "I:" + ma, ("GET", "issues"), m, b=b)
@@ -667,6 +675,8 @@ DOT_BIEN = [
     M1('K05_rc_ghi_o_w_cuoi', 'tu_canh', P, '            rc = 2\n', '            rc = 2 if w != DANH_SACH_CANH[-1] else max(rc, 1)\n'),
     M1('K06_pull_request_null', 'pr_va_user', P, '"pull_request" in x or ', 'x.get("pull_request") is not None or '),
     M1('K11_status_rong_o_L2', 'dang_chay_o_giua', P, '    if L2["status"] != "completed":', '    if L2["status"] not in ("completed", ""):'),
+    M1('K10_dau_ba_cach_viet', 'khong_dau', P, 'any(k.lower() == "x-github-request-id" for k in hd)', 'any(k in ("X-GitHub-Request-Id", "x-github-request-id", "X-GITHUB-REQUEST-ID") for k in hd)'),
+    M1('K12_than_comment_issue_sau', 'comment_sai_issue', P, 'ghi(t, "POST", f"issues/{n}/comments", than, than, n)', 'ghi(t, "POST", f"issues/{n}/comments", than, than if n == M[0] else {}, n)'),
     M1("xoa_moi", "dang_ky", ".claude/dev/ci_dang_ky_test.py", '    "ops/canh_do_lien_tiep_test.py":', '    "ops/khong_co_test.py":'),
 ]
 _XP = (P, 'd["ghi"].append(ghi(t, "POST", "issues", than, than))', "pass")  # đột biến giết thật, dùng làm nền cho tự kiểm

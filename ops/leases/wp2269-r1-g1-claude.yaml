@@ -1,0 +1,87 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2269
+packet_id: wp2269
+revision: 1
+generation: 1
+lease_id: wp2269-r1-g1-claude
+role: executor
+provider: claude
+executor: claude
+model: Claude
+model_family: claude
+execution_surface: claude_code
+transport: machine/local
+environment: cloud
+reviewer: codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2269
+spec_ref: refs/heads/ops/wp2269-spec-r1@87297a5ee5d872177140d3728af02e2553c59332
+spec_path: ops/specs/wp2269-r1.md
+spec_hash: 537d2df2beb35fcdb70e2ae7c08ec82aeacba0322b89921227a082aa235b7e0e
+spec_sha256_required: 537d2df2beb35fcdb70e2ae7c08ec82aeacba0322b89921227a082aa235b7e0e
+write_set: &id001
+- .claude/dev/agy_route.py
+- .claude/dev/agy_route_test.py
+write_set_hash: 3c850c8123e313adfeab1a8df9649b252ba6f63ce28175d32b04a31a10ba37a1
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set: *id001
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-01T17:37:15Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: ai-dang-giu rc 0, NGƯỜI_GIỮ 0 cho cả hai tệp của write_set.
+branch: agent/wp2269-r1-g1-claude
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 9fa3d8521efab83263d13ea6df6efa799e5373a3
+start_from_sha: 9fa3d8521efab83263d13ea6df6efa799e5373a3
+reviewed_sha_required: 9fa3d8521efab83263d13ea6df6efa799e5373a3
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2269#issuecomment-8286913635
+granted_on_instruction_note: Chủ kho duyệt băm wp2269 r1, cấp lease cho phiên session_015Gtxrc8QRTPAKLNxuzaxUG thi công; merge trình duyệt riêng.
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2269#issuecomment-8286913635
+recorded_by: claude
+recorder_is_executor: true
+thay_the_cho: []
+leased_at_utc: '2027-01-01T17:37:15Z'
+heartbeat_at: '2027-01-01T17:37:15Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-02T17:37:15Z'
+lease_expires_at_utc: '2027-01-02T17:37:15Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: A1 tới A8 của đặc tả wp2269 r1 đạt trên đúng head; Codex review mã độc lập, chỉ đọc, approve trên exact head.
+- id: M-2
+  dieu_kien: agy_route_test.py chạy trên máy Windows của chủ kho, trên đúng head; ca đỏ phải xử lý.
+- id: M-3
+  dieu_kien: 'Sáu check Ubuntu bắt buộc, connector, kiem-merge đạt; chủ kho duyệt merge neo SHA. CI Windows và full_mutant_audit được chủ kho miễn cho #2269
+    (issuecomment-8286913635); CI hậu merge không miễn.'
+land_obligations:
+- 'M8 trên #2269 theo ADR-0060; dọn đợt 1 và 2 theo ADR-0070; lease cuối theo ADR-0073 mục 6'
+- 'kiem-dong-wp rc 0 từ origin/master, rồi đóng #2269'
+pham_vi_e: E2, chủ kho duyệt băm; duyệt merge riêng. Không E4, không E5.

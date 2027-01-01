@@ -1,0 +1,108 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dot-bien-theo-ham",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "23c9e7242141c57cc659b70a58da782b977017478344982cbc5c4d5a08328558",
+  "luc": "2026-12-31T19:02:29Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/dot-bien-theo-ham/review/VERDICT-dac_ta-3.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F14",
+      "class_slug": "ca-co-mat-khong-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F15",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F16",
+      "class_slug": "sot-dot-bien-dung-luat",
+      "muc": "P3"
+    },
+    {
+      "id": "F17",
+      "class_slug": "chon-thua",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "sot-dot-bien-dung-luat",
+      "finding_ids": [
+        "F16"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ca-co-mat-khong-do",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "finding_ids": [
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "chon-thua",
+      "finding_ids": [
+        "F17"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "chot-cu-bi-noi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "chot-cu-bi-noi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bỏ ragy_env_khoa khỏi CA của agy_route_test.py, giữ def: chạy đủ 95/95 (lượt 2: 0/95). Thêm CA[\"a115_moi\"] = lambda: None vào gate_output: đủ 247/247 và 2/2 tự kiểm. CA.pop(...) ở land_evidence_nguon: đủ 145/145. Đột biến bo_cau_ca chết"
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "chon-thua",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Thêm một câu vào từng hàm của tệp đích, số mục trung bình: land_evidence_nguon 8,0 trên 145 (lượt 2: 105,6); agy_route 2,1 trên 95 (40,4); gate_output 10,6 trên 247 (24,6); don_rac 5,7 trên 342 (33,2). Sửa MA_TRAN không còn kéo đủ (165/247, 138/145). Đột biến cau_main_noi_canh chết"
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "sot-dot-bien-dung-luat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kho mẫu, đủ sáu đường: (1) đổi biểu thức sinh, đổi hằng nó dùng: chọn; (2) đổi thứ tự K=1; X=K+1; K=2: chạy đủ; (3) giá trị thành hàm cùng tên: chọn; (4) hàm trong try, tên nhập trong if: chọn cả hai; (5) thuộc tính lớp, cả dạng có chú kiểu: chọn; (6) thêm và bỏ from __future__: chạy đủ"
+    },
+    {
+      "finding_id_truoc": "F14",
+      "class_slug": "ca-co-mat-khong-do",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Lặp lại 9 đột biến làm sót: 6 chết, 3 vẫn sống qua đủ 11 ca (chi tiết ở verdict). 5 đột biến phần sổ nay chết cả 5 (29/29 trong dot_bien_chon_bo)"
+    },
+    {
+      "finding_id_truoc": "F15",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ket-qua-thu.md đã là bản r3. Mốc cuối của mô phỏng đã đúng d1e2a19, nhưng mốc đầu và nhãn của bảng lịch sử vẫn lệch phép đo (chi tiết ở verdict)"
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "dot-bien-theo-ham",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "018b081a55b5295572412959c1e254b769e58a4b1be79c3fa6602684ccd6a026",
+  "luc": "2026-12-31T18:15:09Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/dot-bien-theo-ham/review/VERDICT-dac_ta-2.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F11",
+      "class_slug": "chot-cu-bi-noi",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "chon-thua",
+      "muc": "P3"
+    },
+    {
+      "id": "F13",
+      "class_slug": "sot-dot-bien-dung-luat",
+      "muc": "P3"
+    },
+    {
+      "id": "F14",
+      "class_slug": "ca-co-mat-khong-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F15",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "chot-cu-bi-noi",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "chon-thua",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "sot-dot-bien-dung-luat",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ca-co-mat-khong-do",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "finding_ids": [
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "tu-kiem-nghi-sai-luc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "khong-do-duoc-thanh-bo-qua",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "he-qua-khai-thieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-che-do-lech",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "sot-dot-bien-dung-luat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "agy_route_test.py: sửa Ban.env, Ban.chay, Ban._gom_pid, usage_json, AGY_GIA đều chạy đủ 95/95 (lượt 1: 0/95). gate_output sửa tam_rieng: 247/247 (lượt 1: 42)"
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "sot-dot-bien-dung-luat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Xoá từng dòng giữa của mọi hàng khai nhiều dòng mà vẫn đủ phần tử: đúng 3 hàng cũ (L7_goc_list_mo_goi, mB8_L8_truoc_chot_cutover, N18_usage_truoc_models), cả 3 nay được chọn, mỗi lần đúng 1 mục"
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "chot-cu-bi-noi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bảng rỗng: cả bốn bộ rc 1, sổ từ chối ở chế độ chon lẫn chế độ đủ. Dòng 0/0 ... bo qua 0 với rc 0 cũng bị từ chối; TONG: DO rồi tới khối chọn bị từ chối (ca chon-bang-rong-la-do)"
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "tu-kiem-nghi-sai-luc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Thêm chú thích cạnh THU_MUC = \"ops/land\": mục tự kiểm được chọn (1/2); nhật ký --chay của người soạn cho bộ land_evidence_nguon ĐỎ đúng ở đó"
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "ca-co-mat-khong-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A1 chạy lại 11/11 ca, 44/44 đột biến. Các luật lượt 1 nêu (lớp, đủ tên KHUNG, neo bắc hai đơn vị, neo ngoài đơn vị, tên thuộc tính, tên bị xoá, phần sinh, TU_KIEM, mẫu agy) nay đều có đột biến chết. Bỏ DB khỏi BANG còn sống nhưng trên bộ thật rơi về chạy đủ, không sót. Phần thiếu mới ở F14"
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "sot-dot-bien-dung-luat",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kho mẫu: vòng for ghi bảng, V = e(), hằng MOI dùng trong hàng khai đều được chọn; đột biến gỡ từng đường đều chết"
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "khong-do-duoc-thanh-bo-qua",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "color.ui=always và thuộc tính -diff: sửa token_nguon vẫn chọn 104/145, y như khi không đặt. Mã không còn đọc diff"
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bảng thật 342, 247, 145, 95. Tính lại trọn mục 6 bằng script riêng trên cả bốn bộ: 8.706→2.675, 13.910→3.973, 6.525→2.176, 1.221→1.010, không merge nào lệch. A3 không còn đòi TỔNG: ĐẠT"
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "he-qua-khai-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Mục 7 điểm 2, 4, 5 nay nêu đủ ba hệ quả. Sửa ops/lease_publish.py cho 0/342, đúng như đã khai"
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "pham-vi-che-do-lech",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "lap_lich(None, {\"ops/don_rac.py\"}): 30 bộ chạy, không bộ nào chon"
+    }
+  ]
+}

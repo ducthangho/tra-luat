@@ -1,0 +1,943 @@
+diff --git a/.claude/dev/agy_route_test.py b/.claude/dev/agy_route_test.py
+index fe60f1e..93266b8 100644
+--- a/.claude/dev/agy_route_test.py
++++ b/.claude/dev/agy_route_test.py
+@@ -890,6 +890,9 @@ def chay_ca(ca, modun):
+ 
+ def main():
+     nguon = MODUN_GOC.read_text(encoding="utf-8")
++    sys.path.insert(0, str(GOC.parents[1] / "ops"))
++    from chon_dot_bien import loc
++    chay, so_bo_qua, _ = loc(GOC.parents[1], ".claude/dev/agy_route_test.py", DB, lambda d: (d[0], ".claude/dev/agy_route.py", d[1], d[3]))
+     qua, hong = 0, []
+     for ca in CA:
+         loi = chay_ca(ca, MODUN_GOC)
+@@ -901,7 +904,7 @@ def main():
+         print("CA HONG", h)
+     ten_ca = {c.__name__: c for c in CA}
+     giet, song, bo_qua = 0, [], []
+-    for ten, cu, moi, dich in DB:
++    for ten, cu, moi, dich in chay:
+         if ten in CHI_POSIX and os.name == "nt":
+             bo_qua.append(ten)   # KHÔNG tính là giết: tương đương trên Windows, trừ khỏi mẫu số — xem CHI_POSIX
+             continue
+@@ -926,8 +929,8 @@ def main():
+         print("DOT BIEN SONG", s)
+     for ten in bo_qua:
+         print("DOT BIEN BO QUA (chi POSIX)", ten)
+-    print(f"agy_route tests: {qua}/{len(CA)} ca QUA · {giet}/{len(DB) - len(bo_qua)} dot bien GIET")
+-    return 0 if qua == len(CA) and giet == len(DB) - len(bo_qua) else 1
++    print(f"agy_route tests: {qua}/{len(CA)} ca QUA · {giet}/{len(chay) - len(bo_qua)} dot bien GIET" + ("" if so_bo_qua is None else f", bo qua {so_bo_qua} khong bi cham"))
++    return 0 if qua == len(CA) and DB and giet == len(chay) - len(bo_qua) else 1
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/.claude/dev/ci_dang_ky_test.py b/.claude/dev/ci_dang_ky_test.py
+index 4571135..25e64bf 100644
+--- a/.claude/dev/ci_dang_ky_test.py
++++ b/.claude/dev/ci_dang_ky_test.py
+@@ -86,6 +86,7 @@ MOI = {
+     "ops/gate_output_doi_chieu_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z",
+     "ops/canh_tuoi_audit_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z",
+     "ops/canh_do_lien_tiep_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
++    "ops/chon_dot_bien_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTONG: DAT\n?\Z",
+     "ops/deepseek_ban_va_test.py": r'^deepseek_ban_va tests: ([1-9]\d*)/(\1) ca QUA · ([1-9]\d*)/(\3) dot bien GIET$',   # #1927
+     "ops/kiem_dong_wp_gate_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
+     "ops/kiem_dong_wp_mo_lai_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
+@@ -973,10 +974,20 @@ PHU_THUOC = {
+     "ops/gate_output_doi_chieu_test.py": ("ops/ci_provenance.py", "ops/danh_gia_gate.py", "ops/danh_gia_gate_test.py", "ops/land_evidence_nguon_test.py", "ops/land_evidence_nguon.py",
+                                           ".claude/dev/packet_loop.py", "ops/kiem_ho_so_land.py", _CDK, "ops/land/", "ops/specs/wp1473-r2.md"),
+     "ops/canh_tuoi_audit_test.py": (_WF + "canh-tuoi-audit.yml", _HD), "ops/canh_do_lien_tiep_test.py": (_CDK, _WF),
++    "ops/chon_dot_bien_test.py": (),
+     "ops/deepseek_ban_va_test.py": ("ops/lease_publish.py", "scripts/pkg_secret_scan.py", ".claude/dev/packet_loop.py"),
+     "ops/kiem_dong_wp_gate_test.py": (*_PL, _CDK),
+     "ops/kiem_dong_wp_mo_lai_test.py": ("ops/kiem_dong_wp_gate.py", "ops/kiem_dong_wp_gate_test.py", *_PL, _CDK, _WF + "ops-kiem-dong-wp.yml"),
+ }
++# Bộ biết chọn đột biến theo phần sửa (`ops/chon_dot_bien.py`): PR/push đặt SHA gốc, bộ chạy trọn ca nền và chỉ đột biến bị chạm. Sửa mô-đun chọn
++# hay vùng chung, hoặc không đo được diff (lượt tuần) ⇒ đủ. Lượt chọn in dòng RIÊNG, chỉ được nhận ở chế độ chọn; bộ tự lùi về đủ thì in dòng đủ.
++CHE_DO_CHON, BIEN_CHON, TEP_CHON = "chon", "TL_CHON_DOT_BIEN", "ops/chon_dot_bien.py"
++_DONG_CHON = (r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/\1 dat\nDOT BIEN CHON: (?!0/0 bi giet dung ly do, bo qua 0 )"
++              r"(\d+)/\2 bi giet dung ly do, bo qua (\d+) khong bi cham\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z")
++MAU_CHON = {**dict.fromkeys(("ops/don_rac_test.py", "ops/gate_output_doi_chieu_test.py", "ops/land_evidence_nguon_test.py"), _DONG_CHON),
++            ".claude/dev/agy_route_test.py": r"^agy_route tests: ([1-9]\d*)/\1 ca QUA · (?!0/0 dot bien GIET, bo qua 0 )(\d+)/\2 dot bien GIET, bo qua (\d+) khong bi cham$"}
++for _p in MAU_CHON:
++    PHU_THUOC[_p] += (TEP_CHON,)
+ PHU_THUOC_PHAN_CHUNG = (_CDK, _WF + "ci-dot-bien-du.yml", _WF + "launcher-windows.yml", "ops/bash_nen.py", _HD)
+ 
+ 
+@@ -1019,7 +1030,10 @@ def lap_lich(doi, doi_che_do, manh=None):
+     ds = {p: m for p, m in MOI.items() if chon[p][0]}
+     dong = [f"CI_DANG_KY_CHON {p}: {'chay' if co else 'bo_qua'} — {ly}" for p, (co, ly) in chon.items()]
+     dong += [f"CI_DANG_KY_CHON phan_chung: {'chay' if can else 'bo_qua'}", f"CI_DANG_KY_CHON tong: chay={len(ds)} bo_qua={len(MOI) - len(ds)} so={len(MOI)}"]
+-    return ds, {p: v for p, v in ke_hoach(doi_che_do, manh=manh).items() if p in ds}, can, dong
++    kh = ke_hoach(doi_che_do, manh=manh)
++    if doi and not any(_cham_vung(x, {*VUNG_CHUNG, TEP_CHON}) for x in doi):
++        kh.update({p: (CHE_DO_CHON, "chỉ đột biến bị diff chạm") for p in MAU_CHON})
++    return ds, {p: v for p, v in kh.items() if p in ds}, can, dong
+ 
+ 
+ def loi_phu_thuoc(moi=None, bang=None, root=ROOT):
+@@ -1032,7 +1046,8 @@ def loi_phu_thuoc(moi=None, bang=None, root=ROOT):
+ 
+ def env_theo_che_do(path, che_do):
+     """M2: nhẹ ⇒ ĐẶT cờ; đủ ⇒ GỠ cờ dù cha có — cờ rò từ cha không được lặng lẽ biến đủ thành nhẹ."""
+-    return {k: (v if che_do == CHE_DO_NHE else None) for k, v in NHE.get(path, {}).items()}
++    return {k: (v if che_do == CHE_DO_NHE else None) for k, v in NHE.get(path, {}).items()} | (
++        {BIEN_CHON: os.environ.get(BIEN_GOC) if che_do == CHE_DO_CHON else None} if path in MAU_CHON else {})
+ 
+ 
+ def bam_gate_registry(data):
+@@ -1524,7 +1539,8 @@ def chay_moi(moi=MOI, cach_ly=CACH_LY, chay_mot=_chay_that,
+             continue
+         ok = rc == 0 and any(bang_chung_xanh(ban_in, m)
+                              for m in mau_theo_nen(path, mau, la_windows)
+-                             + ([MAU_NHE[path]] if che_do == CHE_DO_NHE and path in MAU_NHE else []))
++                             + ([MAU_NHE[path]] if che_do == CHE_DO_NHE and path in MAU_NHE else [])
++                             + ([MAU_CHON[path]] if che_do == CHE_DO_CHON else []))
+         # #647: Windows không chạy đột biến của bộ có trong `MOI_WINDOWS` ⇒ không đòi dòng đủ ở đó.
+         if (ok and che_do == DAY_DU and path in MAU_DAY_DU and not (la_windows and path in MOI_WINDOWS)
+                 and not bang_chung_xanh(ban_in, MAU_DAY_DU[path])):
+@@ -4106,6 +4122,26 @@ def ca_chon_bo(M):
+     kq["lich-du"] = set(d) == tat and set(kh) == set(M.NHE) and kh[M.BO_MANH][0] == M.CHE_DO_NHE and all(v[0] == M.DAY_DU for p, v in kh.items() if p != M.BO_MANH) and can is True
+     d, kh, _, _ = M.lap_lich(None, {"docs/x.md"})
+     kq["nhanh-khac-du-bo-giu-che-do"] = set(d) == tat and {v[0] for v in kh.values()} == {M.CHE_DO_NHE}
++    # Chọn đột biến theo phần sửa: chế độ, biến SHA gốc, và dòng tổng nào được nhận ở chế độ nào.
++    che = lambda *x: {p for p, v in M.lap_lich(set(x), set(x))[1].items() if v[0] == M.CHE_DO_CHON}
++    kq["chon-khi-cham-tep-khac"] = che(".claude/dev/packet_loop.py") == {"ops/don_rac_test.py", "ops/gate_output_doi_chieu_test.py"} and che(".claude/dev/agy_route.py") == {".claude/dev/agy_route_test.py"}
++    kq["chon-dung-bon-bo"] = set(M.MAU_CHON) == {ds.replace("deepseek_ban_va", x) for x in ("don_rac", "gate_output_doi_chieu", "land_evidence_nguon")} | {".claude/dev/agy_route_test.py"} and {v[0] for v in M.lap_lich(set(), set())[1].values()} & {M.CHE_DO_CHON} == set()
++    kq["chon-khong-khi-vung-chung"] = not any(che("ops/don_rac.py", x) for x in (M.TEP_CHON, *M.VUNG_CHUNG, "ops/cong_cu.yaml"))
++    kq["sua-mo-dun-chon-chay-cac-bo-dung-no"] = chay({M.TEP_CHON}) == set(M.MAU_CHON) | {"ops/chon_dot_bien_test.py"}
++    p = "ops/don_rac_test.py"
++    with patch.dict(os.environ, {M.BIEN_GOC: "f" * 40}):
++        kq["chon-env"] = M.env_theo_che_do(p, M.CHE_DO_CHON) == {M.BIEN_CHON: "f" * 40} and M.env_theo_che_do(p, M.DAY_DU) == {M.BIEN_CHON: None} and M.env_theo_che_do(ds, M.CHE_DO_CHON) == {}
++    du = "CA: 2/2 dat\nDOT BIEN: 3/3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT (1 dot bien)\nTONG: DAT\n"
++    ch = lambda a, b, c=2, k=9: f"CA: {c}/2 dat\nDOT BIEN CHON: {a}/{b} bi giet dung ly do, bo qua {k} khong bi cham\nTU KIEM PHAN HANG: DAT (0 dot bien)\nTONG: DAT\n"
++    agy = lambda a, b, k: f"agy_route tests: 2/2 ca QUA · {a}/{b} dot bien GIET, bo qua {k} khong bi cham\n"
++    def do(ra, cd, p=p):
++        with contextlib.redirect_stdout(io.StringIO()):
++            return M.chay_moi({p: M.MOI[p]}, chay_mot=lambda _: (0, ra), kh={p: (cd, "")}, doc_nen_windows=lambda: False)
++    kq["chon-dong-tong"] = [do(ch(1, 1), M.CHE_DO_CHON), do(ch(0, 0), M.CHE_DO_CHON), do(du, M.CHE_DO_CHON), do(du, M.DAY_DU), do(ch(1, 1), M.DAY_DU), do(ch(1, 2), M.CHE_DO_CHON), do(ch(1, 1, 1), M.CHE_DO_CHON)] == [0, 0, 0, 0, 1, 1, 1]
++    kq["chon-bang-rong-la-do"] = [do(ch(0, 0, k=0), M.CHE_DO_CHON), do(ch(1, 1, k=0), M.CHE_DO_CHON), do("TONG: DO\n" + ch(1, 1), M.CHE_DO_CHON)] == [1, 0, 1]
++    kq["chon-du-dong-ket"] = [do(ch(1, 1).replace(x, ""), M.CHE_DO_CHON) for x in ("TU KIEM PHAN HANG: DAT (0 dot bien)\n", "TONG: DAT\n")] == [1, 1]
++    a = ".claude/dev/agy_route_test.py"
++    kq["chon-dong-agy"] = [do(agy(*x), cd, a) for x, cd in (((0, 0, 9), M.CHE_DO_CHON), ((1, 1, 0), M.CHE_DO_CHON), ((0, 0, 0), M.CHE_DO_CHON), ((1, 2, 9), M.CHE_DO_CHON), ((1, 1, 9), M.DAY_DU))] == [0, 0, 1, 1, 1] and do(agy(1, 1, 9).replace("2/2 ca", "1/2 ca"), M.CHE_DO_CHON, a) == 1
+     nk = []
+     with contextlib.redirect_stdout(io.StringIO()):
+         kq["bo-phan-chung-van-chay-bo"] = [M.chay_cung_phan_chung(True, lambda: (nk.append("bo"), r)[1], n, chay_con=lambda: (nk.append("con"), (1, "", None))[1], tai_cho=lambda: nk.append("tc"), can=False)
+@@ -4123,13 +4159,30 @@ DOT_BIEN_CHON_BO = [
+     ("phan-chung-rong-bo-qua", "    return not doi or bool(_cham(doi", "    return doi is None or bool(_cham(doi", {"khong-do-duoc-va-rong-chay-du"}),
+     ("bo-vung-chung", "if _cham_vung(x, set(tep) | set(VUNG_CHUNG)) or x.startswith(tuple(dau))", "if x in tep or x.startswith(tuple(dau))", {"vung-chung-chay-du"}),
+     ("bo-tien-to", " or x.startswith(tuple(dau)))\n\n\ndef chon_bo", ")\n\n\ndef chon_bo", {"tung-phu-thuoc", "vung-dot-bien-nam-trong-chon", "phan-chung-theo-phu-thuoc"}),
+-    ("bo-tep-dich", 'muc = (p, p[:-len("_test.py")] + ".py", *PHU_THUOC[p]', "muc = (p, *PHU_THUOC[p]", {"chinh-bo-va-tep-dich", "agy-dung-ba-bo", "deepseek-rieng", "lich-hep"}),
++    ("bo-tep-dich", 'muc = (p, p[:-len("_test.py")] + ".py", *PHU_THUOC[p]', "muc = (p, *PHU_THUOC[p]", {"chinh-bo-va-tep-dich", "chon-khi-cham-tep-khac", "sua-mo-dun-chon-chay-cac-bo-dung-no", "agy-dung-ba-bo", "deepseek-rieng", "lich-hep"}),
+     ("bang-thieu-vung-dot-bien", '": ("scripts/",),', '": (),', {"vung-dot-bien-nam-trong-chon"}),
+     ("che-do-theo-tap-chon", "ke_hoach(doi_che_do, manh=manh)", "ke_hoach(doi, manh=manh)", {"nhanh-khac-du-bo-giu-che-do"}),
+     ("nhanh-dich-nao-cung-duoc", ' and env.get("GITHUB_BASE_REF") != "master" else', " and False else", {"nhanh-dich"}),
+-    ("chay-het", "        ra[p] = (bool(cham), ", "        ra[p] = (True, ", {"tai-lieu-khong-chay-gi", "agy-dung-ba-bo", "launcher-dung-bay-bo", "deepseek-rieng", "lich-hep"}),
++    ("chay-het", "        ra[p] = (bool(cham), ", "        ra[p] = (True, ", {"tai-lieu-khong-chay-gi", "chon-khi-cham-tep-khac", "sua-mo-dun-chon-chay-cac-bo-dung-no", "agy-dung-ba-bo", "launcher-dung-bay-bo", "deepseek-rieng", "lich-hep"}),
+     ("phan-chung-luon-chay", "    if not can:\n        return chay_bo() is True\n", "", {"bo-phan-chung-van-chay-bo"}),
+     ("phan-chung-nuot-do", "    if not can:\n        return chay_bo() is True\n", "    if not can:\n        chay_bo()\n        return True\n", {"bo-phan-chung-van-chay-bo"}),
++    ("chon-moi-luot", "    if doi and not any(_cham_vung(", "    if True or not any(_cham_vung(", {"lich-du", "chon-dung-bon-bo", "chon-khong-khi-vung-chung", "nhanh-khac-du-bo-giu-che-do"}),
++    ("chon-bo-vung-chung", "    if doi and not any(_cham_vung(x, {*VUNG_CHUNG, TEP_CHON}) for x in doi):", "    if doi:", {"chon-khong-khi-vung-chung"}),
++    ("chon-khong-dat", "kh.update({p: (CHE_DO_CHON", "({}).update({p: (CHE_DO_CHON", {"chon-khi-cham-tep-khac"}),
++    ("chon-ro-bien", "if che_do == CHE_DO_CHON else None} if path", "} if path", {"chon-env"}),
++    ("chon-nhan-dong-o-luot-du", "([MAU_CHON[path]] if che_do == CHE_DO_CHON else [])", "([MAU_CHON[path]] if path in MAU_CHON else [])", {"chon-dong-tong", "chon-dong-agy"}),
++    ("chon-nhan-lech-so", r"(\d+)/\2 bi giet dung ly do, bo qua", r"(\d+)/\d+ bi giet dung ly do, bo qua", {"chon-dong-tong"}),
++    ("chon-nhan-bang-rong", "(?!0/0 bi giet dung ly do, bo qua 0 )", "", {"chon-bang-rong-la-do"}),
++    ("chon-bo-cam-do", r'r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/\1 dat\nDOT BIEN CHON', r'r"(?ms)\A.*^CA: ([1-9]\d*)/\1 dat\nDOT BIEN CHON', {"chon-bang-rong-la-do"}),
++    ("chon-agy-nhan-bang-rong", "(?!0/0 dot bien GIET, bo qua 0 )", "", {"chon-dong-agy"}),
++    ("chon-agy-nhan-lech-so", r"(\d+)/\2 dot bien GIET, bo qua", r"(\d+)/\d+ dot bien GIET, bo qua", {"chon-dong-agy"}),
++    ("chon-theo-nhanh-khac", "    if doi and not any(_cham_vung(x, {*VUNG_CHUNG, TEP_CHON}) for x in doi):", "    if doi_che_do and not any(_cham_vung(x, {*VUNG_CHUNG, TEP_CHON}) for x in doi_che_do):", {"nhanh-khac-du-bo-giu-che-do"}),
++    ("chon-khong-doi-tu-kiem", "\\nTU KIEM PHAN HANG: DAT \\(\\d+ dot bien\\)\\nTONG: DAT\\n?\\Z\")\nMAU_CHON", ".*\\nTONG: DAT\\n?\\Z\")\nMAU_CHON", {"chon-du-dong-ket"}),
++    ("chon-khong-doi-tong", "dot bien\\)\\nTONG: DAT\\n?\\Z\")\nMAU_CHON", "dot bien\\)\")\nMAU_CHON", {"chon-du-dong-ket"}),
++    ("chon-agy-khong-doi-du-ca", "agy_route tests: ([1-9]\\d*)/\\1 ca QUA · (?!0/0", "agy_route tests: ([1-9]\\d*)/\\d+ ca QUA · (?!0/0", {"chon-dong-agy"}),
++    ("chon-diff-rong", "    if doi and not any(_cham_vung(", "    if doi is not None and not any(_cham_vung(", {"chon-dung-bon-bo"}),
++    ("chon-thieu-mot-bo", '"ops/gate_output_doi_chieu_test.py", "ops/land_evidence_nguon_test.py"), _DONG_CHON)', '"ops/gate_output_doi_chieu_test.py"), _DONG_CHON)', {"chon-dung-bon-bo"}),
++    ("chon-quen-phu-thuoc", "    PHU_THUOC[_p] += (TEP_CHON,)\n", "    pass\n", {"sua-mo-dun-chon-chay-cac-bo-dung-no"}),
+     ("bang-khong-kiem-duong", "                  if not ((root / x).is_dir()", "                  if False and not ((root / x).is_dir()", {"bang-thieu-thua-go-sai"}),
+ ]
+ 
+diff --git a/.github/workflows/packet-loop-dot-bien.yml b/.github/workflows/packet-loop-dot-bien.yml
+index e5e006b..4b11d47 100644
+--- a/.github/workflows/packet-loop-dot-bien.yml
++++ b/.github/workflows/packet-loop-dot-bien.yml
+@@ -1,11 +1,11 @@
+-name: packet-loop đột biến (hằng đêm)
++name: packet-loop đột biến (hằng tuần)
+ 
+ # wp1343 (CI-PACKET-LOOP-NHANH r3, M3 + M7): bảng đột biến của `.claude/dev/packet_loop_test.py` và hai ca dài `CA_DAI`
+ # (ghim theo tên trong `.claude/dev/packet_loop_test_manh.py`) không còn ở cổng bắt buộc `gate-packet-loop`; chạy ở đây theo
+ # lịch và theo yêu cầu, KHÔNG chặn merge. Mảnh j: đột biến chỉ số k % 16 == j; riêng mảnh 0 chạy thêm `CA_DAI` (~45 phút).
+ on:
+   schedule:
+-    - cron: "43 18 * * *"
++    - cron: "17 19 * * 6"   # 02:17 Chủ nhật giờ Việt Nam, cùng khung `ci-dot-bien-du.yml` (chủ kho 31-12-2026: "Một tuần một lần thôi")
+   workflow_dispatch:
+ permissions:
+   contents: read
+diff --git a/ops/chon_dot_bien.py b/ops/chon_dot_bien.py
+new file mode 100644
+index 0000000..1585799
+--- /dev/null
++++ b/ops/chon_dot_bien.py
+@@ -0,0 +1,178 @@
++"""Chọn đột biến phải chạy lại khi PR chỉ sửa một phần của bộ. Chủ kho 31-12-2026: "động vào cái gì thì ta sửa cái đấy", trong từng bộ cũng vậy.
++
++So bản ở SHA gốc với bản trên cây bằng CÂY CÚ PHÁP, theo từng tên mức mô-đun; chú thích và dòng trống không tính là sửa. `loc(...)` trả `(mục phải
++chạy, số mục bỏ qua, mục tự kiểm phải chạy)`; số bỏ qua là `None` khi chạy ĐỦ. Một mục phải chạy khi: hàm hay câu chứa neo bị sửa, hoặc dùng thẳng một
++giá trị mức mô-đun bị ảnh hưởng; ca đích, hay thứ ca ấy với tới, bị sửa; hàng khai mục ấy mới hay vừa đổi; neo không còn đúng một chỗ. Chạy đủ khi:
++không có `TL_CHON_DOT_BIEN` (lượt tuần, chạy tay), git lỗi, tệp mới hay không phân tích được, khung chạy đột biến hay thứ nó với tới đổi, câu khai `CA`
++đổi, câu mức mô-đun không gắn tên đổi, các câu gán đổi thứ tự. Đột biến của hàm KHÔNG sửa có thể đổi kết quả vì hàm khác đổi: lượt đủ hằng tuần bắt chỗ đó.
++"""
++import ast
++import os
++import re
++import subprocess
++from pathlib import Path
++
++BIEN = "TL_CHON_DOT_BIEN"   # SHA gốc, do `ci_dang_ky_test.py` đặt
++KHUNG = ("chay_dot_bien", "phan_hang", "chay_con", "chay_ca")   # xét cả thứ chúng với tới; `main` chỉ xét chính nó
++BANG = frozenset({"CA", "DB", "DOT_BIEN", "TU_KIEM"})   # bảng khai: so từng hàng, không đi xuyên qua
++
++
++class KhongDo(Exception):
++    """Không đo được phần sửa ⇒ chạy đủ."""
++
++
++def _git(goc, *a):
++    r = subprocess.run(["git", "-C", str(goc), *a], capture_output=True, timeout=120)
++    if r.returncode:
++        raise KhongDo(f"git {a[0]} rc={r.returncode}")
++    return r.stdout
++
++
++def _chu(b):
++    return b.decode("utf-8").replace("\r\n", "\n")
++
++
++def _dung(n):
++    return {x.id for x in ast.walk(n) if isinstance(x, ast.Name)} | {x.attr for x in ast.walk(n) if isinstance(x, ast.Attribute)}
++
++
++def _ten(n):
++    """Tên mà câu mức mô-đun `n` khai; rỗng khi câu không khai tên nào."""
++    if hasattr(n, "name"):
++        return {n.name}
++    if isinstance(n, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
++        return {x.id for t in (n.targets if isinstance(n, ast.Assign) else [n.target]) for x in ast.walk(t) if isinstance(x, ast.Name)}
++    if isinstance(n, (ast.Import, ast.ImportFrom)) and getattr(n, "module", "") != "__future__":
++        return {(a.asname or a.name).split(".")[0] for a in n.names} - {"*"}
++    return set()
++
++
++class Ban:
++    """Một bản của tệp Python. `in_` là hình dạng của từng tên, `canh` là tên mà nó dùng, `vo_danh` là các câu không khai tên, `cau` là mọi câu không phải
++    hàm hay lớp theo thứ tự, `ca` là các câu khai hay ghi vào `CA`."""
++
++    def __init__(self, chu):
++        try:
++            self.muc = [n for n in ast.parse(chu).body if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))]
++        except (SyntaxError, ValueError) as e:
++            raise KhongDo(f"không phân tích được: {type(e).__name__}") from e
++        self.in_, self.canh, self.vo_danh, self.ham, self.gia = {}, {}, [], set(), set()
++        self.cau, self.ca = [ast.dump(n) for n in self.muc if not hasattr(n, "name")], [ast.dump(n) for n in self.muc if "CA" in _ten(n)]
++        for n in self.muc:
++            ten, dung = _ten(n), _dung(n)
++            if not ten:
++                self.vo_danh.append(ast.dump(n))
++                if isinstance(n, ast.If) and "__name__" in _dung(n.test):
++                    continue   # `if __name__ == "__main__"`: chỉ chạy khi gọi thẳng tệp, không dựng giá trị nào
++                # `for`, `if`, `try`, `X.append(...)`: tên nào trong câu cũng có thể vừa bị ghi, kể cả hàm và tên nhập khai bên trong
++                ten = dung | {(getattr(x, "asname", None) or x.name).split(".")[0] for x in ast.walk(n) if isinstance(getattr(x, "name", None), str)}
++            else:
++                for t in ten - BANG:
++                    self.in_.setdefault(t, []).append(ast.dump(n))
++            for t in ten - BANG:
++                self.canh.setdefault(t, set()).update(dung)
++            if hasattr(n, "name"):
++                self.ham |= ten
++                for m in getattr(n, "body", ()) if isinstance(n, ast.ClassDef) else ():
++                    for t in _ten(m):   # dùng `x.phuong_thuc()`, `x.THUOC_TINH` thì với tới lớp khai nó
++                        self.canh.setdefault(t, set()).add(n.name)
++            else:
++                self.gia |= ten - BANG
++
++    def toi(self, ten):
++        """`ten` và mọi tên nó với tới, bắc cầu, không đi xuyên bảng khai."""
++        thay, cho = set(), set(ten) - BANG
++        while cho:
++            thay |= cho
++            cho = {y for x in cho for y in self.canh.get(x, ())} - thay - BANG
++        return thay
++
++    def hang(self, ten_muc):
++        """Bảng khai: {tên mục: (hình dạng, tên dùng trong hàng)} và phần còn lại (câu sinh mục) cùng tên nó dùng."""
++        hang, con_lai, dung = {}, [], set()
++        for n in self.muc:
++            if not _ten(n) & (BANG - {"CA"}):
++                continue
++            n = ast.parse(ast.unparse(n)).body[0]   # bản sao, để gỡ hàng mà không đụng cây gốc
++            cho = [n.value]
++            while cho:   # chỉ phần tử TRỰC TIẾP của bảng (hay của các vế `+`) là hàng; thứ nằm trong vòng lặp thuộc câu sinh
++                x = cho.pop()
++                if isinstance(x, ast.BinOp):
++                    cho += [x.left, x.right]
++                if isinstance(x, (ast.Tuple, ast.List)):
++                    la = [e for e in x.elts if isinstance(e, (ast.Tuple, ast.List)) and e.elts and isinstance(e.elts[0], ast.Constant) and e.elts[0].value in ten_muc]
++                    for e in la:
++                        cu = hang.get(e.elts[0].value, ("", set()))
++                        hang[e.elts[0].value] = (cu[0] + ast.dump(e), cu[1] | _dung(e))
++                    x.elts = [e for e in x.elts if e not in la]
++            con_lai.append(ast.dump(n))
++            dung |= _dung(n)
++        return hang, (con_lai, dung)
++
++
++class TepDoi:
++    """Phần sửa của một tệp so với `moc`. `ban` là None với tệp không phải Python (chạm là tính cả tệp)."""
++
++    def __init__(self, goc, moc, tep):
++        self.chu, cu = _chu((Path(goc) / tep).read_bytes()), _chu(_git(goc, "show", f"{moc}:{tep}"))
++        self.ban = self.cu = None
++        self.ten, self.gia_tri, self.doi = set(), set(), self.chu != cu
++        if tep.endswith(".py"):
++            self.ban = Ban(self.chu)
++            self.cu = Ban(cu) if self.doi else self.ban
++            if self.ban.vo_danh != self.cu.vo_danh:
++                raise KhongDo(f"câu mức mô-đun không gắn tên đổi ở {tep}")
++            chung = set(self.ban.cau) & set(self.cu.cau)
++            if [x for x in self.ban.cau if x in chung] != [x for x in self.cu.cau if x in chung]:
++                raise KhongDo(f"câu gán đổi thứ tự ở {tep}")
++            self.ten = {t for t in {*self.ban.in_, *self.cu.in_} if self.ban.in_.get(t) != self.cu.in_.get(t)}
++            # Giá trị mức mô-đun bị ảnh hưởng: chính nó đổi (cả khi bị xoá), hay nó dựng từ một thứ vừa đổi.
++            self.gia_tri = {t for t in self.ban.gia | self.cu.gia | self.ten - self.ban.ham if self.ban.toi({t}) & self.ten} if self.ten else set()
++
++    def neo_doi(self, neo):
++        """Chỗ chứa `neo` có bị sửa không. Neo không đúng một chỗ ⇒ True, để bộ tự báo HỎNG."""
++        if self.chu.count(neo) != 1:
++            return True
++        if not self.doi or self.ban is None:
++            return self.doi
++        dau = self.chu.count("\n", 0, self.chu.index(neo)) + 1
++        cuoi = dau + neo.rstrip("\n").count("\n")
++        cho = [n for n in self.ban.muc if min([n.lineno, *(d.lineno for d in getattr(n, "decorator_list", ()))]) <= cuoi and dau <= n.end_lineno]
++        return not cho or any(_ten(n) & self.ten or _dung(n) & self.gia_tri for n in cho)
++
++
++def loc(goc, tep_bo, bang, lay, tu_kiem=(), env=os.environ):
++    """Gọi TRƯỚC khi chạy ca nào. `lay(mục)` → (tên, tệp đích, neo, ca đích hay tiền tố của nó trước dấu `_`), dùng chung cho `bang` và `tu_kiem`."""
++    bang, tu_kiem, moc = list(bang), list(tu_kiem), env.pop(BIEN, "")   # gỡ khỏi env: ca và tiến trình con của bộ không thấy, `main` lồng nhau chạy đủ
++    try:
++        if not re.fullmatch(r"[0-9a-f]{40}", moc):
++            raise KhongDo(f"không có {BIEN}" if not moc else f"{BIEN} không phải SHA")
++        bo, tep = TepDoi(goc, moc, tep_bo), {}
++        if bo.ban.ca != bo.cu.ca:
++            raise KhongDo("câu khai `CA` đổi: có thể bỏ hay thêm ca mà không sửa hàm nào")
++        khung = (bo.ban.toi(t for t in KHUNG if t in bo.ban.ham) | {"main", *KHUNG}) & bo.ten
++        if khung:
++            raise KhongDo("khung chạy đột biến đổi: " + ", ".join(sorted(khung)))
++        ten_muc = {lay(muc)[0] for muc in bang + tu_kiem}
++        (hang, sinh), (hang_cu, sinh_cu) = (b.hang(ten_muc) for b in (bo.ban, bo.cu))
++        muc_sinh = sinh[0] != sinh_cu[0] or bool(bo.ban.toi(sinh[1]) & bo.ten)
++
++        def phai_chay(muc):
++            ten, dich, neo, ca = lay(muc)
++            if dich not in tep:
++                tep[dich] = bo if dich == tep_bo else TepDoi(goc, moc, dich)
++            khai = (hang[ten] != hang_cu.get(ten) or bo.ban.toi(hang[ten][1]) & bo.ten) if ten in hang else muc_sinh
++            ham = {t for t in bo.ban.ham if t == ca or t.split("_")[0] == ca}
++            # Ca đăng ký lúc chạy không có `def` để soi: chỉ bỏ qua được khi cả tệp bộ không đổi.
++            return khai or (not ham and bo.doi) or bo.ban.toi(ham) & bo.ten or tep[dich].neo_doi(neo)
++
++        ra, tk = ([m for m in ds if phai_chay(m)] for ds in (bang, tu_kiem))
++    except (KhongDo, OSError, UnicodeError, subprocess.SubprocessError) as e:
++        print(f"CHON DOT BIEN: chay du ({e})")
++        return bang, None, tu_kiem
++    return ra, len(bang) - len(ra), tk
++
++
++def dong_tong(giet, chay, bo_qua):
++    """Dòng tổng của bộ. Lượt chọn in dòng KHÁC hẳn, để không ai đọc nó thành lượt đủ."""
++    return f"DOT BIEN: {giet}/{chay} bi giet dung ly do" if bo_qua is None else f"DOT BIEN CHON: {giet}/{chay} bi giet dung ly do, bo qua {bo_qua} khong bi cham"
+diff --git a/ops/chon_dot_bien_test.py b/ops/chon_dot_bien_test.py
+new file mode 100644
+index 0000000..53b61e6
+--- /dev/null
++++ b/ops/chon_dot_bien_test.py
+@@ -0,0 +1,470 @@
++#!/usr/bin/env python3
++"""Bộ test của `ops/chon_dot_bien.py`: kho git thật, tệp đích và bộ mẫu; mỗi ca đòi ĐÚNG tập mục được chọn. Đột biến chạy trên bản sao trong bộ nhớ, chỉ
++`TinHieuChotCa` của ca đích mới là giết."""
++import contextlib
++import io
++import os
++import subprocess
++import sys
++import tempfile
++import types
++from pathlib import Path
++
++NGUON = Path(__file__).resolve().parent / "chon_dot_bien.py"
++MA = '''"""Đích."""
++import os
++K = 1
++K2 = K + 1
++BANG_KE = {}
++for ten in ("x",):
++    BANG_KE[ten] = K
++
++
++def a():
++    return K2
++
++
++def b(x):
++    y = x
++    return y + 2
++
++
++def c():
++    return 3
++
++
++# giữa hai hàm
++def d():
++    return BANG_KE
++
++
++def e():
++    return 5
++V = e()
++
++
++def f():
++    return V
++
++
++def g():
++    return b(4)
++
++
++def h():
++    return os.sep
++
++
++def rieng():
++    x = 1
++    return x - 2
++
++
++try:
++    def i():
++        return 6
++except ImportError:
++    pass
++
++
++def j():
++    return i
++if __name__ == "__main__":
++    os._exit(b(1))
++'''
++BO = '''"""Bộ."""
++import sys
++import json as thu
++if sys.argv is None:
++    sys.exit(1)
++MOI = "0"
++MOI2 = MOI
++if sys:
++    SO = 7
++if MOI:
++    SO2 = MOI
++
++    def trong():
++        return giup5()
++
++
++def giup():
++    return 1
++
++
++class Gian:
++    def lam(self):
++        return SO
++
++
++class Ke:
++    HANG = 4
++
++    def dem(self):
++        return 8
++
++
++class Ke2:
++    def dem(self):
++        return 9
++
++
++def giup2():
++    return giup3
++
++
++LAP = 1
++LAP = LAP + 1
++
++
++def giup3():
++    return 4, LAP
++
++
++def giup5():
++    return 5
++
++
++def ca1_a():
++    return giup()
++
++
++def ca2_b(k):
++    return k.dem()
++
++
++def ca3_c():
++    return 3
++
++
++def ca4_d(k):
++    return k.HANG, giup2()
++
++
++def ca5_e():
++    return SO2, thu
++
++
++def ca6_f():
++    return trong()
++
++
++CA = {f.__name__: f for f in (ca1_a, ca2_b, ca3_c)}
++DOT_BIEN = (
++    ("m_a", "ma.py", "return K2", "return 0", "ca1_a"),
++    ("m_b", "ma.py", "return y + 2", "return 0", "ca2"),
++    ("m_c", "ma.py", "return 3",
++     "return "
++     "0", "ca3_c"),
++    ("m_k", "ma.py", "K = 1", "K = 2", "ca3_c"),
++    ("m_k2", "ma.py", "K + 1", "K + 2", "ca3_c"),
++    ("m_t", "x.yml", "a: 1", "a: 2", "ca3_c"),
++    ("m_d", "ma.py", "return BANG_KE", MOI2, "ca3_c"),
++    ("m_4", "ma.py", "x = 1", "0", "ca4_d"),
++    ("m_5", "ma.py", "return x - 2", "0", "ca5_e"),
++    ("m_6", "ma.py", "def rieng():", "0", "ca6_f"),
++    ("m_f", "ma.py", "return V", "0", "ca3_c"),
++    ("m_g", "ma.py", "return b(4)", "0", "ca3_c"),
++    ("m_h", "ma.py", "return os.sep", "0", "ca3_c"),
++    ("m_cd", "ma.py", "return 3\\n\\n\\n# giữa hai hàm\\ndef d():", "0", "ca3_c"),
++    ("m_gc", "ma.py", "# giữa hai hàm", "0", "ca3_c"),
++)
++NHAN = "s"
++DOT_BIEN += tuple((f"{NHAN}_{i}", "ma.py", cu, "0", "ca3_c") for i, cu in enumerate((
++    "K + 1",
++    "def c()",
++))) + tuple((a, "ma.py", b, MOI2, "ca3_c") for a, b in (("m_v", "def c():"),))
++TU_KIEM = (("tk_e", "ma.py", "return 5", "0", "ca3_c"), ("tk_1", "ma.py", "return 3", "0", "ca1_a"))
++
++
++def phan_hang():
++    return Gian
++
++
++def chay_con():
++    return 0
++
++
++def chay_ca(ten):
++    return 0
++
++
++def chay_dot_bien():
++    return 0
++
++
++def main():
++    return ca1_a
++'''
++CA = {}
++
++
++class TinHieuChotCa(AssertionError):
++    pass
++
++
++def ca(f):
++    CA[f.__name__] = f
++    return f
++
++
++def bang(thay, mong, viec):
++    if thay != mong:
++        raise TinHieuChotCa(f"{viec}: được {thay}, mong {mong}")
++
++
++def git(kho, *a):
++    r = subprocess.run(["git", "-C", str(kho), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *a], capture_output=True, check=True,
++                       env={k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")})
++    return r.stdout.decode().strip()
++
++
++class Kho:
++    def __init__(self, m):
++        self.m, self.tam = m, tempfile.TemporaryDirectory(prefix="chon-db-")
++        self.goc = Path(self.tam.name)
++        git(self.goc, "init", "-q")
++        self.dat = {"ma.py": MA, "bo_test.py": BO, "x.yml": "a: 1\n"}
++        self.ghi()
++        git(self.goc, "add", ".")
++        git(self.goc, "commit", "-qm", "goc")
++        self.moc = git(self.goc, "rev-parse", "HEAD")
++
++    def ghi(self, **them):
++        for t, chu in {**self.dat, **them}.items():
++            (self.goc / t).write_text(chu, encoding="utf-8", newline="\n")
++
++    def chon(self, ma=(), bo=(), yml=(), moc=None, bang_=None):
++        """Áp các cặp (cũ, mới) rồi trả danh sách tên được chọn, mục tự kiểm đứng sau; "DU" khi chạy đủ."""
++        ra = {}
++        for t, cap in (("ma.py", ma), ("bo_test.py", bo), ("x.yml", yml)):
++            chu = self.dat[t]
++            for cu, moi in cap:
++                assert chu.count(cu) == 1, cu
++                chu = chu.replace(cu, moi)
++            ra[t] = chu
++        for t, chu in ra.items():
++            (self.goc / t).write_text(chu, encoding="utf-8", newline="\n")
++        ns = {}
++        exec(compile(ra["bo_test.py"], "bo", "exec"), ns)
++        tk, bang_ = (ns["TU_KIEM"], ns["DOT_BIEN"]) if bang_ is None else ((), bang_)
++        env = {self.m.BIEN: self.moc if moc is None else moc}
++        with contextlib.redirect_stdout(io.StringIO()) as o:
++            ds, bo_qua, ds_tk = self.m.loc(self.goc, "bo_test.py", bang_, lambda d: (d[0], d[1], d[2], d[4]), tk, env)
++        bang(env, {}, "biến phải bị gỡ khỏi env")
++        if bo_qua is None:
++            bang(([d[0] for d in ds + ds_tk], o.getvalue().startswith("CHON DOT BIEN: chay du (")), ([d[0] for d in (*bang_, *tk)], True), "lượt đủ phải giữ trọn bảng và in lý do")
++            return "DU"
++        bang(len(ds) + bo_qua, len(bang_), "số chạy cộng số bỏ qua")
++        return [d[0] for d in ds + ds_tk]
++
++
++@ca
++def c01_khong_sua_gi_thi_khong_chon(k):
++    bang(k.chon(), [], "không sửa")
++    bang(k.chon(bo=[('"""Bộ."""', '"""Bộ mới."""')]), [], "chỉ lời ở tệp bộ")
++    bang(k.chon(bo=[("def main():\n", "# ghi chú\ndef main():\n"), ("    return giup()", "    return giup()  # ghi chú")]), [], "chú thích không phải sửa")
++
++
++@ca
++def c02_chi_cho_bi_sua(k):
++    bang(k.chon(ma=[("    y = x\n", "    y = x + 0\n")]), ["m_b", "m_gc"], "sửa hàm b")
++    bang(k.chon(ma=[("    y = x\n    return y + 2", "    return y + 2")]), ["m_b", "m_gc"], "xoá dòng trong hàm b")
++    bang(k.chon(ma=[("def b(x):", "@os.path.basename\ndef b(x):")]), ["m_b", "m_gc"], "thêm decorator")
++    bang(k.chon(ma=[("def d():\n    return", "def d():\n    pass\n    return")]), ["m_d", "m_cd", "m_gc"], "neo bắc hai đơn vị, sửa đơn vị sau")
++    bang(k.chon(ma=[("def e():\n", "def z():\n    return 0\n\n\ndef e():\n")]), ["m_gc"], "neo nằm ngoài mọi đơn vị thì chạy khi tệp đổi")
++
++
++@ca
++def c03_gia_tri_mo_dun_lan_bac_cau(k):
++    bang(k.chon(ma=[("K = 1\n", "K = 1 * 1\n")]), ["m_a", "m_k", "m_k2", "m_d", "m_cd", "m_gc", "s_0"], "K đổi: K2 và vòng for dùng K, a dùng K2, d dùng BANG_KE")
++    bang(k.chon(ma=[("def e():\n    return 5", "def e():\n    y = 5\n    return 5")]), ["m_f", "m_gc", "tk_e"], "V dựng từ e()")
++    bang(k.chon(ma=[("V = e()", "def V():\n    return 0")]), ["m_f", "m_gc"], "giá trị bị thay bằng hàm cùng tên")
++    b = [("m_j", "ma.py", "return i\n", "0", "ca3_c")]
++    bang(k.chon(bang_=b, ma=[("K = 1\n", "K = 1 * 1\n")]), [], "hàm khai trong try không dùng K")
++    bang(k.chon(ma=[("import os\n", "import os, re\n")]), ["m_h", "m_gc"], "câu import đổi thì chỉ hàm dùng tên nó khai")
++    bang(k.chon(ma=[("K2 = K + 1\n", "")]), ["m_a", "m_k2", "m_gc", "s_0"], "tên bị xoá mà hàm a còn dùng")
++
++
++@ca
++def c04_ca_dich_va_thu_no_voi_toi(k):
++    bang(k.chon(bo=[("    return k.dem()", "    return k.dem() + 1")]), ["m_b"], "ca đích khai bằng tiền tố")
++    bang(k.chon(bo=[("def giup():\n    return 1", "def giup():\n    return 5")]), ["m_a", "tk_1"], "hàm giúp của ca1")
++    bang(k.chon(bo=[("        return 8", "        return 9")]), ["m_b", "m_4"], "phương thức của lớp mà ca nhận qua tham số")
++    bang(k.chon(bo=[("        return 9", "        return 10")]), ["m_b"], "lớp thứ hai có cùng tên phương thức")
++    bang(k.chon(bo=[("    HANG = 4", "    HANG = 5")]), ["m_b", "m_4"], "thuộc tính của lớp")
++    bang(k.chon(bo=[("def giup3():\n    return 4, LAP", "def giup3():\n    return 5, LAP")]), ["m_4"], "với tới qua hai chặng")
++    bang(k.chon(bo=[("import json as thu", "import re as thu")]), ["m_5"], "tên nhập khai có bí danh")
++    bang(k.chon(bo=[("def giup5():\n    return 5", "def giup5():\n    return 6")]), ["m_d", "m_5", "m_6", "s_0", "s_1", "m_v"], "qua hàm khai bên trong `if`; mọi tên trong câu ấy đi cùng nhau")
++    bang(k.chon(bo=[("LAP = 1\n", "LAP = 2\n")]), ["m_4"], "tên khai hai lần, chỉ lần đầu đổi")
++    bang(k.chon(bo=[("def giup():\n    return 1\n", "")]), ["m_a", "tk_1"], "hàm giúp bị xoá")
++
++
++@ca
++def c05_hang_khai_moi_hay_doi(k):
++    bang(k.chon(bo=[('"return K2", "return 0"', '"return K2", "return 9"')]), ["m_a"], "hàng đổi")
++    bang(k.chon(bo=[('     "return "\n', "")]), ["m_c"], "xoá thuần một dòng trong hàng")
++    bang(k.chon(bo=[('    ("m_t",', '    ("m_moi", "ma.py", "y = x", "y = 0", "ca2_b"),\n    ("m_t",')]), ["m_moi"], "hàng mới")
++    bang(k.chon(bo=[('MOI = "0"', 'MOI = "1"')]), ["m_d", "m_5", "m_6", "s_0", "s_1", "m_v"], "hằng mà hàng, câu sinh mục và ca dùng qua một tên khác")
++    bang(k.chon(bo=[('    "def c()",\n)', '    "def  c()",\n)')]), ["s_0", "s_1", "m_v"], "câu sinh mục đổi")
++    bang(k.chon(bo=[('(a, "ma.py", b, MOI2,', '(a, "ma.py", b, "7",')]), ["s_0", "s_1", "m_v"], "mục sinh mang sẵn tên trong vòng lặp")
++    bang(k.chon(bo=[('NHAN = "s"', 'NHAN = "t"')]), ["t_0", "t_1", "m_v"], "tên mà câu sinh mục dùng đổi")
++    bang(k.chon(bo=[('("tk_e", "ma.py", "return 5", "0"', '("tk_e", "ma.py", "return 5", "1"')]), ["tk_e"], "hàng tự kiểm đổi")
++
++
++@ca
++def c06_khung_doi_thi_du(k):
++    for ham in ("phan_hang():\n    return Gian", "chay_con():\n    return 0", "chay_ca(ten):\n    return 0", "chay_dot_bien():\n    return 0", "main():\n    return ca1_a"):
++        bang(k.chon(bo=[(f"def {ham}", f"def {ham} or 1")]), "DU", ham)
++    bang(k.chon(bo=[("        return SO", "        return SO + 1")]), "DU", "lớp giàn mà khung dùng")
++    bang(k.chon(bo=[("    SO = 7", "    SO = 6")]), "DU", "câu mức mô-đun không gắn tên")
++    bang(k.chon(bo=[("    SO2 = MOI\n", "")]), "DU", "bỏ một phần câu không gắn tên")
++    bang(k.chon(bo=[("if sys.argv is None:\n    sys.exit(1)\n", "")]), "DU", "bỏ hẳn một câu không gắn tên")
++    bang(k.chon(bo=[("(ca1_a, ca2_b, ca3_c)", "(ca1_a, ca3_c)")]), "DU", "bỏ một ca khỏi `CA` mà hàm của nó còn nguyên")
++
++
++@ca
++def c07_khong_do_duoc_thi_du(k):
++    bang(k.chon(moc=""), "DU", "thiếu mốc")
++    bang(k.chon(moc="abc"), "DU", "mốc không phải SHA")
++    bang(k.chon(moc="0" * 40), "DU", "mốc không có thật")
++    bang(k.chon(ma=[("def c():", "def c(:")]), "DU", "tệp đích sai cú pháp")
++    bang(k.chon(ma=[("K = 1\n", "K = 1\nif K:\n    pass\n")]), "DU", "câu mức mô-đun không gắn tên ở tệp đích")
++    bang(k.chon(ma=[('import os\n', 'from __future__ import annotations\nimport os\n')]), "DU", "thêm __future__")
++    bang(k.chon(ma=[("K = 1\nK2 = K + 1\n", "K2 = K + 1\nK = 1\n")]), "DU", "câu gán đổi thứ tự")
++    bang(k.chon(bang_=[("m_z", "vang.py", "return 7", "", "ca1_a")]), "DU", "tệp đích không có trên cây")
++
++
++@ca
++def c08_tep_khong_phai_python(k):
++    bang(k.chon(yml=[("a: 1", "a: 1\nb: 2")]), ["m_t"], "chạm tệp yml là chạy mọi mục của nó")
++    (k.goc / "x.yml").write_bytes(b"a: 1\r\n")
++    k.dat["x.yml"] = "a: 1\n"
++    bang([k.m.TepDoi(k.goc, k.moc, t).doi for t in ("x.yml",)], [False], "khác mỗi kết thúc dòng")
++
++
++@ca
++def c09_neo_hong_thi_chay(k):
++    bang(k.chon(ma=[("    return 3\n", "    return 3  # return 3\n")]), ["m_c", "m_gc", "tk_1"], "neo thành hai chỗ dù chỉ là chú thích")
++    b = [("m_c", "ma.py", "return 3", "", "khong_co"), ("m_a", "ma.py", "return K2", "", "ca1_a")]
++    bang(k.chon(bang_=b, bo=[('"""Bộ."""', '"""Bộ mới."""')]), ["m_c"], "tệp bộ đổi, không thấy hàm của ca đích")
++    bang(k.chon(bang_=b), [], "tệp bộ không đổi thì ca đăng ký lúc chạy cũng không đổi")
++
++
++@ca
++def c10_tep_dich_moi_thi_du(k):
++    (k.goc / "moi.py").write_text("def z():\n    return 7\n", encoding="utf-8")
++    git(k.goc, "add", "-N", "moi.py")
++    bang(k.chon(bang_=[("m_z", "moi.py", "return 7", "", "ca1_a")]), "DU", "tệp chưa có ở mốc")
++
++
++@ca
++def c11_dong_tong(k):
++    m = k.m
++    bang([m.dong_tong(3, 3, None), m.dong_tong(0, 0, 5)],
++         ["DOT BIEN: 3/3 bi giet dung ly do", "DOT BIEN CHON: 0/0 bi giet dung ly do, bo qua 5 khong bi cham"], "hai dòng khác nhau")
++
++
++DOT_BIEN = (   # (tên, neo ĐÚNG MỘT chỗ, thay, ca đích)
++    ("bo_ten_thuoc_tinh", " | {x.attr for x in ast.walk(n) if isinstance(x, ast.Attribute)}", "", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("bo_phuong_thuc", "for t in _ten(m):", "for t in _ten(m) if not hasattr(m, \"name\") else ():", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("bo_lop", "getattr(n, \"body\", ()) if isinstance(n, ast.ClassDef) else ():", "():", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("bo_vong_for", "                ten = dung | {(getattr", "                ten = set() and {(getattr", "c03_gia_tri_mo_dun_lan_bac_cau"),
++    ("bo_gia_tri", "                self.gia |= ten - BANG\n", "                pass\n", "c03_gia_tri_mo_dun_lan_bac_cau"),
++    ("bo_lan", "            thay |= cho\n            cho = ", "            thay |= cho\n            break\n            cho = ", "c03_gia_tri_mo_dun_lan_bac_cau"),
++    ("bo_ten_bi_xoa", "for t in {*self.ban.in_, *self.cu.in_}", "for t in {*self.ban.in_}", "c03_gia_tri_mo_dun_lan_bac_cau"),
++    ("bo_dung_gia_tri", " or _dung(n) & self.gia_tri for n in cho", " for n in cho", "c03_gia_tri_mo_dun_lan_bac_cau"),
++    ("ham_goi_ham_cung_tinh", " - self.ban.ham if self.ban.toi", " if self.ban.toi", "c02_chi_cho_bi_sua"),
++    ("bo_thuoc_tinh_lop", "for t in _ten(m):", "for t in _ten(m) if hasattr(m, \"name\") else ():", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("lop_sau_de_lop_truoc", "self.canh.setdefault(t, set()).add(n.name)", "self.canh[t] = {n.name}", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("chi_giu_lan_khai_cuoi", "self.in_.setdefault(t, []).append(ast.dump(n))", "self.in_[t] = [ast.dump(n)]", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("bi_danh_lay_ten_goc", "{(a.asname or a.name)", "{(a.name)", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("gia_tri_thanh_ham_bo_qua", "for t in self.ban.gia | self.cu.gia | self.ten", "for t in self.ban.gia | self.ten", "c03_gia_tri_mo_dun_lan_bac_cau"),
++    ("hang_khong_bac_cau", "bo.ban.toi(hang[ten][1]) & bo.ten", "hang[ten][1] & bo.ten", "c05_hang_khai_moi_hay_doi"),
++    ("cau_sinh_khong_bac_cau", "bo.ban.toi(sinh[1]) & bo.ten", "sinh[1] & bo.ten", "c05_hang_khai_moi_hay_doi"),
++    ("hang_trong_vong_lap", "                if isinstance(x, ast.BinOp):\n", "                if isinstance(x, (ast.Call, ast.GeneratorExp, ast.comprehension)):\n                    cho += list(ast.iter_child_nodes(x))\n                if isinstance(x, ast.BinOp):\n", "c05_hang_khai_moi_hay_doi"),
++    ("bo_cau_ca", "        if bo.ban.ca != bo.cu.ca:\n", "        if False:\n", "c06_khung_doi_thi_du"),
++    ("chi_xet_cau_vo_danh_con_lai", "if self.ban.vo_danh != self.cu.vo_danh:", "if not set(self.ban.vo_danh) <= set(self.cu.vo_danh):", "c06_khung_doi_thi_du"),
++    ("future_la_ten", " and getattr(n, \"module\", \"\") != \"__future__\":", ":", "c07_khong_do_duoc_thi_du"),
++    ("bo_thu_tu", "if [x for x in self.ban.cau if x in chung] != ", "if [] and [] != ", "c07_khong_do_duoc_thi_du"),
++    ("cau_main_noi_canh", "                    continue   #", "                    pass   #", "c02_chi_cho_bi_sua"),
++    ("bo_ham_trong_try", " for x in ast.walk(n) if isinstance(getattr(x, \"name\", None), str)}", " for x in ()}", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("bo_decorator", "min([n.lineno, *(d.lineno for d in getattr(n, \"decorator_list\", ()))])", "n.lineno + 1", "c02_chi_cho_bi_sua"),
++    ("neo_chi_dong_dau", "        cuoi = dau + neo.rstrip(\"\\n\").count(\"\\n\")\n", "        cuoi = dau\n", "c02_chi_cho_bi_sua"),
++    ("neo_ngoai_don_vi_bo_qua", "return not cho or any(", "return any(", "c02_chi_cho_bi_sua"),
++    ("cho_nao_cung_chon", "any(_ten(n) & self.ten or", "any(True or", "c02_chi_cho_bi_sua"),
++    ("bo_cho_bi_sua", "any(_ten(n) & self.ten or", "any(", "c02_chi_cho_bi_sua"),
++    ("loi_tinh_la_sua", " if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))]", "]", "c01_khong_sua_gi_thi_khong_chon"),
++    ("bo_ten_ca", "{t for t in bo.ban.ham if t == ca or t.split(\"_\")[0] == ca}", "{t for t in bo.ban.ham if t == ca}", "c01_khong_sua_gi_thi_khong_chon"),
++    ("bo_ca", " or bo.ban.toi(ham) & bo.ten or", " or", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("chi_ca_dich", " or bo.ban.toi(ham) & bo.ten or", " or ham & bo.ten or", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("bo_hang_doi", "(hang[ten] != hang_cu.get(ten) or ", "(", "c05_hang_khai_moi_hay_doi"),
++    ("bo_ten_hang_dung", " or bo.ban.toi(hang[ten][1]) & bo.ten) if ten in hang", ") if ten in hang", "c05_hang_khai_moi_hay_doi"),
++    ("muc_sinh_bo_qua", "if ten in hang else muc_sinh", "if ten in hang else False", "c05_hang_khai_moi_hay_doi"),
++    ("muc_sinh_luon_chay", "if ten in hang else muc_sinh", "if ten in hang else True", "c01_khong_sua_gi_thi_khong_chon"),
++    ("muc_sinh_bo_cau", "sinh[0] != sinh_cu[0] or ", "", "c05_hang_khai_moi_hay_doi"),
++    ("muc_sinh_bo_ten", " or bool(bo.ban.toi(sinh[1]) & bo.ten)", "", "c05_hang_khai_moi_hay_doi"),
++    ("khong_go_hang", "x.elts = [e for e in x.elts if e not in la]", "pass", "c05_hang_khai_moi_hay_doi"),
++    ("bo_tu_kiem", "for ds in (bang, tu_kiem))", "for ds in (bang, ()))", "c05_hang_khai_moi_hay_doi"),
++    ("khung_thieu_phan_hang", "\"phan_hang\", \"chay_con\", \"chay_ca\")   #", "\"chay_con\", \"chay_ca\")   #", "c06_khung_doi_thi_du"),
++    ("khung_thieu_chay_con", "\"phan_hang\", \"chay_con\", \"chay_ca\")   #", "\"phan_hang\", \"chay_ca\")   #", "c06_khung_doi_thi_du"),
++    ("khung_thieu_chay_ca", "\"phan_hang\", \"chay_con\", \"chay_ca\")   #", "\"phan_hang\", \"chay_con\")   #", "c06_khung_doi_thi_du"),
++    ("khung_thieu_dot_bien", "KHUNG = (\"chay_dot_bien\", ", "KHUNG = (", "c06_khung_doi_thi_du"),
++    ("khung_thieu_main", "{\"main\", *KHUNG}", "{*KHUNG}", "c06_khung_doi_thi_du"),
++    ("khung_khong_bac_cau", "(bo.ban.toi(t for t in KHUNG if t in bo.ban.ham) | ", "(set() | ", "c06_khung_doi_thi_du"),
++    ("main_cung_bac_cau", "bo.ban.toi(t for t in KHUNG if", "bo.ban.toi(t for t in (*KHUNG, \"main\") if", "c04_ca_dich_va_thu_no_voi_toi"),
++    ("bo_kiem_moc", "        if not re.fullmatch(r\"[0-9a-f]{40}\", moc):\n", "        if not moc:\n            return [], len(bang), []\n        if False:\n", "c07_khong_do_duoc_thi_du"),
++    ("cau_vo_danh_bo_qua", "            if self.ban.vo_danh != self.cu.vo_danh:\n", "            if False:\n", "c07_khong_do_duoc_thi_du"),
++    ("git_loi_bo_qua", "    if r.returncode:\n        raise KhongDo(f\"git {a[0]} rc={r.returncode}\")\n", "", "c10_tep_dich_moi_thi_du"),
++    ("chi_bat_khong_do", "except (KhongDo, OSError, UnicodeError, subprocess.SubprocessError) as e:\n        print(", "except (KhongDo, OSError) as e:\n        if isinstance(e, OSError):\n            return [], len(bang), []\n        print(", "c07_khong_do_duoc_thi_du"),
++    ("yml_bo_qua", "            return self.doi\n", "            return False\n", "c08_tep_khong_phai_python"),
++    ("ket_thuc_dong_la_sua", ".replace(\"\\r\\n\", \"\\n\")", "", "c08_tep_khong_phai_python"),
++    ("neo_hai_cho_bo_qua", "        if self.chu.count(neo) != 1:\n            return True\n", "        if self.chu.count(neo) != 1:\n            return False\n", "c09_neo_hong_thi_chay"),
++    ("ca_vang_bo_qua", "(not ham and bo.doi) or", "False or", "c09_neo_hong_thi_chay"),
++    ("ca_vang_luon_chay", "(not ham and bo.doi) or", "not ham or", "c09_neo_hong_thi_chay"),
++    ("giu_bien_trong_env", "env.pop(BIEN, \"\")", "env.get(BIEN, \"\")", "c01_khong_sua_gi_thi_khong_chon"),
++    ("mot_dong_tong", "if bo_qua is None else f\"DOT BIEN CHON:", "if bo_qua is None else f\"DOT BIEN:", "c11_dong_tong"),
++)
++
++
++def nap(chu):
++    m = types.ModuleType("chon_dot_bien_ban")
++    exec(compile(chu, "chon_dot_bien_ban", "exec"), m.__dict__)
++    return m
++
++
++def chay(ten, m):
++    """0 đạt · 3 chốt của ca đỏ · 4 lỗi vô can."""
++    k = Kho(m)
++    try:
++        CA[ten](k)
++    except TinHieuChotCa as e:
++        return 3, str(e)
++    except Exception as e:  # noqa: BLE001 — lỗi vô can không phải tín hiệu chốt
++        return 4, f"{type(e).__name__}: {e}"
++    finally:
++        with contextlib.suppress(OSError):
++            k.tam.cleanup()
++    return 0, ""
++
++
++def main():
++    chu = NGUON.read_text(encoding="utf-8")
++    kq = {t: chay(t, nap(chu)) for t in CA}
++    for t, (rc, ly) in kq.items():
++        if rc:
++            print(f"[{t} rc={rc}] {ly}")
++    giet = 0
++    for ten, cu, moi, dich in DOT_BIEN:
++        rc, ly = chay(dich, nap(chu.replace(cu, moi))) if chu.count(cu) == 1 and cu != moi else (9, f"neo {chu.count(cu)} chỗ")
++        giet += rc == 3
++        if rc != 3:
++            print(f"[đột biến {ten} rc={rc}] {ly}")
++    dat = sum(rc == 0 for rc, _ in kq.values())
++    ok = dat == len(CA) and giet == len(DOT_BIEN)
++    print(f"CA: {dat}/{len(CA)} dat\nDOT BIEN: {giet}/{len(DOT_BIEN)} bi giet dung ly do\nTONG: {'DAT' if ok else 'DO'}")
++    return 0 if ok else 1
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 5c291ad..bb250ad 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -3411,20 +3411,23 @@ def main(argv):
+     if argv:
+         print("dung: don_rac_test.py [--mot-ca TEN]", file=sys.stderr)
+         return 2
++    from chon_dot_bien import dong_tong, loc
++    tep_cua = {k: p.relative_to(ROOT).as_posix() for k, p in GOC_MA.items()} | {"don_rac_test": "ops/don_rac_test.py"}
++    chay, bo_qua, tu_kiem = loc(ROOT, "ops/don_rac_test.py", DOT_BIEN, lambda d: (d[0], tep_cua[d[1]], d[2], d[4]), TU_KIEM)
+     kq = [chay_ca(ten) for ten in CA]
+     print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
+     dat = sum(rc == 0 for rc, _ in kq)
+     print(f"CA: {dat}/{len(kq)} dat")
+-    xau = [f"{ten}: {h} {ct}" for ten, tep, cu, moi, dich in DOT_BIEN for h, ct in [chay_dot_bien(ten, tep, cu, moi, dich)]
++    xau = [f"{ten}: {h} {ct}" for ten, tep, cu, moi, dich in chay for h, ct in [chay_dot_bien(ten, tep, cu, moi, dich)]
+            if h != "GIET"]
+     for x in xau:
+         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
+-    print(f"DOT BIEN: {len(DOT_BIEN) - len(xau)}/{len(DOT_BIEN)} bi giet dung ly do")
+-    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, tep, cu, moi, dich, mong in TU_KIEM
++    print(dong_tong(len(chay) - len(xau), len(chay), bo_qua))
++    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, tep, cu, moi, dich, mong in tu_kiem
+               for h in [chay_dot_bien(ten, tep, cu, moi, dich)[0]] if h != mong]
+     for x in loi_tk:
+         print(f"[TU KIEM] {x}")
+-    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
++    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(tu_kiem)} dot bien)")
+     ok = dat == len(kq) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
+     print(f"TONG: {'DAT' if ok else 'DO'}")
+     return 0 if ok else 1
+diff --git a/ops/gate_output_doi_chieu_test.py b/ops/gate_output_doi_chieu_test.py
+index d7fc975..e661e36 100644
+--- a/ops/gate_output_doi_chieu_test.py
++++ b/ops/gate_output_doi_chieu_test.py
+@@ -2902,6 +2902,8 @@ def main(argv):
+     if argv:
+         print("dung: gate_output_doi_chieu_test.py [--wave-c | --mot-ca TEN]", file=sys.stderr)
+         return 2
++    from chon_dot_bien import dong_tong, loc
++    chay, bo_qua, tu_kiem = loc(HERE.parent, "ops/gate_output_doi_chieu_test.py", DOT_BIEN, lambda d: (d[0], "ops/gate_output_doi_chieu.py", d[1], d[3]), TU_KIEM)
+     rc_c = chay_wave_c()
+     ca_c = {ten for _, ten, _ in MA_TRAN}
+     kq = [chay_ca(ten) for ten in CA if ten not in ca_c]
+@@ -2911,22 +2913,22 @@ def main(argv):
+     sai_khai_bao = CHI_POSIX - danh_sach
+     if sai_khai_bao:
+         print(f"[DOT BIEN CHI POSIX KHONG TON TAI] {sorted(sai_khai_bao)}")
+-    duoc_do = DOT_BIEN
++    duoc_do = chay
+     if os.name != "posix" and CHI_POSIX:
+         print(f"BO QUA chi-POSIX: {', '.join(sorted(CHI_POSIX))}")
+-        duoc_do = [db for db in DOT_BIEN if db[0] not in CHI_POSIX]
++        duoc_do = [db for db in chay if db[0] not in CHI_POSIX]
+     xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in duoc_do
+            for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
+     for x in xau:
+         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
+     print(f"CA: {dat}/{len(kq)} dat")
+-    print(f"DOT BIEN: {len(duoc_do) - len(xau)}/{len(duoc_do)} bi giet dung ly do")
+-    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in TU_KIEM
++    print(dong_tong(len(duoc_do) - len(xau), len(duoc_do), bo_qua))
++    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in tu_kiem
+               for h in [chay_dot_bien(ten, cu, moi, dich)[0]] if h != mong]
+     for x in loi_tk:
+         print(f"[TU KIEM] {x}")
+-    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
+-    ok = rc_c == 0 and dat == len(kq) > 0 and len(duoc_do) > 0 and not xau and not loi_tk and not sai_khai_bao
++    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(tu_kiem)} dot bien)")
++    ok = rc_c == 0 and dat == len(kq) > 0 and (len(duoc_do) > 0 or bo_qua) and not xau and not loi_tk and not sai_khai_bao
+     print(f"TONG: {'DAT' if ok else 'DO'}")
+     return 0 if ok else 1
+ 
+diff --git a/ops/land_evidence_nguon_test.py b/ops/land_evidence_nguon_test.py
+index 60a2163..c365462 100644
+--- a/ops/land_evidence_nguon_test.py
++++ b/ops/land_evidence_nguon_test.py
+@@ -1722,21 +1722,23 @@ def main(argv):
+     if argv:
+         print("dung: land_evidence_nguon_test.py [--wave-c | --mot-ca TEN]", file=sys.stderr)
+         return 2
++    from chon_dot_bien import dong_tong, loc
++    chay, bo_qua, tu_kiem = loc(HERE.parent, "ops/land_evidence_nguon_test.py", DOT_BIEN, lambda d: (d[0], "ops/land_evidence_nguon.py", d[1], d[3]), TU_KIEM)
+     rc_c = chay_wave_c()
+     ca_c = {ten for _, ten, _ in MA_TRAN}
+     kq = [chay_ca(ten) for ten in CA if ten not in ca_c]
+     print("".join(f"[{dong}]\n" for rc, dong in kq if rc), end="")
+     dat = sum(rc == 0 for rc, _ in kq)
+     print(f"CA: {dat}/{len(kq)} dat")
+-    xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in DOT_BIEN for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
++    xau = [f"{ten}: {h} {ct}" for ten, cu, moi, dich in chay for h, ct in [chay_dot_bien(ten, cu, moi, dich)] if h != "GIET"]
+     for x in xau:
+         print(f"[DOT BIEN KHONG BI GIET DUNG] {x}")
+-    print(f"DOT BIEN: {len(DOT_BIEN) - len(xau)}/{len(DOT_BIEN)} bi giet dung ly do")
+-    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in TU_KIEM
++    print(dong_tong(len(chay) - len(xau), len(chay), bo_qua))
++    loi_tk = [f"{ten}: mong {mong}, duoc {h}" for ten, cu, moi, dich, mong in tu_kiem
+               for h in [chay_dot_bien(ten, cu, moi, dich)[0]] if h != mong]
+     for x in loi_tk:
+         print(f"[TU KIEM] {x}")
+-    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(TU_KIEM)} dot bien)")
++    print(f"TU KIEM PHAN HANG: {'DAT' if not loi_tk else 'DO'} ({len(tu_kiem)} dot bien)")
+     ok = rc_c == 0 and dat == len(kq) > 0 and len(DOT_BIEN) > 0 and not xau and not loi_tk
+     print(f"TONG: {'DAT' if ok else 'DO'}")
+     return 0 if ok else 1

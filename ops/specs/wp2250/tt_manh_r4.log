@@ -1,0 +1,353 @@
+/tmp/claude-0/s/434947052215/scratchpad/bv/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+CA 37 DOT_BIEN 97
+KE_CA k2g2156_a1_dispatch_che_pr_do
+KE_CA k2g2156_a1_push_tren_nhanh_pr_co_prs
+KE_CA k2g2156_a2_da_pr_mo_va_prs_rong
+KE_CA k2g2156_a2_hai_pr_khac_nhanh_dau
+KE_CA k2g2156_a2_le_truong_pr
+KE_CA k2g2156_a2_nhanh_tai_dung_hop_le
+KE_CA k2g2156_a2_pr_cu_dong_cung_nhanh
+KE_CA k2g2156_a2_pr_khac_dong_sau_va_cung_giay_run
+KE_CA k2g2156_a2_retarget_sau_va_cung_giay_run
+KE_CA k2g2156_a2_run_truoc_mo_pr_co_lap
+KE_CA k2g2156_a3_duong_hop_le
+KE_CA k2g2156_a3_kho_nong
+KE_CA k2g2156_a3_ls_tree_to_tien
+KE_CA k2g2156_a3_remote_chua_fetch
+KE_CA k2g2156_a3_treesame_nhanh_phu
+KE_CA k2g2156_a3_wf_doi_tren_master
+KE_CA k2g2156_a3_wf_duong_dan_la
+KE_CA k2g2156_a4_fork_da_xoa_khong_pha
+KE_CA k2g2156_a4_pr_lich_su_va_dau_vao_hong
+KE_CA k2g2156_a4_schema_runs_hong
+KE_CA k2g2156_a5_doc_lease_mot_lan
+KE_CA k2g2156_a5_k2b_khong_nhan_dispatch_va_pr_khac
+KE_CA k2g2210_b_cua_run_duoc_chon
+KE_CA k2g2210_bien_git_thua_ke_khong_tac_dung
+KE_CA k2g2210_commit_gay_chan_dung
+KE_CA k2g2210_dau_mut_va_vi_tri_doc
+KE_CA k2g2210_doi_roi_khoi_phuc_chan
+KE_CA k2g2210_goc_vang_tai_base
+KE_CA k2g2210_gop_ba_cha_chan
+KE_CA k2g2210_graft_va_replace_khong_tac_dung
+KE_CA k2g2210_lich_su_dai_chan
+KE_CA k2g2210_loi_git_va_argv
+KE_CA k2g2210_merge_base_phan_loai
+KE_CA k2g2210_moi_truong_sach_dung_hop_dong
+KE_CA k2g2210_nhanh_phu_truoc_b_cho_qua
+KE_CA k2g2210_ten_trung_khoang_commit
+KE_CA k2g2210_to_tien_h_qua_cha_thu_hai
+KE_DOT_BIEN k2g2156_b4_bo_loc_pr -> k2g2156_a5_k2b_khong_nhan_dispatch_va_pr_khac
+KE_DOT_BIEN k2g2156_b4_doc_lai_lease -> k2g2156_a5_doc_lease_mot_lan
+KE_DOT_BIEN k2g2156_bo_auto_base_change -> k2g2156_a2_retarget_sau_va_cung_giay_run
+KE_DOT_BIEN k2g2156_bo_base_sha_to_tien -> k2g2156_a2_le_truong_pr
+KE_DOT_BIEN k2g2156_bo_cat_file_m_tip -> k2g2156_a3_remote_chua_fetch
+KE_DOT_BIEN k2g2156_bo_chan_retarget -> k2g2156_a2_retarget_sau_va_cung_giay_run
+KE_DOT_BIEN k2g2156_bo_chot_thoi_gian_pr_cu -> k2g2156_a2_pr_cu_dong_cung_nhanh
+KE_DOT_BIEN k2g2156_bo_duy_nhat_pr_mo -> k2g2156_a2_da_pr_mo_va_prs_rong
+KE_DOT_BIEN k2g2156_bo_fromisoformat_utc -> k2g2156_a4_pr_lich_su_va_dau_vao_hong
+KE_DOT_BIEN k2g2156_bo_head_branch -> k2g2156_a2_le_truong_pr
+KE_DOT_BIEN k2g2156_bo_head_repo -> k2g2156_a2_le_truong_pr
+KE_DOT_BIEN k2g2156_bo_kiem_duong_dan_wf -> k2g2156_a3_wf_duong_dan_la
+KE_DOT_BIEN k2g2156_bo_kiem_ls_tree_blob -> k2g2156_a3_ls_tree_to_tien
+KE_DOT_BIEN k2g2156_bo_kiem_shallow -> k2g2156_a3_kho_nong
+KE_DOT_BIEN k2g2156_bo_kiem_ten_nhanh -> k2g2156_a4_pr_lich_su_va_dau_vao_hong
+KE_DOT_BIEN k2g2156_bo_lease_branch -> k2g2156_a2_le_truong_pr
+KE_DOT_BIEN k2g2156_bo_len_prs_1 -> k2g2156_a2_da_pr_mo_va_prs_rong
+KE_DOT_BIEN k2g2156_bo_loc_event -> k2g2156_a1_dispatch_che_pr_do
+KE_DOT_BIEN k2g2156_bo_loc_event_push -> k2g2156_a1_push_tren_nhanh_pr_co_prs
+KE_DOT_BIEN k2g2156_bo_loc_pr_k2 -> k2g2156_a2_hai_pr_khac_nhanh_dau
+KE_DOT_BIEN k2g2156_bo_ls_remote_dich -> k2g2156_a3_remote_chua_fetch
+KE_DOT_BIEN k2g2156_bo_nhanh_dich -> k2g2156_a2_le_truong_pr
+KE_DOT_BIEN k2g2156_bo_pr_duong -> k2g2156_a4_pr_lich_su_va_dau_vao_hong
+KE_DOT_BIEN k2g2156_bo_pr_khac_da_dong_truoc_run -> k2g2156_a2_pr_khac_dong_sau_va_cung_giay_run
+KE_DOT_BIEN k2g2156_bo_schema_event -> k2g2156_a4_schema_runs_hong
+KE_DOT_BIEN k2g2156_bo_schema_prs -> k2g2156_a4_schema_runs_hong
+KE_DOT_BIEN k2g2156_bo_so_pr -> k2g2156_a2_le_truong_pr
+KE_DOT_BIEN k2g2156_bo_t_run_sau_mo_pr -> k2g2156_a2_run_truoc_mo_pr_co_lap
+KE_DOT_BIEN k2g2156_bo_tap_khoa_pr_lich_su -> k2g2156_a4_pr_lich_su_va_dau_vao_hong
+KE_DOT_BIEN k2g2156_bo_trang_du_pr_lich_su -> k2g2156_a4_pr_lich_su_va_dau_vao_hong
+KE_DOT_BIEN k2g2156_bo_trang_du_pr_pulls -> k2g2156_a4_pr_lich_su_va_dau_vao_hong
+KE_DOT_BIEN k2g2156_bo_url_pr -> k2g2156_a2_le_truong_pr
+KE_DOT_BIEN k2g2156_pr_khac_dong_cung_giay -> k2g2156_a2_pr_khac_dong_sau_va_cung_giay_run
+KE_DOT_BIEN k2g2156_retarget_nghiem_ngat_hon -> k2g2156_a2_retarget_sau_va_cung_giay_run
+KE_DOT_BIEN k2g2156_t_run_cung_giay_mo_pr -> k2g2156_a2_nhanh_tai_dung_hop_le
+KE_DOT_BIEN k2g2210_b_cua_run_dau -> k2g2210_b_cua_run_duoc_chon
+KE_DOT_BIEN k2g2210_ban_bo_mode -> k2g2210_doi_roi_khoi_phuc_chan
+KE_DOT_BIEN k2g2210_bao_tip_thay_c -> k2g2210_commit_gay_chan_dung
+KE_DOT_BIEN k2g2210_bo_ancestry_path -> k2g2210_nhanh_phu_truoc_b_cho_qua
+KE_DOT_BIEN k2g2210_bo_boc_commit -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_bo_chot_het_han -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_bo_danh_sach_giu -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_bo_dong_cut -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_bo_full_tree -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_bo_gach_gach -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_bo_gach_p -> k2g2210_ten_trung_khoang_commit
+KE_DOT_BIEN k2g2210_bo_gach_q -> k2g2210_ten_trung_khoang_commit
+KE_DOT_BIEN k2g2210_bo_goc_vang -> k2g2210_goc_vang_tai_base
+KE_DOT_BIEN k2g2210_bo_graft_file -> k2g2210_graft_va_replace_khong_tac_dung
+KE_DOT_BIEN k2g2210_bo_heads -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_bo_kiem_duong_tip -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_bo_kiem_kieu_blob -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_bo_merge_base_loi -> k2g2210_merge_base_phan_loai
+KE_DOT_BIEN k2g2210_bo_no_replace -> k2g2210_graft_va_replace_khong_tac_dung
+KE_DOT_BIEN k2g2210_bo_rc_ls_remote -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_bo_sach_k2 -> k2g2210_graft_va_replace_khong_tac_dung
+KE_DOT_BIEN k2g2210_bo_so_sanh -> k2g2156_a3_wf_doi_tren_master
+KE_DOT_BIEN k2g2210_bo_so_ten_ref -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_bo_sorted -> k2g2210_commit_gay_chan_dung
+KE_DOT_BIEN k2g2210_bo_tran_300 -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_chi_nhan_644 -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_chi_p -> k2g2210_to_tien_h_qua_cha_thu_hai
+KE_DOT_BIEN k2g2210_chi_q -> k2g2210_nhanh_phu_truoc_b_cho_qua
+KE_DOT_BIEN k2g2210_chi_so_mot_chu_so -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_chi_tip -> k2g2210_doi_roi_khoi_phuc_chan
+KE_DOT_BIEN k2g2210_cu_bo_contextvar -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_cu_bo_deadline -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_cu_env_mac_dinh_sach -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_dao_thu_tu -> k2g2210_commit_gay_chan_dung
+KE_DOT_BIEN k2g2210_dich_co_dinh_master -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_env_rong_bi_bo -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_giu_bien_git -> k2g2210_bien_git_thua_ke_khong_tac_dung
+KE_DOT_BIEN k2g2210_giu_khong_upper -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_goc_la_h -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_goc_la_tip -> k2g2156_a3_wf_doi_tren_master
+KE_DOT_BIEN k2g2210_merge_base_chi_duong -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_merge_base_gop_loi -> k2g2210_merge_base_phan_loai
+KE_DOT_BIEN k2g2210_nhieu_dong_dung_ten -> k2g2210_loi_git_va_argv
+KE_DOT_BIEN k2g2210_p_doc_nhanh_cuc_bo -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_p_first_parent -> k2g2156_a3_treesame_nhanh_phu
+KE_DOT_BIEN k2g2210_p_gioi_han -> k2g2210_lich_su_dai_chan
+KE_DOT_BIEN k2g2210_p_max_parents -> k2g2210_gop_ba_cha_chan
+KE_DOT_BIEN k2g2210_p_ref_theo_doi -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_q_cha_cua_h -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_q_cha_thu_nhat -> k2g2210_to_tien_h_qua_cha_thu_hai
+KE_DOT_BIEN k2g2210_q_doc_nhanh_cuc_bo -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_q_first_parent -> k2g2156_a3_treesame_nhanh_phu
+KE_DOT_BIEN k2g2210_q_gioi_han -> k2g2210_lich_su_dai_chan
+KE_DOT_BIEN k2g2210_q_max_parents -> k2g2210_gop_ba_cha_chan
+KE_DOT_BIEN k2g2210_q_ref_theo_doi -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_q_tu_head -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_sach_dung_env_1174 -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_sach_van_scoped -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_tien_to_git_thieu_gach -> k2g2210_moi_truong_sach_dung_hop_dong
+KE_DOT_BIEN k2g2210_tip_dong_cuoi -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_tip_dong_dau -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOT_BIEN k2g2210_wf_co_dinh -> k2g2210_dau_mut_va_vi_tri_doc
+KE_DOI_CHUNG k2g2156_b4_bo_loc_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_b4_doc_lai_lease -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_auto_base_change -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_base_sha_to_tien -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_cat_file_m_tip -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_chan_retarget -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_chot_thoi_gian_pr_cu -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_duy_nhat_pr_mo -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_fromisoformat_utc -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_head_branch -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_head_repo -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_kiem_duong_dan_wf -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_kiem_ls_tree_blob -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_kiem_shallow -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_kiem_ten_nhanh -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_lease_branch -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_len_prs_1 -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_loc_event -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_loc_event_push -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_loc_pr_k2 -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_ls_remote_dich -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_nhanh_dich -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_pr_duong -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_pr_khac_da_dong_truoc_run -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_schema_event -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_schema_prs -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_so_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_t_run_sau_mo_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_tap_khoa_pr_lich_su -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_trang_du_pr_lich_su -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_trang_du_pr_pulls -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_bo_url_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_pr_khac_dong_cung_giay -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_retarget_nghiem_ngat_hon -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2156_t_run_cung_giay_mo_pr -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_b_cua_run_dau -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_ban_bo_mode -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bao_tip_thay_c -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_ancestry_path -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_boc_commit -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_chot_het_han -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_danh_sach_giu -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_dong_cut -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_full_tree -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_gach_gach -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_gach_p -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_gach_q -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_goc_vang -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_graft_file -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_heads -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_kiem_duong_tip -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_kiem_kieu_blob -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_merge_base_loi -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_no_replace -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_rc_ls_remote -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_sach_k2 -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_so_sanh -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_so_ten_ref -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_sorted -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_bo_tran_300 -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_chi_nhan_644 -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_chi_p -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_chi_q -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_chi_so_mot_chu_so -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_chi_tip -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_cu_bo_contextvar -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_cu_bo_deadline -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_cu_env_mac_dinh_sach -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_dao_thu_tu -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_dich_co_dinh_master -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_env_rong_bi_bo -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_giu_bien_git -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_giu_khong_upper -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_goc_la_h -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_goc_la_tip -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_merge_base_chi_duong -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_merge_base_gop_loi -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_nhieu_dong_dung_ten -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_p_doc_nhanh_cuc_bo -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_p_first_parent -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_p_gioi_han -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_p_max_parents -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_p_ref_theo_doi -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_q_cha_cua_h -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_q_cha_thu_nhat -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_q_doc_nhanh_cuc_bo -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_q_first_parent -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_q_gioi_han -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_q_max_parents -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_q_ref_theo_doi -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_q_tu_head -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_sach_dung_env_1174 -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_sach_van_scoped -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_tien_to_git_thieu_gach -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_tip_dong_cuoi -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_tip_dong_dau -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+KE_DOI_CHUNG k2g2210_wf_co_dinh -> ac18_nfkc_hai_cham_toan_rong,ac19_oan_claude_md_master,doctrine_scan_sach_xanh
+nền: 37/37 đạt · BỎ QUA: 0
+
+AC 19 — ánh xạ lớp lách → ca bắt-oan:
+  ok  78/78 lớp lách đều có ca bắt-oan (33 ca riêng biệt)
+
+tự chứng minh suite KHÔNG RỖNG (ca đích ĐỎ · đối chứng khác họ XANH):
+  ok  k2g2156_bo_loc_event → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_duy_nhat_pr_mo → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_t_run_sau_mo_pr → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_t_run_cung_giay_mo_pr → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_pr_khac_da_dong_truoc_run → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_pr_khac_dong_cung_giay → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_chan_retarget → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_retarget_nghiem_ngat_hon → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_auto_base_change → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_head_repo → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_head_branch → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_len_prs_1 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_so_pr → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_url_pr → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_nhanh_dich → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_lease_branch → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_base_sha_to_tien → giết 1 ca đích · 3 đối chứng khác họ còn sống
+gate XANH trên eda421e0021f826669f6cd0979df869489a4785d (suite 500): j id=300
+  ok  k2g2156_bo_kiem_duong_dan_wf → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_ls_remote_dich → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_cat_file_m_tip → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_kiem_ls_tree_blob → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_kiem_shallow → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_schema_event → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_schema_prs → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_pr_duong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_kiem_ten_nhanh → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_fromisoformat_utc → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_tap_khoa_pr_lich_su → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_trang_du_pr_pulls → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_trang_du_pr_lich_su → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_b4_bo_loc_pr → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_b4_doc_lai_lease → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_loc_event_push → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_loc_pr_k2 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2156_bo_chot_thoi_gian_pr_cu → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_chi_q → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_chi_p → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_chi_tip → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_so_sanh → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_goc_la_tip → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_goc_vang → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_ban_bo_mode → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_ancestry_path → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_p_first_parent → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_q_first_parent → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_q_cha_thu_nhat → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_p_gioi_han → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_q_gioi_han → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_p_max_parents → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_q_max_parents → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_sach_k2 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_no_replace → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_graft_file → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_giu_bien_git → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_danh_sach_giu → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_chi_so_mot_chu_so → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_sach_van_scoped → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_sach_dung_env_1174 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_cu_bo_contextvar → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_cu_bo_deadline → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_cu_env_mac_dinh_sach → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_tien_to_git_thieu_gach → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_giu_khong_upper → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_goc_la_h → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_p_doc_nhanh_cuc_bo → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_q_doc_nhanh_cuc_bo → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_q_cha_cua_h → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_full_tree → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_dich_co_dinh_master → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_so_ten_ref → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_chi_nhan_644 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_merge_base_gop_loi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_merge_base_loi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bao_tip_thay_c → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_dao_thu_tu → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_gach_p → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_gach_q → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_sorted → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_p_ref_theo_doi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_q_ref_theo_doi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_q_tu_head → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_tip_dong_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_tip_dong_cuoi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_nhieu_dong_dung_ten → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_dong_cut → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_rc_ls_remote → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_merge_base_chi_duong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_env_rong_bi_bo → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_chot_het_han → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_tran_300 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_b_cua_run_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_wf_co_dinh → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_heads → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_boc_commit → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_gach_gach → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_kiem_kieu_blob → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  k2g2210_bo_kiem_duong_tip → giết 1 ca đích · 3 đối chứng khác họ còn sống
+
+AC 18 — mỗi LỚP LÁCH phải có đột biến của nó:
+  ok  78 lớp lách đều có đột biến giết · 44 đột biến PHỐI HỢP · 0 ngoại lệ
+
+SỐ LIỆU (đếm bằng máy — chép vào hồ sơ TỪ ĐÂY, đừng gõ tay):
+  ca               : 2134
+  đột biến         : 2481
+  lớp lách         : 78
+  ca bắt-oan       : 35
+  ngoại lệ AC 18   : 0
+WP1174 carrier: KHÔNG chạy ở mảnh này (cả nhóm wp1174_* ở mảnh 0; job gom đòi đúng một mảnh đã chạy)
+
+TỔNG: ĐẠT
+2027-01-01T06:24:59Z
+TT_MANH: rc=0 ca=37 dot_bien=97 luot=97

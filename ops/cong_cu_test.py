@@ -3625,6 +3625,11 @@ def _thay_bang_trong_nguon(than: str, ten: str, gia_tri: dict) -> str:
     return than[:i] + f"{ten} = {gia_tri!r}\n" + than[j:]
 
 
+# #2242: bản sao giả mang ngày RIÊNG. Chép ngày của kho thì hạn vừa qua là `t26`/`t36` đỏ theo LỊCH dù luật đúng.
+# 9999-12-30 chứ không 31: `t49` cộng thêm một ngày, mà `date` không có năm 10000.
+_NGAY_GO_GIA = "9999-12-30"
+
+
 def _bash_nen_voi_chua_chuyen(tmp: Path, muc: dict, ten="bash_nen_tuy_bien.py",
                               anh_chup=None) -> Path:
     """Bản sao `bash_nen.py` với `CHUA_CHUYEN` đặt theo `muc` và `ANH_CHUP_DONG_CUNG` đặt theo
@@ -3636,7 +3641,12 @@ def _bash_nen_voi_chua_chuyen(tmp: Path, muc: dict, ten="bash_nen_tuy_bien.py",
     hai vế kể cả về 0 (F1), nên một ảnh chụp VẮNG trên cây giả là "khai 7, đo 0" và ĐỎ — đúng
     trên kho thật, oan trên cây giả. `CHO_PHEP` giữ nguyên: hạn ngạch 0, vắng là ĐÚNG.
     """
+    import re
+
     than = Path(BASH_NEN).read_text(encoding="utf-8")
+    than, so_cho = re.subn(r'(?m)^_NGAY_GO = "[^"\n]*"$', f'_NGAY_GO = "{_NGAY_GO_GIA}"', than)
+    if so_cho != 1:
+        raise RuntimeError(f"mỏ neo `_NGAY_GO` phải khớp đúng một dòng, đo được {so_cho}")
     than = _thay_bang_trong_nguon(than, "CHUA_CHUYEN", muc)
     than = _thay_bang_trong_nguon(than, "ANH_CHUP_DONG_CUNG", anh_chup or {})
     ban = tmp / ten
@@ -6458,6 +6468,7 @@ def t49_duong_XAU_ra_JSON_HOP_LE_va_NGAY_GO_phai_duoc_DOC(goi_git=subprocess.run
                                         ten="bash_nen_ngay_go.py")
         m = runpy.run_path(str(bq2))
         han = _dt.date.fromisoformat(m["_NGAY_GO"])
+        bang(m["_NGAY_GO"] == _NGAY_GO_GIA, f"(3) bản sao giả còn đọc ngày của kho: {han}")
         rc_dung, _ = m["quet"](d, hom_nay=han)
         rc_qua, bao_qua = m["quet"](d, hom_nay=han + _dt.timedelta(days=1))
         bang(rc_dung == 0,

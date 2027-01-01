@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2243",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "8205bb5e70e2aa0739d44ea390dc2fb72f7fa3e7279f6435f7918c12dc0377a6",
+  "luc": "2027-01-01T04:30:12Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "f25dd8a716fc4597abdbc048ec7cfa61",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F49",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F52",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F53",
+      "class_slug": "moc-do-va-bo-dem",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F49",
+        "F52"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "moc-do-va-bo-dem",
+      "finding_ids": [
+        "F53"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F49",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "wp2243 r2 fc46e23205915160846090254f68349aa9c909ae → r3 ad0dd9e17e716bc53e858a12ad7da7f672d043d7. Dòng 49–55, 211–215, 272–276, 343, 366–400. Dựng được A8(ii) bằng _k2g_chay, kiểm đủ hai cha của J. H f4126310236858e641eaac414be878c5dcb1be3d cho 40/41 ca nền, diff (a)–(c) rc 0/1/0. Bản chuẩn Q={M} rc 0, --exclude-first-parent-only cho Q={V,R,M} rc 12 ở (ii), còn (i) vẫn đạt. Hai phản chứng mới trên b890a24 giữ lọc ngay trong rev-list tính Q. Bước 0 đều sáu rc 0. H d684a14656a7297955582f664a81a157945a9c3a giữ -n 10 và H 1b70b8bf2d4332e98e945d24a40fdfdb75df6c3d giữ --max-parents=2 đều đạt (a)–(i) và R1. Một commit duy nhất đổi workflow rồi được khôi phục, ở vị trí 11 hoặc là commit gộp ba cha, bị loại khỏi Q. Trên các cây tương ứng kiem-merge đổi từ rc 12 sang 0. Đã thử hai ca bổ sung cả chiều có và không đổi workflow."
+    },
+    {
+      "finding_id_truoc": "F51",
+      "class_slug": "moc-do-va-bo-dem",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp2243 r2 fc46e23205915160846090254f68349aa9c909ae → r3 ad0dd9e17e716bc53e858a12ad7da7f672d043d7. Dòng 12–13, 515–544 đã giới hạn lời khai vào nền K2 và quy nguồn riêng hai log bước 0. Tự so a1d97f0..b890a24 khớp đủ 97 dòng trong buoc0_name_status.log, 0 trong năm đường dẫn. So hai cây do từ a628956 có 17 tệp cùng byte, 2 D, 2 A, 4 M. Dựng lại đủ ba tệp kỳ vọng khớp từng byte, 41 ca, 68 đột biến, 32 ở (g), lệch 89/0/35. Lớp còn mở vì F53 độc lập ở dòng 399–400. Trên H 8c4b036444cbddc2a2fc1ee317573b7d820f6dff, (f) đạt 41/68/68 trong khi lệnh đầu (g) rc 1, nền 18/19 dù diff 32 tên rc 0. Mỏ neo hỏng ở dòng 63 tái hiện trên r3 cho luot=67 trên 68 đột biến. Số 66 thuộc phép đo cũ."
+    },
+    {
+      "finding_id_truoc": "F52",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "wp2243 r2 fc46e23205915160846090254f68349aa9c909ae → r3 ad0dd9e17e716bc53e858a12ad7da7f672d043d7. Dòng 231–233, 264–270, 389–399. Tái dựng A1 quên khôi phục GIT_INDEX_FILE, A2 cô lập muộn. (a)–(h) đạt, (i) chỉ 18/19 rc 0, đúng A2 rc 1. Quét 19 tiền tố có hai cặp lồng nhau. H 0ac128ba67e5e607259777f1264c6b1ea726ba59 đăng ký A16 trước A13 và chuyển hai lỗi sang cặp này. (a)–(i) và R1 đều đạt, tiền tố A13 chạy cả hai ca. Chọn đúng ID bằng chay_suite với môi trường (g) mới và so biến sau ca cho thấy A16 làm mất GIT_INDEX_FILE, A13 chạy riêng lỗi git add -A rc 128. Đã lặp lại kiểm tra hai tiền tố và từng ID với A20 trước A19. Bản chuẩn đạt 19/19 và bảo toàn biến."
+    }
+  ]
+}

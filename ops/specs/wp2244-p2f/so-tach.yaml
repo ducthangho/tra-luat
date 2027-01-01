@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2f"
+revision: 3
+loai: "khac"
+luc: "2027-01-01T15:06:04Z"
+sha: "d64430aa92b72e81186307efae95a29c4369b9f3"
+spec_sha256: "03012fd54b09e8d36db608c0c384bac77e06241f5027019371b68fa53e7bc08a"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "luat", "url": "https://github.com/ducthangho/tra-luat/blob/0ebd9fb76bb022c948828cd01e5e3484403f527d/docs/adr/0069-dung-som-vong-va.md"}]
+phep_do:
+  - {"lenh": "kiem-verdict ma-3.json --truoc ma-2.json", "rc": 0, "ket_qua": "changes_requested; F06, F07 đã vá thật; một P2 mới ở ca kiểm (F08), không finding nào ở script bọc. Lớp nghiem-thu-khong-phu-tung-chot xuất hiện lần thứ năm, tính cả hai lần kế thừa: dừng cứng ADR-0069 Q4 mục 3. Tách theo Q3 mục 2: wp2244-p2f dừng, việc còn lại sang wp2244-p2g. Chủ kho 01-01-2027 (giờ Việt Nam): 'Đồng ý dừng gói 2f, đẩy hồ sơ, rút lease và ghi sổ tách lên #2244. Cho #2265 đi trước. Soạn và soát gói 2g tại máy, #2265 merge xong thì đo lại rồi gửi băm để duyệt, chưa đẩy mã.'"}
+  - {"lenh": "ca r2244j trước và sau khi sửa thử, với hai script bọc giả đụng vào thư mục đích của liên kết", "rc": 0, "ket_qua": "trước khi sửa: ca đạt với cả hai, F08 có thật; sau khi sửa: ca đỏ với cả hai. Script bọc thật đạt trên Python 3.11 và 3.13"}
+hoan_tac: "bỏ packet wp2244-p2g; wp2244-p2f vẫn dừng"

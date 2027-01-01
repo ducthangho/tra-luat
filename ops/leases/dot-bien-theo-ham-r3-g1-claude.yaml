@@ -60,8 +60,8 @@ thay_the_cho: []
 leased_at_utc: '2027-01-01T04:46:30Z'
 heartbeat_at: '2027-01-01T04:46:30Z'
 heartbeat_required_minutes: 360
-lease_until: '2027-01-02T04:46:30Z'
-lease_expires_at_utc: '2027-01-02T04:46:30Z'
+lease_until: '2027-01-01T08:43:02Z'
+lease_expires_at_utc: '2027-01-01T08:43:02Z'
 packet_attempt: 1
 windows: required
 requires_live: false
@@ -88,3 +88,7 @@ land_obligations:
 - các tiêu chí sau land của đặc tả r3
 - M8, dọn hai đợt, rút lease ngay sau land, D10 và kiểm đóng
 pham_vi_e: E4, E5, chủ kho đã duyệt băm r3 kèm trần 8 tệp 800 dòng; miễn trùng một tệp với wp1851-r3-g1-claude; merge duyệt riêng.
+thu_hoi_bang_rut_han:
+  ly_do: 'PR #2251 đã merge vào master (404dc4ee2d8ebdb91f35f0262a2e9011d89b7b90); packet đã land'
+  han_cu: '2027-01-02T04:46:30Z'
+  han_moi: '2027-01-01T08:43:02Z'

@@ -1,0 +1,21 @@
+/tmp/wp2250-m2/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+staleQQ (3301, '{m_tip}', 'refs/remotes/origin/{target_branch}') 34 / 34 [] 75.3
+stalePP (3300, '{m_tip}', 'refs/remotes/origin/{target_branch}') 34 / 34 [] 75.9
+Qhead (3301, '{h}..', 'HEAD..') 34 / 34 [] 56.5
+firstLine (3272, 'dung[0].decode', 'dong[0][0].decode') 34 / 34 [] 57.0
+mislabel (3304, '{base_sha[:12]}', '{m_tip[:12]}') 34 / 34 [] 58.4
+lastLine (3272, 'dung[0].decode', 'dong[-1][0].decode') 34 / 34 [] 59.6
+noAll (3272, ' and all(len(t) == 2 for t in dong)', '') 34 / 34 [] 62.3
+noRc (3269, 'if xa[0] == 0 else [[]]', '') 34 / 34 [] 62.9
+fixedTimeout (2685, 'timeout=remaining', 'timeout=300') 34 / 34 [] 66.7
+noSha (3273, 'not SHA_RE.fullmatch(m_tip)', 'not m_tip') 34 / 34 [] 67.3
+beforeDeadline (2681, 'if remaining<=0:', 'if False:') 34 / 34 [] 47.8
+afterDeadline (2686, 'if deadline is not None and time.time()>=deadline:', 'if False:') 34 / 34 [] 48.2
+fixedWf (3281, 'x, "--", wf', 'x, "--", ".github/workflows/ci.yml"') 34 / 34 [] 46.4
+noPeel (3274, 'f"{m_tip}^{{commit}}"', 'm_tip') 34 / 34 [] 46.2
+noPrB (3338, 'run["pull_requests"]', 'runs[0]["pull_requests"]') 34 / 34 [] 38.3
+noMsgH (3304, '{h[:12]}', '{m_tip[:12]}') 34 / 34 [] 38.7
+noMsgTip (3304, '({m_tip[:12]})', '({c[:12]})') 34 / 34 [] 35.7
+fixedBranchMsg (3304, '{target_branch}', 'master') 34 / 34 [] 35.7
+noMsgWf (3304, '{wf}: ', '') 34 / 34 [] 36.9

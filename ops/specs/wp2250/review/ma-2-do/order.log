@@ -1,0 +1,13 @@
+/tmp/wp2250-m2/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+PYTHONHASHSEED head noSort reverse wrongOid
+0 green red red red
+1 green red red red
+2 green red red red
+3 green green red red
+4 green green red red
+5 green green red red
+6 green green red red
+7 green red red red
+8 green red red red
+9 green red red red

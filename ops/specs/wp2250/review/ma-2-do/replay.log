@@ -1,0 +1,12 @@
+reverse rc=0
+anchors rc=0
+oneanchor rc=0
+pathcheck rc=0
+trace rc=0
+graphs rc=0
+more rc=0
+decoy rc=0
+suffix rc=0
+legacy rc=0
+sweep rc=0
+fixtures rc=0

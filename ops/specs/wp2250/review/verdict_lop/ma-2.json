@@ -1,0 +1,156 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2250",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "a69a2bf2896da99c1a724376e5a7baca6b86f3b5",
+  "luc": "2027-01-01T05:42:25Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "815361586d2643fa821fd52656dc7b48",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F04",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "k2-phan-loai-loi-git",
+      "muc": "P2"
+    },
+    {
+      "id": "F13",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F14",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P2"
+    },
+    {
+      "id": "F15",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P3"
+    },
+    {
+      "id": "F16",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "k2-phan-loai-loi-git",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F04",
+        "F13",
+        "F14",
+        "F16"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F15"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`graphs.log`, `suffix.log` ghi đích thật và hậu tố cùng tồn tại cho 0, bản base cho 12. Chỉ còn hậu tố cho 12, bỏ so tên ref cho 0. Hai thứ tự ref có OID khác nhau đều chọn đúng trên HEAD trong `diagnose.log`."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "k2-phan-loai-loi-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`graphs.log`, `more.log`, `mb.log` ghi Git 0 cho qua, 1 chặn vì không là tổ tiên, 128 chặn với KHÔNG ĐO ĐƯỢC. Hai đột biến gộp và bỏ nhánh lỗi đều bị bắt đúng thông điệp."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`anchors.log` ghi 0 mỏ neo thiếu trên 2.459 đăng ký r2 và 2.421 nền. Dòng 14571 có đúng một neo trong mã, `m1174_legacy_env_isolation` làm đỏ 1 ca đích, 5 đối chứng xanh, rc 0 trong `oneanchor.log`."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`probe.log` cho thấy 8/9 đột biến cũ bị bắt. Bỏ `--heads` còn xanh nhưng hậu tố tag nay đã được lọc đúng. Quan trọng hơn, `fetch` tại dòng 23377 cập nhật ref theo dõi nên chưa tái tạo đồ thị r1 có cả hai ref cũ. Thay tip bằng ref theo dõi ở riêng P hoặc Q đều qua 34/34 và cho 0 thay vì 12 trên đúng đồ thị đó."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`legacy.log` ghi HEAD trùng base 16/16 tổ hợp. Ba đột biến cũ gây lệch 2, 2, 4 tổ hợp. Cả ba và hai đột biến liên quan `GIT_`, `git_ssh` đều làm đỏ đúng ca môi trường ở r2."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "neo-va-ngu-nghia-dot-bien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`boundary.log` kiểm riêng nội dung, mode, xóa. HEAD cho 12/12/12, sửa phép so ở 3303 thành `ban(c)[7:] != goc[7:]` cho 12/0/12. Đột biến ở 23470 nay chỉ chết vì mode."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`sweep.log` ghi 12/12 ca `k2g2210_` xanh ở từng nền GIT_NAMESPACE, GIT_INDEX_FILE, GIT_GRAFT_FILE, GIT_NO_REPLACE_OBJECTS. Môi trường được hoàn nguyên. `fixtures.log` xác nhận đối chứng graft và replace còn tác dụng."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`pathcheck.log` ghi cả PurePosixPath và PureWindowsPath đều qua đối chiếu argv với `str(root)` ở 23439–23452. Mô phỏng đường dẫn trên Linux."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`graphs.log` và `boundary.log` ghi rc 12 và K2 tập P lỗi. Khôi phục chữ ký r1 ở 9357 gây TypeError, ca `cong_c_k1_git_loi` tại 9676 đỏ."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`graphs.log` ghi OID nhỏ nhất 1371f59ae165 trong hai commit sai, tip đã khôi phục a0aee4a4ace9. Thay C bằng tip hoặc đảo thứ tự làm đỏ đúng ca mới, mỗi đột biến đỏ cả 10/10 seed trong `order.log`."
+    }
+  ]
+}

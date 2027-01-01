@@ -1,0 +1,6 @@
+/tmp/wp2250-m2/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+GIT_INDEX_FILE 12 / 12 {}
+GIT_NAMESPACE 12 / 12 {}
+GIT_GRAFT_FILE 12 / 12 {}
+GIT_NO_REPLACE_OBJECTS 12 / 12 {}

@@ -1,0 +1,3 @@
+/tmp/wp2250-m2/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+noSort (3302, 'sorted(p_sau_b & q_ngoai_h)', 'p_sau_b & q_ngoai_h') 34 / 34 [] 61.8

@@ -1,0 +1,4 @@
+/tmp/wp2250-m2/ab/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+head {'k2g2210_nhanh_phu_truoc_b_cho_qua': None}
+ab {'k2g2210_nhanh_phu_truoc_b_cho_qua': "AssertionError: k2g2156: đòi rc=0, được rc=12; stderr='THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow đã đổi trên master (2ed6ed1362c6) ngoài tổ tiên của 2f2fb191e562 — cần cập nhật nhánh và chạy lại CI\\nCHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI'"}

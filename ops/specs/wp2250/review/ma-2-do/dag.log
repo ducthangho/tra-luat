@@ -1,0 +1,75 @@
+/tmp/wp2250-m2/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+0 5043189427ed 842dd372d735 0 0 0 0 0 
+0 b5f923bb2805 842dd372d735 0 0 0 0 0 
+0 ab1c9a7e8226 842dd372d735 0 1 0 0 0 
+0 842dd372d735 842dd372d735 0 0 0 0 0 
+1 5043189427ed 5043189427ed 1 0 0 0 0 
+1 b5f923bb2805 5043189427ed 1 0 0 0 0 
+1 5f5bd1286d2d 5043189427ed 1 0 0 0 0 
+1 5043189427ed 5043189427ed 1 0 0 0 0 
+2 5043189427ed 581231b91f18 1 1 1 1 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (581231b91f18) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+2 b5f923bb2805 581231b91f18 1 0 0 0 0 
+2 d8a3c21b5cc0 581231b91f18 1 0 0 0 0 
+2 581231b91f18 581231b91f18 1 0 0 0 0 
+3 5043189427ed cdd260809745 2 2 2 1 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (cdd260809745) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+3 b5f923bb2805 cdd260809745 2 0 0 0 0 
+3 55ce1a672682 cdd260809745 2 0 0 0 0 
+3 cdd260809745 cdd260809745 2 0 0 0 0 
+4 5043189427ed b5f923bb2805 4 4 3 1 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (b5f923bb2805) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+4 b5f923bb2805 b5f923bb2805 4 0 0 0 0 
+4 71cca5b4e43a b5f923bb2805 4 3 3 0 0 
+4 b5f923bb2805 b5f923bb2805 4 0 0 0 0 
+5 5043189427ed ed290a3c714f 6 6 5 2 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (ed290a3c714f) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+5 b5f923bb2805 ed290a3c714f 6 2 2 1 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (ed290a3c714f) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+5 b9fc14385120 ed290a3c714f 6 4 4 1 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (ed290a3c714f) khác base.sha 842dd372d735, ngoài tổ tiên của b9fc14385120 — cần cập nhật nhánh và chạy lại CI
+5 ed290a3c714f ed290a3c714f 6 0 0 0 0 
+6 5043189427ed 085468290cf4 12 12 11 6 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (085468290cf4) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+6 b5f923bb2805 085468290cf4 12 8 8 5 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (085468290cf4) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+6 d34eb74721f3 085468290cf4 12 1 1 0 0 
+6 085468290cf4 085468290cf4 12 0 0 0 0 
+7 5043189427ed d8a3c21b5cc0 12 12 11 6 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (d8a3c21b5cc0) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+7 b5f923bb2805 d8a3c21b5cc0 12 8 8 5 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (d8a3c21b5cc0) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+7 9030e6d33dbc d8a3c21b5cc0 12 8 8 5 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (d8a3c21b5cc0) khác base.sha 842dd372d735, ngoài tổ tiên của 9030e6d33dbc — cần cập nhật nhánh và chạy lại CI
+7 d8a3c21b5cc0 d8a3c21b5cc0 12 0 0 0 0 
+8 5043189427ed d34eb74721f3 13 13 12 7 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (d34eb74721f3) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+8 b5f923bb2805 d34eb74721f3 13 9 9 6 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (d34eb74721f3) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+8 ab1c9a7e8226 d34eb74721f3 13 14 13 7 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (d34eb74721f3) khác base.sha 842dd372d735, ngoài tổ tiên của ab1c9a7e8226 — cần cập nhật nhánh và chạy lại CI
+8 d34eb74721f3 d34eb74721f3 13 0 0 0 0 
+9 5043189427ed 5f5bd1286d2d 14 14 13 6 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (5f5bd1286d2d) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+9 b5f923bb2805 5f5bd1286d2d 14 10 10 5 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (5f5bd1286d2d) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+9 581231b91f18 5f5bd1286d2d 14 14 13 5 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (5f5bd1286d2d) khác base.sha 842dd372d735, ngoài tổ tiên của 581231b91f18 — cần cập nhật nhánh và chạy lại CI
+9 5f5bd1286d2d 5f5bd1286d2d 14 0 0 0 0 
+10 5043189427ed 9a20c426e79f 14 14 13 7 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (9a20c426e79f) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+10 b5f923bb2805 9a20c426e79f 14 10 10 6 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (9a20c426e79f) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+10 842dd372d735 9a20c426e79f 14 15 14 7 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (9a20c426e79f) khác base.sha 842dd372d735, ngoài tổ tiên của 842dd372d735 — cần cập nhật nhánh và chạy lại CI
+10 9a20c426e79f 9a20c426e79f 14 0 0 0 0 
+11 5043189427ed e76eb0c59621 15 15 14 8 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (e76eb0c59621) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+11 b5f923bb2805 e76eb0c59621 15 11 11 7 12 .github/workflows/ci.yml: tệp workflow tại 58a3ef0ebb44 trên rel/k2 (e76eb0c59621) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+11 f775072551fb e76eb0c59621 15 9 9 6 12 .github/workflows/ci.yml: tệp workflow tại 71cca5b4e43a trên rel/k2 (e76eb0c59621) khác base.sha 842dd372d735, ngoài tổ tiên của f775072551fb — cần cập nhật nhánh và chạy lại CI
+11 e76eb0c59621 e76eb0c59621 15 0 0 0 0 
+12 5043189427ed c64a2abfa753 3 3 3 2 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (c64a2abfa753) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+12 b5f923bb2805 c64a2abfa753 3 2 2 1 12 .github/workflows/ci.yml: tệp workflow tại 754b243b4cb4 trên rel/k2 (c64a2abfa753) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+12 68ad264ec9f2 c64a2abfa753 3 3 3 2 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (c64a2abfa753) khác base.sha 842dd372d735, ngoài tổ tiên của 68ad264ec9f2 — cần cập nhật nhánh và chạy lại CI
+12 c64a2abfa753 c64a2abfa753 3 0 0 0 0 
+13 5043189427ed 3c9be7c9f1cf 15 15 14 7 12 .github/workflows/ci.yml: tệp workflow tại 3c9be7c9f1cf trên rel/k2 (3c9be7c9f1cf) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+13 b5f923bb2805 3c9be7c9f1cf 15 11 11 6 12 .github/workflows/ci.yml: tệp workflow tại 3c9be7c9f1cf trên rel/k2 (3c9be7c9f1cf) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+13 259bc097372e 3c9be7c9f1cf 15 11 11 6 12 .github/workflows/ci.yml: tệp workflow tại 3c9be7c9f1cf trên rel/k2 (3c9be7c9f1cf) khác base.sha 842dd372d735, ngoài tổ tiên của 259bc097372e — cần cập nhật nhánh và chạy lại CI
+13 3c9be7c9f1cf 3c9be7c9f1cf 15 0 0 0 0 
+14 5043189427ed 55ce1a672682 10 10 9 5 12 .github/workflows/ci.yml: tệp workflow tại 334e327a21ac trên rel/k2 (55ce1a672682) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+14 b5f923bb2805 55ce1a672682 10 6 6 4 12 .github/workflows/ci.yml: tệp workflow tại 334e327a21ac trên rel/k2 (55ce1a672682) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+14 5f5bd1286d2d 55ce1a672682 10 2 2 1 12 .github/workflows/ci.yml: tệp workflow tại 334e327a21ac trên rel/k2 (55ce1a672682) khác base.sha 842dd372d735, ngoài tổ tiên của 5f5bd1286d2d — cần cập nhật nhánh và chạy lại CI
+14 55ce1a672682 55ce1a672682 10 0 0 0 0 
+15 5043189427ed 259bc097372e 5 5 4 1 12 .github/workflows/ci.yml: tệp workflow tại 581231b91f18 trên rel/k2 (259bc097372e) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+15 b5f923bb2805 259bc097372e 5 1 1 0 0 
+15 754b243b4cb4 259bc097372e 5 5 4 0 0 
+15 259bc097372e 259bc097372e 5 0 0 0 0 
+16 5043189427ed 68ad264ec9f2 1 2 1 0 0 
+16 b5f923bb2805 68ad264ec9f2 1 1 1 0 0 
+16 581231b91f18 68ad264ec9f2 1 2 1 0 0 
+16 68ad264ec9f2 68ad264ec9f2 1 0 0 0 0 
+17 5043189427ed b9fc14385120 4 6 4 2 12 .github/workflows/ci.yml: tệp workflow tại 14b117194856 trên rel/k2 (b9fc14385120) khác base.sha 842dd372d735, ngoài tổ tiên của 5043189427ed — cần cập nhật nhánh và chạy lại CI
+17 b5f923bb2805 b9fc14385120 4 3 2 1 12 .github/workflows/ci.yml: tệp workflow tại 14b117194856 trên rel/k2 (b9fc14385120) khác base.sha 842dd372d735, ngoài tổ tiên của b5f923bb2805 — cần cập nhật nhánh và chạy lại CI
+17 085468290cf4 b9fc14385120 4 3 2 1 12 .github/workflows/ci.yml: tệp workflow tại 14b117194856 trên rel/k2 (b9fc14385120) khác base.sha 842dd372d735, ngoài tổ tiên của 085468290cf4 — cần cập nhật nhánh và chạy lại CI
+17 b9fc14385120 b9fc14385120 4 0 0 0 0 
+DAG 37 nodes 18 tips Counter({0: 36, 12: 36})

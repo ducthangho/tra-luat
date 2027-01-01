@@ -1,0 +1,5 @@
+count 49 6
+r1 survived both ['heads', 'noDash', 'noStrict', 'path', 'tipBlob']
+r1 killed now ['Pdest', 'Qdest', 'allowCase', 'baseH', 'blob755', 'caller', 'deadline', 'fixed', 'fullTree', 'noRemote', 'oid', 'order', 'prefix', 'qPrev', 'scope']
+r2 survive 28 ['Qhead', 'afterDeadline', 'beforeDeadline', 'firstLine', 'fixedBranchMsg', 'fixedTimeout', 'fixedWf', 'heads', 'ifEnv', 'lastLine', 'mislabel', 'noAll', 'noCap', 'noDash', 'noMsgH', 'noMsgTip', 'noMsgWf', 'noPeel', 'noPrB', 'noRc', 'noSha', 'noSort', 'noStrict', 'path', 'posMb', 'stalePP', 'staleQQ', 'tipBlob']
+r2 killed 21 ['Pdest', 'Qdest', 'allowCase', 'baseH', 'blob755', 'caller', 'deadline', 'fixed', 'fullTree', 'noMissing', 'noMode', 'noRemote', 'noZ', 'oid', 'order', 'prBase', 'prefix', 'qPrev', 'scope', 'strictP', 'strictQ']

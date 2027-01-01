@@ -1,0 +1,13 @@
+/tmp/wp2250-m2/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+0 head 0 
+0 posMb 0 
+1 head 12 .github/workflows/ci.yml: base.sha 2bd948806d6615644c9eb8758b434df9d37ca4d4 của PR không là tổ tiên master 2bd948806d6615644c9eb8758b434df9d37ca4d4
+1 posMb 12 .github/workflows/ci.yml: base.sha 1a0c0ca791f650c29e4e1b100dcb2664dc1bfb6d của PR không là tổ tiên master 1a0c0ca791f650c29e4e1b100dcb2664dc1bfb6d
+128 head 12 KHÔNG ĐO ĐƯỢC: K2 merge-base 9a7636d32242 9a7636d32242 lỗi rc 128
+128 posMb 12 KHÔNG ĐO ĐƯỢC: K2 merge-base 9a7636d32242 9a7636d32242 lỗi rc 128
+-1 head 12 KHÔNG ĐO ĐƯỢC: K2 merge-base 65bbbcfd5c5c 65bbbcfd5c5c lỗi rc -1
+-1 posMb 0 
+-15 head 12 KHÔNG ĐO ĐƯỢC: K2 merge-base 32ba8550414e 32ba8550414e lỗi rc -15
+-15 posMb 0 
+posMb (3278, 'if mb != 0:', 'if mb > 1:') 34 / 34 [] 55.8

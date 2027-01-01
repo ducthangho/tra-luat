@@ -1,0 +1,8 @@
+/tmp/wp2250-m2/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+mode head rc 0 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | 
+mode blob755 rc 12 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại 3bd44bb46ab2ecf69ce2a7ccf210c26598ff5821 không phải blob tệp thường
+tag head rc 0 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | 
+tag heads rc 0 {'P': 0, 'Q': 0, 'd': 0, 'diff': []} | 
+missing head rc 12 {'merge-base_rc': 128} | THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 merge-base 888888888888 6575b1d4f2e5 lỗi rc 128
+missing old rc 12 {'merge-base_rc': 128} | THIẾU  K2 CI: .github/workflows/ci.yml: base.sha 8888888888888888888888888888888888888888 của PR không là tổ tiên master 6575b1d4f2e5f5d69e850f1c23c740580e54b8b6

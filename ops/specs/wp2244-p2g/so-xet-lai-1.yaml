@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2g"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T19:29:15Z"
+sha: "18465a205c27137f4f114fe109d474bf0d19407f"
+spec_sha256: "8a5a13e4f7674fd3cee51a3aeaa4c71bad28875a6b917d737354a307e551a5de"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/blob/64a96f3742228ad1052539b7b8cd283ee685ff20/ops/specs/wp2244-p2g/review/ma-1/VERDICT.md"}]
+phep_do:
+  - {"lenh": "10 ca trên hai Python, ba mẫu diff.patch hỏng mà giữ tiền tố, ma-tran-r2.py", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=ma luot=1 — gốc là kiểm gói sao lưu bằng chuỗi con và ma trận chỉ thử chung cho cả nhóm mẫu; quyết: dựng lại cả clone từ gói rồi so nguyên cây với ảnh chụp trước khi xoá, thử riêng từng mẫu phải giữ, từng đối chứng và riêng lượt áp dụng. Trước: 3/3 mẫu hỏng lọt; sau: 0/3. Ca thật 20/20, script giả 186/186 đỏ"}
+hoan_tac: "quay về đặc tả r1"

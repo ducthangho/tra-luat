@@ -1,0 +1,99 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "cong-cu-nghi-pr",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "7b405f527f0e0d49bd711509afdf5ceee665ab52290b51d1e73bbf0dc88b6f6f",
+  "luc": "2027-01-01T13:42:26Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review cong-cu-nghi-pr dac_ta luot 2",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "N02",
+      "class_slug": "dieu-kien-chon-canary",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ngoai-le-gate",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dieu-kien-chon-canary",
+      "finding_ids": [
+        "N02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "doi-chieu-log",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ke-thua-lop",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phu-thuoc-thuc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "goi-tay-day-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "N01",
+      "class_slug": "ngoai-le-gate",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Dùng bản sao Git tạm với origin/master cục bộ ở 8d44ed2. _d2b_kiem nhận hồ sơ run 53002797245, attempt 1 ở db8352d cho c1a0188, trả neo_head cho cha c606708. §7.2 chỉ cho đúng merge SHA hoặc miễn theo §10.2.3. _b4_che_do trên tám/bảy job giả trả du/khac đúng §7.6."
+    },
+    {
+      "finding_id_truoc": "N02",
+      "class_slug": "dieu-kien-chon-canary",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Trên 0ebd9fb, cây sạch nghỉ 499, sửa ci.yml chưa commit thì chạy đủ. Thêm liên kết docs/protocol-link trên bản sao G cũng chạy đủ. A9 bỏ tính lại nên không còn phụ thuộc hai sai khác đó. Tuy nhiên thêm docs/.MẢNH NGHỈ.md làm main gọi lệnh cũ (stub rc 7) và in G5 CHON: chạy đủ (KhongDo: PR chạm docs/.MẢNH NGHỈ.md). Trên hai log liên tiếp, tìm chuỗi con chọn lượt 0, khớp cả dòng MẢNH NGHỈ k/8 của đúng bước mới chọn đúng lượt 1. Có thể báo đỏ oan sau land."
+    },
+    {
+      "finding_id_truoc": "N03",
+      "class_slug": "doi-chieu-log",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tạo 8 mảnh bằng _ban_ghi_du_gia và _ket_thuc_manh cho 499 tên trên G. Qua wrapper --gop với gốc rỗng, lỗi đột biến=0 rc 0. Đổi một đích sang qua vẫn in 499 nhưng lỗi đột biến=1 rc 1. A10 loại lượt này, A9 và A10 cùng đòi chín job success trong cùng run và attempt."
+    },
+    {
+      "finding_id_truoc": "N04",
+      "class_slug": "ke-thua-lop",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tính tập slug từ findings từng lượt trong năm JSON #2259, giữ các lớp có từ hai lượt. Cả chín lớp và danh sách lượt khớp §8, gồm nguon-phieu, che-do-nghi, goi-tay-day-du đều ở lượt 1 và 2. Lượt 5 còn F07, F11, F13, F14 đúng mức đã ghi."
+    },
+    {
+      "finding_id_truoc": "N05",
+      "class_slug": "phu-thuoc-thuc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên G thêm .claude/dev/new_probe.py chứa import goi_ngoai_chua_khai vẫn nhận phiếu 499. Đo t1_rc_gop chỉ với t1 và t16, t1 vẫn giet_that, t16 từ qua thành giet_that, số lỗi từ 0 lên 1. §7.8 nay khai rõ thêm, sửa, xoá và ví dụ import ngoài. Không suy ra mọi phụ thuộc động đều đã được kiểm."
+    },
+    {
+      "finding_id_truoc": "N06",
+      "class_slug": "goi-tay-day-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Trên Git tạm chỉ thêm ops/leases/x.yaml, phan_loai cho push và workflow_dispatch tu_dong đều ra duong_nhanh, dispatch ép day_du ra day_du. Gom không có thư mục trả rc 0 với duong_nhanh và 1 với day_du. ci.yml:627 và §8 đã khớp."
+    }
+  ]
+}

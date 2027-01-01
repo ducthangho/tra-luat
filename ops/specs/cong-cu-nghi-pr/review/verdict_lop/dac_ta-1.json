@@ -1,0 +1,97 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "cong-cu-nghi-pr",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "2fd7e8a3392f7c8845cc0b9e4b315a64d4100fad2853af232ef9719fced2961b",
+  "luc": "2027-01-01T13:27:51Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review cong-cu-nghi-pr dac_ta luot 1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "N01",
+      "class_slug": "ngoai-le-gate",
+      "muc": "P2"
+    },
+    {
+      "id": "N02",
+      "class_slug": "dieu-kien-chon-canary",
+      "muc": "P2"
+    },
+    {
+      "id": "N03",
+      "class_slug": "doi-chieu-log",
+      "muc": "P2"
+    },
+    {
+      "id": "N04",
+      "class_slug": "ke-thua-lop",
+      "muc": "P2"
+    },
+    {
+      "id": "N05",
+      "class_slug": "phu-thuoc-thuc",
+      "muc": "P3"
+    },
+    {
+      "id": "N06",
+      "class_slug": "goi-tay-day-du",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ngoai-le-gate",
+      "finding_ids": [
+        "N01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-kien-chon-canary",
+      "finding_ids": [
+        "N02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chieu-log",
+      "finding_ids": [
+        "N03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ke-thua-lop",
+      "finding_ids": [
+        "N04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phu-thuoc-thuc",
+      "finding_ids": [
+        "N05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "goi-tay-day-du",
+      "finding_ids": [
+        "N06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

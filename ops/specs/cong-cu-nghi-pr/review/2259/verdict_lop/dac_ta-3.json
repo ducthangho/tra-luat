@@ -1,0 +1,170 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "cong-cu-nghi-dot-bien",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "1a1306acb941c4a95430a67ad13dbb5f04f9dac09b89c7f071d52f33c9d93969",
+  "luc": "2027-01-01T11:24:43Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review cong-cu-nghi-dot-bien dac_ta luot 3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phu-thuoc-thuc",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "doi-chieu-log",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "phu-bang-tuan",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "ngoai-le-gate",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "dieu-kien-chon-canary",
+      "muc": "P2"
+    },
+    {
+      "id": "F12",
+      "class_slug": "cay-nguon-phep-do",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phu-thuoc-thuc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nguon-phieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "che-do-nghi",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-chieu-log",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phu-bang-tuan",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ngoai-le-gate",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "goi-tay-day-du",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "allowlist-ghim-bam-tep-khac-khong-canh-head",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "dieu-kien-chon-canary",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cay-nguon-phep-do",
+      "finding_ids": [
+        "F12"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phu-thuoc-thuc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Kho Git tạm với bảng thật. ops/.gitattributes đổi 9663 dòng sang CRLF và package lease_publish_test làm t5_thoat_som chuyển từ giet_that sang tin_dung_gia đều buộc chạy đủ. ops/yaml.md nghỉ. Tuy nhiên ops/yaml.notes.py, ops/json.old.py và ops/json.bak/README.md vẫn bị tính chiếm chỗ dù PathFinder không tìm thấy yaml hay json trong thư mục thử. ops/extra.py nhập gói thiếu làm t16 đỏ ở cả nền và dưới t5_thoat_som, bộ chọn cho nghỉ."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "nguon-phieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kho thử run 142. Lượt 2 có extra_tool ngoài kho làm mảnh 3 gọi lệnh cũ rc 5. Tám phiếu cũ với kết luận failure cho gom rc 1. Kết luận cancelled, skipped, rỗng, run 143, thiếu phiếu 5, dư byte, trộn MANH, liên kết thư mục hoặc lá đều rc 1. Cùng run thành công, tái dùng hoặc thay đủ tám phiếu đều rc 0. Mô phỏng needs, chưa đo Actions."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "che-do-nghi",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "CONG_CU_TEST_BAN_KINH rỗng hay manh cùng MANH đều trả mã 7 của lệnh cũ giả, không nghỉ. c03, c05, c07 đạt. Gom có phiếu bác duong_nhanh, rỗng, sai kiểu chữ hoặc biến dư rỗng, từng phép rc 1. Không thư mục phiếu, gom thật day_du rc 1 và duong_nhanh rc 0."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "doi-chieu-log",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "RestGia bác dòng mảnh cũ có số, sai chỉ số, Windows và tổng 0. --am-buoc trả rc 0 cả tám mảnh và gom. Nhưng với gate 499, giả lập không tạo được symlink ở tám mảnh và gom sinh được phiếu 496 và gom rc 0, đánh giá passed 10/10. Đổi gom thành 1 hoặc lẫn một log mảnh đủ vào tám mảnh nghỉ vẫn passed 18/18 trên fixture đầy đủ."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "phu-bang-tuan",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Giả lập lỗi os.symlink tạo bảng 496. Gom bản ghi tự kiểm 499 và 496 đồng nhất đều rc 0, trộn mảnh 0 của 496 vào 499 rc 1. c09 trả 3 khi thay 0,1 bằng false,true, đổi cron hoặc bỏ dispatch. Thêm env cấp workflow CONG_CU_TEST_BAN_KINH=manh hay chuỗi rỗng đều qua c09 và actionlint rc 0 nhưng _doc_che_do của mảnh báo C-ca-hai. Đổi merge-multiple từ true sang 1 cũng lọt."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "ngoai-le-gate",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "_b4_che_do trả du với tám job và khac với bảy. RELEASE_MANIFEST.json, .githooks/eol_policy.py, workflow và .gitattributes đã chạy đủ. Với bảng thật, sửa riêng scripts/tl_core/release.py, scripts/deploy-package.sh, VERSION, ops/ci_duong_nhanh.py hoặc .claude/dev/ci_dang_ky_test.py vẫn được nghỉ. Mục 7.1 chưa khai ngoại lệ release/package và selector/catalog của protocol §10.1."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "goi-tay-day-du",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Kho Git chỉ thêm ops/specs/example.md. phan_loai dispatch mặc định hoặc tu_dong trả duong_nhanh, ép day_du trả day_du. Đọc ci.yml dòng 79–85, 627–630, 704–711 và mục Hoàn tác thấy chỉ dẫn day_du cùng windows-and-ubuntu khớp, câu khẳng định cũ đã bỏ."
+    },
+    {
+      "finding_id_truoc": "F10",
+      "class_slug": "allowlist-ghim-bam-tep-khac-khong-canh-head",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đọc BO_SINH bằng AST trên HEAD~2 và HEAD thấy cả bốn cặp cũ còn nguyên, gồm 1b32989c… v4. Cặp mới duy nhất là SHA-256 80c9b96103d346aa44c0491dcc0a0141add25c0500603e2e678cdaad06134b54 v4 khớp byte danh_gia_gate.py. Các ca wx02, wx04 và wx05 với tên đầy đủ đều rc 0."
+    }
+  ]
+}

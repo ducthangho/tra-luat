@@ -1,0 +1,52 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "cong-cu-nghi-pr",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6d3bb4f349873d53b3d863dfb6e3deb3cdd6c5c4d006a96c1597ad87e992b021",
+  "luc": "2027-01-01T14:29:26Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review cong-cu-nghi-pr dac_ta luot 3",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "N02",
+      "class_slug": "dieu-kien-chon-canary",
+      "muc": "P3"
+    },
+    {
+      "id": "N07",
+      "class_slug": "ap-nguyen-van",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dieu-kien-chon-canary",
+      "finding_ids": [
+        "N02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ap-nguyen-van",
+      "finding_ids": [
+        "N07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "N02",
+      "class_slug": "dieu-kien-chon-canary",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Trên bản sao Git của G (dc9ff8f25aee3d34c795f30bbc4be99983d140ac), A9 loại đúng docs/.MẢNH NGHỈ.md và nhận đúng docs/a.md. Với từng k từ 0 đến 7, commit một đường dẫn gồm docs/test, LF, nguyên dòng nghỉ của k, LF, .md. main gọi lệnh đủ giả lập rc 7 nhưng lý do PR chạm in nguyên dòng nghỉ đúng k. Cả 8/8 trường hợp đều khớp A9. Đặt log k=0 này trước log nghỉ thật thì A9 chọn nhầm lượt đầu. Tám mảnh nghỉ thật và gom qua CLI trả rc 0."
+    }
+  ]
+}

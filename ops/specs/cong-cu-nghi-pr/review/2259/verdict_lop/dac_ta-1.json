@@ -1,0 +1,136 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "cong-cu-nghi-dot-bien",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "bd808f95d96f85d8cb98daad759abdcd4c8215174be6489c618bfb65dc8aa6eb",
+  "luc": "2027-01-01T10:37:28Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review cong-cu-nghi-dot-bien dac_ta luot 1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "goc-diff",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "phu-thuoc-thuc",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "nguon-phieu",
+      "muc": "P1"
+    },
+    {
+      "id": "F04",
+      "class_slug": "che-do-nghi",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "doi-chieu-log",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "phu-bang-tuan",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "ngoai-le-gate",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "goi-tay-day-du",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "mau-lich-su",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "goc-diff",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "phu-thuoc-thuc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nguon-phieu",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "che-do-nghi",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chieu-log",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phu-bang-tuan",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ngoai-le-gate",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "goi-tay-day-du",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mau-lich-su",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

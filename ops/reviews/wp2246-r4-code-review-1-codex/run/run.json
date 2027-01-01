@@ -1,0 +1,675 @@
+{
+  "version": "1.6.2",
+  "run_id": "9ae68bcd58e541e0a96bd7edbb5bb95b",
+  "short_id": "9ae68bcd",
+  "ten": "wp2246-ma-r1",
+  "lenh": {
+    "chuong_trinh": "codex.exe",
+    "so_doi_so": 12,
+    "van_tay": "b23dfdf2c332fd4f"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2027-01-01T11:41:49.315191+00:00",
+  "ket_thuc_utc": "2027-01-01T12:48:47.074391+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 100556,
+  "khoa_danh_tinh": "win:134432773093211582",
+  "workspace": "F:\\tl-win\\session_015Gtxrc8QRTPAKLNxuzaxUG\\wp2246\\ma2",
+  "head": "711721be90375a481189d1df3c73f02c9d2927ea",
+  "ref": "agent/wp2246-r4-g1-google_antigravity",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "0363cf1305f97d3bb5edc0d3ea2efca1af99c9f033f054cc74f9ca743764d592",
+  "deadline_utc": "2027-01-01T12:56:47+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=18B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "openai_codex",
+  "execution_surface": "codex_cli",
+  "transport": "machine",
+  "transport_sha256": "93964f27dbf1e66e88abb933a8dc31e8e8985228ed3a12d001edff8753d082c2",
+  "thuc_thi_duong_dan": "C:\\Users\\<user>\\AppData\\Roaming\\npm\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "codex",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": false,
+  "ket_qua_tep": "F:\\tl-win\\session_015Gtxrc8QRTPAKLNxuzaxUG\\wp2246\\runs\\9ae68bcd\\ket-qua.json",
+  "ket_qua_trang_thai": "co",
+  "ket_qua_sha256": "14fd64aba787d2eb2f085ba85eb94b39ff68cdcfaec6dd7b15c9842e0f32b535",
+  "ket_qua_byte": 632,
+  "checkpoint_sha256": "dc6f9862a517de46afb7d7c20b91a559c94e6c87177d1b3ade95edae49ae454c",
+  "prompt_ban_chup": "F:\\tl-win\\session_015Gtxrc8QRTPAKLNxuzaxUG\\wp2246\\runs\\9ae68bcd\\prompt.snapshot",
+  "prompt_kin_hoan_toan": true,
+  "job_windows": true,
+  "model_phuc_vu": [
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3790e378d887d08e5a672f9af723d8",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3790e5169c87d0973b39efd1e6e90e",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3790f2eb5487d0ad4a0d3b6e05b12b",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3790fadcd887d0ad98c01fc50debe1",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379105023087d0baceb2faaa6f0f12",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37910b49c487d0b01027a2438db0f2",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379112570887d0b84b479d27c4fb53",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37911e240887d0b6f9a83117df82d9",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379129986c87d0a83b863515544817",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379137df0887d0bac56ce8e0500088",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3791469a6087d0b90151e9b8e31588",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37914fdb5c87d090d5867a5946603c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37916cac7087d0b089fd4543ba9544",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3791726c9087d09f2fa37b079d6235",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3791796de087d0abc9c3eb9ecea5f4",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37918150c887d0967176cfa703f574",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37919c8dec87d0a0531bdf27e66e0c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3791ae8b0087d0bc804aee305d18a9",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3791b6ee6087d0b41ba692b03d5e51",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3791be4c1087d083dd90c5026c0139",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3791cee05c87d093ff977a984389e0",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3791ee535087d0b2d58f64c5f81e74",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379209721c87d0acf4ed7317763c19",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37922ca6d487d09562350ec555369e",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379235797c87d0b18dff85b2cf52c9",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37923d611487d08f83e59696ff82da",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379245524487d09b5bd10410072802",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37924e004487d08de3ad82bcae3e2b",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37926651b487d08f4dfd098410b05b",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37927664b487d0a53b06a9aa594508",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379285584c87d0816b18abdff8a80f",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3792ad556087d0bee5c870626a6507",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3792cecb1487d08e1cbe002bbfad23",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3792eeb42487d0a4e8259485e21015",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37930c9f5887d080e4e9de80f49a4f",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3793161b0887d0bdc6a1f0acca684b",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3793244db887d0841833a33675d1d0",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37932a26f887d094a78e1c1eb505ae",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37933a107c87d0855ca0c80bfc32ae",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37935a97f087d0bcff1cba517c800b",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37936c45a887d0b4468a7575567222",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3793905fd887d0930530ffef47522c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3793ac4bb087d08b2d19c2832c7b21",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3793cfc95c87d0b676b2f7df93044c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3793ed313c87d0a7a3e0059a1d19ff",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3793f207d087d08df8334f97d38753",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37940090e887d09c15995a837758bb",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379423376c87d09869857690d86b67",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37942582ac87d0aa664491caa5b8be",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379434713887d08cedc3b912fe9dab",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37945408cc87d0bb4f0345ae283170",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37946c565c87d0b28947a30f295673",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37947f579c87d0aa54bed05a373c38",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379496720c87d086ea8c8edce34937",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3794ae756c87d0b4f018a9dc48925a",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3794d8278c87d0977dcefed6c7c354",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3794fa579c87d0838ae06c71ddb257",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37951bb12087d0a2372fc26446794f",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3795291fe887d0b4359ca7534dd971",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37953a387087d09f1bbbde44a47226",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37957595b887d08c49c77a41937263",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3795b5dbc887d0b66d9b4d1f9ef33d",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3795ef82b487d09de6b173730420fd",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37962345bc87d08d000b1f9aec1c46",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3796336d3c87d08b3020d54427913e",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37964a187887d092ff6ec3b9f8fbde",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379650e35487d085de51acfd489e66",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379664048087d092761533ae9dc868",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37968daecc87d0ba44b246ee771b85",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37969c3f3087d08945a5b370e835b7",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3796abb78c87d0b9fa77b6e598c2b0",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3796bd66e087d0814e273d4d04dad6",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379751588487d093c44d9804f88955",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379764b14887d08030b7af9292d79c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379774cb3487d0bbf964767466e94e",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3797824eb487d0a8a6384c7c0200dc",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379787cfb487d0a5311e4800a49bcb",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37979ddc9c87d09a082def384c0a8d",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3797dfe67c87d0bdfdeac5246067af",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379828e45487d08d05b19e7efa7134",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3798c9379c87d0b26af8349b04fdb4",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37990297d087d0b5c5866475a1aec5",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3799900bbc87d0b2f6670b5488d1cd",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3799becd5887d0b372b07808ff0b2f",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3799d6630c87d08b09b27b5951a5df",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b3799ffffc887d0bf4ae03375526892",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379a40a36c87d0a5e77ce3f5be5dc3",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379a94df7c87d097f4a704756935af",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379aa7ca2887d0897c705b58177941",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379ab450e487d0a4d27a5a5fd9d56e",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379ac9d3a487d0841b4470dcd4f8f1",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379b000ee087d0b84323ef212acd67",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379b5f10ec87d0a59186cd8b90fc80",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379b795b9887d08c54523f25402907",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379b88d70c87d08b1747cd685608f8",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379be0fd2887d0a0e28c75e0a0ae9a",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379bfb24f887d0a105d4c1c2e81466",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379c0bc94487d08af9bce1b621eb0c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379c7dd51487d0acf7c17fcf60fe16",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379cd813c887d087f3c2d4bd529b89",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379cdb46b887d0b2bb37b6f83d944b",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379ceb8ed487d09ffde04518656996",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379d4e400c87d0bb0b79fd44e42013",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379d6084d087d0876e51439b0fa5a9",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379dc2655c87d0821c3226ef0787ff",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379e2e4d0887d0b68cc32e1136ef1c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379ea2524c87d0afbf52eab60be4ac",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379f1ee02087d083769218048a4f84",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379f265cfc87d0afa248185f5797a3",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b379f91a07c87d094388ff22a927290",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37a01225c087d09a141addac063650",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37a02552f087d0b46a1fc007e241e4",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37a03cf91c87d0a7a87d125425b2ac",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37a0504e8087d09de1b9ef963513f8",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_0deb208b06bf7d11016b37a058d78487d0bba4a5d266d617df",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    }
+  ],
+  "model_phuc_vu_trang_thai": "DO_DUOC",
+  "stderr_bo_dong": 264215,
+  "stderr_bo_byte": 20341278,
+  "effort_phuc_vu": [
+    "xhigh"
+  ],
+  "effort_phuc_vu_trang_thai": "DO_DUOC",
+  "sandbox_quan_sat": [],
+  "sandbox_lech": {
+    "chuyen_cha_trong_cay": 0,
+    "chuyen_cha_ngoai_cay": 0,
+    "cha_con_song": 0,
+    "tai_dung": 0,
+    "to_tien_doi": 0
+  },
+  "sandbox_trang_thai": "KHONG_DO_DUOC",
+  "sandbox_ly_do": "nen Windows khong do sandbox (chi Linux /proc)",
+  "sandbox_gioi_han": "lay mau /proc tu ben ngoai moi 0.2s: lenh ngan hon chu ky co the lot; argv[0] do tien trinh tu khai. DO_DUOC = da THAY co che sandbox voi cac co ghi o day, KHONG chung minh moi lenh deu chay trong no. Lech danh tinh tien trinh (#1105): chuyen cha khi cha cu da mat/Z va cha moi la to tien da xac thuc thi duoc tha; moi lech khac (ke ca chuyen ra ngoai cay hay PID 1) => KHONG_DO_DUOC: co the ha nham mot luot binh thuong, khong bao gio khai manh hon phep do",
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.016,
+  "thoi_luong_giay": 4017.759,
+  "log_bam_luc_utc": "2027-01-01T12:48:47.104899+00:00",
+  "stdout_byte": 8292,
+  "stdout_sha256": "a6a08c39293af4d452b9cc7244ef9ad6aa7bc71e728a180966fd529e9a877b9c",
+  "stderr_byte": 39,
+  "stderr_sha256": "1aa26269eb1cc57f86b235a03cda53c004edb5b1e9fc99d4da4f00843293d721"
+}

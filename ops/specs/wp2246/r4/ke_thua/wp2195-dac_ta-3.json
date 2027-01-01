@@ -1,0 +1,57 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2195",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "40726daab4f25819e21cfe6cd3500f850cc32873bdf2c360d44b1aa1ba740d33",
+  "luc": "2026-12-31T11:01:06Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp2195-r3-spec-review-3-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F06",
+      "class_slug": "spec-waiver-gate-mechanism",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "guard-clamp-test-coverage",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-change-tracking-precision",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-waiver-gate-mechanism",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "guard-clamp-test-coverage",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "cham2181_khoa khoá đủ 14 hàm khớp 14/14 băm SHA-256 trên cay-H4 (gan=[], 0/2435 đột biến đưa cham2181_khoa vào doi_chung, 0 mỏ neo hỏng, 11/11 đột biến hiện có chạm 14 hàm khoá đạt ok); gd2065_kep_canh phủ 8 kết cục kèm chot_sap, mkdtemp/copyfile G và M2, khuôn đường dẫn/tệp, bản sao nguyên vẹn khác đường dẫn, nơi nạp HERE, toàn bộ tên đăng ký; tái đo 25 biến thể S1-S7 và N1-N14 (M4): 25/25 đỏ cham2181_khoa (GIET) và 23/25 đỏ gd2065_kep_canh (gồm cả 5 phép GIET giả lượt 2 N1-N4, N9); 2 đột biến mới gd2065_t_canh_ban_sp_khong_chep (64 lệch) và gd2065_t_canh_ban_test_nuot_loi (8 lệch, M3/M5 dot_bien 7 17 ok) giết đúng đích."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "spec-change-tracking-precision",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp2195-r3.md hàng F01 mục thay_doi_so_voi_r1 (dòng 62) đã sửa câu về duong đúng với diff r1-r2 (bien giữ nguyên byte, duong đổi 2 dòng cho --nen theo #2181); diff r2-r3 của noi-dung-r3.patch, r3/nghiem_thu.py (chỉ đổi 2 số 15->17) và r3/tiem_nen.py (trùng byte) khớp hoàn toàn khai báo tại thay_doi_so_voi_r2 (M1)."
+    }
+  ]
+}

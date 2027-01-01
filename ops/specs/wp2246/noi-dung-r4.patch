@@ -1,0 +1,464 @@
+diff --git a/.claude/dev/packet_loop_test.py b/.claude/dev/packet_loop_test.py
+index 8bb1256..3407cbe 100644
+--- a/.claude/dev/packet_loop_test.py
++++ b/.claude/dev/packet_loop_test.py
+@@ -27,6 +27,7 @@ import os
+ import platform
+ import re
+ import subprocess
++import shutil
+ import sys
+ import tempfile
+ import time
+@@ -9307,9 +9308,8 @@ def doi_ten_rieng(cases):
+         raise SystemExit(f"ĐỎ: tên ca đăng ký trùng: {trung}")
+
+
+-def chay_suite(script: Path, tmp: Path, chi_chay=None):
++def _chay_mot_luot(script: Path, tmp: Path, chi_chay=None):
+     global _DS_DAU
+-    doi_ten_rieng(CASES)
+     ket = {}
+     for ten, fn in CASES:
+         if chi_chay and ten not in chi_chay:
+@@ -9330,7 +9330,7 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
+             ket[ten] = (_TinDungGia(f"{type(ex).__name__}: {ex}") if _co_sap_do(ex) else
+                         ex if isinstance(ex.__cause__, OSError) else _TinDungGia(f"BỎ QUA không có OSError đo được: {ex}"))
+         except Exception as ex:  # noqa: BLE001 — ca đỏ là dữ liệu, không phải sự cố
+-            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
++            if ten.startswith(("cong_b4_", "cong_d2b_", "cong_c_k4v_", "sr1985_", "gd2065_")):  # #1695: ca K4 tệp kết quả cũng chỉ GIẾT bằng `ChotB4` của chính nó  # #1462 GT-6 (và D2b #1236): GIẾT chỉ khi CHÍNH ca ấy ném `ChotB4`; mọi kết cục khác là TÍN DỤNG GIẢ  # #1985 Q8: ca `sr1985_` cùng khuôn với `ChotSr1985`
+                 ket[ten] = (str if type(ex) is (ChotSr1985 if ten.startswith("sr1985_") else ChotB4) and ex.args[:1] == (ten,) and not _co_sap_do(ex) else _TinDungGia)(f"{type(ex).__name__}: {ex}")
+                 continue
+             if ten.startswith("wp1174_"):
+@@ -9345,6 +9345,91 @@ def chay_suite(script: Path, tmp: Path, chi_chay=None):
+     return ket
+
+
++# #2065: MỘT lượt đỏ không phân biệt được đột biến với sự cố hạ tầng, dù sự cố đi đường nào. Ca `sr1985_` và `gd2065_` chỉ GIẾT khi
++# kẹp M–G–M đạt: đỏ trên bản đột biến, xanh trên bản gốc chạy NGAY SAU, rồi đỏ lại trên bản đột biến. Sự cố một lần không lặp lại ở M
++# thứ hai; sự cố kéo dài phủ cả hai M thì phủ luôn G ở giữa. Không liệt kê đường lỗi nào, không đọc thông điệp để đoán nguyên nhân.
++def _gd_kep(v1, goc: Path, mut: Path, luot):
++    """`luot(tệp)` chạy trọn ca một lượt trên bản ấy và trả kết quả của `_chay_mot_luot`."""
++    try:
++        if goc.read_bytes() == mut.read_bytes():
++            return _TinDungGia(f"bản nguyên vẹn, không có gì để giết: {v1}")
++        g, m = luot(goc), luot(mut)
++    except Exception as ex:  # noqa: BLE001 — chính bước kẹp hỏng: không có đối chứng thì không cấp điểm
++        return _TinDungGia(f"kẹp M–G–M hỏng: {type(ex).__name__}: {ex}; lượt đầu: {v1}")
++    if g is not None:
++        return _TinDungGia(f"bản gốc cũng đỏ: {g}; lượt đầu: {v1}")
++    if _phan_loai_giet(m) != "GIET":
++        return _TinDungGia(f"đỏ không lặp lại: {m}; lượt đầu: {v1}")
++    return f"{m} · lượt đầu: {v1}"
++
++
++def _gd_ban_sp(script: Path, tmp: Path, ten: str):
++    """Hàm chạy một lượt của ca `ten` trên thư mục mới, chỉ khác nhau nội dung tệp script: `ban` là bản gốc hay bản đột biến của SẢN PHẨM.
++    Tệp kèm chụp MỘT lần cho cả hai lượt, bằng `os.listdir`: lỗi liệt kê ném ra (`Path.glob` nuốt nó, lượt sau thiếu tệp mà không ai biết).
++    Mỗi lượt soát lại cả tên lẫn byte của thư mục vừa dựng trước khi chạy: bản chép thiếu hay sai mà không báo lỗi thì bước kẹp hỏng."""
++    kem, nguon = {}, Path(script).parent
++
++    def luot(ban: Path):
++        if not kem:
++            kem.update({p: (nguon / p).read_bytes() for p in sorted(os.listdir(nguon)) if p.endswith(".py")})
++        d, doi = Path(tempfile.mkdtemp(prefix="k-", dir=tmp)), {**kem, Path(script).name: ban.read_bytes()}
++        for p in kem:
++            shutil.copyfile(nguon / p, d / p)
++        (d / Path(script).name).write_bytes(doi[Path(script).name])
++        if (co := {p: (d / p).read_bytes() for p in os.listdir(d)}) != doi:
++            raise OSError(f"bản chép khác nguồn: {sorted(p for p in {*co, *doi} if co.get(p) != doi.get(p))}")
++        return _chay_mot_luot(d / Path(script).name, d, {ten})[ten]
++    return luot
++
++
++class _GdGiu:
++    """Nạp module không để lại dấu ở tiến trình: `sys.path` và `os.environ` về đúng như trước, kể cả khi nạp hỏng."""
++    def __enter__(self):
++        self.duong, self.mt = sys.path[:], dict(os.environ)
++
++    def __exit__(self, loai, *_):
++        sys.path[:] = self.duong
++        if dict(os.environ) != self.mt:
++            os.environ.clear(), os.environ.update(self.mt)
++
++
++def _gd_nap_goc():
++    """Bộ test GỐC (module mới nạp từ `HERE`). Đột biến của giàn do mã gốc chấm: bản đột biến không tự chấm chính nó."""
++    m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location("gd2065_goc", HERE / "packet_loop_test.py"))
++    with _GdGiu():
++        sp.loader.exec_module(m)
++    return m
++
++
++def _gd_ban_test(o, la_goc: bool, script: Path, ten: str):
++    """Một lượt của ca `ten` trên thư mục mới, bằng bộ test gốc `o` hay bộ đang chạy; kết quả đổi về lớp của `o`, bên chấm."""
++    chay, phan = (o._chay_mot_luot, o._phan_loai_giet) if la_goc else (_chay_mot_luot, _phan_loai_giet)
++    with tempfile.TemporaryDirectory(prefix="k-", ignore_cleanup_errors=True) as d:   # ngoài `tmp`: lồng thêm một tầng là quá 260 ký tự của Windows
++        return _gd_doi(chay(script, Path(d), {ten})[ten], phan, o._TinDungGia)
++
++
++def _gd_doi(v, phan, lop):
++    """Kết quả đi qua biên giữa hai module: `phan` là bộ phân loại của bên sinh, `lop` là lớp tín dụng giả của bên nhận (`isinstance` không qua biên)."""
++    return None if v is None else str(v) if phan(v) == "GIET" else lop(str(v))
++
++
++def chay_suite(script: Path, tmp: Path, chi_chay=None):
++    doi_ten_rieng(CASES)
++    ket = _chay_mot_luot(script, tmp, chi_chay)
++    for ten, v in ket.items():
++        if not ten.startswith(("sr1985_", "gd2065_")) or _phan_loai_giet(v) != "GIET":
++            continue
++        if ten.startswith("sr1985_"):
++            ket[ten] = _gd_kep(v, CANONICAL, Path(script), _gd_ban_sp(script, tmp, ten))
++        else:   # ca của giàn: sản phẩm giữ nguyên, hai bản là tệp test gốc và tệp test đang chạy
++            try:
++                o, goc = _gd_nap_goc(), HERE / "packet_loop_test.py"
++                kq = o._gd_kep(v, goc, Path(__file__), lambda ban: _gd_ban_test(o, ban is goc, script, ten))  # noqa: B023
++                ket[ten] = _gd_doi(kq, o._phan_loai_giet, _TinDungGia)
++            except Exception as ex:  # noqa: BLE001 — không nạp được bộ gốc: không có đối chứng
++                ket[ten] = _TinDungGia(f"kẹp giàn hỏng: {type(ex).__name__}: {ex}; lượt đầu: {v}")
++    return ket
++
+
+ # --- #1106 ADR-0060 packet C: `kiem-merge` (K0–K6) · `kiem-dong-wp` (D1–D4). Kho thật: L đưa ADR-0060 vào master, L2 sau nó; H rẽ từ L2,
+ # đẩy lên `refs/pull/55/head`. Mỗi ca đổi đúng một yếu tố, đòi rc + tên điều kiện; CLI sập ⇒ TÍN DỤNG GIẢ.
+@@ -21408,12 +21493,13 @@ def _sr_kho_nho(c):
+ def _sr_nap(c):
+     """(module bộ thu THẬT của cây, module `c.script`). Nạp hỏng ⇒ CliSapDo."""
+     try:
+-        sys.path.insert(0, str(c.script.parent))
+         ra = []
+-        for ten, p in (("sr_bo_thu", ROOT / "ops/kiem_dong_wp_gate.py"), ("sr_pl", c.script)):
+-            m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location(ten, p))
+-            sp.loader.exec_module(m)
+-            ra.append(m)
++        with _GdGiu():
++            sys.path.insert(0, str(c.script.parent))
++            for ten, p in (("sr_bo_thu", ROOT / "ops/kiem_dong_wp_gate.py"), ("sr_pl", c.script)):
++                m = importlib.util.module_from_spec(sp := importlib.util.spec_from_file_location(ten, p))
++                sp.loader.exec_module(m)
++                ra.append(m)
+         return ra
+     except Exception as ex:  # noqa: BLE001
+         raise CliSapDo(f"sr: nạp module hỏng: {type(ex).__name__}: {ex}") from ex
+@@ -21682,7 +21768,7 @@ CASES += [
+
+
+ def _sr_cham_ha_tang(c):
+-    """#1985 HT: tiêm một lỗi hạ tầng trong tiến trình (hoàn nguyên trong `finally`), chạy từng ID qua `chay_suite` của chính tệp này,
++    """#1985 HT: tiêm một lỗi hạ tầng trong tiến trình (hoàn nguyên trong `finally`), chạy từng ID qua `_chay_mot_luot` (đo riêng lớp phân loại một lượt, không qua kẹp #2065),
+     đòi `_phan_loai_giet` của kết quả (Q8). Lỗi hạ tầng không bao giờ được thành GIẾT."""
+     import pathlib
+     N2, I, G, D, T = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_dung", {"TIN_DUNG_GIA"}
+@@ -21703,7 +21789,7 @@ def _sr_cham_ha_tang(c):
+         for i in ids:
+             try:
+                 _ = sua and sua(i)
+-                ket = chay_suite(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
++                ket = _chay_mot_luot(c.tmp / "khong-co.py" if sua is None else c.script, c.tmp / f"{ten}-{i[7:12]}", {i})
+             finally:
+                 globals().update(_g=g, run=r)
+                 tempfile.mkdtemp, pathlib.Path.write_text = mk, wt
+@@ -21714,6 +21800,280 @@ def _sr_cham_ha_tang(c):
+         raise ChotSr1985("sr1985_cham_ha_tang", "HT lệch: " + "; ".join(lech))
+
+
++_GD_CON = """import os, pathlib, subprocess
++that, chay = pathlib.Path.read_bytes, subprocess.run
++def hong(ma):
++    open(os.environ["GD_DAU"], "a").close()
++    raise OSError(ma, "gd")
++pathlib.Path.read_bytes = lambda p: hong(5) if os.environ["GD_KIEU"] == "doc_tep" and p.name == "cmt.json" else that(p)
++subprocess.run = lambda argv, *a, **k: hong(24) if os.environ["GD_KIEU"] == "git_con" and "check-ref-format" in argv else chay(argv, *a, **k)
++"""
++_GD_B02, _GD_D10 = ("if rc != 0 or loai.strip()", "if loai.strip()"), ('thieu.append(f"D4 spec_ref: {ly_do}")', 'thieu.append(f"D4 spec_ref: {ly_do} thừa")')
++_GD_A02, _GD_G = ('if "spec_ref" not in ls:', 'if not ls.get("spec_ref"):'), ("if (ly_do := _kiem_spec_ref(root, ls)) is not None:", "if (ly_do := _kiem_spec_ref(root, ls) or _kiem_spec_ref(root, ls)) is not None:")
++
++
++def _gd_tiem(kieu, luot, dem):
++    """Cài sự cố `kieu` cho các lượt ca có số thứ tự thuộc `luot` (1 = M, 2 = G, 3 = M); trả hàm gỡ.
++    `dem["trung"]`: lượt sự cố ĐÃ xảy ra, chỉ ghi ở chỗ ném, hoặc sau khi thấy dấu do CLI con để lại; `thu`: lượt đã thử tiêm.
++    `dem["kq"]`: kết quả từng lượt, để nơi gọi đọc hậu quả ở ĐÚNG lượt thay vì tin dấu."""
++    dem["kq"] = []
++    mot, chay, nap, ch, sao, thu = _chay_mot_luot, subprocess.run, _sr_nap, run, shutil.copyfile, []
++
++    def dem_luot(*a, **k):
++        dem["luot"] += 1
++        ket = mot(*a, **k)
++        dem["kq"].append("; ".join(map(str, ket.values())))
++        return ket
++
++    def den():
++        return dem["luot"] in luot and dem["luot"] not in thu and not thu.append(dem["luot"])
++
++    def nem(ex, tu=None):
++        dem["trung"].append(dem["luot"])
++        raise ex from tu
++
++    def git(argv, *a, **k):
++        if sys._getframe(1).f_code.co_name == "_git_do" and "ls-tree" in argv and den():
++            nem(OSError(24, "EMFILE"))
++        return chay(argv, *a, **k)
++
++    def nap_thu(c):
++        if kieu in ("boqua", "boqua_os") and den():
++            nem(BoQua("gd"), OSError(1, "gd") if kieu == "boqua_os" else None)
++        G, P = nap(c)
++        cu = G._chay
++        G._chay = lambda *a, **k: nem(OSError(24, "EMFILE")) if kieu == "bo_thu" and den() else cu(*a, **k)
++        return G, P
++
++    def con(script, ds, sd=None, env_extra=None):
++        if not den():
++            return ch(script, ds, sd, env_extra)
++        d = Path(tempfile.mkdtemp(prefix="gd-", dir=Path(sd).parent))
++        (d / "sitecustomize.py").write_text(_GD_CON, encoding="utf-8", newline="\n")
++        ra = ch(script, ds, sd, dict(env_extra or {}, PYTHONPATH=str(d), GD_DAU=str(d / "dau"), GD_KIEU=kieu))
++        if not (d / "dau").exists():
++            raise CliSapDo("gd: sự cố không xảy ra trong CLI con")
++        dem["trung"].append(dem["luot"])
++        return ra
++    globals().update(_chay_mot_luot=dem_luot, **({"_sr_nap": nap_thu} if kieu in ("boqua", "boqua_os", "bo_thu") else {"run": con} if kieu in ("doc_tep", "git_con") else {}))
++    if kieu == "git":
++        subprocess.run = git
++    if kieu == "sao":
++        shutil.copyfile = lambda *a, **k: nem(OSError(28, "ENOSPC"))
++
++    def go():
++        globals().update(_chay_mot_luot=mot, _sr_nap=nap, run=ch)
++        subprocess.run, shutil.copyfile = chay, sao
++    return go
++
++
++def _gd_kep_mgm(c):
++    """#2065: bảng của chốt kẹp M–G–M, đo qua `chay_suite` + `_phan_loai_giet`. Mỗi hàng: (tên, sửa sản phẩm, ca, sự cố, lượt dính, đòi).
++    Dừng ở hàng lệch đầu tiên. Lệch vì giàn hỏng cũng ném ở đây; phép kẹp ở `chay_suite` mới là thứ phân biệt nó với đột biến của giàn."""
++    N2, I, G, D, K = "sr1985_n2_dong_nhat_bo_thu", "sr1985_tiem_loi_git", "sr1985_goi_d4", "sr1985_n1_dung", "sr1985_n1_mien_kep"
++    tt, gia, goc = ("", ""), "TIN_DUNG_GIA", c.script.read_text(encoding="utf-8")
++    lap, hong = "đỏ không lặp lại: ", "kẹp M–G–M hỏng: OSError: "
++    # hậu quả của từng sự cố, đọc trong thông điệp do SẢN PHẨM hay chốt kẹp sinh ra: dấu do bộ tiêm tự ghi không chứng minh lỗi đã được ném
++    hq = {"git": "(ls-tree rc -1)", "bo_thu": "bộ thu 'KHÔNG ĐO ĐƯỢC'", "boqua": "không có OSError đo được: gd", "git_con": "git check-ref-format trả mã -1",
++          "doc_tep": "cmt.json: OSError: [Errno 5] gd", "sao": "OSError: [Errno 28] ENOSPC"}
++    bang = [("sach", tt, I, None, (), "SONG", 1, ""), ("git_mot_lan", tt, I, "git", (1,), gia, 3, lap), ("git_keo_dai", tt, I, "git", (1, 2, 3), gia, 3, "bản gốc cũng đỏ: "),
++            ("nguyen_ven", None, I, "git", (1, 3), gia, 1, "bản nguyên vẹn, "), ("bo_thu_mot_lan", tt, N2, "bo_thu", (1,), gia, 3, lap), ("boqua_hai_lan", tt, I, "boqua", (1, 3), gia, 1, "BỎ QUA không có OSError"),
++            ("git_con_mot_lan", tt, D, "git_con", (1,), gia, 3, lap), ("doc_tep_mot_lan", tt, K, "doc_tep", (1,), gia, 3, lap), ("doc_tep_keo_dai", tt, K, "doc_tep", (1, 2, 3), gia, 3, "bản gốc cũng đỏ: "),
++            ("kep_hong", _GD_B02, I, "sao", (), gia, 1, hong), ("that_git_mot_lan", _GD_B02, I, "git", (1,), "GIET", 3, "ChotSr1985: "),
++            ("that_n2", _GD_A02, N2, None, (), "GIET", 3, "ChotSr1985: "), ("that_g", _GD_G, G, None, (), "GIET", 3, "ChotSr1985: "), ("that_n1", _GD_D10, K, None, (), "GIET", 3, "ChotSr1985: ")]
++    truoc = sys.path[:], dict(os.environ)
++    for ten, cap, ca, kieu, luot, doi, so, ly in bang:
++        if cap and cap[0] and goc.count(cap[0]) != 1:
++            raise CliSapDo(f"gd {ten}: mỏ neo phải khớp đúng một chỗ: {cap[0]!r}")
++        dem = {"luot": 0, "trung": []}
++        with tempfile.TemporaryDirectory(prefix="h-", ignore_cleanup_errors=True) as d:   # ngoài `c.tmp`: xem `_gd_ban_test`
++            d = Path(d)
++            (d / "packet_loop.py").write_text(goc if cap is None else goc.replace(*cap) if cap[0] else goc + "\n# trung tính\n", encoding="utf-8", newline="\n")
++            (d / "launcher.py").write_bytes((HERE / "launcher.py").read_bytes())
++            go = _gd_tiem(kieu, luot, dem)
++            try:
++                ket = chay_suite(d / "packet_loop.py", d, {ca})
++            finally:
++                go()
++        if set(ket) != {ca}:
++            raise ChotB4("gd2065_kep_mgm", f"{ten}: kết quả phải có đúng ca {ca}, được {sorted(ket)}")
++        v = ket[ca]
++        trung = [] if kieu is None else [1] if kieu in ("sao", "boqua") or cap is None else list(luot)
++        dau = "" if v is None else str(v)
++        if (_phan_loai_giet(v), dem["trung"], dem["luot"]) != (doi, trung, so) or not dau.startswith(ly) or (v is None) != (not ly):
++            raise ChotB4("gd2065_kep_mgm", f"{ten}: đòi {doi}/{trung}/{so} lượt/{ly!r}, được {_phan_loai_giet(v)}/{dem['trung']}/{dem['luot']} — {dau[:300]}")
++        thay = [1] * (hq["sao"] in dau) if kieu == "sao" else [i for i, x in enumerate(dem["kq"], 1) if kieu and hq[kieu] in x]
++        if thay != trung:   # từng lượt một: kéo dài phải hỏng thật ở cả M thứ hai, lượt sạch thì không được mang dấu
++            raise ChotB4("gd2065_kep_mgm", f"{ten}: hậu quả {hq.get(kieu)!r} hiện ở lượt {thay}, đòi {trung} — {dau[:300]}")
++        if (sys.path, dict(os.environ)) != truoc:
++            raise ChotB4("gd2065_kep_mgm", f"{ten}: để lại {len(sys.path) - len(truoc[0])} mục sys.path, hoặc biến môi trường đổi")
++
++
++def _gd_kep_canh(c):
++    """#2195: `chay_suite` chấm ca `sr1985_` và `gd2065_` ra sao, đo VÉT CẠN trên ca giả có kịch bản từng lượt. KET là mọi cách một lượt của hai nhóm
++    ấy kết thúc mà `_chay_mot_luot` phân biệt, nên sự cố đi đường nào cũng là một trong đó. Luật: GIET khi và chỉ khi hai bản khác byte, bước kẹp không
++    hỏng, M đỏ bằng chốt của chính ca, G xanh, M lại đỏ bằng chốt ấy. `_gd_kep` của bộ đang chạy bị thay bằng bản luôn cấp điểm: ca `gd2065_` phải do bộ gốc chấm."""
++    global CASES, __file__
++    KET = ("", "do", "ten_khac", "loai_khac", "sap", "chot_sap", "boqua", "boqua_os")
++    goc, nap_that, lech = HERE / "packet_loop_test.py", _gd_nap_goc, []
++    cu = (CASES, nap_that, _gd_kep, __file__, shutil.copyfile, tempfile.mkdtemp, os.listdir)
++    khac, ban_sao, sp, sp_sao = c.tmp / "khac.py", c.tmp / "ban_sao.py", c.tmp / "sp" / "packet_loop.py", c.tmp / "s0" / "packet_loop.py"
++    for d, duoi in ((khac, b"\n# kh\xc3\xa1c\n"), (ban_sao, b"")):
++        d.write_bytes(goc.read_bytes() + duoi)
++    for d, duoi in ((sp, b"\n# kh\xc3\xa1c\n"), (sp_sao, b"")):
++        d.parent.mkdir()
++        d.write_bytes(CANONICAL.read_bytes() + duoi)
++        (d.parent / "phu.py").write_text("x = 1\n", encoding="utf-8")
++
++    def tra():
++        global CASES, __file__
++        CASES, nap, kep, __file__, shutil.copyfile, tempfile.mkdtemp, os.listdir = cu
++        globals().update(_gd_nap_goc=nap, _gd_kep=kep)
++
++    def ca(m, ten, ben, kich, ghi):
++        def chay(x):
++            la_goc = x.script.read_bytes() == CANONICAL.read_bytes()
++            ghi.append((ben or ("G" if la_goc else "M"), x.script, x.tmp.parent, sorted(p.name for p in os.scandir(x.script.parent) if p.name.endswith(".py"))))
++            k, chot = kich[len(ghi) - 1], m["ChotSr1985" if ten.startswith("sr1985_") else "ChotB4"]
++            if k:
++                raise {"do": chot(ten, f"đỏ ở lượt {len(ghi)}"), "chot_sap": chot(ten, "đỏ"), "ten_khac": chot("ca khác", "đỏ"), "loai_khac": AssertionError("đỏ"), "sap": m["CliSapDo"]("đỏ")}.get(k) or m["BoQua"]("đỏ") from (
++                    OSError(24, "gd") if k == "boqua_os" else m["CliSapDo"]("sập") if k == "chot_sap" else None)
++        return ten, chay
++
++    def chay_thu(ds, script, tep, kich, nap=None, hong=None):
++        """Chạy `chay_suite` thật trên các ca giả `ds`, cùng một kịch bản. `hong`: (thao tác, lần gọi thứ mấy của bước kẹp, ngoại lệ, hay hàm chạy thay mà không báo lỗi)."""
++        global CASES, __file__
++        ghi, dem = {ten: [] for ten in ds}, []
++
++        def dem_loi(ham, cua):
++            def goi(*a, **k):
++                if cua(a, k) and (dem.append(1) or len(dem) == hong[1]):
++                    if callable(hong[2]):
++                        return hong[2](*a)
++                    raise hong[2]
++                return ham(*a, **k)
++            return goi
++        try:
++            CASES, __file__ = [ca(globals(), ten, "M" if ten.startswith("gd2065_") else "", kich, ghi[ten]) for ten in ds], str(tep)
++            o.CASES = [ca(vars(o), ten, "G", kich, ghi[ten]) for ten in ds]
++            globals()["_gd_nap_goc"] = (lambda: o) if nap is None else lambda: _sr_nem(nap)   # không gán bằng tên: `cham2181_khoa` khoá tên ấy
++            if ds[0].startswith("gd2065_"):
++                globals()["_gd_kep"] = lambda v1, *a: v1
++            if hong and hong[0] == "mkdtemp":
++                tempfile.mkdtemp = dem_loi(tempfile.mkdtemp, lambda a, k: "k-" in (*a, *k.values()))
++            if hong and hong[0] == "listdir":
++                os.listdir = dem_loi(os.listdir, lambda a, k: Path(a[0]) == script.parent)
++            if hong and hong[0] == "copyfile":
++                shutil.copyfile = dem_loi(shutil.copyfile, lambda a, k: True)
++            return chay_suite(script, c.tmp / "x", set(ds)), ghi
++        finally:
++            tra()
++
++    def loi_nhan(ten, n):
++        chot = (ChotSr1985 if ten.startswith("sr1985_") else ChotB4)(ten, f"đỏ ở lượt {n}")
++        return f"{type(chot).__name__}: {chot}"
++
++    def dung_loi(ten, v, hang, dau):
++        """GIET giữ đủ hai lượt M, đúng thứ tự; kết cục bị bác nêu lý do rồi lượt đầu."""
++        return v == f"{loi_nhan(ten, 3)} · lượt đầu: {loi_nhan(ten, 1)}" if hang == "GIET" else not dau or str(v).startswith(dau) and str(v).endswith(loi_nhan(ten, 1))
++
++    def do(ten, script, tep, kich, hang, dau, thu_tu, **k):
++        ket, ghi = chay_thu([ten], script, tep, kich, **k)
++        v, ghi = ket[ten], ghi[ten]
++        co = (_phan_loai_giet(v), dung_loi(ten, v, hang, dau), "".join(x[0] for x in ghi))
++        if co != (hang, True, thu_tu):
++            lech.append(f"{ten} {tep.name} {kich} {k}: đòi {hang}/{thu_tu}/{dau!r}, được {co[0]}/{co[2]} — {str(v)[:200]}")
++        if thu_tu == "MGM" == co[2]:   # G và M thứ hai chỉ được khác nhau ở nội dung bản đang xét
++            (_, sg, dg, pg), (_, sm, dm, pm) = ghi[1:]
++            gd = ten.startswith("gd2065_")
++            dung = dg != dm and len(str(dg)) == len(str(dm)) and ((sg, sm) == (script, script) and not dg.exists() and not dm.exists() if gd else
++                                                                 (sg, sm) == (dg / script.name, dm / script.name) and pg == pm == ["packet_loop.py", "phu.py"])
++            if not dung:
++                lech.append(f"{ten} {kich}: G và M thứ hai không cùng khuôn: {ghi[1:]}")
++    ten_mt, truoc = "GIT_AUTHOR_NAME", (sys.path[:], dict(os.environ))
++    try:   # nạp bộ gốc, và nạp hỏng ở `_sr_nap`, đều không được để lại dấu ở tiến trình
++        globals()["__file__"], os.environ[ten_mt] = str(khac), "gd thử"
++        giua = sys.path[:], dict(os.environ)
++        o = nap_that()
++        try:
++            _sr_nap(Ctx(c.tmp / "khong-co" / "packet_loop.py", c.tmp))
++        except CliSapDo:
++            pass
++        if (sys.path, dict(os.environ)) != giua:
++            lech.append(f"nạp module để lại dấu: sys.path thêm {len(sys.path) - len(giua[0])} mục, {ten_mt}={os.environ.get(ten_mt)!r}")
++    finally:
++        tra()
++        sys.path[:] = truoc[0]
++        os.environ.clear(), os.environ.update(truoc[1])
++    if Path(o.__file__) != goc or o._gd_kep is _gd_kep:
++        lech.append(f"bộ gốc nạp từ {o.__file__}")
++    LOI = (OSError(24, "gd"), UnicodeDecodeError("utf-8", b"\xff", 0, 1, "gd"), ImportError("gd"), SyntaxError("gd"), RuntimeError("gd"), MemoryError("gd"), AssertionError("gd"))
++    GIA, DU = "TIN_DUNG_GIA", ("do", "", "do")
++    for ten, script, tep in (("gd2065_thu", c.script, khac), ("sr1985_thu", sp, goc)):
++        for m1 in KET:
++            for g, m2 in [(g, m2) for g in KET for m2 in KET] if m1 == "do" else [("", "do")]:
++                that = m1 == m2 == "do" and not g
++                hang = {"": "SONG", "boqua_os": "BO_QUA"}.get(m1, "GIET" if that else GIA)
++                do(ten, script, tep, (m1, g, m2), hang, "" if m1 != "do" or that else "bản gốc cũng đỏ: " if g else "đỏ không lặp lại: ", "MGM" if m1 == "do" else "M")
++        for ex in LOI:   # bước kẹp hỏng trước lượt G, rồi trước lượt M thứ hai
++            for viec, lan, thu_tu in (("mkdtemp", 1, "M"), ("mkdtemp", 2, "MG"), *((("listdir", 1, "M"), ("copyfile", 1, "M"), ("copyfile", 3, "MG")) if ten == "sr1985_thu" else ())):
++                do(ten, script, tep, DU, GIA, f"kẹp M–G–M hỏng: {type(ex).__name__}: ", thu_tu, hong=(viec, lan, ex))
++    for chep in (lambda a, b: Path(b).write_bytes(b""), lambda a, b: Path(b).write_bytes(Path(a).read_bytes()[::-1]), lambda a, b: None,
++                 lambda a, b: [Path(b).write_bytes(Path(a).read_bytes()), (Path(b).parent / "la.py").write_bytes(b"")]):   # rỗng, sai byte cùng cỡ, không tạo, thừa tệp
++        for lan, thu_tu in ((2, "M"), (4, "MG")):   # lần 1 và 3 chép tệp script, rồi bị ghi đè
++            do("sr1985_thu", sp, goc, DU, GIA, "kẹp M–G–M hỏng: OSError: bản chép khác nguồn: ", thu_tu, hong=("copyfile", lan, chep))
++    do("sr1985_thu", sp, goc, DU, "GIET", "", "MGM", hong=("listdir", 2, LOI[0]))   # liệt kê đúng một lần: lần thứ hai không được xảy ra
++    do("gd2065_thu", c.script, ban_sao, DU, GIA, "bản nguyên vẹn, ", "M")
++    do("sr1985_thu", sp_sao, goc, DU, GIA, "bản nguyên vẹn, ", "G")
++    do("gd2065_thu", c.script, c.tmp / "khong-co.py", DU, GIA, "kẹp M–G–M hỏng: ", "M")
++    for ex in LOI:
++        do("gd2065_thu", c.script, khac, DU, GIA, f"kẹp giàn hỏng: {type(ex).__name__}: ", "M", nap=ex)
++    for dau, script in (("gd2065_", c.script), ("sr1985_", sp)):   # mọi tên đang đăng ký, chạy CHUNG một lượt: không tên nào được miễn kẹp
++        ds = [t for t, _ in CASES if t.startswith(dau)]
++        for kich, hang in ((("do", "", ""), GIA), (("do", "do", "do"), GIA), (DU, "GIET")):
++            ket, ghi = chay_thu(ds, script, khac, kich)
++            dau_ly = "" if hang == "GIET" else "bản gốc cũng đỏ: " if kich[1] else "đỏ không lặp lại: "
++            if sai := {t: str(v)[:80] for t, v in ket.items() if _phan_loai_giet(v) != hang or not dung_loi(t, v, hang, dau_ly)
++                       or "".join(x[0] for x in ghi[t]) != "MGM"} or set(ds) ^ set(ket):
++                lech.append(f"{len(ds)} ca {dau} {kich}: đòi {hang} cho mọi tên, lệch {sai}")
++    if lech:
++        raise ChotB4("gd2065_kep_canh", f"{len(lech)} chỗ lệch; đầu tiên: {lech[0]}")
++
++
++CASES += [("gd2065_kep_mgm", _gd_kep_mgm), ("gd2065_kep_canh", _gd_kep_canh)]
++MUTANTS.update({
++    "gd2065_t_canh_khong_kep": ("                ket[ten] = _gd_doi(" + "kq,", "                _ = lambda: _gd_doi(kq,", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_khong_doi_lop": ("ket[ten] = _gd_doi(kq, o._phan_loai_giet, _TinDungGia)\n", "ket[ten] = kq\n", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_lap_gia": ("return _gd_doi(chay(script, Path(d), {ten})[ten], phan, o._TinDungGia)\n", "return chay(script, Path(d), {ten})[ten]\n", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_nap_hong_giet": ("ket[ten] = _TinDungGia(f\"kẹp giàn hỏng", "ket[ten] = str(f\"kẹp giàn hỏng", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_tu_cham": ("kq = o._gd" + "_kep(", "kq = _gd_kep(", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_nuot_loi_nap": ("            except Exception as ex:  # noqa: BLE001 — không nạp " + "được", "            except RuntimeError:\n                pass\n            except Exception as ex:  # noqa: BLE001 — không nạp " + "được", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_ban_sp_khong_chep": ("    return _chay_mot_luot(d / Path(script)" + ".name, d, {ten})[ten]\n", "    return _chay_mot_luot(ban, d, {ten})[ten]\n", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_ban_test_nuot_loi": ("    with tempfile.TemporaryDirectory(prefix=\"k-\", ignore_cleanup_errors=True) as d:   # ngo" + "ài `tmp`", "    try:\n        tempfile.TemporaryDirectory(prefix=\"k-\").cleanup()\n    except OSError:\n        return None\n    with tempfile.TemporaryDirectory(prefix=\"k-\", ignore_cleanup_errors=True) as d:   # ngoài `tmp`", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_liet_ke_nuot_loi": ("for p in sorted(os.listdir(" + "nguon)) if p", "for p in sorted(x.name for x in nguon.glob(\"*\")) if p", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_khong_soat_byte": ("for p in os.listdir(" + "d)}) != doi:", "for p in os.listdir(d)}) and False:", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_chi_soat_ten": ("for p in os.listdir(" + "d)}) != doi:", "for p in os.listdir(d)}).keys() != doi.keys():", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_mat_luot_dau": ("    return f\"{m} · lượt " + "đầu: {v1}\"\n", "    return str(m)\n", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_dao_luot": ("    return f\"{m} · lượt " + "đầu: {v1}\"\n", "    return f\"{v1} · lượt đầu: {m}\"\n", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_ro_moi_truong": ("            os.environ.clear(), os.environ" + ".update(self.mt)\n", "            pass\n", ["gd2065_kep_canh"]),
++    "gd2065_t_canh_ro_khi_hong": ("        sys.path[:] = self" + ".duong\n", "        if loai is not None:\n            return\n        sys.path[:] = self.duong\n", ["gd2065_kep_canh"]),
++    "gd2065_t_ro_duong_dan": ("        sys.path[:] = self" + ".duong\n", "        pass\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_tat_git_con": ("== \"git_con\" and \"check-ref" + "-format\" in argv", "== \"git_con\" and \"khong-co\" in argv", ["gd2065_kep_mgm"]),
++    "gd2065_t_tat_doc_tep": ("== \"doc_tep\" and p.name == \"cmt" + ".json\"", "== \"doc_tep\" and p.name == \"khong-co\"", ["gd2065_kep_mgm"]),
++    "gd2065_t_giu_dau_bo_loi_git": ("    raise OSError(" + "ma, \"gd\")\n", "    if ma == 24:\n        return subprocess.CompletedProcess([], 1, b\"\", b\"\")\n    raise OSError(ma, \"gd\")\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_giu_dau_bo_loi_tep": ("    raise OSError(" + "ma, \"gd\")\n", "    if ma == 5:\n        return b\"{}\"\n    raise OSError(ma, \"gd\")\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_m2_giu_dau_bo_loi": ("GD_DAU=str(d / \"dau\"), GD_KIEU" + "=kieu))\n", "GD_DAU=str(d / \"dau\"), GD_KIEU=\"\" if dem[\"luot\"] == 3 and not (d / \"dau\").touch() else kieu))\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_nguyen_ven": ("        if goc.read_bytes() == mut.read_bytes():\n", "        if False:\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_goc": ("    if g is not None:\n", "    if False:\n", ["gd2065_kep_mgm"]),
++    "gd2065_t_bo_lap": ("    if _phan_loai_giet(" + "m) != \"GIET\":", "    if False:", ["gd2065_kep_mgm"]),
++    "gd2065_t_kep_hong_van_giet": ("        return _TinDungGia(f\"kẹp M–G–M hỏng", "        return str(f\"kẹp M–G–M hỏng", ["gd2065_kep_mgm"]),
++    "gd2065_t_khong_kep": (":\n            ket[ten] = _gd_kep(v, CANONICAL,", ":\n            _ = lambda: (v, CANONICAL,", ["gd2065_kep_mgm"]),
++    "gd2065_sp_n2": (*_GD_A02, ["sr1985_n2_dong_nhat_bo_thu"]), "gd2065_sp_i": (*_GD_B02, ["sr1985_tiem_loi_git"]),
++    "gd2065_sp_g": (*_GD_G, ["sr1985_goi_d4"]), "gd2065_sp_n1": (*_GD_D10, ["sr1985_n1_mien_kep"]),
++})
++MUTANTS_NHAM_TEST |= {k for k in MUTANTS if k.startswith("gd2065_t_")}
++
++
+ def _mc_bang_phu_thuoc(c):
+     """Đặc tả r6 D2: bảng phụ thuộc phải khớp mã. Đọc mã THẬT của `c.script`: mọi gán `phu[...] = ...` trong `cmd_kiem_merge` phải
+     đúng tập {K5←K3, K6←K1, K2b←K2}; hai phụ thuộc tự nhiên còn lại phải còn trong mã (K4 ném khi spec None, K2b gọi `k7_run`)."""
+@@ -23591,12 +23951,19 @@ def case_cham2181_root_khong_tha(c: Ctx):
+
+
+ def case_cham2181_khoa(c: Ctx):
+-    """Khoá nguyên văn bốn hàm quyết định một đột biến được tính là gì: không bộ thử nào liệt kê hết mọi điều kiện có thể thêm vào."""
++    """Khoá nguyên văn mười lăm hàm quyết định một đột biến được tính là gì: không bộ thử nào liệt kê hết mọi điều kiện có thể thêm vào."""
+     import ast
+     nguon = Path(__file__).read_text(encoding="utf-8")
+     cay = ast.parse(nguon)
+     nut = list(ast.walk(cay))
+-    BAM = {"chay_suite": "54b7c7953f95d4ee5a29b7ae086ede7b168ff18634d15a00455622038c3ea264", "_phan_loai_giet": "6cfad3a8b5f29b24ec3b9a3b7b80a8062f0f6fd0b7be9fd3b68d27a5aefef752", "cham_dot_bien": "d8e71610189cf57787acef9978abef3a30c268b1cd2e8c81f732922cf7355851", "_legacy_main": "15e0f67bba43e86d52ea232f22acca40577f63bd02463ceb776adde80fa6aeaf"}
++    BAM = {"chay_suite": "a243cdddac3f3316f706f4e25e09a7b5d44b94690f64100e892bfdd207de6fa3", "_chay_mot_luot": "a073e377f56200fbff6d2ea1f769197b676f6b980d858ba89743a727bb53905c",
++           "_gd_kep": "17efb666dc36f5ba6a2e5c29edf0628a3e1b1b290f347166a67eaebdd5a96d0c", "_phan_loai_giet": "6cfad3a8b5f29b24ec3b9a3b7b80a8062f0f6fd0b7be9fd3b68d27a5aefef752",
++           "cham_dot_bien": "d8e71610189cf57787acef9978abef3a30c268b1cd2e8c81f732922cf7355851", "_legacy_main": "15e0f67bba43e86d52ea232f22acca40577f63bd02463ceb776adde80fa6aeaf",
++           "_co_sap_do": "27a757a93fb6acf3bf81ecdbc5870f7d73277a48351981fc67827321c4334fc0", "_gd_ban_sp": "def1940c674187ea404c2858888627a9ff2b62e7dda57692873ce1f30de49140",
++           "_GdGiu": "c1bdf7f6dc1685883aac1f759231d55d300322faeb76d0defc72c6c09805904b", "_gd_nap_goc": "3166d12799d26b3aae5852870650cea5696b5406d9b885a7fefccc654f4bc785",
++           "_gd_ban_test": "6c5f6c24997843f3259010b35a7e15d339d51c89184eabe397c87286656ad7b4", "_gd_doi": "ec41f4216fa4f8fb4796b6bf98b8b8ce630e90f9732774a9b0ea5c8befba8140",
++           "_gd_tiem": "f2ddec5aa0af633fadc02029f766fbd2a8e1b9a3c21841d356751020ecad51bd", "_gd_kep_mgm": "eb10c14c3ef60710d78865c460b2489ea30d2c827a0fbbd8fa9a4e78b427904c",
++           "_gd_kep_canh": "abeb0669a318f929095318866def381c067af8c6b7c961715dcd233183e0a7c4"}
+     ham = [n for n in nut if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name in BAM]
+     gan = [n.lineno for n in nut if (isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)) and n.id in BAM)
+            or (isinstance(n, ast.alias) and (n.asname or n.name) in BAM)]

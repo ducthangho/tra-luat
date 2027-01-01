@@ -1,0 +1,64 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2065",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "cb0b4bfeefdd77c8c1e8ac742186ab4ea0a6d350ffd2a49800a75705dfaa643e",
+  "luc": "2026-12-30T18:50:40Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp2065-r3-spec-review-3-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "windows-path-length-margin",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-change-tracking-precision",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "windows-path-length-margin",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "acceptance-observation",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Mã vá r3 đã đóng B1a-B1f trên gd2065_kep_mgm (tự tiêm độc lập M3/M4: CAN_B1a-B1e 5/5 và NEU_P_B1a-B1d 4/4 trả TIN_DUNG_GIA; B1f nền rỗng trả TÍN DỤNG GIẢ rc=1; 12/12 đối số sai trả rc=2), nhưng cửa nghiệm thu mới A4a (r3/nghiem_thu.py gian dòng 167-168) tẩy chuỗi CliSapDo thành Cli-SapDo và không đòi lý do bác hay đủ lượt trúng: tự đo M5 cho NT gian 2 4 trả TONG: 3/3 và rc=0 cả trên cay-H3b trong hộp cát (dù mkdtemp_enospc mot_lan sập lượt G vì CliSapDo git push 128) lẫn khi phá sạch nhánh else: kẹp gd2065_ (42.4s, độc lập hộp cát)."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "spec-change-tracking-precision",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "hinh_dang_ke_thua đã sửa rõ thành sáu lớp kế thừa ở bảng thứ nhất và tách ngưỡng cho bảng thứ hai, thêm cột dac_ta 2; thay_doi_so_voi_r2 khai đủ hai điểm sót r2 (BoQua kèm OSError và #2176); boqua_os đã được đo lại ở A2 (M8: 4/4 hàng boqua_os ok)."
+    }
+  ]
+}

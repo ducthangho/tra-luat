@@ -1,0 +1,133 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2a",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "1707386274c50e42236a6324ef81f04e9bcc17b944c551e507b6adc06d7f1520",
+  "luc": "2027-01-01T09:21:13Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2a/review/dac-ta-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P2"
+    },
+    {
+      "id": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P2"
+    },
+    {
+      "id": "F09",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "ban-sao-luu-khong-phuc-hoi-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "T 174–182 và h giữ hai mẫu staged có cờ và gitlink; chốt 223–228 đi trước gỡ trực tiếp. Lõi 749–779 và 946–986 vẫn có thể gỡ thư mục thường bao một worktree được ghi giữ ở trước đó."
+    },
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "T 206–228 và ca f khớp thứ tự P5. Với gốc mặc định trên NTFS phân biệt hoa thường, T 211 so cha WindowsPath theo tên, có thể cho đích junction ngoài gốc qua; B mặc định giữ ứng viên. Đã xác nhận phép so PureWindowsPath, bố trí NTFS chưa đo."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "T 32–54 bỏ chmod và không còn đường ghi marker. Lõi 808–829 xoá theo handle không đổi thuộc tính. i đạt trên Linux Python 3.11–3.13 với helper giả, giữ cờ và byte ở hardlink ngoài cây."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bỏ xử lý lại H17 trong đặc tả 265. Lõi 1017–1036 vẫn tự quyết gói quá hạn, không còn marker hay chốt H17 của r2. F09 ghi sai khác mô tả lỗi ở hai đường còn lại."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "f/h kiểm tên gốc lẫn tên tạm, i 3153 dùng lexists. i 3169 chỉ loại tên kết thúc bằng cay, chưa đo phần sót có hậu tố. Đặc tả 302 có 41 clone kiểm cờ và chỉ 25 clone đo hai index."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "T 184–204 quét danh sách gốc gồm mọi phần tử, không gộp bằng Path trước khi đọc Gitfile/alternates. Ca a và j đạt."
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+diff --git a/ops/don_rac.py b/ops/don_rac.py
+index 2583802..68874fc 100644
+--- a/ops/don_rac.py
++++ b/ops/don_rac.py
+@@ -623,6 +623,22 @@ def so_cay(goc: Path, ban: Path) -> bool:
+     return True
+ 
+ 
++def sua_ngam(cay: Path) -> bool:
++    """Có tệp theo dõi còn trên đĩa mà git thấy khác HEAD khi đọc bằng một chỉ mục mới, nhưng `git status` thường không nêu: cờ
++    `assume-unchanged`, `skip-worktree` và giờ ghi nhớ chỉ nằm trong chỉ mục thật (#2238)."""
++    def hoi(env, *dau):
++        ra = {}
++        for lenh in (*dau, ("status", "--porcelain", "-z", "--no-renames", "--untracked-files=no", "--ignore-submodules=none")):
++            rc, o, e = chay(["git", "--no-optional-locks", "-C", cay, *lenh], env=env)
++            if rc != 0:
++                raise Dung(3, f"{cay}: git {lenh[0]} rc={rc}: {e.decode('utf-8', 'replace').strip()[:200]}")
++            ra = {x[3:]: x[:2] for x in o.split(b"\0") if x}
++        return ra
++    with tempfile.TemporaryDirectory(prefix="don-rac-chi-muc-") as tam:
++        moi = hoi(dict(os.environ, GIT_INDEX_FILE=str(Path(tam) / "index")), ("read-tree", "HEAD"))
++    return bool({t for t, ma in moi.items() if ma != b" D"} - hoi(None).keys())
++
++
+ def ghi_manifest(thu: Path):
+     m = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(thu.iterdir()) if p.is_file()}
+     (thu / "manifest.json").write_text(json.dumps(m, indent=1) + "\n", encoding="utf-8")
+@@ -924,6 +940,11 @@ def xu_ly_git(a, bn, td, p, loai, giu, nhanh_n, wt, kho, p_goc=None):
+     ban = git_ra(p, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignored").strip()
+     if p_goc is not None:
+         chot_them(td, p, loai == "worktree")
++        # kho con, kể cả đã gỡ khỏi cây, có thể giữ commit riêng ở `modules` (#2238)
++        ma = "D8.kho_long" if ((gitdir_cua(p) or p / ".git") / "modules").exists() else "D8.sua_ngam" if sua_ngam(p) else None
++        if ma:
++            bn.them("thu_muc", p, "giu", head, ma)
++            return
+     ban = bool(ban) and p_goc is not None     # lượt đổi tên còn nguyên mọi thứ: chỉ sao lưu ngay trước khi xoá thật
+     ma_lam = "D8.doi_ten" if p_goc is None else None
+     if not a.ap_dung:
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 5c291ad..1664966 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -1665,6 +1665,47 @@ def r1997c_dung_giua_chung_van_co_bien_nhan():
+             bang(tt(d, "thu_muc", c1) == ("da_lam", "D8.doi_ten") and not c1.exists() and len(d["muc"]) >= 4, f"{kieu}: {d['muc']}")
+ 
+ 
++@ca
++def r2238a_thay_doi_git_khong_bao():
++    """Tệp mang cờ ẩn đã sửa nội dung hay quyền chạy thì giữ, kể cả khi `git status` đang báo việc khác; kho con đã gỡ khỏi cây thì giữ."""
++    with kho() as k:
++        nhanh_co_sub(k)
++        goc, _ = dung_may(k, "c0", "master")
++        ds = []
++        for i, (co, kieu) in enumerate((("--assume-unchanged", "sua"), ("--skip-worktree", "sua"), ("--assume-unchanged", "them"), ("--skip-worktree", "quyen"))):
++            if kieu == "quyen" and os.name == "nt":
++                continue
++            c = dung_may(k, f"c{i + 1}{DUOI_CU}", "master")[1]
++            g(c, "update-index", co, "a")
++            if kieu == "quyen":
++                (c / "a").chmod(0o755)
++            else:
++                (c / "a").write_text("sua ngam\n")
++            if kieu == "them":
++                (c / "them").write_text("x\n")
++            bang(g(c, "status", "--porcelain") == ("?? them" if kieu == "them" else ""), "dựng sai: status thấy thay đổi")
++            lam_cu(c), ds.append(c)
++        vang = dung_may(k, f"vang{DUOI_CU}", "master")[1]
++        g(vang, "update-index", "--skip-worktree", "a")
++        (vang / "a").unlink()
++        lam_cu(vang)
++        s = goc / f"work/s{DUOI_CU}"
++        g(k.t, "-c", "protocol.file.allow=always", "clone", "-q", "--recurse-submodules", "-b", "x_sub", k.mc, s)
++        ghi_commit(s / "sub", "rieng.txt", "chua day\n")
++        g(s, "submodule", "deinit", "-q", "-f", "sub")
++        lam_cu(s)
++        sach = dung_may(k, f"sach{DUOI_CU}", "master")[1]
++        (sach / "a").write_text("sua thuong\n")
++        lam_cu(sach)
++        _, d, _ = chay_may(k, goc, ap=True)
++        for c in ds:
++            bang(tt(d, "thu_muc", c) == ("giu", "D8.sua_ngam") and c.exists(), f"{c.name}: {d['muc']}")
++        m = k.muc(d, "thu_muc", str(sach))[0]
++        bang(m["trang_thai"] == "da_lam" and m["ban_va"] and not sach.exists(), f"thay đổi git đã nêu thì vẫn sao lưu rồi xoá: {m}")
++        bang(tt(d, "thu_muc", s) == ("giu", "D8.kho_long") and s.exists(), f"{d['muc']}")
++        bang(tt(d, "thu_muc", vang) == ("da_lam", None) and not vang.exists(), f"tệp mang cờ mà vắng thì không có gì để giữ: {d['muc']}")
++
++
+ @ca
+ def m13e_tuoi_24_gio():
+     with kho() as k:
+@@ -2104,7 +2145,7 @@ def m18b_loi_doi_ten_va_khoi_phuc():
+         for w_loi in (w_khoa, w_sub):
+             m = k.muc(d3, "thu_muc", str(w_loi))[0]
+             bang((m["trang_thai"], m["ma"], m["ban_va"]) == ("loi", "D8.doi_ten", None) and w_loi.exists() and bool(m["ghi_chu"]), f"{m}")
+-        bang(tt(d3, "thu_muc", w_khoa2) == ("loi", None) and w_khoa2.exists() and tt(d3, "thu_muc", w_sub2) == ("da_lam", None) and not w_sub2.exists(), f"đủ hạn, khoá/submodule: {d3['muc']}")
++        bang(tt(d3, "thu_muc", w_khoa2) == ("loi", None) and w_khoa2.exists() and tt(d3, "thu_muc", w_sub2) == ("giu", "D8.kho_long") and w_sub2.exists(), f"đủ hạn, khoá/submodule: {d3['muc']}")
+ 
+ 
+ @ca
+@@ -3316,6 +3357,12 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ('hong_khong_neu_ten', 'don_rac', '{hong[:5]}; sửa', '; sửa', 'r1997a_gap_thu_muc_hong_thi_chi_doi_ten'),
+     ('stderr_dong_in_lan', 'don_rac', '    if sys.stderr is None:     # fd 2', '    if False:     # fd 2', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
+     ('stdout_khong_xa', 'don_rac', '        sys.stdout.flush()\n', '', 'r1997c_dung_giua_chung_van_co_bien_nhan'),
++    ('r2238_tin_status', 'don_rac', '"D8.sua_ngam" if sua_ngam(p) else None', 'None', 'r2238a_thay_doi_git_khong_bao'),
++    ('r2238_chi_hoi_khi_status_rong', 'don_rac', '"D8.sua_ngam" if sua_ngam(p) else None', '"D8.sua_ngam" if not ban and sua_ngam(p) else None', 'r2238a_thay_doi_git_khong_bao'),
++    ('r2238_giu_ca_tep_vang', 'don_rac', 'if ma != b" D"}', '}', 'r2238a_thay_doi_git_khong_bao'),
++    ('r2238_giu_ca_thay_doi_da_neu', 'don_rac', ' - hoi(None).keys())', ')', 'r2238a_thay_doi_git_khong_bao'),
++    ('r2238_dung_chi_muc_that', 'don_rac', 'dict(os.environ, GIT_INDEX_FILE=str(Path(tam) / "index")), ("read-tree", "HEAD"))', 'None)', 'r2238a_thay_doi_git_khong_bao'),
++    ('r2238_bo_kho_con', 'don_rac', 'ma = "D8.kho_long" if ((gitdir_cua(p) or p / ".git") / "modules").exists() else', 'ma =', 'r2238a_thay_doi_git_khong_bao'),
+ )
+ TU_KIEM = (   # (tên, tệp, gốc, thay, ca đích, hạng mong đợi)
+     # Lỗi vô can không được tính là giết: chốt 24 giờ luôn chặn; dừng sau khi đã ghi biên nhận

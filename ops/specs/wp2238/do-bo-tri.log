@@ -1,0 +1,12 @@
+sach False DUNG git khong doi
+sparse False DUNG git khong doi
+sparse, tep ngoai vung ton tai va khac (status da neu) False DUNG git khong doi
+staged False DUNG git khong doi
+doi ten da staged False DUNG git khong doi
+doi ten + sua an True DUNG git khong doi
+worktree sach False DUNG git khong doi
+worktree sua an True DUNG git khong doi
+split-index False DUNG git khong doi
+autocrlf, dia CRLF False DUNG git khong doi
+intent-to-add False DUNG git khong doi
+go khoi index, con tren dia False DUNG git khong doi

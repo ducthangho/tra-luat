@@ -1,0 +1,190 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "cong-cu-nghi-dot-bien",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "2b54d7d1b754f4dfdbba4374e639c482a26e09b5319c98b7cb63510ae213fa60",
+  "luc": "2027-01-01T10:57:23Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review cong-cu-nghi-dot-bien dac_ta luot 2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phu-thuoc-thuc",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "nguon-phieu",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "che-do-nghi",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "doi-chieu-log",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "phu-bang-tuan",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "ngoai-le-gate",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "goi-tay-day-du",
+      "muc": "P3"
+    },
+    {
+      "id": "F10",
+      "class_slug": "allowlist-ghim-bam-tep-khac-khong-canh-head",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "goc-diff",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phu-thuoc-thuc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nguon-phieu",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "che-do-nghi",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chieu-log",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "phu-bang-tuan",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "ngoai-le-gate",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "goi-tay-day-du",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "mau-lich-su",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "allowlist-ghim-bam-tep-khac-khong-canh-head",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "goc-diff",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Git thật, merge với cha thứ nhất được ngu_canh_merge xác nhận. Diff gốc chỉ thấy docs/a.md, hợp hai diff bắt ops/dich.py. Push hai commit bắt sửa ở commit trước. Commit thường chỉ đổi docs thì nghỉ."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phu-thuoc-thuc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Thêm package lease_publish_test làm t5_thoat_som chuyển giet_that sang tin_dung_gia và nay chạy đủ. Liên kết vùng cũng chạy đủ. Nhưng chỉ thêm ops/.gitattributes đặt cong_cu_test.py text eol=crlf rồi checkout lại đổi 9663 dòng sang CRLF mà mảnh 0 vẫn nghỉ rc 0. ops/yaml.md lại buộc chạy đủ."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "nguon-phieu",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đổi 142 thành 143, thiếu phiếu 5 hoặc liên kết lá đều rc 1. Thư mục manh là liên kết vẫn rc 0. Kho mẫu cùng run, HEAD và gốc, attempt 2 có thêm module ngoài trùng tên ops/extra_tool.py ở mảnh 3 nên gọi lệnh cũ rc 5. Với tám phiếu attempt 1 còn lại, gom rc 0. Mô phỏng cục bộ, chưa đo vận chuyển trên Actions."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "che-do-nghi",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Gom từ chối duong_nhanh, rỗng và sai. Bảng rỗng hoặc BAN_KINH=manh cùng MANH chuyển lệnh cũ. Nhưng CONG_CU_TEST_BAN_KINH đặt rỗng cùng MANH=0/8 và đường ra vẫn ghi phiếu 499 rc 0, trong khi _doc_che_do báo C-ca-hai."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "doi-chieu-log",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Cả tám luật từ chối sai chỉ số và Windows. RestGia với tám dòng 499 và gom 1 vẫn passed 9/9. Với số đúng, --am-buoc cho từng job và ops/cong_cu.py kiem-tra chỉ xóa được dòng mảnh 0. Mảnh 1–7 vẫn passed, rc 1 vì am lấy luật đầu tiên cùng nhãn."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "phu-bang-tuan",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Dùng bản ghi tự kiểm, gom bảng 499 từ chối mảnh 0 của bảng 496 thiếu hai tên, còn cả chín tiến trình cùng bảng 496 thì gom rc 0. c09 bắt đổi cron và bỏ dispatch. Đổi 0,1 trong matrix tuần thành false,true vẫn qua c09 và actionlint, nhưng false/8 và true/8 bị _doc_che_do bác."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "ngoai-le-gate",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Tám job thành công cho _b4_che_do=du, bảy cho khac. §7 đã khai cờ siết, shadow và đường lạ. Workflow và .gitattributes gốc chạy đủ. RELEASE_MANIFEST.json, .githooks/eol_policy.py và ops/gate_output_doi_chieu.py vẫn nghỉ dù §10.1 yêu cầu fallback full cho manifest, EOL và chính sách cổng."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "goi-tay-day-du",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Nhánh chỉ thêm ops/specs/example.md. phan_loai trả duong_nhanh khi dispatch mặc định, day_du khi ép. Hoàn tác hướng dẫn đúng cả runner_set nhưng ci.yml:627 vẫn khẳng định push master và dispatch luôn day_du. Đếm được chín push đi đường nhanh."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "mau-lich-su",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đo 138 merge first-parent từ 20-12-2026 00:00 +07 đến 70d6748. phan_loai(push) khớp phan_loai_tu_diff. Nạp bảng và xét vùng trước khi nhập bộ phân loại, được 9 nhanh, 129 đầy đủ gồm 19 chạm và 110 nghỉ."
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "cong-cu-nghi-dot-bien",
+  "loai": "dac_ta",
+  "luot": 5,
+  "doi_tuong": "5a1b3cfae7962c220f665dc2773cd5982cb18235bbe661f6508f91c9d026c8f6",
+  "luc": "2027-01-01T12:46:28Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review cong-cu-nghi-dot-bien dac_ta luot 5",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F07",
+      "class_slug": "ngoai-le-gate",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "dieu-kien-chon-canary",
+      "muc": "P2"
+    },
+    {
+      "id": "F13",
+      "class_slug": "mau-lich-su",
+      "muc": "P3"
+    },
+    {
+      "id": "F14",
+      "class_slug": "so-khop-nhanh-dich",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phu-thuoc-thuc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ngoai-le-gate",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-kien-chon-canary",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "mau-lich-su",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "so-khop-nhanh-dich",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phu-thuoc-thuc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Git tạm trên G: t5_thoat_som chuyển giet_that sang tin_dung_gia khi ops/lease_publish_test trỏ ../docs/pkg. Thêm liên kết, sửa đích, bỏ liên kết đều buộc chạy đủ. yaml.notes.py, json.old.py, json.bak/README.md, sys.py, yaml/README.md đều chạy đủ đúng M2 mới. Giới hạn riêng đã khai §7.3,7: thêm if sys.argv[1:]: build_parser().parse_args() ở cuối launcher.py vẫn nhận phiếu 499. t1, t16, t18 nền qua nhưng Python 3.12 --ban-kinh-con [] t1_rc_gop chuyển rc 0, một BKCON với 61 ca, sang rc 2, không BKCON vì t18 chạy launcher với argv của con. Không suy ra đóng mọi phụ thuộc động."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "ngoai-le-gate",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đo 24 commit: 13 nghỉ, 11 đủ. Lỗi rev-list cho day_du nhưng 8 mảnh và gom trên launcher.py + CLAUDE.md nghỉ rc 0, đúng §7.2. _b4_che_do với 8/7 job trả du/khac, còn danh_gia trên cả 9 log nghỉ trả not_measured. §7.1,5 thừa nhận thiếu bán kính T3 và xin lệch chọn test §10.1 nhưng chưa xác định cách xử lý mốc bắt buộc chưa đo ở ADR-0060 M6 và §10.2.3. Đề nghị xác định rõ G5 nào còn bắt buộc, khi nào phải đo bù hay có waiver đúng phạm vi. §12(a) và ADR-0072 Q1 không tự bảo đảm T2 đã chạy 499."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "dieu-kien-chon-canary",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "ops/specs/.audit.md đi đường nhanh, A10 nay cố định push của chính gói. Năm tệp của G cho day_du, gốc rỗng chuyển cả 8 mảnh qua lệnh cũ và gom đủ 499 bản ghi giả rc 0. Thiếu run buộc đủ, nạp trước ci_duong_nhanh đảo quyết định. Cùng merge ae0b077bd77e9cf327dc09e110114e37d2cc39d7, base 30fbe4f26b1451af3bcbd52c19efa4a993a0d563, run 142, tiến trình mới: checkout đủ sinh phiếu 499, checkout nông sạch cho IndexError ở cha thứ nhất. A9 loại luôn lỗi đo và có thể bỏ qua mãi. Cần đủ lịch sử, tách lỗi đo khỏi không đủ điều kiện, có đối chứng dương cố định."
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "mau-lich-su",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đếm 138 merge first-parent tới 70d6748: 9 nhanh, 23 chạm, 8 chỉ đổi mục nạp, 98 nghỉ. Mục 6 chỉ tính PR đúng. Nhưng §7.6 vẫn nói push master chạy đủ. Push chỉ thêm ops/leases/x.yaml là duong_nhanh, không mảnh, gom thư mục vắng rc 0 khi duong_nhanh và rc 1 khi day_du. Giới hạn khẳng định ở push day_du."
+    }
+  ]
+}

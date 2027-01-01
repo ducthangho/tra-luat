@@ -1,0 +1,126 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "cong-cu-nghi-dot-bien",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "b169b3ade53ce4bd9b7f1d0513614b6f27671ca5b1c8883398ca93729be356a6",
+  "luc": "2027-01-01T11:52:22Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline review cong-cu-nghi-dot-bien dac_ta luot 4",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "phu-thuoc-thuc",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "ngoai-le-gate",
+      "muc": "P2"
+    },
+    {
+      "id": "F11",
+      "class_slug": "dieu-kien-chon-canary",
+      "muc": "P2"
+    },
+    {
+      "id": "F13",
+      "class_slug": "mau-lich-su",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "phu-thuoc-thuc",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "doi-chieu-log",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "phu-bang-tuan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "ngoai-le-gate",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "dieu-kien-chon-canary",
+      "finding_ids": [
+        "F11"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cay-nguon-phep-do",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "mau-lich-su",
+      "finding_ids": [
+        "F13"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "phu-thuoc-thuc",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Trên Git tạm, ba tên yaml.notes.py, json.old.py, json.bak/README.md trong ops đều nghỉ. Package thật và ops/.gitattributes chạy đủ. Python 3.12 và 3.13 nạp ops/lease_publish_test -> ../docs/pkg có __init__.py thay vì lease_publish_test.py. Riêng ca đích t5_thoat_som từ giet_that sang tin_dung_gia, bộ chọn vẫn nghỉ. Đổi đích hoặc bỏ liên kết cũng nghỉ. ops/sys.py và ops/yaml/README.md buộc chạy đủ dù sys là built-in, yaml vẫn từ site-packages. Kiểm cả hai cây và nguồn import qua liên kết ở ops, kể cả khi chỉ sửa đích."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "doi-chieu-log",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Giả lập os.symlink lỗi cho tám mảnh và gom tạo phiếu 496, bình thường 499. Cả hai gom rc 0, gom 499 nhận phiếu 496 rc 1. Gate 499 cùng chín log nghỉ từ phiếu 496 vẫn passed 10/10, nay không dòng nghỉ nào khẳng định số đột biến. Trên RestGia 18 job, chèn số vào dòng gom còn 9/18, thay một mảnh bằng log đủ hoặc gom bằng SỐ LIỆU GOM 1 còn 10/18, đều not_measured thay vì passed 18/18. am xoá được cả 9 dòng. Chỉ đóng lớp log nghỉ, không suy ra số hàng từ log."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "phu-bang-tuan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Chạy ca_luot_tuan trên cặp workflow HEAD đạt. Từng biến thể env cấp workflow đặt CONG_CU_TEST_BAN_KINH thành manh hay chuỗi rỗng, cron tháng, bỏ dispatch, ma trận false/true và merge-multiple: 1 đều bị chốt luot_tuan bắt. _doc_che_do báo C-ca-hai với cả hai giá trị. Tự kiểm _gom_manh trên bảng 499 và 496 đồng nhất đều rc 0, trộn mảnh 0 của 496 vào 499 rc 1. Giới hạn đồng nhất 496 được ghi tại #2260 §6.1, B6 đòi đối chiếu tổng."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "ngoai-le-gate",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Đủ chín dòng §7.1, kể cả release/package và selector/catalog. Gọi quyet_dinh riêng trên 24 commit cho đúng 14 nghỉ và 10 đủ. _b4_che_do với 8/7 job trả du/khac. Nhưng giả lập lỗi đọc diff ở phan_loai cho day_du, rồi trên commit chỉ sửa launcher.py và CLAUDE.md tám mảnh và gom vẫn nghỉ rc 0. Phân biệt lỗi chuan-bi và lỗi chính bộ chọn G5. push chỉ thêm ops/leases/x.yaml đi duong_nhanh, không sinh phiếu."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "dieu-kien-chon-canary",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "404dc4ee đổi workflow tuần đã bị loại khỏi A9. Thêm riêng ops/specs/.audit.md làm phan_loai(push) trả duong_nhanh nhưng quyet_dinh với run 142 trả chạy đủ. A10 sẽ đòi log mảnh bị bỏ. Với docs/x.md, thiếu run cũng trả chạy đủ. Với ops/ci_duong_nhanh.py, nạp trước ci_duong_nhanh làm nghỉ thành đủ. Trong 138 merge, số đủ từ 23 thành 27. Cả hai tiêu chí cần loại đường nhanh, dùng đúng run, tiến trình sạch tương đương CI và tách lỗi đo khỏi đối chứng."
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "cay-nguon-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "ket-qua-thu.md:3–35 tách G, phép dò 70d6748, lịch sử và số liệu Actions. Áp ban-ma-r4.patch vào bản sao HEAD~2, cmp cả năm tệp khớp HEAD~1 (tree 1c0aea44d8e2f6178997f4e1038851bed10ed17c). git diff 70d6748 HEAD~1 lệch 14 tệp, chỉ ci.yml trong 9 tệp bảng. Tự đếm được 61 ca, 499 hàng, mảnh 3 có 62. Không chạy lại phép dò toàn bộ hoặc kiểm thời lượng Actions."
+    }
+  ]
+}

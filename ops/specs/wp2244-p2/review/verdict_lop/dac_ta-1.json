@@ -1,0 +1,110 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "2ac5d197db3d64e17cbd41186f1e3936501ad88ef1dbfaff5de912e917c31ead",
+  "luc": "2027-01-01T07:49:19Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2/review/dac-ta-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "muc": "P1"
+    },
+    {
+      "id": "F02",
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "muc": "P1"
+    },
+    {
+      "id": "F03",
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "lich-so-ban-chep-khong-chinh-xac",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "so-dem-thay-doi-bang-ca",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "xoa-tac-dong-dich-lien-ket",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    },
+    {
+      "class_slug": "phan-loai-loi-va-trang-thai-tung-ung-vien",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lich-so-ban-chep-khong-chinh-xac",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "so-dem-thay-doi-bang-ca",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,16 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T07:54:45Z"
+sha: "a6c418f7e01b64ca5b9b1e7cb8bf9fe010603fb7"
+spec_sha256: "2ac5d197db3d64e17cbd41186f1e3936501ad88ef1dbfaff5de912e917c31ead"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "ops/specs/wp2244-p2/review/dac-ta-1/VERDICT.md"}]
+phep_do:
+  - {"lenh": "bash do-a2.sh (8 ca, 27 đột biến r2244_ trên bản mẫu r2)", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=dac_ta luot=1 — gốc là suy quyền gỡ từ tên và sổ riêng; quyết: không tự gỡ, giữ và báo"}
+  - {"lenh": "bash do-a2.sh (8 ca, 27 đột biến r2244_ trên bản mẫu r2)", "rc": 0, "ket_qua": "lop=xoa-tac-dong-dich-lien-ket loai=dac_ta luot=1 — gốc là sổ dấu vết ghi, đọc, xoá tệp qua đường dẫn có thể là liên kết; quyết: bỏ sổ, không thêm thao tác tệp nào so với B"}
+  - {"lenh": "bash do-a2.sh (8 ca, 27 đột biến r2244_ trên bản mẫu r2)", "rc": 0, "ket_qua": "lop=phan-loai-loi-va-trang-thai-tung-ung-vien loai=dac_ta luot=1 — gốc là sổ thêm các lỗi đọc, ghi mới phải phân loại; quyết: bỏ sổ, phần sót chỉ còn một kết cục may.phan_sot"}
+  - {"lenh": "bash do-a2.sh (8 ca, 27 đột biến r2244_ trên bản mẫu r2)", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=dac_ta luot=1 — gốc là tín hiệu suy từ biên nhận và từ số tệp; quyết: so nguyên cây, tín hiệu gọi Python riêng, thêm hồi phục ở clone và reset"}
+hoan_tac: "quay về đặc tả r1"

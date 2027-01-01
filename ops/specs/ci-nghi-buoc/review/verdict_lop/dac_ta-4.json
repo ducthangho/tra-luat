@@ -1,0 +1,70 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "ci-nghi-buoc",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "a6ae8104a1d1ee15b5d036652bb0a0d5e88b62eaeb5f3aff0df5c129403a673b",
+  "luc": "2026-12-31T18:30:06Z",
+  "reviewer": {
+    "provider": "claude_code",
+    "model_family": "claude"
+  },
+  "nguon": "ops/specs/ci-nghi-buoc/review/VERDICT-dac_ta-4.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F17",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F18",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "muc": "P3"
+    },
+    {
+      "id": "F19",
+      "class_slug": "y17-chi-thay-ten-tep-duoi",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "finding_ids": [
+        "F17",
+        "F18"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "y17-chi-thay-ten-tep-duoi",
+      "finding_ids": [
+        "F19"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "khai-lech-protocol-thieu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F15",
+      "class_slug": "khai-lech-protocol-thieu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "đối chiếu biểu thức outputs.os của chuan-bi với mục 6 và mục 8 điểm 7 của r4: push chỉ Ubuntu, dispatch mặc định hai nền"
+    },
+    {
+      "finding_id_truoc": "F16",
+      "class_slug": "loi-khai-rong-hon-phep-do",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "diff r3 với r4: câu mốc 13:50Z đã bỏ, câu mới buộc đo lại lúc cấp lease"
+    }
+  ]
+}

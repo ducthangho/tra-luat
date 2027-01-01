@@ -1,0 +1,51 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "ci-nghi-buoc",
+ "loai": "ma",
+ "luot": 2,
+ "doi_tuong": "38bec88828faca1d33a1f1f4af22c998486c929e",
+ "luc": "2026-12-31T18:51:41Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "stdout của lượt ma/2, sha256 314169f4e706e7c2145ad59fcbd61b70dca25574596f4d4afc3b5cce2fe9a7d6; phiên giữ gói chuẩn hoá: thêm M-02 còn mở vào findings, bỏ id đã đóng khỏi bang_lop",
+ "ket_luan": "approve",
+ "findings": [
+  {
+   "id": "M-02",
+   "class_slug": "y17-chi-thay-ten-tep-duoi",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "cap-mot-la-khop-tien-to",
+   "finding_ids": [],
+   "trang_thai": "dong",
+   "muc_cao_nhat_con_mo": null
+  },
+  {
+   "class_slug": "y17-chi-thay-ten-tep-duoi",
+   "finding_ids": [
+    "M-02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": [
+  {
+   "finding_id_truoc": "M-01",
+   "class_slug": "cap-mot-la-khop-tien-to",
+   "nhan": "ĐÃ VÁ THẬT",
+   "bang_chung": "ops/ci_duong_nhanh.py:154-156 va 482 so bang dung ten cap mot; 28/28 muc git ls-tree HEAD co trong bang (thua README.md thuoc _GOI); >60 ten doi khang deu tra rong; ng_cap_mot_so_tien_to va ng_bo_cap_mot_la deu GIET tren tng1; NGHI_CHUNG/NHOM_NGHI khop tien to theo chieu chay them."
+  },
+  {
+   "finding_id_truoc": "M-02",
+   "class_slug": "y17-chi-thay-ten-tep-duoi",
+   "nhan": "VÁ HỜ",
+   "bang_chung": "ops/ci_duong_nhanh_test.py:5902 bat duoc import/-m phang trong ops, .claude/dev, scripts (ng_yml_import_ngoai_nhom GIET tren y17), nhung ngoai F19 con bo sot .githooks/ (eol_policy), .github/checks/ (bundle_fragment_check), goi con (tl_core.command_registry), goi dong (importlib/__import__/runpy.run_module, -m co ngoac kep) va chi kiem ROOT_THAT bo qua CAY."
+  }
+ ]
+}

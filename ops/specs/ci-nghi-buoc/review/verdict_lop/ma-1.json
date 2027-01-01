@@ -1,0 +1,45 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "ci-nghi-buoc",
+ "loai": "ma",
+ "luot": 1,
+ "doi_tuong": "3ee9d912453325414d43f2b22bfd40fa429f2b2d",
+ "luc": "2026-12-31T17:33:00Z",
+ "reviewer": {
+  "provider": "google_antigravity",
+  "model_family": "gemini"
+ },
+ "nguon": "stdout của lượt ma/1",
+ "ket_luan": "changes_requested",
+ "findings": [
+  {
+   "id": "M-01",
+   "class_slug": "cap-mot-la-khop-tien-to",
+   "muc": "P2"
+  },
+  {
+   "id": "M-02",
+   "class_slug": "y17-chi-thay-ten-tep-duoi",
+   "muc": "P3"
+  }
+ ],
+ "bang_lop": [
+  {
+   "class_slug": "cap-mot-la-khop-tien-to",
+   "finding_ids": [
+    "M-01"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P2"
+  },
+  {
+   "class_slug": "y17-chi-thay-ten-tep-duoi",
+   "finding_ids": [
+    "M-02"
+   ],
+   "trang_thai": "mo",
+   "muc_cao_nhat_con_mo": "P3"
+  }
+ ],
+ "doi_chieu": []
+}

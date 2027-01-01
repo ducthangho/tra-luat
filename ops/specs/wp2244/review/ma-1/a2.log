@@ -1,0 +1,14 @@
+diff M-T khop
+ruff: All checks passed!
+diff --check rc=0
+228	0	ops/don_rac_may_boc.py
+221	4	ops/don_rac_test.py
+ca r2244c_doc_github_va_guong rc=0
+ca r2244b_thu_muc_hong_va_lien_ket_ra_ngoai rc=0
+ca r2244a_giu_kho_dang_cho_dung_chung rc=0
+r2244b voi M rc=3 (mong khac 0): DO:r2244b_thu_muc_hong_va_lien_ket_ra_ngoai:rc=0 mong 3: 
+ca r1997a_gap_thu_muc_hong_thi_chi_doi_ten rc=0
+ca r2244e_sao_luu_va_go rc=0
+do-m-t khop log
+ca r2244d_cung_quyet_dinh_voi_cong_cu rc=0
+dot bien r2244_: 20 / 20

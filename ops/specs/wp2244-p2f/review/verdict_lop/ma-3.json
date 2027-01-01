@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2f",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "d64430aa92b72e81186307efae95a29c4369b9f3",
+  "luc": "2027-01-01T14:46:33Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2f/review/ma-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F08",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": ["F08"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r2244j với boc-hard-link.py. Blob test ma/1 rc 0, T rc 3 khi ảnh bung thiếu d tại lien-ket skip-worktree. Bọc tệp thay liên kết cũng làm T rc 3. Ca T với bọc thật rc 0 trên Python 3.13 và 3.11."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r2244j với boc-dich-sai.py. Blob test ma/2 rc 0, T rc 3 khi ảnh bung ghi đích POSIX có dấu gạch chéo ngược tại lien-ket skip-worktree. Phép so mới dùng nguyên chuỗi từ os.readlink. Ca T với bọc thật rc 0 trên Python 3.13 và 3.11."
+    }
+  ]
+}

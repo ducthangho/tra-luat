@@ -1,0 +1,12 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+scoped True base 0 True
+scoped False base 128 False
+scoped True head 0 True
+scoped False head 128 False
+scoped True ifEnv 128 False
+scoped False ifEnv 128 False
+B c340116a06dd M df842b288686 runs [(100, 'c340116a06dd'), (101, 'df842b288686')] head 0 
+B c340116a06dd M df842b288686 runs [(100, 'c340116a06dd'), (101, 'df842b288686')] noPrB 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd M df842b288686 runs [(101, 'df842b288686'), (100, 'c340116a06dd')] head 0 
+B c340116a06dd M df842b288686 runs [(101, 'df842b288686'), (100, 'c340116a06dd')] noPrB 0 

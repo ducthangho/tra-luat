@@ -1,0 +1,9 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+head [] B==M? True
+head ['--full-tree'] B==M? False
+head rc 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại e0ea8f80a349 trên master (e0ea8f80a349) khác base.sha aa208fdb9570, ngoài tổ tiên của ee5b264b242c — cần cập nhật nhánh và chạy lại CI
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+fullTree [] B==M? True
+fullTree ['--full-tree'] B==M? False
+fullTree rc 0 

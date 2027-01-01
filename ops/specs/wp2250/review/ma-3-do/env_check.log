@@ -1,0 +1,34 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+env head 92 44 extra [] missing []
+env envSuffix 92 44 extra ['GIT_CONFIG_KEY_', 'GIT_CONFIG_VALUE_', 'git_config_key_', 'git_config_value_'] missing []
+env extraGit 92 44 extra ['GIT_PREFIX'] missing []
+env prefix 92 44 extra [] missing ['GIT', 'GIT-X', 'GITHUB_ACTIONS', 'GITLAB_CI', 'GITX', 'git', 'git-x', 'github_actions', 'gitlab_ci', 'gitx']
+env allowCase 92 44 extra [] missing ['git_askpass', 'git_config_count', 'git_config_global', 'git_config_key_0', 'git_config_key_09', 'git_config_nosystem', 'git_config_parameters', 'git_config_system', 'git_config_value_0', 'git_config_value_87', 'git_ssh', 'git_ssh_command', 'git_ssl_cainfo', 'git_terminal_prompt']
+deny ASKPASS k2b môi trường: thừa [], thiếu ['GIT_ASKPASS'], lệch []
+deny SSL_CAINFO k2b môi trường: thừa [], thiếu ['GIT_SSL_CAINFO'], lệch []
+deny TERMINAL_PROMPT k2b môi trường: thừa [], thiếu ['GIT_TERMINAL_PROMPT'], lệch []
+deny SSH k2b môi trường: thừa [], thiếu ['GIT_SSH', 'git_ssh'], lệch []
+deny SSH_COMMAND k2b môi trường: thừa [], thiếu ['GIT_SSH_COMMAND'], lệch []
+deny CONFIG_COUNT k2b môi trường: thừa [], thiếu ['GIT_CONFIG_COUNT'], lệch []
+deny CONFIG_(KEY|VALUE)_[0-9]+ k2b môi trường: thừa [], thiếu ['GIT_CONFIG_KEY_0', 'GIT_CONFIG_KEY_11', 'GIT_CONFIG_VALUE_0', 'GIT_CONFIG_VALUE_11'], lệch []
+deny CONFIG_GLOBAL k2b môi trường: thừa [], thiếu ['GIT_CONFIG_GLOBAL'], lệch []
+deny CONFIG_SYSTEM k2b môi trường: thừa [], thiếu ['GIT_CONFIG_SYSTEM'], lệch []
+deny CONFIG_NOSYSTEM k2b môi trường: thừa [], thiếu ['GIT_CONFIG_NOSYSTEM'], lệch []
+deny CONFIG_PARAMETERS k2b môi trường: thừa [], thiếu ['GIT_CONFIG_PARAMETERS'], lệch []
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+1174 head None
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+1174 timeStart None
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+1174 timeEnd None
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+1174 capUnder None
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+1174 withoutLimit None
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+1174 noSubErr None
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+1174 noOSError None
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+1174 noValueError None

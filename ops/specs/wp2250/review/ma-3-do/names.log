@@ -1,0 +1,13 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+b22593a6a285119dad4cfedfd6a59bafac6ac1f9..28355933c9d5c5d39c392c976d59f960e310739a rc 12 KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+86208e51f2f858bd9370131d1552e543c132a36a..28355933c9d5c5d39c392c976d59f960e310739a rc 12 KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+28355933c9d5c5d39c392c976d59f960e310739a rc 12 .github/workflows/ci.yml: tệp workflow tại 545e46c974db trên master (28355933c9d5) khác base.sha b22593a6a285, ngoài tổ tiên của 86208e51f2f8 — cần cập nhật nhánh và chạy lại CI
+b22593a6a285119dad4cfedfd6a59bafac6ac1f9 rc 12 .github/workflows/ci.yml: tệp workflow tại 545e46c974db trên master (28355933c9d5) khác base.sha b22593a6a285, ngoài tổ tiên của 86208e51f2f8 — cần cập nhật nhánh và chạy lại CI
+86208e51f2f858bd9370131d1552e543c132a36a rc 12 .github/workflows/ci.yml: tệp workflow tại 545e46c974db trên master (28355933c9d5) khác base.sha b22593a6a285, ngoài tổ tiên của 86208e51f2f8 — cần cập nhật nhánh và chạy lại CI
+'.github/workflows/Chữ viết.yml' 0 
+'.github/workflows/a\tb.yml' 0 
+'.github/workflows/a\nb.yml' 0 
+'.github/workflows/html[2].yml' 0 
+'.github/workflows/sub file.yaml' 0 
+'.github/workflows/a*b.yml' 0 

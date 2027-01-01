@@ -1,0 +1,8 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+treeCount b'100644 blob c87443c43f5b9bcc3b4087b87d53f1785ee3a05e\t.github/workflows/ci.yml\x00100644 blob ca3e53716aefdb549f2b9ae9a424715e23c2ca45\t.github/workflows/a b.yml\x00'
+treeCount head 12 KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại 3177d85d2fbb03b39ae3fd77dd7f3fea5390985d không phải blob tệp thường
+treeCount treeCount 0 
+hdrCount b'100644 blob c87443c43f5b9bcc3b4087b87d53f1785ee3a05e       9\t.github/workflows/ci.yml\x00'
+hdrCount head 12 KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại 3177d85d2fbb03b39ae3fd77dd7f3fea5390985d không phải blob tệp thường
+hdrCount hdrCount 0 

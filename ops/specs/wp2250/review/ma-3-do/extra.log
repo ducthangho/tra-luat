@@ -1,0 +1,19 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+lastRun (3338, 'run["pull_requests"]', 'runs[-1]["pull_requests"]') 36 / 36 [] 61.1
+lastSelected (3328, 'max(ung, key=lambda r: r["id"])', 'ung[-1]') 36 / 36 [] 63.9
+modeKind (3303, 'ban(c) != goc', 'ban(c)[3:] != goc[3:]') 36 / 36 [] 58.2
+shallowRc (3266, '(0, b"false\\n") != g("rev-parse", "--is-shallow-repository")', 'b"false\\n" != g("rev-parse", "--is-shallow-repository")[1]') 36 / 36 [] 57.3
+catNeg (3274, '!= 0:', '> 0:') 36 / 36 [] 65.4
+remotePos (3269, 'if xa[0] == 0', 'if xa[0] >= 0') 36 / 36 [] 54.3
+treeCount (3286, 'len(muc) == 1', 'muc') 36 / 36 [] 50.1
+hdrCount (3288, 'len(toks) == 3', 'len(toks) >= 2') 36 / 36 [] 44.2
+timeStart (2681, 'remaining<=0', 'remaining<0') 36 / 36 [] 44.6
+timeEnd (2686, 'time()>=deadline', 'time()>deadline') 36 / 36 [] 45.5
+capUnder (2680, 'min(300,', 'min(30,') 36 / 36 [] 46.1
+withoutLimit (2680, 'remaining=300 if', 'remaining=30 if') 36 / 36 [] 50.3
+noSubErr (2688, 'subprocess.SubprocessError, ', '') 36 / 36 [] 45.1
+noOSError (2688, 'OSError, ', '') 36 / 36 [] 44.6
+noValueError (2688, ', ValueError', '') 36 / 36 [] 43.1
+envSuffix (2667, '[0-9]+', '[0-9]*') 36 / 36 [] 41.7
+extraGit (2673, 'startswith("GIT_")', 'startswith("GIT_") or k == "GIT_PREFIX"') 36 / 36 [] 42.6

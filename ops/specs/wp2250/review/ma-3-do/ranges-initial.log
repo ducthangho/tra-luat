@@ -1,0 +1,11 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+control False False head 12 THIẾU  K6 Windows: Windows `unknown` chưa được chủ kho chốt: cần `windows: 76e8552fea46abdf19da3cb72a952d93682e9d84 required` hoặc `windows: 76e8552fea46abdf19da3cb72a952d93682e9d84 not_required` | CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K6 Windows
+Traceback (most recent call last):
+  File "/tmp/wp2250-m3/ranges.py", line 76, in <module>
+    for v in ('head','separated'):run_cli(k,changed,dist,v)
+                                  ~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/tmp/wp2250-m3/ranges.py", line 61, in run_cli
+    assert rc==(12 if ambiguous or changed else 0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,6 @@
+HEAD, base, repo, branch, tree, prompt, run OK cd44bee2a06145f9b153da37f4a58da3 09ed2e32a289d2f266b907374c1e2071e81f90fb385f85f7768f20a5cb8f5ee0 b9e5351a0fba43f3926191df6951ee6dd72cd36b3db1234c8d8713751659fdbc
+RUFF DELTA 0 16
+TT_MANH 36/36 95 targets, 3 controls each
+24ea200f242da4f5de60331716f26b45b49bfc3c8612f28f3a3a2adc59ad34d4 .claude/dev/packet_loop.py
+7bfd6b497ae45f85835c4106f6931d3914af9a56ce33b6fe33917678de2373bf .claude/dev/packet_loop_test.py
+class sensitive M3 required

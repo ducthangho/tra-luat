@@ -1,0 +1,20 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+sach=True rev-parse --is-shallow-repository
+sach=True ls-remote --heads origin refs/heads/master
+sach=True cat-file -e M^{commit}
+sach=True merge-base --is-ancestor B M
+sach=True ls-tree -z --full-tree M -- .github/workflows/ci.yml
+sach=True ls-tree -z --full-tree B -- .github/workflows/ci.yml
+sach=True rev-list --ancestry-path B..M
+sach=True rev-list H..M
+sach=True ls-tree -z --full-tree M -- .github/workflows/ci.yml
+sach=True ls-tree -z --full-tree V -- .github/workflows/ci.yml
+none 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'tree-M', 'tree-B', 'P', 'Q', 'tree-M', 'tree-V'] .github/workflows/ci.yml: tệp workflow tại db49104ad198 trên master (9ddae6d9ae16) khác base.sha 970729827209, ngoài tổ tiên của adfe0559fb33 — cần cập nhật nhánh và chạy lại CI
+P-rc 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'tree-M', 'tree-B', 'P'] KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+Q-rc 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'tree-M', 'tree-B', 'P', 'Q'] KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+P-oid 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'tree-M', 'tree-B', 'P'] KHÔNG ĐO ĐƯỢC: K2 tập P có dòng không phải OID
+Q-oid 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'tree-M', 'tree-B', 'P', 'Q'] KHÔNG ĐO ĐƯỢC: K2 tập Q có dòng không phải OID
+tree-B 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'tree-M', 'tree-B'] KHÔNG ĐO ĐƯỢC: K2 ls-tree tại 970729827209 lỗi
+tree-M 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'tree-M'] KHÔNG ĐO ĐƯỢC: K2 ls-tree tại 9ddae6d9ae16 lỗi
+tree-V 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'tree-M', 'tree-B', 'P', 'Q', 'tree-M', 'tree-V'] KHÔNG ĐO ĐƯỢC: K2 ls-tree tại db49104ad198 lỗi

@@ -1,0 +1,35 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+P False c340116a06ddb0fb27a9a90b90fe79519fcb9cbc 86e386155bc6c9c82e0fa0f0e3ce39ca11a4c936 c340116a06ddb0fb27a9a90b90fe79519fcb9cbc 86e386155bc6c9c82e0fa0f0e3ce39ca11a4c936 c340116a06ddb0fb27a9a90b90fe79519fcb9cbc..c340116a06ddb0fb27a9a90b90fe79519fcb9cbc/report.md
+K2 old w 0 
+K2 old docs 12 KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại c340116a06ddb0fb27a9a90b90fe79519fcb9cbc không phải blob tệp thường
+K2 head w 12 KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+K2 head docs 0 
+CLI ab 0 
+CLI head 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+P True c340116a06ddb0fb27a9a90b90fe79519fcb9cbc f3922258f51514f313f07300cf8c1dfde7c7acde 3d756d72f4a4a6cccc35bd4c1f3946f16e49318b f3922258f51514f313f07300cf8c1dfde7c7acde c340116a06ddb0fb27a9a90b90fe79519fcb9cbc..3d756d72f4a4a6cccc35bd4c1f3946f16e49318b/report.md
+K2 old w 0 
+K2 old docs 12 KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại 3d756d72f4a4a6cccc35bd4c1f3946f16e49318b không phải blob tệp thường
+K2 head w 12 KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+K2 head docs 0 
+CLI ab 0 
+CLI head 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+Q False c340116a06ddb0fb27a9a90b90fe79519fcb9cbc c62656732fbe7910679cdfac80ec9c8b72c25aed c340116a06ddb0fb27a9a90b90fe79519fcb9cbc 4ec3c0d6a758f777c9ef01836d5564c942c6af4e c62656732fbe7910679cdfac80ec9c8b72c25aed..c340116a06ddb0fb27a9a90b90fe79519fcb9cbc/report.md
+K2 old w 0 
+K2 old docs 12 KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại c340116a06ddb0fb27a9a90b90fe79519fcb9cbc không phải blob tệp thường
+K2 head w 12 KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+K2 head docs 0 
+CLI ab 0 
+CLI head 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+Q True c340116a06ddb0fb27a9a90b90fe79519fcb9cbc c62656732fbe7910679cdfac80ec9c8b72c25aed 3d756d72f4a4a6cccc35bd4c1f3946f16e49318b 157ee72e4a67294fae9073736af6447fd6199199 c62656732fbe7910679cdfac80ec9c8b72c25aed..3d756d72f4a4a6cccc35bd4c1f3946f16e49318b/report.md
+K2 old w 0 
+K2 old docs 12 KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại 3d756d72f4a4a6cccc35bd4c1f3946f16e49318b không phải blob tệp thường
+K2 head w 12 KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+K2 head docs 0 
+CLI ab 0 
+CLI head 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+SEPARATED 35 / 36 {'k2g2210_loi_git_va_argv': "AssertionError: k2b argv: rc=0 [('/tmp/wp2250-m3/tmp6bkwk7wm/k2g2210_-8bd37ec8e617247e/k2bu-koqibmc2/w', ('rev-parse', '--is-shallow-repository'), True), ('/tmp/wp2250-m3/tmp6bkwk7wm/k2g2210_-8bd37ec8e617247e/k2bu-koqibmc2/w', ('ls-remote', '--heads', 'origin', 'refs/heads/master'), True), ('/tmp/wp2250-m3/tmp6bkwk7wm/k2g2210_-8bd37ec8e617247e/k2bu-koqibmc2/w', ('cat-file', '-e', '0fbced1ae66449d9c7bed4e859aa65bc490165f2^{commit}'), True), ('/tmp/wp2250-m3/tmp6bkwk7wm/k2g2210_-8bd37ec8e617247e/k2bu-koqibmc2/w', ('merge-base', '--is-ancestor', '0fbced1ae66449d9c7bed4e859aa65bc490165f2', '0fbced1ae66449d9c7bed4e859aa65bc490165f2'), True), ('/tmp/wp2250-m3/tmp6bkwk7wm/k2g2210_-8bd37ec8e617247e/k2bu-koqibmc2/w', ('ls-tree', '-z', '--full-tree', '0fbced1ae66449d9c7bed4e859aa65bc490165f2', '--', '.github/workflows/ci.yml'), True), ('/tmp/wp2250-m3/tmp6bkwk7wm/k2g2210_-8bd37ec8e617247e/k2bu-koqibmc2/w', ('ls-tree', '-z', '--full-tree', '0fbced1ae66449d9c7bed4e859aa65bc490165f2', '--', '.github/workflows/ci.yml'), True), ('/tmp/wp2250-m3/tmp6bkwk7wm/k2g2210_-8bd37ec8e617247e/k2bu-koqibmc2/w', ('rev-list', '--ancestry-path', '0fbced1ae66449d9c7bed4e859aa65bc490165f2..0fbced1ae66449d9c7bed4e859aa65bc490165f2', '--'), True), ('/tmp/wp2250-m3/tmp6bkwk7wm/k2g2210_-8bd37ec8e617247e/k2bu-koqibmc2/w', ('rev-list', 'b615211685e4363719d3323618878b9e380e1847..0fbced1ae66449d9c7bed4e859aa65bc490165f2', '--'), True)]"}

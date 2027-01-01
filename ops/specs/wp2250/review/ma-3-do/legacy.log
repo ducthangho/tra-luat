@@ -1,0 +1,9 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+head legacy 16 diffs 0 []
+caller legacy 16 diffs 2 [(False, None, None), (False, None, False)]
+scope legacy 16 diffs 2 [(True, None, None), (True, None, False)]
+deadline legacy 16 diffs 4 [(False, 160, None), (False, 160, False), (False, 901, None), (False, 901, False)]
+head new ((0, b'ok\n'), [(['git', '-C', '/r', 'status'], {'env': {'PATH': '/bin', 'GITHUB_ACTIONS': 'true', 'GITLAB_CI': '1', 'GIT_ASKPASS': 'bar', 'git_ssh': 'val', 'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_GRAFT_FILE': '/dev/null'}, 'capture_output': True, 'timeout': 300})])
+prefix new ((0, b'ok\n'), [(['git', '-C', '/r', 'status'], {'env': {'PATH': '/bin', 'GIT_ASKPASS': 'bar', 'git_ssh': 'val', 'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_GRAFT_FILE': '/dev/null'}, 'capture_output': True, 'timeout': 300})])
+allowCase new ((0, b'ok\n'), [(['git', '-C', '/r', 'status'], {'env': {'PATH': '/bin', 'GITHUB_ACTIONS': 'true', 'GITLAB_CI': '1', 'GIT_ASKPASS': 'bar', 'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_GRAFT_FILE': '/dev/null'}, 'capture_output': True, 'timeout': 300})])

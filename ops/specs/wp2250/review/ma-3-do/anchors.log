@@ -1,0 +1,9 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+/tmp/wp2250-m3/base/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+base 2421 entries; missing: 0 [] anchor #1174 1 targets ['wp1174_init_preflight'] None
+head 2479 entries; missing: 0 [] anchor #1174 1 targets ['wp1174_init_preflight'] None
+new missing anchors: set()
+removed: {'k2g2156_bo_rev_list_wf', 'k2g2156_bo_full_history'}
+new: 60

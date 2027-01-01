@@ -1,0 +1,52 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+os.name fixture-only posix
+head [('k2g2210_moi_truong_sach_dung_hop_dong', 'None')]
+noCaseWin [('k2g2210_moi_truong_sach_dung_hop_dong', "AssertionError: k2b môi trường: thừa [], thiếu ['git_ssh'], lệch []")]
+badPrefix [('k2g2210_moi_truong_sach_dung_hop_dong', "AssertionError: k2b môi trường: thừa ['git_dir'], thiếu [], lệch []")]
+os.name fixture-only nt
+head [('k2g2210_moi_truong_sach_dung_hop_dong', 'None')]
+noCaseWin [('k2g2210_moi_truong_sach_dung_hop_dong', 'None')]
+badPrefix [('k2g2210_moi_truong_sach_dung_hop_dong', 'None')]
+head (100, 100, 99) (-1, b'') []
+head (100, 101, 101) (-1, b'') [1]
+head (100, 100, 101) (0, b'ok') [1]
+head (100, 100, 901) (0, b'ok') [300]
+beforeDeadline (100, 100, 99) (-1, b'') [-1]
+beforeDeadline (100, 101, 101) (-1, b'') [1]
+beforeDeadline (100, 100, 101) (0, b'ok') [1]
+beforeDeadline (100, 100, 901) (0, b'ok') [300]
+afterDeadline (100, 100, 99) (-1, b'') []
+afterDeadline (100, 101, 101) (0, b'ok') [1]
+afterDeadline (100, 100, 101) (0, b'ok') [1]
+afterDeadline (100, 100, 901) (0, b'ok') [300]
+fixedTimeout (100, 100, 99) (-1, b'') []
+fixedTimeout (100, 101, 101) (-1, b'') [300]
+fixedTimeout (100, 100, 101) (0, b'ok') [300]
+fixedTimeout (100, 100, 901) (0, b'ok') [300]
+noCap (100, 100, 99) (-1, b'') []
+noCap (100, 101, 101) (-1, b'') [1]
+noCap (100, 100, 101) (0, b'ok') [1]
+noCap (100, 100, 901) (0, b'ok') [801]
+head blob 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 35f772caf781 trên master (3e93c35f096c) khác base.sha 3fe9465a1c7d, ngoài tổ tiên của 53758dd02f22 — cần cập nhật nhánh và chạy lại CI
+head mode 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 97b6cf75f03e trên master (5631d0215027) khác base.sha 3fe9465a1c7d, ngoài tổ tiên của 53758dd02f22 — cần cập nhật nhánh và chạy lại CI
+head delete 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại daeff33adfd6 trên master (3d7e5ba2c565) khác base.sha f4588c4e8914, ngoài tổ tiên của b3cefb0a4ff6 — cần cập nhật nhánh và chạy lại CI
+noMode blob 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 080a8f1a105b trên master (e7f76d6213d3) khác base.sha ab0efe3a273e, ngoài tổ tiên của e14dfef991e9 — cần cập nhật nhánh và chạy lại CI
+noMode mode 0 
+noMode delete 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại 0da89758db50 trên master (bca20e84ffcb) khác base.sha e715ebf69a85, ngoài tổ tiên của 8becff5418bb — cần cập nhật nhánh và chạy lại CI
+head rc 12 K2 ['  THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi']
+head [('cong_c_k1_git_loi', 'None')]
+r1signature rc 12 K2 ["  THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC (TypeError: _rev_list_loi.<locals>.<lambda>() got an unexpected keyword argument 'sach')"]
+head [('cong_c_k1_git_loi', 'AssertionError: c1106: rc đúng mà lý do khác — đòi \'K1\', cấm \'TypeError\', stderr="THIẾU  K1 hiệu lực M10: K1: 1 dòng khai dieu_kien_merge; cần 0 hoặc đúng 1 dòng hợp lệ với OID lan')]
+no_forward rc 12 K2 ['  THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi']
+head [('cong_c_k1_git_loi', 'None')]
+no_k2_fault rc 12 K2 ['CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K1 hiệu lực M10']
+head [('cong_c_k1_git_loi', 'None')]
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+head [('wp1174_lifecycle_first_publication', 'None')]
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+beforeDeadline [('wp1174_lifecycle_first_publication', 'None')]
+afterDeadline [('wp1174_lifecycle_first_publication', '')]
+fixedTimeout [('wp1174_lifecycle_first_publication', '')]
+R25_PUBLICATION RECORDED_EARLIEST_MATCH RECORDED_EARLIEST_MATCH
+noCap [('wp1174_lifecycle_first_publication', 'None')]

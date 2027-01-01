@@ -1,0 +1,144 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2250",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "4648541b219d23489a32a2cb1d2ee0adbf58b51a",
+  "luc": "2027-01-01T06:19:20Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "cd44bee2a06145f9b153da37f4a58da3",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F17",
+      "class_slug": "k2-phan-cach-revision-duong-dan",
+      "muc": "P2"
+    },
+    {
+      "id": "F14",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F18",
+      "class_slug": "k2-phan-loai-loi-git",
+      "muc": "P3"
+    },
+    {
+      "id": "F19",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F20",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F21",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    },
+    {
+      "id": "F22",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "muc": "P3"
+    },
+    {
+      "id": "F23",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "finding_ids": [
+        "F22"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "finding_ids": [
+        "F14",
+        "F19",
+        "F20",
+        "F21",
+        "F23"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "k2-phan-cach-revision-duong-dan",
+      "finding_ids": [
+        "F17"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "k2-phan-loai-loi-git",
+      "finding_ids": [
+        "F18"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`diagnose.log` cho thấy khi ref theo dõi ở B hoặc checkout ở M khác H, HEAD trả 12, còn stalePP, staleQQ và Qhead đều trả 0. Trong `fixtures.log`, các ca ref_theo_doi_cu và head_khac_h bắt đúng cả ba."
+    },
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "k2-nguon-goc-nhanh-dich",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`diagnose.log` ghi hai thứ tự của ref thật và ref cùng hậu tố khác OID. HEAD trả 12, bản lấy dòng đầu hoặc cuối tương ứng trả 0. `fixtures.log` cho thấy cả hai đột biến đó lẫn bỏ kiểm đếm và bỏ kiểm dòng cụt đều bị bắt. Đối chứng đổi vai B/M xanh trên HEAD."
+    },
+    {
+      "finding_id_truoc": "F12",
+      "class_slug": "k2-phan-loai-loi-git",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`diagnose.log` và `mb.log` ghi ls-remote −15 giữ stdout, merge-base −1, −15 và 128 đều trả 12 kèm KHÔNG ĐO ĐƯỢC. Với merge-base 0 thì qua, 1 thì chặn vì không là tổ tiên. Các bản noRc và posMb bị bắt ở ca loi_git_va_argv."
+    },
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`paired.log` và `empty.log` ghi scoped với môi trường sau lọc rỗng, base và HEAD đọc đúng HEAD với rc 0, ifEnv trả 128. `fixtures.log` bắt cả bỏ env rỗng, gọi Git sau hạn và bỏ trần 300. `legacy.log` khớp 16/16 với base. Biên bằng hạn và trần thấp hơn được đo riêng ở F19."
+    },
+    {
+      "finding_id_truoc": "F14",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "`paired.log` và `fixtures.log` xác nhận ca mới bắt runs[0]. Trong `extra.log`, lastRun và lastSelected vẫn xanh 36/36 mỗi bản. `confirm.log` đảo thành [101,100], HEAD theo 101 cho 0 rồi 12 khi đổi B của hai run, hai bản lấy phần tử cuối cho 12 rồi 0."
+    },
+    {
+      "finding_id_truoc": "F15",
+      "class_slug": "dieu-kien-va-dau-ra-ca-comment",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`diagnose.log` xác nhận đúng workflow, nhánh rel, C=df842b288686, M=aa5376053d99, B=c340116a06dd và H=c62656732fbe. Năm thay đổi trường đều làm đỏ commit_gay_chan_dung. `order.log` ghi HEAD xanh 10/10 seed, bỏ sorted, đảo thứ tự hoặc báo tip thay C đều đỏ 10/10."
+    },
+    {
+      "finding_id_truoc": "F16",
+      "class_slug": "doi-chung-va-do-phu-r1",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "`argv.log` ghi 9 lời gọi đúng trên nhánh rel với a b.yml. Cố định ci.yml dẫn đến 12 thay vì 0. Bỏ --heads, phần bóc commit hoặc dấu -- của ls-tree bị phát hiện qua argv. Bỏ kiểm loại và đường dẫn khiến hai đầu ra giả được nhận, nay cả hai bị ca loi_git_va_argv bắt. F17 liên quan hai lệnh rev-list."
+    }
+  ]
+}

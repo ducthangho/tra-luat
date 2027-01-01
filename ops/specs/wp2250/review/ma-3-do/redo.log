@@ -1,0 +1,55 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+Qdest (3301, '{m_tip}', '{target_branch}') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 56.2
+Pdest (3300, '{m_tip}', '{target_branch}') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 56.6
+Qhead (3301, '{h}..', 'HEAD..') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 59.7
+baseH (3290, 'ban(base_sha)', 'ban(h)') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 64.6
+allowCase (2673, 'fullmatch(k.upper())', 'fullmatch(k)') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 68.6
+afterDeadline (2686, 'if deadline is not None and time.time()>=deadline:', 'if False:') 36 / 36 [] 69.7
+blob755 (3288, '(b"100644", b"100755")', '(b"100644",)') 35 / 36 ['k2g2210_dau_mut_va_vi_tri_doc'] 76.1
+beforeDeadline (2681, 'if remaining<=0:', 'if False:') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 77.0
+caller (2683, 'if scoped else None', 'if scoped else _git_env_sach()') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 77.7
+firstLine (3272, 'dung[0].decode', 'dong[0][0].decode') 35 / 36 ['k2g2210_dau_mut_va_vi_tri_doc'] 67.3
+fixed (3267, '{target_branch}', 'master') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_commit_gay_chan_dung'] 65.5
+deadline (2682, ' or deadline is not None', '') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 68.1
+fixedBranchMsg (3304, '{target_branch}', 'master') 35 / 36 ['k2g2210_commit_gay_chan_dung'] 65.0
+fixedTimeout (2685, 'timeout=remaining', 'timeout=300') 36 / 36 [] 66.4
+fixedWf (3281, 'x, "--", wf', 'x, "--", ".github/workflows/ci.yml"') 35 / 36 ['k2g2210_dau_mut_va_vi_tri_doc'] 66.3
+fullTree (3281, '"--full-tree", ', '') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 75.8
+lastLine (3272, 'dung[0].decode', 'dong[-1][0].decode') 35 / 36 ['k2g2210_dau_mut_va_vi_tri_doc'] 77.4
+heads (3268, '"--heads", ', '') 35 / 36 ['k2g2210_loi_git_va_argv'] 78.3
+mislabel (3304, '{base_sha[:12]}', '{m_tip[:12]}') 35 / 36 ['k2g2210_commit_gay_chan_dung'] 58.1
+noAll (3272, ' and all(len(t) == 2 for t in dong)', '') 35 / 36 ['k2g2210_loi_git_va_argv'] 56.7
+noCap (2680, 'min(300,deadline-time.time())', 'deadline-time.time()') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 57.9
+noDash (3281, '"--", ', '') 35 / 36 ['k2g2210_loi_git_va_argv'] 50.4
+noMissing (3303, 'if ban(c) != goc:', 'if ban(c) and ban(c) != goc:') 35 / 36 ['k2g2210_doi_roi_khoi_phuc_chan'] 50.3
+noMode (3303, 'ban(c) != goc', 'ban(c)[7:] != goc[7:]') 35 / 36 ['k2g2210_doi_roi_khoi_phuc_chan'] 49.7
+noMsgH (3304, '{h[:12]}', '{m_tip[:12]}') 35 / 36 ['k2g2210_commit_gay_chan_dung'] 45.9
+noMsgTip (3304, '({m_tip[:12]})', '({c[:12]})') 35 / 36 ['k2g2210_commit_gay_chan_dung'] 46.3
+noMsgWf (3304, '{wf}: ', '') 35 / 36 ['k2g2210_commit_gay_chan_dung'] 46.2
+noPeel (3274, 'f"{m_tip}^{{commit}}"', 'm_tip') 35 / 36 ['k2g2210_loi_git_va_argv'] 46.2
+noRc (3269, 'if xa[0] == 0 else [[]]', '') 35 / 36 ['k2g2210_loi_git_va_argv'] 44.1
+noPrB (3338, 'run["pull_requests"]', 'runs[0]["pull_requests"]') 35 / 36 ['k2g2210_b_cua_run_duoc_chon'] 45.3
+noRemote (3271, ' and t[1] == ref_dich.encode()', '') 35 / 36 ['k2g2210_dau_mut_va_vi_tri_doc'] 46.0
+noSort (3302, 'sorted(p_sau_b & q_ngoai_h)', 'p_sau_b & q_ngoai_h') 35 / 36 ['k2g2210_commit_gay_chan_dung'] 48.0
+noSha (3273, 'not SHA_RE.fullmatch(m_tip)', 'not m_tip') 36 / 36 [] 48.8
+noZ (3281, '"-z", ', '') 18 / 36 ['k2g2156_a2_nhanh_tai_dung_hop_le', 'k2g2156_a2_retarget_sau_va_cung_giay_run', 'k2g2156_a3_duong_hop_le', 'k2g2156_a4_fork_da_xoa_khong_pha', 'k2g2156_a5_k2b_khong_nhan_dispatch_va_pr_khac', 'k2g2156_a5_doc_lease_mot_lan', 'k2g2210_nhanh_phu_truoc_b_cho_qua', 'k2g2210_doi_roi_khoi_phuc_chan', 'k2g2210_to_tien_h_qua_cha_thu_hai', 'k2g2210_lich_su_dai_chan', 'k2g2210_gop_ba_cha_chan', 'k2g2210_goc_vang_tai_base', 'k2g2210_graft_va_replace_khong_tac_dung', 'k2g2210_bien_git_thua_ke_khong_tac_dung', 'k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_commit_gay_chan_dung', 'k2g2210_loi_git_va_argv', 'k2g2210_b_cua_run_duoc_chon'] 42.0
+noStrict (3272, 'len(dung) == 1', 'dung') 35 / 36 ['k2g2210_loi_git_va_argv'] 52.9
+oid (3304, '{c[:12]}', '{m_tip[:12]}') 35 / 36 ['k2g2210_commit_gay_chan_dung'] 53.9
+order (3302, 'sorted(p_sau_b & q_ngoai_h)', 'sorted(p_sau_b & q_ngoai_h, reverse=True)') 35 / 36 ['k2g2210_commit_gay_chan_dung'] 48.6
+path (3288, ' and duong_b == wf.encode("utf-8")', '') 35 / 36 ['k2g2210_loi_git_va_argv'] 47.5
+prBase (3338, 'run["pull_requests"][0]["base"]["sha"]', 'a.base') 33 / 36 ['k2g2156_a2_le_truong_pr', 'k2g2156_a3_wf_duong_dan_la', 'k2g2210_b_cua_run_duoc_chon'] 46.5
+prefix (2673, 'startswith("GIT_")', 'startswith("GIT")') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 45.8
+qPrev (3301, '{h}..', '{h}^..') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 43.0
+scope (2682, '_1174_SCOPED.get() or ', '') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 45.8
+stalePP (3300, '{m_tip}', 'refs/remotes/origin/{target_branch}') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 44.9
+staleQQ (3301, '{m_tip}', 'refs/remotes/origin/{target_branch}') 34 / 36 ['k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 44.8
+strictP (3300, '{base_sha}', '{h}') 24 / 36 ['k2g2156_a3_wf_doi_tren_master', 'k2g2156_a3_treesame_nhanh_phu', 'k2g2210_doi_roi_khoi_phuc_chan', 'k2g2210_to_tien_h_qua_cha_thu_hai', 'k2g2210_lich_su_dai_chan', 'k2g2210_gop_ba_cha_chan', 'k2g2210_graft_va_replace_khong_tac_dung', 'k2g2210_bien_git_thua_ke_khong_tac_dung', 'k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_commit_gay_chan_dung', 'k2g2210_loi_git_va_argv', 'k2g2210_b_cua_run_duoc_chon'] 38.5
+unsanitized3266 (3266, 'g("', '_git_do(root, "') 0 / 1 ['k2g2210_bien_git_thua_ke_khong_tac_dung'] 0.4
+unsanitized3268 (3268, 'g("', '_git_do(root, "') 0 / 1 ['k2g2210_bien_git_thua_ke_khong_tac_dung'] 0.4
+unsanitized3274 (3274, 'g("', '_git_do(root, "') 0 / 1 ['k2g2210_bien_git_thua_ke_khong_tac_dung'] 0.4
+unsanitized3276 (3276, 'g("', '_git_do(root, "') 0 / 1 ['k2g2210_bien_git_thua_ke_khong_tac_dung'] 0.4
+unsanitized3281 (3281, 'g("', '_git_do(root, "') 0 / 1 ['k2g2210_bien_git_thua_ke_khong_tac_dung'] 0.4
+unsanitized3294 (3294, 'g("', '_git_do(root, "') 0 / 1 ['k2g2210_bien_git_thua_ke_khong_tac_dung'] 0.4
+strictQ (3301, '{h}', '{base_sha}') 33 / 36 ['k2g2210_to_tien_h_qua_cha_thu_hai', 'k2g2210_dau_mut_va_vi_tri_doc', 'k2g2210_loi_git_va_argv'] 38.7
+tipBlob (3288, ' and toks[1] == b"blob"', '') 35 / 36 ['k2g2210_loi_git_va_argv'] 41.6

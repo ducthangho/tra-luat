@@ -1,0 +1,12 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+separated new argv green
+head new argv red k2b argv: rc=0 [('/tmp/wp2250-m3/tmp0v3j
+P head 12 KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+P separated 0 
+P onlyP 0 
+P onlyQ 12 KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+Q head 12 KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+Q separated 0 
+Q onlyP 12 KHÔNG ĐO ĐƯỢC: K2 tập Q lỗi
+Q onlyQ 0 

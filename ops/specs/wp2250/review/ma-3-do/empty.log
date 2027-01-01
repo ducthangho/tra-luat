@@ -1,0 +1,13 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+base ctx False deadline None env ABSENT
+base ctx True deadline None env {}
+base ctx False deadline 160 env {}
+head ctx False deadline None env ABSENT
+head ctx True deadline None env {}
+head ctx False deadline 160 env {}
+ifEnv ctx False deadline None env ABSENT
+ifEnv ctx True deadline None env ABSENT
+ifEnv ctx False deadline 160 env ABSENT
+ifEnv (2685, 'if env is not None', 'if env') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 65.5
+noCap (2680, 'min(300,deadline-time.time())', 'deadline-time.time()') 35 / 36 ['k2g2210_moi_truong_sach_dung_hop_dong'] 58.0

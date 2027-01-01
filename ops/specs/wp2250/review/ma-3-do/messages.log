@@ -1,0 +1,27 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+pathMsg head 12 KHÔNG ĐO ĐƯỢC: đường dẫn workflow không hợp lệ: '../wf'
+pathMsg pathMsg 12 KHÔNG ĐO ĐƯỢC: đường dẫn workflow không hợp lệ: ?
+pathMsg joint 12 KHÔNG ĐO ĐƯỢC: đường dẫn workflow không hợp lệ: ?
+remoteMsg head 12 KHÔNG ĐO ĐƯỢC: không đọc được tip remote refs/heads/absent
+remoteMsg remoteMsg 12 KHÔNG ĐO ĐƯỢC: không đọc được tip remote refs/heads/master
+remoteMsg joint 12 KHÔNG ĐO ĐƯỢC: không đọc được tip remote refs/heads/master
+branchMessage head 12 KHÔNG ĐO ĐƯỢC: commit remote 632e14bb04f761a0bcfaf8b8f49c3308249d4de6 của rel chưa có cục bộ — chạy git fetch origin rel
+branchMessage branchMessage 12 KHÔNG ĐO ĐƯỢC: commit remote 632e14bb04f761a0bcfaf8b8f49c3308249d4de6 của rel chưa có cục bộ — chạy git fetch origin master
+branchMessage joint 12 KHÔNG ĐO ĐƯỢC: commit remote 632e14bb04f761a0bcfaf8b8f49c3308249d4de6 của rel chưa có cục bộ — chạy git fetch origin master
+mbMsg head 12 .github/workflows/ci.yml: base.sha 632e14bb04f761a0bcfaf8b8f49c3308249d4de6 của PR không là tổ tiên master 196877f2fdf5420882839bdae34362b30f5e3e13
+mbMsg mbMsg 12 .github/workflows/ci.yml: base.sha df7685d22bdfa33da0c7dadf692e9bfcaebcca4a của PR không là tổ tiên master 196877f2fdf5420882839bdae34362b30f5e3e13
+mbMsg joint 12 .github/workflows/ci.yml: base.sha df7685d22bdfa33da0c7dadf692e9bfcaebcca4a của PR không là tổ tiên master 196877f2fdf5420882839bdae34362b30f5e3e13
+mbRcMsg head 12 KHÔNG ĐO ĐƯỢC: K2 merge-base ffffffffffff 632e14bb04f7 lỗi rc 128
+mbRcMsg mbRcMsg 12 KHÔNG ĐO ĐƯỢC: K2 merge-base ffffffffffff 632e14bb04f7 lỗi rc 0
+mbRcMsg joint 12 KHÔNG ĐO ĐƯỢC: K2 merge-base ffffffffffff 632e14bb04f7 lỗi rc 0
+tipBadMsg head 12 KHÔNG ĐO ĐƯỢC: .github/workflows/no.yml tại 632e14bb04f761a0bcfaf8b8f49c3308249d4de6 không phải blob tệp thường
+tipBadMsg tipBadMsg 12 KHÔNG ĐO ĐƯỢC: .github/workflows/no.yml tại df7685d22bdfa33da0c7dadf692e9bfcaebcca4a không phải blob tệp thường
+tipBadMsg joint 12 KHÔNG ĐO ĐƯỢC: .github/workflows/no.yml tại df7685d22bdfa33da0c7dadf692e9bfcaebcca4a không phải blob tệp thường
+absentMsg head 12 KHÔNG ĐO ĐƯỢC: K2 .github/workflows/ci.yml vắng tại base.sha f6569fe03cc4
+absentMsg absentMsg 12 KHÔNG ĐO ĐƯỢC: K2 .github/workflows/ci.yml vắng tại base.sha 632e14bb04f7
+absentMsg joint 12 KHÔNG ĐO ĐƯỢC: K2 .github/workflows/ci.yml vắng tại base.sha 632e14bb04f7
+advice head 12 .github/workflows/ci.yml: tệp workflow tại 632e14bb04f7 trên rel (632e14bb04f7) khác base.sha 196877f2fdf5, ngoài tổ tiên của df7685d22bdf — cần cập nhật nhánh và chạy lại CI
+advice advice 12 .github/workflows/ci.yml: tệp workflow tại 632e14bb04f7 trên rel (632e14bb04f7) khác base.sha 196877f2fdf5, ngoài tổ tiên của df7685d22bdf
+advice joint 12 .github/workflows/ci.yml: tệp workflow tại 632e14bb04f7 trên rel (632e14bb04f7) khác base.sha 196877f2fdf5, ngoài tổ tiên của df7685d22bdf
+joint 36 36 {}

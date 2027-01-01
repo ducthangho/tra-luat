@@ -1,0 +1,7 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+head 94f0983e0841b023d41a4f243d3a85549b6a03b2	refs/heads/team/refs/heads/release
+head 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: không đọc được tip remote refs/heads/release
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI
+noRemote 6f9e5af6f143ef8f395de40b3f0d9fe3c821daa4	refs/heads/team/refs/heads/release
+noRemote 0 

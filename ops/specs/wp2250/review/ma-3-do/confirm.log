@@ -1,0 +1,86 @@
+/tmp/wp2250-m3/head/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+B c340116a06dd H c62656732fbe M df842b288686 runs [(101, 'df842b288686'), (100, 'c340116a06dd')] head 0 
+B c340116a06dd H c62656732fbe M df842b288686 runs [(101, 'df842b288686'), (100, 'c340116a06dd')] lastRun 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd H c62656732fbe M df842b288686 runs [(101, 'df842b288686'), (100, 'c340116a06dd')] lastSelected 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd H c62656732fbe M df842b288686 runs [(101, 'df842b288686'), (100, 'c340116a06dd')] noPrB 0 
+B c340116a06dd H c62656732fbe M df842b288686 runs [(101, 'c340116a06dd'), (100, 'df842b288686')] head 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd H c62656732fbe M df842b288686 runs [(101, 'c340116a06dd'), (100, 'df842b288686')] lastRun 0 
+B c340116a06dd H c62656732fbe M df842b288686 runs [(101, 'c340116a06dd'), (100, 'df842b288686')] lastSelected 0 
+B c340116a06dd H c62656732fbe M df842b288686 runs [(101, 'c340116a06dd'), (100, 'df842b288686')] noPrB 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd H c62656732fbe M df842b288686 runs [(100, 'c340116a06dd'), (101, 'df842b288686')] head 0 
+B c340116a06dd H c62656732fbe M df842b288686 runs [(100, 'c340116a06dd'), (101, 'df842b288686')] lastRun 0 
+B c340116a06dd H c62656732fbe M df842b288686 runs [(100, 'c340116a06dd'), (101, 'df842b288686')] lastSelected 0 
+B c340116a06dd H c62656732fbe M df842b288686 runs [(100, 'c340116a06dd'), (101, 'df842b288686')] noPrB 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd H c62656732fbe M df842b288686 runs [(100, 'df842b288686'), (101, 'c340116a06dd')] head 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd H c62656732fbe M df842b288686 runs [(100, 'df842b288686'), (101, 'c340116a06dd')] lastRun 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd H c62656732fbe M df842b288686 runs [(100, 'df842b288686'), (101, 'c340116a06dd')] lastSelected 12 THIẾU  K2 CI: .github/workflows/ci.yml: tệp workflow tại df842b288686 trên master (df842b288686) khác base.sha c340116a06dd, ngoài tổ tiên của c62656732fbe — cần cập nhật nhánh và chạy lại CI
+B c340116a06dd H c62656732fbe M df842b288686 runs [(100, 'df842b288686'), (101, 'c340116a06dd')] noPrB 0 
+shallowRc head 12 ['rev-parse'] KHÔNG ĐO ĐƯỢC: kho nông không kiểm được phiên bản workflow
+shallowRc shallowRc 0 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'ls-tree', 'ls-tree', 'rev-list', 'rev-list'] 
+catNeg head 12 ['rev-parse', 'ls-remote', 'cat-file'] KHÔNG ĐO ĐƯỢC: commit remote b87f3b098defc8f964b189b96d6b6b1347dc47fe của master chưa có cục bộ — chạy git fetch origin master
+catNeg catNeg 0 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'ls-tree', 'ls-tree', 'rev-list', 'rev-list'] 
+remotePos head 12 ['rev-parse', 'ls-remote'] KHÔNG ĐO ĐƯỢC: không đọc được tip remote refs/heads/master
+remotePos remotePos 0 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'ls-tree', 'ls-tree', 'rev-list', 'rev-list'] 
+treeCount head 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'ls-tree'] KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại b87f3b098defc8f964b189b96d6b6b1347dc47fe không phải blob tệp thường
+treeCount treeCount 0 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'ls-tree', 'ls-tree', 'rev-list', 'rev-list'] 
+hdrCount head 12 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'ls-tree'] KHÔNG ĐO ĐƯỢC: .github/workflows/ci.yml tại b87f3b098defc8f964b189b96d6b6b1347dc47fe không phải blob tệp thường
+hdrCount hdrCount 0 ['rev-parse', 'ls-remote', 'cat-file', 'merge-base', 'ls-tree', 'ls-tree', 'rev-list', 'rev-list'] 
+clock old 100 100 100 -1 b'' None
+clock old 100 101 101 -1 b'' 1
+clock old 100 100 101 0 b'ok' 1
+clock old 100 100 901 0 b'ok' 300
+clock old 100 100 None 0 b'ok' 300
+except old TimeoutExpired (-1, b'')
+except old OSError (-1, b'')
+except old ValueError (-1, b'')
+clock head 100 100 100 -1 b'' None
+clock head 100 101 101 -1 b'' 1
+clock head 100 100 101 0 b'ok' 1
+clock head 100 100 901 0 b'ok' 300
+clock head 100 100 None 0 b'ok' 300
+except head TimeoutExpired (-1, b'')
+except head OSError (-1, b'')
+except head ValueError (-1, b'')
+env head {'GIT_CONFIG_KEY_1': '1', 'GIT_CONFIG_VALUE_1': '1', 'HOME': '/home', 'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_GRAFT_FILE': '/dev/null'}
+clock timeStart 100 100 100 -1 b'' 0
+clock timeStart 100 101 101 -1 b'' 1
+clock timeStart 100 100 101 0 b'ok' 1
+clock timeStart 100 100 901 0 b'ok' 300
+clock timeStart 100 100 None 0 b'ok' 300
+clock timeEnd 100 100 100 -1 b'' None
+clock timeEnd 100 101 101 0 b'ok' 1
+clock timeEnd 100 100 101 0 b'ok' 1
+clock timeEnd 100 100 901 0 b'ok' 300
+clock timeEnd 100 100 None 0 b'ok' 300
+clock capUnder 100 100 100 -1 b'' None
+clock capUnder 100 101 101 -1 b'' 1
+clock capUnder 100 100 101 0 b'ok' 1
+clock capUnder 100 100 901 0 b'ok' 30
+clock capUnder 100 100 None 0 b'ok' 300
+clock withoutLimit 100 100 100 -1 b'' None
+clock withoutLimit 100 101 101 -1 b'' 1
+clock withoutLimit 100 100 101 0 b'ok' 1
+clock withoutLimit 100 100 901 0 b'ok' 300
+clock withoutLimit 100 100 None 0 b'ok' 30
+clock fixedTimeout 100 100 100 -1 b'' None
+clock fixedTimeout 100 101 101 -1 b'' 300
+clock fixedTimeout 100 100 101 0 b'ok' 300
+clock fixedTimeout 100 100 901 0 b'ok' 300
+clock fixedTimeout 100 100 None 0 b'ok' 300
+clock afterDeadline 100 100 100 -1 b'' None
+clock afterDeadline 100 101 101 0 b'ok' 1
+clock afterDeadline 100 100 101 0 b'ok' 1
+clock afterDeadline 100 100 901 0 b'ok' 300
+clock afterDeadline 100 100 None 0 b'ok' 300
+except noSubErr TimeoutExpired raised
+except noSubErr OSError (-1, b'')
+except noSubErr ValueError (-1, b'')
+except noOSError TimeoutExpired (-1, b'')
+except noOSError OSError raised
+except noOSError ValueError (-1, b'')
+except noValueError TimeoutExpired (-1, b'')
+except noValueError OSError (-1, b'')
+except noValueError ValueError raised
+env envSuffix {'GIT_CONFIG_KEY_': 'x', 'GIT_CONFIG_VALUE_': 'x', 'GIT_CONFIG_KEY_1': '1', 'GIT_CONFIG_VALUE_1': '1', 'HOME': '/home', 'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_GRAFT_FILE': '/dev/null'}
+env extraGit {'GIT_PREFIX': 'x', 'GIT_CONFIG_KEY_1': '1', 'GIT_CONFIG_VALUE_1': '1', 'HOME': '/home', 'GIT_NO_REPLACE_OBJECTS': '1', 'GIT_GRAFT_FILE': '/dev/null'}

@@ -1,0 +1,6 @@
+prior 55 green 3 ['afterDeadline', 'fixedTimeout', 'noSha'] red 52
+r2 green 28 green 3 ['afterDeadline', 'fixedTimeout', 'noSha'] red 25
+new 17 green 17 ['capUnder', 'catNeg', 'envSuffix', 'extraGit', 'hdrCount', 'lastRun', 'lastSelected', 'modeKind', 'noOSError', 'noSubErr', 'noValueError', 'remotePos', 'shallowRc', 'timeEnd', 'timeStart', 'treeCount', 'withoutLimit'] red 0
+joint 36/36
+by totals Counter({'35/36': 33, '36/36': 20, '34/36': 9, '0/1': 6, '33/36': 2, '24/36': 1, '18/36': 1})
+non-assertions [('prBase', 'k2g2156_a3_wf_duong_dan_la', "AttributeError: 'Namespace' object has no attribute 'base'")]

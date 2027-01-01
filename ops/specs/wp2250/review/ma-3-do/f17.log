@@ -1,0 +1,11 @@
+/tmp/claude-0/s/434947052215/scratchpad/rvm1/.claude/dev/packet_loop_test.py:3865: SyntaxWarning: invalid escape sequence '\d'
+  '    trong_bang: list[str] = re.findall(r"`ADR-(\d{4})`", than)   # đột biến\n',
+H 48b5292147fe764544a1471db0d0ff2076034bf8 B=M c340116a06ddb0fb27a9a90b90fe79519fcb9cbc path c340116a06ddb0fb27a9a90b90fe79519fcb9cbc..c340116a06ddb0fb27a9a90b90fe79519fcb9cbc.txt/report.md
+rev-list [] 0 b'' b''
+rev-list ['--'] 0 b'' b''
+CLI 0 
+H 86e386155bc6c9c82e0fa0f0e3ce39ca11a4c936 B=M c340116a06ddb0fb27a9a90b90fe79519fcb9cbc path c340116a06ddb0fb27a9a90b90fe79519fcb9cbc..c340116a06ddb0fb27a9a90b90fe79519fcb9cbc/report.md
+rev-list [] 128 b'' b"fatal: ambiguous argument 'c340116a06ddb0fb27a9a90b90fe79519fcb9cbc..c340116a06ddb0fb27a9a90b90fe79519fcb9cbc': both revision and filename\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'\n"
+rev-list ['--'] 0 b'' b''
+CLI 12 THIẾU  K2 CI: KHÔNG ĐO ĐƯỢC: K2 tập P lỗi
+CHƯA ĐỦ ĐIỀU KIỆN MERGE: thiếu K2 CI

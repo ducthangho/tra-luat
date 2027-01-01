@@ -1,0 +1,84 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2269",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "01f4f0064c6db7b7f82cffe6edf53444d91ffbef",
+  "luc": "2027-01-01T18:18:00Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "wp2269-ma-r1",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "agy-tracemalloc-ke-thua-dinh",
+      "muc": "P3"
+    },
+    {
+      "id": "F02",
+      "class_slug": "agy-loi-gian-tinh-la-giet",
+      "muc": "P3"
+    },
+    {
+      "id": "F03",
+      "class_slug": "agy-thieu-kiem-co-khoi",
+      "muc": "P3"
+    },
+    {
+      "id": "F04",
+      "class_slug": "agy-thieu-kiem-loi-doc-bam",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "agy-don-tep-tam-im-lang",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "agy-tracemalloc-ke-thua-dinh",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "agy-loi-gian-tinh-la-giet",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "agy-thieu-kiem-co-khoi",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "agy-thieu-kiem-loi-doc-bam",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "agy-don-tep-tam-im-lang",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

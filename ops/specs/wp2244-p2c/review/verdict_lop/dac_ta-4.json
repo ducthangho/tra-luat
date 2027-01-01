@@ -1,0 +1,43 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2c",
+  "loai": "dac_ta",
+  "luot": 4,
+  "doi_tuong": "cc7495f4b1014714ae4968312318f5e65f681c4447d370c5e398b7df02eacbc4",
+  "luc": "2027-01-01T10:45:08Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2c/review/dac-ta-4/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "doi-so-git-mo-ho-giua-ref-va-duong-dan",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "So mục mục tiêu r3/r4, hai bản vá và đăng ký ca ở T. R4 bỏ phép duyệt lồng, hook thư mục thường, ca f/g và đột biến của chúng. Dòng 188, 208 khai xoá qua cha còn theo B và chuyển cả kho lẫn phần sót lồng sang wp2244-p2d."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "doi-so-git-mo-ho-giua-ref-va-duong-dan",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Bọc 206–210 dùng chung đối số HEAD -- cho hai diff. h 3075–3078, 3105, 3114–3115 dựng clone sạch có tệp HEAD, kiểm lượt khô và gỡ hết ở lượt áp dụng. h rc 0, nhóm đột biến 29/29. Đường sao lưu cũ được khai ở dòng 209."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2f",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "b7dc313af92636ba382a640cd8be0c12319b3f6d",
+  "luc": "2027-01-01T13:02:12Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2f/review/ma-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F06",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": ["F06"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

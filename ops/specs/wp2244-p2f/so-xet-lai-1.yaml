@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2f"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-01T13:03:51Z"
+sha: "b7dc313af92636ba382a640cd8be0c12319b3f6d"
+spec_sha256: "b731415b4f9ec85f66d31e2c2b8c0fc493e9fdc2ec01d6bfacb6dd5c82cae854"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/pull/2256#pullrequestreview-6582143386"}]
+phep_do:
+  - {"lenh": "ca r2244j trước và sau khi sửa, với script bọc giả ghi liên kết thành hard link trong gói", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=ma luot=1 — gốc là sửa từng dòng reviewer chỉ mà không đối chiếu cả bảng đặc tả; quyết: đối chiếu cả năm ca mới với bảng, kiểm cả loại lẫn đích của liên kết, và đòi xoá hết ở đối chứng của r2244i. Ca cũ đạt với script giả, ca mới đỏ; script bọc giữ nguyên từng byte"}
+hoan_tac: "quay về đặc tả r1"

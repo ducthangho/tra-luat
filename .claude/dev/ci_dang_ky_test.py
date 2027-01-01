@@ -87,6 +87,7 @@ MOI = {
     "ops/canh_tuoi_audit_test.py": r"(?ms)\A(?!.*^(?:TONG|TU KIEM PHAN HANG): DO\b).*^CA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/\3 bi giet dung ly do\nTU KIEM PHAN HANG: DAT \(\d+ dot bien\)\nTONG: DAT\n?\Z",
     "ops/canh_do_lien_tiep_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
     "ops/chon_dot_bien_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTONG: DAT\n?\Z",
+    "ops/gas_registry_test.py": r"\ACA: (48)/(48) dat\nDOI CHUNG: 20/20 dung cho\nKHUON: 9/9 bi tu choi\nTONG: DAT\n?\Z",
     "ops/deepseek_ban_va_test.py": r'^deepseek_ban_va tests: ([1-9]\d*)/(\1) ca QUA · ([1-9]\d*)/(\3) dot bien GIET$',   # #1927
     "ops/kiem_dong_wp_gate_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
     "ops/kiem_dong_wp_mo_lai_test.py": r"\ACA: ([1-9]\d*)/(\1) dat\nDOT BIEN: ([1-9]\d*)/(\3) bi giet dung ly do\nTU KIEM PHAN HANG: DAT \([1-9]\d* dot bien\)\nTONG: DAT\n?\Z",
@@ -978,6 +979,7 @@ PHU_THUOC = {
     "ops/deepseek_ban_va_test.py": ("ops/lease_publish.py", "scripts/pkg_secret_scan.py", ".claude/dev/packet_loop.py"),
     "ops/kiem_dong_wp_gate_test.py": (*_PL, _CDK),
     "ops/kiem_dong_wp_mo_lai_test.py": ("ops/kiem_dong_wp_gate.py", "ops/kiem_dong_wp_gate_test.py", *_PL, _CDK, _WF + "ops-kiem-dong-wp.yml"),
+    "ops/gas_registry_test.py": ("ops/gas_harness.js", "ops/gas_harness_cases.json", "references/Code.2.21.2q.gs"),
 }
 # Bộ biết chọn đột biến theo phần sửa (`ops/chon_dot_bien.py`): PR/push đặt SHA gốc, bộ chạy trọn ca nền và chỉ đột biến bị chạm. Sửa mô-đun chọn
 # hay vùng chung, hoặc không đo được diff (lượt tuần) ⇒ đủ. Lượt chọn in dòng RIÊNG, chỉ được nhận ở chế độ chọn; bộ tự lùi về đủ thì in dòng đủ.

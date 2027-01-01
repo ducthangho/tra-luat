@@ -17,7 +17,8 @@ revision: 3
 r3 thay r2; chưa revision nào từng đóng băng hay đẩy. Từ r2, cả năm nhánh đi qua một chỗ gọi, độ dài do một hàm thuần tính, và **bản vá kèm theo là bản phải dùng**. Ca kiểm giữ hành vi của đúng bản ấy về sau. Phần mã xử lý yêu cầu ở r3 giống r2; r3 chỉ đổi:
 - Chú thích trong mã không còn khẳng định điều chưa đo về Windows.
 - `dot_bien.py` giữ log đầy đủ, đòi mỗi đột biến làm ca đỏ đúng lý do, và tách lỗi dựng cảnh thành "không đo được".
-- Ca kiểm dùng lại cổng lắng nghe giữa các tổ hợp để bớt dùng cổng, và thêm hai đột biến về số byte.
+- Ca kiểm dùng lại cổng lắng nghe giữa các tổ hợp để bớt dùng cổng, và canh thêm thứ tự xét giữa C1, C2, C3.
+- Thêm đột biến về số byte và về thứ tự xét.
 
 Verdict các lượt ở `ops/specs/dkmt-tu-choi-doc-than/review/`.
 
@@ -39,7 +40,7 @@ Ba chỗ khác đã xử lý bằng `drain_briefly`: thân `/mcp` không đọc 
 
 **Đo được** ở C3, 04:12Z 01-01-2027, mỗi ô 40 yêu cầu `POST /mcp` sai khoá. Con số là số kết nối mà `SO_ERROR` phía máy gọi khác 0 sau khi gửi thân (giá trị gặp phải luôn là `Broken pipe`); bản gốc và bản vá ở mục 3:
 
-| thân gửi sau phần đầu | bản gốc | bản vá (05:12Z) |
+| thân gửi sau phần đầu | bản gốc | bản vá (05:25Z) |
 |---|---|---|
 | 5 ms | 40/40 | 0/40 |
 | 50 ms | 40/40 | 0/40 |
@@ -80,7 +81,7 @@ Số byte thân phải đọc bỏ. Xét từ trên xuống, dừng ở dòng đ
 
 Không dùng thẳng `drain_briefly`: hàm ấy luôn đợi EOF hoặc hết 400 ms, kể cả khi yêu cầu không có thân, nên trái M3.
 
-**Bản vá phải dùng**: `ops/specs/dkmt-tu-choi-doc-than/ban-va-r3.patch`, SHA-256 `c871898744fd8c0172a6e9cfedc2062a878f0635dcdcefe8402034c343d0c6fd`, áp bằng `git apply --unidiff-zero`. Ba phần của nó:
+**Bản vá phải dùng**: `ops/specs/dkmt-tu-choi-doc-than/ban-va-r3.patch`, SHA-256 `d244416539769eee815b4df5cbebe8ec6cf80af1348e056f2f7bafcb7e44a863`, áp bằng `git apply --unidiff-zero`. Ba phần của nó:
 - `early_refusal(head, cfg)`: trả mã và thông báo nếu yêu cầu rơi vào C1 tới C5, theo đúng thứ tự xét hiện nay. `handle_http_connection` gọi nó một lần, trả lời, rồi gọi hàm đọc bỏ ở một chỗ duy nhất.
 - `refused_body_len(transfer_encoding, content_length, max)`: hàm thuần, là bảng trên.
 - `drain_refused(reader, left)`: đặt mốc 1 giây lúc được gọi, tức sau khi trả lời xong, rồi lấy tối đa `left` byte.
@@ -95,7 +96,7 @@ Ba ca nằm sẵn trong bản vá, ở `mod tests` của `http_server.rs`.
 
 **Ca A1 và A2** gọi thẳng `handle_http_connection` qua kết nối loopback thật, chạy tích của bốn chiều: **chỗ từ chối × kiểu khai độ dài × có hay không có `Connection: close` × cách máy gọi cư xử**.
 
-Chiều 1 là C1 tới C5. Chiều 2, mười kiểu; `L` là số byte host phải lấy:
+Chiều 1 là C1 tới C5. Yêu cầu của C1 phạm luôn C2 và C3, yêu cầu của C2 phạm luôn C3, yêu cầu của C3 phạm luôn C4, nên đổi thứ tự xét là câu trả lời đổi. Chiều 2, mười kiểu; `L` là số byte host phải lấy:
 
 | mã | header độ dài | `max_body_bytes` | `L` |
 |---|---|---|---|
@@ -106,7 +107,7 @@ Chiều 1 là C1 tới C5. Chiều 2, mười kiểu; `L` là số byte host ph�
 | T5 | `Content-Length: 100001` | 100 000 | 100 000 |
 | T6 | `Content-Length: 16777217` | 16 777 216 (mặc định) | 16 777 216 |
 | T7 | `Content-Length: ?` | 100 000 | 100 000 |
-| T8 | `Transfer-Encoding: chunked` | 100 000 | 100 000 |
+| T8 | `Transfer-Encoding: chunked` | 2 097 152 | 2 097 152 |
 | T9 | `Transfer-Encoding: chunked` và `Content-Length: 0` | 100 000 | 100 000 |
 | T10 | `Transfer-Encoding: gzip` và `Content-Length: 9` | 100 000 | 100 000 |
 
@@ -129,35 +130,37 @@ Chiều 3 là có hay không có `Connection: close`. Chiều 4, năm cách cư 
 
 | mã | mục tiêu | kết quả phải có | thứ làm nó đỏ | lúc chạy (`ADR-0072`) |
 |---|---|---|---|---|
-| A1 | M1, M3, M4 | `a_refusal_takes_the_late_body_before_closing` đạt | mọi đột biến nhóm D1, D4, D5, và nhóm D2 trừ cái lấy quá ở khối cuối | Q1 bước 1, tại máy, mỗi vòng vá |
-| A2 | M1, M2, M4 | `a_refusal_waits_no_longer_than_it_must` đạt | mọi đột biến nhóm D3 | như A1 |
-| A6 | M1, M4 | `a_refusal_reads_what_the_head_allows_and_no_more` đạt | đột biến lấy quá ở khối cuối, và phần lớn nhóm D2 | như A1 |
-| A7 | M1, M2, M3 | sau khi áp bản vá lên `nen_do`, SHA-256 của `http_server.rs` là `f0678d5f2257bfa12fe2f788c35d95a20456dbb4a973896c07eab8422bf5a92a`. Nếu `master` đã đổi tệp này thì thay bằng: `git diff` của tệp so với nền mới có đúng các dòng thêm và bớt của bản vá | sửa bất kỳ dòng nào khác bản vá | trước khi xin review |
-| A3 | M4 | `python3 ops/specs/dkmt-tu-choi-doc-than/dot_bien.py <thư mục rust> <thư mục trống>` thoát 0 và dòng cuối ghi `45 đột biến, 4 đối chứng, 0 kết luận sai` | một đột biến sống; một ca đỏ vì lý do khác hay vì dựng cảnh hỏng; bản vá không đạt trước hoặc sau; một đối chứng ra sai kết luận | Q1 bước 1, trước khi xin review; đổi `http_server.rs` thì chạy lại |
+| A1 | M1, M3, M4 | `a_refusal_takes_the_late_body_before_closing` đạt | các đột biến gắn với A1 trong bảng `MONG` của `dot_bien.py` | Q1 bước 1, tại máy, mỗi vòng vá |
+| A2 | M1, M2, M4 | `a_refusal_waits_no_longer_than_it_must` đạt | các đột biến gắn với A2 trong bảng ấy | như A1 |
+| A6 | M1, M4 | `a_refusal_reads_what_the_head_allows_and_no_more` đạt | các đột biến gắn với A6 trong bảng ấy | như A1 |
+| A7 | M1, M2, M3 | sau khi áp bản vá lên `nen_do`, SHA-256 của `http_server.rs` là `43248337eeca97a5de08ccc43ed9cf2fa992a5c178a58f30c43282c48b04a357`. Nếu `master` đã đổi tệp này thì thay bằng: `git diff` của tệp so với nền mới có đúng các dòng thêm và bớt của bản vá | sửa bất kỳ dòng nào khác bản vá | trước khi xin review |
+| A3 | M4 | `python3 ops/specs/dkmt-tu-choi-doc-than/dot_bien.py <thư mục rust> <thư mục trống>` thoát 0 và dòng cuối ghi `49 đột biến, 5 đối chứng, 0 kết luận sai` | một đột biến sống; một ca đỏ vì lý do khác hay vì dựng cảnh hỏng; bản vá không đạt trước hoặc sau; một đối chứng ra sai kết luận | Q1 bước 1, trước khi xin review; đổi `http_server.rs` thì chạy lại |
 | A4 | M1, M4 | `cargo +1.83.0 test --locked` của hai crate đạt; rồi `cargo +1.83.0 build --locked --manifest-path rust/dkmt-hostd/Cargo.toml`, không đặt `CARGO_TARGET_DIR`; rồi `python scripts/test_dkmt.py` đạt; `scripts/test_dkmt.py` không có trong diff | một ca đỏ; nới ca `hostd:an_emptied_secret_is_replaced`; hoặc bỏ bước `build`, vì trên Linux bộ ca lấy `rust/dkmt-hostd/target/debug/dkmt-hostd`, mà `cargo test` không dựng lại tệp ấy | tại máy ở Q1 bước 3, sau approve, trước khi đẩy; rồi workflow `dkmt (bin và test)` chạy lại trên Linux và Windows khi có PR, là điều kiện merge chứ không phải điều kiện đẩy |
 | A5 | M5 | `bash scripts/build-release.sh --check` in `bin/ matches its sources` | sửa nguồn mà không dựng lại | commit có `bin/` mới nằm trong SHA đưa review; chạy lại ở Q1 bước 3 |
 
 Mã nền chỉ chạy cho ca đỏ, theo Q3 của `ADR-0072`. Riêng nghĩa vụ Windows của `ADR-0060` M3 đòi hai lượt, nền và ứng viên, trên máy Windows của chủ kho; nó tách khỏi CI Windows ở A4 và chạy trước merge.
 
 `dot_bien.py` lưu log đầy đủ của từng lượt và xếp mỗi đột biến vào một trong ba kết luận:
-- `GIET`: đúng ca đã định bị đỏ, với đúng lý do ghi trong bảng `MONG`. Ở A1 và A2, lý do gồm chỗ từ chối, bước hỏng và khoảng thời gian đo được, và phải lặp ở ít nhất 5 tổ hợp.
+- `GIET`: đúng ca đã định bị đỏ, với đúng lý do ghi trong bảng `MONG`. Ở A1 và A2, lý do gồm bước hỏng, kèm khoảng thời gian, chỗ từ chối hay nội dung câu trả lời khi đột biến nhắm vào chúng, và phải lặp ở ít nhất 5 tổ hợp.
 - `SONG`: cả ba ca đạt.
 - `KHONG_DO_DUOC`: mọi trường hợp khác, gồm không biên dịch, không mở được cổng, quá giờ, hoặc đỏ vì lý do khác. Kết luận này làm cả lượt A3 hỏng.
 
-Bốn đối chứng kiểm chính công cụ: mã đúng phải ra `SONG`; mở cổng hỏng, mã không biên dịch và đột biến của chỗ khác phải ra `KHONG_DO_DUOC`. Máy bận tới mức năm tổ hợp cùng trễ đúng khoảng đã định vẫn có thể bị tính nhầm là `GIET`; lượt chạy bản vá trước và sau là thứ hạn chế việc ấy.
+Năm đối chứng kiểm chính công cụ: mã đúng phải ra `SONG`; mở cổng hỏng, mã không biên dịch, máy gọi bị làm chậm và đột biến của chỗ khác phải ra `KHONG_DO_DUOC`. Máy bận tới mức năm tổ hợp cùng trễ đúng khoảng đã định vẫn có thể bị tính nhầm là `GIET`; lượt chạy bản vá trước và sau là thứ hạn chế việc ấy.
 
-45 đột biến trong năm nhóm:
+Khi máy hết bộ nhớ và trình biên dịch bị hệ điều hành dừng, một lượt thử đã ra `KHONG_DO_DUOC` ở các đột biến ấy chứ không ra `GIET` (05:21Z 01-01-2027).
+
+49 đột biến trong năm nhóm:
 - **D1, chỗ gọi (8):** bỏ đọc ở từng chỗ C1 tới C5; bỏ đọc khi có `Connection: close`; bỏ đọc khi không có; ở C5 đọc thân trước rồi mới trả lời.
-- **D2, số byte (18):** chỉ đọc một lần; bỏ qua byte trong bộ đệm; đọc thiếu một byte; lấy quá giới hạn ở khối cuối; bỏ `max` khi biết độ dài; bỏ `max` khi không rõ độ dài; coi `Content-Length` hỏng là 0; bỏ xét `Transfer-Encoding`; chỉ xét `Transfer-Encoding` khi là `chunked`; ưu tiên `Content-Length` hơn `Transfer-Encoding`; có cả hai header thì bỏ `max`; có cả hai header thì dừng ở 16 byte; không khai độ dài mà vẫn chờ; `Content-Length: 0` mà vẫn chờ; thêm trần 64 KiB; thêm trần 8 MiB; bỏ qua `Transfer-Encoding` rỗng; thêm trần 1 MiB khi không rõ độ dài.
+- **D2, số byte (19):** chỉ đọc một lần; bỏ qua byte trong bộ đệm; đọc thiếu một byte; lấy quá giới hạn ở khối cuối; bỏ `max` khi biết độ dài; bỏ `max` khi không rõ độ dài; coi `Content-Length` hỏng là 0; bỏ xét `Transfer-Encoding`; chỉ xét `Transfer-Encoding` khi là `chunked`; ưu tiên `Content-Length` hơn `Transfer-Encoding`; có cả hai header thì bỏ `max`; có cả hai header thì dừng ở 16 byte; không khai độ dài mà vẫn chờ; `Content-Length: 0` mà vẫn chờ; thêm trần 64 KiB; thêm trần 8 MiB; bỏ qua `Transfer-Encoding` rỗng; thêm trần 1 MiB khi không rõ độ dài, ở trong hàm tính; thêm trần ấy ở chỗ gọi.
 - **D3, thời gian (9):** hạn 200 ms; 900 ms; 1200 ms; 1500 ms; 10 giây; hạn 400 ms riêng khi `Content-Length` hỏng; tính lại hạn ở mỗi lần đọc; đặt hạn trước khi đọc phần đầu; gửi thêm một byte sau câu trả lời khi đang đọc bỏ thân nhỏ giọt.
 - **D4, chờ thừa (5):** đủ byte vẫn đợi EOF; EOF mà không dừng; chờ thêm 250 ms khi không khai độ dài; giữ kết nối thêm 300 ms ở riêng C5; dùng thẳng `drain_briefly`.
-- **D5, câu trả lời (5):** ở riêng C5: đổi thông báo; đổi `Connection: close` thành `keep-alive`; bỏ `Accept-Encoding` và `Vary`; bỏ `X-DKMT-Proof`. Ở riêng C4: trả lời theo dạng của các chỗ khác.
+- **D5, câu trả lời (8):** xét C2 trước C1; xét C3 trước C2; xét C4 trước C3; ở riêng C5: đổi thông báo; đổi `Connection: close` thành `keep-alive`; bỏ `Accept-Encoding` và `Vary`; bỏ `X-DKMT-Proof`. Ở riêng C4: trả lời theo dạng của các chỗ khác.
 
 Bộ ca có một giới hạn đã biết: nếu hạn bị đặt sau khi đọc phần đầu nhưng trước khi gửi câu trả lời, và việc gửi bị chậm, không ca nào đỏ. Bản vá đặt hạn sau khi gửi, và A7 giữ đúng bản ấy.
 
-Đã đo trên bản vá của r3, 05:07Z tới 05:15Z 01-01-2027, trong container Linux:
-- Ba ca đạt, mất khoảng 3 giây.
-- A3 đạt: 45 đột biến `GIET`, 4 đối chứng đúng kết luận, bản vá đạt trước và sau.
+Đã đo trên bản vá của r3, 05:22Z tới 05:25Z 01-01-2027, trong container Linux:
+- Ba ca đạt, mất khoảng 3 giây, dùng nhiều nhất khoảng 330 MB bộ nhớ.
+- A3 đạt: 49 đột biến `GIET`, 5 đối chứng đúng kết luận, bản vá đạt trước và sau.
 - Chạy lặp 64 lần với 8 tiến trình song song và 4 tiến trình chiếm CPU: 64/64 đạt. Với ca kiểm của r2, Codex gặp 8/64 lượt hỏng ở một đợt vì không mở được cổng (`AddrInUse`), đợt sau 64/64. r3 giảm số cổng dùng cho mỗi lượt; một đợt 64/64 chưa chứng minh lỗi ấy hết hẳn.
 - Trọn bộ ca Rust của `dkmt-hostd`: 83 đạt, 1 đỏ là `a_move_replaces_what_was_compared`, nêu ở mục 5.
 - Trên máy ASUS (Windows NT 10.0.26300, 04:35Z), chỉ đo hạn đọc của socket: đặt 300 ms hết sau 311 ms, đặt 1000 ms hết sau 1011 ms ở cả hai lần. Số này gợi ý ngưỡng 1200 ms còn chỗ trên Windows; ba ca thì chưa chạy ở đó.
@@ -168,8 +171,9 @@ Bộ ca có một giới hạn đã biết: nếu hạn bị đặt sau khi đ�
 - Chưa bắt gói tin, nên mục 1 chỉ nói về `SO_ERROR`.
 - Ba ca mới chưa chạy trên Windows. Người đo: CI của PR (A4) và lượt M3.
 - Chưa dựng `bin/` với bản vá (A5).
-- Trọn `test_dkmt.py` trong container soạn đặc tả, 05:12Z 01-01-2027, host dựng từ bản vá: 2166/2167. Ca đỏ là `bin:matches_its_sums`, vì `bin/` chưa dựng lại. A4 vì vậy chưa đạt trọn; executor đo lại sau khi dựng `bin/`.
-- Ca `hostd:an_emptied_secret_is_replaced`, `hostd:one_life:start:marks` và `hostd:one_life:start:empty` từng đỏ trong container này lúc 04:05Z tới 04:12Z trên nền `260a1af`, hai ca đầu đỏ cả ở bản gốc; lúc 04:55Z trên `nen_do` thì cả 49 ca `hostd:` đạt ở nền lẫn bản vá của r2, và 05:12Z đạt với bản vá của r3. Chưa tìm nguyên nhân khác nhau. Ca Rust `a_move_replaces_what_was_compared` đỏ khi người soạn chạy trọn bộ, ở cả bản gốc lẫn bản vá; Codex chạy riêng ca ấy thì đạt 3/3 ở mỗi bên. Chưa tìm nguyên nhân.
+- Chưa chạy `cargo test` của `dkmt-router`: container thiếu crate khi chạy không mạng. Bản vá không sửa crate ấy; A4 vẫn đòi nó đạt.
+- Trọn `test_dkmt.py` trong container soạn đặc tả, 05:25Z 01-01-2027, host dựng từ bản vá: 2166/2167. Ca đỏ là `bin:matches_its_sums`, vì `bin/` chưa dựng lại. A4 vì vậy chưa đạt trọn; executor đo lại sau khi dựng `bin/`.
+- Ca `hostd:an_emptied_secret_is_replaced`, `hostd:one_life:start:marks` và `hostd:one_life:start:empty` từng đỏ trong container này lúc 04:05Z tới 04:12Z trên nền `260a1af`, hai ca đầu đỏ cả ở bản gốc; lúc 04:55Z trên `nen_do` thì cả 49 ca `hostd:` đạt ở nền lẫn bản vá của r2, và 05:25Z đạt với bản vá của r3. Chưa tìm nguyên nhân khác nhau. Ca Rust `a_move_replaces_what_was_compared` đỏ khi người soạn chạy trọn bộ, ở cả bản gốc lẫn bản vá; Codex chạy riêng ca ấy thì đạt 3/3 ở mỗi bên. Chưa tìm nguyên nhân.
 - Thân lớn hơn `max`, hoặc tới muộn hơn 1 giây, vẫn có thể gặp đóng đột ngột. Đó là hệ quả chủ ý của giới hạn.
 
 ## 6. `write_set`
@@ -180,7 +184,7 @@ Bộ ca có một giới hạn đã biết: nếu hạn bị đặt sau khi đ�
 4. `.agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-hostd.exe`
 5. `.agents/skills/dieu-khien-may-tinh/bin/windows-x64/dkmt-router.exe`
 
-Hai tệp `dkmt-router` đổi theo vì mã bản dựng lấy từ băm của toàn bộ nguồn Rust. Bản vá thêm 253 dòng, bỏ 17 dòng ở tệp 1 (đo 05:13Z 01-01-2027); cùng `SHA256SUMS` vẫn dưới trần của `ADR-0053`.
+Hai tệp `dkmt-router` đổi theo vì mã bản dựng lấy từ băm của toàn bộ nguồn Rust. Bản vá thêm 254 dòng, bỏ 17 dòng ở tệp 1 (đo 05:25Z 01-01-2027); cùng `SHA256SUMS` vẫn dưới trần của `ADR-0053`.
 
 Không lease nào còn hạn trên năm tệp này (quét 04:52Z 01-01-2027). PR #2214 đang mở cũng đổi `bin/`, không đổi `http_server.rs`: PR nào merge sau thì hoà `master` rồi dựng lại `bin/`. Quét lại lease ngay trước khi cấp.
 

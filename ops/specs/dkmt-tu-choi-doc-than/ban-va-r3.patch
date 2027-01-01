@@ -1,5 +1,5 @@
 diff --git a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
-index 21ac87f..b522a6e 100644
+index 21ac87f..e79b678 100644
 --- a/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
 +++ b/.agents/skills/dieu-khien-may-tinh/rust/dkmt-hostd/src/http_server.rs
 @@ -29,0 +30,2 @@ const KEEP_ALIVE_IDLE: Duration = Duration::from_secs(65);
@@ -75,7 +75,7 @@ index 21ac87f..b522a6e 100644
 @@ -610 +643 @@ fn handle_http_connection(
 -            _ => return reply.refuse_plain(reader.get_mut(), 404, "Not found"),
 +            _ => return, // Refused above.
-@@ -830,0 +864,203 @@ mod tests {
+@@ -830,0 +864,204 @@ mod tests {
 +    /// How the client behaves once the host may read a body of `len` bytes.
 +    #[derive(Clone, Copy, Debug, PartialEq)]
 +    enum Client {
@@ -100,16 +100,17 @@ index 21ac87f..b522a6e 100644
 +        ("Content-Length: 100001\r\n", 100_000, 100_000),
 +        ("Content-Length: 16777217\r\n", 16 << 20, 16 << 20),
 +        ("Content-Length: ?\r\n", 100_000, 100_000),
-+        ("Transfer-Encoding: chunked\r\n", 100_000, 100_000),
++        ("Transfer-Encoding: chunked\r\n", 2 << 20, 2 << 20),
 +        ("Transfer-Encoding: chunked\r\nContent-Length: 0\r\n", 100_000, 100_000),
 +        ("Transfer-Encoding: gzip\r\nContent-Length: 9\r\n", 100_000, 100_000),
 +    ];
 +
-+    /// Each refusal that comes before the body is read: request line, headers, status line, answer.
++    /// Each refusal that comes before the body is read: request line, headers, status line, answer. A request that
++    /// more than one of them fits gets the first.
 +    const EARLY: [(&str, &str, &str, &str); 5] = [
-+        ("POST /mcp", "Host: evil.example", "403 Forbidden", r#"{"ok":false,"executed":false,"error":"Forbidden host header"}"#),
-+        ("POST /mcp", "Host: @\r\nOrigin: https://evil.example", "403 Forbidden", r#"{"ok":false,"executed":false,"error":"Cross-origin requests are forbidden"}"#),
-+        ("POST /mcp", "Host: @\r\nX-DKMT-Secret: wrong", "401 Unauthorized", r#"{"ok":false,"executed":false,"error":"Unauthorized"}"#),
++        ("POST /mcp", "Host: evil.example\r\nOrigin: https://evil.example\r\nX-DKMT-Secret: wrong", "403 Forbidden", r#"{"ok":false,"executed":false,"error":"Forbidden host header"}"#),
++        ("POST /mcp", "Host: @\r\nOrigin: https://evil.example\r\nX-DKMT-Secret: wrong", "403 Forbidden", r#"{"ok":false,"executed":false,"error":"Cross-origin requests are forbidden"}"#),
++        ("POST /mcp", "Host: @\r\nX-DKMT-Secret: wrong\r\nContent-Type: text/plain", "401 Unauthorized", r#"{"ok":false,"executed":false,"error":"Unauthorized"}"#),
 +        (
 +            "POST /mcp",
 +            "Host: @\r\nX-DKMT-Secret: 0123456789abcdef0123456789abcdef\r\nContent-Type: text/plain",

@@ -1,0 +1,8 @@
+2026-12-31T16:56:36.1348129Z Image: ubuntu-26.04
+2026-12-31T16:56:37.2945364Z ##[group]Run git config --global core.autocrlf false
+2026-12-31T16:56:37.4375246Z ##[group]Run actions/checkout@v4
+2026-12-31T16:56:43.8620257Z [command]/usr/bin/git log -1 --format=%H
+2026-12-31T16:56:43.8645780Z c1a018839ce381536be8330ded708785b876ce40
+2026-12-31T16:56:43.8853322Z ##[group]Run actions/setup-python@v5
+2026-12-31T16:56:44.1394579Z ##[group]Run actions/download-artifact@v4
+2026-12-31T16:56:45.3565418Z ##[group]Run python .claude/dev/packet_loop_test_manh.py --gom manh --n 16

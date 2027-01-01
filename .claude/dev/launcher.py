@@ -55,7 +55,8 @@ CẢNH BÁO VỀ CHÍNH BẢNG TRÊN: với `run`, mã thoát của TIẾN TRÌN
 nguyên vẹn, nên nó ĐÈ LÊN mọi mã ở đây — `rc=124` không phân biệt được "launcher
 cưỡng chế hạn chót" với "con tự thoát 124" (con chạy `timeout(1)`, hoặc con là
 một launcher khác). Phía gọi TỰ ĐỘNG phải đọc `trang_thai` trong `run.json`
-(`xong` · `qua_han` · `bi_ngat` · `da_dung` · `hong`) chứ đừng suy từ mã trần.
+(`xong` · `qua_han` · `bi_ngat` · `da_dung` · `hong` · `ghi_workspace` ·
+`khong_do_duoc_workspace` · `trust_tam_chua_go` · `mo_coi`) chứ đừng suy từ mã trần.
 `check`/`status`/`stop`/`doctor` không có con nên bảng trên là dứt khoát.
 
 VÀ `trang_thai` CŨNG KHÔNG ĐỦ — nói thẳng kẻo câu trên bị đọc rộng hơn thực tế.
@@ -376,7 +377,7 @@ TY_LE_DOT_BIEN_TOI_THIEU_PHAN_MUOI = 7
 
 # Trạng thái CUỐI của một lượt chạy — `stop` không được ghi đè lên chúng.
 TRANG_THAI_KET_THUC = {"xong", "qua_han", "bi_ngat", "hong", "da_dung",
-                       "ghi_workspace", "khong_do_duoc_workspace"} | {"trust_tam_chua_go"}   # #1252 (Codex F4), wp1906
+                       "ghi_workspace", "khong_do_duoc_workspace"} | {"trust_tam_chua_go"} | {"mo_coi"}   # #1252 (Codex F4), wp1906, wp2175
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 # git@host:owner/repo.git  —  dạng kiểu scp, KHÔNG phải URL nên urlparse đọc sai
@@ -1985,6 +1986,45 @@ def _doc_so_trust(nha: Path) -> list[tuple[Path, dict | None]]:
     return ra
 
 
+def _launcher_song(so: dict) -> bool | None:
+    """Trạng thái tiến trình launcher: True (sống), False (đã chết), None (không đo được)."""
+    pid = so.get("launcher_pid")
+    if type(pid) is not int or not (0 < pid < 2**31):
+        return None
+    khoa = so.get("launcher_khoa_danh_tinh")
+    if not isinstance(khoa, str) or not khoa:
+        return None
+    may, hien_may = so.get("launcher_may"), platform.node()
+    if not isinstance(may, str) or not may or not hien_may or may != hien_may:
+        return None
+    if platform.system() != "Linux":
+        return None
+    if re.fullmatch(r"linux:[0-9]+", khoa) is None:
+        return None
+    try:
+        noi_dung = Path(f"/proc/{pid}/stat").read_text(encoding="latin-1")
+    except (FileNotFoundError, ProcessLookupError):
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return False
+        except OSError:
+            return None
+        return None
+    except OSError:
+        return None
+    try:
+        sau = noi_dung[noi_dung.rindex(")") + 2:].split()
+        trang_thai, starttime = sau[0], sau[19]
+    except (ValueError, IndexError):
+        return None
+    if trang_thai == "Z":
+        return False
+    if f"linux:{starttime}" != khoa:
+        return False
+    return True
+
+
 def _launcher_da_chet(so: dict) -> bool:
     """True chỉ khi CHỨNG MINH được: PID không còn, hoặc PID đã thuộc tiến trình khác. Không đo được ⇒ False."""
     if so["may"] != platform.node(): return False   # noqa: E701
@@ -2114,23 +2154,34 @@ class _TrustTam:
 
     def chot(self) -> None:
         """Lưới cuối của `run`: đường thoát sớm nào chưa thử gỡ thì gỡ, rồi ghi bù vào sổ lượt."""
-        if self.giu is not None and self.so["tam_trust_da_go"] is None and self.go() and self.luot and (so := _doc_so(self.luot[0])):
-            with contextlib.suppress(OSError): _ghi_so(self.luot[0], {**so, **self.so}, self.luot[1])   # noqa: E701 — không che lỗi gốc
+        if self.giu is not None and self.so["tam_trust_da_go"] is None and self.go() and self.luot:
+            thu_muc, khoa_ky = self.luot
+            if (so := _doc_so_an_toan(thu_muc)) is not None:   # sổ hỏng: không ghi bù, không che ngoại lệ đang lan
+                ban_ghi, ctx = {**so, **self.so}, getattr(self, "_tin_hieu", None)
+                _gan_truong_tin_hieu(ban_ghi, ctx)
+                with contextlib.suppress(OSError, ValueError, RecursionError):   # không che lỗi gốc; M02: sổ đọc được mà không ký/ghi lại được
+                    _ghi_so(thu_muc, ban_ghi, khoa_ky)
+                    _dong_bo_so(thu_muc, ban_ghi, khoa_ky, ctx)
 
 
 def _voi_trust_tam(ham):
     @functools.wraps(ham)
     def boc(a):
-        if (ly_do := getattr(a, "tam_trust_claude", None)) is None: return ham(a)   # noqa: E701
-        if not ly_do.strip() or not ly_do.isprintable():
-            raise Chan(MA_THAM_SO, "--tam-trust-claude can ly do khac rong, mot dong")
-        if not (a.expected_repo and a.expected_root_commit and a.require_clean):
-            raise Chan(MA_THAM_SO, "--tam-trust-claude chi dung cho clone sach: can --expected-repo, --expected-root-commit, --require-clean")
-        a.trust_tam = _TrustTam(ly_do.strip())
+        ly_do = getattr(a, "tam_trust_claude", None)
+        if ly_do is not None:
+            if not ly_do.strip() or not ly_do.isprintable():
+                raise Chan(MA_THAM_SO, "--tam-trust-claude can ly do khac rong, mot dong")
+            if not (a.expected_repo and a.expected_root_commit and a.require_clean):
+                raise Chan(MA_THAM_SO, "--tam-trust-claude chi dung cho clone sach: can --expected-repo, --expected-root-commit, --require-clean")
+            a.trust_tam = _TrustTam(ly_do.strip())
+            a.trust_tam._tin_hieu = getattr(a, "_tin_hieu", None)
         try:
             return ham(a)
         finally:
-            a.trust_tam.chot()
+            if (ctx := getattr(a, "_tin_hieu", None)) is not None:
+                ctx["hoan"] = True
+            if ly_do is not None:
+                a.trust_tam.chot()
     return boc
 
 
@@ -2507,6 +2558,15 @@ def _doc_so(thu_muc: Path) -> dict | None:
         return json.loads(f.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, OSError):
         return None
+
+
+def _doc_so_an_toan(thu_muc: Path) -> dict | None:
+    """`_doc_so` cho đường dọn dẹp: UTF-8 hỏng hay JSON không phải `dict`/lồng quá sâu cũng là `None`, không ném."""
+    try:
+        so = _doc_so(thu_muc)
+    except (OSError, ValueError, RecursionError):   # gồm UnicodeDecodeError; JSON lồng quá sâu ném RecursionError
+        return None
+    return so if isinstance(so, dict) else None
 
 
 def _tim_luot(run_root: Path, dinh_danh: str) -> Path | None:
@@ -3473,8 +3533,175 @@ def _ghi_ly_do_con(so: dict, stderr: bytearray | None) -> None:
         so["ly_do_dung"] = _LOI_CON
 
 
+def _la_posix() -> bool:
+    return os.name == "posix"
+
+
+def _gan_truong_tin_hieu(ban_ghi: dict, ctx: dict | None) -> None:
+    if not ctx:
+        return
+    if ctx["tin_hieu_dau"] in ("SIGTERM", "SIGHUP"):
+        ban_ghi["tin_hieu_nhan"] = ctx["tin_hieu_dau"]
+    if ctx["tin_hieu_lap"] > 0:
+        ban_ghi["tin_hieu_lap"] = ctx["tin_hieu_lap"]
+    if ctx["tin_hieu_bo_qua_san"]:
+        ban_ghi["tin_hieu_bo_qua_san"] = list(ctx["tin_hieu_bo_qua_san"])
+    if ctx["tin_hieu_khong_cai"]:
+        ban_ghi["tin_hieu_khong_cai"] = ctx["tin_hieu_khong_cai"]
+
+
+def _dong_bo_so(thu_muc: Path, ban_ghi: dict, khoa_ky: str | None, ctx: dict | None) -> None:
+    """F06: gọi ngay SAU lần ghi sổ chốt; tín hiệu tới sau lần gán trường (kể cả giữa hai lần ghi bù) thì ghi và ký lại, tối đa 8 lượt."""
+    for _ in range(8):
+        if not ctx or ctx["tin_hieu_lap"] == ban_ghi.get("tin_hieu_lap", 0):
+            break
+        _gan_truong_tin_hieu(ban_ghi, ctx)
+        _ghi_so(thu_muc, ban_ghi, khoa_ky)
+
+
+def _cai_tin_hieu(ctx: dict) -> None:
+    if not _la_posix():
+        return
+    if threading.current_thread() is not threading.main_thread():
+        ctx["tin_hieu_khong_cai"] = "khong_phai_main_thread"
+        return
+    tap = [("SIGINT", signal.SIGINT, signal.default_int_handler), ("SIGTERM", signal.SIGTERM, signal.SIG_DFL)]
+    if (sighup := getattr(signal, "SIGHUP", None)) is not None:
+        tap.append(("SIGHUP", sighup, signal.SIG_DFL))
+    for ten, sig, mac_dinh in tap:
+        cu = signal.getsignal(sig)
+        if cu is not mac_dinh:
+            ctx["tin_hieu_bo_qua_san"].append(ten)
+            continue
+        def _xu_ly(_s, _f, _ten=ten):
+            if ctx["tin_hieu_dau"] is not None or ctx["tin_hieu_cho"] is not None:   # F07: tín hiệu đầu đã nhận hoặc đang chờ phát lại
+                ctx["tin_hieu_lap"] += 1
+            elif ctx["hoan_phat_lai"]:
+                ctx["tin_hieu_cho"] = _ten
+            elif ctx["hoan"]:
+                ctx["tin_hieu_lap"] += 1
+            else:
+                ctx["tin_hieu_dau"] = _ten
+                raise KeyboardInterrupt()
+        ctx["da_cai"].append((sig, cu))   # TRƯỚC khi cài: tín hiệu tới ngay sau khi cài vẫn được hoàn nguyên
+        try:
+            signal.signal(sig, _xu_ly)
+        except Exception:   # chưa cài được; KeyboardInterrupt thì có thể đã cài, phải giữ mục
+            ctx["da_cai"].pop()
+            raise
+
+
+def _tra_tin_hieu(ctx: dict) -> None:
+    for sig, cu in ctx["da_cai"]:
+        try:
+            signal.signal(sig, cu)
+        except Exception as e:
+            with contextlib.suppress(OSError):
+                print(f"CANH BAO: khong tra duoc trinh xu ly tin hieu {sig}: {e}", file=sys.stderr)
+    ctx["da_cai"].clear()
+
+
+def _dong_tai_nguyen_tin_hieu(ctx: dict) -> None:
+    for ten, lenh in (("sandbox", lambda x: x.ket_thuc(5)), ("bo_loc", lambda x: x.ket_thuc(10)),
+                      ("f_out", lambda x: x.close()), ("f_err", lambda x: x.close()),
+                      ("dfd_luot", os.close), ("dfd_kq", lambda x: x.dong())):
+        if (gt := ctx.get(ten)) is not None:
+            ctx[ten] = None
+            with contextlib.suppress(Exception):
+                lenh(gt)
+
+
+def _tat_hoan_phat_lai(ctx: dict, *, co_loi: bool = False) -> None:
+    """Gọi trong `finally:`, TRƯỚC `_phat_lai_tin_hieu`: tắt sau lúc kiểm `tin_hieu_cho` thì mất tín hiệu tới đúng khe ấy."""
+    ctx["hoan"] = ctx["hoan"] or co_loi   # F07: lỗi gốc phải lan ra, tín hiệu tới sau chỉ được đếm
+    ctx["hoan_phat_lai"] = False
+    if co_loi and ctx["tin_hieu_cho"] is not None:
+        ctx["tin_hieu_lap"] += 1
+        ctx["tin_hieu_cho"] = None
+
+
+def _phat_lai_tin_hieu(ctx: dict) -> None:
+    if ctx["tin_hieu_cho"] is not None and ctx["tin_hieu_dau"] is None:
+        ctx["tin_hieu_dau"] = ctx["tin_hieu_cho"]
+        ctx["tin_hieu_cho"] = None
+        raise KeyboardInterrupt()
+
+
+@contextlib.contextmanager
+def _hoan_tam(ctx: dict):
+    """F09: với tín hiệu, mở/đóng fd và ghi/xoá tham chiếu của nó trong `ctx` là MỘT bước; tín hiệu đầu tới giữa chừng phát lại khi rời khối."""
+    bat = not (ctx["hoan"] or ctx["hoan_phat_lai"])
+    ctx["hoan_phat_lai"] = bat or ctx["hoan_phat_lai"]
+    try:
+        yield
+    finally:
+        if bat:
+            _tat_hoan_phat_lai(ctx)
+            _phat_lai_tin_hieu(ctx)
+
+
+def _dong_dfd_luot(ctx: dict) -> None:
+    with _hoan_tam(ctx):
+        fd, ctx["dfd_luot"] = ctx["dfd_luot"], None
+        if fd is not None:
+            os.close(fd)
+
+
+def _giet_con_khi_ngat(ctx: dict, so: dict | None = None):
+    p, so = ctx["p"], so or {}
+    if not (pid := p.pid if p is not None else so.get("pid")):
+        return None
+    khoa = ctx["khoa"] if ctx["khoa"] is not None else so.get("khoa_danh_tinh")
+    if khoa is None and p is not None and p.returncode is None:
+        khoa = _khoa_danh_tinh(pid)
+    return _giet_cay(pid, khoa, ctx["job"])
+
+
+def _voi_tin_hieu(ham):
+    @functools.wraps(ham)
+    def boc(a):
+        ctx = dict.fromkeys(("tin_hieu_dau", "tin_hieu_cho", "tin_hieu_khong_cai", "thu_muc", "khoa_ky",
+                             "p", "khoa", "job", "f_out", "f_err", "dfd_luot", "dfd_kq", "bo_loc", "sandbox"))
+        ctx.update(tin_hieu_lap=0, hoan=False, hoan_phat_lai=False, da_ghi_dang_chay=False,
+                   tin_hieu_bo_qua_san=[], da_cai=[])
+        a._tin_hieu = ctx
+        if not _la_posix():
+            return ham(a)
+        try:
+            return ham(a)
+        except KeyboardInterrupt:
+            ctx["hoan"], ctx["hoan_phat_lai"] = True, False
+            if not ctx["da_ghi_dang_chay"]:
+                _dong_tai_nguyen_tin_hieu(ctx)
+                raise
+            so = _doc_so_an_toan(ctx["thu_muc"])
+            dang_chay = so is not None and so.get("trang_thai") == "dang_chay"
+            ket = _giet_con_khi_ngat(ctx, so) if so is None or dang_chay else None
+            _dong_tai_nguyen_tin_hieu(ctx)
+            hong = "doc" if so is None else None   # B1: không tạo lại sổ
+            if dang_chay:   # B2; sổ đã chốt (B3) thì giữ nguyên
+                so.update({"ly_do_dung": "bi ngat truoc khi sinh con"} if ket is None else {"giet_tron_ven": ket.tron_ven, "ly_do_dung": "bi ngat: " + ket.mo_ta})
+                so.update(trang_thai="bi_ngat", ma_thoat=130, ket_thuc_utc=_bay_gio().isoformat())
+                _gan_truong_tin_hieu(so, ctx)
+                try:
+                    _ghi_so(ctx["thu_muc"], so, ctx["khoa_ky"])
+                    _dong_bo_so(ctx["thu_muc"], so, ctx["khoa_ky"], ctx)
+                except (RecursionError, ValueError):   # M02: `_ghi_so` hỏng trước `os.replace` nên sổ cũ còn nguyên; OSError vẫn lan
+                    hong = "ghi"
+            if hong:
+                with contextlib.suppress(OSError):
+                    print(f"CANH BAO: khong {hong} duoc run.json khi xu ly ngat{f' ({ket.mo_ta})' if ket is not None else ''}", file=sys.stderr)
+            return 130
+        finally:
+            ctx["hoan_phat_lai"] = False
+            _tra_tin_hieu(ctx)
+    return boc
+
+
+@_voi_tin_hieu
 @_voi_trust_tam
 def lenh_run(a) -> int:
+    ctx = a._tin_hieu
     # Git/probes must never inherit the snapshot, including rejected resumes.
     snapshot = os.environ.pop("CODEX_AUTH_JSON", "")
     if not a.lenh:
@@ -3563,6 +3790,7 @@ def lenh_run(a) -> int:
     run_root = Path(a.run_root).expanduser().resolve()
     rid, sid = _cap_id(run_root)   # _cap_id đã TẠO thư mục (giành chỗ nguyên tử)
     thu_muc = run_root / sid       # tên = short_id: xem `_cap_id`
+    ctx["thu_muc"] = thu_muc
 
     ban_ghi = {
         "version": VERSION, "run_id": rid, "short_id": sid,
@@ -3573,6 +3801,11 @@ def lenh_run(a) -> int:
         **_khoa_chup_som(bool(getattr(a, "chup_workspace", False)), None),   # F8 kiến trúc: mọi đường thoát sớm đủ khoá
         **(tam.so if tam else {}),
     }
+    _lpid = os.getpid()
+    _lkhoa = _khoa_danh_tinh(_lpid)
+    ban_ghi.update(launcher_pid=_lpid, launcher_khoa_danh_tinh=_lkhoa, launcher_may=platform.node())
+    if _lkhoa is None:
+        ban_ghi["launcher_khoa_thieu_ly_do"] = "khong doc duoc khoa danh tinh launcher"
     if tam: tam.luot = (thu_muc, khoa_ky)   # noqa: E701
     co_kq = any(_CHO_GIU_KET_QUA in str(x) for x in a.lenh)   # #1695 (1a)/(1d): bốn khoá vào bản ghi TỪ lúc thay chỗ giữ
     if co_kq:
@@ -3589,6 +3822,11 @@ def lenh_run(a) -> int:
             f.write(data)
         ban_ghi["checkpoint_sha256"] = hashlib.sha256(data).hexdigest()
     _ghi_so(thu_muc, ban_ghi, khoa_ky)
+    ctx["khoa_ky"], ctx["da_ghi_dang_chay"] = khoa_ky, True
+    _cai_tin_hieu(ctx)
+    if ctx["tin_hieu_bo_qua_san"] or ctx["tin_hieu_khong_cai"]:
+        _gan_truong_tin_hieu(ban_ghi, ctx)
+        _ghi_so(thu_muc, ban_ghi, khoa_ky)
 
     # --- TOCTOU của prompt. Audit codex đo được: hash xong rồi con vẫn MỞ LẠI
     # đường dẫn gốc, nên đổi nội dung tệp giữa hai thời điểm là qua mặt được neo.
@@ -3634,11 +3872,11 @@ def lenh_run(a) -> int:
 
     if co_kq:   # #1695 (1a): MỌI lần xuất hiện, mọi đối số, đường dẫn tuyệt đối (run_root đã resolve)
         lenh_con = [x.replace(_CHO_GIU_KET_QUA, ban_ghi["ket_qua_tep"]) for x in lenh_con]
-    f_out = (thu_muc / "stdout.log").open("w", encoding="utf-8")
+    f_out = ctx["f_out"] = (thu_muc / "stdout.log").open("w", encoding="utf-8")
     do_model = _la_codex(qd)
     # Lượt codex: stderr đi qua ỐNG và bộ lọc danh sách cho phép, tệp mở nhị phân để ghi đúng byte.
     # Không đệm (R26-COUNT-09 vòng 2): mỗi write là một lời gọi hệ thống, nên `_ghi_het` đếm được đúng phần chưa ghi.
-    f_err = (thu_muc / "stderr.log").open("wb" if do_model else "w",
+    f_err = ctx["f_err"] = (thu_muc / "stderr.log").open("wb" if do_model else "w",
                                           **({"buffering": 0} if do_model else {"encoding": "utf-8"}))
     them = {}
     bo_loc = None
@@ -3668,8 +3906,10 @@ def lenh_run(a) -> int:
             ban_ghi.update(_ket_qua_snapshot(None, None, False), trang_thai="bi_ngat",
                            ly_do_dung="bi ngat trong luc chup workspace truoc; chua sinh con",
                            ket_thuc_utc=_bay_gio().isoformat())
+            _gan_truong_tin_hieu(ban_ghi, ctx)
             _ghi_so(thu_muc, ban_ghi, khoa_ky)
             f_out.close(); f_err.close()
+            _dong_bo_so(thu_muc, ban_ghi, khoa_ky, ctx)
             return 130
         han_chup = _doc_iso(kq["deadline_utc"]) if kq["deadline_utc"] else None
         if han_chup is not None and _bay_gio() >= han_chup:   # Codex F6: chụp chậm không được sinh con quá hạn
@@ -3682,7 +3922,8 @@ def lenh_run(a) -> int:
     dfd_kq = danh_tinh_kq = None   # #1695 (1a): fd ghim RIÊNG, mở trước fd của khối chụp; ghim lỗi ⇒ không sinh con
     if co_kq:
         try:
-            dfd_kq = _FdGhim(_mo_thu_muc_luot(thu_muc)) if _CO_DIR_FD else None
+            with _hoan_tam(ctx):
+                dfd_kq = ctx["dfd_kq"] = _FdGhim(_mo_thu_muc_luot(thu_muc)) if _CO_DIR_FD else None
             if not _CO_DIR_FD and (danh_tinh_kq := _danh_tinh(thu_muc)) is None:
                 raise OSError("khong do duoc danh tinh thu muc luot")
         except OSError:
@@ -3695,8 +3936,8 @@ def lenh_run(a) -> int:
     dfd_luot = None
     danh_tinh_luot = _danh_tinh(thu_muc)   # Connector P2: nhánh dự phòng (không dir_fd) đối chiếu danh tính này
     if ban_ghi["chup_workspace"]:
-        with contextlib.suppress(OSError):
-            dfd_luot = _mo_thu_muc_luot(thu_muc)
+        with contextlib.suppress(OSError), _hoan_tam(ctx):
+            dfd_luot = ctx["dfd_luot"] = _mo_thu_muc_luot(thu_muc)
     if dau_profile is not None:   # wp1885 F19: env con thừa kế phải trùng dấu đã chụp trước probe trust
         env_con = them["env"] if "env" in them else os.environ
         if _chup_bien_profile(env_con) != dau_profile:
@@ -3706,25 +3947,28 @@ def lenh_run(a) -> int:
                            **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))   # wp1885 F19 F8
             _ghi_so(thu_muc, ban_ghi, khoa_ky)
             f_out.close(); f_err.close()
-            if dfd_luot is not None:
-                os.close(dfd_luot)
+            _dong_dfd_luot(ctx)
             if dfd_kq is not None:
-                dfd_kq.dong()
+                with _hoan_tam(ctx):   # `dong()` chỉ chạy một lần nên không cần xoá tham chiếu trong ctx
+                    dfd_kq.dong()
             raise Chan(MA_PROBE, _LY_DO_TROI_PROFILE)
+    ctx["hoan_phat_lai"], sinh_xong = True, False
     p = job = None
     try:
-        p = _phong(lenh_con, executable=exe, cwd=kq["workspace"],
+        p = ctx["p"] = _phong(lenh_con, executable=exe, cwd=kq["workspace"],
                              stdout=f_out, stderr=subprocess.PIPE if do_model else f_err,
                              stdin=subprocess.DEVNULL, **them)
         # Nhot con vao Job Object TRUOC khi no chay lenh dau tien: chi job giu duoc hau due
         # mo coi tren Windows (xem `_job_windows`). Tren POSIX tra None, khong anh huong gi.
-        job = _nhot_job_roi_tiep_tuc(p)
+        job = ctx["job"] = _nhot_job_roi_tiep_tuc(p)
         if do_model:
             bo_loc = _BoLocStderr(p.stderr, f_err)
+            ctx["bo_loc"] = bo_loc
             bo_loc.bat_dau()
-            sandbox = _LayMauSandbox(p.pid, str(kq["workspace"]))
+            sandbox = ctx["sandbox"] = _LayMauSandbox(p.pid, str(kq["workspace"]))
             sandbox.bat_dau()
     except (OSError, ValueError, RuntimeError) as e:
+        _tat_hoan_phat_lai(ctx, co_loi=True)
         if p is not None and platform.system() == "Windows":
             if job is not None:
                 _api_job().CloseHandle(job)  # KILL_ON_JOB_CLOSE
@@ -3740,33 +3984,36 @@ def lenh_run(a) -> int:
         ban_ghi.update(trang_thai="hong", ly_do_dung=f"khong chay duoc lenh: {e}",
                        ket_thuc_utc=_bay_gio().isoformat(),
                        **_khoa_chup_som(ban_ghi["chup_workspace"], chup_truoc))   # Codex lượt 5 F8
+        _gan_truong_tin_hieu(ban_ghi, ctx)
         _ghi_so(thu_muc, ban_ghi, khoa_ky)
-        f_out.close(); f_err.close()
-        if dfd_luot is not None:
-            os.close(dfd_luot)
-        if dfd_kq is not None:   # #1695 M05: đóng TƯỜNG MINH như dfd_luot, không chờ traceback được giải phóng
-            dfd_kq.dong()
+        _dong_bo_so(thu_muc, ban_ghi, khoa_ky, ctx)
         raise Chan(MA_THAM_SO, f"khong chay duoc lenh: {e}")
+    else:
+        # Once a child has started, a timeout/nonzero exit does not prove its cause.
+        # Keep the requested label for audit, not as a machine-void certificate.
+        # The existing consumer rejects a signed record without void_reason.
+        requested_void = ban_ghi.pop("void_reason", None)
+        if requested_void:
+            ban_ghi["void_reason_requested"] = requested_void
+        ban_ghi["failure_class"] = "unknown"
 
-    # Once a child has started, a timeout/nonzero exit does not prove its cause.
-    # Keep the requested label for audit, not as a machine-void certificate.
-    # The existing consumer rejects a signed record without void_reason.
-    requested_void = ban_ghi.pop("void_reason", None)
-    if requested_void:
-        ban_ghi["void_reason_requested"] = requested_void
-    ban_ghi["failure_class"] = "unknown"
-
-    khoa = _khoa_danh_tinh(p.pid)
-    ban_ghi.update(pid=p.pid, khoa_danh_tinh=khoa)
-    if platform.system() == "Windows":
-        ban_ghi["job_windows"] = job is not None
-    if khoa is None:
-        # Nói RÕ vì sao thiếu, đừng để phía đọc phải đoán. Con thoát quá nhanh là
-        # ca lành; không lấy được khoá cho một tiến trình CÒN SỐNG mới là ca đáng lo.
-        ban_ghi["khoa_thieu_ly_do"] = ("con da thoat truoc khi lay duoc khoa"
-                                       if p.poll() is not None
-                                       else "khong doc duoc danh tinh du tien trinh con song")
-    _ghi_so(thu_muc, ban_ghi, khoa_ky)
+        khoa = ctx["khoa"] = _khoa_danh_tinh(p.pid)
+        ban_ghi.update(pid=p.pid, khoa_danh_tinh=khoa)
+        if platform.system() == "Windows":
+            ban_ghi["job_windows"] = job is not None
+        if khoa is None:
+            # Nói RÕ vì sao thiếu, đừng để phía đọc phải đoán. Con thoát quá nhanh là
+            # ca lành; không lấy được khoá cho một tiến trình CÒN SỐNG mới là ca đáng lo.
+            ban_ghi["khoa_thieu_ly_do"] = ("con da thoat truoc khi lay duoc khoa"
+                                           if p.poll() is not None
+                                           else "khong doc duoc danh tinh du tien trinh con song")
+        _ghi_so(thu_muc, ban_ghi, khoa_ky)
+        sinh_xong = True
+    finally:
+        _tat_hoan_phat_lai(ctx, co_loi=not sinh_xong)   # F07: chưa xong ở đây tức là khối thoát bằng ngoại lệ
+        if not sinh_xong:   # M01: kể cả khi chính `_ghi_so` ném; #1695 M05: đóng TƯỜNG MINH, không chờ traceback
+            _dong_tai_nguyen_tin_hieu(ctx)
+    _phat_lai_tin_hieu(ctx)
     if not a.json:
         print(f"short_id  : {sid}")
         print(f"run_id    : {rid}")
@@ -3802,9 +4049,11 @@ def lenh_run(a) -> int:
         f_out.close()
         if sandbox is not None:
             sandbox.ket_thuc(5)
+            ctx["sandbox"] = None
         if bo_loc is not None:
             # Hậu duệ còn giữ ống thì EOF không tới: chờ có hạn, CHỐT trạng thái, rồi mới đóng tệp — trong một lời gọi.
             bo_loc.ket_thuc(10)
+            ctx["bo_loc"] = None
         else:
             f_err.close()
     if bo_loc is not None:
@@ -3838,8 +4087,7 @@ def lenh_run(a) -> int:
             ngat_khi_chup = True
             kq_chup = _ket_qua_snapshot(chup_truoc, None, False)
         finally:
-            if dfd_luot is not None:
-                os.close(dfd_luot)
+            _dong_dfd_luot(ctx)
         ban_ghi.update(kq_chup)
 
     if khoa is None and qua_han:
@@ -3867,9 +4115,10 @@ def lenh_run(a) -> int:
     # Có thể `stop` đã ghi "da_dung" trong lúc ta còn chờ. Đừng đè lên quyết định
     # đó: ĐÃ ĐO (codex) - stop ghi da_dung xong runner ghi đè thành "xong", nên
     # sổ nói lượt chạy kết thúc bình thường trong khi thực tế nó bị dừng.
+    ctx["hoan"] = True
     so_moi = _doc_so(thu_muc) or {}
-    if so_moi.get("trang_thai") == "da_dung":
-        ban_ghi["trang_thai"] = "da_dung"
+    if so_moi.get("trang_thai") in ("da_dung", "mo_coi"):
+        ban_ghi["trang_thai"] = so_moi["trang_thai"]
         ban_ghi["ly_do_dung"] = so_moi.get("ly_do_dung") or ban_ghi.get("ly_do_dung")
     else:
         # "xong" nghĩa là CHẠY HẾT. Bản trước để Ctrl-C rơi vào nhánh này: lượt
@@ -3934,6 +4183,7 @@ def lenh_run(a) -> int:
     except (ValueError, KeyError, TypeError):
         ban_ghi["thoi_luong_giay"] = None    # không đo được thì nói KHÔNG ĐO ĐƯỢC
     if co_kq:   # #1695 (1b): SAU `_cho_cay_chet_truoc_bam`, cùng khối băm log; fd ghim đóng ở đúng một chỗ
+        ctx["dfd_kq"] = None   # `finally` dưới giữ quyền đóng; `hoan` đã bật nên tín hiệu không ném vào khe này
         try:
             ban_ghi.update(_doc_ket_qua(thu_muc, dfd_kq, danh_tinh_kq))
         finally:
@@ -3961,10 +4211,12 @@ def lenh_run(a) -> int:
             ban_ghi[ten] = None
             ban_ghi[ten_bam] = None
     ban_ghi.update(tam.go() if tam else {})
+    _gan_truong_tin_hieu(ban_ghi, ctx)
     if ban_ghi.get("tam_trust_da_go") is False and ban_ghi["trang_thai"] == "xong":
         ban_ghi["trang_thai"], ma = "trust_tam_chua_go", MA_TRUST_TAM_CHUA_GO
     _ghi_ly_do_con(ban_ghi, mau_err)
     _ghi_so(thu_muc, ban_ghi, khoa_ky)
+    _dong_bo_so(thu_muc, ban_ghi, khoa_ky, ctx)
     if a.json:
         print(_json_an_toan(ban_ghi))
     else:
@@ -3988,6 +4240,8 @@ def lenh_status(a) -> int:
         so = _doc_so(thu_muc)
         if so is None:
             raise Chan(MA_THAM_SO, f"so luot chay hong: {thu_muc}")
+        if so.get("trang_thai") == "dang_chay":
+            so = {**so, "launcher_song": _launcher_song(so)}
         _in_an_toan(_json_an_toan(so, indent=2))   # #1252 F7: không để stdout thay byte lạ bằng "?"
         return MA_OK
     ds = []
@@ -3998,9 +4252,12 @@ def lenh_status(a) -> int:
                 continue
             so = _doc_so(p)
             if so:
-                ds.append({k: so.get(k) for k in
-                           ("short_id", "ten", "trang_thai", "ma_thoat", "bat_dau_utc",
-                            "thoi_luong_giay", "stdout_byte", "stderr_byte")})
+                muc = {k: so.get(k) for k in
+                       ("short_id", "ten", "trang_thai", "ma_thoat", "bat_dau_utc",
+                        "thoi_luong_giay", "stdout_byte", "stderr_byte")}
+                if so.get("trang_thai") == "dang_chay":
+                    muc["launcher_song"] = _launcher_song(so)
+                ds.append(muc)
             elif (p / "run.json").exists():
                 # Sổ hỏng mà im lặng bỏ qua là fail-open: danh sách rỗng trông
                 # hệt như "không có lượt nào". Nói ra, và trả mã khác 0.
@@ -4019,6 +4276,7 @@ def lenh_stop(a) -> int:
     if so is None:
         raise Chan(MA_THAM_SO, f"so luot chay hong: {thu_muc}")
     pid, khoa = so.get("pid"), so.get("khoa_danh_tinh")
+    song = _launcher_song(so) if so.get("trang_thai") == "dang_chay" else None
     if not pid:
         raise Chan(MA_THAM_SO, "so khong co pid")
     if khoa is None:
@@ -4039,10 +4297,13 @@ def lenh_stop(a) -> int:
         print(f"KET LUAN  : luot chay da ket thuc tu truoc "
               f"(trang_thai={so['trang_thai']}); {ket.mo_ta}")
     else:
-        so.update(trang_thai="da_dung", ly_do_dung=ket.mo_ta,
+        mo_coi = song is False
+        tt = "mo_coi" if mo_coi else "da_dung"
+        ly_do = ("launcher mat truoc khi chot so; " + ket.mo_ta) if mo_coi else ket.mo_ta
+        so.update(trang_thai=tt, ly_do_dung=ly_do,
                   giet_tron_ven=ket.tron_ven, ket_thuc_utc=_bay_gio().isoformat())
         _ghi_so(thu_muc, so)
-        print(f"KET LUAN  : {ket.mo_ta}")
+        print(f"KET LUAN  : {ly_do}")
     if ket.tron_ven:
         return MA_OK
     # TỪ CHỐI giết (10) KHÁC đã-giết-mà-chưa-trọn-vẹn (125). Bản trước trả 10 cho

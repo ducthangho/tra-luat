@@ -45,6 +45,16 @@
       "title": "Đối soát LIVE registry↔NLM trước khi kết luận slot/desync"
     },
     {
+      "command": "tl review-queue --json --out /tmp/review_queue.json",
+      "confirm_required": true,
+      "count": 1,
+      "id": "web_round2_remaining",
+      "mode": "manual_web",
+      "priority": "P1",
+      "reason": "NO_VERIFIED_VBHN_IN_CORPUS/QT5_WEB_REQUIRED/VBHN_CANDIDATE_UNVERIFIED_LATEST",
+      "title": "Web lượt-2 cho các luật còn lại cần chốt VBHN"
+    },
+    {
       "command": "tl counts --live-nlm --notebook-id nb_base --json --out /tmp/counts_live.json",
       "confirm_required": false,
       "id": "slot_preflight",
@@ -75,8 +85,8 @@
     "relation_backfill": 0,
     "relation_low_confidence": 0,
     "relation_probe_suppressed": 0,
-    "review_other": 1,
-    "web_round2": 1
+    "review_other": 0,
+    "web_round2": 2
   },
   "schema": "ops_plan.v1",
   "sweep_summary": {

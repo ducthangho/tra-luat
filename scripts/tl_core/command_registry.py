@@ -2017,6 +2017,8 @@ NESTED_COMMAND_META = {
     "hygiene plan":       _m("medium", False, "drive_registry", True, True, False, None, None, False, "hygiene"),
     "hygiene query":      _m("low", True, "none", False, False, False, None, None, False, "hygiene"),
     "hygiene reconcile":  _m("medium", False, "drive_registry", True, True, False, None, None, False, "hygiene"),
+    # WP1595 r9: MỘT tuple cho cả lệnh — check chỉ đọc nhưng --apply ghi local ⇒ lớp local-write bảo thủ.
+    "env setup":          _m("medium", False, "local", False, True, False, None, None, False, "env_setup"),
 }
 
 

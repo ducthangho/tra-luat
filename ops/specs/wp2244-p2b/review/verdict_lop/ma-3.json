@@ -1,0 +1,96 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2b",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "73ccc2c9f110d92e3464a523c31b15660c735659",
+  "luc": "2027-01-02T10:41:23Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2244-p2b/review/ma-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F07",
+      "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "fixture-khong-tuong-thich-windows",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "fixture-khong-tuong-thich-windows",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2244k rc 0 trên T ở hai Python, đối chứng script r2 rc 3 tại U+00AD, hai biến thể văn hoá và bỏ dòng thừa đỏ. Tự đo stdout mẫu trên pwsh 7.4.6: CR trước LF thành một phần tử, và OFS rỗng làm mất dòng rỗng khi nội suy. T:61–63 so sau các phép biến đổi đó. Chưa đo trọn đường fetch/reset ở hai trường hợp còn lại."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2244k rc 0 trên hai Python ở cả ba tên với thư mục và gitlink. Ma trận đỏ với đối chứng nhận tiền tố, bỏ kiểm từng tên và nhận gitlink. T:75–78 kiểm rc, lọc mode rồi so đúng tên. Mode liên kết 120000 bị loại theo mã."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Hai ca theo A2 trên hai Python rc 0, 39/39 đối chứng ma trận đỏ, 12/12 đột biến đúng lý do. Rà fixture vẫn thấy khoảng hở về ảnh cây làm việc, thực thi ghép wrapper thật, lỗi đọc và dữ liệu qua retry. Chi tiết ở F05."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Ca r2244k tự đo reset hồi phục. Dòng 87 của spec đổi lượt so khi T hồi phục, giải quyết biểu hiện ghi đè khi reset thành công. T:59–71,105–108 vẫn thay mốc tuổi nhật ký khi cả ba lần hỏng, so với M:54–60,82–85. Mốc tuổi cũng có thể khác khi M tải được ngay và hoàn tất trước lúc tệp đủ tuổi. Đoạn mô tả clone/reset ở dòng 72 cũng còn sai phạm vi. Kết luận về tệp sát ngưỡng dựa trên mã, chưa chạy M/T với biên nhận sát ngưỡng."
+    }
+  ]
+}

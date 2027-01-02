@@ -1,0 +1,47 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2i",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "28195374af5b0cf9af0099653752b9b200298800",
+  "luc": "2027-01-02T11:51:12Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2i/review/ma-1/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {"id": "F01", "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo", "muc": "P2"},
+    {"id": "F02", "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai", "muc": "P2"},
+    {"id": "F03", "class_slug": "nghiem-thu-khong-phu-tung-chot", "muc": "P3"},
+    {"id": "F04", "class_slug": "fixture-khong-tuong-thich-windows", "muc": "P3"}
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo",
+      "finding_ids": ["F01"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai",
+      "finding_ids": ["F02"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": ["F03"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "fixture-khong-tuong-thich-windows",
+      "finding_ids": ["F04"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": []
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2g",
+  "loai": "ma",
+  "luot": 3,
+  "doi_tuong": "67ede2c01f5a840f11cf4d6f0a1963bec555c7ae",
+  "luc": "2027-01-02T01:56:45Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2g/review/ma-3/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F12",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": ["F12"],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F11",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy r2244g từ commit ma/2 và từ T với hai bọc giả có sẵn. Bọc chỉ nuốt lỗi mở và bọc chỉ nuốt lỗi đọc tiếp sau mục thường đều rc 0 ở ma/2. Trên T cả hai rc 3, tại chốt mo và sau tương ứng. Bọc thật ở T rc 0 trên Python 3.13.18 và 3.11.18. F12 ghi các biểu hiện khác trong cùng lớp."
+    }
+  ]
+}

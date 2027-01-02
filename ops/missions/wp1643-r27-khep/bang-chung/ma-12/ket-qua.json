@@ -1,0 +1,89 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1643",
+  "loai": "ma",
+  "luot": 12,
+  "doi_tuong": "2de1c6bff542d03df93cf88d28a84cb4a28e2849",
+  "luc": "2027-01-01T20:16:08Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2d2d8-e854-7572-89f8-a92cebd50207",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F4",
+      "class_slug": "handoff-retry-dedup",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "handoff-mutation-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F7",
+      "class_slug": "handoff-mutation-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F8",
+      "class_slug": "handoff-write-cleanup",
+      "muc": "P2"
+    },
+    {
+      "id": "F9",
+      "class_slug": "handoff-mutation-coverage",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "handoff-retry-dedup",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "handoff-mutation-coverage",
+      "finding_ids": [
+        "F5",
+        "F7",
+        "F9"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "handoff-write-cleanup",
+      "finding_ids": [
+        "F8"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "handoff-retry-dedup",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Windows build 26300, Python 3.12.10, LongPathsEnabled=0. assert_paths.py rc 1 trên P, rc 0 trên C, 12/12 ca .. bị chặn trước API và ghi. local.py bỏ UNC, rc 0, 41.448 chuỗi không nhận nhầm hay từ chối oan theo thước đo của script. Còn lỗi nhận diện receipt ở ops/ban_giao.py:183–186,189–193,379,396. stream.py rc 1 trên P và C. Path('.\\C:r') đọc đúng luồng NTFS có receipt, abspath lại trỏ tới r. Khi hai listing trễ, không có sent, 5/5 cách viết tương đối phát sinh 1 POST mỗi ca, 5/5 đối chứng 0 POST. reconcile bỏ sót cùng 5 receipt. wrong.py rc 1 trên C, 4/4 ca tương đối chấp nhận receipt null và ghi tệp khác dù Issue đã hiện đủ. Bản sao pathcheck giữ đích Windows gốc đạt 20/20 và 6/6, rc 0. Chưa thấy hai POST cục bộ cùng phong bì trong cùng thư mục trên C."
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "handoff-mutation-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "dot-bien.py phần 64/75 và 65/75 trên C đều rc 0, lần lượt 1 và 2 failure, 0 error. timecheck.py rc 0. ops/ban_giao_test.py:84–86,387–397 vẫn so với lúc setUp. Đột biến clock lưu lại thời điểm đầu tiên của gh_api tại ops/ban_giao.py:165 vẫn 11/11 rc 0. evidence.py clock cho 0/6 thời điểm sai trên C, 6/6 sai khi đo sát từng lời gọi trên bản đổi. two.py clock cho cả ba thời điểm của lần gửi thứ hai nằm trước khi CLI bắt đầu trên bản đổi. C rc 0, bản đổi rc 1 bằng AssertionError ở cả hai phép. Sai thời điểm bằng chứng nên chặn theo Nghiệm thu 3."
+    },
+    {
+      "finding_id_truoc": "F7",
+      "class_slug": "handoff-mutation-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "retry.py rc 0 giữ 1 POST ở 15/15 ca. dot-bien.py phần 68/75 rc 0 với 1 failure, 0 error. ops/ban_giao_test.py:373–386 đã kiểm BadResponse nhưng :501–510,754–772 còn thiếu. Bỏ sent sau lưu JSON không có ID hợp lệ tại ops/ban_giao.py:346–347 hoặc khi save_attempt báo OSError, hai bản đổi đều 11/11 rc 0. evidence.py id và saveerr trên C rc 0 giữ 1 POST ở 18/18 và 3/3 ca. Hai bản đổi rc 1 bằng AssertionError, lên 2 POST ở cả 21 ca khi hai listing trễ. Cùng lớp có F9 mới. racecheck.py trên C rc 0, bản đổi lấy kết quả exists trước os.link vẫn 11/11 nhưng rc 1 với 4/4 ca đua cùng phong bì tạo 2 POST."
+    }
+  ]
+}

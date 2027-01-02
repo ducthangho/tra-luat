@@ -1,0 +1,64 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp1643",
+  "loai": "ma",
+  "luot": 11,
+  "doi_tuong": "77593f624201ab42f0ff01580cfc9148d2feea53",
+  "luc": "2027-01-01T17:27:41Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "01a2d240-5e6f-7a03-adeb-5ccaab803961",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F4",
+      "class_slug": "handoff-retry-dedup",
+      "muc": "P2"
+    },
+    {
+      "id": "F5",
+      "class_slug": "handoff-mutation-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F7",
+      "class_slug": "handoff-mutation-coverage",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "handoff-retry-dedup",
+      "finding_ids": [
+        "F4"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "handoff-mutation-coverage",
+      "finding_ids": [
+        "F5",
+        "F7"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F4",
+      "class_slug": "handoff-retry-dedup",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Windows 11, Python 3.12.10, LongPathsEnabled=0. longlink.py rc 0, receipt đặt sẵn 307 và 315 đơn vị, Q thêm 1 POST mỗi ca, C từ chối trước API. f4.py rc 0, thư mục 175–205 ký tự, P gửi trùng 5/6, C 0/6. C vẫn vi phạm Phải làm 1 tại ops/ban_giao.py:183–186,379,395–396. Path.parts gộp '..' vào gốc Windows. check_paths.py rc 0, với hai dạng \\\\.\\..\\C:\\…\\a..b và //./../C:\\…\\a..b, post mới gọi API 6 lần gồm 1 POST và ghi receipt, reconcile gọi 3 lần và ghi receipt. Có receipt, cả hai vẫn đọc 2 listing. assert_paths.py rc 1 trên C, rc 0 khi kiểm cả thành phần tiền tố trên bản sao. Chặn 12/12 trước API và ghi, giữ tên a..b hợp lệ. Không thấy POST lặp trên C gốc. UNC chỉ kiểm cách tách đường dẫn, không gọi SMB."
+    },
+    {
+      "finding_id_truoc": "F5",
+      "class_slug": "handoff-mutation-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "pair.py và probe.py rc 0, GET đúng trong cả 4 ca. dot-bien.py phần 52, 53, 54 trên 69, mỗi phần rc 0, 1 failure, 0 error. Vẫn thiếu kiểm giờ thành công tại ops/ban_giao_test.py:342–369,373–382,417–419,663–665. Cho gh_api tại ops/ban_giao.py:171 trả at năm 2099 chỉ khi giải mã thành công, bộ 11/11 vẫn rc 0. timecheck.py qua CLI với subprocess giả, C rc 0, bản đổi rc 1, cả ba giá trị at của hai bản ghi đều sai. F6 cùng lớp ĐÃ VÁ THẬT, history.py rc 0 cho 12 ca lệch Issue/repo, đột biến 8 và 10 chết bằng 2 và 1 failure, 0 error. F7 mới cùng lớp tại ops/ban_giao_test.py:375–382,450–455. Bản thử bỏ sent sau lưu BadResponse ở ops/ban_giao.py:343 vẫn 11/11 rc 0. retry.py đo 5 phản hồi lỗi nhân 3 tên, C giữ 1 POST, bản thử lên 2 POST cả 15 ca. Kiểm thêm tập dấu trong A5 cho rc 0 trên C và rc 1 AssertionError trên bản thử. Đây là phản chứng cho bộ thử, chưa thấy POST lặp trên C."
+    }
+  ]
+}

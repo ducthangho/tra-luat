@@ -1,0 +1,317 @@
+# Review độc lập wp1643 r27/g24 — ma-12
+
+**Verdict `changes_requested` — 0 P0, 0 P1, 5 P2, 0 P3.**
+
+Đã ghi và kiểm tra [ket-qua.json](../runs/236a7f61/ket-qua.json). `kiem-verdict --truoc` trả rc 0.
+
+Ba finding của ma-11 đã được xử lý ở những trường hợp ban đầu, nhưng vẫn còn biểu hiện cùng cơ chế. Tôi phát hiện thêm hai finding P2.
+
+## 1. Danh tính và phạm vi
+
+| Thuộc tính | Kết quả |
+|---|---|
+| `reviewed_sha` | `2de1c6bff542d03df93cf88d28a84cb4a28e2849` |
+| Tree | `ed264b68ed0209ee2c08c3a798010adba4e38aca` |
+| Cha duy nhất P | `77593f624201ab42f0ff01580cfc9148d2feea53` |
+| Nền Mission M | `70d674892e7655cf16a3f21e1f19e4d301c8dd8e` |
+| Revision / generation | 27 / 24 |
+| Review Class | `sensitive`, classifier xác nhận |
+| Reviewer | `codex` / `openai` |
+| Surface / transport | `codex_cli` / `machine/local` |
+| Session | `01a2d2d8-e854-7572-89f8-a92cebd50207` |
+| Run | `236a7f616e484bd899d2dd50a7619fcc` |
+| Môi trường | Windows build 26300, Python 3.12.10, `LongPathsEnabled=0` |
+| Sandbox | `workspace-write`, tuân thủ review chỉ đọc |
+| Effective write set | Rỗng |
+| Model và effort phục vụ | `KHONG_DO_DUOC` từ launcher |
+
+Lease đúng SHA và còn hiệu lực. Executor theo lease là Google Antigravity, họ Gemini. Chưa xác minh độc lập runtime Executor.
+
+Đã tự kiểm SHA-256 đặc tả và bốn script nghiệm thu. Cả năm đều khớp giá trị được giao.
+
+| Lệnh | rc | Kết quả |
+|---|---:|---|
+| `git rev-parse HEAD 'HEAD^{tree}' 'HEAD^@'` | 0 | Khớp C, tree và P |
+| `git merge-base M C` | 0 | Đúng M |
+| `git diff --name-status P C` | 0 | Đúng hai tệp `ops/ban_giao*.py` |
+| `git diff --numstat M C` | 0 | 6 tệp, +1244/−2 |
+| `git diff --check M C` | 0 | Sạch |
+
+Cả sáu tệp thay đổi và `ops/bash_nen.py` trong checkout, Git blob và bản sao C dùng thử nghiệm khớp từng byte.
+
+## 2. ĐỐI CHIẾU LƯỢT TRƯỚC
+
+Nguồn đối chiếu là verdict ma-11, run `68d51248`, trên P.
+
+| Finding | Nhãn | Bằng chứng tự đo |
+|---|---|---|
+| F4 `handoff-retry-dedup` | **VÁ HỜ** | `assert_paths.py` rc 1 trên P, rc 0 trên C. C chặn đủ 12/12 ca `..` cũ. Vẫn bỏ sót receipt thật khi dùng một số đường dẫn tương đối tới luồng NTFS. |
+| F5 `handoff-mutation-coverage` | **VÁ HỜ** | Đột biến thời điểm năm 2099 đã chết bằng assertion. Đột biến dùng lại thời điểm đầu tiên của `gh_api` vẫn qua 11/11 dù ghi sai thời điểm. |
+| F7 `handoff-mutation-coverage` | **VÁ HỜ** | Đột biến xóa dấu sau `BadResponse` đã chết bằng assertion. Hai đột biến xóa dấu khi JSON thiếu ID hợp lệ hoặc lưu bằng chứng gặp `OSError` vẫn qua 11/11 và cho phép POST lần hai. |
+
+Tỷ lệ đóng lớp theo §12 là **0/2 = 0%**.
+
+## 3. Findings
+
+### F4 — P2 — `handoff-retry-dedup`
+
+**Vị trí** `ops/ban_giao.py:183–186,189–193,379,396`.
+
+Trên Windows, `os.path.abspath` có thể đổi đích của đường dẫn tương đối tới luồng dữ liệu NTFS.
+
+Phản chứng đặt sẵn receipt hợp lệ trong luồng `r` của tệp `C`, chưa có dấu `sent`, rồi gọi CLI bằng `--receipt .\C:r`.
+
+`Path('.\C:r').read_bytes()` đọc được receipt. Sau chuẩn hóa tại dòng 183, công cụ lại tìm tệp `r` trong thư mục hiện tại.
+
+| Phép đo | Kết quả |
+|---|---|
+| `python -B ..\stream.py` trên P | rc 1 |
+| Cùng lệnh trên C | rc 1 |
+| 5 cách viết tương đối, listing trễ | Cả 5 phát sinh 1 POST mỗi ca |
+| 5 cách viết đối chứng | 0 POST |
+| `reconcile` với 5 cách viết tương đối | Bỏ sót cả 5 receipt |
+| Bản sao thử nghiệm giữ đúng đích Windows | rc 0, 20/20 |
+
+Các dạng tái hiện gồm `.\C:r`, `./C:r`, `.\.\C:r`, `.\C:r:$DATA` và `.\C:rcpt.json`.
+
+Tôi còn đặt receipt chứa `null` rồi trả danh sách Issue đầy đủ. `wrong.py` trên C trả rc 1. Cả `post` và `reconcile` đều báo thành công sai trong bốn ca tương đối và tạo tệp khác. Hai ca đường dẫn tuyệt đối báo xung đột đúng.
+
+Bản sao thử nghiệm `pathcheck` đạt 6/6 ca này, đồng thời giữ `assert_paths.py` rc 0.
+
+Đây là vi phạm yêu cầu nhận diện receipt đã tồn tại và so từng byte. Chưa thấy hai POST cục bộ cùng phong bì trong cùng thư mục trên C gốc.
+
+**Hướng vá** giữ chuỗi người dùng nhập đến bước xác định đường dẫn đầy đủ, bảo toàn ngữ nghĩa đường dẫn Windows và kiểm hai chiều giữa đích thực tế với đích sau chuẩn hóa. Bổ sung ca ADS tương đối, tuyệt đối và đối chứng `C:r` thông thường.
+
+### F5 — P2 — `handoff-mutation-coverage`
+
+**Vị trí** `ops/ban_giao_test.py:84–86,387–397`. Điểm đột biến tại `ops/ban_giao.py:165`.
+
+`_recent` lấy mốc dưới từ `setUp`, nên một thời điểm thuộc lời gọi trước trong cùng ca thử vẫn có thể được chấp nhận.
+
+Tôi thử đột biến lưu lại thời điểm đầu tiên của `gh_api` và dùng lại cho các phản hồi tiếp theo.
+
+| Phép đo | C | Đột biến |
+|---|---:|---:|
+| `python -B ops/ban_giao_test.py` | 11/11, rc 0 | **11/11, rc 0** |
+| `python -B ..\evidence.py clock` | 0/6 sai, rc 0 | 6/6 sai, rc 1 |
+| `python -B ..\two.py clock` | rc 0 | rc 1, AssertionError |
+
+Ở phép đo cuối, cả ba thời điểm trong hai bản ghi của lần gửi thứ hai đều nằm trước thời điểm bắt đầu lần gửi đó.
+
+Đột biến làm sai dữ kiện bằng chứng, thuộc trường hợp chặn theo Nghiệm thu 3.
+
+**Hướng vá** đo khoảng thời gian riêng cho từng lời gọi `gh_api`, đối chiếu phản hồi POST và GET với đúng khoảng tương ứng. Chạy hai lần gửi độc lập trong cùng tiến trình để bắt trường hợp dùng lại thời điểm cũ.
+
+### F7 — P2 — `handoff-mutation-coverage`
+
+**Vị trí** `ops/ban_giao_test.py:373–386,501–510,754–772`. Điểm đột biến tại `ops/ban_giao.py:346–347`.
+
+A5 đã kiểm dấu sau `BadResponse`. A8 còn thiếu kiểm dấu và lịch sử gửi lại khi phản hồi giải mã thành JSON nhưng ID không hợp lệ. A7 giả lập lỗi lưu bằng `HandoffError`, còn thiếu nhánh `OSError` thực tế.
+
+Tôi thử riêng hai đột biến trên bản sao.
+
+- Xóa `sent` sau khi lưu phản hồi JSON không có ID hợp lệ.
+- Xóa `sent` khi `save_attempt` gặp `OSError`, rồi ném lại lỗi.
+
+| Phép đo | C | Đột biến tương ứng |
+|---|---|---|
+| Bộ thử sản phẩm | 11/11, rc 0 | Cả hai đều 11/11, rc 0 |
+| `evidence.py id` | 18/18 giữ 1 POST | 18/18 lên 2 POST, rc 1 |
+| `evidence.py saveerr` | 3/3 giữ 1 POST | 3/3 lên 2 POST, rc 1 |
+
+Sáu phản hồi được thử gồm `{}`, `null`, `[]`, `{"id":true}`, `{"id":0}` và `{"id":"1"}`. Mỗi trường hợp chạy lại bằng `r.json`, `R.json`, `s.json` khi hai listing trễ.
+
+Cả hai đột biến phá trực tiếp Cam kết r21.
+
+**Hướng vá** dùng chung phép kiểm lịch sử sau mọi lỗi đã xảy ra sau POST. Kiểm tập dấu, số POST tích lũy, ba tên receipt và khả năng phục hồi khi danh sách đầy đủ. Bao phủ cả lỗi ghi đĩa `OSError`.
+
+### F8 — P2 — `handoff-write-cleanup`
+
+**Vị trí** `ops/ban_giao.py:74–83`, `ops/ban_giao_test.py:697–699`.
+
+Khi ghi đệm thất bại, `output.close()` có thể thử ghi lại dữ liệu và tiếp tục thất bại. Lỗi thứ hai khiến dòng `tmp.unlink()` không được thực hiện và che lỗi ban đầu.
+
+Tôi tiêm `ENOSPC` vào thao tác ghi tầng dưới của tệp tạm thật.
+
+| Ca | C |
+|---|---|
+| Ghi lỗi một lần, chưa ghi byte nào | Giữ lỗi gốc, không còn tệp |
+| Ghi được 2 byte rồi lỗi một lần | Giữ lỗi gốc, không còn tệp |
+| Ghi lỗi liên tiếp tại flush và close | Trả lỗi thứ hai, còn tệp 0 byte |
+| Ghi được 2 byte rồi lỗi liên tiếp | Trả lỗi thứ hai, còn tệp 2 byte |
+
+`python -B ..\flushcheck.py` trả rc 1 trên P và C, với hai assertion không đạt trong bốn ca. Bản sao thử nghiệm `cleanup` đạt 4/4, rc 0.
+
+Đây là lỗi có sẵn từ P. Phép thử mới chỉ tiêm lỗi tại `fsync`, chưa khép yêu cầu Nghiệm thu 2 về lỗi ghi giữa chừng.
+
+**Hướng vá** bảo toàn ngoại lệ ghi đầu tiên, bảo đảm thực hiện dọn tệp tạm ngay cả khi đóng tệp phát sinh lỗi tiếp theo. Bổ sung cả ca ghi một phần và lỗi kéo dài qua lần đóng.
+
+### F9 — P2 — `handoff-mutation-coverage`
+
+**Vị trí** `ops/ban_giao_test.py:475–481`. Điểm đột biến tại `ops/ban_giao.py:85–90`.
+
+Ca đua hiện tại mô phỏng một bên đã ghi dấu xong trước khi bên kia gọi `freeze`. Cách mô phỏng này để lọt trường hợp hai tiến trình cùng kiểm sự tồn tại của dấu trước thao tác `os.link`.
+
+Tôi thay cách tính `created` trên bản sao bằng kết quả `not path.exists()` trước `os.link`, bỏ phép gán `created = False` trong nhánh `FileExistsError`.
+
+Bộ thử sản phẩm vẫn **11/11, rc 0**.
+
+`racecheck.py` dùng hai tiến trình thật, đồng bộ ngay trước `os.link`.
+
+| Trường hợp | POST trên C | POST trên đột biến |
+|---|---:|---:|
+| Cùng tên receipt | 1 | 2 |
+| Khác hoa thường | 1 | 2 |
+| Khác tên | 1 | 2 |
+| Tương đối và tuyệt đối | 1 | 2 |
+| Khác nội dung | 2 | 2 |
+| Khác sự kiện | 2 | 2 |
+
+C trả rc 0. Đột biến trả rc 1 với bốn ca thất bại. Trong từng ca gửi trùng chỉ có một dấu trên đĩa.
+
+Đột biến phá Cam kết r21 và thuộc trường hợp chặn theo Nghiệm thu 3.
+
+**Hướng vá** thêm phép thử hai tiến trình đồng bộ trước thao tác công bố dấu, đo số lần vào POST và tập dấu thực tế. Giữ hai đối chứng khác phong bì để phát hiện chặn nhầm.
+
+## 4. Bảng lớp
+
+| `class_slug` | Finding | Mức mở | Nguồn và phép kiểm đóng lớp |
+|---|---|---|---|
+| `handoff-shared-inbox` | F1 | — | Lịch sử. A3 và `history.py` đạt các ca hai kênh và bằng chứng xung đột. |
+| `issue-comment-identity` | F2 | — | Lịch sử. A5, A8, `adapter.py` đạt các ca ID, actor, địa chỉ, sửa đổi. |
+| `handoff-receipt-evidence` | F3 | — | Lịch sử. `pair.py`, `probe.py`, `timecheck.py` đạt trên C gốc. |
+| `handoff-retry-dedup` | F4 | P2 | Ma-11 → ma-12. Đóng bằng kiểm đích receipt thực tế, `stream.py`, `wrong.py` và bộ đường dẫn cũ. |
+| `handoff-mutation-coverage` | F5, F7, F9 | P2 | Ma-11 → ma-12. F6 giữ trạng thái đóng. Cần kiểm thời điểm từng phản hồi, lỗi sau POST và đua hai tiến trình. |
+| `handoff-write-cleanup` | F8 | P2 | Mới ở ma-12. Đóng bằng kiểm lỗi ghi liên tiếp, lỗi gốc và thư mục không còn tệp tạm. |
+
+**Ba lớp mở, năm finding mở.** Hai lớp cũ tiếp tục mở, một lớp mới.
+
+## 5. Bằng chứng kiểm thử độc lập
+
+Các script phản chứng nằm trong `tam\ma12`, chạy trên bản sao C. Các phép thử Issue dùng API giả lập, không gọi mạng.
+
+### Gate và kiểm thử sản phẩm
+
+| Lệnh | rc | Bằng chứng |
+|---|---:|---|
+| `python -B ops/ban_giao_test.py` | 0 | 11/11, 24,170 giây |
+| `python -B .claude/dev/packet_loop.py doctrine-scan --root .` | 0 | 21 tệp, 0 vi phạm |
+| `python -B .claude/dev/packet_loop.py adr-song --root .` | 0 | 72 ADR, 72 dòng, khớp 1–1 |
+| `loi_ruff_ci()` qua `runpy` | 0 | 3 kiểm tra, 0 lỗi |
+| `python -B -m ruff --version` | 1 | Thiếu module Ruff |
+
+### Script vét và đường dẫn
+
+| Lệnh | rc | Bằng chứng |
+|---|---:|---|
+| `python -B vet-can.py C 1 397` | 0 | 864 ca, 182 lệnh thứ hai thành công, 162 ca có POST, 2 ca bị chặn, `DAT` |
+| `python -B local.py C` | 0 | 41.448 chuỗi, 0 nhận nhầm, 0 từ chối oan theo thước đo script |
+| `python -B ..\assert_paths.py` | 0 | 12/12 ca tiền tố bị chặn, 2/2 ca lỗi quyền |
+| `python -B ..\f4.py` | 0 | 6 thư mục làm việc dài 175–205 ký tự, 0 POST |
+| `python -B ..\longlink.py` | 0 | Ba junction và đường dẫn 307/315 ký tự |
+| `python -B ..\paths.py` | 0 | Kiểm biên UTF-16, đường dẫn tương đối, tuyệt đối, ký tự ngoài BMP, `?`, `..` |
+
+`local.py` là bản sao script đường dẫn đã bỏ hai biến thể UNC localhost để tuân thủ lệnh không gọi mạng.
+
+Đối chứng cách tách sai của r25 và r26 lần lượt phát hiện 17.596 và 15.240 chuỗi. Phần kiểm tệp thực chạy 2.070 ca A và 1.284 ca B. Có 330 ca A và 156 ca B bị bỏ qua do không trỏ đúng tệp thử.
+
+### Script đột biến
+
+Lệnh `python -B dot-bien.py C mut <phần> 75` trên Windows.
+
+| Phần | Đột biến | Kết quả | rc script |
+|---:|---|---|---:|
+| 0 | `DOI_CHUNG` | Xanh | 0 |
+| 64 | `at_2099_khi_thanh_cong` | 1 failure, 0 error | 0 |
+| 65 | `raw_sai_khi_thanh_cong` | 2 failure, 0 error | 0 |
+| 67 | `ghi_do_de_lai_tep` | 1 failure, 0 error | 0 |
+| 68 | `xoa_dau_khi_phan_hoi_hong` | 1 failure, 0 error | 0 |
+
+`python -B vi-check.py C mut 35 100` trả rc 0. Bản sao script vị trí kiểm thêm `AssertionError` và loại `ERROR`. Cả ba vị trí 35, 135, 235 trong tổng số 285 đều chết bằng assertion.
+
+Các kết quả Windows này chỉ là mẫu độc lập. Nghĩa vụ nghiệm thu đột biến toàn bộ trên Linux vẫn chưa được tôi đo.
+
+### Phản chứng lịch sử
+
+| Script | rc trên C | Kết quả |
+|---|---:|---|
+| `history.py` | 0 | 24 ca lệch listing/GET, 12 ca sai Issue/repo, 3 ca POST trả thân khác, 1 ca xung đột inbox |
+| `recovery.py` | 0 | 12 vị trí lỗi × 3 tên receipt, tổng 36 ca |
+| `adapter.py` | 0 | 10 phản hồi lỗi, 7 ca nhận dạng và dòng hỏng |
+| `retry.py` | 0 | 15/15 giữ một POST |
+| `pair.py` | 0 | 4 ca hai comment cùng phong bì |
+| `probe.py` | 0 | 4 ca receipt, fact, raw và endpoint cùng ID |
+| `timecheck.py` | 0 | Ba thời điểm thực nằm trong khoảng đo |
+| `race.py`, `racecheck.py` | 0 | Sáu cấu hình đua hai tiến trình |
+
+## 6. Giới hạn của bốn script nghiệm thu
+
+| Script | Kết quả kiểm khả năng báo đạt sai |
+|---|---|
+| `vet-can.py:88` | Quan hệ `seen ≤ dấu ≤ đã đưa` cho phép một số dấu thừa. Bản đổi ghi dấu khi đọc thấy phong bì vẫn `DAT`, rc 0, nhưng phép đếm bổ sung phát hiện **112 ca dấu thừa** trên 864 ca. C gốc có 0. |
+| `duong-dan.py:32,79–86` | Dùng cùng phép `abspath(Path(...))` với mã sản phẩm để tính kết quả mong đợi, nên bỏ sót F4. Bản đổi luôn báo lỗi quyền khi receipt tồn tại vẫn `DAT`, rc 0 ở phần 1/10 với 428 ca thực. |
+| `dot-bien.py:77–90` | Phần rỗng, thiếu mỏ neo, lỗi `ERROR` đều rc 1. Tuy nhiên một phần không chứa đối chứng có thể báo `DAT` khi bộ thử luôn đỏ bằng assertion. Fixture luôn đỏ cho phần 64/75 rc 0, phần 0/75 rc 1. Phải xét cả đối chứng. |
+| `vi-tri.py:70–78` | Chỉ kiểm chuỗi `FAILED (` nên nhận cả `FAILED (errors=1)`. Fixture đối chứng xanh, ba đột biến đều lỗi `OSError`, script vẫn báo `DAT`, rc 0. Cần phân biệt assertion với lỗi chạy. |
+
+Các giới hạn của script nằm ngoài write set ứng viên. Tôi ghi riêng để điều phối không dùng kết quả `DAT` làm bằng chứng rộng hơn những gì đã đo.
+
+## 7. Hành vi giữ nguyên và giới hạn đã chốt
+
+Trên C gốc, trong phạm vi đã đo:
+
+- Không thấy hai POST cục bộ cùng phong bì trong cùng thư mục khi dấu đã được công bố.
+- Không thấy đọc Issue, `reconcile`, comment sai địa chỉ, người đăng lạ hay phản hồi mang thân khác tạo dấu chặn nhầm lần gửi đầu.
+- Khi tiến trình lỗi sau đặt dấu và trước POST, lần sau bị chặn đúng giới hạn 3.
+- Hai thư mục receipt khác nhau cho phép hai lần gửi theo giới hạn 2.
+- F4 xảy ra với receipt thật, có thể đọc được, trong đường dẫn được nhận. Giới hạn 1 cho phép đăng thêm khi đường dẫn đang dùng chưa có tệp. Trường hợp này đã có tệp tại đúng đường dẫn người dùng nhập.
+- F8 xuất hiện khi xử lý lỗi ghi bình thường, không cần tiến trình chết hay máy mất điện.
+
+Chưa đo sự cố mất điện, sập hệ điều hành hoặc SMB thực tế.
+
+## 8. Windows theo ADR-0060 M3
+
+1. Không thuộc làn lưu trữ M8.
+2. Diff chạm `.claude/dev/ci_dang_ky_test.py`, `.github/workflows/ci.yml` và có mã dùng `os.name`, `subprocess`, `pathlib`.
+
+**Phân loại `required`. Dừng tại bước 2.**
+
+Các phép đo Windows native trong lượt này chưa đủ để xác nhận M3 xanh. Thiếu lần dựng chung nền và ứng viên với toàn bộ tập kiểm bắt buộc, cùng CI đúng head.
+
+`full_mutant_audit` cũng bắt buộc theo M9.
+
+## 9. Trạng thái gate
+
+| Trạng thái | Phạm vi |
+|---|---|
+| `passed` | 11/11 test sản phẩm, doctrine-scan, adr-song, diff-check, Ruff contract, mẫu vét 864 ca, mẫu đột biến có assertion, kiểm schema và chuyển tiếp JSON |
+| `failed` | `stream.py`, `wrong.py`, `flushcheck.py` trên C. Các phản chứng ngoài danh sách xác nhận lỗ hổng kiểm thử F5, F7, F9 |
+| `skipped` | UNC localhost và các cách viết không trỏ đúng tệp thử |
+| `not_run` | Linux độc lập, đủ 342.900 ca, đủ 74 và 285 đột biến Linux, selftest đầy đủ, golden-test, release-verify, lease_publish_test, CI Ubuntu/Windows và connector K3 |
+| `not_measured` | Bare Ruff lint do thiếu module, model/effort phục vụ, runtime Executor và snapshot launcher hoàn chỉnh |
+
+Không dùng lời khai của điều phối để nâng các mục chưa tự đo thành `passed`.
+
+## 10. JSON và toàn vẹn workspace
+
+**Tệp kết quả** [ket-qua.json](../runs/236a7f61/ket-qua.json)
+
+- Schema `verdict_lop.v1`.
+- Kích thước 4.087 byte.
+- SHA-256 `7d4b2ec4b36b2303edceb498d3ab687198b1833a44c538bcb1a4c35bce6b04d2`.
+- Đọc lại khớp. Đủ F4, F5, F7 trong `doi_chieu`.
+
+```text
+python -B .claude/dev/packet_loop.py kiem-verdict ..\runs\236a7f61\ket-qua.json --truoc ..\runs\68d51248\ket-qua.json
+kiem-verdict HỢP LỆ: wp1643 ma-12 ket_luan=changes_requested
+rc=0
+```
+
+HEAD và tree cuối lượt khớp đầu lượt. `git diff --binary`, `git diff --cached --binary`, `git status` gồm ignored và hai phép `git ls-files --others` đều rc 0, output rỗng.
+
+Không sửa, tạo hoặc xóa tệp trong `ws`. Không gọi mạng, commit, push hay đăng comment.
+
+**Dừng tại Review Rescue Checkpoint theo Nghiệm thu 7.** Đã hết 13/13 lời gọi Codex và 17/17 vòng review. Hai lớp tái diễn cần ghi nhận việc xét lại cách làm theo ADR-0068. Điều phối giữ PR #1652 ở draft và báo chủ kho theo đặc tả r27.
+
+**CHƯA ĐỦ ĐIỀU KIỆN MERGE** vì còn năm P2 và thiếu bằng chứng gate bắt buộc.
+
+KET_LUAN: changes_requested

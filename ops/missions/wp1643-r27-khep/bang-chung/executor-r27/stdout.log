@@ -1,0 +1,19 @@
+Đã áp dụng trọn bộ 5 đoạn diff vào [ban_giao.py](file:///C:/Users/ThangHD/tl-work/wp1643-r21-015Gtxr/n24/ops/ban_giao.py) (+0 dòng ròng) và [ban_giao_test.py](file:///C:/Users/ThangHD/tl-work/wp1643-r21-015Gtxr/n24/ops/ban_giao_test.py) (+32 dòng ròng, trong trần 43 dòng):
+
+### Các đoạn đã áp dụng
+1. [ban_giao.py](file:///C:/Users/ThangHD/tl-work/wp1643-r21-015Gtxr/n24/ops/ban_giao.py#L181-L186): cập nhật `receipt_path` kiểm tra `'..' not in re.split(r'[/\\:]' if os.name == 'nt' else '/', str(path))`.
+2. [ban_giao_test.py](file:///C:/Users/ThangHD/tl-work/wp1643-r21-015Gtxr/n24/ops/ban_giao_test.py#L383-L397): thêm kiểm tra giữ claim và không POST lại sau phản hồi hỏng (`r.json`, `R.json`, `s.json`), cùng ca gửi thành công qua `gh_api` thật (chỉ thay `subprocess.run`).
+3. [ban_giao_test.py](file:///C:/Users/ThangHD/tl-work/wp1643-r21-015Gtxr/n24/ops/ban_giao_test.py#L482-L491): thêm kiểm tra giữ claim khi đọc lại trên trang hai có dòng thường hoặc phong bì lỗi sau POST.
+4. [ban_giao_test.py](file:///C:/Users/ThangHD/tl-work/wp1643-r21-015Gtxr/n24/ops/ban_giao_test.py#L697-L699): thêm kiểm tra `freeze` gặp `OSError` khi `os.fsync` không để lại tệp tạm hay tệp đích.
+5. [ban_giao_test.py](file:///C:/Users/ThangHD/tl-work/wp1643-r21-015Gtxr/n24/ops/ban_giao_test.py#L785-L796): đổi `kept` thành tên chứa `a..` và thêm các ca từ chối `..` đặc thù Windows (`C:..\r`, `.\C:../r`, `\\.\..\...`, `//./../...`, `\\..\share\r`, `\\host\..\r`).
+
+Không có đoạn nào bị bỏ qua.
+
+### Nghi ngờ / điểm cần lưu ý về thiết kế `receipt_path`
+Một số cách viết đường dẫn `--receipt` trên Windows vẫn vượt qua `receipt_path` nhưng có thể khiến receipt có thật bị coi là vắng (`FileNotFoundError`) hoặc trỏ lệch:
+- **Namespace thiết bị `\\.\`** (ví dụ `\\.\C:\dir\r.json.` hoặc `\\.\GLOBALROOT\...`): không chứa `?` hay `..` và có thể ≤ 150 ký tự UTF-16, nhưng Win32 không chuẩn hóa dấu chấm/khoảng trắng cuối trên `\\.\`, nên có thể báo vắng dù `C:\dir\r.json` tồn tại.
+- **NTFS Alternate Data Stream (`r.json:stream`)**: `:` chỉ dùng để tách kiểm tra `..`, nên đường dẫn có `:stream` hợp lệ vẫn qua kiểm tra và đọc luồng phụ thay vì nội dung chính của `r.json` (báo vắng nếu luồng phụ chưa tồn tại).
+- **Symlink / NTFS junction / ổ `subst` trỏ tới đường dẫn thực dài**: `os.path.abspath` không giải liên kết; một đường dẫn ngắn (≤ 150 ký tự) đi qua symlink/junction trỏ sang đích vượt `MAX_PATH` trên Windows vẫn có thể bị báo vắng hoặc lỗi khi đọc/tạo `*.delivery/sent`.
+- **Dấu đại diện `*` hoặc tên thiết bị đặt trước (`CON`, `NUL`, ...)**: không chứa `?`/`..` nên không bị chặn sớm tại `receipt_path`, dù `read_receipt` trên một số tên bất thường có thể cho lỗi hệ thống thay vì `invalid --receipt`.
+
+*(Phiên này không có quyền terminal nên không chạy kiểm thử.)*

@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2b"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-02T09:15:46Z"
+sha: "285350d6f0489436307793986e024f686fdeb84c"
+spec_sha256: "4d25f7cdb34dba3f99ffcce1e2b89f851516bccdde79f979391e3cde1dc5802e"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/blob/53c3d66ea8bd067c28043f549f0c6a067ebfa88c/ops/specs/wp2244-p2b/review/ma-1/VERDICT.md"}]
+phep_do:
+  - {"lenh": "python3 -B ops/don_rac_test.py --mot-ca r2244k_lich_chay_ban_trong_kho, trên Python 3.13 và 3.11; ma-tran-r2.py; db96.py ^r2244_lich", "rc": 0, "ket_qua": "lop=pham-vi-chot-giu-thu-muc loai=ma luot=1 — cùng ngoại lệ ấy so tên theo văn hoá của máy và chỉ áp cho thư mục con; quyết: bỏ ngoại lệ thay vì sửa phép so, không còn chỗ nào của lịch tự phân loại tên phần sót. Ca mới đỏ với script r1 (mã 3), xanh với r2 trên hai Python; 35/35 script giả đỏ; 11/11 đột biến bị giết"}
+hoan_tac: "quay về đặc tả r1"

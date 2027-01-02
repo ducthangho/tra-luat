@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2h"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "2027-01-02T05:09:25Z"
+sha: "c34cb49314cba104a2bd90212171c2e261cb4c21"
+spec_sha256: "4166ae9547c895504e9b28c3f5bfbee4c24b89acf6ebd69039f848ab737516c1"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/blob/2ccff7f7e5a3d21572d09b183b5b75b1e51499c8/ops/specs/wp2244-p2h/review/ma-1/VERDICT.md"}]
+phep_do:
+  - {"lenh": "10 ca trên hai Python, hai script giả đưa index của ứng viên được giữ về HEAD, ma-tran-r2.py", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=ma luot=1 — gốc là ảnh cây dùng chung bỏ hẳn index của chính ứng viên, nên mỗi ca phải tự nhớ so riêng, và không mẫu P0, P1 nào có bản chỉ còn trong index; quyết: ảnh cây gồm mọi mục và cờ của index, dùng chung cho mọi ca, ba mẫu có thêm bản chỉ còn trong index, và vế (4) của ranh giới nghiệm thu dựa vào A1, A2 đã khai. Trước: 3/3 lượt chạy lọt; sau: 0/3. Ca thật 20/20, script giả 243/243 đỏ, đột biến r2244_ 43/43"}
+hoan_tac: "quay về đặc tả r1"

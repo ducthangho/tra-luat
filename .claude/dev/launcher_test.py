@@ -10914,7 +10914,7 @@ def r2175_stop_mo_coi():
                     rcg, outg = _r2175_stop(m, rr, sid)
                 sg = json.loads(fg.read_text(encoding="utf-8"))
                 bang(rcg == mong_rc and sg["trang_thai"] == "mo_coi" and sg["giet_tron_ven"] is False
-                     and sg["ly_do_dung"] == "launcher mat truoc khi chot so; " + ket.mo_ta
+                     and sg["ly_do_dung"] == "launcher mat truoc khi chot so; nhip cuoi khong_co; " + ket.mo_ta
                      and sg["ly_do_dung"] in outg, f"stop gia {sid}: rc={rcg} {sg}")
     finally:
         for p in song_con:
@@ -11031,6 +11031,251 @@ R2175_DOT_BIEN = [
         ("a4_xoa_launcher_pid", ('        ban_ghi["ly_do_dung"] = so_moi.get("ly_do_dung") or ban_ghi.get("ly_do_dung")', '        ban_ghi["ly_do_dung"] = so_moi.get("ly_do_dung") or ban_ghi.get("ly_do_dung")\n        ban_ghi.pop("launcher_pid", None)'), "r2175_giu_mo_coi_cuoi"),
         ("a4_b2_xoa_launcher", ('                so.update(trang_thai="bi_ngat", ma_thoat=130, ket_thuc_utc=_bay_gio().isoformat())', '                so.update(trang_thai="bi_ngat", ma_thoat=130, ket_thuc_utc=_bay_gio().isoformat())\n                so.pop("launcher_pid", None)'), "r2175_giu_mo_coi_cuoi"),
     )],
+]
+
+
+# === wp2178 r3 (E2b): nhịp sống, nhip_cuoi_utc, mốc nhịp trong stop mo_coi ===
+_R2178_MAU_BYTE = re.compile(rb"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\n$")
+
+
+def _r2178_run_nhip(m, repo: Path, rr: Path, giay_con: float, *them, boc_ghi=None, boc_mo=None):
+    goc_ghi, goc_mo, goc_gn = m._ghi_tep_0600, m._mo_thu_muc_luot, m._ghi_nhip
+    goc_mk, goc_md = m.Path.mkdir, m.os.makedirs
+    nhip_goi, anh_so, mk_trong_nhip, dang_nhip, dem_gn = [], [], [], [False], [0]
+    def _so_path():
+        ds = [d / "run.json" for d in rr.iterdir() if (d / "run.json").is_file()] if rr.is_dir() else []
+        return ds[0] if len(ds) == 1 else None
+    def _chup_so():
+        p = _so_path()
+        return (p.read_bytes(), p.stat().st_mtime_ns) if p is not None else None
+    def _gn(*a, **kw):
+        dem_gn[0] += 1; dang_nhip[0] = True
+        try: return goc_gn(*a, **kw)
+        finally: dang_nhip[0] = False
+    def _ghi(duong, data, dfd=None):
+        if Path(duong).name == "nhip":
+            anh_truoc = _chup_so()
+            nhip_goi.append((data, dfd, anh_truoc))
+            if boc_ghi is not None:
+                boc_ghi(len(nhip_goi), duong, data, dfd)
+            kq = goc_ghi(duong, data, dfd)
+            anh_so.append((anh_truoc, _chup_so()))
+            return kq
+        return goc_ghi(duong, data, dfd)
+    def _mk(*a, **kw):
+        if dang_nhip[0]: mk_trong_nhip.append(("mkdir", a))
+        return goc_mk(*a, **kw)
+    def _md(*a, **kw):
+        if dang_nhip[0]: mk_trong_nhip.append(("makedirs", a))
+        return goc_md(*a, **kw)
+    with mock.patch.object(m, "CHU_KY_NHIP_GIAY", 0.2), \
+         mock.patch.object(m, "_ghi_nhip", _gn), \
+         mock.patch.object(m, "_ghi_tep_0600", _ghi), \
+         mock.patch.object(m, "_mo_thu_muc_luot", boc_mo or goc_mo), \
+         mock.patch.object(m.Path, "mkdir", _mk), \
+         mock.patch.object(m.os, "makedirs", _md):
+        rc, so, tm = _r1252_run(repo, rr, f"import time; time.sleep({giay_con})", *them, m=m, chup=False)
+    return rc, so, tm, nhip_goi, anh_so, mk_trong_nhip, dem_gn[0]
+
+
+@ca
+def r2178_nhip_song():
+    if LA_WINDOWS:
+        return "bo qua tren Windows (A1 chay tren POSIX)"
+    m = _tai_launcher_thu()
+    bang(type(m.CHU_KY_NHIP_GIAY) is int and 0 < m.CHU_KY_NHIP_GIAY <= 30,
+         f"CHU_KY_NHIP_GIAY mac dinh sai: {m.CHU_KY_NHIP_GIAY!r}")
+    with San() as s:
+        repo = _r1252_kho(s)
+        rc, so, tm, goi, anh_so, mk_n, _ = _r2178_run_nhip(m, repo, s / "r1", 1.2)
+        bang(rc == 0 and so["trang_thai"] == "xong", f"r1 hong: rc={rc} tt={so.get('trang_thai')}")
+        bang(type(so.get("nhip_loi")) is int and so["nhip_loi"] == 0, f"nhip_loi sai: {so.get('nhip_loi')!r}")
+        bang(len(goi) >= 3, f"can it nhat 3 lan ghi nhip, duoc {len(goi)}")
+        fds = [x[1] for x in goi]
+        for data, dfd, _ in goi:
+            bang(isinstance(data, bytes) and len(data) == 21 and bool(_R2178_MAU_BYTE.match(data)), f"byte nhip sai: {data!r}")
+            bang(dfd is not None, "dfd cua nhip phai khac None tren POSIX")
+        bang(len(set(int(f) for f in fds)) == 1, f"dfd khong co dinh: {fds}")
+        bang((tm / "nhip").read_bytes() == goi[-1][0], "tep nhip tren dia lech lan ghi cuoi")
+        sau_2, truoc_3 = anh_so[1][1], anh_so[2][0]
+        bang(sau_2 is not None and sau_2 == truoc_3, "run.json bi ghi/doi giua lan ghi nhip 2 va 3")
+        bang(not mk_n, f"_ghi_nhip da goi mkdir/makedirs: {mk_n}")
+        try:
+            os.fstat(int(fds[0]))
+            bang(False, f"fd nhip {int(fds[0])} chua dong sau khi lenh_run tra ve")
+        except OSError as e:
+            bang(e.errno == errno.EBADF, f"loi fstat khac EBADF: {e}")
+        so_lan = len(goi)
+        time.sleep(0.6)
+        bang(len(goi) == so_lan, f"co ghi nhip sau khi lenh_run da tra ve: {so_lan} -> {len(goi)}")
+
+        def _nem_os(*_a): raise OSError("ghi nhip hong gia")
+        rc2, so2, _, goi2, _, _, dem2 = _r2178_run_nhip(m, repo, s / "r2", 0.7, boc_ghi=_nem_os)
+        bang(rc2 == 0 and so2["trang_thai"] == "xong" and type(so2.get("nhip_loi")) is int
+             and len(goi2) == dem2 and dem2 >= 2 and so2["nhip_loi"] == dem2,
+             f"OSError ghi nhip sai: rc={rc2} tt={so2.get('trang_thai')} loi={so2.get('nhip_loi')} dem={dem2} goi={len(goi2)}")
+
+        def _nem_mo(*_a): raise OSError("mo thu muc loi gia")
+        rc3, so3, tm3, goi3, _, _, dem3 = _r2178_run_nhip(m, repo, s / "r3", 0.7, boc_mo=_nem_mo)
+        bang(rc3 == 0 and so3["trang_thai"] == "xong" and not goi3 and not (tm3 / "nhip").exists()
+             and type(so3.get("nhip_loi")) is int and dem3 >= 2 and so3["nhip_loi"] == dem3,
+             f"OSError mo dfd sai: rc={rc3} tt={so3.get('trang_thai')} goi={len(goi3)} loi={so3.get('nhip_loi')} dem={dem3}")
+
+        for lan_ngat in (1, 2):
+            def _nem_ngat(n, *_a, dich=lan_ngat):
+                if n == dich: raise KeyboardInterrupt()
+            rc4, so4, _, _, _, _, _ = _r2178_run_nhip(m, repo, s / f"r_ngat_{lan_ngat}", 0.7, boc_ghi=_nem_ngat)
+            bang(rc4 == 130 and so4["trang_thai"] == "bi_ngat" and type(so4.get("nhip_loi")) is int
+                 and "stdout_sha256" in so4,
+                 f"ngat lan {lan_ngat} sai: rc={rc4} tt={so4.get('trang_thai')} loi={so4.get('nhip_loi')} sha={'stdout_sha256' in so4}")
+
+        han_1s = (datetime.now(timezone.utc) + timedelta(seconds=1)).isoformat()
+        rc5, so5, _, goi5, _, _, _ = _r2178_run_nhip(m, repo, s / "r5", 10, "--deadline-utc", han_1s)
+        bang(rc5 == m.MA_QUA_HAN and so5["trang_thai"] == "qua_han" and len(goi5) >= 3
+             and type(so5.get("nhip_loi")) is int and so5["nhip_loi"] == 0,
+             f"qua han 1s sai: rc={rc5} tt={so5.get('trang_thai')} goi={len(goi5)} loi={so5.get('nhip_loi')}")
+
+        han_cu = (datetime.now(timezone.utc) + timedelta(seconds=2)).isoformat()
+        goc_ph = m._phong
+        def _ph_tre(*a, **kw):
+            p = goc_ph(*a, **kw); time.sleep(2.2); return p
+        with mock.patch.object(m, "_phong", _ph_tre):
+            rc6, so6, _, goi6, _, _, _ = _r2178_run_nhip(m, repo, s / "r6", 10, "--deadline-utc", han_cu)
+        bang(rc6 == m.MA_QUA_HAN and so6["trang_thai"] == "qua_han" and len(goi6) == 1,
+             f"han da qua truoc vong sai: rc={rc6} tt={so6.get('trang_thai')} goi={len(goi6)}")
+
+
+@ca
+def r2178_nhip_cuoi_utc():
+    m = _tai_launcher_thu()
+    hop_le = "2026-12-30T09:00:00Z"
+    bang_ca = (
+        ("lf", b"2026-12-30T09:00:00Z\n", hop_le),
+        ("crlf", b"2026-12-30T09:00:00Z\r\n", hop_le),
+        ("khong_nl", b"2026-12-30T09:00:00Z", hop_le),
+        ("thieu", None, None),
+        ("rong", b"", None),
+        ("abc", b"abc", None),
+        ("ngay_sai", b"2026-99-99T99:99:99Z", None),
+        ("hai_nl", b"2026-12-30T09:00:00Z\n\n", None),
+        ("duoi_x", b"2026-12-30T09:00:00Zx", None),
+        ("phi_ascii", b"\xff\xfe", None),
+    )
+    def _doc_an_toan(tm):
+        try: return m._doc_nhip(tm)
+        except OSError as e: bang(False, f"_doc_nhip nem {type(e).__name__}: {e}")
+    with San() as s:
+        rr = s / "runs"
+        for ten, data, mong in bang_ca:
+            tm = rr / ten; tm.mkdir(parents=True, exist_ok=True)
+            if data is not None: (tm / "nhip").write_bytes(data)
+            kq = _doc_an_toan(tm)
+            bang(kq == mong, f"doc_nhip {ten}: duoc {kq!r} mong {mong!r}")
+        tm_to = rr / "to"; tm_to.mkdir(); (tm_to / "nhip").write_bytes(b"a" * (1024 * 1024))
+        da_doc, goc_read = [], m.os.read
+        def _rd(fd, n):
+            b = goc_read(fd, n); da_doc.append(len(b)); return b
+        with mock.patch.object(m.os, "read", _rd):
+            bang(_doc_an_toan(tm_to) is None, "1MB phai None")
+        bang(sum(da_doc) <= 64, f"doc qua 64 byte: {sum(da_doc)}")
+        tm_dir = rr / "dir"; tm_dir.mkdir(); (tm_dir / "nhip").mkdir()
+        bang(_doc_an_toan(tm_dir) is None, "nhip la thu muc phai None")
+        tm_pe = rr / "perm"; tm_pe.mkdir(); (tm_pe / "nhip").write_bytes(b"2026-12-30T09:00:00Z\n")
+        with mock.patch.object(m.os, "open", side_effect=PermissionError("cam")):
+            bang(_doc_an_toan(tm_pe) is None, "PermissionError phai None")
+        if not LA_WINDOWS:
+            dich = s / "nhip_dich.txt"; dich.write_bytes(b"2026-12-30T09:00:00Z\n")
+            tm_sym = rr / "sym"; tm_sym.mkdir(); (tm_sym / "nhip").symlink_to(dich)
+            bang(_doc_an_toan(tm_sym) is None, "symlink phai None")
+            tm_fifo = rr / "fifo"; tm_fifo.mkdir(); os.mkfifo(tm_fifo / "nhip")
+            ma_f = (f"import importlib.util, pathlib\n"
+                    f"sp = importlib.util.spec_from_file_location('ln_f', {str(LAUNCHER_DANG_DUNG)!r})\n"
+                    f"md = importlib.util.module_from_spec(sp); sp.loader.exec_module(md)\n"
+                    f"raise SystemExit(0 if md._doc_nhip(pathlib.Path({str(tm_fifo)!r})) is None else 1)\n")
+            try:
+                pr = subprocess.run([PY, "-c", ma_f], timeout=5, capture_output=True, text=True)
+                bang(pr.returncode == 0, f"FIFO sai: rc={pr.returncode} err={pr.stderr}")
+            except subprocess.TimeoutExpired:
+                bang(False, "doc FIFO bi treo qua 5s")
+        rr2 = s / "st"
+        _r2175_ghi_so(rr2, "c0000001"); (rr2 / "c0000001" / "nhip").write_bytes(b"2026-12-30T09:00:00Z\n")
+        _r2175_ghi_so(rr2, "c0000002")
+        so_x = json.loads(_r2175_ghi_so(rr2, "c0000003", trang_thai="xong", ma_thoat=0).read_text(encoding="utf-8"))
+        (rr2 / "c0000003" / "nhip").write_bytes(b"2026-12-30T09:00:00Z\n")
+        anh = _r2175_anh(rr2)
+        rc, ds = _r2175_status(m, rr2)
+        theo_id = {x["short_id"]: x for x in ds}
+        bang(rc == 0 and theo_id["c0000001"].get("nhip_cuoi_utc") == hop_le, f"ds c1 sai: {theo_id}")
+        bang("nhip_cuoi_utc" in theo_id["c0000002"] and theo_id["c0000002"]["nhip_cuoi_utc"] is None, f"ds c2 sai: {theo_id}")
+        bang("nhip_cuoi_utc" not in theo_id["c0000003"], f"ds xong co nhip_cuoi_utc: {theo_id}")
+        bang(_r2175_status(m, rr2, "c0000001")[1].get("nhip_cuoi_utc") == hop_le, "id c1 sai")
+        rc2, d2 = _r2175_status(m, rr2, "c0000002")
+        bang(rc2 == 0 and "nhip_cuoi_utc" in d2 and d2["nhip_cuoi_utc"] is None, f"id c2 sai: {d2}")
+        rc3, d3 = _r2175_status(m, rr2, "c0000003")
+        bang(rc3 == 0 and "nhip_cuoi_utc" not in d3 and d3 == so_x, f"id xong bi doi: {d3}")
+        bang(_r2175_anh(rr2) == anh, "status da sua/them/xoa tep trong run_root")
+
+
+@ca
+def r2178_stop_mo_coi_nhip():
+    if platform.system() != "Linux":
+        return "bo qua: chi do tren Linux"
+    m = _tai_launcher_thu()
+    may, con = platform.node(), []
+    try:
+        dpid, dkhoa = _r2175_con_da_chet(m)
+        lk_chet = {"launcher_pid": dpid, "launcher_khoa_danh_tinh": dkhoa, "launcher_may": may}
+        with San() as s:
+            rr = s / "runs"
+            for sid, data, mong_x in (("d0000001", b"2026-12-30T09:00:00Z\n", "2026-12-30T09:00:00Z"),
+                                      ("d0000002", None, "khong_co")):
+                p = subprocess.Popen([PY, "-c", "import time; time.sleep(120)"], start_new_session=True)
+                con.append(p)
+                k = m._khoa_danh_tinh(p.pid)
+                bang(isinstance(k, str) and bool(k), "khong doc duoc khoa con")
+                f = _r2175_ghi_so(rr, sid, pid=p.pid, khoa_danh_tinh=k, **lk_chet)
+                if data is not None: (rr / sid / "nhip").write_bytes(data)
+                rc, out = _r2175_stop(m, rr, sid)
+                so = json.loads(f.read_text(encoding="utf-8"))
+                tien = f"launcher mat truoc khi chot so; nhip cuoi {mong_x}; "
+                bang(rc == 0 and so["trang_thai"] == "mo_coi" and so["ly_do_dung"].startswith(tien)
+                     and bool(so["ly_do_dung"][len(tien):]) and so["ly_do_dung"] in out,
+                     f"stop mo_coi {sid} sai: rc={rc} {so}")
+                p.wait(timeout=10)
+    finally:
+        for p in con:
+            if p.poll() is None: p.kill()
+            p.wait(timeout=10)
+
+
+_R2178_GHI = '        _ghi_tep_0600(thu_muc / "nhip", du_lieu, dfd_nhip)'
+_R2178_CHO = '            cho = CHU_KY_NHIP_GIAY if con_lai is None else min(CHU_KY_NHIP_GIAY, max(0.0, con_lai))'
+_R2178_ST_ID = '        if so.get("trang_thai") == "dang_chay":\n            so = {**so, "nhip_cuoi_utc": _doc_nhip(thu_muc)}'
+_R2178_LY_CHEN = '            ly_do = ly_do.replace(tien_to, f"{tien_to}nhip cuoi {nhip}; ", 1)'
+R2178_DOT_BIEN = [
+    *[("r2178_a1_" + k, cap, ["r2178_nhip_song"], ("posix", "ca A1 chay tren POSIX")) for k, cap in (
+        ("ghi_nhip_vao_run_json", (_R2178_GHI, '        _ghi_so(thu_muc, ban_ghi)\n' + _R2178_GHI)),
+        ("bo_vong_lap", (_R2178_CHO, '            cho = None if con_lai is None else max(0.0, con_lai)')),
+        ("mkdir_trong_ghi_nhip", ('    du_lieu = (_bay_gio().strftime("%Y-%m-%dT%H:%M:%SZ") + "\\n").encode("ascii")', '    thu_muc.mkdir(parents=True, exist_ok=True)\n    du_lieu = (_bay_gio().strftime("%Y-%m-%dT%H:%M:%SZ") + "\\n").encode("ascii")')),
+        ("khong_tang_nhip_loi", ('    except OSError:\n        ban_ghi["nhip_loi"] += 1', '    except OSError:\n        pass')),
+        ("write_bytes_thay_0600", (_R2178_GHI, '        (thu_muc / "nhip").write_bytes(du_lieu)')),
+        ("moi_timeout_la_qua_han", ('                if han is not None and (han - _bay_gio()).total_seconds() <= 0:', '                if True:')),
+        ("chu_ky_60", ('CHU_KY_NHIP_GIAY = 15', 'CHU_KY_NHIP_GIAY = 60')),
+        ("ghi_dau_truoc_try", ('    try:\n        ban_ghi["nhip_loi"] = 0\n        _ghi_nhip(thu_muc, ban_ghi, dfd_nhip)', '    ban_ghi["nhip_loi"] = 0\n    _ghi_nhip(thu_muc, ban_ghi, dfd_nhip)\n    try:')),
+        ("truyen_none_dfd_nhip", (_R2178_GHI, '        _ghi_tep_0600(thu_muc / "nhip", du_lieu, None)')),
+        ("none_dfd_write_bytes", ('    if _CO_DIR_FD and dfd_nhip is None:\n        ban_ghi["nhip_loi"] += 1\n        return', '    if _CO_DIR_FD and dfd_nhip is None:\n        (thu_muc / "nhip").write_bytes(b"2026-12-30T09:00:00Z\\n")\n        return')),
+    )],
+    *[("r2178_a2_" + k, cap, ["r2178_nhip_cuoi_utc"], *([("posix", "FIFO/symlink chi do tren POSIX")] if k in ("bo_o_nonblock", "bo_o_nofollow") else [])) for k, cap in (
+        ("tra_nguyen_noi_dung", ('        datetime.strptime(moc, "%Y-%m-%dT%H:%M:%SZ")\n    except ValueError:\n        return None\n    return moc', '        datetime.strptime(moc, "%Y-%m-%dT%H:%M:%SZ")\n    except ValueError:\n        return None\n    return noi_dung')),
+        ("giu_xuong_dong", ('    moc = khop.group(1)', '    moc = khop.group(0)')),
+        ("them_khoa_luot_xong", (_R2178_ST_ID, '        so = {**so, "nhip_cuoi_utc": _doc_nhip(thu_muc)}')),
+        ("oserror_nem_ra", ('    except (OSError, UnicodeDecodeError):', '    except UnicodeDecodeError:')),
+        ("bo_crlf", (r'r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(\r?\n)?"', r'r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(\n)?"')),
+        ("bo_kiem_ngay_gio", ('        datetime.strptime(moc, "%Y-%m-%dT%H:%M:%SZ")', '        pass')),
+        ("bo_o_nonblock", ('        co |= getattr(os, "O_NONBLOCK", 0)', '        pass')),
+        ("bo_o_nofollow", ('        co |= getattr(os, "O_NOFOLLOW", 0)', '        pass')),
+    )],
+    ("r2178_a3_bo_nhip_cuoi", (_R2178_LY_CHEN, '            pass'), ["r2178_stop_mo_coi_nhip"], ("posix", "chi do tren Linux")),
 ]
 
 
@@ -20678,8 +20923,8 @@ DOT_BIEN = [
     # Giao thuc giet bang CHUOI la nguyen nhan goc cua loi 124-khi-chau-con-song.
     # Dot bien nay dung lai dung no: coi "me chet" la du, bo qua ca_cay.
     ("124_khi_chau_con_song",
-     ('                ma = MA_QUA_HAN if ket_giet.tron_ven else MA_GIET_HUT',
-      '                ma = MA_QUA_HAN if ket_giet.me_da_chet else MA_GIET_HUT'),
+     ('                    ma = MA_QUA_HAN if ket_giet.tron_ven else MA_GIET_HUT',
+      '                    ma = MA_QUA_HAN if ket_giet.me_da_chet else MA_GIET_HUT'),
      ["t62_qua_han_ma_khong_giet_het_cay_phai_tra_125"],
      ("posix", "KHONG DUNG DUOC tren ca hai nen, va da DO chu khong doan: t62 nay dung "
                "fixture MO COI - ca kho nhat dung duoc - the ma Job Object van giet duoc "
@@ -21677,6 +21922,7 @@ DOT_BIEN = [
     *R1885_DOT_BIEN,   # wp1885 §3.2: K8–K9c trên chốt F19 trôi profile
     *R2186_DOT_BIEN,   # wp2186 r2: 47 đột biến trình xử lý tín hiệu POSIX
     *R2175_DOT_BIEN,   # wp2175 r3: 54 đột biến danh tính launcher / mo_coi
+    *R2178_DOT_BIEN,   # wp2178 r3: 19 đột biến nhịp sống / nhip_cuoi_utc / stop mo_coi
 ]
 
 

@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2i"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "@LUC"
+sha: "28195374af5b0cf9af0099653752b9b200298800"
+spec_sha256: "5e1aa83ae1d3499b0112ac6d8b2ceec56a1fe113dd249abff7f1b5889b0aa84b"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/blob/bc21b3479ad9923ae6f61c25f2b279718cd43420/ops/specs/wp2244-p2i/review/ma-1/VERDICT.md"}]
+phep_do:
+  - {"lenh": "ops/specs/wp2244-p2i/doi-chung-m-t.sh", "rc": 0, "ket_qua": "lop=thu-lai-lam-mat-du-lieu-cuc-bo loai=ma luot=1 — gốc là đặc tả miễn từng kết cục của việc thử lại (lúc tải được) nên luôn sót một kết cục khác (hỏng cả ba mà reset đã ghi dở); quyết: định nghĩa việc thử lại bằng một phép tương đương duy nhất, một lượt T bằng chạy M liền nhau tối đa ba lượt, không thêm mã. doi-chung-m-t.sh: hai cây cong-cu giống nhau, cùng mã 1, Python không chạy"}
+hoan_tac: "quay về đặc tả r1"

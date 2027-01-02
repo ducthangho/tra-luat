@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2i"
+revision: 1
+loai: "xet_lai_cach_lam"
+luc: "@LUC"
+sha: "28195374af5b0cf9af0099653752b9b200298800"
+spec_sha256: "5e1aa83ae1d3499b0112ac6d8b2ceec56a1fe113dd249abff7f1b5889b0aa84b"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/blob/bc21b3479ad9923ae6f61c25f2b279718cd43420/ops/specs/wp2244-p2i/review/ma-1/VERDICT.md"}]
+phep_do:
+  - {"lenh": "ca r2244k trên Python 3.13 và 3.11; db96.py ^r2244_lich; ma-tran-r2.py", "rc": 0, "ket_qua": "lop=lich-thu-lai-khong-bao-trum-loi-tai loai=ma luot=1 — gốc là ca kiểm chỉ chạy trong phiên PowerShell mặc định, nên bỏ dòng tắt biến mà không ca nào đỏ; quyết: trả lại dòng ấy và cho cả ca chạy từ một phiên bật biến. Ca đạt trên hai Python; đột biến r2244_lich_loi_git_thanh_ngoai_le bị giết; 10/10 đột biến, 30/30 script giả đỏ"}
+hoan_tac: "quay về đặc tả r1"

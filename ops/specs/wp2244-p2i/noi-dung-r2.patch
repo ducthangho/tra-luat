@@ -1,0 +1,279 @@
+diff --git a/.claude/dev/ci_dang_ky_test.py b/.claude/dev/ci_dang_ky_test.py
+index 51bdcc6e8eb642c8b16fbbba847710d6f05ca73f..d8fdc606615fc46330edb0b73e1ca8b47226e156 100644
+--- a/.claude/dev/ci_dang_ky_test.py
++++ b/.claude/dev/ci_dang_ky_test.py
+@@ -968,7 +968,7 @@ PHU_THUOC = {
+     "ops/kiem_nhan_hint_test.py": (),
+     "ops/codex_cloud_setup_test.py": ("ops/codex_cloud_setup.sh", "ops/bash_nen.py"),
+     "ops/land_evidence_nguon_test.py": ("ops/gate_output_doi_chieu.py", "ops/gate_output_doi_chieu_test.py", "ops/land/", _CDK),
+-    "ops/don_rac_test.py": ("ops/lease_publish.py", "ops/don_rac_lich_windows.ps1", "ops/bash_nen.py", *_PL, _CDK, _WF + "ops-don-rac-lich.yml"),
++    "ops/don_rac_test.py": ("ops/lease_publish.py", "ops/don_rac_lich_windows.ps1", "ops/don_rac_may_boc.py", "ops/don_rac_chay_may.ps1", "ops/bash_nen.py", *_PL, _CDK, _WF + "ops-don-rac-lich.yml"),
+     "ops/ci_provenance_test.py": (_CDK, "ops/bash_nen.py", _WF + "ops-do-workflow-definition.yml", _WF + "ci-dot-bien-du.yml", _WF + "launcher-windows.yml", _WF + "ops-danh-gia-gate.yml", "ops/specs/wp1473-r2.md", _HD), "ops/danh_gia_gate_test.py": (_CDK, _WF, "ops/ci_provenance.py", "ops/gate_output_doi_chieu.py", "ops/land/pr1378-wp1319-provenance/", "ops/specs/wp1473-r2.md"),
+     "ops/cloud_agent_creds_test.py": (".claude/hooks/session-start.sh", ".claude/settings.json", "ops/bash_nen.py", "references/Code.2.21.2p.gs", "references/Code.2.21.2q.gs",
+                                       "scripts/_fallback/gas.py", "scripts/gas.py", "scripts/gws_cred_store.py", "scripts/tl.py", "scripts/tl_gws.py", "ops/specs/cloud-setup-p2b-wire-r2.md"),
+diff --git a/ops/don_rac_chay_may.ps1 b/ops/don_rac_chay_may.ps1
+new file mode 100644
+index 0000000000000000000000000000000000000000..7de27f94b161940699b88307ed23b516eb50f9c2
+--- /dev/null
++++ b/ops/don_rac_chay_may.ps1
+@@ -0,0 +1,105 @@
++<# Lịch dọn máy tra-luat (ADR-0070 D6b, D8; #2244). Mặc định CHẠY KHÔ; làm thật khi có -Go. Trên máy, tệp này là bản chép tên
++   `chay-may.ps1`, cấu hình ở cau-hinh.json cạnh nó. Mỗi lượt tải `master` về `cong-cu/` rồi chạy `ops/don_rac_may_boc.py` ở đó.
++   Bản chép khác bản trong kho thì lượt vẫn chạy, ghi CANH BAO và thoát mã 5 (khi không có lỗi nào khác): chép lại tệp này.
++   ĐỪNG xoá thư mục chứa bản chép: Scheduled Task `tra-luat-don-rac-may` chạy từ đó. #>
++param([switch]$Go)
++$ErrorActionPreference = 'Stop'
++$PSNativeCommandUseErrorActionPreference = $false   # lỗi của git và python xét bằng mã thoát
++$ProgressPreference = 'SilentlyContinue'
++[Console]::OutputEncoding = [Text.Encoding]::UTF8
++$Goc = $PSScriptRoot
++$Ch = [IO.File]::ReadAllText((Join-Path $Goc 'cau-hinh.json')) | ConvertFrom-Json
++$NhatKy = Join-Path $Goc 'nhat-ky'
++New-Item -ItemType Directory -Force -Path $NhatKy | Out-Null
++$MocCu = [DateTime]::UtcNow.AddDays(-90)   # lấy lúc bắt đầu: thử lại lâu không làm nhật ký bị dọn sớm hơn
++$Luc = [DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ')
++$Log = Join-Path $NhatKy "may-$Luc.log"
++$Loai = if ($Go) { 'that' } else { 'kho' }
++$Bn = Join-Path $NhatKy "may-$Luc-$Loai.json"
++function Ghi([string]$S) { $d = "$([DateTime]::UtcNow.ToString('HH:mm:ssZ')) $S"; [IO.File]::AppendAllText($Log, $d + "`n"); Write-Output $d }
++$Toi = 'lich-don-rac-may'
++$Khoa = @()
++function Khoa-Cua-Nguoi-Khac([string]$T) {
++    if (-not (Test-Path -LiteralPath $T)) { return $false }
++    $d = ([IO.File]::ReadAllText($T)).Trim([char]0xFEFF, ' ', "`r", "`n")
++    if (-not $d) { return $false }
++    $o = $d -split "`t"
++    if ($o[0] -eq $Toi) { return $false }
++    $han = [DateTimeOffset]::MinValue
++    if ($o.Count -ge 3 -and [DateTimeOffset]::TryParse($o[2], [ref]$han)) { return $han -gt [DateTimeOffset]::UtcNow }
++    return $true   # không đọc được hạn: coi là đang giữ
++}
++$Rc = 1
++try {
++    Ghi "BAT DAU $Loai"
++    $env:GIT_TERMINAL_PROMPT = '0'; $env:PYTHONUTF8 = '1'; $env:PYTHONDONTWRITEBYTECODE = '1'
++    if (-not $env:HTTPS_PROXY) {
++        $p = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings'
++        if ($p.ProxyEnable -eq 1 -and $p.ProxyServer) {
++            $x = (([string]$p.ProxyServer -replace '^.*https=', '') -split ';')[0] -replace '^\w+://', ''
++            if ($x -match '^[^=/\s]+:\d+$') {   # đổi mạng mà proxy còn khai trong registry thì lùi về nối thẳng
++                $env:HTTPS_PROXY = "http://$x"
++                & git ls-remote --heads $Ch.remote master *> $null
++                if ($LASTEXITCODE) { Remove-Item Env:HTTPS_PROXY }
++            }
++        }
++    }
++    $Goc2 = @($Ch.goc | Where-Object { Test-Path -LiteralPath $_ -PathType Container })
++    $TepKhoa = @($Goc2 | ForEach-Object { Join-Path $_ 'KHOA.txt' } | Where-Object { Test-Path -LiteralPath $_ })
++    $HanCho = [DateTime]::UtcNow.AddHours(10)   # hỏi lại mỗi phút, khoá nhả là chạy
++    while (@($TepKhoa | Where-Object { Khoa-Cua-Nguoi-Khac $_ }).Count) {
++        if ([DateTime]::UtcNow -gt $HanCho) { Ghi 'BO QUA: may dang co phien giu khoa'; $Rc = 0; return }
++        Start-Sleep 60
++    }
++    if ($Go) {
++        $bd = [DateTime]::UtcNow.ToString('yyyy-MM-ddTHH:mm:ssZ'); $kt = [DateTime]::UtcNow.AddMinutes(75).ToString('yyyy-MM-ddTHH:mm:ssZ')
++        foreach ($t in $TepKhoa) { [IO.File]::WriteAllText($t, "$Toi`t$bd`t$kt`tlich don rac may`t$bd"); $Khoa += $t }
++    }
++    $Cc = Join-Path $Goc 'cong-cu'
++    $Nghi = 60
++    for ($lan = 1; $true; $lan++) {
++        if (Test-Path -LiteralPath (Join-Path $Cc '.git')) {
++            & git -C $Cc fetch -q --depth 1 origin master; $RcTai = $LASTEXITCODE
++            if (-not $RcTai) { & git -C $Cc reset -q --hard FETCH_HEAD; $RcTai = $LASTEXITCODE }
++        } else { & git clone -q --depth 1 --branch master $Ch.remote $Cc; $RcTai = $LASTEXITCODE }
++        if (-not $RcTai) { break }
++        $loi = "tai cong cu rc=$RcTai lan $lan"
++        if ($lan -ge 3) { throw $loi }
++        Ghi "$loi, thu lai sau $Nghi giay"
++        Start-Sleep $Nghi
++    }
++    Ghi "cong cu $(& git -C $Cc rev-parse HEAD)"
++    $Moi = Join-Path $Cc 'ops/don_rac_chay_may.ps1'
++    $Lech = -not (Test-Path -LiteralPath $Moi -PathType Leaf)
++    if (-not $Lech) {
++        $Chu = @($PSCommandPath, $Moi | ForEach-Object { [IO.File]::ReadAllText($_).Replace("`r", '') })
++        $Lech = -not [string]::Equals($Chu[0], $Chu[1], [StringComparison]::Ordinal)
++    }
++    if ($Lech) { Ghi 'CANH BAO: chay-may.ps1 tren may khac ops/don_rac_chay_may.ps1 trong kho, can chep lai' }
++    $GocClone = New-Object Collections.Generic.List[string]
++    foreach ($g in $Goc2) {
++        $GocClone.Add($g)
++        foreach ($d in Get-ChildItem -LiteralPath $g -Directory -Force) {
++            if ($d.LinkType -or (Test-Path -LiteralPath (Join-Path $d.FullName '.git'))) { continue }
++            $con = @(Get-ChildItem -LiteralPath $d.FullName -Directory -Force -ErrorAction SilentlyContinue | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName '.git') })
++            if ($con.Count) { $GocClone.Add($d.FullName) }
++        }
++    }
++    $Kho = if ($Ch.kho) { $Ch.kho } else { $Cc }
++    $Giu = Join-Path $Goc 'giu.txt'
++    $Dong = @((Join-Path $Cc 'ops/don_rac_may_boc.py'), (Join-Path $Cc 'ops/don_rac.py'), 'may', '--repo', $Ch.repo, '--remote', $Ch.remote,
++        '--guong', (Join-Path $Goc 'guong'), '--kho', $Kho, '--sao-luu', (Join-Path $Goc 'sao-luu'), '--giu', $Giu, '--bien-nhan', $Bn)
++    foreach ($g in $GocClone) { $Dong += @('--goc-clone', $g) }
++    if ($Go) { $Dong += '--ap-dung' }
++    $ErrorActionPreference = 'Continue'
++    & python @Dong 2>&1 | ForEach-Object { Ghi "$_" }
++    $Rc = $LASTEXITCODE
++    if (-not (Test-Path -LiteralPath $Bn)) { Ghi 'KHONG CO BIEN NHAN'; if ($Rc -eq 0) { $Rc = 4 } }
++    if ($Lech -and $Rc -eq 0) { $Rc = 5 }
++} catch { Ghi "LOI: $($_.Exception.Message)"; $Rc = 1 }
++finally {
++    foreach ($t in $Khoa) { if (([IO.File]::ReadAllText($t)).StartsWith("$Toi`t")) { [IO.File]::WriteAllText($t, '') } }
++    Get-ChildItem -LiteralPath $NhatKy -File | Where-Object { $_.LastWriteTimeUtc -lt $MocCu } | Remove-Item -Force
++    Ghi "KET THUC rc=$Rc"
++}
++exit $Rc
+diff --git a/ops/don_rac_test.py b/ops/don_rac_test.py
+index 00746a7865280ee0e7a0c7decf9d3fcef4702b74..ace111c0a6b2f29130b875a93ba6a48b9a1b56d7 100644
+--- a/ops/don_rac_test.py
++++ b/ops/don_rac_test.py
+@@ -37,7 +37,7 @@ ROOT = HERE.parent
+ # Shell gọi bộ kiểm (git hook, phiên còn sót biến) không được lái git thật ra kho ngoài hay đổi mã đang kiểm (wp2187): bỏ biến `GIT_*`,
+ # nút mô phỏng `DON_RAC_TEST_*`, và ở lượt không phải `--mot-ca` thì cả biến trỏ mã đột biến (chỉ `chay_con` đặt chúng).
+ for _b in [x for x in os.environ if x.upper().startswith(("GIT_", "DON_RAC_TEST_")) or "--mot-ca" not in sys.argv
+-           and x.upper() in ("DON_RAC_MA", "PACKET_LOOP_MA", "CI_DANG_KY_MA", "DON_RAC_WF", "DON_RAC_PS1", "DON_RAC_BOC")]:
++           and x.upper() in ("DON_RAC_MA", "PACKET_LOOP_MA", "CI_DANG_KY_MA", "DON_RAC_WF", "DON_RAC_PS1", "DON_RAC_BOC", "DON_RAC_CHAY")]:
+     del os.environ[_b]
+ GIT_THAT = shutil.which("git") and os.path.abspath(shutil.which("git"))     # ca không cần git vẫn chạy được khi máy không có git
+ MA = {"don_rac": Path(os.environ.get("DON_RAC_MA") or HERE / "don_rac.py"),
+@@ -45,10 +45,12 @@ MA = {"don_rac": Path(os.environ.get("DON_RAC_MA") or HERE / "don_rac.py"),
+       "ci": Path(os.environ.get("CI_DANG_KY_MA") or ROOT / ".claude/dev/ci_dang_ky_test.py"),
+       "wf": Path(os.environ.get("DON_RAC_WF") or ROOT / ".github/workflows/ops-don-rac-lich.yml"),
+       "ps1": Path(os.environ.get("DON_RAC_PS1") or HERE / "don_rac_lich_windows.ps1"),
+-      "boc": Path(os.environ.get("DON_RAC_BOC") or HERE / "don_rac_may_boc.py")}
++      "boc": Path(os.environ.get("DON_RAC_BOC") or HERE / "don_rac_may_boc.py"),
++      "chay": Path(os.environ.get("DON_RAC_CHAY") or HERE / "don_rac_chay_may.ps1")}
+ GOC_MA = {"don_rac": HERE / "don_rac.py", "packet_loop": ROOT / ".claude/dev/packet_loop.py",
+           "ci": ROOT / ".claude/dev/ci_dang_ky_test.py", "wf": ROOT / ".github/workflows/ops-don-rac-lich.yml",
+-          "ps1": HERE / "don_rac_lich_windows.ps1", "boc": HERE / "don_rac_may_boc.py"}
++          "ps1": HERE / "don_rac_lich_windows.ps1", "boc": HERE / "don_rac_may_boc.py",
++          "chay": HERE / "don_rac_chay_may.ps1"}
+ REPO = "o/r"
+ SHA0 = "0" * 40
+ 
+@@ -3335,6 +3337,100 @@ def r2244j_tep_theo_doi_bi_the_cho():
+                     bang(bung == goc_d and len(list(ra.iterdir())) == 1, f"{x} {co}: gói bung ra khác thứ thế chỗ: {bung}")
+ 
+ 
++@ca
++def r2244k_lich_chay_ban_trong_kho():
++    """`don_rac_chay_may.ps1` chạy script bọc của commit vừa tải, tải hỏng thì thử lại tối đa ba lần, bản chép lệch thì báo mã 5. Chạy thật khi có pwsh (CI phải có)."""
++    pw, s = shutil.which("pwsh"), MA["chay"].read_text(encoding="utf-8")
++    bang(pw or not os.environ.get("CI"), "KHÔNG ĐO ĐƯỢC: CI không có pwsh")
++    bang(s.count("    $Nghi = 60\n") == 1, "thiếu $Nghi = 60")
++    if pw:
++        with kho() as k:
++            s = s.replace("    $Nghi = 60\n", "    $Nghi = 1\n").replace("Start-Sleep 60\n", "Start-Sleep 1\n")
++            lam, goc, khoa = k.t / "lam", k.t / "lich", k.t / "may/KHOA.txt"
++            cc, ten_lich, ten_boc, nhat_ky = goc / "cong-cu", "ops/don_rac_chay_may.ps1", "ops/don_rac_may_boc.py", goc / "nhat-ky"
++            (lam / "ops").mkdir(parents=True), goc.mkdir(), khoa.parent.mkdir(), khoa.write_bytes(b"")
++            for x in ("thuong", ".dang-xoa-x"):
++                (khoa.parent / x / "c/.git").mkdir(parents=True)
++            (lam / ten_lich).write_bytes(s.replace("\n", "\r\n").encode())
++            (lam / "ops/don_rac.py").write_text("")
++            (lam / ten_boc).write_text(f"""import json, os, sys, pathlib
++a, thu = sys.argv, os.environ.get("THU_BOC")
++pathlib.Path({str(goc / 'goi.json')!r}).write_text(json.dumps([a, pathlib.Path({str(khoa)!r}).read_text()]))
++if thu == "cuop":
++    pathlib.Path({str(khoa)!r}).write_text("phien-khac\\t")
++if thu != "khong-bien-nhan":
++    pathlib.Path(a[a.index('--bien-nhan') + 1]).write_text('x')
++sys.exit(3 if thu == "loi" else 0)
++""", encoding="utf-8")
++            g(k.t, "init", "-q", "-b", "master", lam), g(lam, "add", "-A"), g(lam, "commit", "-q", "-m", "x")
++            (goc / "chay-may.ps1").write_bytes(b"\xef\xbb\xbf" + s.encode())
++            (goc / "cau-hinh.json").write_text(json.dumps({"remote": str(lam), "repo": "o/r", "goc": [str(khoa.parent)]}))
++            giau = lambda: lam.rename(k.t / "giau"), lambda: (k.t / "giau").rename(lam)
++            khoa_git = lambda: (cc / ".git/index.lock").write_bytes(b""), lambda: (cc / ".git/index.lock").unlink()
++
++            def lich(*co, hong=None, toi=3, thu="", cho=None):
++                """Gây lỗi `hong` tới khi nhật ký báo lần tải thứ `toi` hỏng. Trả (mã thoát, nhật ký, đối số và khoá mà script bọc thấy, số lần chính git báo lỗi ấy)."""
++                shutil.rmtree(nhat_ky, ignore_errors=True), (goc / "goi.json").unlink(missing_ok=True)
++                if hong:
++                    hong[0]()
++                p = subprocess.Popen([pw, "-NoProfile", "-Command", " ".join(("$PSNativeCommandUseErrorActionPreference = $true; & $env:LICH", *co, "; exit $LASTEXITCODE"))], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={**os.environ, "HTTPS_PROXY": "http://127.0.0.1:9", "LC_ALL": "C", "THU_BOC": thu, "LICH": str(goc / "chay-may.ps1")})
++                doc = lambda: "".join(x.read_text(encoding="utf-8") for x in nhat_ky.glob("*.log"))
++                try:
++                    het = time.monotonic() + 40
++                    while hong and p.poll() is None and f" lan {toi}" not in doc() and time.monotonic() < het:
++                        time.sleep(0.05)
++                    if hong:
++                        hong[1]()
++                        for ten_cu, tuoi in (("gan.json", 0), ("cu.json", 86400)):     # tệp đủ 90 ngày trong lúc lịch thử lại thì ở lại, tệp đã quá từ trước thì dọn
++                            (nhat_ky / ten_cu).write_text(""), os.utime(nhat_ky / ten_cu, (time.time() - 90 * 86400 - tuoi,) * 2)
++                    if cho:
++                        cho(p)
++                    ra = p.communicate(timeout=40)[0].decode("utf-8", "replace")
++                except subprocess.TimeoutExpired:
++                    bang(False, f"lịch không tự dừng: {doc()}")
++                finally:
++                    p.kill(), p.wait()
++                goi = json.loads((goc / "goi.json").read_text()) if (goc / "goi.json").exists() else None
++                return p.returncode, doc(), goi, ra.count(f"fatal: '{lam}' does not") + ra.count(f"repository '{lam}' does not") + ra.count("index.lock': File exists")
++            for ten, hong in (("clone", giau), ("reset", khoa_git)):     # lượt đầu clone, lượt sau fetch rồi reset
++                rc, nk, goi, lan = lich(hong=hong, toi=2)
++                bang((rc, lan, nk.count("thu lai")) == (0, 2, 2) and "CANH BAO" not in nk, f"{ten}: rc={rc} {lan} {nk}")
++                bang(goi[0][:3] == [str(cc / ten_boc), str(cc / "ops/don_rac.py"), "may"] and "--ap-dung" not in goi[0] and goi[1] == "", f"{ten}: {goi}")
++                bang([x for i, x in enumerate(goi[0]) if goi[0][i - 1] == "--goc-clone"] == [str(khoa.parent), str(khoa.parent / ".dang-xoa-x"), str(khoa.parent / "thuong")], f"{ten}: gốc clone {goi}")
++                bang({x.name for x in nhat_ky.glob("*u.json")} | {x.name for x in nhat_ky.glob("gan.json")} == {"gan.json"}, f"{ten}: dọn nhật ký sai mốc")
++            anh_git = cay_du(cc / ".git")
++            rc, nk, goi, lan = lich("-Go", hong=giau)
++            bang((rc, goi, nk.count("thu lai"), lan, khoa.read_bytes()) == (1, None, 2, 3, b""), f"fetch hỏng: rc={rc} {lan} {nk}")
++            moi = cay_du(cc / ".git")
++            bang({x for x in {*anh_git, *moi} if anh_git.get(x) != moi.get(x)} <= {"FETCH_HEAD"}, "fetch hỏng: kho của công cụ bị đổi")
++            may = s + "# e\u0301\n"
++            (goc / "chay-may.ps1").write_text(may, encoding="utf-8")
++            (lam / ten_lich).write_text(s + "# \u00e9\n", encoding="utf-8")
++            for ten, bo, rc_mong in (("khác dạng Unicode", None, 5), ("kho chưa có lịch", ten_lich, 5), ("kho không có script bọc", ten_boc, 2)):
++                if bo:
++                    g(lam, "rm", "-q", bo)
++                g(lam, "commit", "-qam", ten)
++                rc, nk, goi, _ = lich("-Go")
++                bang((rc, khoa.read_bytes()) == (rc_mong, b""), f"{ten}: rc={rc} {nk}")
++                bang(goi is None if rc == 2 else "CANH BAO: chay-may.ps1" in nk and "--ap-dung" in goi[0] and goi[1].startswith("lich-don-rac-may\t"), f"{ten}: {nk} {goi}")
++            g(lam, "revert", "--no-edit", "HEAD")     # kho lại có script bọc; bản chép trên máy vẫn lệch
++            for thu, rc_mong, con in (("", 5, b""), ("loi", 3, b""), ("khong-bien-nhan", 4, b""), ("cuop", 5, b"phien-khac\t")):
++                khoa.write_bytes(b"")
++                rc, nk, goi, _ = lich("-Go", thu=thu)
++                bang((rc, khoa.read_bytes()) == (rc_mong, con) and goi and f" cong cu {g(lam, 'rev-parse', 'HEAD')}\n" in nk, f"{thu}: rc={rc} {khoa.read_bytes()} {nk}")
++
++            def cho(p):     # khoá của phiên khác: còn hạn hay không đọc được hạn thì đợi, hết hạn thì chạy
++                time.sleep(4), bang(p.poll() is None and not (goc / "goi.json").exists(), "không đợi khoá còn hạn")
++                khoa.write_text("phien-khac\t\thong"), time.sleep(3), bang(p.poll() is None and not (goc / "goi.json").exists(), "không đợi khoá không đọc được hạn")
++                khoa.write_text("phien-khac\t2020-01-01T00:00:00Z\t2020-01-01T01:00:00Z")
++            khoa.write_text("phien-khac\t2020-01-01T00:00:00Z\t2999-01-01T00:00:00Z")
++            rc, nk, goi, _ = lich("-Go", cho=cho)
++            bang(rc == 5 and goi and khoa.read_bytes() == b"", f"khoá hết hạn: rc={rc} {nk}")
++    for x in ("$PSNativeCommandUseErrorActionPreference = $false", "(Join-Path $Cc 'ops/don_rac_may_boc.py')", "if ($lan -ge 3) { throw $loi }", "$Lech = -not (Test-Path -LiteralPath $Moi -PathType Leaf)", "[StringComparison]::Ordinal)", "if ($Lech -and $Rc -eq 0) { $Rc = 5 }", ".Replace(\"`r\", '')",
++              "{ & git -C $Cc reset -q --hard FETCH_HEAD; $RcTai = $LASTEXITCODE }", "-lt $MocCu }", "if ($d.LinkType -or (Test-Path"):
++        bang(s.count(x) == 1, f"thiếu {x}")
++
++
+ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). Chuỗi gốc phải xuất hiện ĐÚNG MỘT lần.
+     ("z_dung_ban_sao_guong_cu", "don_rac", "        self.g = dung_guong(a)", "        self.g = dung_guong(a)\n        cu = Path(f\"{self.g}-cu\")\n        shutil.rmtree(cu, ignore_errors=True)\n        shutil.copytree(self.g, cu)\n        git_ra(cu, \"update-ref\", \"-d\", \"refs/heads/x\")\n        self.g = cu", "z01_guong_lech_thi_do_lai"),
+     ("z_do_mot_lan", "don_rac", "(1 if a.lenh == \"may\" else 3)", "(1)", "z01_guong_lech_thi_do_lai"),
+@@ -3814,6 +3910,16 @@ DOT_BIEN = (   # (tên, tệp đích, chuỗi gốc, chuỗi thay, ca đích). C
+     ('r2244_trong_qua_lien_ket', 'boc', 'follow_symlinks=False', 'follow_symlinks=True', 'r2244g_xem_ben_trong_dung_pham_vi_go'),
+     ('r2244_trong_qua_junction', 'boc', ' != 0xA0000003', ' != 1', 'r2244g_xem_ben_trong_dung_pham_vi_go'),
+     ('r2244_sot_tu_xu', 'boc', 'if p.name.startswith(DAU):   #', 'if False:   #', 'r2244e_sao_luu_va_go'),
++    ('r2244_lich_bo_goc_phan_sot', 'chay', "if ($d.LinkType -or ", "if ($d.LinkType -or $d.Name.StartsWith('.dang-xoa-') -or ", 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_moc_cuoi_luot', 'chay', '-lt $MocCu }', '-lt [DateTime]::UtcNow.AddDays(-90) }', 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_loi_git_thanh_ngoai_le', 'chay', '$PSNativeCommandUseErrorActionPreference = $false', '$null = $false', 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_boc_tren_may', 'chay', "(Join-Path $Cc 'ops/don_rac_may_boc.py')", "(Join-Path $Goc 'don_rac_may_boc.py')", 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_tai_mot_lan', 'chay', 'if ($lan -ge 3) { throw $loi }', 'if ($lan -ge 1) { throw $loi }', 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_lech_im_lang', 'chay', 'if ($Lech -and $Rc -eq 0) { $Rc = 5 }', '', 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_lech_vi_xuong_dong', 'chay', '.Replace("`r", \'\')', '', 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_lech_theo_van_hoa', 'chay', '-not [string]::Equals($Chu[0], $Chu[1], [StringComparison]::Ordinal)', '$Chu[0] -cne $Chu[1]', 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_kho_thieu_tep', 'chay', '$Lech = -not (Test-Path -LiteralPath $Moi -PathType Leaf)', '$Lech = $false', 'r2244k_lich_chay_ban_trong_kho'),
++    ('r2244_lich_khong_cap_nhat', 'chay', '{ & git -C $Cc reset -q --hard FETCH_HEAD; $RcTai = $LASTEXITCODE }', '{}', 'r2244k_lich_chay_ban_trong_kho'),
+     ('r2244_bo_nguon_chung', 'boc', 'if any(p in n.parents for n in a.nguon):', 'if False:', 'r2244a_giu_kho_dang_cho_dung_chung'),
+     ('r2244_bo_alternates', 'boc', 'if alt.is_file():', 'if False:', 'r2244a_giu_kho_dang_cho_dung_chung'),
+     ('r2244_bo_gitfile', 'boc', 'if dong.startswith("gitdir:"):', 'if False:', 'r2244a_giu_kho_dang_cho_dung_chung'),
+@@ -3868,7 +3974,7 @@ def phan_hang(rc, ra, ten_ca):
+ 
+ 
+ BIEN_MA = {"don_rac": "DON_RAC_MA", "packet_loop": "PACKET_LOOP_MA", "ci": "CI_DANG_KY_MA", "wf": "DON_RAC_WF",
+-           "ps1": "DON_RAC_PS1", "boc": "DON_RAC_BOC"}
++           "ps1": "DON_RAC_PS1", "boc": "DON_RAC_BOC", "chay": "DON_RAC_CHAY"}
+ 
+ 
+ def chay_dot_bien(ten, tep, cu, moi, ten_ca):

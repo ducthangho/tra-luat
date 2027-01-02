@@ -1,0 +1,37 @@
+schema_version: 1
+change_request_id: mcr-1642-55
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: 'wp1643 da huy theo MCR-1642-54. Mission can mot packet thay the de #1644 toi #1647 co nen chay tiep. Ban nhap pham vi hep do duoc 6 tep,
+  +450/-1; bo thu xanh tren Linux, 62/62 dot bien bi bat.'
+proposed_changes:
+- Mo Issue moi cho packet wp1642-hop-thu, lop sensitive, dung sau tep trong write set.
+- Tua nhanh mission/1642/integration tu 70d674892e7655cf16a3f21e1f19e4d301c8dd8e len 00e216565654515ce00e8fbd8f8046323ea84d82 (master 04:22Z 02-01-2027).
+  Nhanh nay chua co commit rieng nen khong mat gi.
+- Them 3 luot Antigravity (1 thi cong, 2 va) va 6 luot Codex (2 dac ta, 3 ma tai may, 1 connector). Tran Executor 72 len 75, review 56 len 62,
+  tong 132 len 141, so packet 8 len 9. Chi dung thue bao, 0 USD.
+- 'Nang tran kich thuoc rieng packet nay: 6 tep, tu +450 len +600 dong.'
+- Mot lan push ma va mo mot PR nhap, chi sau khi Codex approve dung SHA. Hai comment thu kenh that tren Issue moi.
+- wp1644 toi wp1647 van paused; doi phu thuoc sang packet moi, tang revision va generation dich. Dac ta r5 cua chung lam sau, trinh rieng.
+- 'Khong cap: merge, land, mien gate, xoa nhanh hay tag, goi model cho packet khac, dong Mission.'
+affected_packets:
+- wp1642-hop-thu
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 53
+proposed_revision: 54
+prior_plan_sha256: dc70af8d3d951c44a70c633faab465c6212860143f01f2761e0c793ade0b6f7d
+plan_sha256: b4546eb68b7d8eccc0bc45c4a14415573147709f0fff644c05c4b7aa462b9bd2
+plan_hash: 7f692ec0fdaa19893c4cf7481c483ad000682697657b0f752c3072e796bb7eff
+spec_sha256:
+  wp1642-hop-thu: 84af620ed4224ceef068b79a45a650098a087d306aaf3d245106e572f604781b
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Het 3 luot doc ma tai may hay 3 luot Antigravity ma chua approve, hoac gap dung cung cua ADR-0069: dung han, khong xin them luot.'

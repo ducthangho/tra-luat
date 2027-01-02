@@ -1,0 +1,507 @@
+diff --git a/.agents/skills/work-packet/SKILL.md b/.agents/skills/work-packet/SKILL.md
+index e764e36..b2b732d 100644
+--- a/.agents/skills/work-packet/SKILL.md
++++ b/.agents/skills/work-packet/SKILL.md
+@@ -120,6 +120,8 @@ scratch bằng `& $Py $PostScript $IssueNumber $BodyFile $Scratch`. Authority/ha
+ Full ref delta: adapter [land-packets](../land-packets/SKILL.md). CI query và nullable provenance:
+ adapter [cross-review](../cross-review/SKILL.md).
+ 
++Gói bàn giao r2: dùng `ops/ban_giao.py` theo mục cùng tên ở `.claude/skills/work-packet/SKILL.md`; trên PowerShell thay `"$PY"` bằng `& $Py`, biến giữ nguyên tên.
++
+ ## Ca symlink Windows native
+ 
+ **Đã đo** (WP748 g11, Windows 11, Python 3.13.1, head `0daeb47`, 15-10-2026): 12 ca `t20n`
+diff --git a/.claude/dev/ci_dang_ky_test.py b/.claude/dev/ci_dang_ky_test.py
+index 51bdcc6..90f6889 100644
+--- a/.claude/dev/ci_dang_ky_test.py
++++ b/.claude/dev/ci_dang_ky_test.py
+@@ -113,7 +113,7 @@ DA_NOI = {
+     ".claude/dev/idiom_py_test.py", ".claude/dev/launcher_test.py",
+     ".claude/dev/packet_loop_test.py", ".githooks/eol_policy_test.py",
+     ".githooks/pre_push_test.py", ".github/checks/ci_phamvi_test.py",
+-    "ops/bien_nhan_v2_test.py",
++    "ops/bien_nhan_v2_test.py", "ops/ban_giao_test.py",
+     "ops/ci_duong_nhanh_test.py",
+     "ops/kiem_lease_pr_test.py",   # #1445 r1: goi truc tiep tu .github/workflows/lease-pr.yml
+     "ops/cong_cu_test.py", "ops/lease_publish_test.py",
+diff --git a/.claude/skills/work-packet/SKILL.md b/.claude/skills/work-packet/SKILL.md
+index c199268..c216190 100644
+--- a/.claude/skills/work-packet/SKILL.md
++++ b/.claude/skills/work-packet/SKILL.md
+@@ -266,6 +266,15 @@ if readback["id"] != comment_id or actual != body:
+ print("COMMENT_READBACK", comment_id, hashlib.sha256(body).hexdigest())
+ ```
+ 
++Gói bàn giao r2: một tệp envelope cho cả hai kênh. Mất phản hồi khi đăng thì đăng lại đúng tệp ấy; `sha256` mà `inbox` in ra phải bằng `sha256` của `prepare`.
++```bash
++PY="$(command -v python3 || command -v python || command -v py)"
++"$PY" "$ROOT/ops/ban_giao.py" prepare --repo "$REPO" --issue "$ISSUE" --to "$ROLE" --event-id "$EVENT" --work-id "$WORK" --body "$BODY" --out "$ENVELOPE"
++gh api "repos/$REPO/issues/$ISSUE/comments" -F "body=@$ENVELOPE"
++"$PY" "$ROOT/ops/ban_giao.py" receive --envelope "$ENVELOPE" --inbox "$INBOX"
++"$PY" "$ROOT/ops/ban_giao.py" inbox --repo "$REPO" --issue "$ISSUE" --to "$ROLE" --work-id "$WORK" --actor "$PUBLISHER" --inbox "$INBOX"
++```
++
+ ## Đọc log CI
+ 
+ ```bash
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index fab1e77..7442bfa 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -843,6 +843,8 @@ jobs:
+       - name: bien-nhan v2 selftest
+         if: ${{ !contains(needs.chuan-bi.outputs.nghi, ',bien_nhan,') }}
+         run: python ops/bien_nhan_v2_test.py
++      - name: ban-giao selftest
++        run: python ops/ban_giao_test.py
+       # CỔNG ĐĂNG LEASE — cùng doctrine với hai bước ngay trên: guard không nối vào
+       # đường TỰ ĐỘNG thì guard chỉ là tài liệu (bài học r225).
+       #
+diff --git a/ops/ban_giao.py b/ops/ban_giao.py
+new file mode 100644
+index 0000000..57e7a33
+--- /dev/null
++++ b/ops/ban_giao.py
+@@ -0,0 +1,193 @@
++"""Handoff envelopes that read the same from a direct file and from a GitHub Issue.
++
++One event is one immutable envelope. Copies collapse into one record in the receiver's inbox; two different
++envelopes for one event are a conflict that stays recorded. This tool never posts: post the prepared file with
++`gh api`, and post the same file again when the answer is lost. An event missing from `inbox` proves nothing."""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import sys
++import tempfile
++
++MARKER = '<!-- tra-luat/handoff/v2 '
++ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:-]{0,127}')
++REPO = re.compile(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+')
++ROLES = ('dispatcher', 'executor', 'reviewer')
++
++
++class HandoffError(ValueError):
++    pass
++
++
++def require(ok, reason):
++    if not ok:
++        raise HandoffError(reason)
++
++
++def canonical(value):
++    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode('utf-8')
++
++
++def digest(data):
++    return hashlib.sha256(data).hexdigest()
++
++
++def positive(value):
++    return type(value) is int and value > 0
++
++
++def _matches(pattern, value):
++    return isinstance(value, str) and pattern.fullmatch(value) is not None
++
++
++def _fsync_path(target):
++    fd = os.open(target, os.O_RDONLY)
++    try:
++        os.fsync(fd)
++    finally:
++        os.close(fd)
++
++
++def freeze(path, data):
++    """Publish immutable bytes: whole or not at all, never replacing different bytes."""
++    path = Path(path)
++    path.parent.mkdir(parents=True, exist_ok=True)
++    fd, name = tempfile.mkstemp(dir=path.parent)
++    try:
++        try:
++            left = memoryview(data)
++            while left:
++                left = left[os.write(fd, left):]
++            os.fsync(fd)
++        finally:
++            os.close(fd)
++        try:
++            os.link(name, path)
++        except FileExistsError:
++            require(path.read_bytes() == data, 'conflict: immutable record differs')
++    finally:
++        os.unlink(name)
++    if os.name == 'posix':
++        full = path.resolve()
++        _fsync_path(full)
++        device = os.stat(full.parent).st_dev
++        for directory in full.parents:
++            if os.stat(directory).st_dev != device:
++                break
++            _fsync_path(directory)
++
++
++def pack(header, body):
++    require(set(header) == {'repo', 'issue', 'event_id', 'to', 'work_id'}, 'invalid envelope header')
++    require(_matches(REPO, header['repo']) and positive(header['issue']), 'invalid Issue address')
++    require(header['to'] in ROLES and _matches(ID, header['event_id']) and _matches(ID, header['work_id']),
++            'invalid role, work or event')
++    return MARKER + canonical(header).decode() + ' -->\n' + body
++
++
++def unpack(wire):
++    first, sep, body = wire.partition('\n')
++    require(sep and first.startswith(MARKER) and first.endswith(' -->'), 'invalid envelope marker')
++    try:
++        wire.encode()
++        header = json.loads(first[len(MARKER):-4])
++        same = wire == pack(header, body)
++    except (RecursionError, TypeError, ValueError):
++        same = False
++    require(same, 'invalid envelope encoding')
++    return header, body
++
++
++def describe(wire):
++    return {**unpack(wire)[0], 'sha256': digest(wire.encode())}
++
++
++def persist(store, wire):
++    """Record one envelope; a second, different envelope for the event is kept as evidence and refused from then on."""
++    info, data = describe(wire), wire.encode()
++    path = Path(store) / digest(canonical([info['repo'], info['issue'], info['event_id']]))
++    try:
++        freeze(path, data)
++    except HandoffError:
++        freeze(path.with_suffix('.conflict.' + info['sha256']), data)
++    require(not any(path.parent.glob(path.name + '.conflict.*')), 'conflict: this event already has two envelopes')
++    return info
++
++
++def gh_api(endpoint):
++    result = subprocess.run(['gh', 'api', endpoint], capture_output=True, timeout=60)
++    require(result.returncode == 0, f'cannot read the Issue: gh api rc={result.returncode}')
++    return json.loads(result.stdout)
++
++
++def read_issue(repo, issue, actors, api=None):
++    """Yield (wire, fact) for each envelope that an allowed actor posted to this Issue, oldest first."""
++    require(_matches(REPO, repo) and positive(issue) and actors, 'invalid Issue configuration')
++    page, rows = 1, None
++    while rows is None or len(rows) == 100:
++        rows = (api or gh_api)(f'repos/{repo}/issues/{issue}/comments?per_page=100&page={page}')
++        require(isinstance(rows, list), 'cannot read the Issue: invalid listing')
++        page += 1
++        for row in rows:
++            actor, wire = (row['user'] or {}).get('login'), row['body'] or ''
++            if actor not in actors or not wire.startswith(MARKER):
++                continue
++            require(positive(row['id']) and row['issue_url'] == f'https://api.github.com/repos/{repo}/issues/{issue}',
++                    'cannot read the Issue: wrong comment')
++            require(row['created_at'] == row['updated_at'], f'conflict: comment {row["id"]} was edited')
++            info = describe(wire)
++            if (info['repo'], info['issue']) == (repo, issue):
++                yield wire, {**info, 'id': row['id'], 'actor': actor}
++
++
++def inbox(store, repo, issue, actors, role, work=None, api=None):
++    """Persist every envelope of the Issue, then return one fact per event addressed to the role."""
++    events, conflict = {}, None
++    for wire, fact in list(read_issue(repo, issue, actors, api)):
++        try:
++            persist(store, wire)
++        except HandoffError as exc:
++            conflict = conflict or exc
++        events.setdefault(fact['event_id'], fact)
++    if conflict:
++        raise conflict
++    return [f for f in events.values() if f['to'] == role and work in (None, f['work_id'])]
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    sub = parser.add_subparsers(dest='cmd', required=True)
++    prepare = sub.add_parser('prepare', help='write one envelope file for both channels')
++    receive = sub.add_parser('receive', help='persist a direct envelope before acknowledging it')
++    listing = sub.add_parser('inbox', help='read the Issue and persist its envelopes')
++    for cmd in (prepare, listing):
++        cmd.add_argument('--repo', required=True)
++        cmd.add_argument('--issue', type=int, required=True)
++        cmd.add_argument('--to', choices=ROLES, required=True)
++    for name in ('event-id', 'work-id', 'body', 'out'):
++        prepare.add_argument('--' + name, required=True)
++    receive.add_argument('--envelope', required=True)
++    receive.add_argument('--inbox', required=True)
++    listing.add_argument('--actor', action='append', required=True)
++    listing.add_argument('--work-id')
++    listing.add_argument('--inbox', required=True)
++    a = parser.parse_args()
++    if a.cmd == 'inbox':
++        return inbox(a.inbox, a.repo, a.issue, set(a.actor), a.to, a.work_id)
++    if a.cmd == 'receive':
++        return {**persist(a.inbox, Path(a.envelope).read_bytes().decode()), 'status': 'received'}
++    header = {k: getattr(a, k) for k in ('repo', 'issue', 'event_id', 'work_id', 'to')}
++    wire = pack(header, Path(a.body).read_bytes().decode())
++    freeze(a.out, wire.encode())
++    return describe(wire)
++
++
++if __name__ == '__main__':
++    try:
++        print(json.dumps(main()))
++    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
++        sys.exit(f'handoff: {exc}')
+diff --git a/ops/ban_giao_test.py b/ops/ban_giao_test.py
+new file mode 100644
+index 0000000..1abcbc7
+--- /dev/null
++++ b/ops/ban_giao_test.py
+@@ -0,0 +1,243 @@
++"""Handoff envelopes: same meaning on both channels, duplicates collapse, conflicts stay recorded."""
++import errno
++import json
++import os
++from pathlib import Path
++import shlex
++import subprocess
++import sys
++import tempfile
++import time
++import unittest
++from unittest import mock
++
++import ban_giao
++from ban_giao import HandoffError, canonical, digest, pack
++
++SCRIPT = Path(__file__).with_name('ban_giao.py').resolve()
++REPO, BOT = 'ducthangho/tra-luat', 'dispatcher-bot'
++HEADER = {'repo': REPO, 'issue': 42, 'to': 'executor', 'work_id': 'W', 'event_id': 'E1'}
++BODY = 'Bàn giao <W>\r\nco\u0308dex\n\n'
++WIRE = pack(HEADER, BODY)
++
++
++def sha(wire):
++    return digest(wire.encode())
++
++
++class BanGiaoTest(unittest.TestCase):
++    def setUp(self):
++        folder = tempfile.TemporaryDirectory()
++        self.addCleanup(folder.cleanup)
++        self.root = Path(folder.name)
++        self.rows, self.pages = [], []
++
++    def post(self, body, actor=BOT, **change):
++        row = {'id': len(self.rows) + 1, 'issue_url': f'https://api.github.com/repos/{REPO}/issues/42',
++               'user': {'login': actor}, 'body': body, 'created_at': 'T0', 'updated_at': 'T0', **change}
++        self.rows.append(row)
++        return row
++
++    def api(self, endpoint):
++        base, page = endpoint.split('&page=')
++        self.assertEqual(base, f'repos/{REPO}/issues/42/comments?per_page=100')
++        self.pages.append(int(page))
++        return self.rows[100 * (int(page) - 1):100 * int(page)]
++
++    def inbox(self, role='executor', work=None, store='in', api=None):
++        return ban_giao.inbox(self.root/store, REPO, 42, {BOT}, role, work, api or self.api)
++
++    def stored(self, store='in'):
++        return sorted(digest(p.read_bytes()) for p in (self.root/store).iterdir())
++
++    def facts(self, *args, **kw):
++        try:
++            return self.inbox(*args, **kw)
++        except Exception as exc:
++            self.fail(f'readable Issue refused: {exc!r}')
++
++    def refuses(self, regex, call, kind=HandoffError):
++        try:
++            call()
++        except Exception as exc:
++            self.assertIsInstance(exc, kind, repr(exc))
++            self.assertRegex(str(exc), regex)
++        else:
++            self.fail(f'accepted, expected refusal: {regex}')
++
++    def cli(self, *args, rc=0):
++        done = subprocess.run([sys.executable, '-B', str(SCRIPT), *map(str, args)], cwd=self.root, capture_output=True)
++        self.assertEqual(done.returncode, rc, done.stderr)
++        return json.loads(done.stdout) if rc == 0 else done.stderr.decode(errors='replace')
++
++    def prepare(self, **change):
++        h = {**HEADER, **change}
++        return ('prepare', '--repo', h['repo'], '--issue', h['issue'], '--to', h['to'], '--event-id', h['event_id'],
++                '--work-id', h['work_id'], '--body', self.root/'body', '--out', self.root/'env')
++
++    def test_prepare_then_receive_keeps_exact_bytes(self):
++        (self.root/'body').write_bytes(BODY.encode())
++        for _ in range(2):
++            self.assertEqual(self.cli(*self.prepare()), {**HEADER, 'sha256': sha(WIRE)})
++        self.assertEqual((self.root/'env').read_bytes(), WIRE.encode())
++        for _ in range(2):
++            self.assertEqual(self.cli('receive', '--envelope', 'env', '--inbox', 'in'),
++                             {**HEADER, 'sha256': sha(WIRE), 'status': 'received'})
++        self.assertEqual(self.stored(), [sha(WIRE)])
++        self.assertIn('conflict', self.cli(*self.prepare(work_id='W2'), rc=1))
++        self.assertEqual((self.root/'env').read_bytes(), WIRE.encode())
++        (self.root/'other').write_bytes(WIRE.encode() + b'x')
++        for name in ('other', 'env'):  # the conflict is recorded, so even the first envelope is refused afterwards
++            self.assertIn('conflict', self.cli('receive', '--envelope', name, '--inbox', 'in', rc=1))
++        self.assertEqual(self.stored(), sorted([sha(WIRE), sha(WIRE + 'x')]))
++
++    def test_duplicates_and_channel_order_give_one_event(self):
++        for name, copies, direct in (('one', 1, None), ('many', 120, None), ('direct first', 2, 'before'), ('issue first', 2, 'after')):
++            with self.subTest(name):
++                self.rows, self.pages = [], []
++                for _ in range(copies):
++                    self.post(WIRE)
++                if direct == 'before':
++                    ban_giao.persist(self.root/name, WIRE)
++                fact = {**HEADER, 'sha256': sha(WIRE), 'id': 1, 'actor': BOT}
++                self.assertEqual([self.facts(store=name), self.facts(store=name)], [[fact]] * 2)
++                if direct == 'after':
++                    self.assertEqual(ban_giao.persist(self.root/name, WIRE)['sha256'], sha(WIRE))
++                self.assertEqual((self.stored(name), self.pages), ([sha(WIRE)], [1, 2] * 2 if copies == 120 else [1] * 2))
++
++    def test_second_envelope_for_an_event_is_a_recorded_conflict(self):
++        others = {'body': WIRE + 'x', 'work': pack({**HEADER, 'work_id': 'W2'}, BODY), 'role': pack({**HEADER, 'to': 'reviewer'}, BODY)}
++        later = pack({**HEADER, 'event_id': 'E2'}, 'later')
++        for kind, other in others.items():
++            for where in ('issue', 'direct'):
++                with self.subTest(kind=kind, where=where):
++                    store, self.rows = f'{kind}-{where}', []
++                    self.post(WIRE)
++                    if where == 'issue':
++                        self.post(other)
++                    else:
++                        ban_giao.persist(self.root/store, other)
++                    self.post(later)
++                    for _ in range(2):
++                        self.refuses('^conflict', lambda: self.inbox(store=store))
++                    self.assertEqual(self.stored(store), sorted(map(sha, (WIRE, other, later))))
++                    self.rows = [r for r in self.rows if r['body'] == WIRE]
++                    self.refuses('^conflict: this event already', lambda: self.inbox(store=store))
++
++    def test_inbox_reads_only_what_allowed_actors_sent_here(self):
++        for event, role, work in (('E1', 'executor', 'W'), ('E2', 'reviewer', 'W'), ('E3', 'executor', 'W2')):
++            self.post('chatter')
++            self.post(pack({**HEADER, 'event_id': event, 'to': role, 'work_id': work}, 'x'))
++        for body, actor in ((WIRE + 'x', 'stranger'), (ban_giao.MARKER + 'broken', 'stranger'), ('> ' + WIRE, BOT), (None, BOT)):
++            self.post(body, actor)
++        self.post(WIRE + 'x', user=None)
++        self.post(pack({**HEADER, 'issue': 43}, 'far'))
++        self.post(pack({**HEADER, 'repo': 'other/repo'}, 'far'))
++        for role, work, want in (('executor', None, ['E1', 'E3']), ('executor', 'W', ['E1']), ('reviewer', None, ['E2']), ('dispatcher', None, [])):
++            with self.subTest(role=role, work=work):
++                self.assertEqual([f['event_id'] for f in self.facts(role, work)], want)
++        self.assertEqual(len(self.stored()), 3)
++        ban_giao.persist(self.root/'far', pack({**HEADER, 'repo': 'other/repo'}, 'far'))
++        self.assertFalse({p.name for p in (self.root/'far').iterdir()} & {p.name for p in (self.root/'in').iterdir()})
++
++    def test_unusable_issue_data_is_refused_and_stores_nothing(self):
++        for regex, body, change in (('was edited', WIRE, {'updated_at': 'T1'}), ('wrong comment', WIRE, {'id': True}), ('wrong comment', WIRE, {'id': 0}),
++                                    ('wrong comment', WIRE, {'issue_url': f'https://api.github.com/repos/{REPO}/issues/43'}),
++                                    ('invalid envelope marker', ban_giao.MARKER + '{} -->', {}), ('invalid envelope encoding', WIRE.replace(':42', ': 42', 1), {})):
++            with self.subTest(regex=regex, change=change):
++                self.rows = []
++                self.post(pack({**HEADER, 'event_id': 'E0'}, 'x'))
++                self.post(body, **change)
++                self.refuses(regex, self.inbox)
++        for listing in (None, {}, 'x'):
++            self.refuses('invalid listing', lambda: self.inbox(api=lambda _: listing))
++        for repo, issue, actors in (('o', 42, {BOT}), (7, 42, {BOT}), (REPO, True, {BOT}), (REPO, 0, {BOT}), (REPO, 42, set())):
++            self.refuses('invalid Issue configuration', lambda: ban_giao.inbox(self.root/'in', repo, issue, actors, 'executor', api=self.api))
++        self.assertFalse((self.root/'in').exists())
++
++    def test_envelope_grammar(self):
++        for key, bad, regex in (('repo', 'o', 'address'), ('repo', 7, 'address'), ('issue', 0, 'address'), ('issue', True, 'address'), ('to', 'owner', 'role'),
++                                ('event_id', '', 'role'), ('event_id', 'a b', 'role'), ('event_id', 'E' * 129, 'role'), ('work_id', 5, 'role'), ('extra', 1, 'header')):
++            with self.subTest(key=key, bad=bad):
++                self.refuses(regex, lambda: pack({**HEADER, key: bad}, 'x'))
++        line = pack(HEADER, '').rstrip('\n')
++        for wire, regex in ((line, 'marker'), ('x' + line + '\n', 'marker'), (line[:-4] + '\n', 'marker'), (line + '\n\ud800', 'encoding'),
++                            (ban_giao.MARKER + '[' * 60000 + ' -->\n', 'encoding'), (ban_giao.MARKER + '5 -->\n', 'encoding')):
++            with self.subTest(wire=wire[:60]):
++                self.refuses('invalid envelope ' + regex, lambda: ban_giao.unpack(wire))
++        self.assertEqual((ban_giao.unpack(WIRE), canonical({'b': 'ä', 'a': 1})), ((HEADER, BODY), '{"a":1,"b":"ä"}'.encode()))
++
++    def test_freeze_is_whole_or_nothing(self):
++        real_write, real_link, target = os.write, os.link, self.root/'d'/'rec'
++        with mock.patch.object(os, 'write', lambda fd, data: real_write(fd, bytes(data[:2]))):
++            ban_giao.freeze(target, b'12345')
++        self.assertEqual(target.read_bytes(), b'12345')
++        for first in (0, 2):  # every later write fails too, as on a full disk
++            calls = []
++            def full(fd, data):
++                calls.append(1)
++                if len(calls) == 1 and first:
++                    return real_write(fd, bytes(data[:first]))
++                raise OSError(errno.ENOSPC, f'write {len(calls)}')
++            with self.subTest(first=first), mock.patch.object(os, 'write', full):
++                self.refuses(f'write {2 if first else 1}', lambda: ban_giao.freeze(self.root/'full'/'rec', b'12345'), OSError)
++            self.assertEqual(list((self.root/'full').iterdir()), [])
++        steps = []
++        with mock.patch.object(os, 'fsync', lambda fd: steps.append(os.fstat(fd).st_size)), \
++                mock.patch.object(os, 'link', lambda a, b: (steps.append('link'), real_link(a, b))), \
++                mock.patch.object(ban_giao, '_fsync_path', steps.append):
++            ban_giao.freeze(self.root/'a'/'b'/'rec', b'12345')
++        self.assertEqual(steps[:2], [5, 'link'])
++        if os.name == 'posix':
++            made = self.root.resolve()/'a'
++            self.assertEqual(steps[2:5], [made/'b'/'rec', made/'b', made])
++        self.assertEqual([p.name for p in (self.root/'a'/'b').iterdir()], ['rec'])
++
++    def test_crash_before_publish_gives_no_ack_and_no_record(self):
++        (self.root/'env').write_bytes(WIRE.encode())
++        crash = 'import os, sys; sys.path.insert(0, sys.argv.pop(1)); import ban_giao; os.link = lambda *_: os._exit(99); print(ban_giao.main())'
++        done = subprocess.run([sys.executable, '-B', '-c', crash, str(SCRIPT.parent), 'receive', '--envelope', 'env', '--inbox', 'in'], cwd=self.root, capture_output=True)
++        self.assertEqual((done.returncode, done.stdout), (99, b''))
++        self.assertNotIn(digest(canonical([REPO, 42, 'E1'])), [p.name for p in (self.root/'in').iterdir()])
++        self.assertEqual(self.cli('receive', '--envelope', 'env', '--inbox', 'in')['status'], 'received')
++
++    def test_two_processes_persist_at_once(self):
++        code = ('import os, pathlib, sys, time; sys.path.insert(0, sys.argv[1]); import ban_giao; real = os.link; me, go = map(pathlib.Path, sys.argv[2:4])\n'
++                'def link(a, b):\n    me.touch()\n    while not go.exists(): time.sleep(0.005)\n    os.link = real; real(a, b)\n'
++                'os.link = link; ban_giao.persist(sys.argv[4], pathlib.Path(sys.argv[5]).read_bytes().decode())')
++        for name, second in (('same', WIRE), ('different', WIRE + 'x')):
++            with self.subTest(name):
++                go, procs = self.root/(name + '.go'), []
++                for i, wire in enumerate((WIRE, second)):
++                    (self.root/f'{name}{i}').write_bytes(wire.encode())
++                    procs.append(subprocess.Popen([sys.executable, '-B', '-c', code, SCRIPT.parent, f'{name}{i}.me', go, name, f'{name}{i}'],
++                                                  cwd=self.root, stderr=subprocess.DEVNULL))
++                while not all((self.root/f'{name}{i}.me').exists() for i in (0, 1)) and all(p.poll() is None for p in procs):
++                    time.sleep(0.005)
++                go.touch()
++                codes = [p.wait(60) for p in procs]
++                self.assertEqual(self.stored(name), sorted({sha(WIRE), sha(second)}))
++                self.assertTrue(codes == [0, 0] if name == 'same' else any(codes), codes)
++
++    def test_gh_and_documented_commands(self):
++        for rc, out in ((0, b'[]'), (1, b'[]')):
++            with self.subTest(rc=rc), mock.patch.object(subprocess, 'run', return_value=subprocess.CompletedProcess([], rc, out, b'')) as run:
++                self.assertEqual(ban_giao.gh_api('repos/x'), []) if rc == 0 else self.refuses('gh api rc=1', lambda: ban_giao.gh_api('repos/x'))
++                run.assert_called_once_with(['gh', 'api', 'repos/x'], capture_output=True, timeout=60)
++        doc = (SCRIPT.parents[1]/'.claude/skills/work-packet/SKILL.md').read_text(encoding='utf-8')
++        (self.root/'body').write_bytes(BODY.encode())
++        values = {'REPO': REPO, 'ISSUE': '42', 'ROLE': 'executor', 'EVENT': 'E1', 'WORK': 'W', 'BODY': str(self.root/'body'),
++                  'ENVELOPE': str(self.root/'env'), 'INBOX': str(self.root/'in'), 'PUBLISHER': BOT}
++        lines = [shlex.split(l)[2:] for l in doc.splitlines() if 'ops/ban_giao.py" ' in l]
++        self.assertEqual([l[0] for l in lines], ['prepare', 'receive', 'inbox'])
++        self.post(WIRE)
++        self.post(pack({**HEADER, 'event_id': 'E2', 'work_id': 'W2'}, 'x'))
++        for line in lines:
++            argv = [values[a[1:]] if a.startswith('$') else a for a in line]
++            with mock.patch.object(sys, 'argv', ['ban_giao.py', *argv]), mock.patch.object(ban_giao, 'gh_api', self.api):
++                got = ban_giao.main()
++            self.assertEqual([f['sha256'] for f in (got if line[0] == 'inbox' else [got])], [sha(WIRE)])
++
++
++if __name__ == '__main__':
++    unittest.main()

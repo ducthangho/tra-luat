@@ -1,0 +1,119 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2b",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "2aa17021a4d5892a34d75c4552e9300971965054",
+  "luc": "2027-01-02T09:32:21Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "ops/specs/wp2244-p2b/review/ma-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F03",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    },
+    {
+      "id": "F07",
+      "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo",
+      "muc": "P1"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "finding_ids": [
+        "F03",
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "ca-lich-cho-vo-han",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P1"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "kho-muon-doi-tuong-khong-duoc-giu",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "cmp vòng chọn gốc M/T rc 0, băm bc9e5d2882096cf090de677fee952cce14527b7a147b5ec69fe15d4f74dc61ae. r2244k xanh trên hai Python, bỏ gốc phần sót thì đỏ. r2244a/b/e/g với wrapper thật xanh riêng. Chưa dựng lượt xoá thật ghép M/T với cùng wrapper."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "pham-vi-chot-giu-thu-muc",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "cmp xác nhận cả đường thêm gốc cấu hình và nhánh tìm gốc con cùng byte với M. r2244k và biến thể bo_goc_phan_sot kiểm tập gốc. Vòng lịch không còn phép so tiền tố độc lập."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "nhan": "VÁ SINH LỖI MỚI",
+      "bang_chung": "Probe Git với GIT_WORK_TREE cho M/T bằng nhau và khác r1 ép worktree. Ca Gitfile và kho hỏng xanh. Probe pwsh 7.4.6 cho phép so tên Git directory khác Ordinal và đầu ra hai dòng lọc còn chuỗi rỗng. Chưa chạy đường này qua fetch/reset."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "pham-vi-tham-quyen-xoa",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2244k xanh trên hai Python với ba thư mục thường và các đối chứng tiền tố đều đỏ. T:75 không lấy mode nên tên gitlink 160000 còn qua cổng. r2244h xanh với gitlink trong fixture wrapper, chưa chạy biến thể gitlink qua lịch."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "r2244k xanh trên hai Python. T:3402–3408 so ảnh .git cả ba đường tải hỏng và chỉ cho FETCH_HEAD đổi khi fetch hỏng. Ma trận bắt ghi cha và metadata kho ngoài. F05 liệt kê các khoảng hở còn lại, mức P3."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "ca-lich-cho-vo-han",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "T:3380–3393 đưa deadline và khôi phục vào try/finally có kill/wait. Biến thể khoa_het_han_van_doi trả rc 3 từ timeout của ca. Chưa chạy lỗi khôi phục và chưa đo hậu duệ."
+    }
+  ]
+}

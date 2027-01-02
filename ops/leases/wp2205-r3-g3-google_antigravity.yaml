@@ -1,0 +1,101 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2205
+packet_id: wp2205
+revision: 3
+generation: 3
+lease_id: wp2205-r3-g3-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2205
+spec_ref: refs/heads/ops/wp2205-r3-spec@ee429077fcafd1d6dcf7c21a9ac36db3bfc8254b
+spec_path: ops/specs/wp2205-r3.md
+spec_hash: 6f9284006e614f9d714c1c57a41c115604d9b44584b8df1bab3d811d95177772
+spec_sha256_required: 6f9284006e614f9d714c1c57a41c115604d9b44584b8df1bab3d811d95177772
+write_set:
+- .claude/dev/packet_loop_test.py
+write_set_hash: 3bbf8faec919470eb0b072d2096bb5f80f84a6263c6d074f4d37a66e0cae1d3d
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set:
+- .claude/dev/packet_loop_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-02T08:11:21Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin, khớp ls-remote
+  ket_qua: Chỉ có wp2205-r2-g2-google_antigravity của chính packet này (wp2205-r1-g1
+    đã ĐÃ_BỊ_THAY_THẾ), được thu hồi bằng bia mộ hai chiều sang wp2205-r3-g3-google_antigravity;
+    0 người giữ khác.
+branch: agent/wp2205-r3-g3-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: ce07bc4bb89c2c0adb5b8fd2faa61aa8ee04cff1
+start_from_sha: ce07bc4bb89c2c0adb5b8fd2faa61aa8ee04cff1
+reviewed_sha_required: ce07bc4bb89c2c0adb5b8fd2faa61aa8ee04cff1
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2205#issuecomment-8302467664
+granted_on_instruction_note: Chủ kho duyệt đóng băng wp2205 r3 và cho phép ghi bia
+  mộ hai chiều thay wp2205-r2-g2 sang wp2205-r3-g3 trên origin/master mới nhất ("Đồng
+  ý, làm đi. Trước đó, cập nhật các thay đổi trên repo, áp dụng luôn rồi mới đề xuất").
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2205#issuecomment-8302467664
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho:
+- wp2205-r2-g2-google_antigravity
+generation_truoc: wp2205-r2-g2-google_antigravity
+generation_truoc_ghi_chu: g2 đã đo A1-A4 rc=0 và chạy Codex review mã ma-2 (8f1d9bb8,
+  changes_requested, đóng M02/M03, còn M01/M04 VÁ HỜ trong BLOCK_2205; nhánh mã g2
+  chưa từng đẩy); g3 chuyển sang đặc tả wp2205 r3 đã đóng M01, M04 và F03.
+leased_at_utc: '2027-01-02T08:11:21Z'
+heartbeat_at: '2027-01-02T08:11:21Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-03T08:11:21Z'
+lease_expires_at_utc: '2027-01-03T08:11:21Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ A1 tới A5 của đặc tả wp2205 r3 trên đúng head; Codex review mã độc
+    lập lượt 3 (ma-3, có đối chiếu ma-2.json), chỉ đọc, approve trên exact head.
+- id: M-2
+  dieu_kien: Chỉ chạm đúng 1 tệp trong write_set (.claude/dev/packet_loop_test.py),
+    khớp byte ap_bien_doi_2205(B) của ops/specs/wp2205/r3/nghiem_thu.py (+443/-21).
+- id: M-3
+  dieu_kien: Sáu check Ubuntu bắt buộc, connector, kiem-merge rc=0 đạt; chủ kho duyệt
+    merge neo SHA. CI Windows, đo trên máy Windows, full_mutant_audit và chờ CI hậu
+    merge được chủ kho miễn; ca đỏ vẫn phải xử lý.
+land_obligations:
+- 'M8 trên #2205 theo ADR-0060; dọn đợt 1 và 2 theo ADR-0070; rút hạn lease cuối theo
+  ADR-0073 mục 6'
+- 'kiem-dong-wp rc 0 từ origin/master, rồi đóng #2205'
+pham_vi_e: E5 và E2 chủ kho duyệt đóng băng r3 và thay lease g3; duyệt merge riêng
+  neo SHA. Không E4.

@@ -324,9 +324,12 @@ def _bam_env(env): return hashlib.sha256(json.dumps(sorted(env.items()), ensure_
 def _bam_tep(duong_dan):
     try:
         if not (p := Path(duong_dan)).is_file(): raise LoiCauHinh(f"binary agy khong hop le: {duong_dan}")
-        return hashlib.sha256(p.read_bytes()).hexdigest()
+        h = hashlib.sha256()
+        with p.open("rb") as f:   # băm theo khối: tệp agy vài trăm MB, đọc trọn từng ném MemoryError (#2269)
+            for khoi in iter(lambda: f.read(1 << 20), b""): h.update(khoi)
+        return h.hexdigest()
     except LoiCauHinh: raise
-    except OSError as e: raise LoiCauHinh(f"khong doc duoc binary agy {duong_dan} ({type(e).__name__})") from e
+    except (OSError, MemoryError) as e: raise LoiCauHinh(f"khong doc duoc binary agy {duong_dan} ({type(e).__name__})") from e
 
 
 def _giai_binary(agy):

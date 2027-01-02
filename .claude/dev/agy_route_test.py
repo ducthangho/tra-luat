@@ -7,6 +7,7 @@ không diễn kịch bản. Mọi ca trừ `ragy_tao_ban_nguon_chi_doc` chạy `
 Dòng tổng duy nhất: `agy_route tests: N/N ca QUA · M/M dot bien GIET` (khớp mẫu `MOI` trong ci_dang_ky_test.py).
 """
 import ast
+import hashlib
 import json
 import os
 import shutil
@@ -717,12 +718,47 @@ def ragy_tao_ban_nguon_chi_doc(b):
         os.chmod(nguon, 0o644)
 
 
+def ragy_bam_tep_theo_khoi(b):
+    """Tệp agy lớn được băm đúng, đủ tới byte cuối, không đọc trọn vào bộ nhớ; hết bộ nhớ ra `LoiCauHinh`, không ra traceback."""
+    t = "ragy_bam_tep_theo_khoi"
+    lon, dung, mib = b.d / "agy-lon.bin", hashlib.sha256(), 1 << 20
+    with lon.open("wb") as f:
+        for i in range(64):
+            khoi = bytes([i + 1]) * mib
+            f.write(khoi); dung.update(khoi)
+        f.write(b"cuoi"); dung.update(b"cuoi")
+    ma = """import importlib.util, json, sys, tracemalloc, types
+d = json.load(sys.stdin)
+s = importlib.util.spec_from_file_location('r', d['modun']); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+def loi(tep):
+    try: m._bam_tep(tep)
+    except m.LoiCauHinh as e: return 'LoiCauHinh: ' + str(e)
+    except BaseException as e: return type(e).__name__
+    return None
+tracemalloc.start()
+bam = m._bam_tep(d['lon']); dinh = tracemalloc.get_traced_memory()[1]
+tracemalloc.stop()
+vang = loi(d['vang'])
+def het(*a): raise MemoryError
+m.hashlib = types.SimpleNamespace(sha256=het)
+print(json.dumps({'bam': bam, 'dinh': dinh, 'vang': vang, 'het': loi(d['lon'])}))
+"""
+    p = _goi_con(b, ma, {"modun": str(b.modun), "lon": str(lon), "vang": str(b.d / "khong-co")})
+    bang(t, p.returncode == 0, f"con hong rc={p.returncode}: {p.stderr[-400:]}")
+    kq = json.loads(p.stdout)
+    bang(t, kq["bam"] == dung.hexdigest(), f"bam sai: {kq['bam']}")
+    bang(t, kq["dinh"] < 8 * mib, f"dinh bo nho {kq['dinh']} byte khi bam tep 64 MiB")
+    bang(t, (kq["vang"] or "").startswith("LoiCauHinh: binary agy khong hop le"), f"tep vang: {kq['vang']}")
+    bang(t, (kq["het"] or "").startswith("LoiCauHinh: khong doc duoc binary agy") and "MemoryError" in kq["het"], f"het bo nho: {kq['het']}")
+
+
 CA = [ragy_thu_tu_uu_tien, ragy_tep_hong_rc2, ragy_order_tach_tep_llm, ragy_chua_dang_nhap_dung_rc3,
       ragy_het_han_muc_truoc, ragy_chon_nhom, ragy_usage_hong_van_sub, ragy_loi_sau_khi_chay_dung, ragy_env_khoa,
       ragy_khong_in_khoa, ragy_tu_choi_api_khong_goi_tl, ragy_it_lan_do, ragy_chua_dang_nhap_khong_treo,
       ragy_usage_treo_sau_dang_nhap, ragy_khong_chay_duoc_agy, ragy_order_bien, ragy_loi_cau_hinh,
       ragy_do_kenh_dong_stdin_va_tl_mac_dinh, ragy_kiem_nguon_hop_va_kiem_sub, ragy_b1_san_phien_ban_va_bien_nhan,
-      ragy_b1_khong_ghi_bytecode, ragy_b1_tra_lai_co_bytecode, ragy_tao_ban_nguon_chi_doc]
+      ragy_b1_khong_ghi_bytecode, ragy_b1_tra_lai_co_bytecode, ragy_tao_ban_nguon_chi_doc,
+      ragy_bam_tep_theo_khoi]
 
 # (tên, chuỗi cũ — phải xuất hiện ĐÚNG MỘT lần, chuỗi mới, ca đích) — cột "đột biến" của spec mục 6.
 DB = [
@@ -864,6 +900,10 @@ DB = [
      "ragy_b1_tra_lai_co_bytecode"),
     ("W3_tra_lai_ngoai_finally", "        finally:\n            sys.dont_write_bytecode = co_cu\n",
      "            sys.dont_write_bytecode = co_cu\n        finally:\n            pass\n", "ragy_b1_tra_lai_co_bytecode"),
+    ("M1_doc_tron_tep", "iter(lambda: f.read(1 << 20), b\"\")", "[f.read()]", "ragy_bam_tep_theo_khoi"),
+    ("M2_chi_khoi_dau", "iter(lambda: f.read(1 << 20), b\"\")", "[f.read(1 << 20)]", "ragy_bam_tep_theo_khoi"),
+    ("M3_het_bo_nho_ra_traceback", "except (OSError, MemoryError) as e", "except OSError as e", "ragy_bam_tep_theo_khoi"),
+    ("M4_bo_kiem_tep_vang", "if not (p := Path(duong_dan)).is_file(): raise", "if (p := Path(duong_dan)) is None: raise", "ragy_bam_tep_theo_khoi"),
 ]
 
 

@@ -1,0 +1,14 @@
+Dispatcher tự đo trên Linux, Python Python 3.13.18, tại 3891dceb87335d5bcdd86d36c442a7939c0aa835, 2027-01-02
+A1 rc 0 (dòng goc). Tên đột biến, rc, danh sách ca đỏ:
+goc 0 []
+golden container_commands+1 1 ['test_compute_parser_coverage_schema_and_metrics']
+golden coverage_percent+1 1 ['test_compute_parser_coverage_schema_and_metrics']
+golden high_risk_unregistered_count+1 1 ['test_compute_parser_coverage_schema_and_metrics']
+golden registered_leaf_commands+1 1 ['test_compute_parser_coverage_schema_and_metrics']
+golden registry_orphaned_commands+1 1 ['test_compute_parser_coverage_schema_and_metrics']
+golden total_leaf_commands+1 1 ['test_compute_parser_coverage_schema_and_metrics', 'test_compute_parser_coverage_unregistered_only_filter']
+golden total_nodes+1 1 ['test_compute_parser_coverage_schema_and_metrics']
+golden unregistered_leaf_commands+1 1 ['test_compute_parser_coverage_schema_and_metrics']
+golden thieu khoa 1 ['test_compute_parser_coverage_unregistered_only_filter', 'test_compute_parser_coverage_schema_and_metrics']
+them lenh khong dang ky 1 ['test_compute_parser_coverage_schema_and_metrics', 'test_compute_parser_coverage_strict_mode', 'test_compute_parser_coverage_unregistered_only_filter', 'test_validate_registry_full_tree_passes']
+A4 xoá tệp golden: ERROR ở _schema_and_metrics và _unregistered_only_filter. A2 (tệp test của H trên 5122fad9): Ran 10, OK. A6 (như A2, golden của B): FAIL hai ca ấy. A7 ruff --select F: All checks passed.

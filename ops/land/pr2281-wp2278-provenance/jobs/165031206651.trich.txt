@@ -1,0 +1,19 @@
+2027-01-02T11:16:43.8916304Z Image: ubuntu-26.04
+2027-01-02T11:16:44.5480148Z ##[group]Run git config --global core.autocrlf false
+2027-01-02T11:16:44.5986243Z ##[group]Run actions/checkout@v4
+2027-01-02T11:16:56.4551634Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2027-01-02T11:16:56.4551772Z ee6b0283e2972a1d9469eb5a90be99fbaef948d7
+2027-01-02T11:16:58.2098270Z [command]/usr/bin/git log -1 --format=%H
+2027-01-02T11:16:58.2125300Z ee6b0283e2972a1d9469eb5a90be99fbaef948d7
+2027-01-02T11:16:58.2337098Z ##[group]Run actions/setup-python@v5
+2027-01-02T11:16:58.3975220Z ##[group]Run python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
+2027-01-02T11:17:01.5739736Z ##[group]Run bash ops/cai_cong_cu.sh shellcheck
+2027-01-02T11:17:04.4143114Z ##[group]Run bash ops/cai_cong_cu.sh rg
+2027-01-02T11:17:08.1162585Z ##[group]Run bash ops/cai_cong_cu.sh actionlint
+2027-01-02T11:17:08.5450301Z ##[group]Run echo "nhom selftest nghi vi PR khong cham (rong = chay het) = ${NGHI}"
+2027-01-02T11:17:08.5612220Z ##[group]Run python ops/ci_duong_nhanh_test.py
+2027-01-02T11:41:03.7989097Z ##[group]Run python ops/bien_nhan_v2_test.py
+2027-01-02T11:47:52.7963863Z ##[group]Run set -euo pipefail
+2027-01-02T12:01:39.5959076Z ##[group]Run bash ops/don_ref_chot_test.sh
+2027-01-02T12:01:43.2314238Z ##[group]Run pwsh -NoProfile -File scripts/don-nhanh_test.ps1
+2027-01-02T12:02:08.3057359Z ##[group]Run set -euo pipefail

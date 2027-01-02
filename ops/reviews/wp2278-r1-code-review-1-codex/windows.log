@@ -1,0 +1,31 @@
+2027-01-02T07:42:49Z da lay khoa
+2027-01-02T07:42:51Z win_b head=da4f8ec4606b01255bcc675048ddbfcee17a7841 tree=867a08ad36b34a8a5d41ecd29cfa61b253203228 rc=0 Python 3.12.10 may=DESKTOP-T9R33P2 [Ran 10 tests in 0.470s /  / OK] status=[]
+2027-01-02T07:42:53Z win_h head=3891dceb87335d5bcdd86d36c442a7939c0aa835 tree=1d35fdda5d0bee3b9efc1aa1c7320b9413641a7a rc=0 Python 3.12.10 may=DESKTOP-T9R33P2 [Ran 10 tests in 0.684s /  / OK] status=[]
+2027-01-02T07:42:53Z KET
+2027-01-02T07:42:53Z da nha khoa
+== b
+test_collect_parser_tree_structure (__main__.CommandRegistryCoverageTest.test_collect_parser_tree_structure) ... ok
+test_compute_parser_coverage_schema_and_metrics (__main__.CommandRegistryCoverageTest.test_compute_parser_coverage_schema_and_metrics) ... ok
+test_compute_parser_coverage_strict_mode (__main__.CommandRegistryCoverageTest.test_compute_parser_coverage_strict_mode) ... ok
+test_compute_parser_coverage_unregistered_only_filter (__main__.CommandRegistryCoverageTest.test_compute_parser_coverage_unregistered_only_filter) ... ok
+test_newly_registered_commands_metadata (__main__.CommandRegistryCoverageTest.test_newly_registered_commands_metadata) ... ok
+test_orphan_detection_strict_fail_closed (__main__.CommandRegistryCoverageTest.test_orphan_detection_strict_fail_closed) ... ok
+test_registry_coverage_command_registered (__main__.CommandRegistryCoverageTest.test_registry_coverage_command_registered) ... ok
+test_synthetic_subparser_coverage (__main__.CommandRegistryCoverageTest.test_synthetic_subparser_coverage) ... ok
+test_validate_registry_full_tree_passes (__main__.CommandRegistryCoverageTest.test_validate_registry_full_tree_passes) ... ok
+test_validate_registry_ratchet_fail_closed (__main__.CommandRegistryCoverageTest.test_validate_registry_ratchet_fail_closed) ... ok
+Ran 10 tests in 0.470s
+OK
+== h
+test_collect_parser_tree_structure (__main__.CommandRegistryCoverageTest.test_collect_parser_tree_structure) ... ok
+test_compute_parser_coverage_schema_and_metrics (__main__.CommandRegistryCoverageTest.test_compute_parser_coverage_schema_and_metrics) ... ok
+test_compute_parser_coverage_strict_mode (__main__.CommandRegistryCoverageTest.test_compute_parser_coverage_strict_mode) ... ok
+test_compute_parser_coverage_unregistered_only_filter (__main__.CommandRegistryCoverageTest.test_compute_parser_coverage_unregistered_only_filter) ... ok
+test_newly_registered_commands_metadata (__main__.CommandRegistryCoverageTest.test_newly_registered_commands_metadata) ... ok
+test_orphan_detection_strict_fail_closed (__main__.CommandRegistryCoverageTest.test_orphan_detection_strict_fail_closed) ... ok
+test_registry_coverage_command_registered (__main__.CommandRegistryCoverageTest.test_registry_coverage_command_registered) ... ok
+test_synthetic_subparser_coverage (__main__.CommandRegistryCoverageTest.test_synthetic_subparser_coverage) ... ok
+test_validate_registry_full_tree_passes (__main__.CommandRegistryCoverageTest.test_validate_registry_full_tree_passes) ... ok
+test_validate_registry_ratchet_fail_closed (__main__.CommandRegistryCoverageTest.test_validate_registry_ratchet_fail_closed) ... ok
+Ran 10 tests in 0.684s
+OK

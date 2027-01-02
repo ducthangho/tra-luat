@@ -1367,7 +1367,25 @@ EXPECTED_PRIOR_CASES = (
     "registry_metadata", "fake_adapter_scope", GR, GR, FA, FA, FA, FA, CR, "profile_path", "wrong_principal", CA, CA, "docs_examples",
     "docs_examples", GR, WR, WR, WR, WR, WR, "windows_sharing", "windows_sharing", FA, FA, FA, CR)
 EXPECTED_EXTRA_CASES = (FA, FA, FA, WR, "registry_metadata")
-EXPECTED_MUTANTS = tuple([("MUTANT", *m[:4]) for m in MUTANTS] + [("EXTRA_MUTANT", *m[:4]) for m in EXTRA_MUTANTS])
+EXPECTED_MUTANT_DIGESTS = (   # F4b: băm chuẩn hoá độc lập của 58 mục (tag, case, rel, old, new, marker)
+    "98d71e35a21e3786", "331e7ebddc91499b", "a79a60867fd8fd72", "66a801aefb8fda39", "f7089b82face765e", "a477fd0e4b8a944c",
+    "c849057c2795f3a0", "3fe8aa59c0597e9b", "876139f45de6dfac", "5dc79feeab2fb586", "2d5f33a5d65bcf03", "d0d0b3d5152c870b",
+    "a62cc25429c900c9", "1216809847711866", "327e4007f76a7b88", "380aedebf75a45bd", "6ede9f35364a3f4e", "05226079e2f36dda",
+    "cd8fc418b5d5cc78", "909286d0abb8c86e", "bca7dea7dc707aed", "5e5967ffff485b36", "d5059c54b3ae7665", "925da71a150ac9a1",
+    "4f4f3bc4e5745a7e", "9a377527479c7bcd", "750c9a2ccb8eee45", "85d76ee8c55c0e06", "3731939b3b383213", "f69cb148fdb1c121",
+    "fe66fba6c2cdbb1d", "df7c813d4abfef2f", "77a0b44876a5336e", "292f6c40b22703c2", "a6656f14877f1c16", "fbd426166d401b62",
+    "85a7f8c655a5ef57", "2ca6f27d970d383f", "6350035301549b62", "5faf338f19487d39", "302b2088d50ab594", "50adaaff4d1dd871",
+    "c0db29eae0309a14", "9f95e06746eaf59e", "b5a490baf4b71c46", "577f574e2171121f", "8eb0aca50d6c73ad", "057a73f648e87ce3",
+    "06d77ce64ef10d80", "7348d0c978841f83", "68c2aa3d45507ca2", "6dbc93bc14e4b42b", "90c6871d87e6b041", "24f095e3b960fa8e",
+    "a8719ce4967831f0", "9ac9501a45f5bba1", "177f0a49c6dfde1a", "96e5f7fca7e6c968",
+)
+
+def _mutant_digest(tag, entry):
+    return hashlib.sha256(json.dumps([tag, *entry], ensure_ascii=True, separators=(",", ":")).encode("ascii")).hexdigest()[:16]
+
+def _catalogue_ok(mutants, extras, expected=EXPECTED_MUTANT_DIGESTS):
+    got = tuple(_mutant_digest(tag, m) for tag, rows in (("MUTANT", mutants), ("EXTRA_MUTANT", extras)) for m in rows)
+    return len(mutants) == 53 and len(extras) == 5 and len(got) == 58 and len(got) == len(expected) and len(set(got)) == len(got) and got == tuple(expected)
 
 def _mutant_verdict(cid, rel, old, new, marker, rc, out, plat=None):
     plat, lines = os.name if plat is None else plat, (out or "").splitlines()
@@ -1383,14 +1401,16 @@ def _mutant_verdict(cid, rel, old, new, marker, rc, out, plat=None):
     matched = [ln for ln in fails if marker and marker in ln[len(prefix):]]
     return ("killed", matched[0][:160]) if matched else ("MISATTRIBUTED", (fails[0] if fails else "rc=1")[:160])
 
-def _mutants_bad(results, plat=None, expected=EXPECTED_MUTANTS):
-    plat, expected = (os.name if plat is None else plat), tuple(expected)
+def _mutants_bad(results, plat=None, expected=None):
+    plat = os.name if plat is None else plat
+    cat_bad = [] if _catalogue_ok(MUTANTS, EXTRA_MUTANTS) else ["CATALOGUE_MISMATCH"]
+    expected = tuple([("MUTANT", *m[:4]) for m in MUTANTS] + [("EXTRA_MUTANT", *m[:4]) for m in EXTRA_MUTANTS]) if expected is None else tuple(expected)
     valid = [x for x in results if isinstance(x, tuple) and len(x) == 2 and isinstance(x[0], tuple) and len(x[0]) == 5]
     got_ids, want_nr = [mid for mid, _ in valid], set() if plat == "nt" else ({("MUTANT", *w) for w in WIN_ONLY_MUTANTS} & set(expected))
     checks = [(len(results) != len(expected), "COUNT_MISMATCH"), (len(valid) != len(results), "INVALID_ENTRY"), (len(set(got_ids)) != len(got_ids), "DUPLICATE_ID"),
               (set(got_ids) != set(expected), "ID_SET_MISMATCH"), (set(got_ids) == set(expected) and tuple(got_ids) != expected, "ORDER_MISMATCH"),
               ({mid for mid, v in valid if v == "not_run"} != want_nr, "NOT_RUN_MISMATCH")]
-    return [v for _, v in valid if v not in ("killed", "not_run")] + [tag for failed, tag in checks if failed]
+    return cat_bad + [v for _, v in valid if v not in ("killed", "not_run")] + [tag for failed, tag in checks if failed]
 
 def _suite_summary(counts, mutants, run_full, only, plat=None):
     bad = _mutants_bad(mutants, plat=plat) if run_full else []
@@ -1400,7 +1420,18 @@ def _suite_summary(counts, mutants, run_full, only, plat=None):
     return (1 if (counts["FAIL"] or counts["ABSENT"] or bad) else (3 if only is not None and not counts["PASS"] else 0)), bad, line
 
 def _check_mutant_policy():
-    check(len(MUTANTS) == 53 and len(EXTRA_MUTANTS) == 5 and len(WIN_ONLY_MUTANTS) == 3 and len(EXPECTED_MUTANTS) == 58 and len(set(EXPECTED_MUTANTS)) == 58 and tuple(m[0] for m in MUTANTS) == EXPECTED_PRIOR_CASES and tuple(m[0] for m in EXTRA_MUTANTS) == EXPECTED_EXTRA_CASES, "F4 danh mục sai")
+    run_ids = tuple([("MUTANT", *m[:4]) for m in MUTANTS] + [("EXTRA_MUTANT", *m[:4]) for m in EXTRA_MUTANTS])
+    check(len(MUTANTS) == 53 and len(EXTRA_MUTANTS) == 5 and len(WIN_ONLY_MUTANTS) == 3 and len(EXPECTED_MUTANT_DIGESTS) == 58 and len(set(EXPECTED_MUTANT_DIGESTS)) == 58 and _catalogue_ok(MUTANTS, EXTRA_MUTANTS) and tuple(m[0] for m in MUTANTS) == EXPECTED_PRIOR_CASES and tuple(m[0] for m in EXTRA_MUTANTS) == EXPECTED_EXTRA_CASES, "F4 danh mục sai")
+    m_swap = list(MUTANTS)
+    m_swap[42], m_swap[46] = m_swap[46], m_swap[42]
+    e_swap = [EXTRA_MUTANTS[1], EXTRA_MUTANTS[0], *EXTRA_MUTANTS[2:]]
+    m_old = list(MUTANTS)
+    m_old[42] = (*MUTANTS[42][:2], MUTANTS[46][2], *MUTANTS[42][3:])
+    m_mark = list(MUTANTS)
+    m_mark[0] = (*MUTANTS[0][:4], MUTANTS[0][4] + " ")
+    m_new = list(MUTANTS)
+    m_new[0] = (*MUTANTS[0][:3], MUTANTS[0][3] + " ", MUTANTS[0][4])
+    check(not any(_catalogue_ok(m, e) for m, e in ((m_swap, EXTRA_MUTANTS), (MUTANTS, e_swap), (m_old, EXTRA_MUTANTS), (m_mark, EXTRA_MUTANTS), (m_new, EXTRA_MUTANTS))), "F4b không bắt trôi danh mục")
     check(all(m[0] in {cid for ids, _, _ in CASES for cid in ids} for m in MUTANTS + EXTRA_MUTANTS) and WIN_ONLY_MUTANTS <= {(c, r, o, n) for c, r, o, n, _ in MUTANTS}, "F4 neo sai")
     miss = run([__file__, "--checkout", CHECKOUT, "--no-mutants", "--only", "khong-ton-tai"])
     check(miss.returncode == 3 and (vm := _mutant_verdict("khong-ton-tai", ES, OBS, "pass", SPY, miss.returncode, miss.stdout)[0]) == "UNMEASURED_MANDATORY" and _mutants_bad([vm]), "F4 ID thiếu phải fail")
@@ -1413,13 +1444,17 @@ def _check_mutant_policy():
     check(all(_mutant_verdict(GR, ES, OBS, "pass", SPY, 3, "NOT_RUN %s: %s\n" % (GR, WIN_ONLY_REASON), p)[0] == "UNMEASURED_MANDATORY" for p in ("posix", "nt")) and all(_mutant_verdict("windows_sharing", ES, OBS, "pass", SPY, 3, b, "posix")[0] == "UNMEASURED_MANDATORY" for b in ("NOT_RUN windows_sharing: sai\n", "", wout + "FAIL windows_sharing: %s\n" % SPY)), "F4 bắt buộc/ngoại lệ sai")
     check(all(_mutant_verdict(c, r, o, n, SPY, 3, wout, "posix")[0] == "not_run" and _mutant_verdict(c, r, o, n, SPY, 3, wout, "nt")[0] == "UNMEASURED_MANDATORY" and _mutant_verdict(c, r, o, n, SPY, 1, "FAIL %s: %s\n" % (c, SPY), "nt")[0] == "killed" for c, r, o, n in WIN_ONLY_MUTANTS), "F4 ngoại lệ")
     win_ids, ok_c, nr_c = {("MUTANT", *w) for w in WIN_ONLY_MUTANTS}, {"PASS": 1, "FAIL": 0, "ABSENT": 0, "NOT_RUN": 0}, {"PASS": 0, "FAIL": 0, "ABSENT": 0, "NOT_RUN": 1}
-    win_ok, lin_ok = [(m, "killed") for m in EXPECTED_MUTANTS], [(m, "not_run" if m in win_ids else "killed") for m in EXPECTED_MUTANTS]
+    win_ok, lin_ok = [(m, "killed") for m in run_ids], [(m, "not_run" if m in win_ids else "killed") for m in run_ids]
     check(_suite_summary(ok_c, win_ok, True, None, "nt")[0] == 0 and _suite_summary(ok_c, lin_ok, True, None, "posix")[0] == 0 and _suite_summary(ok_c, [], False, None, "nt")[0] == 0 and _suite_summary(ok_c, [], False, FA, "nt")[0] == 0 and _suite_summary(nr_c, [], False, FA, "posix")[0] == 3, "F4b ca dương/lọc")
     bad_win = [win_ok[:53], win_ok[:57], win_ok + [win_ok[0]], [win_ok[0], win_ok[0]] + win_ok[2:], [win_ok[1], win_ok[0]] + win_ok[2:], [], ["killed"] * 53, ["killed"] * 57, ["killed"] * 58]
-    bad_win += [win_ok[:-1] + [(("EXTRA_MUTANT", FA, ES, "khac", "khac"), "killed")], win_ok[:-1] + [(EXPECTED_MUTANTS[-1], "not_run")], win_ok[:-1] + [(EXPECTED_MUTANTS[-1], "ABNORMAL_EXIT")]] + [win_ok[:53 + i] + win_ok[54 + i:] for i in range(5)]
+    bad_win += [win_ok[:-1] + [(("EXTRA_MUTANT", FA, ES, "khac", "khac"), "killed")], win_ok[:-1] + [(run_ids[-1], "not_run")], win_ok[:-1] + [(run_ids[-1], "ABNORMAL_EXIT")]] + [win_ok[:53 + i] + win_ok[54 + i:] for i in range(5)]
     w2 = set(list(win_ids)[:2])
-    bad_lin = [lin_ok[:53], lin_ok[:57], [(m, "not_run" if m in w2 else "killed") for m in EXPECTED_MUTANTS], [(m, "not_run" if m in (w2 | {EXPECTED_MUTANTS[0]}) else "killed") for m in EXPECTED_MUTANTS]]
+    bad_lin = [lin_ok[:53], lin_ok[:57], [(m, "not_run" if m in w2 else "killed") for m in run_ids], [(m, "not_run" if m in (w2 | {run_ids[0]}) else "killed") for m in run_ids]]
     check(all(_suite_summary(ok_c, rows, True, None, "nt")[0] == 1 for rows in bad_win) and all(_suite_summary(ok_c, rows, True, None, "posix")[0] == 1 for rows in bad_lin), "F4b tổng hợp")
+    henv = dict(os.environ, PYTHONUTF8="0", PYTHONIOENCODING="cp1258")
+    cp = subprocess.run([sys.executable, "-B", __file__, "--checkout", CHECKOUT, "--no-mutants", "--only", "crash_offline"], env=henv, capture_output=True, timeout=300)
+    note_ln = "NOT_RUN crash_offline.agent_principal: agent không mở được file quyền cần principal OS riêng (tích hợp)"
+    check(cp.returncode == 0 and not cp.stderr and note_ln in cp.stdout.decode("utf-8", "strict").splitlines(), "F5 cp1258 lỗi xuất UTF-8: rc=%s err=%r" % (cp.returncode, cp.stderr[-200:]))
 
 def run_mutants():
     tree = os.path.join(SESSION, "mutant")
@@ -1461,8 +1496,14 @@ def _run_case(fn, needs_module):
     except Exception as e:   # noqa: BLE001 — mọi lỗi của ca là FAIL có tên
         return "FAIL", "%s: %s" % (type(e).__name__, e)
 
+def _utf8_stdio():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors=getattr(stream, "errors", None))
+
 def main():
     global SESSION
+    _utf8_stdio()
     if "--restart-child" in sys.argv:
         return child_restart()
     if "--agent-child" in sys.argv:

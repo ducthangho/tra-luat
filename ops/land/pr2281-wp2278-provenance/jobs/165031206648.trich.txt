@@ -1,0 +1,38 @@
+2027-01-02T11:16:43.6962113Z Image: ubuntu-26.04
+2027-01-02T11:16:44.4709265Z ##[group]Run git config --global core.autocrlf false
+2027-01-02T11:16:44.5055639Z ##[group]Run actions/checkout@v4
+2027-01-02T11:16:53.7631179Z [command]/usr/bin/git rev-parse refs/remotes/origin/master
+2027-01-02T11:16:53.7631257Z ee6b0283e2972a1d9469eb5a90be99fbaef948d7
+2027-01-02T11:16:55.0064612Z [command]/usr/bin/git log -1 --format=%H
+2027-01-02T11:16:55.0088586Z ee6b0283e2972a1d9469eb5a90be99fbaef948d7
+2027-01-02T11:16:55.0234007Z ##[group]Run actions/setup-python@v5
+2027-01-02T11:16:55.1283354Z ##[group]Run python -m pip install --quiet PyYAML==6.0.5 jsonschema==4.26.0
+2027-01-02T11:16:57.2108499Z ##[group]Run bash ops/cai_actionlint.sh
+2027-01-02T11:16:57.4380842Z ##[group]Run bash ops/cai_cong_cu.sh shellcheck
+2027-01-02T11:17:01.7007268Z ##[group]Run bash ops/cai_cong_cu.sh rg
+2027-01-02T11:17:08.5521671Z ##[group]Run python ops/cong_cu.py kiem-tra --json
+2027-01-02T11:21:58.4301064Z ##[group]Run python -m pip install --quiet ruff==0.17.8
+2027-01-02T11:21:59.8284865Z ##[group]Run echo "nhom selftest nghi vi PR khong cham (rong = chay het) = ${NGHI}"
+2027-01-02T11:21:59.8399787Z ##[group]Run python -m py_compile scripts/tl.py scripts/tl_boot.py scripts/gen_instructions.py scripts/tl_core/__init__.py scripts/tl_core/deterministic.py scripts/tl_core/jsonio.py scripts/tl_core/workflow.py scripts/tl_core/release.py scripts/tl_core/live.py scripts/tl_core/zip_ingest.py scripts/tl_core/ocr.py scripts/tl_core/chunking.py scripts/tl_core/command_registry.py
+2027-01-02T11:21:59.9571403Z ##[group]Run actions/setup-python@v5
+2027-01-02T11:22:00.0733412Z ##[group]Run python -I ops/bien_dich_py311.py
+2027-01-02T11:22:02.2087770Z ##[group]Run python .claude/dev/codex_cred_test.py
+2027-01-02T11:22:04.9042799Z ##[group]Run python .claude/dev/idiom_py_test.py
+2027-01-02T11:22:13.5044549Z ##[group]Run python .githooks/eol_policy_test.py
+2027-01-02T11:27:24.3216613Z ##[group]Run python .githooks/pre_push_test.py
+2027-01-02T11:27:34.3494463Z ##[group]Run python .githooks/eol_policy.py --all --json
+2027-01-02T11:27:36.1254504Z ##[group]Run python .github/checks/bundle_fragment_check.py --json
+2027-01-02T11:29:12.3718008Z ##[group]Run python scripts/gen_instructions.py --selftest
+2027-01-02T11:29:12.4294172Z ##[group]Run python scripts/tl_core/command_registry_test.py
+2027-01-02T11:29:13.1908063Z ##[group]Run set -euo pipefail
+2027-01-02T11:34:08.3472002Z ##[group]Run actions/upload-artifact@v4
+2027-01-02T11:34:09.3144607Z ##[group]Run python scripts/tl.py workflow-audit --strict --json
+2027-01-02T11:34:09.8366903Z ##[group]Run python scripts/tl.py golden-test --json
+2027-01-02T11:34:27.4380426Z ##[group]Run python scripts/tl.py doc-claims-check --strict --json
+2027-01-02T11:34:30.7366847Z ##[group]Run python scripts/tl.py determinism-audit --strict --json
+2027-01-02T11:35:01.5731788Z ##[group]Run python .github/checks/ci_phamvi.py --kiem-bam
+2027-01-02T11:35:03.1485807Z ##[group]Run python .github/checks/ci_phamvi_test.py
+2027-01-02T11:35:26.9519000Z ##[group]Run python scripts/tl.py release-check --full --json
+2027-01-02T11:35:30.6284324Z ##[group]Run python scripts/tl.py release-verify RELEASE_MANIFEST.json --strict --json
+2027-01-02T11:35:32.5602046Z ##[group]Run python scripts/tl.py release-bundle --out dist/a.zip --json > /dev/null
+2027-01-02T11:35:38.2144179Z ##[group]Run python scripts/tl_boot.py --version

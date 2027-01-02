@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2i"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "@LUC"
+sha: "dbab7cee09cef6c043625f880059118da2a6b2d2"
+spec_sha256: "efc8cf9e6c3c7c73376b30f180e5de4eb9caecca4d503dcd4ec4e21a631b2639"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/blob/4fc347f3f7e3840c66b8c619ed81fa8297b68be2/ops/specs/wp2244-p2i/review/ma-2/VERDICT.md"}]
+phep_do:
+  - {"lenh": "doi-chung-m-t.sh; ca r2244k trên Python 3.13 và 3.11; ma-tran-r2.py; db96.py ^r2244_lich", "rc": 0, "ket_qua": "lop=thu-lai-lam-mat-du-lieu-cuc-bo loai=ma luot=2 — gốc là đặc tả khai phép tương đương T với M một cách tuyệt đối, nên bất kỳ điều kiện hiếm nào (biến tuỳ chọn bật sẵn, đồng hồ lùi) cũng làm câu ấy sai; quyết: không thêm mã, nêu rõ điều kiện thường mà lịch đang chạy và chỉ khai phép tương đương trong điều kiện ấy, dữ liệu trong bản sao riêng cong-cu không tính. Cây của T không đổi; doi-chung-m-t.sh vẫn cho hai cây giống nhau"}
+hoan_tac: "quay về đặc tả r2"

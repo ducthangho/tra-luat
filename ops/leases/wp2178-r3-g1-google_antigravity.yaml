@@ -1,0 +1,90 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2178
+packet_id: wp2178
+revision: 3
+generation: 1
+lease_id: wp2178-r3-g1-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: cloud
+reviewer: claude
+reviewer_model_family: claude
+reviewer_execution_surface: claude_code
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on:
+- wp2175
+mission_issue: 2178
+spec_ref: refs/heads/ops/wp2178-r3-spec@ac2c11bdaab0440ce6d0412df18e717c98170a6a
+spec_path: ops/specs/wp2178-r3.md
+spec_hash: 0ea7b647c4cffc8da60d9df6eba47332464487c5d394d13a33e3d118a5169c3b
+spec_sha256_required: 0ea7b647c4cffc8da60d9df6eba47332464487c5d394d13a33e3d118a5169c3b
+write_set:
+- .claude/dev/launcher.py
+- .claude/dev/launcher_test.py
+write_set_hash: 0a2ec511e97d0e14ff9be00f73e539bf638d78639d8eda25fb52ebf46e1c9f65
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-02T06:42:27Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin
+  ket_qua: ai-dang-giu cho cả hai tệp đều NGƯỜI_GIỮ 0, sau khi 2121 merge và nhả lease.
+branch: agent/wp2178-r3-g1-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: da4f8ec4606b01255bcc675048ddbfcee17a7841
+start_from_sha: da4f8ec4606b01255bcc675048ddbfcee17a7841
+reviewed_sha_required: da4f8ec4606b01255bcc675048ddbfcee17a7841
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2178#issuecomment-8286964867
+granted_on_instruction_note: 'Chủ kho cấp lease có điều kiện: 2121 đã merge, nhả lease và không neo nào phải sửa
+  ngoài bảng. Agy thi công trên ASUS, chỉ qua subscription. Claude review. Làm tới PR nháp, chưa duyệt merge.'
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2178#issuecomment-8241711051
+recorded_by: claude
+recorder_is_executor: false
+thay_the_cho: []
+leased_at_utc: '2027-01-02T06:42:27Z'
+heartbeat_at: '2027-01-02T06:42:27Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-03T06:42:27Z'
+lease_expires_at_utc: '2027-01-03T06:42:27Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ nghiệm thu A1-A4 của đặc tả r3, mọi đột biến R2178_DOT_BIEN bị giết đúng ca đích, chay_dot_bien()
+    == (0, 0) trên bảng tạm, diff không quá 450 dòng thêm, Claude approve, selftest N/N sau approve.
+- id: M-2
+  dieu_kien: Ubuntu PR, lease-pr, connector, kiem-merge và chủ kho duyệt neo SHA. Ghi miễn Windows (K6) và full
+    mutant audit (K7) trên đúng head.
+land_obligations:
+- Rút lease ngay sau khi merge.
+- M8, test tập trung trên merge commit, dọn hai đợt, D10 và kiểm đóng.
+- Không nhập nhánh đặc tả hay lease.
+pham_vi_e: E5, chủ kho duyệt riêng. Không E4.
+chot_truoc_lease: https://github.com/ducthangho/tra-luat/issues/2178#issuecomment-8301046393
+executor_route: agy_route.py exec --thu-tu sub, chỉ subscription, không API. Subscription không chạy được thì dừng.

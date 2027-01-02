@@ -1,0 +1,13 @@
+M1 rc=1 a=M/cong-cu/a.txt
+M2 rc=1 a=
+M3 rc=1 a=
+T rc=1 a=
+CAY_GIONG
+M.out:0
+T.out:0
+13:38:16Z LOI: fetch cong cu rc=128
+13:38:17Z LOI: reset cong cu rc=128
+13:38:17Z LOI: reset cong cu rc=128
+13:38:17Z tai cong cu rc=128 lan 1, thu lai sau 3 giay
+13:38:20Z tai cong cu rc=128 lan 2, thu lai sau 3 giay
+13:38:23Z LOI: tai cong cu rc=128 lan 3

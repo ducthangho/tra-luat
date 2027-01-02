@@ -1,0 +1,33 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2i",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "dbab7cee09cef6c043625f880059118da2a6b2d2",
+  "luc": "2027-01-02T13:52:11Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2i/review/ma-2/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {"id": "F01", "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo", "muc": "P2"},
+    {"id": "F03", "class_slug": "nghiem-thu-khong-phu-tung-chot", "muc": "P3"},
+    {"id": "F05", "class_slug": "lich-khong-kiem-loai-tep-boc", "muc": "P2"},
+    {"id": "F06", "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo", "muc": "P2"}
+  ],
+  "bang_lop": [
+    {"class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo", "finding_ids": ["F01", "F06"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"},
+    {"class_slug": "lich-thu-lai-khong-bao-trum-loi-tai", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null},
+    {"class_slug": "nghiem-thu-khong-phu-tung-chot", "finding_ids": ["F03"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P3"},
+    {"class_slug": "fixture-khong-tuong-thich-windows", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null},
+    {"class_slug": "lich-khong-kiem-loai-tep-boc", "finding_ids": ["F05"], "trang_thai": "mo", "muc_cao_nhat_con_mo": "P2"}
+  ],
+  "doi_chieu": [
+    {"finding_id_truoc": "F01", "class_slug": "thu-lai-lam-mat-du-lieu-cuc-bo", "nhan": "VÁ HỜ", "bang_chung": "Tự so M:55–60/T:60–70 và cmp diff r1→r2 rc 0. Comparator mới mô tả đúng ca reset ghi dở trong log điều phối. Tự đọc M:32–41/T:6–7,36–45 thấy M dừng ở probe proxy trong từng lượt còn T có thể kết nối trực tiếp và xóa qua reset. Windows và đối chứng chattr chưa tự đo."},
+    {"finding_id_truoc": "F02", "class_slug": "lich-thu-lai-khong-bao-trum-loi-tai", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "T:7 đặt preference false. Ca gọi từ phiên bật preference rc 0 trên hai Python với clone/reset hồi phục và fetch hỏng đủ ba lần. 10/10 đột biến; ma trận có lỗi clone 128 thành ngoại lệ đúng đối chứng khi bỏ dòng đặt lại."},
+    {"finding_id_truoc": "F03", "class_slug": "nghiem-thu-khong-phu-tung-chot", "nhan": "VÁ HỜ", "bang_chung": "Hai lần ca lịch rc 0, 10/10 đột biến và XONG 30; chốt preference mới đạt. Đọc T test:3350–3433 xác nhận còn khoảng hở về đối số, cây, nhật ký, khóa và tiến trình, ghi F03 ở mức P3."},
+    {"finding_id_truoc": "F04", "class_slug": "fixture-khong-tuong-thich-windows", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "Diff r1→r2 và T test:3356–3366 xác nhận mã nguồn wrapper giả ghi UTF-8 tường minh. Ca thật trên Linux, Python 3.11 với TMPDIR Unicode, rc 0. Chưa chạy Windows native."}
+  ]
+}

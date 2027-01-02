@@ -1,0 +1,115 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2269",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "499fa5dc8ed2902aaea987155dcd2b838b7469f9",
+  "luc": "2027-01-02T04:22:12Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "wp2269-ma-r2",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F01",
+      "class_slug": "agy-tracemalloc-ke-thua-dinh",
+      "muc": "P3"
+    },
+    {
+      "id": "F02",
+      "class_slug": "agy-loi-gian-tinh-la-giet",
+      "muc": "P3"
+    },
+    {
+      "id": "F03",
+      "class_slug": "agy-thieu-kiem-co-khoi",
+      "muc": "P3"
+    },
+    {
+      "id": "F04",
+      "class_slug": "agy-thieu-kiem-loi-doc-bam",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "agy-don-tep-tam-im-lang",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "agy-tracemalloc-ke-thua-dinh",
+      "finding_ids": [
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "agy-loi-gian-tinh-la-giet",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "agy-thieu-kiem-co-khoi",
+      "finding_ids": [
+        "F03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "agy-thieu-kiem-loi-doc-bam",
+      "finding_ids": [
+        "F04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "agy-don-tep-tam-im-lang",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "agy-tracemalloc-ke-thua-dinh",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "git ls-tree tại 01f4f0064c6db7b7f82cffe6edf53444d91ffbef và 499fa5dc8ed2902aaea987155dcd2b838b7469f9 cho cùng blob 792bc2e1af37ae2ba96376d9200a9339018df061 của .claude/dev/agy_route_test.py. Dòng 738–740 gọi tracemalloc.start() rồi lấy đỉnh ngay sau khi băm. Nếu tracing đã bật thì đỉnh cũ vẫn được tính. Lượt chạy thường đo 2.106.932 byte."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "agy-loi-gian-tinh-la-giet",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "git ls-tree tại 01f4f0064c6db7b7f82cffe6edf53444d91ffbef và 499fa5dc8ed2902aaea987155dcd2b838b7469f9 cho cùng blob 792bc2e1af37ae2ba96376d9200a9339018df061 của .claude/dev/agy_route_test.py. Dòng 196–198, 747, 918–928 và 961–965 vẫn biến rc khác 0 của tiến trình con thành TinHieuChotCa đúng tên, nên lỗi khởi tạo có thể được tính là giết đột biến."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "agy-thieu-kiem-co-khoi",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "git ls-tree tại 01f4f0064c6db7b7f82cffe6edf53444d91ffbef và 499fa5dc8ed2902aaea987155dcd2b838b7469f9 cho cùng blob 792bc2e1af37ae2ba96376d9200a9339018df061 của .claude/dev/agy_route_test.py. Dòng 721–752 và 903–906 kiểm băm và đỉnh RAM nhưng chưa kiểm đối số mỗi lần read(). agy_route.py:329 vẫn đọc 1 << 20 byte, blob 155a75873b16c118df7158dcbf2e5ba5582fa44f cũng trùng."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "agy-thieu-kiem-loi-doc-bam",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "git ls-tree tại 01f4f0064c6db7b7f82cffe6edf53444d91ffbef và 499fa5dc8ed2902aaea987155dcd2b838b7469f9 cho cùng blob 792bc2e1af37ae2ba96376d9200a9339018df061 của .claude/dev/agy_route_test.py. Dòng 733–752 và 905 chỉ gây MemoryError ở hàm khởi tạo SHA-256. Chưa ép lỗi khi mở, đọc, update hay hexdigest, chưa so đầy đủ đường dẫn trong thông báo."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "agy-don-tep-tam-im-lang",
+      "nhan": "CHƯA VÁ",
+      "bang_chung": "git ls-tree tại 01f4f0064c6db7b7f82cffe6edf53444d91ffbef và 499fa5dc8ed2902aaea987155dcd2b838b7469f9 cho cùng blob 792bc2e1af37ae2ba96376d9200a9339018df061 của .claude/dev/agy_route_test.py. Dòng 193, 724–729, 927–928 và 967 vẫn dùng rmtree(ignore_errors=True) khi dọn. Lần chạy thường đã dọn hết tệp 67.108.868 byte, chưa có kiểm tra dọn khi tệp bị giữ."
+    }
+  ]
+}

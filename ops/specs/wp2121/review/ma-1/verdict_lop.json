@@ -1,0 +1,17 @@
+{
+ "schema": "verdict_lop.v1",
+ "packet_id": "wp2121",
+ "loai": "ma",
+ "luot": 1,
+ "doi_tuong": "842d2288915fba9a5eba99a188370e3ea594b9d9",
+ "luc": "2027-01-01T14:06:00Z",
+ "reviewer": {
+  "provider": "openai_codex",
+  "model_family": "openai"
+ },
+ "nguon": "d3da422d",
+ "ket_luan": "approve",
+ "findings": [],
+ "bang_lop": [],
+ "doi_chieu": []
+}

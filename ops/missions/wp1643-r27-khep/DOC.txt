@@ -1,0 +1,4 @@
+run.json của ba lượt lưu dạng .gz để git không đổi CRLF. Băm của bản giải nén:
+0ff7a7d3ac1952185306d6b580b33c9860136cc425505ade9872134f2aa50f21  bang-chung/executor-r27/run.json
+d1874909655a279fa404367a9c4785f7ea45622575eea83cb3f72cb2400160b1  bang-chung/ma-11/run.json
+190db2d0fe32419cfcc32a5e72531b76a3218b756ab731b9eddeaebb3a7de9a9  bang-chung/ma-12/run.json

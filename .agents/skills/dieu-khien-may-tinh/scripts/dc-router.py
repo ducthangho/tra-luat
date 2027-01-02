@@ -1086,6 +1086,18 @@ def write_private_json(path: Path, value: Any, held: tuple = (), raw: bool = Fal
         Path(tmp_name).unlink(missing_ok=True)
 
 
+def _path_present(path: Path) -> bool:
+    try: path.lstat(); return True
+    except FileNotFoundError: return False
+
+
+def _snap_existing(path: Path) -> bytes | None:
+    try: return path.read_bytes()
+    except FileNotFoundError:
+        if not _path_present(path): return None
+        raise
+
+
 def _restore_bytes(path: Path, old: bytes | None, held: tuple) -> None:
     if _owns_lock(*held):
         try: path.unlink(missing_ok=True) if old is None else write_private_json(path, old, held, raw=True)
@@ -1106,13 +1118,16 @@ def materialize_cloud_bundle(bundle: CloudBundle, overwrite: bool = False, allow
         code = _acquire_lock(lock, 5.0)
         try:
             if not allow_older and (used := _used_cloud_rev(sf.parent)) is not None and bundle.rev < used: raise _older_bundle_error(bundle.rev, used)
-            if not overwrite and any(p.exists() for p in _tunnel_file_candidates()): return
-            os0, od0, ot0 = (p.read_bytes() if p.is_file() else None for p in (sf, df, target))
+            if not overwrite and any(_path_present(p) for p in _tunnel_file_candidates()): return
+            write_devs = bundle.raw_devices is not None and (overwrite or not any(_path_present(p) for p in _device_file_candidates()))
+            od0, ot0, os0 = (_snap_existing(df) if write_devs else None, _snap_existing(target), _snap_existing(sf))
+            undo: list[tuple[Path, bytes | None, tuple]] = []
             try:
-                if bundle.raw_devices is not None and (overwrite or not any(p.exists() for p in _device_file_candidates())): write_private_json(df, bundle.raw_devices, (lock, code))
-                write_private_json(target, bundle.raw_tunnels, (lock, code)); write_cloud_state(bundle, (slock, scode))
+                if write_devs: undo.append((df, od0, (lock, code))); write_private_json(df, bundle.raw_devices, (lock, code))
+                undo.append((target, ot0, (lock, code))); write_private_json(target, bundle.raw_tunnels, (lock, code))
+                undo.append((sf, os0, (slock, scode))); write_cloud_state(bundle, (slock, scode))
             except Exception:
-                for p, old, h in ((target, ot0, (lock, code)), (df, od0, (lock, code)), (sf, os0, (slock, scode))): _restore_bytes(p, old, h)
+                for p, old, h in reversed(undo): _restore_bytes(p, old, h)
                 raise
         finally: _release_lock(lock, code)
     finally: _release_lock(slock, scode)
@@ -2069,6 +2084,8 @@ def _commit_cloud_refresh(bundle: CloudBundle, source_file: str, alias: str, new
     try: cfg_dir.mkdir(parents=True, exist_ok=True); scode = _acquire_lock(slock, 5.0)
     except OSError: return False
     try:
+        try: _snap_existing(cfg_dir / "dkmt-cloud-state.json")
+        except OSError: return False
         if (_used_cloud_rev(cfg_dir) or 0) > bundle.rev: return False
         if not source_file:
             try: write_cloud_state(bundle, (slock, scode)); return True

@@ -2252,6 +2252,8 @@ function usedCloudRev() {
 }
 class OlderCloudBundleError extends Error {}
 const olderBundleError = (rev, used) => new OlderCloudBundleError(`The cloud bundle has revision ${rev}, older than revision ${used} that this computer has used, and is not used. To go back on purpose: dkmt-cloud-creds.py pull --allow-older`);
+const pathPresent = (f) => { try { fs.lstatSync(f); return true; } catch (e) { if (e && e.code === 'ENOENT') return false; throw e; } };
+const snapExisting = (f) => { try { return fs.readFileSync(f); } catch (e) { if (e && e.code === 'ENOENT' && !pathPresent(f)) return null; throw e; } };
 const readFileOrNull = (f) => { try { return fs.statSync(f).isFile() ? fs.readFileSync(f) : null; } catch { return null; } };
 const restoreBytes = (f, old, held) => { if (ownsLock(...held)) try { if (old === null) fs.rmSync(f, { force: true }); else writePrivateJson(f, old, held, true); } catch { /* rollback */ } };
 
@@ -2269,12 +2271,14 @@ function materializeCloudBundle(bundle) {
     const code = acquireLock(lockFile); if (!code) throw new Error('config lock busy');
     try {
       const used = usedCloudRev(); if (used !== null && BigInt(bundle.rev) < used) throw olderBundleError(bundle.rev, used);
-      if (TUNNEL_FILES.some((f) => fs.existsSync(f))) return;
-      const [os0, od0, ot0] = [stateFile, devFile, target].map(readFileOrNull);
+      if (TUNNEL_FILES.some(pathPresent)) return;
+      const writeDevs = bundle.rawDevices !== null && !DEVICE_FILES.some(pathPresent);
+      const [od0, ot0, os0] = [writeDevs ? snapExisting(devFile) : null, snapExisting(target), snapExisting(stateFile)], undo = [];
       try {
-        if (bundle.rawDevices !== null && !DEVICE_FILES.some((f) => fs.existsSync(f))) writePrivateJson(devFile, bundle.rawDevices, [lockFile, code]);
-        writePrivateJson(target, bundle.rawTunnels, [lockFile, code]); writeCloudState(bundle, [stateLock, stateCode]);
-      } catch (err) { restoreBytes(target, ot0, [lockFile, code]); restoreBytes(devFile, od0, [lockFile, code]); restoreBytes(stateFile, os0, [stateLock, stateCode]); throw err; }
+        if (writeDevs) { undo.push([devFile, od0, [lockFile, code]]); writePrivateJson(devFile, bundle.rawDevices, [lockFile, code]); }
+        undo.push([target, ot0, [lockFile, code]]); writePrivateJson(target, bundle.rawTunnels, [lockFile, code]);
+        undo.push([stateFile, os0, [stateLock, stateCode]]); writeCloudState(bundle, [stateLock, stateCode]);
+      } catch (err) { for (const [f, old, held] of undo.reverse()) restoreBytes(f, old, held); throw err; }
     } finally { releaseLock(lockFile, code); }
   } finally { releaseLock(stateLock, stateCode); }
 }
@@ -2284,6 +2288,7 @@ function commitCloudRefresh(bundle, sourceFile, alias, newTok) {
   try { fs.mkdirSync(CONFIG_DIR, { recursive: true }); stateCode = acquireLock(stateLock); } catch { return false; }
   if (!stateCode) return false;
   try {
+    try { snapExisting(path.join(CONFIG_DIR, 'dkmt-cloud-state.json')); } catch { return false; }
     const used = usedCloudRev(); if (used !== null && BigInt(bundle.rev) < used) return false;
     if (!sourceFile) { try { writeCloudState(bundle, [stateLock, stateCode]); return true; } catch { return false; } }
     if (readFileOrNull(sourceFile) === null || isInsideGitRepo(sourceFile)) return false;

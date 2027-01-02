@@ -332,6 +332,12 @@ fn state_bytes(bundle: &Bundle) -> Vec<u8> {
 }
 fn write_state(dir: &Path, bundle: &Bundle) -> std::io::Result<()> { atomic_write_private(&dir.join("dkmt-cloud-state.json"), &state_bytes(bundle)) }
 
+fn path_present(p: &Path) -> std::io::Result<bool> {
+    match fs::symlink_metadata(p) { Ok(_) => Ok(true), Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false), Err(e) => Err(e) }
+}
+fn snap_existing(p: &Path) -> std::io::Result<Option<Vec<u8>>> {
+    match fs::read(p) { Ok(b) => Ok(Some(b)), Err(e) if e.kind() == std::io::ErrorKind::NotFound && !path_present(p)? => Ok(None), Err(e) => Err(e) }
+}
 fn restore_bytes(path: &Path, old: Option<&[u8]>) {
     if !locks_intact(path) { return; }
     match old { Some(b) => { let _ = atomic_write_private(path, b); } None => { let _ = fs::remove_file(path); } }
@@ -344,14 +350,18 @@ fn materialize_with(env: &EnvCtx, bundle: &Bundle, mut write: impl FnMut(&Path, 
     fs::create_dir_all(&dir).map_err(Ok)?;
     let (_sl, _lock) = (FileLock::acquire(&sf, Duration::from_secs(5)).map_err(Ok)?, FileLock::acquire(&target, Duration::from_secs(5)).map_err(Ok)?);
     if let Some(u) = used_rev_in(&dir).filter(|&u| bundle.rev < u) { return Err(Err(older_err(bundle.rev, u))); }
-    if tunnel_file_candidates(env).iter().any(|p| p.exists()) { return Ok(()); }
-    let (od, ot) = (fs::read(&df).ok(), fs::read(&target).ok());
+    for p in tunnel_file_candidates(env) { if path_present(&p).map_err(Ok)? { return Ok(()); } }
+    let mut has_devs = false;
+    if bundle.devices.is_some() { for p in device_file_candidates(env) { if path_present(&p).map_err(Ok)? { has_devs = true; break; } } }
+    let write_devs = bundle.devices.as_ref().filter(|_| !has_devs);
+    let (od, ot, os) = (if write_devs.is_some() { snap_existing(&df).map_err(Ok)? } else { None }, snap_existing(&target).map_err(Ok)?, snap_existing(&sf).map_err(Ok)?);
+    let (mut w_df, mut w_target, mut w_sf) = (false, false, false);
     let res = (|| -> std::io::Result<()> {
-        if let Some(devices) = bundle.devices.as_ref().filter(|_| !device_file_candidates(env).iter().any(|p| p.exists())) { write(&df, &pretty(devices))?; }
-        write(&target, &pretty(&bundle.tunnels))?;
-        write(&sf, &state_bytes(bundle))
+        if let Some(devices) = write_devs { w_df = true; write(&df, &pretty(devices))?; }
+        w_target = true; write(&target, &pretty(&bundle.tunnels))?;
+        w_sf = true; write(&sf, &state_bytes(bundle))
     })();
-    res.map_err(|e| { restore_bytes(&target, ot.as_deref()); restore_bytes(&df, od.as_deref()); Ok(e) })
+    res.map_err(|e| { if w_sf { restore_bytes(&sf, os.as_deref()); } if w_target { restore_bytes(&target, ot.as_deref()); } if w_df { restore_bytes(&df, od.as_deref()); } Ok(e) })
 }
 fn materialize(env: &EnvCtx, bundle: &Bundle) -> Result<(), Result<std::io::Error, IdentityError>> { materialize_with(env, bundle, atomic_write_private) }
 
@@ -417,7 +427,7 @@ impl FreshToken {
         let dir = env.config_dir();
         if is_inside_git_repo(&dir) || fs::create_dir_all(&dir).is_err() { return false; }
         let Ok(_sl) = FileLock::acquire(&dir.join("dkmt-cloud-state.json"), Duration::from_secs(5)) else { return false; };
-        if used_rev_in(&dir).is_some_and(|u| self.bundle.rev < u) { return false; }
+        if snap_existing(&dir.join("dkmt-cloud-state.json")).is_err() || used_rev_in(&dir).is_some_and(|u| self.bundle.rev < u) { return false; }
         if src.is_empty() { return write_state(&dir, &self.bundle).is_ok(); }
         let p = Path::new(src);
         if !p.is_file() || is_inside_git_repo(p) { return false; }
@@ -536,6 +546,14 @@ mod tests {
             assert_eq!(seq, [("devices.json".into(), init), ("dkmt-devtunnels.json".into(), init), ("dkmt-cloud-state.json".into(), init)]);
             assert_eq!(used_rev_in(&dir), Some(6));
         }
+        let _ = fs::remove_dir_all(&dir); fs::create_dir_all(&dir).unwrap();
+        let df = dir.join("devices.json"); fs::write(&df, b"keep-devs").unwrap();
+        #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; fs::set_permissions(&df, fs::Permissions::from_mode(0o000)).unwrap(); }
+        assert!(materialize_with(&env, &b6, |p, b| if p == sf { Err(std::io::Error::new(std::io::ErrorKind::Other, "boom")) } else { atomic_write_private(p, b) }).is_err());
+        assert!(!dir.join("dkmt-devtunnels.json").exists() && df.symlink_metadata().is_ok());
+        fs::create_dir_all(sf.join("keep")).unwrap(); assert!(materialize(&env, &b6).is_err() && !dir.join("dkmt-devtunnels.json").exists() && df.symlink_metadata().is_ok());
+        #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; fs::set_permissions(&df, fs::Permissions::from_mode(0o600)).unwrap(); }
+        assert_eq!(fs::read(&df).unwrap(), b"keep-devs");
         fs::remove_dir_all(&dir).unwrap();
     }
 }

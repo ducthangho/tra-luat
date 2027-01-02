@@ -202,8 +202,8 @@ def gcloud_update(file_id: str, blob: bytes) -> None:
         raise UploadError(f"Drive upload failed: HTTP {status}")
 
 
-def save_sync(file_id: str, enabled: bool) -> None:
-    dc.write_private_json(sync_path(), {"version": 1, "enabled": enabled, "gdriveFileId": file_id})
+def save_sync(file_id: str, enabled: bool, held: tuple = ()) -> None:
+    dc.write_private_json(sync_path(), {"version": 1, "enabled": enabled, "gdriveFileId": file_id}, held)
 
 
 def upload(args: argparse.Namespace, file_id: str, blob: bytes) -> str:
@@ -257,12 +257,17 @@ def cmd_push(args: argparse.Namespace) -> dict[str, Any]:
             sp.parent.mkdir(parents=True, exist_ok=True); scode = dc._acquire_lock(slock, 5.0)
             try:
                 if not dc._owns_lock(slock, scode): raise OSError("config lock lost, nothing written")
-                os0, oy0 = (p.read_bytes() if p.is_file() else None for p in (sp, sy))
+                write_sp = (used := dc._used_cloud_rev()) is None or doc["rev"] >= used
+                os0, oy0 = (dc._snap_existing(sp) if write_sp else None, dc._snap_existing(sy))
+                undo: list[tuple[Path, bytes | None]] = []
                 try:
-                    if (used := dc._used_cloud_rev()) is None or doc["rev"] >= used: dc.write_private_json(sp, state, (slock, scode))
-                    save_sync(file_id, args.init or read_json(sy).get("enabled", True) is True)
+                    if write_sp: undo.append((sp, os0)); dc.write_private_json(sp, state, (slock, scode))
+                    en = args.init or read_json(sy).get("enabled", True) is True
+                    undo.append((sy, oy0)); save_sync(file_id, en, (slock, scode))
                     if args.write_pointer: (dc.SKILL_DIR / "references" / "cloud-bundle.json").write_text(json.dumps({"version": 1, "gdriveFileId": file_id}) + "\n", encoding="utf-8", newline="\n")
-                except OSError: dc._restore_bytes(sy, oy0, (slock, scode)); dc._restore_bytes(sp, os0, (slock, scode)); raise
+                except OSError:
+                    for p, old in reversed(undo): dc._restore_bytes(p, old, (slock, scode))
+                    raise
             finally: dc._release_lock(slock, scode)
         except OSError as exc: raise ConfigError(f"cannot commit cloud state: {type(exc).__name__}") from exc
     devices = sorted(doc["tunnels"]["devices"])

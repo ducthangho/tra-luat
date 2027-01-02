@@ -1,0 +1,18 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2205",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "6f9284006e614f9d714c1c57a41c115604d9b44584b8df1bab3d811d95177772",
+  "luc": "2027-01-02T07:58:30Z",
+  "reviewer": {"provider": "anthropic_claude", "model_family": "claude"},
+  "nguon": "Claude offline spec review wp2205 r3 luot 3",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {"class_slug": "lich-su-lop-sai-slug", "finding_ids": [], "trang_thai": "dong", "muc_cao_nhat_con_mo": null}
+  ],
+  "doi_chieu": [
+    {"finding_id_truoc": "F03", "class_slug": "lich-su-lop-sai-slug", "nhan": "ĐÃ VÁ THẬT", "bang_chung": "grep hai slug lệch 'bang-chung-ket-qua-win' và 'khoi-phuc-sys-modules-rong' trên ops/specs/wp2205-r3.md và ops/specs/wp2205/r3/ tại cb993044 → 0 dòng (rc=1); ops/specs/wp2205-r3.md:57 (mục 1), :110 (mục 4.1 B3, 'F02 lớp khoi-phuc-sys-modules-pham-vi') và :175 (mục 9, 'F01 lớp bang-chung-do-thieu-neo-bam, F02 lớp khoi-phuc-sys-modules-pham-vi') khớp nguyên văn class_slug trong ops/specs/wp2205/review/verdict_lop/dac_ta-1.json (tự đọc: F01 bang-chung-do-thieu-neo-bam, F02 khoi-phuc-sys-modules-pham-vi)."}
+  ]
+}

@@ -32,6 +32,30 @@ Historical measurements for the generation 2 candidate on 2026-11-04 (ASUS, Wind
 
 Earlier measurement of the pre-review scripts on 2026-11-04 (before the fixes in this candidate): WSL Ubuntu 24.04 `--apply --user-only --persist-path --latest` exited 0 with checker `DAT` and no sudo/system package changes; Windows `-Apply -Latest -Tools codex` stopped before mutation because Codex, Python and WSL processes were active; Windows VM `-ChiKiem -PhamVi NguoiDung` with the VM's own updater reported 11/11, system scope not run. WSL live `tl ping --json` reached the webapp but exited 1 because the deployed API version differed from the checkout's expected version; resolve that against the authoritative repo and deployment, do not edit a contract constant to silence it.
 
+## `tl env setup` — lát fixture WP1595 (chưa có adapter thật)
+
+Nguồn chuẩn dự kiến cho bộ `TL_*` là một secret `tra-luat-env` (alias active) trên Google Cloud Secret Manager. Lát này chỉ có consumer chạy với adapter giả trong `scripts/tl_core/env_setup_test.py`. CLI thật **chưa có adapter**: nó kiểm cú pháp rồi thoát trước mọi dò host/credential — không đọc config, không lookup, không switch, không ghi, không gọi LIVE và không in giá trị bí mật. Check chỉ đọc; `--apply` là lệnh ghi local; `--offline` loại trừ `--apply`.
+
+<!-- env-setup-examples:start -->
+```bash
+python scripts/tl.py env setup --offline  # rc 3 OFFLINE_UNVERIFIED
+python scripts/tl.py env setup  # rc 5 NO_ADAPTER
+python scripts/tl.py env setup --apply --expect-version 7  # rc 5 NO_ADAPTER
+python scripts/tl.py env setup --offline --apply  # rc 2
+python scripts/tl.py env setup --expect-version 0  # rc 2 EXPECT_VERSION_INVALID
+```
+<!-- env-setup-examples:end -->
+
+| rc | Nghĩa (thứ tự quyết định, dừng ở dòng đầu khớp) |
+|---|---|
+| 0 | đủ check, đúng `--expect-version` nếu có, đúng pha, receipt còn hạn |
+| 2 | cờ mâu thuẫn/cú pháp sai; profile hoặc `TL_REPO`/PATH sai; đích chưa khai nguồn khoá; host mới `--apply` thiếu N |
+| 3 | chưa xác minh: offline, timeout Webapp/store, alias chưa tới N, khoá bận, sharing violation, readback thiếu/quá hạn |
+| 4 | xung đột: alias dưới high-water hoặc vượt N, cùng số khác digest, hạ sàn/epoch dưới sàn, gói/cặp/endpoint sai, auth bị từ chối, auth native khác danh tính |
+| 5 | blocked: chưa có adapter, đường dẫn thoát vùng tạm/link/reparse, bản ghi quyền agent ghi được, không chứng minh được độ bền |
+
+Phạm vi E4: backend và writer thật, broker Webapp, hook, IAM/WIF, ACL hiệu lực và cô lập principal loader/agent cần quyền E4 cùng packet tích hợp riêng; fixture không chứng minh các điều đó. Chạy harness (đóng mạng, adapter giả): `python scripts/tl_core/env_setup_test.py [--checkout <đường checkout>]`; ca Windows native báo `NOT_RUN` khi chạy trên nền khác.
+
 ## Dùng trực tiếp từ repository
 
 Từ thư mục gốc của `tra-luat`:

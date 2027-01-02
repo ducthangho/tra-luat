@@ -1315,7 +1315,13 @@ _CREDS_LAZY_CMDS = frozenset({
     # WP1009 (finding P2 PR #1004): máy mới chưa có config webapp vẫn phải sinh khoá / ghi credential agent
     "secrets-keygen", "agent-creds-set",   # keygen: không cần creds nào; agent-creds-set: chỉ TL_MASTER_KEY + upload gws
     "agent-creds-exec",   # WP1038: chỉ TL_MASTER_KEY + tải công khai tl_agent_creds.enc
+    "env",   # WP1595: `env setup` thoát trước mọi dò host/credential — KHÔNG load config/creds
 })
+
+
+def cmd_env_setup(a):
+    """WP1595: route LƯỜI — chỉ nạp tl_core.env_setup khi chính lệnh này chạy."""
+    return _tl_core_import("env_setup").cli_main(a)
 
 
 def main(argv) -> int:

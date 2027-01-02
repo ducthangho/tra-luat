@@ -1,0 +1,5290 @@
+{
+ "total_count": 39,
+ "jobs": [
+  {
+   "id": 164911888950,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYO6Ng",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911888950",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911888950",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:28Z",
+   "started_at": "2027-01-02T05:08:30Z",
+   "completed_at": "2027-01-02T05:08:44Z",
+   "name": "chuan-bi",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:30Z",
+     "completed_at": "2027-01-02T05:08:31Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:31Z",
+     "completed_at": "2027-01-02T05:08:43Z"
+    },
+    {
+     "name": "phan loai diff (duong nhanh ho so)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:43Z",
+     "completed_at": "2027-01-02T05:08:43Z"
+    },
+    {
+     "name": "nguon thu hai cua output nghi (shell, khong doc ma cua PR)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 4,
+     "started_at": "2027-01-02T05:08:43Z",
+     "completed_at": "2027-01-02T05:08:43Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:08:43Z",
+     "completed_at": "2027-01-02T05:08:43Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:08:43Z",
+     "completed_at": "2027-01-02T05:08:43Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911888950",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094616,
+   "runner_name": "GitHub Actions 1000094616",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975490,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUMQg",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975490",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975490",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:31:17Z",
+   "name": "gate (ubuntu-latest)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:08Z"
+    },
+    {
+     "name": "G5 kiem ban ke cong cu + T1..T8 (packet",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:08Z",
+     "completed_at": "2027-01-02T05:15:14Z"
+    },
+    {
+     "name": "cài Ruff 0.17.8 và in probe dương",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:15:14Z",
+     "completed_at": "2027-01-02T05:15:15Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 11,
+     "started_at": "2027-01-02T05:15:15Z",
+     "completed_at": "2027-01-02T05:15:15Z"
+    },
+    {
+     "name": "NGHI - in nhom selftest duoc nghi",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 12,
+     "started_at": "2027-01-02T05:15:15Z",
+     "completed_at": "2027-01-02T05:15:15Z"
+    },
+    {
+     "name": "PR head contains required EOL base",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 13,
+     "started_at": "2027-01-02T05:15:15Z",
+     "completed_at": "2027-01-02T05:15:15Z"
+    },
+    {
+     "name": "py_compile",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:15:15Z",
+     "completed_at": "2027-01-02T05:15:15Z"
+    },
+    {
+     "name": "cài Python 3.11 cho bước biên dịch",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:15:15Z",
+     "completed_at": "2027-01-02T05:15:15Z"
+    },
+    {
+     "name": "bien dich Python 3.11 (.claude/dev, ops)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 16,
+     "started_at": "2027-01-02T05:15:15Z",
+     "completed_at": "2027-01-02T05:15:18Z"
+    },
+    {
+     "name": "codex credential selftest (packet #300)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 17,
+     "started_at": "2027-01-02T05:15:18Z",
+     "completed_at": "2027-01-02T05:15:22Z"
+    },
+    {
+     "name": "idiom-ba-ten selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 18,
+     "started_at": "2027-01-02T05:15:22Z",
+     "completed_at": "2027-01-02T05:15:33Z"
+    },
+    {
+     "name": "eol-policy selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:15:33Z",
+     "completed_at": "2027-01-02T05:21:31Z"
+    },
+    {
+     "name": "pre-push selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:21:31Z",
+     "completed_at": "2027-01-02T05:21:42Z"
+    },
+    {
+     "name": "eol-policy survey",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:21:42Z",
+     "completed_at": "2027-01-02T05:21:44Z"
+    },
+    {
+     "name": "bundled-fragment check (topology gói)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:21:44Z",
+     "completed_at": "2027-01-02T05:23:37Z"
+    },
+    {
+     "name": "gen_instructions selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:23:37Z",
+     "completed_at": "2027-01-02T05:23:37Z"
+    },
+    {
+     "name": "command-registry unit test (AG-T0-03)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 24,
+     "started_at": "2027-01-02T05:23:37Z",
+     "completed_at": "2027-01-02T05:23:38Z"
+    },
+    {
+     "name": "tl selftest (luot PR — khong sinh bang chung)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 25,
+     "started_at": "2027-01-02T05:23:38Z",
+     "completed_at": "2027-01-02T05:23:38Z"
+    },
+    {
+     "name": "tl selftest (co bang chung exact-identity)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 26,
+     "started_at": "2027-01-02T05:23:38Z",
+     "completed_at": "2027-01-02T05:29:18Z"
+    },
+    {
+     "name": "tai len gate-evidence",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 27,
+     "started_at": "2027-01-02T05:29:18Z",
+     "completed_at": "2027-01-02T05:29:19Z"
+    },
+    {
+     "name": "workflow-audit strict",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 28,
+     "started_at": "2027-01-02T05:29:19Z",
+     "completed_at": "2027-01-02T05:29:20Z"
+    },
+    {
+     "name": "golden-test",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 29,
+     "started_at": "2027-01-02T05:29:20Z",
+     "completed_at": "2027-01-02T05:29:42Z"
+    },
+    {
+     "name": "doc-claims-check strict",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 30,
+     "started_at": "2027-01-02T05:29:42Z",
+     "completed_at": "2027-01-02T05:29:46Z"
+    },
+    {
+     "name": "determinism-audit strict",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 31,
+     "started_at": "2027-01-02T05:29:46Z",
+     "completed_at": "2027-01-02T05:30:26Z"
+    },
+    {
+     "name": "ci-phamvi guard (bang phu thuoc khop ma)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 32,
+     "started_at": "2027-01-02T05:30:26Z",
+     "completed_at": "2027-01-02T05:30:28Z"
+    },
+    {
+     "name": "ci-phamvi selftest (phan chung — cong co rang)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 33,
+     "started_at": "2027-01-02T05:30:28Z",
+     "completed_at": "2027-01-02T05:30:59Z"
+    },
+    {
+     "name": "release-check full",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 34,
+     "started_at": "2027-01-02T05:30:59Z",
+     "completed_at": "2027-01-02T05:31:04Z"
+    },
+    {
+     "name": "release-verify strict (lane LAND — manifest committed)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 35,
+     "started_at": "2027-01-02T05:31:04Z",
+     "completed_at": "2027-01-02T05:31:06Z"
+    },
+    {
+     "name": "release-verify strict (lane WORKER — manifest TẠM ngoài repo)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 36,
+     "started_at": "2027-01-02T05:31:06Z",
+     "completed_at": "2027-01-02T05:31:06Z"
+    },
+    {
+     "name": "release-bundle x2 cùng SHA-256",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 37,
+     "started_at": "2027-01-02T05:31:06Z",
+     "completed_at": "2027-01-02T05:31:14Z"
+    },
+    {
+     "name": "tl_boot smoke",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 38,
+     "started_at": "2027-01-02T05:31:14Z",
+     "completed_at": "2027-01-02T05:31:14Z"
+    },
+    {
+     "name": "cài Python 3.11 cho launcher_test",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 39,
+     "started_at": "2027-01-02T05:31:14Z",
+     "completed_at": "2027-01-02T05:31:14Z"
+    },
+    {
+     "name": "launcher_test tron bo (Python 3.11, PR cham launcher)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 40,
+     "started_at": "2027-01-02T05:31:14Z",
+     "completed_at": "2027-01-02T05:31:14Z"
+    },
+    {
+     "name": "Post cài Python 3.11 cho bước biên dịch",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 78,
+     "started_at": "2027-01-02T05:31:14Z",
+     "completed_at": "2027-01-02T05:31:14Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 79,
+     "started_at": "2027-01-02T05:31:14Z",
+     "completed_at": "2027-01-02T05:31:14Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 80,
+     "started_at": "2027-01-02T05:31:14Z",
+     "completed_at": "2027-01-02T05:31:15Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 81,
+     "started_at": "2027-01-02T05:31:15Z",
+     "completed_at": "2027-01-02T05:31:15Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975490",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094619,
+   "runner_name": "GitHub Actions 1000094619",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975576,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUMmA",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975576",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975576",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:47Z",
+   "completed_at": "2027-01-02T05:56:18Z",
+   "name": "gate-ops (ubuntu-latest)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:08Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:08Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "cài actionlint cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-ops)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "DUONG_NHANH - kiem re thay cho buoc bi bo (doctrine-scan, YAML, diff --check, lease check)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "NGHI - in nhom selftest duoc nghi",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "ci-duong-nhanh selftest (phan loai diff + khoa cau truc if)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 12,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:33:18Z"
+    },
+    {
+     "name": "bien-nhan v2 selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:33:18Z",
+     "completed_at": "2027-01-02T05:40:21Z"
+    },
+    {
+     "name": "lease-publish selftest (đo lại setup sau G5)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:40:21Z",
+     "completed_at": "2027-01-02T05:54:29Z"
+    },
+    {
+     "name": "don-ref selftest (chốt xoá ref)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:54:29Z",
+     "completed_at": "2027-01-02T05:54:33Z"
+    },
+    {
+     "name": "don-nhanh selftest (chốt xoá nhánh)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 16,
+     "started_at": "2027-01-02T05:54:33Z",
+     "completed_at": "2027-01-02T05:54:53Z"
+    },
+    {
+     "name": "bo ca gate chay TRONG cgroup duoc uy quyen (Linux)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 17,
+     "started_at": "2027-01-02T05:54:53Z",
+     "completed_at": "2027-01-02T05:56:15Z"
+    },
+    {
+     "name": "gate lifecycle selftest (nen khong co cgroup)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 18,
+     "started_at": "2027-01-02T05:56:15Z",
+     "completed_at": "2027-01-02T05:56:15Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 35,
+     "started_at": "2027-01-02T05:56:15Z",
+     "completed_at": "2027-01-02T05:56:15Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 36,
+     "started_at": "2027-01-02T05:56:15Z",
+     "completed_at": "2027-01-02T05:56:15Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 37,
+     "started_at": "2027-01-02T05:56:15Z",
+     "completed_at": "2027-01-02T05:56:15Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975576",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094622,
+   "runner_name": "GitHub Actions 1000094622",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975646,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUM3g",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975646",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975646",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:29:36Z",
+   "name": "gate-cong-cu (ubuntu-latest, 4)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:09Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:09Z",
+     "completed_at": "2027-01-02T05:09:16Z"
+    },
+    {
+     "name": "G5 manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:16Z",
+     "completed_at": "2027-01-02T05:29:33Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:29:33Z",
+     "completed_at": "2027-01-02T05:29:34Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:29:34Z",
+     "completed_at": "2027-01-02T05:29:34Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:29:34Z",
+     "completed_at": "2027-01-02T05:29:35Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:29:35Z",
+     "completed_at": "2027-01-02T05:29:35Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975646",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094621,
+   "runner_name": "GitHub Actions 1000094621",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975649,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUM4Q",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975649",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975649",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:26:39Z",
+   "name": "gate-cong-cu (ubuntu-latest, 3)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:46Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:58Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:08:58Z",
+     "completed_at": "2027-01-02T05:08:58Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:08:58Z",
+     "completed_at": "2027-01-02T05:09:00Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:00Z",
+     "completed_at": "2027-01-02T05:09:00Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:00Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "G5 manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:26:37Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:26:37Z",
+     "completed_at": "2027-01-02T05:26:37Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:26:37Z",
+     "completed_at": "2027-01-02T05:26:38Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:26:38Z",
+     "completed_at": "2027-01-02T05:26:38Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:26:38Z",
+     "completed_at": "2027-01-02T05:26:38Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975649",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094625,
+   "runner_name": "GitHub Actions 1000094625",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975657,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUM6Q",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975657",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975657",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:09:49Z",
+   "completed_at": "2027-01-02T05:37:37Z",
+   "name": "gate-cong-cu (ubuntu-latest, 2)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:09:50Z",
+     "completed_at": "2027-01-02T05:09:50Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:09:50Z",
+     "completed_at": "2027-01-02T05:09:51Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:09:51Z",
+     "completed_at": "2027-01-02T05:10:05Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:10:05Z",
+     "completed_at": "2027-01-02T05:10:05Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:10:05Z",
+     "completed_at": "2027-01-02T05:10:07Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:10:07Z",
+     "completed_at": "2027-01-02T05:10:08Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:08Z",
+     "completed_at": "2027-01-02T05:10:10Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:10:10Z",
+     "completed_at": "2027-01-02T05:10:14Z"
+    },
+    {
+     "name": "G5 manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:10:14Z",
+     "completed_at": "2027-01-02T05:37:34Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:37:34Z",
+     "completed_at": "2027-01-02T05:37:34Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:37:34Z",
+     "completed_at": "2027-01-02T05:37:35Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:37:35Z",
+     "completed_at": "2027-01-02T05:37:35Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:37:35Z",
+     "completed_at": "2027-01-02T05:37:35Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975657",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094647,
+   "runner_name": "GitHub Actions 1000094647",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975662,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUM7g",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975662",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975662",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:47Z",
+   "completed_at": "2027-01-02T05:30:43Z",
+   "name": "gate-cong-cu (ubuntu-latest, 0)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:21Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:21Z",
+     "completed_at": "2027-01-02T05:09:21Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:21Z",
+     "completed_at": "2027-01-02T05:09:24Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:24Z",
+     "completed_at": "2027-01-02T05:09:27Z"
+    },
+    {
+     "name": "G5 manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:27Z",
+     "completed_at": "2027-01-02T05:30:38Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:30:38Z",
+     "completed_at": "2027-01-02T05:30:40Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:30:40Z",
+     "completed_at": "2027-01-02T05:30:40Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:30:40Z",
+     "completed_at": "2027-01-02T05:30:40Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:30:40Z",
+     "completed_at": "2027-01-02T05:30:40Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975662",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094623,
+   "runner_name": "GitHub Actions 1000094623",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975671,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUM9w",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975671",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975671",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:09:47Z",
+   "name": "gate-nhanh-manh (ubuntu-latest, 0)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:45Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:45Z",
+     "completed_at": "2027-01-02T05:09:46Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:09:46Z",
+     "completed_at": "2027-01-02T05:09:46Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:09:46Z",
+     "completed_at": "2027-01-02T05:09:46Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:09:46Z",
+     "completed_at": "2027-01-02T05:09:46Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975671",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094627,
+   "runner_name": "GitHub Actions 1000094627",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975680,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNAA",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975680",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975680",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:35:55Z",
+   "name": "gate-cong-cu (ubuntu-latest, 1)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:06Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:06Z",
+     "completed_at": "2027-01-02T05:09:10Z"
+    },
+    {
+     "name": "G5 manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:10Z",
+     "completed_at": "2027-01-02T05:35:52Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:35:52Z",
+     "completed_at": "2027-01-02T05:35:53Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:35:53Z",
+     "completed_at": "2027-01-02T05:35:53Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:35:53Z",
+     "completed_at": "2027-01-02T05:35:53Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:35:53Z",
+     "completed_at": "2027-01-02T05:35:53Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975680",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094620,
+   "runner_name": "GitHub Actions 1000094620",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975697,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNEQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975697",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975697",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:47Z",
+   "completed_at": "2027-01-02T05:35:51Z",
+   "name": "gate-cong-cu (ubuntu-latest, 7)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:49Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:49Z",
+     "completed_at": "2027-01-02T05:08:49Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:49Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:07Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:07Z",
+     "completed_at": "2027-01-02T05:09:07Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:07Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:09:19Z"
+    },
+    {
+     "name": "G5 manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:19Z",
+     "completed_at": "2027-01-02T05:35:47Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:35:47Z",
+     "completed_at": "2027-01-02T05:35:48Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:35:48Z",
+     "completed_at": "2027-01-02T05:35:49Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:35:49Z",
+     "completed_at": "2027-01-02T05:35:49Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:35:49Z",
+     "completed_at": "2027-01-02T05:35:49Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975697",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094632,
+   "runner_name": "GitHub Actions 1000094632",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975699,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNEw",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975699",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975699",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:09:48Z",
+   "name": "gate-nhanh-manh (ubuntu-latest, 5)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:45Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:45Z",
+     "completed_at": "2027-01-02T05:09:46Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:09:46Z",
+     "completed_at": "2027-01-02T05:09:46Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:09:46Z",
+     "completed_at": "2027-01-02T05:09:46Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:09:46Z",
+     "completed_at": "2027-01-02T05:09:46Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975699",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094629,
+   "runner_name": "GitHub Actions 1000094629",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975700,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNFA",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975700",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975700",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:09:46Z",
+   "name": "gate-nhanh-manh (ubuntu-latest, 1)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:44Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:44Z",
+     "completed_at": "2027-01-02T05:09:45Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:09:45Z",
+     "completed_at": "2027-01-02T05:09:45Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:09:45Z",
+     "completed_at": "2027-01-02T05:09:45Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:09:45Z",
+     "completed_at": "2027-01-02T05:09:45Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975700",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094645,
+   "runner_name": "GitHub Actions 1000094645",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975717,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNJQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975717",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975717",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:09:02Z",
+   "completed_at": "2027-01-02T05:09:58Z",
+   "name": "gate-nhanh-manh (ubuntu-latest, 2)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:17Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:17Z",
+     "completed_at": "2027-01-02T05:09:18Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:18Z",
+     "completed_at": "2027-01-02T05:09:18Z"
+    },
+    {
+     "name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:18Z",
+     "completed_at": "2027-01-02T05:09:53Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:53Z",
+     "completed_at": "2027-01-02T05:09:54Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:09:54Z",
+     "completed_at": "2027-01-02T05:09:54Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:09:54Z",
+     "completed_at": "2027-01-02T05:09:55Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:09:55Z",
+     "completed_at": "2027-01-02T05:09:55Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975717",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094628,
+   "runner_name": "GitHub Actions 1000094628",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975721,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNKQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975721",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975721",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:47Z",
+   "completed_at": "2027-01-02T05:34:59Z",
+   "name": "gate-cong-cu (ubuntu-latest, 5)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:06Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:06Z",
+     "completed_at": "2027-01-02T05:09:06Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:06Z",
+     "completed_at": "2027-01-02T05:09:08Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:08Z",
+     "completed_at": "2027-01-02T05:09:08Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:08Z",
+     "completed_at": "2027-01-02T05:09:11Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:11Z",
+     "completed_at": "2027-01-02T05:09:15Z"
+    },
+    {
+     "name": "G5 manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:15Z",
+     "completed_at": "2027-01-02T05:34:54Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:34:54Z",
+     "completed_at": "2027-01-02T05:34:56Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:34:56Z",
+     "completed_at": "2027-01-02T05:34:56Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:34:56Z",
+     "completed_at": "2027-01-02T05:34:56Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:34:56Z",
+     "completed_at": "2027-01-02T05:34:56Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975721",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094624,
+   "runner_name": "GitHub Actions 1000094624",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975743,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNPw",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975743",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975743",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:10:10Z",
+   "name": "gate-nhanh-manh (ubuntu-latest, 4)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:10:06Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:06Z",
+     "completed_at": "2027-01-02T05:10:07Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:10:07Z",
+     "completed_at": "2027-01-02T05:10:07Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:10:07Z",
+     "completed_at": "2027-01-02T05:10:07Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:10:07Z",
+     "completed_at": "2027-01-02T05:10:07Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975743",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094626,
+   "runner_name": "GitHub Actions 1000094626",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975761,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNUQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975761",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975761",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:35:09Z",
+   "name": "gate-cong-cu (ubuntu-latest, 6)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:06Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:06Z",
+     "completed_at": "2027-01-02T05:09:10Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:10Z",
+     "completed_at": "2027-01-02T05:09:17Z"
+    },
+    {
+     "name": "G5 manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:17Z",
+     "completed_at": "2027-01-02T05:35:06Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:35:06Z",
+     "completed_at": "2027-01-02T05:35:07Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 19,
+     "started_at": "2027-01-02T05:35:07Z",
+     "completed_at": "2027-01-02T05:35:07Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 20,
+     "started_at": "2027-01-02T05:35:07Z",
+     "completed_at": "2027-01-02T05:35:07Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:35:07Z",
+     "completed_at": "2027-01-02T05:35:08Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975761",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094633,
+   "runner_name": "GitHub Actions 1000094633",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975771,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNWw",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975771",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975771",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:58Z",
+   "completed_at": "2027-01-02T05:10:22Z",
+   "name": "gate-nhanh-manh (ubuntu-latest, 3)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:58Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:12Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:12Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:10:17Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:17Z",
+     "completed_at": "2027-01-02T05:10:19Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:10:19Z",
+     "completed_at": "2027-01-02T05:10:19Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:10:19Z",
+     "completed_at": "2027-01-02T05:10:19Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:10:19Z",
+     "completed_at": "2027-01-02T05:10:19Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975771",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094635,
+   "runner_name": "GitHub Actions 1000094635",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975850,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUNqg",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975850",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975850",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:47Z",
+   "completed_at": "2027-01-02T05:10:12Z",
+   "name": "gate-nhanh-manh (ubuntu-latest, 6)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:49Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:49Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:10:08Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:08Z",
+     "completed_at": "2027-01-02T05:10:09Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:10:09Z",
+     "completed_at": "2027-01-02T05:10:09Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:10:09Z",
+     "completed_at": "2027-01-02T05:10:09Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:10:09Z",
+     "completed_at": "2027-01-02T05:10:09Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975850",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094634,
+   "runner_name": "GitHub Actions 1000094634",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975899,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUN2w",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975899",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975899",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:10:29Z",
+   "completed_at": "2027-01-02T05:13:30Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 14)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:10:30Z",
+     "completed_at": "2027-01-02T05:10:32Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:10:32Z",
+     "completed_at": "2027-01-02T05:10:32Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:10:32Z",
+     "completed_at": "2027-01-02T05:10:43Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:10:43Z",
+     "completed_at": "2027-01-02T05:10:43Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:10:43Z",
+     "completed_at": "2027-01-02T05:10:49Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:10:49Z",
+     "completed_at": "2027-01-02T05:10:49Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:49Z",
+     "completed_at": "2027-01-02T05:11:02Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:11:02Z",
+     "completed_at": "2027-01-02T05:11:13Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:11:13Z",
+     "completed_at": "2027-01-02T05:11:14Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:11:14Z",
+     "completed_at": "2027-01-02T05:13:28Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:13:28Z",
+     "completed_at": "2027-01-02T05:13:29Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:13:29Z",
+     "completed_at": "2027-01-02T05:13:29Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:13:29Z",
+     "completed_at": "2027-01-02T05:13:29Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:13:29Z",
+     "completed_at": "2027-01-02T05:13:29Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975899",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094651,
+   "runner_name": "GitHub Actions 1000094651",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975942,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOBg",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975942",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975942",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:10:03Z",
+   "completed_at": "2027-01-02T05:11:29Z",
+   "name": "gate-nhanh-manh (ubuntu-latest, 7)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:10:03Z",
+     "completed_at": "2027-01-02T05:10:04Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:10:04Z",
+     "completed_at": "2027-01-02T05:10:04Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:10:04Z",
+     "completed_at": "2027-01-02T05:10:15Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:10:15Z",
+     "completed_at": "2027-01-02T05:10:15Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-manh)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:10:15Z",
+     "completed_at": "2027-01-02T05:10:15Z"
+    },
+    {
+     "name": "chạy mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:10:15Z",
+     "completed_at": "2027-01-02T05:11:27Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:11:27Z",
+     "completed_at": "2027-01-02T05:11:28Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:11:28Z",
+     "completed_at": "2027-01-02T05:11:28Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:11:28Z",
+     "completed_at": "2027-01-02T05:11:28Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:11:28Z",
+     "completed_at": "2027-01-02T05:11:28Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975942",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094646,
+   "runner_name": "GitHub Actions 1000094646",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975943,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOBw",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975943",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975943",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:11:24Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 10)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:46Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:57Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:08:57Z",
+     "completed_at": "2027-01-02T05:08:57Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:08:57Z",
+     "completed_at": "2027-01-02T05:08:58Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:08:58Z",
+     "completed_at": "2027-01-02T05:08:58Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:08:58Z",
+     "completed_at": "2027-01-02T05:09:00Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:00Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:11:21Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:11:21Z",
+     "completed_at": "2027-01-02T05:11:22Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:11:22Z",
+     "completed_at": "2027-01-02T05:11:22Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:11:22Z",
+     "completed_at": "2027-01-02T05:11:22Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:11:22Z",
+     "completed_at": "2027-01-02T05:11:22Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975943",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094643,
+   "runner_name": "GitHub Actions 1000094643",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975946,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOCg",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975946",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975946",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:12:47Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 12)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:59Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:08:59Z",
+     "completed_at": "2027-01-02T05:08:59Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:08:59Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:09Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:09Z",
+     "completed_at": "2027-01-02T05:09:16Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:16Z",
+     "completed_at": "2027-01-02T05:09:17Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:17Z",
+     "completed_at": "2027-01-02T05:12:44Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:12:44Z",
+     "completed_at": "2027-01-02T05:12:44Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:12:44Z",
+     "completed_at": "2027-01-02T05:12:45Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:12:45Z",
+     "completed_at": "2027-01-02T05:12:45Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:12:45Z",
+     "completed_at": "2027-01-02T05:12:45Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975946",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094642,
+   "runner_name": "GitHub Actions 1000094642",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975986,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOMg",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975986",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975986",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:14:04Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 4)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:46Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:47Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:59Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:08:59Z",
+     "completed_at": "2027-01-02T05:09:00Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:00Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:08Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:08Z",
+     "completed_at": "2027-01-02T05:09:09Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:09Z",
+     "completed_at": "2027-01-02T05:14:02Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:14:02Z",
+     "completed_at": "2027-01-02T05:14:03Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:14:03Z",
+     "completed_at": "2027-01-02T05:14:03Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:14:03Z",
+     "completed_at": "2027-01-02T05:14:03Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:14:03Z",
+     "completed_at": "2027-01-02T05:14:03Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975986",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094630,
+   "runner_name": "GitHub Actions 1000094630",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911975992,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOOA",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911975992",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911975992",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:09:01Z",
+   "completed_at": "2027-01-02T05:13:33Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 0)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:16Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:16Z",
+     "completed_at": "2027-01-02T05:09:16Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:16Z",
+     "completed_at": "2027-01-02T05:09:20Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:20Z",
+     "completed_at": "2027-01-02T05:09:20Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:20Z",
+     "completed_at": "2027-01-02T05:09:30Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:30Z",
+     "completed_at": "2027-01-02T05:09:38Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:38Z",
+     "completed_at": "2027-01-02T05:09:38Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:38Z",
+     "completed_at": "2027-01-02T05:13:29Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:13:29Z",
+     "completed_at": "2027-01-02T05:13:30Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:13:30Z",
+     "completed_at": "2027-01-02T05:13:30Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:13:30Z",
+     "completed_at": "2027-01-02T05:13:30Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:13:30Z",
+     "completed_at": "2027-01-02T05:13:30Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911975992",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094636,
+   "runner_name": "GitHub Actions 1000094636",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976008,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOSA",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976008",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976008",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:12:25Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 6)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:06Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:06Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:09:13Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:13Z",
+     "completed_at": "2027-01-02T05:12:22Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:12:22Z",
+     "completed_at": "2027-01-02T05:12:23Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:12:23Z",
+     "completed_at": "2027-01-02T05:12:23Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:12:23Z",
+     "completed_at": "2027-01-02T05:12:23Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:12:23Z",
+     "completed_at": "2027-01-02T05:12:23Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976008",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094631,
+   "runner_name": "GitHub Actions 1000094631",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976014,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOTg",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976014",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976014",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:47Z",
+   "completed_at": "2027-01-02T05:12:04Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 7)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:49Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:49Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:05Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:05Z",
+     "completed_at": "2027-01-02T05:09:08Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:08Z",
+     "completed_at": "2027-01-02T05:09:14Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:14Z",
+     "completed_at": "2027-01-02T05:09:16Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:16Z",
+     "completed_at": "2027-01-02T05:11:59Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:11:59Z",
+     "completed_at": "2027-01-02T05:12:01Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:12:01Z",
+     "completed_at": "2027-01-02T05:12:01Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:12:01Z",
+     "completed_at": "2027-01-02T05:12:01Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:12:01Z",
+     "completed_at": "2027-01-02T05:12:01Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976014",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094638,
+   "runner_name": "GitHub Actions 1000094638",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976017,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOUQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976017",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976017",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:55Z",
+   "completed_at": "2027-01-02T05:11:36Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 3)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:56Z",
+     "completed_at": "2027-01-02T05:08:57Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:57Z",
+     "completed_at": "2027-01-02T05:08:58Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:58Z",
+     "completed_at": "2027-01-02T05:09:09Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:09Z",
+     "completed_at": "2027-01-02T05:09:09Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:09Z",
+     "completed_at": "2027-01-02T05:09:14Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:14Z",
+     "completed_at": "2027-01-02T05:09:14Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:14Z",
+     "completed_at": "2027-01-02T05:09:20Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:20Z",
+     "completed_at": "2027-01-02T05:09:28Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:28Z",
+     "completed_at": "2027-01-02T05:09:28Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:28Z",
+     "completed_at": "2027-01-02T05:11:30Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:11:30Z",
+     "completed_at": "2027-01-02T05:11:32Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:11:32Z",
+     "completed_at": "2027-01-02T05:11:32Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:11:32Z",
+     "completed_at": "2027-01-02T05:11:32Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:11:32Z",
+     "completed_at": "2027-01-02T05:11:32Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976017",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094639,
+   "runner_name": "GitHub Actions 1000094639",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976043,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOaw",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976043",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976043",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:12:24Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 13)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:03Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:03Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:07Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:07Z",
+     "completed_at": "2027-01-02T05:09:11Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:11Z",
+     "completed_at": "2027-01-02T05:09:12Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:12Z",
+     "completed_at": "2027-01-02T05:12:20Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:12:20Z",
+     "completed_at": "2027-01-02T05:12:21Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:12:21Z",
+     "completed_at": "2027-01-02T05:12:21Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:12:21Z",
+     "completed_at": "2027-01-02T05:12:21Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:12:21Z",
+     "completed_at": "2027-01-02T05:12:21Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976043",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094640,
+   "runner_name": "GitHub Actions 1000094640",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976047,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUObw",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976047",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976047",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:10:00Z",
+   "completed_at": "2027-01-02T05:13:13Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 1)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:10:00Z",
+     "completed_at": "2027-01-02T05:10:02Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:10:02Z",
+     "completed_at": "2027-01-02T05:10:02Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:10:02Z",
+     "completed_at": "2027-01-02T05:10:17Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:10:17Z",
+     "completed_at": "2027-01-02T05:10:17Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:10:17Z",
+     "completed_at": "2027-01-02T05:10:21Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:10:21Z",
+     "completed_at": "2027-01-02T05:10:21Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:21Z",
+     "completed_at": "2027-01-02T05:10:29Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:10:29Z",
+     "completed_at": "2027-01-02T05:10:37Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:10:37Z",
+     "completed_at": "2027-01-02T05:10:38Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:10:38Z",
+     "completed_at": "2027-01-02T05:13:10Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:13:10Z",
+     "completed_at": "2027-01-02T05:13:11Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:13:11Z",
+     "completed_at": "2027-01-02T05:13:11Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:13:11Z",
+     "completed_at": "2027-01-02T05:13:11Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:13:11Z",
+     "completed_at": "2027-01-02T05:13:11Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976047",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094649,
+   "runner_name": "GitHub Actions 1000094649",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976048,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOcA",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976048",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976048",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:47Z",
+   "completed_at": "2027-01-02T05:12:03Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 2)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:01Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:01Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:14Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:14Z",
+     "completed_at": "2027-01-02T05:09:24Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:24Z",
+     "completed_at": "2027-01-02T05:09:25Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:25Z",
+     "completed_at": "2027-01-02T05:11:59Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:11:59Z",
+     "completed_at": "2027-01-02T05:12:00Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:12:00Z",
+     "completed_at": "2027-01-02T05:12:00Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:12:00Z",
+     "completed_at": "2027-01-02T05:12:01Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:12:01Z",
+     "completed_at": "2027-01-02T05:12:01Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976048",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094641,
+   "runner_name": "GitHub Actions 1000094641",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976049,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOcQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976049",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976049",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:09:05Z",
+   "completed_at": "2027-01-02T05:12:20Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 11)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:09:06Z",
+     "completed_at": "2027-01-02T05:09:08Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:09:08Z",
+     "completed_at": "2027-01-02T05:09:09Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:09:09Z",
+     "completed_at": "2027-01-02T05:09:21Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:21Z",
+     "completed_at": "2027-01-02T05:09:22Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:22Z",
+     "completed_at": "2027-01-02T05:09:27Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:27Z",
+     "completed_at": "2027-01-02T05:09:27Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:27Z",
+     "completed_at": "2027-01-02T05:09:38Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:38Z",
+     "completed_at": "2027-01-02T05:09:48Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:48Z",
+     "completed_at": "2027-01-02T05:09:49Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:49Z",
+     "completed_at": "2027-01-02T05:12:15Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:12:15Z",
+     "completed_at": "2027-01-02T05:12:16Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:12:16Z",
+     "completed_at": "2027-01-02T05:12:16Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:12:16Z",
+     "completed_at": "2027-01-02T05:12:16Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:12:16Z",
+     "completed_at": "2027-01-02T05:12:17Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976049",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094644,
+   "runner_name": "GitHub Actions 1000094644",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976057,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOeQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976057",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976057",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:10:23Z",
+   "completed_at": "2027-01-02T05:17:49Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 5)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:10:24Z",
+     "completed_at": "2027-01-02T05:10:25Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:10:25Z",
+     "completed_at": "2027-01-02T05:10:25Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:10:25Z",
+     "completed_at": "2027-01-02T05:10:39Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:10:39Z",
+     "completed_at": "2027-01-02T05:10:39Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:10:39Z",
+     "completed_at": "2027-01-02T05:10:41Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:10:41Z",
+     "completed_at": "2027-01-02T05:10:41Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:41Z",
+     "completed_at": "2027-01-02T05:10:43Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:10:43Z",
+     "completed_at": "2027-01-02T05:10:47Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:10:47Z",
+     "completed_at": "2027-01-02T05:10:48Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:10:48Z",
+     "completed_at": "2027-01-02T05:17:47Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:17:47Z",
+     "completed_at": "2027-01-02T05:17:47Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:17:47Z",
+     "completed_at": "2027-01-02T05:17:48Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:17:48Z",
+     "completed_at": "2027-01-02T05:17:48Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:17:48Z",
+     "completed_at": "2027-01-02T05:17:48Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976057",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094652,
+   "runner_name": "GitHub Actions 1000094652",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976067,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOgw",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976067",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976067",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:08:46Z",
+   "completed_at": "2027-01-02T05:12:48Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 9)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:08:47Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:08:48Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:08:48Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:02Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:09:02Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:04Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:09:04Z",
+     "completed_at": "2027-01-02T05:09:07Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:09:07Z",
+     "completed_at": "2027-01-02T05:09:11Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:09:11Z",
+     "completed_at": "2027-01-02T05:09:11Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:09:11Z",
+     "completed_at": "2027-01-02T05:12:45Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:12:45Z",
+     "completed_at": "2027-01-02T05:12:46Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:12:46Z",
+     "completed_at": "2027-01-02T05:12:46Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:12:46Z",
+     "completed_at": "2027-01-02T05:12:47Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:12:47Z",
+     "completed_at": "2027-01-02T05:12:47Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976067",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094637,
+   "runner_name": "GitHub Actions 1000094637",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976070,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUOhg",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976070",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976070",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:09:50Z",
+   "completed_at": "2027-01-02T05:12:47Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 8)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:09:50Z",
+     "completed_at": "2027-01-02T05:09:51Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:09:52Z",
+     "completed_at": "2027-01-02T05:09:52Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:09:52Z",
+     "completed_at": "2027-01-02T05:10:02Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:10:02Z",
+     "completed_at": "2027-01-02T05:10:02Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:10:02Z",
+     "completed_at": "2027-01-02T05:10:04Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:10:04Z",
+     "completed_at": "2027-01-02T05:10:04Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:04Z",
+     "completed_at": "2027-01-02T05:10:05Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:10:05Z",
+     "completed_at": "2027-01-02T05:10:08Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:10:08Z",
+     "completed_at": "2027-01-02T05:10:09Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:10:09Z",
+     "completed_at": "2027-01-02T05:12:44Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:12:44Z",
+     "completed_at": "2027-01-02T05:12:45Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:12:45Z",
+     "completed_at": "2027-01-02T05:12:45Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:12:45Z",
+     "completed_at": "2027-01-02T05:12:45Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:12:45Z",
+     "completed_at": "2027-01-02T05:12:45Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976070",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094648,
+   "runner_name": "GitHub Actions 1000094648",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164911976186,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZYUO-g",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164911976186",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164911976186",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:08:44Z",
+   "started_at": "2027-01-02T05:10:23Z",
+   "completed_at": "2027-01-02T05:13:23Z",
+   "name": "gate-packet-loop-manh (ubuntu-latest, 15)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:10:24Z",
+     "completed_at": "2027-01-02T05:10:26Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:10:26Z",
+     "completed_at": "2027-01-02T05:10:26Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:10:26Z",
+     "completed_at": "2027-01-02T05:10:38Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:10:38Z",
+     "completed_at": "2027-01-02T05:10:38Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:10:38Z",
+     "completed_at": "2027-01-02T05:10:43Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:10:43Z",
+     "completed_at": "2027-01-02T05:10:43Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:10:43Z",
+     "completed_at": "2027-01-02T05:10:54Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:10:54Z",
+     "completed_at": "2027-01-02T05:11:03Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:11:03Z",
+     "completed_at": "2027-01-02T05:11:04Z"
+    },
+    {
+     "name": "packet-loop selftest",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:11:04Z",
+     "completed_at": "2027-01-02T05:13:18Z"
+    },
+    {
+     "name": "Run actions/upload-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:13:18Z",
+     "completed_at": "2027-01-02T05:13:19Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 21,
+     "started_at": "2027-01-02T05:13:19Z",
+     "completed_at": "2027-01-02T05:13:19Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 22,
+     "started_at": "2027-01-02T05:13:19Z",
+     "completed_at": "2027-01-02T05:13:19Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:13:19Z",
+     "completed_at": "2027-01-02T05:13:20Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164911976186",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094650,
+   "runner_name": "GitHub Actions 1000094650",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164912885709,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZZLvzQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164912885709",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164912885709",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:11:29Z",
+   "started_at": "2027-01-02T05:11:31Z",
+   "completed_at": "2027-01-02T05:11:54Z",
+   "name": "gate-nhanh-gop (ubuntu-latest)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:11:32Z",
+     "completed_at": "2027-01-02T05:11:33Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:11:33Z",
+     "completed_at": "2027-01-02T05:11:33Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:11:33Z",
+     "completed_at": "2027-01-02T05:11:49Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:11:49Z",
+     "completed_at": "2027-01-02T05:11:49Z"
+    },
+    {
+     "name": "DUONG_NHANH - gom KHONG DO (job gate-nhanh-gop)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:11:49Z",
+     "completed_at": "2027-01-02T05:11:49Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-nhanh-gop)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 6,
+     "started_at": "2027-01-02T05:11:49Z",
+     "completed_at": "2027-01-02T05:11:49Z"
+    },
+    {
+     "name": "Run actions/download-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:11:49Z",
+     "completed_at": "2027-01-02T05:11:50Z"
+    },
+    {
+     "name": "gộp mảnh nhanh_don_duoc (targeted_mutant_gate)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:11:50Z",
+     "completed_at": "2027-01-02T05:11:50Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:11:50Z",
+     "completed_at": "2027-01-02T05:11:51Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 16,
+     "started_at": "2027-01-02T05:11:51Z",
+     "completed_at": "2027-01-02T05:11:51Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 17,
+     "started_at": "2027-01-02T05:11:51Z",
+     "completed_at": "2027-01-02T05:11:51Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164912885709",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094654,
+   "runner_name": "GitHub Actions 1000094654",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164913024406,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZZUNlg",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164913024406",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164913024406",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:11:54Z",
+   "started_at": "2027-01-02T05:11:56Z",
+   "completed_at": "2027-01-02T05:15:56Z",
+   "name": "gate-registry (ubuntu-latest)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:11:57Z",
+     "completed_at": "2027-01-02T05:11:57Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:11:57Z",
+     "completed_at": "2027-01-02T05:11:57Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:11:57Z",
+     "completed_at": "2027-01-02T05:12:09Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:12:09Z",
+     "completed_at": "2027-01-02T05:12:10Z"
+    },
+    {
+     "name": "DUONG_NHANH - liet ke buoc bo qua (job gate-registry)",
+     "status": "completed",
+     "conclusion": "skipped",
+     "number": 5,
+     "started_at": "2027-01-02T05:12:10Z",
+     "completed_at": "2027-01-02T05:12:10Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:12:10Z",
+     "completed_at": "2027-01-02T05:12:12Z"
+    },
+    {
+     "name": "cài actionlint cho G5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:12:12Z",
+     "completed_at": "2027-01-02T05:12:12Z"
+    },
+    {
+     "name": "cài shellcheck cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 8,
+     "started_at": "2027-01-02T05:12:12Z",
+     "completed_at": "2027-01-02T05:12:14Z"
+    },
+    {
+     "name": "cài rg cho G5 (cài xong đo lại)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 9,
+     "started_at": "2027-01-02T05:12:14Z",
+     "completed_at": "2027-01-02T05:12:19Z"
+    },
+    {
+     "name": "G5 probe ban ke cong cu (#290; selftest T1..T8 chi o job gate, chot M6",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 10,
+     "started_at": "2027-01-02T05:12:19Z",
+     "completed_at": "2027-01-02T05:12:19Z"
+    },
+    {
+     "name": "cài Ruff 0.17.8 và in probe dương",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:12:19Z",
+     "completed_at": "2027-01-02T05:12:20Z"
+    },
+    {
+     "name": "test registry (phạm vi + các bộ chưa được nối)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 12,
+     "started_at": "2027-01-02T05:12:20Z",
+     "completed_at": "2027-01-02T05:15:54Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 23,
+     "started_at": "2027-01-02T05:15:54Z",
+     "completed_at": "2027-01-02T05:15:54Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 24,
+     "started_at": "2027-01-02T05:15:54Z",
+     "completed_at": "2027-01-02T05:15:54Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 25,
+     "started_at": "2027-01-02T05:15:54Z",
+     "completed_at": "2027-01-02T05:15:54Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164913024406",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094655,
+   "runner_name": "GitHub Actions 1000094655",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164914955449,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZbKEuQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164914955449",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164914955449",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:17:50Z",
+   "started_at": "2027-01-02T05:17:51Z",
+   "completed_at": "2027-01-02T05:18:08Z",
+   "name": "gate-packet-loop (ubuntu-latest)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:17:52Z",
+     "completed_at": "2027-01-02T05:17:53Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:17:53Z",
+     "completed_at": "2027-01-02T05:17:53Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:17:53Z",
+     "completed_at": "2027-01-02T05:17:59Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:17:59Z",
+     "completed_at": "2027-01-02T05:17:59Z"
+    },
+    {
+     "name": "Run actions/download-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:17:59Z",
+     "completed_at": "2027-01-02T05:18:00Z"
+    },
+    {
+     "name": "gom manh packet-loop (so TAP ca; wp1343)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:18:00Z",
+     "completed_at": "2027-01-02T05:18:06Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 11,
+     "started_at": "2027-01-02T05:18:06Z",
+     "completed_at": "2027-01-02T05:18:06Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 12,
+     "started_at": "2027-01-02T05:18:06Z",
+     "completed_at": "2027-01-02T05:18:06Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:18:06Z",
+     "completed_at": "2027-01-02T05:18:06Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164914955449",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094657,
+   "runner_name": "GitHub Actions 1000094657",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  },
+  {
+   "id": 164921220809,
+   "run_id": 53252218327,
+   "workflow_name": "gate",
+   "head_branch": "master",
+   "run_url": "https://api.github.com/repos/ducthangho/tra-luat/actions/runs/53252218327",
+   "run_attempt": 1,
+   "node_id": "CR_kwDOTNeRjc8AAAAmZhIeyQ",
+   "head_sha": "64c517f7473675c73687efd8f11dddf15b559b2a",
+   "url": "https://api.github.com/repos/ducthangho/tra-luat/actions/jobs/164921220809",
+   "html_url": "https://github.com/ducthangho/tra-luat/actions/runs/53252218327/job/164921220809",
+   "status": "completed",
+   "conclusion": "success",
+   "created_at": "2027-01-02T05:37:37Z",
+   "started_at": "2027-01-02T05:37:39Z",
+   "completed_at": "2027-01-02T05:37:51Z",
+   "name": "gate-cong-cu-gop (ubuntu-latest)",
+   "steps": [
+    {
+     "name": "Set up job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 1,
+     "started_at": "2027-01-02T05:37:39Z",
+     "completed_at": "2027-01-02T05:37:40Z"
+    },
+    {
+     "name": "Force LF checkout (hash parity với manifest)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 2,
+     "started_at": "2027-01-02T05:37:40Z",
+     "completed_at": "2027-01-02T05:37:40Z"
+    },
+    {
+     "name": "Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 3,
+     "started_at": "2027-01-02T05:37:40Z",
+     "completed_at": "2027-01-02T05:37:45Z"
+    },
+    {
+     "name": "Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 4,
+     "started_at": "2027-01-02T05:37:45Z",
+     "completed_at": "2027-01-02T05:37:45Z"
+    },
+    {
+     "name": "cài PyYAML + jsonschema (cổng đăng lease + validator verdict cần)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 5,
+     "started_at": "2027-01-02T05:37:45Z",
+     "completed_at": "2027-01-02T05:37:48Z"
+    },
+    {
+     "name": "Run actions/download-artifact@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 6,
+     "started_at": "2027-01-02T05:37:48Z",
+     "completed_at": "2027-01-02T05:37:49Z"
+    },
+    {
+     "name": "G5 gom manh ban kinh dot bien (#668)",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 7,
+     "started_at": "2027-01-02T05:37:49Z",
+     "completed_at": "2027-01-02T05:37:49Z"
+    },
+    {
+     "name": "Post Run actions/setup-python@v5",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 13,
+     "started_at": "2027-01-02T05:37:49Z",
+     "completed_at": "2027-01-02T05:37:49Z"
+    },
+    {
+     "name": "Post Run actions/checkout@v4",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 14,
+     "started_at": "2027-01-02T05:37:49Z",
+     "completed_at": "2027-01-02T05:37:50Z"
+    },
+    {
+     "name": "Complete job",
+     "status": "completed",
+     "conclusion": "success",
+     "number": 15,
+     "started_at": "2027-01-02T05:37:50Z",
+     "completed_at": "2027-01-02T05:37:50Z"
+    }
+   ],
+   "check_run_url": "https://api.github.com/repos/ducthangho/tra-luat/check-runs/164921220809",
+   "labels": [
+    "ubuntu-latest"
+   ],
+   "runner_id": 1000094665,
+   "runner_name": "GitHub Actions 1000094665",
+   "runner_group_id": 0,
+   "runner_group_name": "GitHub Actions"
+  }
+ ],
+ "du": true
+}

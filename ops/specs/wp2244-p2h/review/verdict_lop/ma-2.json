@@ -1,0 +1,39 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2244-p2h",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "83dfd7687851b6ca960d7d58f0b9e09d9f0ab13a",
+  "luc": "2027-01-02T05:35:19Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "gpt"
+  },
+  "nguon": "ops/specs/wp2244-p2h/review/ma-2/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [
+    {
+      "id": "F14",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "finding_ids": [
+        "F14"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F13",
+      "class_slug": "nghiem-thu-khong-phu-tung-chot",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự chạy cùng bọc boc-index-phan-sot-ve-HEAD.py trên b/e và boc-index-ben-trong-ve-HEAD.py trên f. Mã ca tại c34cb49314cba104a2bd90212171c2e261cb4c21 cho 3/3 rc 0. T cho 3/3 rc 3 sau áp dụng tại phép so ảnh phần sót b/e và clone cha co-kho ở f. Trên T bọc thật đạt b/e/f ở cả hai Python."
+    }
+  ]
+}

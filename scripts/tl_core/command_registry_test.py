@@ -5,18 +5,27 @@ Kiểm thử toàn diện:
 - Duyệt đệ quy cây lệnh Argparse (collect_parser_tree)
 - Báo cáo độ phủ hai chiều cây lệnh ↔ metadata (compute_parser_coverage)
 - Kiểm tra tính tất định, schema parser_tree_coverage.v1, cờ --strict và --unregistered-only
-- Ratchet 100.0% coverage (199/199 lệnh lá), 0 unregistered, 0 high-risk unregistered
+- Ratchet 100.0% coverage (đối chiếu số đếm lệnh với references/golden/workflow_audit.json), 0 unregistered, 0 high-risk unregistered
 - Kiểm thử các lệnh mới đăng ký và ratchet fail-closed trong validate_registry & compute_parser_coverage
 """
 import argparse
+import json
 import sys
 from pathlib import Path
 import unittest
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS_DIR = HERE.parent
+REPO_ROOT = SCRIPTS_DIR.parent
+GOLDEN_WORKFLOW_AUDIT = REPO_ROOT / "references" / "golden" / "workflow_audit.json"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
+
+
+def _load_golden_coverage():
+    """Đọc khối registry.coverage từ golden để làm nguồn duy nhất cho số đếm lệnh."""
+    with GOLDEN_WORKFLOW_AUDIT.open("r", encoding="utf-8") as f:
+        return json.load(f)["registry"]["coverage"]
 
 from tl import build_parser
 from tl_core.command_registry import (
@@ -78,11 +87,8 @@ class CommandRegistryCoverageTest(unittest.TestCase):
         self.assertTrue(report["ok"])
 
         summary = report["summary"]
-        # r380 (PR #1503): +2 lệnh `llm-order`, `llm-khai-niem` ⇒ 201 → 203 nút, 199 → 201 lệnh lá.
-        self.assertEqual(summary["total_nodes"], 203)
-        self.assertEqual(summary["container_commands"], 2)
-        self.assertEqual(summary["total_leaf_commands"], 201)
-        self.assertEqual(summary["registered_leaf_commands"], 201)
+        # Đối chiếu nguyên khối số đếm với golden; giữ bốn phép so cố định bên dưới.
+        self.assertEqual(summary, _load_golden_coverage())
         self.assertEqual(summary["unregistered_leaf_commands"], 0)
         self.assertEqual(summary["high_risk_unregistered_count"], 0)
         self.assertEqual(summary["registry_orphaned_commands"], 0)
@@ -103,7 +109,8 @@ class CommandRegistryCoverageTest(unittest.TestCase):
         report_all = compute_parser_coverage(self.parser, unregistered_only=False)
         report_unreg = compute_parser_coverage(self.parser, unregistered_only=True)
 
-        self.assertEqual(len(report_all["commands"]), 201)   # r380: +2 lệnh llm-*
+        expected = _load_golden_coverage()
+        self.assertEqual(len(report_all["commands"]), expected["total_leaf_commands"])
         self.assertEqual(len(report_unreg["commands"]), 0)
 
     def test_registry_coverage_command_registered(self):

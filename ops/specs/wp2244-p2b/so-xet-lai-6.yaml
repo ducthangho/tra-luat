@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2b"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-02T10:28:10Z"
+sha: "2aa17021a4d5892a34d75c4552e9300971965054"
+spec_sha256: "f3196a1cee5327fb025afebd86c68d37249b2f5865e5241e1499e795cb842970"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/blob/fade495b36e80d6425e61239104b62ddcffa4410/ops/specs/wp2244-p2b/review/ma-2/VERDICT.md"}]
+phep_do:
+  - {"lenh": "python3 -B ops/don_rac_test.py --mot-ca r2244k_lich_chay_ban_trong_kho, trên Python 3.13 và 3.11; ma-tran-r3.py; db96.py ^r2244_lich", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=ma luot=2 — gốc là ca chưa có mẫu tên gần giống .git và kho con trùng tên; quyết: thêm năm phép đo cho đúng hai điều ấy, phần hở còn lại là P3 theo ranh giới chủ kho duyệt, ghi nợ #2133. Ca mới đỏ với script r2 (mã 3), xanh với r3 trên hai Python; 39/39 script giả đỏ; 12/12 đột biến bị giết"}
+hoan_tac: "quay về đặc tả r2"

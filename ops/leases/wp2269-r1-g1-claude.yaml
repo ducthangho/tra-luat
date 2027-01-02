@@ -27,12 +27,14 @@ spec_ref: refs/heads/ops/wp2269-spec-r1@87297a5ee5d872177140d3728af02e2553c59332
 spec_path: ops/specs/wp2269-r1.md
 spec_hash: 537d2df2beb35fcdb70e2ae7c08ec82aeacba0322b89921227a082aa235b7e0e
 spec_sha256_required: 537d2df2beb35fcdb70e2ae7c08ec82aeacba0322b89921227a082aa235b7e0e
-write_set: &id001
+write_set:
 - .claude/dev/agy_route.py
 - .claude/dev/agy_route_test.py
 write_set_hash: 3c850c8123e313adfeab1a8df9649b252ba6f63ce28175d32b04a31a10ba37a1
 write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
-effective_write_set: *id001
+effective_write_set:
+- .claude/dev/agy_route.py
+- .claude/dev/agy_route_test.py
 effective_write_set_nguon: khai_bao_trong_spec
 xung_dot_write_set_do_luc_cap:
   do_luc: '2027-01-01T17:37:15Z'

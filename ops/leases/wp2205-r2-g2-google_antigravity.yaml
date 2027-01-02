@@ -1,0 +1,101 @@
+schema_version: 2
+event: executor_lease_granted
+packet_issue: 2205
+packet_id: wp2205
+revision: 2
+generation: 2
+lease_id: wp2205-r2-g2-google_antigravity
+role: executor
+provider: google_antigravity
+executor: google_antigravity
+model: Antigravity
+model_family: gemini
+execution_surface: antigravity
+transport: machine/local
+environment: local
+reviewer: openai_codex
+reviewer_model_family: openai
+reviewer_execution_surface: codex_cli
+reviewer_transport: machine/local
+review_class: sensitive
+effective_review_class: sensitive
+risk: sensitive
+access: read-write
+depends_on: []
+mission_issue: 2205
+spec_ref: refs/heads/ops/wp2205-r2-spec@700f58bdc526972f680c3d02c29676abbb5f000b
+spec_path: ops/specs/wp2205-r2.md
+spec_hash: aa8a49127e6cbaf309fbfdff23012f333759eb06d46cf12941cb4f194a9ea30a
+spec_sha256_required: aa8a49127e6cbaf309fbfdff23012f333759eb06d46cf12941cb4f194a9ea30a
+write_set:
+- .claude/dev/packet_loop_test.py
+write_set_hash: 3bbf8faec919470eb0b072d2096bb5f80f84a6263c6d074f4d37a66e0cae1d3d
+write_set_hash_rule: sha256 các đường dẫn đã sắp xếp, nối bằng LF, kết thúc bằng LF
+effective_write_set:
+- .claude/dev/packet_loop_test.py
+effective_write_set_nguon: khai_bao_trong_spec
+xung_dot_write_set_do_luc_cap:
+  do_luc: '2027-01-02T04:03:37Z'
+  goc_quet: refs/heads/* sau fetch đủ nhánh từ origin, khớp ls-remote
+  ket_qua: Chỉ có wp2205-r1-g1-google_antigravity của chính packet này, được thu hồi
+    bằng bia mộ hai chiều sang wp2205-r2-g2-google_antigravity; 0 người giữ khác.
+branch: agent/wp2205-r2-g2-google_antigravity
+branch_ownership: exclusive
+target_branch_neu_land: master
+base_sha: 9fa3d8521efab83263d13ea6df6efa799e5373a3
+start_from_sha: 9fa3d8521efab83263d13ea6df6efa799e5373a3
+reviewed_sha_required: 9fa3d8521efab83263d13ea6df6efa799e5373a3
+granted_by: ducthangho
+granted_on_instruction: https://github.com/ducthangho/tra-luat/issues/2205#issuecomment-8295842792
+granted_on_instruction_note: Chủ kho duyệt đóng băng wp2205 r2, miễn P3 F03 và cho
+  phép ghi bia mộ hai chiều thay wp2205-r1-g1 sang wp2205-r2-g2 ("Tôi đồng ý với đề
+  xuất. Hãy làm đi.").
+freeze_receipt: https://github.com/ducthangho/tra-luat/issues/2205#issuecomment-8295842792
+recorded_by: google_antigravity
+recorder_is_executor: true
+thay_the_cho:
+- wp2205-r1-g1-google_antigravity
+generation_truoc: wp2205-r1-g1-google_antigravity
+generation_truoc_ghi_chu: g1 đã chạy Codex review mã ma-1 (changes_requested, 3 P2
+  + 1 P3 trong BLOCK_2205, 0 finding ở B1-B4; nhánh mã g1 chưa đẩy); g2 chuyển sang
+  đặc tả wp2205 r2 đã đóng M01-M04.
+leased_at_utc: '2027-01-02T04:03:37Z'
+heartbeat_at: '2027-01-02T04:03:37Z'
+heartbeat_required_minutes: 360
+lease_until: '2027-01-03T04:03:37Z'
+lease_expires_at_utc: '2027-01-03T04:03:37Z'
+packet_attempt: 1
+windows: required
+requires_live: false
+uy_quyen_merge: false
+required_checks:
+- - .github/workflows/ci.yml
+  - gate (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-cong-cu-gop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-ops (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-packet-loop (ubuntu-latest)
+- - .github/workflows/ci.yml
+  - gate-registry (ubuntu-latest)
+- - .github/workflows/lease-pr.yml
+  - kiem-lease-pr
+merge_conditions:
+- id: M-1
+  dieu_kien: Đủ A1 tới A5 của đặc tả wp2205 r2 trên đúng head; Codex review mã độc
+    lập lượt 2 (ma-2, có đối chiếu ma-1.json), chỉ đọc, approve trên exact head.
+- id: M-2
+  dieu_kien: Chỉ chạm đúng 1 tệp trong write_set (.claude/dev/packet_loop_test.py),
+    khớp byte ap_bien_doi_2205(B) của ops/specs/wp2205/r2/nghiem_thu.py (+441/-21).
+- id: M-3
+  dieu_kien: Sáu check Ubuntu bắt buộc, connector, kiem-merge rc=0 đạt; chủ kho duyệt
+    merge neo SHA. CI Windows, đo trên máy Windows, full_mutant_audit và chờ CI hậu
+    merge được chủ kho miễn (issuecomment-8281061464, issuecomment-8295842792); ca
+    đỏ vẫn phải xử lý.
+land_obligations:
+- 'M8 trên #2205 theo ADR-0060; dọn đợt 1 và 2 theo ADR-0070; rút hạn lease cuối theo
+  ADR-0073 mục 6'
+- 'kiem-dong-wp rc 0 từ origin/master, rồi đóng #2205'
+pham_vi_e: E5 và E2 chủ kho duyệt đóng băng r2 và thay lease g2; duyệt merge riêng
+  neo SHA. Không E4.

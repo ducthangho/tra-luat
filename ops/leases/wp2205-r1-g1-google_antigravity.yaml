@@ -93,3 +93,5 @@ land_obligations:
 - 'kiem-dong-wp rc 0 từ origin/master, rồi đóng #2205'
 pham_vi_e: E2 chủ kho duyệt băm và cấp lease theo hàng đợi; duyệt merge riêng neo
   SHA. Không E4, không E5.
+da_bi_thay_the: wp2205-r2-g2-google_antigravity
+da_bi_thay_the_ly_do: 'Lease này còn hạn lúc ghi bia mộ; thay bằng wp2205-r2-g2-google_antigravity theo đặc tả wp2205 r2 đã đóng băng (issuecomment-8295842792) để đóng M01-M04 của ma-1.'

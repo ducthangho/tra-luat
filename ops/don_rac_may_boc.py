@@ -1,15 +1,17 @@
 """Bộ bọc cho `ops/don_rac.py may` khi chạy theo lịch trên Windows (#2244).
 
-Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, thêm hai lý do GIỮ (kho khác dùng chung; liên kết trỏ ra ngoài), và gỡ nốt phần sót `.dang-xoa-`:
+Luật giữ/xoá của ADR-0070 D8 nằm trong công cụ. Script này thay các chỗ dưới đây, và thêm lý do GIỮ: kho khác dùng chung; liên kết trỏ
+ra ngoài; phần sót `.dang-xoa-` của lần xoá dở; có phần sửa bị index che hay chỉ còn trong index; bên trong còn kho git khác hay phần sót:
 1. Tệp chỉ đọc trong .git và đường dẫn dài làm shutil.rmtree dừng giữa chừng. Nay đổi tên thư mục trước (đang có ai mở
    thì đổi tên thất bại, chưa mất gì), rồi mới xoá, gỡ cờ chỉ đọc khi gặp.
-2. Lỗi thoát ra khi xử một thư mục đi tới công cụ (#2244). Từ lúc đó lượt ấy không xoá thư mục nào, kể cả phần sót.
+2. Lỗi thoát ra khi xử một thư mục đi tới công cụ (#2244). Từ lúc đó lượt ấy không xoá thư mục nào.
 3. `gh` hết phiên đăng nhập. Nay lời gọi GET lùi về REST ẩn danh (kho công khai); lời gọi ghi thì không.
 4. Nhánh đổi trên máy chủ đúng lúc đang fetch làm gương lệch và huỷ cả lượt. Nay fetch lại tối đa ba lần.
 5. Phép kiểm commit đã có trên máy chủ gọi git một lần cho mỗi ref, hàng nghìn lần mỗi clone. Nay hỏi theo lô.
 6. Phép tìm tệp mới trong 24 giờ duyệt và sắp xếp cả cây kể cả .git. Nay bỏ .git và dừng ở tệp đầu tiên.
 7. Kiểm bản sao lưu bằng cách bung lại cả kho (20.000 tệp) dù chỉ có vài tệp chưa theo dõi. Nay chỉ kiểm các tệp ấy.
 """
+import contextlib
 import importlib.util
 import json
 import os
@@ -17,6 +19,7 @@ import shutil
 import stat
 import sys
 import tarfile
+import tempfile
 import types
 import urllib.request
 from pathlib import Path
@@ -43,6 +46,29 @@ def xoa_cay(p):
         os.rename(dai(p), dai(moi))
     khoa = "onexc" if sys.version_info >= (3, 12) else "onerror"
     shutil.rmtree(dai(moi), **{khoa: _go_chi_doc})
+
+
+class Giu(Exception):
+    """Chốt của script này thấy lý do giữ: (mã, ghi chú)."""
+
+
+def ben_trong(cay, cua_no):
+    """Đường tới tên đầu tiên trong `cay` là kho git khác hay phần sót. Bỏ qua mục `cua_no` ở tầng gốc (`.git` của chính clone
+    hay worktree). Không đi qua liên kết và junction: gỡ `cay` không gỡ đích của chúng. Lỗi đọc thì ném ra."""
+    goc = dai(cay)
+    cho = [goc]
+    while cho:
+        thu = cho.pop()
+        with contextlib.closing(os.scandir(thu)) as muc:     # xét tới đâu đọc tới đó: lỗi sau mục phải giữ không che mục ấy
+            for x in muc:
+                ten = x.name.lower()
+                if thu == goc and x.name == cua_no:
+                    continue
+                if ten.startswith(DAU) or ten == ".git":
+                    return os.path.relpath(x.path, goc)
+                s = x.stat(follow_symlinks=False)
+                if stat.S_ISDIR(s.st_mode) and getattr(s, "st_reparse_tag", 0) != 0xA0000003:
+                    cho.append(x.path)
 
 
 def nap(tep):
@@ -183,14 +209,52 @@ def nap(tep):
                                for d in alt.read_text(encoding="utf-8", errors="replace").splitlines() if d.strip()}
         return kq
 
-    def boc(ham):
-        def chay(a, *con):
-            try:
-                mot(a, *con)
-            except (m.Dung, OSError, UnicodeError):
-                a.hong = True
-                raise
+    def sua_bi_che(cay):
+        """Tên các tệp theo dõi có thể có phần sửa bị index của clone che, hay chỉ còn trong index."""
+        def ds(*lenh, **kw):
+            rc, o, e = m.chay(["git", "--no-optional-locks", "-C", cay, *lenh], **kw)
+            if rc != 0:
+                raise m.Dung(3, f"{cay}: git {lenh} lỗi: {e!r}")
+            return {x for x in o.split(b"\0") if x}
+        muc = ds("ls-files", "-s", "-z")
+        che = {x.split(b"\t", 1)[1] for x in muc if x.startswith(b"160000 ")}   # 160000: kho con, có index riêng
+        moi, so = ("-c", "core.fsmonitor=false", "-c", "core.sparseCheckout=false"), ("diff", "--name-only", "-z", "--no-ext-diff", "--no-renames")
+        with tempfile.TemporaryDirectory(prefix="don-rac-index-") as tam:   # index dựng mới từ HEAD: không mang mốc giờ cũ
+            goc = dict(os.environ, GIT_INDEX_FILE=os.path.join(tam, "index-goc"))   # bản chép: `git diff` tự ghi lại index nó đọc
+            with contextlib.suppress(FileNotFoundError):   # clone chưa checkout thì chưa có index
+                shutil.copy2(dai(cay / os.fsdecode(*ds("rev-parse", "--git-path", "index")).rstrip("\n")), goc["GIT_INDEX_FILE"])
+            env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tam, "index"))
+            ds(*moi, "read-tree", "HEAD", env=env)
+            che |= ds(*moi, *so, "--diff-filter=d", "HEAD", "--", env=env) - ds(*so, "HEAD", "--", env=goc)   # d: bỏ tệp mà git coi là đã xoá, nội dung của nó còn ở HEAD
+            env = dict(env, GIT_INDEX_FILE=os.path.join(tam, "index-2"))   # cùng nội dung với index của clone, cũng không mang mốc giờ
+            ds("update-index", "-z", "--index-info", env=env, nhap=b"".join(x + b"\0" for x in muc))
+            che |= ds(*so, "--cached", "HEAD", "--", env=goc) & ds(*moi, *so, "--", env=env)   # bản đã add khác HEAD, và khác tệp trên đĩa
+        return sorted(map(os.fsdecode, che))
 
+    chot_goc, thuong_goc = m.chot_them, m.xu_ly_thuong
+
+    def chot_ben_trong(p, cua_no=None):
+        trong = ben_trong(p, cua_no)
+        if trong:
+            raise Giu("may.ben_trong", f"bên trong còn kho git khác hay phần sót: {trong!r}")
+
+    def chot_them(td, p, la_worktree):   # công cụ gọi ở lượt xoá thật, sau mọi lý do giữ của nó
+        chot_goc(td, p, la_worktree)
+        chot_ben_trong(p, ".git")
+        che = sua_bi_che(p)
+        if che:
+            raise Giu("may.sua_bi_che", f"{len(che)} mục có thể có phần sửa bị index che hay chỉ còn trong index: {che[:3]}")
+
+    def xu_ly_thuong(*con):
+        m.con_moi = lambda p: con_moi(p) or chot_ben_trong(p)   # công cụ hỏi tuổi sau khi đã xét dấu, Issue và danh sách giữ
+        try:
+            thuong_goc(*con)
+        finally:
+            m.con_moi = con_moi
+
+    m.chot_them = chot_them
+
+    def boc(ham):
         def mot(a, bn, td, p, *con):
             if not hasattr(a, "nguon"):
                 a.nguon, a.goc_that = nguon_chung(a), {Path(x).resolve() for x in a.goc_clone or []}
@@ -200,22 +264,16 @@ def nap(tep):
             if any(p in n.parents for n in a.nguon):
                 bn.them("thu_muc", p, "giu", ma="may.nguon_chung", ghi_chu="kho khác đang dùng chung đối tượng")
                 return
-            if p.name.startswith(DAU):   # sót từ lượt trước: đã sao lưu rồi mới đổi tên
-                if hasattr(a, "hong"):
-                    bn.them("thu_muc", p, "giu", ma="D8.doc_loi", ghi_chu="không xoá: lượt này có thư mục không đọc được")
-                elif a.ap_dung:
-                    try:
-                        xoa_cay(p)
-                        bn.them("thu_muc", p, "da_lam", ghi_chu="xoá nốt phần sót")
-                    except OSError as ex:
-                        bn.them("thu_muc", p, "loi", ghi_chu=str(ex)[:300])
-                else:
-                    bn.them("thu_muc", p, "se_lam", ghi_chu="phần sót")
+            if p.name.startswith(DAU):   # tên không chứng minh nội dung đã sao lưu: không tự gỡ
+                bn.them("thu_muc", p, "giu", ma="may.phan_sot", ghi_chu="phần sót của một lần xoá dở; xem rồi tự xoá")
                 return
-            ham(a, bn, td, p, *con)
-        return chay
+            try:
+                ham(a, bn, td, p, *con)
+            except Giu as e:
+                bn.them("thu_muc", p, "giu", ma=e.args[0], ghi_chu=e.args[1][:300])
+        return mot
 
-    m.xu_ly_git, m.xu_ly_thuong = boc(m.xu_ly_git), boc(m.xu_ly_thuong)
+    m.xu_ly_git, m.xu_ly_thuong = boc(m.xu_ly_git), boc(xu_ly_thuong)
     return m
 
 

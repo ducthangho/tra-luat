@@ -379,6 +379,9 @@ TY_LE_DOT_BIEN_TOI_THIEU_PHAN_MUOI = 7
 TRANG_THAI_KET_THUC = {"xong", "qua_han", "bi_ngat", "hong", "da_dung",
                        "ghi_workspace", "khong_do_duoc_workspace"} | {"trust_tam_chua_go"} | {"mo_coi"}   # #1252 (Codex F4), wp1906, wp2175
 
+CHU_KY_NHIP_GIAY = 15   # wp2178: chu kỳ ghi tệp `nhip` trong vòng chờ con
+_NHIP_RE = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)(\r?\n)?")
+
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 # git@host:owner/repo.git  —  dạng kiểu scp, KHÔNG phải URL nên urlparse đọc sai
 REMOTE_SCP_RE = re.compile(r"^[\w.+-]+@([^:/]+):(.+)$")
@@ -1423,6 +1426,52 @@ def _ghi_tep_0600(duong: Path, data: bytes, dfd=None) -> None:
         with contextlib.suppress(OSError):
             os.unlink(tam)
         raise
+
+
+def _ghi_nhip(thu_muc: Path, ban_ghi: dict, dfd_nhip) -> None:
+    """wp2178 M1: ghi 21 byte ASCII mốc UTC qua fd thư mục đã ghim; lỗi chỉ đếm vào `nhip_loi`."""
+    if _CO_DIR_FD and dfd_nhip is None:
+        ban_ghi["nhip_loi"] += 1
+        return
+    du_lieu = (_bay_gio().strftime("%Y-%m-%dT%H:%M:%SZ") + "\n").encode("ascii")
+    try:
+        _ghi_tep_0600(thu_muc / "nhip", du_lieu, dfd_nhip)
+    except OSError:
+        ban_ghi["nhip_loi"] += 1
+
+
+def _doc_nhip(thu_muc: Path) -> str | None:
+    """wp2178 M2: đọc mốc nhịp cuối hợp lệ từ `thu_muc/nhip`, không kiểm trước khi mở."""
+    fd = None
+    try:
+        co = os.O_RDONLY | getattr(os, "O_BINARY", 0)
+        co |= getattr(os, "O_NOFOLLOW", 0)
+        co |= getattr(os, "O_NONBLOCK", 0)
+        fd = os.open(thu_muc / "nhip", co)
+        buf = bytearray()
+        while len(buf) < 64:
+            khoi = os.read(fd, 64 - len(buf))
+            if not khoi:
+                break
+            buf.extend(khoi)
+        if len(buf) >= 64:
+            return None
+        noi_dung = buf.decode("ascii")
+    except (OSError, UnicodeDecodeError):
+        return None
+    finally:
+        if fd is not None:
+            with contextlib.suppress(OSError):
+                os.close(fd)
+    khop = _NHIP_RE.fullmatch(noi_dung)
+    if khop is None:
+        return None
+    moc = khop.group(1)
+    try:
+        datetime.strptime(moc, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return None
+    return moc
 
 
 def _giet_windows(pid: int, khoa: str | None = None,
@@ -3627,6 +3676,10 @@ def _dong_tai_nguyen_tin_hieu(ctx: dict) -> None:
             ctx[ten] = None
             with contextlib.suppress(Exception):
                 lenh(gt)
+    if (gt := ctx.get("dfd_nhip")) is not None:
+        ctx["dfd_nhip"] = None
+        with contextlib.suppress(Exception):
+            gt.dong()
 
 
 def _tat_hoan_phat_lai(ctx: dict, *, co_loi: bool = False) -> None:
@@ -3975,6 +4028,10 @@ def lenh_run(a) -> int:
                 with _hoan_tam(ctx):   # `dong()` chỉ chạy một lần nên không cần xoá tham chiếu trong ctx
                     dfd_kq.dong()
             raise Chan(MA_PROBE, _LY_DO_TROI_PROFILE)
+    dfd_nhip = None   # wp2178 M1: mở sau nhánh `dau_profile` để đường thoát ấy không rò fd
+    if _CO_DIR_FD:
+        with contextlib.suppress(OSError), _hoan_tam(ctx):
+            dfd_nhip = ctx["dfd_nhip"] = _FdGhim(_mo_thu_muc_luot(thu_muc))
     ctx["hoan_phat_lai"], sinh_xong = True, False
     p = job = None
     try:
@@ -4046,29 +4103,37 @@ def lenh_run(a) -> int:
     qua_han = False
     bi_ngat = False
     try:
-        if han is None:
-            ma = p.wait()
-        else:
-            con_lai = (han - _bay_gio()).total_seconds()
+        ban_ghi["nhip_loi"] = 0
+        _ghi_nhip(thu_muc, ban_ghi, dfd_nhip)
+        while True:
+            con_lai = None if han is None else (han - _bay_gio()).total_seconds()
+            cho = CHU_KY_NHIP_GIAY if con_lai is None else min(CHU_KY_NHIP_GIAY, max(0.0, con_lai))
             try:
-                ma = p.wait(timeout=max(0.0, con_lai))
+                ma = p.wait(timeout=cho)
+                break
             except subprocess.TimeoutExpired:
-                qua_han = True
-                ket_giet = _giet_qua_han(p.pid, khoa, job)
-                ban_ghi["ly_do_dung"] = "qua han: " + ket_giet.mo_ta
-                ban_ghi["giet_tron_ven"] = ket_giet.tron_ven
-                # 124 CHỈ khi cả cây đã chết. Mẹ chết mà cháu chưa xác nhận vẫn là
-                # 125: có tiến trình mồ côi đang ghi tiếp vào workspace.
-                ma = MA_QUA_HAN if ket_giet.tron_ven else MA_GIET_HUT
-                try:
-                    p.wait(timeout=5)
-                except subprocess.TimeoutExpired:
-                    pass
+                if han is not None and (han - _bay_gio()).total_seconds() <= 0:
+                    qua_han = True
+                    ket_giet = _giet_qua_han(p.pid, khoa, job)
+                    ban_ghi["ly_do_dung"] = "qua han: " + ket_giet.mo_ta
+                    ban_ghi["giet_tron_ven"] = ket_giet.tron_ven
+                    # 124 CHỈ khi cả cây đã chết. Mẹ chết mà cháu chưa xác nhận vẫn là
+                    # 125: có tiến trình mồ côi đang ghi tiếp vào workspace.
+                    ma = MA_QUA_HAN if ket_giet.tron_ven else MA_GIET_HUT
+                    try:
+                        p.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        pass
+                    break
+                _ghi_nhip(thu_muc, ban_ghi, dfd_nhip)
     except KeyboardInterrupt:
         ban_ghi["ly_do_dung"] = "bi ngat: " + _giet_cay(p.pid, khoa, job).mo_ta
         bi_ngat = True
         ma = 130
     finally:
+        if dfd_nhip is not None:
+            ctx["dfd_nhip"] = None
+            dfd_nhip.dong()
         f_out.close()
         if sandbox is not None:
             sandbox.ket_thuc(5)
@@ -4265,6 +4330,8 @@ def lenh_status(a) -> int:
             raise Chan(MA_THAM_SO, f"so luot chay hong: {thu_muc}")
         if so.get("trang_thai") == "dang_chay":
             so = {**so, "launcher_song": _launcher_song(so)}
+        if so.get("trang_thai") == "dang_chay":
+            so = {**so, "nhip_cuoi_utc": _doc_nhip(thu_muc)}
         _in_an_toan(_json_an_toan(so, indent=2))   # #1252 F7: không để stdout thay byte lạ bằng "?"
         return MA_OK
     ds = []
@@ -4280,6 +4347,7 @@ def lenh_status(a) -> int:
                         "thoi_luong_giay", "stdout_byte", "stderr_byte")}
                 if so.get("trang_thai") == "dang_chay":
                     muc["launcher_song"] = _launcher_song(so)
+                    muc["nhip_cuoi_utc"] = _doc_nhip(p)
                 ds.append(muc)
             elif (p / "run.json").exists():
                 # Sổ hỏng mà im lặng bỏ qua là fail-open: danh sách rỗng trông
@@ -4323,6 +4391,10 @@ def lenh_stop(a) -> int:
         mo_coi = song is False
         tt = "mo_coi" if mo_coi else "da_dung"
         ly_do = ("launcher mat truoc khi chot so; " + ket.mo_ta) if mo_coi else ket.mo_ta
+        if mo_coi:
+            tien_to = "launcher mat truoc khi chot so; "
+            nhip = _doc_nhip(thu_muc) or "khong_co"
+            ly_do = ly_do.replace(tien_to, f"{tien_to}nhip cuoi {nhip}; ", 1)
         so.update(trang_thai=tt, ly_do_dung=ly_do,
                   giet_tron_ven=ket.tron_ven, ket_thuc_utc=_bay_gio().isoformat())
         _ghi_so(thu_muc, so)

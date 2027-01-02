@@ -1,0 +1,13 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2g"
+revision: 2
+loai: "xet_lai_cach_lam"
+luc: "2027-01-02T01:36:43Z"
+sha: "9d8c856b35606edc326f7b2ee8475ac6147489cd"
+spec_sha256: "18ba646c271c44135c3d107531e12317ab402250d6a78af25827f8ca08b06b87"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "review", "url": "https://github.com/ducthangho/tra-luat/blob/85b4f3210bf9988308e30955d2343e6c211218b9/ops/specs/wp2244-p2g/review/ma-2/VERDICT.md"}]
+phep_do:
+  - {"lenh": "10 ca trên hai Python, hai script giả nuốt lỗi mở và lỗi đọc tiếp, ma-tran-r3.py", "rc": 0, "ket_qua": "lop=nghiem-thu-khong-phu-tung-chot loai=ma luot=2 — gốc là đồ giả của ca r2244g ném lỗi sai giai đoạn (lỗi mở chỉ ném lúc đọc mục đầu, lỗi đọc tiếp đặt ở thư mục rỗng), và ma trận không tách từng giai đoạn; quyết: giả riêng bốn giai đoạn hỏi loại, mở, đọc mục đầu, đọc tiếp, mỗi giai đoạn một đối tượng lỗi, và thêm phép thử riêng cho mọi vế lượt 2 ghi còn thiếu trừ hai bố trí chỉ có trên Windows. Trước: 2/2 script giả lọt; sau: 0/2. Ca thật 20/20, script giả 218/218 đỏ, đột biến r2244_ 43/43"}
+hoan_tac: "quay về đặc tả r2"

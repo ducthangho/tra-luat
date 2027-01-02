@@ -63,8 +63,8 @@ generation_truoc_ghi_chu: g2 đã đo A1-A4 rc=0 và chạy Codex review mã ma-
 leased_at_utc: '2027-01-02T08:11:21Z'
 heartbeat_at: '2027-01-02T08:11:21Z'
 heartbeat_required_minutes: 360
-lease_until: '2027-01-03T08:11:21Z'
-lease_expires_at_utc: '2027-01-03T08:11:21Z'
+lease_until: '2027-01-02T21:27:57Z'
+lease_expires_at_utc: '2027-01-02T21:27:57Z'
 packet_attempt: 1
 windows: required
 requires_live: false
@@ -99,3 +99,9 @@ land_obligations:
 - 'kiem-dong-wp rc 0 từ origin/master, rồi đóng #2205'
 pham_vi_e: E5 và E2 chủ kho duyệt đóng băng r3 và thay lease g3; duyệt merge riêng
   neo SHA. Không E4.
+withdrawn_at_utc: '2027-01-02T21:27:57Z'
+thu_hoi_bang_rut_han:
+  ly_do: 'wp2205 chạm trần 3 revision đặc tả sau ma-3 changes_requested, dừng và tách
+    sang wp2205-b trên #2205 (https://github.com/ducthangho/tra-luat/issues/2205#issuecomment-8317163140)'
+  han_cu: '2027-01-03T08:11:21Z'
+  han_moi: '2027-01-02T21:27:57Z'

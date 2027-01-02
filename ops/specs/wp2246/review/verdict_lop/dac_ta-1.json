@@ -1,0 +1,127 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2246",
+  "loai": "dac_ta",
+  "luot": 1,
+  "doi_tuong": "fff97a6aa3bd9972e2efb03c5f8499e3f83f7624d07abf0ea9caf2c7eb076470",
+  "luc": "2027-01-01T04:26:36Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "wp2246-dac-ta-r1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "clamp-companion-copy-integrity",
+      "muc": "P2"
+    },
+    {
+      "id": "M02",
+      "class_slug": "guard-clamp-test-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F01",
+      "class_slug": "guard-clamp-test-coverage",
+      "muc": "P3"
+    },
+    {
+      "id": "F02",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F03",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F04",
+      "class_slug": "acceptance-observation",
+      "muc": "P3"
+    },
+    {
+      "id": "F05",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F06",
+      "class_slug": "acceptance-observation",
+      "muc": "P2"
+    },
+    {
+      "id": "F07",
+      "class_slug": "review-history-evidence",
+      "muc": "P2"
+    },
+    {
+      "id": "F08",
+      "class_slug": "spec-evidence-accuracy",
+      "muc": "P3"
+    },
+    {
+      "id": "F09",
+      "class_slug": "patch-context-whitespace",
+      "muc": "P3"
+    }
+  ],
+  "doi_chieu": [],
+  "bang_lop": [
+    {
+      "class_slug": "clamp-companion-copy-integrity",
+      "finding_ids": [
+        "M01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "guard-clamp-test-coverage",
+      "finding_ids": [
+        "M02",
+        "F01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "review-history-evidence",
+      "finding_ids": [
+        "F07"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "spec-evidence-accuracy",
+      "finding_ids": [
+        "F08"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "patch-context-whitespace",
+      "finding_ids": [
+        "F09"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ]
+}

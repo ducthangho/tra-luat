@@ -1,0 +1,32 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2246",
+  "loai": "dac_ta",
+  "luot": 3,
+  "doi_tuong": "b8a47605d957bccb70de5c0c2ea3ee760b51c0d21245d2a1bb6f8f676e98fe35",
+  "luc": "2027-01-01T07:46:10Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp2246-r4-spec-review-3-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F10",
+      "class_slug": "lease-base-precondition",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "lease-base-precondition",
+      "finding_ids": [
+        "F10"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

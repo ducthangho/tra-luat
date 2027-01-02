@@ -881,7 +881,10 @@ danh tính nên bị loại khỏi danh sách: kho chỉ có remote kiểu đó 
 > cưỡng chế hạn chót" với "con tự thoát 124" (con chạy `timeout(1)`, hoặc con là một
 > launcher khác). Phía gọi tự động phải đọc `trang_thai` trong `run.json`
 > (`xong` · `qua_han` · `bi_ngat` · `da_dung` · `hong` · `ghi_workspace` · `khong_do_duoc_workspace` ·
-> `trust_tam_chua_go`), đừng suy từ mã trần.
+> `trust_tam_chua_go` · `mo_coi`), đừng suy từ mã trần.
+> `mo_coi` là lượt mà launcher đã chết trước khi chốt sổ: `stop` ghi nhãn này thay cho `da_dung` khi chứng minh được điều đó.
+> Với lượt `dang_chay`, `status` in thêm `launcher_song`: `true` là launcher còn sống, `false` là đã chết, `null` là không đo được
+> (sổ cũ, sổ từ máy khác, hoặc nền không phải Linux). `null` không có nghĩa là đã chết.
 > `check`/`status`/`stop`/`doctor` không có con nên với chúng bảng trên là dứt khoát.
 
 Tách 124/125 là có lý do: bản trước trả 124 trong khi tiến trình mẹ lẫn cháu vẫn

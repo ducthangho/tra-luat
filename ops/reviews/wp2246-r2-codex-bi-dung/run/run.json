@@ -1,0 +1,321 @@
+{
+  "version": "1.6.2",
+  "run_id": "230af04f953748a5ab54929c046d9069",
+  "short_id": "230af04f",
+  "ten": "wp2246-dac-ta-r2",
+  "lenh": {
+    "chuong_trinh": "codex.exe",
+    "so_doi_so": 14,
+    "van_tay": "aabf7d4ccd022611"
+  },
+  "trang_thai": "xong",
+  "bat_dau_utc": "2027-01-01T04:54:37.132533+00:00",
+  "ket_thuc_utc": "2027-01-01T05:06:52.711913+00:00",
+  "ma_thoat": 1,
+  "ly_do_dung": "con_thoat_loi",
+  "pid": 3992,
+  "khoa_danh_tinh": "win:134432528771377360",
+  "workspace": "F:\\tl-win\\session_015Gtxrc8QRTPAKLNxuzaxUG\\wp2246\\ws",
+  "head": "0c1fc4c08fd268e58d8be8b9a2b5359d98e0fc5d",
+  "ref": "HEAD",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "0d8cd16f8a108186f402f72d875ac21e24e2ba5b98857c4d377b359e34e8adeb",
+  "deadline_utc": "2027-01-01T06:09:34+00:00",
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=18B"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "openai_codex",
+  "execution_surface": "codex_cli",
+  "transport": "machine",
+  "transport_sha256": "93964f27dbf1e66e88abb933a8dc31e8e8985228ed3a12d001edff8753d082c2",
+  "thuc_thi_duong_dan": "C:\\Users\\<user>\\AppData\\Roaming\\npm\\node_modules\\@openai\\codex\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": null,
+  "agent_suy_ra": "codex",
+  "probe_bo_qua": [
+    "claude_trust"
+  ],
+  "chup_workspace": false,
+  "ket_qua_tep": "F:\\tl-win\\session_015Gtxrc8QRTPAKLNxuzaxUG\\wp2246\\runs\\230af04f\\ket-qua.json",
+  "ket_qua_trang_thai": "vang",
+  "ket_qua_sha256": null,
+  "ket_qua_byte": null,
+  "checkpoint_sha256": "585999ce41977e8ff40651197e4eb7a78c7f45ca0c79651a99b678ef7b64541f",
+  "prompt_ban_chup": "F:\\tl-win\\session_015Gtxrc8QRTPAKLNxuzaxUG\\wp2246\\runs\\230af04f\\prompt.snapshot",
+  "prompt_kin_hoan_toan": true,
+  "failure_class": "unknown",
+  "job_windows": true,
+  "model_phuc_vu": [
+    {
+      "response_id": "resp_04c2355d49183dc8016b37317443dc87d0a90f85e2613552f2",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b37317726d087d08ac11f292020819c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b37317fb69087d09415e0cd16fbfd29",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373185b36487d08e68e334ed271c91",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373198075c87d092198420455ca549",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b37319d152c87d0ab5cc69a03059685",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3731a63c2087d09f26e892a3597084",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3731ae5c2887d0a52a74cd226c0a2e",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3731b38e6c87d0abfd999148c02f0c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3731c06ab887d09992b684f9088c69",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3731ca7ff487d0808bbe8575ab46fd",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3731ec465c87d081c1ddb44151efb3",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3731fa0e1087d087b6df541641732c",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b37320d414c87d0940cecca9729063e",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373231609487d0b28344969e954d47",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373236c25c87d0a00ae4e61c94d243",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3732422aac87d0bc40a8c0e2d651dd",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373262676887d0a912884929524246",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373278552c87d0837f5bf5cfdcac83",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373293036c87d091d90c3d98f96521",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3732b1ab6887d0a9d3370d3008f79d",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3732c0b5e887d0ac547d4a509a35b6",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3732c2fb7487d0b3256259adc93cfb",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3732d2259487d0b320d0b927091e1d",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3732d5b2a887d0953b470ac8d7a111",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3732e9373c87d088e6aa196a59cdfa",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b37330449c487d0bd03db1af744ace9",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b37331c3ef887d0901ee19e0fe27129",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733279e8087d085f4471cfe5fba67",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733387a4487d0b461ec5c0129d047",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373359842087d08a8ce205e9c8a774",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733629a3487d0ac7799dac97346fd",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373369fa7487d0905d9ede33d2ec62",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373377dd3c87d0ae79890f81013525",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733961a1087d084937c56daa3cb05",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733b3414087d081bd32f60c3c6e83",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733b854dc87d084a319d180985e89",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733ca2b4c87d0bbc09807e7bf48f3",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733d53b5887d0ad27af75d38a4feb",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b3733f6f0f087d091fb8f1e74b49c29",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373407013887d098bce6a3a06c5507",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b373420c26c87d08870b927edea29ac",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b37343a6d3487d094b7c6376ca81b96",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    },
+    {
+      "response_id": "resp_04c2355d49183dc8016b37343e51a087d087c954d1a6d27e9b",
+      "model": "gpt-6.3-astra",
+      "su_kien": "response.created"
+    }
+  ],
+  "model_phuc_vu_trang_thai": "DO_DUOC",
+  "stderr_bo_dong": 173857,
+  "stderr_bo_byte": 12409500,
+  "effort_phuc_vu": [
+    "xhigh"
+  ],
+  "effort_phuc_vu_trang_thai": "DO_DUOC",
+  "sandbox_quan_sat": [],
+  "sandbox_lech": {
+    "chuyen_cha_trong_cay": 0,
+    "chuyen_cha_ngoai_cay": 0,
+    "cha_con_song": 0,
+    "tai_dung": 0,
+    "to_tien_doi": 0
+  },
+  "sandbox_trang_thai": "KHONG_DO_DUOC",
+  "sandbox_ly_do": "nen Windows khong do sandbox (chi Linux /proc)",
+  "sandbox_gioi_han": "lay mau /proc tu ben ngoai moi 0.2s: lenh ngan hon chu ky co the lot; argv[0] do tien trinh tu khai. DO_DUOC = da THAY co che sandbox voi cac co ghi o day, KHONG chung minh moi lenh deu chay trong no. Lech danh tinh tien trinh (#1105): chuyen cha khi cha cu da mat/Z va cha moi la to tien da xac thuc thi duoc tha; moi lech khac (ke ca chuyen ra ngoai cay hay PID 1) => KHONG_DO_DUOC: co the ha nham mot luot binh thuong, khong bao gio khai manh hon phep do",
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.0,
+  "thoi_luong_giay": 735.579,
+  "log_bam_luc_utc": "2027-01-01T05:06:52.713271+00:00",
+  "stdout_byte": 0,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_byte": 39,
+  "stderr_sha256": "1aa26269eb1cc57f86b235a03cda53c004edb5b1e9fc99d4da4f00843293d721"
+}

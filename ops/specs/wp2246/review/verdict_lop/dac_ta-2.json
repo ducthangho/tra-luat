@@ -1,0 +1,121 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2246",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "9339abe6f70bfb2ece7032d9a1739aefe4e29bdde662d3598e527f5dafc1bb90",
+  "luc": "2027-01-01T06:33:30Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp2246-r3-spec-review-2-antigravity/VERDICT.md",
+  "ket_luan": "approve",
+  "findings": [],
+  "bang_lop": [
+    {
+      "class_slug": "clamp-companion-copy-integrity",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "guard-clamp-test-coverage",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "review-history-evidence",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-evidence-accuracy",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "patch-context-whitespace",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M01",
+      "class_slug": "clamp-companion-copy-integrity",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "_gd_ban_sp chụp tên và byte tệp kèm một lần và so trọn tên lẫn byte thư mục vừa dựng trước mỗi lượt; tái hiện phản chứng Codex cùng 3 biến thể (empty, reversed cùng cỡ, missing, extra_file) ở cả G và M2 cho 8/8 TIN_DUNG_GIA (B02 sạch giữ GIET); đột biến gd2065_t_canh_khong_soat_byte đạt ok trong NT dot_bien 9 30."
+    },
+    {
+      "finding_id_truoc": "M02",
+      "class_slug": "guard-clamp-test-coverage",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "_gd_tiem giữ kết quả từng lượt trong dem['kq'] và gd2065_kep_mgm đòi hậu quả đúng sự cố ở đúng tập lượt đã định; chạy trực tiếp packet_loop.py kiem-dong-wp với sitecustomize.py xác nhận phản chứng Codex cho git_con (rc=1) và doc_tep (b'{}') đều mất chuỗi hậu quả (has_hq=False, bị bắt), còn biến thể mã -1 cho rc=12 và stderr trùng từng byte với OSError(24) sau _git_do; tái hiện m2_khong_hong trên sr1985_tiem_loi_git (1,2,3) cho thay=[1,2] != [1,2,3] (bị bắt)."
+    },
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "guard-clamp-test-coverage",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "_gd_kep_mgm kiểm list(kq) != [ca] trước khi đọc giá trị; tái hiện phản chứng Codex bỏ khoá sr1985_tiem_loi_git trên hàng sach bị bắt ngay bằng ChotB4 ('sach: kết quả phải có đúng ca sr1985_tiem_loi_git, được []'), trong khi hàng sach hợp lệ trả {ca: None} xanh."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A1 (NT blob) so độc lập blob ứng viên và tree với B cộng noi-dung-r3.patch, kiểm đúng 1 tệp đổi và mode 100644; tự chạy trên kho bare ở rv3 cho NT blob rc=0 (blob 676cdb35600ed695f1f33631b2d4ea94f4d77df8, tree ba0686e936c21cc675a7d15dffe5d9241873d636) và pha_nghiem_thu.py blob_cach rc=0 (bị bắt: NT trả rc=1 khi cùng patch-id nhưng khác blob)."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A2 (r3/nghiem_thu.py duong) đòi đồng thời hạng, số lượt luot_ran, lượt trúng và hậu quả từng lượt thay; tái hiện phản chứng Codex thieu_m2 trên git/sr1985_tiem_loi_git/(1,2) cho luot_ran=2 != 3 và tái hiện m2_khong_hong trên (1,2,3) cho thay=[1,2] != [1,2,3], đều bị bắt đỏ."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r3/nghiem_thu.py kiểm SRC.count(a) == 1 trên toàn tệp sản phẩm; tự đo 25/25 mỏ neo BIEN đều khớp đúng 1 chỗ và pha_nghiem_thu.py neo_trung trả rc=0 (bị bắt: NT trả rc=1)."
+    },
+    {
+      "finding_id_truoc": "F05",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r3/nghiem_thu.py ghim độc lập bảng DICH (30 đột biến khớp 100% T.MUTANTS) và CA (40 tên ca khớp 100% T.CASES); tự chạy 5 phép phá dich_rong, dich_sai, thieu_dot_bien, thua_dot_bien, ca_trao trong r3/pha_nghiem_thu.py đều trả rc=0 (5/5 bị bắt)."
+    },
+    {
+      "finding_id_truoc": "F06",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "A7 đòi đủ 5 check Ubuntu bắt buộc trong packet_loop.CHECK_BAT_BUOC (gate, gate-cong-cu-gop, gate-ops, gate-packet-loop, gate-registry) đều success trên đúng H qua K2; A8 tách A8a (K6 neo H), A8b (K7 neo H) và A8c (D2 neo merge_commit); gọi trực tiếp packet_loop._doc_mien_cong xác nhận nhận đúng SHA và bỏ qua sai SHA."
+    },
+    {
+      "finding_id_truoc": "F07",
+      "class_slug": "review-history-evidence",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Đủ 7 tệp verdict_lop.v1 nguồn và dem_lop.py nằm trong ops/specs/wp2246/r3/ke_thua/ khớp băm; packet_loop.py kiem-verdict xác nhận 8/8 tệp JSON (7 tệp kế thừa và dac_ta-1.json) đều HỢP LỆ (rc=0); r3/ke_thua/dem_lop.py chạy rc=0, bỏ lượt approve theo ADR-0069 Q4 mục 1 và tái tạo đúng 7 lớp kế thừa."
+    },
+    {
+      "finding_id_truoc": "F08",
+      "class_slug": "spec-evidence-accuracy",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "Tự đếm trên cay xác nhận .glob( ở 5 dòng và 3 lời gọi AST (0 trên đường chấm); ruff 0.15.15 --output-format concise --select F trả rc=1 trên cả B và H với cùng 13 lỗi nền và đa tập chuẩn hoá trùng khớp; 14/14 băm SHA-256 khớp và r3/ket-qua-linux.txt lưu lệnh, mã thoát và đầu ra từng phép A1-A6."
+    },
+    {
+      "finding_id_truoc": "F09",
+      "class_slug": "patch-context-whitespace",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "noi-dung-r3.patch có 0 dòng khoảng trắng cuối dòng; git diff --check 0c1fc4c..HEAD và 091c695..HEAD đều trả rc=0; A1 chứng minh áp lên B ra đúng blob 676cdb35600ed695f1f33631b2d4ea94f4d77df8."
+    }
+  ]
+}

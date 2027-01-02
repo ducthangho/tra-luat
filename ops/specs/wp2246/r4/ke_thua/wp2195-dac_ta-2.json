@@ -1,0 +1,88 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2195",
+  "loai": "dac_ta",
+  "luot": 2,
+  "doi_tuong": "b67fe1181ecf6c986d63613907d5ee8d62ab94cfea0d325cf3386729a47ca7fe",
+  "luc": "2026-12-31T09:47:14Z",
+  "reviewer": {
+    "provider": "google_antigravity",
+    "model_family": "gemini"
+  },
+  "nguon": "ops/reviews/wp2195-r2-spec-review-2-antigravity/VERDICT.md",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "F02",
+      "class_slug": "guard-clamp-test-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "F05",
+      "class_slug": "spec-change-tracking-precision",
+      "muc": "P3"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "acceptance-observation",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "guard-clamp-test-coverage",
+      "finding_ids": [
+        "F02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "windows-path-length-margin",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-stale-reference",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "spec-change-tracking-precision",
+      "finding_ids": [
+        "F05"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "F01",
+      "class_slug": "acceptance-observation",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "r2 bỏ hẳn gian và phan_chung (M2: gian 0 14, phan_chung 0 10 cùng 15 đối số sai khác trả rc=2); đọc trọn 152 dòng r2/nghiem_thu.py và tự chạy trên Windows (M5 bien 0 4 5/7 ok rc=1; M6 dot_bien 0 15 2/2 đột biến ok nền 2/3 rc=1; M7 duong 24/44 ok rc=1) xác nhận 0 đường in ok hay rc=0 mù trong 5 lệnh còn lại; lỗ hổng độ phủ của bộ canh thay thế trong kho thuộc lớp F02."
+    },
+    {
+      "finding_id_truoc": "F02",
+      "class_slug": "guard-clamp-test-coverage",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "S1-S7 lượt 1 đều làm gd2065_kep_canh đỏ (M3/M4: S1-S6 GIET với 1/7/6/5-50/49/51 lệch, S7 đỏ 49 lệch rồi kẹp về TIN_DUNG_GIA an toàn) và 2 đột biến mới gd2065_t_canh_tu_cham (51 lệch) và gd2065_t_canh_nuot_loi_nap (1 lệch RuntimeError) chết đúng lý do (M2); nhưng cham2181_khoa chỉ khoá 3/7 hàm kẹp, bỏ hở _gd_ban_sp, _gd_nap_goc, _gd_ban_test, _gd_doi và gd2065_kep_canh còn điểm mù: 5 cách sửa (N1, N2 trên _gd_ban_test; N3, N4 trên _gd_ban_sp; N9 trên _gd_nap_goc) đều cho gd2065_kep_canh=SONG, cham2181_khoa=SONG, qua cả gd2065_kep_mgm lẫn NT nhưng cấp GIET giả đo được tại M3/M4."
+    },
+    {
+      "finding_id_truoc": "F03",
+      "class_slug": "windows-path-length-margin",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp2195-r2.md (dòng 51 và 71) đã sửa rõ đỉnh tức thời 140 ký tự sau thư mục tạm cho gd2065_kep_mgm (119 là tệp .git hậu-checkout) và 176 ký tự cho gd2065_sp_n1; diff noi-dung-r1.patch vs noi-dung-r2.patch xác nhận _gd_kep_mgm, _gd_ban_sp, _gd_ban_test giữ nguyên từng byte."
+    },
+    {
+      "finding_id_truoc": "F04",
+      "class_slug": "spec-stale-reference",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "wp2195-r2.md mục pham_vi_e dòng 256 đã sửa #2065 thành #2195; rà trọn tệp không còn chỗ nào ghi nhầm #2065 ngoài tham chiếu lịch sử chính đáng ở dòng 35 và dòng 87."
+    }
+  ]
+}

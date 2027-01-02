@@ -1,0 +1,64 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2195",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "e56af527e504456cb6edbcb37838bdeec16efe36",
+  "luc": "2027-01-01T03:21:05Z",
+  "reviewer": {
+    "provider": "codex",
+    "model_family": "openai"
+  },
+  "nguon": "wp2195-ma-r1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "clamp-companion-copy-integrity",
+      "muc": "P2"
+    },
+    {
+      "id": "M02",
+      "class_slug": "guard-clamp-test-coverage",
+      "muc": "P2"
+    },
+    {
+      "id": "M03",
+      "class_slug": "guard-clamp-test-coverage",
+      "muc": "P3"
+    },
+    {
+      "id": "M04",
+      "class_slug": "guard-process-state-leak",
+      "muc": "P3"
+    }
+  ],
+  "doi_chieu": [],
+  "bang_lop": [
+    {
+      "class_slug": "clamp-companion-copy-integrity",
+      "finding_ids": [
+        "M01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "guard-clamp-test-coverage",
+      "finding_ids": [
+        "M02",
+        "M03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "guard-process-state-leak",
+      "finding_ids": [
+        "M04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    }
+  ]
+}

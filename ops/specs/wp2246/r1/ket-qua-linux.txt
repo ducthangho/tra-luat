@@ -1,0 +1,107 @@
+Đo trên Linux, Python 3.13.18, ruff 0.17.8, 2027-01-01T03:51:43Z. Nền b890a24b26be7a3602904ea2f1eb4107c1aed50e cộng noi-dung-r1.patch sha256 cb6271c5d98bd310c26b190be5f745432398f13d4b6d6651a30d9d1ca9f00f58.
+
+== nen: rc=0 · TONG: 11/11
+== duong: rc=0 · TONG: 44/44
+== bien0: rc=0 · TONG: 13/13
+== bien1: rc=0 · TONG: 12/12
+== db0: rc=0 · TONG: rc=0 · nền xanh trọn: True · 6/6 đột biến ok · thiếu []
+== db1: rc=0 · TONG: rc=0 · nền xanh trọn: True · 6/6 đột biến ok · thiếu []
+== db2: rc=0 · TONG: rc=0 · nền xanh trọn: True · 5/5 đột biến ok · thiếu []
+== db3: rc=0 · TONG: rc=0 · nền xanh trọn: True · 6/6 đột biến ok · thiếu []
+== db4: rc=0 · TONG: rc=0 · nền xanh trọn: True · 6/6 đột biến ok · thiếu []
+== ca: rc=0 · TONG: 40/40 ca xanh · đỏ {}
+== đột biến gd2065_ có dòng ok
+  ok  gd2065_sp_g
+  ok  gd2065_sp_i
+  ok  gd2065_sp_n1
+  ok  gd2065_sp_n2
+  ok  gd2065_t_bo_goc
+  ok  gd2065_t_bo_lap
+  ok  gd2065_t_bo_nguyen_ven
+  ok  gd2065_t_canh_ban_sp_khong_chep
+  ok  gd2065_t_canh_ban_test_nuot_loi
+  ok  gd2065_t_canh_dao_luot
+  ok  gd2065_t_canh_khong_doi_lop
+  ok  gd2065_t_canh_khong_kep
+  ok  gd2065_t_canh_lap_gia
+  ok  gd2065_t_canh_liet_ke_nuot_loi
+  ok  gd2065_t_canh_mat_luot_dau
+  ok  gd2065_t_canh_nap_hong_giet
+  ok  gd2065_t_canh_nuot_loi_nap
+  ok  gd2065_t_canh_ro_khi_hong
+  ok  gd2065_t_canh_ro_moi_truong
+  ok  gd2065_t_canh_tu_cham
+  ok  gd2065_t_kep_hong_van_giet
+  ok  gd2065_t_khong_kep
+  ok  gd2065_t_ro_duong_dan
+  ok  gd2065_t_tat_doc_tep
+  ok  gd2065_t_tat_git_con
+== ruff F, B so H, bỏ số dòng: hiệu rỗng hai chiều
+== pha_thu.py: ba cột là gd2065_kep_canh, gd2065_kep_mgm, cham2181_khoa; x là đỏ
+xxx S1 bo nguyen ven
+x.x S3c nuot MemoryError
+x.x S7 la_goc False
+x.x khong kep gd
+x.x G bo qua os duoc tha
+xxx sr dao goc
+x.x bo nhom gd khoi chot
+x.x N1
+xxx N3c khong chep phu
+x.x L3 M2 thieu tep
+.xx T3 tat boqua
+.xx T7 ghi truoc khi xac nhan
+x.x D3 mat m
+x.x D7 dao thu tu M truoc G
+xx. R4 _sr_nap khong giu
+x.x N9
+x.x dung lai thu muc
+x.x S2 nap hong GIET
+x.x S4 bo doi ban_test
+x.x S7b la_goc True
+x.x doi cuoi phan sai
+xxx bo lap
+xxx sr luon goc
+x.x doi luon GIET
+x.x N2
+x.x N4
+x.x L4 liet ke 2 lan
+.xx T4 tat sao
+.xx T8 T7 + tat git_con
+x.x D4 dao
+xxx R1 khong tra path
+x.x R5 nap goc khong giu
+xxx N9b sr ten
+x.x khong don
+x.x S3 except OSError+pass
+xxx S5 M-G
+..x phan tu bo minh
+xxx bo G
+xxx kep hong GIET
+x.x bo nhom gd khoi vong
+x.x doi None thanh lop
+x.x N3
+x.x L1 nuot listdir
+.xx T1 tat git
+.x. T5 tat git_con
+xxx D1 hang so
+x.x D5 mat ly do G
+x.x R2 khong tra env
+xxx N5
+x.x N13
+x.x _gd_ban_test tra xanh
+x.x S3b nuot
+x.x S6 tu cham
+x.x bo doi cuoi
+x.x G chi bac khi GIET
+xxx sr khong kep
+xxx bo nhom sr khoi vong
+x.x kep M-G-M chi OSError
+x.x N3b
+x.x L2 glob
+.xx T2 tat bo_thu
+.x. T6 tat doc_tep
+x.x D2 mat v1
+x.x D6 mat luot dau khi khong lap
+x.x R3 khong tra khi loi
+x.x N8
+x.x N14

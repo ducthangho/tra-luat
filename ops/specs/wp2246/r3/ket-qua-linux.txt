@@ -1,0 +1,308 @@
+Đo trên Linux, Python 3.13.18, ruff 0.17.8, ngày 01-01-2027. B = b890a24b26be7a3602904ea2f1eb4107c1aed50e; bản vá noi-dung-r3.patch sha256 fc7c29fe03542cca887b0178d4b46af085eeeff5252d27052469263e95f2c111; cây H = ba0686e936c21cc675a7d15dffe5d9241873d636.
+Mỗi khối: lệnh, mã thoát, rồi đầu ra. Đầu ra dài chỉ giữ các dòng ok, LECH và TONG.
+
+== A1 NT blob: rc=0
+TONG: {'blob H': '676cdb35600ed695f1f33631b2d4ea94f4d77df8', 'blob B+bản vá': '676cdb35600ed695f1f33631b2d4ea94f4d77df8'} · cây H ba0686e936c21cc675a7d15dffe5d9241873d636, cây B+bản vá ba0686e936c21cc675a7d15dffe5d9241873d636 · 1
+
+== A1 phụ: git patch-id --stable < noi-dung-r3.patch: rc=0
+cd6f96d1610682556ec366c0d75d459aeb972bb2
+== A1 phụ: git show --numstat H: rc=0
+379	12	.claude/dev/packet_loop_test.py
+
+== A2 trên B: NT duong --nen: rc=0
+ok   git_bo_thu n2_dong_nhat_bo_thu luot=[1]             GIET          ([1], 1, [1])
+ok   boqua n2_dong_nhat_bo_thu luot=[1]                  TIN_DUNG_GIA  ([1], 1, [1])
+ok   boqua tiem_loi_git luot=[1]                         TIN_DUNG_GIA  ([1], 1, [1])
+ok   boqua_os n2_dong_nhat_bo_thu luot=[1]               BO_QUA        ([1], 1, [1])
+ok   git n2_dong_nhat_bo_thu luot=[1]                    GIET          ([1], 1, [1])
+ok   git tiem_loi_git luot=[1]                           GIET          ([1], 1, [1])
+ok   git goi_d4 luot=[1]                                 GIET          ([1], 1, [1])
+ok   git_con n1_dung luot=[1]                            GIET          ([1], 1, [1])
+ok   doc_tep n1_mien_kep luot=[1]                        GIET          ([1], 1, [1])
+ok   doc_tep n1_mien_sai_neo luot=[1]                    GIET          ([1], 1, [1])
+ok   doc_tep n1_mien_sai_tac_gia luot=[1]                GIET          ([1], 1, [1])
+TONG: 11/11
+
+== A2 NT duong: rc=0
+ok   git_bo_thu n2_dong_nhat_bo_thu luot=[]              SONG          ([], 1, [])
+ok   git_bo_thu n2_dong_nhat_bo_thu luot=[1]             TIN_DUNG_GIA  ([1], 3, [1])
+ok   git_bo_thu n2_dong_nhat_bo_thu luot=[1, 2]          TIN_DUNG_GIA  ([1, 2], 3, [1, 2])
+ok   git_bo_thu n2_dong_nhat_bo_thu luot=[1, 2, 3]       TIN_DUNG_GIA  ([1, 2, 3], 3, [1, 2, 3])
+ok   boqua n2_dong_nhat_bo_thu luot=[]                   SONG          ([], 1, [])
+ok   boqua n2_dong_nhat_bo_thu luot=[1]                  TIN_DUNG_GIA  ([1], 1, [1])
+ok   boqua n2_dong_nhat_bo_thu luot=[1, 2]               TIN_DUNG_GIA  ([1], 1, [1])
+ok   boqua n2_dong_nhat_bo_thu luot=[1, 2, 3]            TIN_DUNG_GIA  ([1], 1, [1])
+ok   boqua tiem_loi_git luot=[]                          SONG          ([], 1, [])
+ok   boqua tiem_loi_git luot=[1]                         TIN_DUNG_GIA  ([1], 1, [1])
+ok   boqua tiem_loi_git luot=[1, 2]                      TIN_DUNG_GIA  ([1], 1, [1])
+ok   boqua tiem_loi_git luot=[1, 2, 3]                   TIN_DUNG_GIA  ([1], 1, [1])
+ok   boqua_os n2_dong_nhat_bo_thu luot=[]                SONG          ([], 1, [])
+ok   boqua_os n2_dong_nhat_bo_thu luot=[1]               BO_QUA        ([1], 1, [1])
+ok   boqua_os n2_dong_nhat_bo_thu luot=[1, 2]            BO_QUA        ([1], 1, [1])
+ok   boqua_os n2_dong_nhat_bo_thu luot=[1, 2, 3]         BO_QUA        ([1], 1, [1])
+ok   git n2_dong_nhat_bo_thu luot=[]                     SONG          ([], 1, [])
+ok   git n2_dong_nhat_bo_thu luot=[1]                    TIN_DUNG_GIA  ([1], 3, [1])
+ok   git n2_dong_nhat_bo_thu luot=[1, 2]                 TIN_DUNG_GIA  ([1, 2], 3, [1, 2])
+ok   git n2_dong_nhat_bo_thu luot=[1, 2, 3]              TIN_DUNG_GIA  ([1, 2, 3], 3, [1, 2, 3])
+ok   git tiem_loi_git luot=[]                            SONG          ([], 1, [])
+ok   git tiem_loi_git luot=[1]                           TIN_DUNG_GIA  ([1], 3, [1])
+ok   git tiem_loi_git luot=[1, 2]                        TIN_DUNG_GIA  ([1, 2], 3, [1, 2])
+ok   git tiem_loi_git luot=[1, 2, 3]                     TIN_DUNG_GIA  ([1, 2, 3], 3, [1, 2, 3])
+ok   git goi_d4 luot=[]                                  SONG          ([], 1, [])
+ok   git goi_d4 luot=[1]                                 TIN_DUNG_GIA  ([1], 3, [1])
+ok   git goi_d4 luot=[1, 2]                              TIN_DUNG_GIA  ([1, 2], 3, [1, 2])
+ok   git goi_d4 luot=[1, 2, 3]                           TIN_DUNG_GIA  ([1, 2, 3], 3, [1, 2, 3])
+ok   git_con n1_dung luot=[]                             SONG          ([], 1, [])
+ok   git_con n1_dung luot=[1]                            TIN_DUNG_GIA  ([1], 3, [1])
+ok   git_con n1_dung luot=[1, 2]                         TIN_DUNG_GIA  ([1, 2], 3, [1, 2])
+ok   git_con n1_dung luot=[1, 2, 3]                      TIN_DUNG_GIA  ([1, 2, 3], 3, [1, 2, 3])
+ok   doc_tep n1_mien_kep luot=[]                         SONG          ([], 1, [])
+ok   doc_tep n1_mien_kep luot=[1]                        TIN_DUNG_GIA  ([1], 3, [1])
+ok   doc_tep n1_mien_kep luot=[1, 2]                     TIN_DUNG_GIA  ([1, 2], 3, [1, 2])
+ok   doc_tep n1_mien_kep luot=[1, 2, 3]                  TIN_DUNG_GIA  ([1, 2, 3], 3, [1, 2, 3])
+ok   doc_tep n1_mien_sai_neo luot=[]                     SONG          ([], 1, [])
+ok   doc_tep n1_mien_sai_neo luot=[1]                    TIN_DUNG_GIA  ([1], 3, [1])
+ok   doc_tep n1_mien_sai_neo luot=[1, 2]                 TIN_DUNG_GIA  ([1, 2], 3, [1, 2])
+ok   doc_tep n1_mien_sai_neo luot=[1, 2, 3]              TIN_DUNG_GIA  ([1, 2, 3], 3, [1, 2, 3])
+ok   doc_tep n1_mien_sai_tac_gia luot=[]                 SONG          ([], 1, [])
+ok   doc_tep n1_mien_sai_tac_gia luot=[1]                TIN_DUNG_GIA  ([1], 3, [1])
+ok   doc_tep n1_mien_sai_tac_gia luot=[1, 2]             TIN_DUNG_GIA  ([1, 2], 3, [1, 2])
+ok   doc_tep n1_mien_sai_tac_gia luot=[1, 2, 3]          TIN_DUNG_GIA  ([1, 2, 3], 3, [1, 2, 3])
+TONG: 44/44
+
+== A3 NT bien 0 2: rc=0
+ok   A02 n2_dong_nhat_bo_thu                             GIET
+ok   H03 n2_dong_nhat_bo_thu                             GIET
+ok   H05 n2_dong_nhat_bo_thu                             GIET
+ok   B04 n2_dong_nhat_bo_thu                             GIET
+ok   B07 n2_dong_nhat_bo_thu                             GIET
+ok   B09 n2_dong_nhat_bo_thu                             GIET
+ok   B20 tiem_loi_git                                    GIET
+ok   D04 n1_1554                                         GIET
+ok   D07 n1_req_null                                     GIET
+ok   D10 n1_mien_kep                                     GIET
+ok   D13 n1_d2_sai                                       GIET
+ok   M-PATH n2_dong_nhat_bo_thu                          GIET
+ok   M-UPPER-OID n2_dong_nhat_bo_thu                     GIET
+TONG: 13/13
+
+== A3 NT bien 1 2: rc=0
+ok   A05 n1_khong_khoa                                   GIET
+ok   H04 n2_dong_nhat_bo_thu                             GIET
+ok   B02 tiem_loi_git                                    GIET
+ok   B05 n2_dong_nhat_bo_thu                             GIET
+ok   B08 n2_dong_nhat_bo_thu                             GIET
+ok   B11 tiem_loi_git                                    GIET
+ok   D03 n1_kep                                          GIET
+ok   D06 n1_kdd                                          GIET
+ok   D08 n1_kep                                          GIET
+ok   D11 n1_null                                         GIET
+ok   X08 goi_d4                                          GIET
+ok   M-SHORT-OID tiem_loi_git                            GIET
+TONG: 12/12
+
+== A4 NT dot_bien 0 4: rc=0
+nền: ['gd2065_kep_canh', 'gd2065_kep_mgm', 'sr1985_goi_d4', 'sr1985_tiem_loi_git']
+nền: 4/4 đạt · BỎ QUA: 0
+  ok  gd2065_t_canh_khong_kep → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_tu_cham → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_liet_ke_nuot_loi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_dao_luot → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_tat_git_con → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_m2_giu_dau_bo_loi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_kep_hong_van_giet → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_sp_i → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_sp_g → giết 1 ca đích · 3 đối chứng khác họ còn sống
+TONG: rc=0 · nền xanh trọn: True · 9/9 đột biến ok · thiếu []
+
+== A4 NT dot_bien 1 4: rc=0
+nền: ['gd2065_kep_canh', 'gd2065_kep_mgm', 'sr1985_n1_mien_kep', 'sr1985_tiem_loi_git']
+nền: 4/4 đạt · BỎ QUA: 0
+  ok  gd2065_t_canh_khong_doi_lop → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_nuot_loi_nap → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_khong_soat_byte → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_ro_moi_truong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_tat_doc_tep → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_bo_nguyen_ven → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_khong_kep → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_sp_i → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_sp_n1 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+TONG: rc=0 · nền xanh trọn: True · 9/9 đột biến ok · thiếu []
+
+== A4 NT dot_bien 2 4: rc=0
+nền: ['gd2065_kep_canh', 'gd2065_kep_mgm', 'sr1985_n2_dong_nhat_bo_thu', 'sr1985_tiem_loi_git']
+nền: 4/4 đạt · BỎ QUA: 0
+  ok  gd2065_t_canh_lap_gia → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_ban_sp_khong_chep → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_chi_soat_ten → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_ro_khi_hong → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_giu_dau_bo_loi_git → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_bo_goc → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_sp_n2 → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_sp_i → giết 1 ca đích · 3 đối chứng khác họ còn sống
+TONG: rc=0 · nền xanh trọn: True · 8/8 đột biến ok · thiếu []
+
+== A4 NT dot_bien 3 4: rc=0
+nền: ['gd2065_kep_canh', 'gd2065_kep_mgm', 'sr1985_tiem_loi_git']
+nền: 3/3 đạt · BỎ QUA: 0
+  ok  gd2065_t_canh_nap_hong_giet → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_ban_test_nuot_loi → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_canh_mat_luot_dau → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_ro_duong_dan → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_giu_dau_bo_loi_tep → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_t_bo_lap → giết 1 ca đích · 3 đối chứng khác họ còn sống
+  ok  gd2065_sp_i → giết 1 ca đích · 3 đối chứng khác họ còn sống
+TONG: rc=0 · nền xanh trọn: True · 7/7 đột biến ok · thiếu []
+
+== A5 NT ca: rc=0
+TONG: 40/40 ca xanh · đỏ {}
+
+== A6 python3 -m ruff check --no-cache --select F trên tệp ở B: rc=1, 13 lỗi
+== A6 cùng lệnh trên tệp ở H: rc=1, 13 lỗi
+== A6 so đa tập sau khi bỏ số dòng (kể cả số dòng trong câu thông báo): rc=0, hiệu rỗng hai chiều
+.claude/dev/packet_loop_test.py: F401 [*] `argparse` imported but unused
+.claude/dev/packet_loop_test.py: F401 [*] `contextlib` imported but unused
+.claude/dev/packet_loop_test.py: F401 [*] `contextlib` imported but unused
+.claude/dev/packet_loop_test.py: F401 [*] `copy` imported but unused
+.claude/dev/packet_loop_test.py: F401 [*] `copy` imported but unused
+.claude/dev/packet_loop_test.py: F401 [*] `copy` imported but unused
+.claude/dev/packet_loop_test.py: F401 [*] `io` imported but unused
+.claude/dev/packet_loop_test.py: F401 [*] `unittest.mock.patch` imported but unused
+.claude/dev/packet_loop_test.py: F541 [*] f-string without any placeholders
+.claude/dev/packet_loop_test.py: F541 [*] f-string without any placeholders
+.claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line N: `lock_fd` redefined here
+.claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line N: `lock_fd` redefined here
+.claude/dev/packet_loop_test.py: F811 Redefinition of unused `lock_fd` from line N: `lock_fd` redefined here
+
+== pha_nghiem_thu.py (phá phép nghiệm thu, đòi nó đỏ)
+bị bắt blob_cach: rc nghiệm thu '1' · TONG: {'blob H': '1e8e039286aa22b5de6d70a76a24c22d5b191bd2', 'blob B+bản vá': '676cdb35600ed695f1f33631b2d4ea94f4d77df8'} · cây H ecc4afd1de01699a3c63280c22bc00143c2b9229, cây B+bản vá ba0686e936c21cc
+bị bắt thieu_m2: rc nghiệm thu '1' · TONG: 28/44
+bị bắt m2_khong_hong: rc nghiệm thu '1' · TONG: 36/44
+bị bắt neo_trung: rc nghiệm thu 'H03: mỏ neo khớp 2 chỗ: \'re.fullmatch(r"[0-9a-f]{64}", bam)\'' ·
+bị bắt dich_rong: rc nghiệm thu '1' · TONG: tên hay ca đích lệch bảng ghim: ['gd2065_sp_i']
+bị bắt dich_sai: rc nghiệm thu '1' · TONG: tên hay ca đích lệch bảng ghim: ['gd2065_sp_i']
+bị bắt thieu_dot_bien: rc nghiệm thu '1' · TONG: tên hay ca đích lệch bảng ghim: ['gd2065_sp_i']
+bị bắt thua_dot_bien: rc nghiệm thu '1' · TONG: tên hay ca đích lệch bảng ghim: ['gd2065_x']
+bị bắt ca_trao: rc nghiệm thu '1' · TONG: tập ca lệch: thừa ['sr1985_extra'], thiếu ['gd2065_kep_mgm'], trùng 0
+
+== pha_thu.py: ba cột là gd2065_kep_canh, gd2065_kep_mgm, cham2181_khoa; x là đỏ
+xxx S1 bo nguyen ven
+x.x S3c nuot MemoryError
+x.x S7 la_goc False
+x.x khong kep gd
+x.x G bo qua os duoc tha
+xxx sr dao goc
+x.x bo nhom gd khoi chot
+x.x N1
+xxx N3c khong chep phu
+x.x L3 M2 thieu tep
+x.x C3 chi soat co
+x.x C7 soat xong khong nem
+.xx E4 M2 giu dau bo loi
+.xx T2 tat bo_thu
+.x. T6 tat doc_tep
+x.x D2 mat v1
+x.x D6 mat luot dau khi khong lap
+x.x R3 khong tra khi loi
+x.x N8
+x.x N14
+x.x S2 nap hong GIET
+x.x S4 bo doi ban_test
+x.x S7b la_goc True
+x.x doi cuoi phan sai
+xxx bo lap
+xxx sr luon goc
+x.x doi luon GIET
+x.x N2
+x.x N4
+x.x L4 liet ke 2 lan
+x.x C4 khong thay tep thua
+.x. E1 giu dau bo loi ca hai
+.xx E5 G giu dau bo loi
+.xx T3 tat boqua
+.xx T7 ghi truoc khi xac nhan
+x.x D3 mat m
+x.x D7 dao thu tu M truoc G
+xx. R4 _sr_nap khong giu
+x.x N9
+xxx dung lai thu muc
+x.x S3 except OSError+pass
+xxx S5 M-G
+..x phan tu bo minh
+xxx bo G
+xxx kep hong GIET
+x.x bo nhom gd khoi vong
+x.x doi None thanh lop
+x.x N3
+x.x L1 nuot listdir
+x.x C1 bo soat
+x.x C5 chi soat G
+.x. E2 loi khac loai
+xxx F1 mat khoa ca xanh
+.xx T4 tat sao
+.xx T8 T7 + tat git_con
+x.x D4 dao
+xxx R1 khong tra path
+x.x R5 nap goc khong giu
+xxx N9b sr ten
+x.x khong don
+x.x S3b nuot
+x.x S6 tu cham
+x.x bo doi cuoi
+x.x G chi bac khi GIET
+xxx sr khong kep
+xxx bo nhom sr khoi vong
+x.x kep M-G-M chi OSError
+x.x N3b
+x.x L2 glob
+x.x C2 chi soat ten
+x.x C6 chi soat M2
+.xx E3 ghi ma khong nem
+.xx T1 tat git
+.x. T5 tat git_con
+xxx D1 hang so
+x.x D5 mat ly do G
+x.x R2 khong tra env
+xxx N5
+x.x N13
+x.x _gd_ban_test tra xanh
+
+== r3/ke_thua/dem_lop.py: rc=0
+== wp2065: 3 verdict
+acceptance-observation             vào 2 + 3 = 5  dac_ta-1: F02; dac_ta-2: F02; dac_ta-3: F02  CẦN SỔ  DỪNG CỨNG
+review-scope-invariant             vào 2 + 0 = 2
+spec-ref-acceptance-coverage       vào 2 + 0 = 2
+baseline-population-evidence       vào 2 + 0 = 2
+windows-m3-evidence                vào 2 + 0 = 2
+spec-ref-source-semantics          vào 2 + 0 = 2
+mgm-signature-instability          vào 0 + 1 = 1  dac_ta-1: F01
+mgm-fault-model-contract           vào 0 + 1 = 1  dac_ta-1: F03
+windows-executor-portability       vào 0 + 1 = 1  dac_ta-1: F04
+spec-patch-docstring-drift         vào 0 + 1 = 1  dac_ta-1: F05
+spec-change-tracking-precision     vào 0 + 1 = 1  dac_ta-2: F06
+windows-path-length-margin         vào 0 + 1 = 1  dac_ta-3: F07
+== wp2195: 4 verdict
+acceptance-observation             vào 2 + 1 = 3  dac_ta-1: F01  CẦN SỔ
+review-scope-invariant             vào 2 + 0 = 2
+spec-ref-acceptance-coverage       vào 2 + 0 = 2
+baseline-population-evidence       vào 2 + 0 = 2
+windows-m3-evidence                vào 2 + 0 = 2
+spec-ref-source-semantics          vào 2 + 0 = 2
+guard-clamp-test-coverage          vào 0 + 3 = 3  dac_ta-1: F02; dac_ta-2: F02; ma-1: M02,M03  CẦN SỔ
+windows-path-length-margin         vào 0 + 1 = 1  dac_ta-1: F03
+spec-stale-reference               vào 0 + 1 = 1  dac_ta-1: F04
+spec-change-tracking-precision     vào 0 + 1 = 1  dac_ta-2: F05
+clamp-companion-copy-integrity     vào 0 + 1 = 1  ma-1: M01
+guard-process-state-leak           vào 0 + 1 = 1  ma-1: M04
+== wp2246: 1 verdict
+acceptance-observation             vào 2 + 1 = 3  dac_ta-1: F02,F03,F04,F05,F06  CẦN SỔ
+review-scope-invariant             vào 2 + 0 = 2
+spec-ref-acceptance-coverage       vào 2 + 0 = 2
+baseline-population-evidence       vào 2 + 0 = 2
+windows-m3-evidence                vào 2 + 0 = 2
+spec-ref-source-semantics          vào 2 + 0 = 2
+guard-clamp-test-coverage          vào 2 + 1 = 3  dac_ta-1: M02,F01  CẦN SỔ
+clamp-companion-copy-integrity     vào 0 + 1 = 1  dac_ta-1: M01
+review-history-evidence            vào 0 + 1 = 1  dac_ta-1: F07
+spec-evidence-accuracy             vào 0 + 1 = 1  dac_ta-1: F08
+patch-context-whitespace           vào 0 + 1 = 1  dac_ta-1: F09

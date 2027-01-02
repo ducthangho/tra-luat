@@ -1,0 +1,40 @@
+schema_version: 1
+change_request_id: mcr-1642-56
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: Packet wp1642-hop-thu dung han sau luot Codex doc dac ta 3. Chu kho chon packet ke nhiem ngay 02-01-2027. Ban nhap do duoc 6 tep, +607/-1.
+proposed_changes:
+- Huy wp1642-hop-thu (#2275). Them packet ke nhiem wp1642-hop-thu-2, generation 1; max_packets 9 len 10. Cho phep mo mot Issue moi cho no.
+- Giu cong cu va bo thu cua ban nhap truoc. Bo bo cham dot bien rieng khoi nghiem thu; reviewer ma tu do do nhay. Sua F11 theo cau sua cua Codex.
+- Dac ta r1 tu dong bang khi Codex doc dac ta approve dung bam duoi day. Phai sua thi ra r2, doc luot thu hai, va trinh lai bam r2.
+- 'Tran kich thuoc rieng packet nay: 6 tep va +700 dong.'
+- 'Luot model, deu qua thue bao, 0 USD: 2 Codex doc dac ta, 3 Antigravity (chuyen tu packet cu), 3 Codex doc ma, 1 connector. Tran review 62 len
+  65 (59 da dung, gom luot doc r3 da duoc cho phep), tran Executor giu 75, tong 141 len 144.'
+- 'Sau khi dac ta dong bang: cap lease; sau khi doc ma approve: mot lan day, mot PR nhap vao mission/1642/integration, hai comment thu kenh that
+  tren Issue moi.'
+- wp1644 toi wp1647 van tam dung, chi doi packet phu thuoc.
+- 'Khong cap: merge, land, mien gate, xoa nhanh hay tag, goi model cho packet khac, dong Mission.'
+affected_packets:
+- wp1642-hop-thu
+- wp1642-hop-thu-2
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 54
+proposed_revision: 55
+prior_plan_sha256: b4546eb68b7d8eccc0bc45c4a14415573147709f0fff644c05c4b7aa462b9bd2
+plan_sha256: 82781e67fd1c94f32a57ea1fe7cc16bd2d6d830be06c513d5f032a7c63a4434b
+plan_hash: 30356b6fe8d969f4635dd821edec019661ce00647bbaab2317a7b93ace49ff11
+spec_sha256:
+  wp1642-hop-thu-2: d9bdf7d4c45a168bfcab4e1efd7abe2ae94bfb45f45018109496cf4c95b1c02a
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: 'Luot doc dac ta 2 khong approve, het 3 luot doc ma tai may hay 3 luot Antigravity ma chua approve, hoac gap dung cung cua ADR-0069: dung
+  han, khong xin them luot.'
+draft_patch_sha256: beee0cce8b40f39f490033e7c18bd111657cac6c768c3d4ecef9a08049432d6b

@@ -2,7 +2,7 @@ schema: "uy_quyen_quyet_dinh.v1"
 packet: "wp2244-p2b"
 revision: 3
 loai: "khac"
-luc: "@LUC"
+luc: "2027-01-02T11:15:56Z"
 sha: "73ccc2c9f110d92e3464a523c31b15660c735659"
 spec_sha256: "eb1951cd6257e635afd5036b673f7b45215f84039b5aee4265c4459622f9f732"
 kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}

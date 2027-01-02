@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2b"
+revision: 3
+loai: "khac"
+luc: "@LUC"
+sha: "73ccc2c9f110d92e3464a523c31b15660c735659"
+spec_sha256: "eb1951cd6257e635afd5036b673f7b45215f84039b5aee4265c4459622f9f732"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "luat", "url": "https://github.com/ducthangho/tra-luat/blob/ce07bc4bb89c2c0adb5b8fd2faa61aa8ee04cff1/docs/adr/0069-dung-som-vong-va.md"}]
+phep_do:
+  - {"lenh": "kiem-verdict ma-3.json --truoc ma-2.json", "rc": 0, "ket_qua": "changes_requested, 0 P0, 0 P1, 2 P2 (F03, F07), 2 P3 (F05, F08). Hai lớp pham-vi-tham-quyen-xoa và nghiem-thu-khong-phu-tung-chot xuất hiện lần thứ năm, tính cả hai lần kế thừa: dừng cứng ADR-0069 Q4 mục 3. Tách theo Q3 mục 2: wp2244-p2b dừng, việc còn lại sang wp2244-p2i"}
+  - {"lenh": "ca r2244k trên Python 3.13 và 3.11, ma-tran-r1.py và đột biến r2244_lich của bản nháp wp2244-p2i", "rc": 0, "ket_qua": "đổi cách làm: bỏ mọi phép kiểm mà script đang chạy không có và #2244 không đòi, mốc dọn nhật ký lấy lúc bắt đầu. Ca đạt trên hai Python, 29/29 script giả đỏ, 9/9 đột biến bị giết"}
+hoan_tac: "bỏ packet wp2244-p2i; wp2244-p2b vẫn dừng"

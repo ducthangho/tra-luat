@@ -1,0 +1,112 @@
+{
+  "version": "1.6.2",
+  "run_id": "bbdcc7a9d5e04dd89a6aa99bfe19305b",
+  "short_id": "bbdcc7a9",
+  "ten": "wp2205-r1-dac-ta-1",
+  "lenh": {
+    "chuong_trinh": "claude",
+    "so_doi_so": 6,
+    "van_tay": "26c121e7ff92798c"
+  },
+  "trang_thai": "ghi_workspace",
+  "bat_dau_utc": "2027-01-01T10:50:06.747191+00:00",
+  "ket_thuc_utc": "2027-01-01T11:06:15.646784+00:00",
+  "ma_thoat": 0,
+  "ly_do_dung": null,
+  "pid": 55656,
+  "khoa_danh_tinh": "win:134432744153821429",
+  "workspace": "C:\\tl-win\\18c479ee-d617-4e9f-a227-9be81a976c68\\kho_b",
+  "head": "ceb4d4c71c6b93209a2d3ccd3d552b3d0f77a923",
+  "ref": "ops/wp2205-r1-spec",
+  "remotes": [
+    "github.com/ducthangho/tra-luat"
+  ],
+  "commit_goc": [
+    "394e93468fc8d84ec20938e6df8fb7ab72b2cc37"
+  ],
+  "worktree_sach": true,
+  "so_muc_ban": 0,
+  "prompt_sha256": "8e482005902b2b5a3d064e10c90a75edafb13fc4740b585da32997a82967bee5",
+  "deadline_utc": null,
+  "probe": {
+    "workspace": {
+      "trang_thai": "DAT",
+      "chi_tiet": ".git la thu muc"
+    },
+    "ghi": {
+      "trang_thai": "DAT",
+      "chi_tiet": "ghi-readback-xoa thanh cong"
+    },
+    "spawn": {
+      "trang_thai": "DAT",
+      "chi_tiet": "rc=0; output=22B"
+    },
+    "claude_trust": {
+      "trang_thai": "DAT",
+      "chi_tiet": "exact_entry"
+    }
+  },
+  "bo_qua_probe_ly_do": null,
+  "probe_da_chay": [
+    "claude_trust",
+    "ghi",
+    "spawn",
+    "workspace"
+  ],
+  "provider": "anthropic_claude",
+  "execution_surface": "claude_code",
+  "transport": "machine/local",
+  "transport_sha256": "7999fba95dbffe167d9e0a043f29057979a0518ebe89b60c4fcfc6401ea8c424",
+  "thuc_thi_duong_dan": "C:\\Users\\ThangHD\\AppData\\Roaming\\npm\\claude.cmd",
+  "thuc_thi_ly_do": null,
+  "thuc_thi_ung_vien_sau": [],
+  "agent_da_khai": "claude",
+  "agent_suy_ra": "claude",
+  "probe_bo_qua": [],
+  "chup_workspace": true,
+  "snapshot_gioi_han": "chi so hai moc truoc/sau; ghi roi hoan nguyen giua hai moc thi khong thay; chau tu setsid hoac sinh truoc khi gan job thi khong chung minh duoc",
+  "snapshot_truoc_sha256": "6362208164d2ea03a76e765574782c17bdce5e565d5e7129311823154ccf2caa",
+  "snapshot_sau_sha256": "d2a3d919e471d917d3564c81ecd59c57c5291d6557e930a9d2c15d77399ee971",
+  "snapshot_so_muc": {
+    "truoc": 22783,
+    "sau": 22785
+  },
+  "tep_doi_tong": 2,
+  "tep_doi_bi_cat": false,
+  "tep_doi": [
+    {
+      "duong_dan": ".claude/.packet_state",
+      "doi": "them"
+    },
+    {
+      "duong_dan": ".claude/.packet_state/session-start.ran",
+      "doi": "them"
+    }
+  ],
+  "snapshot_ket_qua": "ghi_workspace",
+  "snapshot_ly_do": "tep_doi",
+  "tam_trust_ly_do": "review doc lap dac ta wp2205 r1 luot 1",
+  "tam_trust_da_them": true,
+  "tam_trust_da_go": true,
+  "tam_trust_preflight_sau": "entry_missing",
+  "launcher_pid": 33764,
+  "launcher_khoa_danh_tinh": "win:134432742052533448",
+  "launcher_may": "DESKTOP-T9R33P2",
+  "ket_qua_tep": "C:\\tl-win\\18c479ee-d617-4e9f-a227-9be81a976c68\\runs\\bbdcc7a9\\ket-qua.json",
+  "ket_qua_trang_thai": "co",
+  "ket_qua_sha256": "1ed0753e0da52894924ebcfb34bc4ebc0ccf7d9f418e0226c3272a4f68b04c11",
+  "ket_qua_byte": 829,
+  "checkpoint_sha256": "69f7cfe2b01423b43964fa80aab1a0229995ad161a5c5e67cad3f513d5d7c1f2",
+  "prompt_ban_chup": "C:\\tl-win\\18c479ee-d617-4e9f-a227-9be81a976c68\\runs\\bbdcc7a9\\prompt.snapshot",
+  "prompt_kin_hoan_toan": true,
+  "failure_class": "unknown",
+  "job_windows": true,
+  "log_bam_cay_da_chet": true,
+  "log_bam_cho_giay": 0.0,
+  "thoi_luong_giay": 968.9,
+  "log_bam_luc_utc": "2027-01-01T11:06:15.654788+00:00",
+  "stdout_byte": 5000,
+  "stdout_sha256": "a502f5121fd31a508dea631ffbbaa14bf30ae75e7fb80f009490fef73d12f2fd",
+  "stderr_byte": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2205",
+  "loai": "ma",
+  "luot": 1,
+  "doi_tuong": "85fa6d540cde77d614ddd7cdc14296c344bf3625",
+  "luc": "2027-01-01T16:25:17Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline code review wp2205 r1 g1 luot 1",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "tin-dung-gia-loi-gian",
+      "muc": "P2"
+    },
+    {
+      "id": "M02",
+      "class_slug": "thieu-quan-sat-luot-long",
+      "muc": "P2"
+    },
+    {
+      "id": "M03",
+      "class_slug": "cach-ly-moi-truong-ca-long",
+      "muc": "P3"
+    },
+    {
+      "id": "M04",
+      "class_slug": "lo-gia-tri-moi-truong-qua-log",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tin-dung-gia-loi-gian",
+      "finding_ids": [
+        "M01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-quan-sat-luot-long",
+      "finding_ids": [
+        "M02"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "cach-ly-moi-truong-ca-long",
+      "finding_ids": [
+        "M03"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P3"
+    },
+    {
+      "class_slug": "lo-gia-tri-moi-truong-qua-log",
+      "finding_ids": [
+        "M04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": []
+}

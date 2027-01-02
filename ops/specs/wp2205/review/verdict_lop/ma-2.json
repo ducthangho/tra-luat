@@ -1,0 +1,82 @@
+{
+  "schema": "verdict_lop.v1",
+  "packet_id": "wp2205",
+  "loai": "ma",
+  "luot": 2,
+  "doi_tuong": "f0b861bbca0b337ea10e0c01dbee50ac2242775a",
+  "luc": "2027-01-02T05:48:03Z",
+  "reviewer": {
+    "provider": "openai_codex",
+    "model_family": "openai"
+  },
+  "nguon": "Codex offline code review wp2205 r2 g2 luot 2",
+  "ket_luan": "changes_requested",
+  "findings": [
+    {
+      "id": "M01",
+      "class_slug": "tin-dung-gia-loi-gian",
+      "muc": "P2"
+    },
+    {
+      "id": "M04",
+      "class_slug": "lo-gia-tri-moi-truong-qua-log",
+      "muc": "P2"
+    }
+  ],
+  "bang_lop": [
+    {
+      "class_slug": "tin-dung-gia-loi-gian",
+      "finding_ids": [
+        "M01"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    },
+    {
+      "class_slug": "thieu-quan-sat-luot-long",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "cach-ly-moi-truong-ca-long",
+      "finding_ids": [],
+      "trang_thai": "dong",
+      "muc_cao_nhat_con_mo": null
+    },
+    {
+      "class_slug": "lo-gia-tri-moi-truong-qua-log",
+      "finding_ids": [
+        "M04"
+      ],
+      "trang_thai": "mo",
+      "muc_cao_nhat_con_mo": "P2"
+    }
+  ],
+  "doi_chieu": [
+    {
+      "finding_id_truoc": "M01",
+      "class_slug": "tin-dung-gia-loi-gian",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "Ở .claude/dev/packet_loop_test.py, OSError và rc=128 khi đọc Git ngoài, trong và ở carrier đã cho _TinDungGia (CliSapDo). Thay AssertionError ở dich_2205 bằng OSError và gây OSError ở lượt sản phẩm cũng cho _TinDungGia. Còn sót lượt nền của dich_sp (L24832–24839, L24860–24869). Tôi làm Path.read_text ném OSError duy nhất khi người gọi là dich_sp và self == CANONICAL. Kết quả nền là OSError, hai đích sau vẫn ra đúng CHOT_RO_RI_2205 và CHOT_SP_2205. rc=1 bị _doi2205 biến thành Chot2205, chấm GIET. Kiểm lại bằng đột biến t2205_probe_legacy_read_base thêm if cx.script == CANONICAL: raise OSError('probe-read-2205') ở đầu dich_sp. M.chay chạy nền cham2205_legacy_dot_bien và hai đột biến gồm đột biến này cùng bien_nhan_sha256_khong_nhan_40_la_oid_day_du. Nền 1/1, đột biến thử được tính giết 1 ca, 3/3 đối chứng thật sống, M.chay rc=0. Cần kiểm kết quả nền trong khối mock ở case_cham2205_legacy_dot_bien và chuyển mọi lỗi nền hoặc rc bất thường sang CliSapDo. Khóa bằng phản chứng trên, giữ khả năng giết t2205_legacy_chi_boc_nap khi thực sự mất biến."
+    },
+    {
+      "finding_id_truoc": "M02",
+      "class_slug": "thieu-quan-sat-luot-long",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "L24731–24773 bọc chay_suite của gốc và module nạp lại, quan sát khi vào và ở finally, kiểm số lượng theo từng thứ tự. Hai ca bình thường xanh với điều kiện goc=6, nap_lai=14 ở dau_cuoi và nap_lai=4 ở khai_bao. Tôi đặt GIT_AUTHOR_NAME='probe-wrong-author' trong chay_suite của các module nạp lại. Đo được 3 đầu vào và 3 đầu ra gốc, 7 đầu vào và 7 đầu ra nạp lại, cả 7 đầu ra nạp lại sai. cham2205_dau_cuoi trả Chot2205 đúng lý do cô lập Git, _legacy_main rc=1."
+    },
+    {
+      "finding_id_truoc": "M03",
+      "class_slug": "cach-ly-moi-truong-ca-long",
+      "nhan": "ĐÃ VÁ THẬT",
+      "bang_chung": "L24681–24694 và L24949–24983. Đặt WP2205_CARRIER_BOOM=1 và đối tượng sentinel ở sys.modules['wp1174_native_exact_h'] trước khi chạy cham2205_carrier. Quan sát ba cặp (boom, co_truoc) lần lượt (False, False), (True, False), (False, True). Sau từng lần, khóa vốn vắng vẫn vắng hoặc đúng đối tượng cũ được giữ. Ca trả None, đối tượng của caller giữ nguyên theo phép is, dict(os.environ) trước và sau bằng nhau."
+    },
+    {
+      "finding_id_truoc": "M04",
+      "class_slug": "lo-gia-tri-moi-truong-qua-log",
+      "nhan": "VÁ HỜ",
+      "bang_chung": "L24664–24670 đã sửa so sánh toàn bộ môi trường. Thử đồng thời thiếu, thừa và đổi khóa chỉ in tên, không thấy chuỗi đánh dấu. Tuy nhiên _doi2205 ở L24659–24661 vẫn in giá trị thật trong các phép so probe, gồm L24728, L24771–24773 và L24981. Trên H nguyên bản, chỉ đặt GIT_CONFIG_PARAMETERS=\"'wp2205.probe=NONSECRET-CHECK-2205'\" trong tiến trình thử rồi chạy M.chay(T, ['cham2205_carrier','cham2205_khai_bao']). rc=1, stdout có 4 lần chuỗi đánh dấu trên 3 dòng, mỗi ca đỏ 1 lần và WP1174_PLATFORM_REPORT_V1 2 lần. Phản chứng M02 cũng in trực tiếp giá trị GIT_AUTHOR_NAME. Cần so sánh đầy đủ nhưng chỉ phát tên trường, loại lệch và mã thoát cho các quan sát Git, loại GIT_CONFIG_PARAMETERS khỏi môi trường thử. Kiểm cả log ca và báo cáo tổng hợp bằng giá trị tổng hợp, giữ Chot2205 khi dữ liệu thực sự sai để tránh xanh giả."
+    }
+  ]
+}

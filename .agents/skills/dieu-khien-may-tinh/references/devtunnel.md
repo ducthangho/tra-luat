@@ -79,7 +79,7 @@ Với **Antigravity Remote Agent** (hoặc môi trường đám mây không lưu
 Máy chủ có thể đăng một tệp mã hóa `dkmt_creds.enc` chứa `devices.json` và `dkmt-devtunnels.json`. Máy gọi có khóa và địa chỉ tệp sẽ tự tạo cấu hình khi `~/.dkmt` còn trống, và tự lấy connect token mới khi token cũ hết hạn mà không cần `devtunnel` CLI. Không đặt khóa hoặc địa chỉ thì tính năng này tắt hẳn, không có lượt gọi mạng nào.
 
 ```powershell
-# Trên máy có cấu hình đầy đủ (ví dụ ASUS), sau khi đặt khóa riêng DKMT_MASTER_KEY (tối thiểu 16 ký tự, nên >= 32 ký tự ngẫu nhiên):
+# Trên máy có cấu hình đầy đủ (ví dụ ASUS), sau khi đặt khóa riêng DKMT_MASTER_KEY (từ 32 ký tự, có ít nhất 10 ký tự khác nhau, không lặp lại một đoạn; tạo bằng `python -c "import secrets; print(secrets.token_hex(32))"`):
 python .\scripts\dkmt-cloud-creds.py push --init                  # tạo tệp trên Google Drive bằng gws, in ra fileId
 python .\scripts\dkmt-cloud-creds.py push                         # cập nhật tệp đã tạo
 python .\scripts\dkmt-cloud-creds.py push --out-enc .\creds.enc   # chỉ ghi tệp, để tự đặt lên HTTPS của riêng bạn
@@ -92,8 +92,9 @@ python3 ./scripts/dkmt-cloud-creds.py pull
 - **Khóa riêng biệt:** Mặc định **chỉ nhận `DKMT_MASTER_KEY`** (tách biệt hẳn với `TL_MASTER_KEY` để việc lộ hoặc cấp quyền khóa khác không cho phép điều khiển máy tính; chỉ khi đặt tường minh `DKMT_ALLOW_TL_MASTER_KEY=1` mới chấp nhận `TL_MASTER_KEY`). Hãy dùng khóa ngẫu nhiên dài (256-bit), vì ai giải mã được gói này sẽ chạy được lệnh trên các máy.
 - **Địa chỉ gói**, lấy mục đầu tiên có giá trị: `DKMT_CREDS_FILE` (tệp cục bộ), `DKMT_CREDS_URL` (`https://`, hoặc `http://` tới loopback `localhost`, `127.0.0.0/8`, `[::1]`), `DKMT_CREDS_FILEID` (Google Drive), `cloudBundle` trong `~/.dkmt/config.json`, hoặc `references/cloud-bundle.json` (chỉ dùng cho gói Personal Skill riêng tư; **không bao giờ commit `references/cloud-bundle.json` chứa `fileId` thật lên kho GitHub công khai**).
 - **Khi nào tự tạo cấu hình:** chỉ khi chưa có `--tunnels-file`, `DKMT_TUNNELS_JSON`, `DKMT_<BÍ_DANH>_URL` hay tệp `dkmt-devtunnels.json` nào. Không tải được gói thì coi như chưa cấu hình (`list_devices` báo `Unconfigured`, `call` trả `20`). Gói tải về nhưng sai khóa, bị sửa hoặc sai cấu trúc thì trả mã `2`.
+- **Không nhận gói cũ hơn:** mỗi máy ghi số phiên bản của gói đã dùng vào `dkmt-cloud-state.json` trong thư mục cấu hình (`~/.dkmt` hoặc `DKMT_CONFIG_DIR`, miễn là nằm ngoài kho Git và đọc/ghi được; nếu thư mục này chỉ đọc hoặc nằm trong Git thì máy gọi không lưu được mốc nên không áp dụng gói tự động). Gói có số nhỏ hơn mốc đang lưu thì không dùng: tự tạo cấu hình và `pull` trả mã `2`, tự lấy token mới thì coi như không có gói. Muốn quay về gói cũ có chủ ý thì chạy `pull --allow-older` (lệnh này đặt lại mốc trong `dkmt-cloud-state.json` thành số của gói ấy cho các lần gọi sau). Máy chưa có mốc nguyên hợp lệ thì chưa có số để so.
 - **Không bao giờ ghi bản giải mã vào kho Git.** Nếu `DKMT_CONFIG_DIR` nằm trong một kho Git, công cụ từ chối với mã `2`.
-- **Tự đăng lại:** sau lần `push` đầu tiên lên Drive, `~/.dkmt/dkmt-cloud-sync.json` có `"enabled": true` và host tự chạy `push` mỗi khi xoay token. Đặt `false` để tắt. Lỗi đăng không ảnh hưởng tới host.
+- **Tự đăng lại:** sau lần `push` đầu tiên lên Drive, `~/.dkmt/dkmt-cloud-sync.json` có `"enabled": true` và host tự chạy `push` mỗi khi xoay token. Đặt `false` để tắt. Lỗi đăng không ảnh hưởng tới host (lưu ý khi nâng cấp: nếu host đang dùng khóa cũ chưa đạt ngưỡng 32 ký tự / 10 ký tự khác nhau / không lặp đoạn của `push`, việc tự đăng sẽ dừng và ghi lỗi ở nhật ký host cho tới khi đổi khóa mạnh hơn, dù phía đọc vẫn giải mã được gói cũ).
 - `DKMT_DISABLE_CLOUD_CREDS=1` tắt toàn bộ ở phía gọi. `doctor --json` báo trạng thái ở `config.cloud_bundle`.
 
 ### Proxy (`config.json`, mẫu ở `references/config.example.json`)

@@ -25,6 +25,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -37,7 +38,8 @@ _spec.loader.exec_module(dc)
 
 ConfigError = dc.IdentityConfigError
 ENC_NAME = "dkmt_creds.enc"
-MIN_KEY_LENGTH = 16
+MIN_KEY_LENGTH = 32
+MIN_KEY_CHARS = 10  # different ones: 32 random hex digits have fewer about once in 10,000
 UPLOAD_TIMEOUT = 40.0
 
 
@@ -80,8 +82,6 @@ def default_host_state() -> Path:
 
 def token_expiry(token: str) -> float:
     """`exp` of a JWT, 0 when unreadable."""
-    import base64
-
     try:
         body = token.split(".")[1]
         exp = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))["exp"]
@@ -118,18 +118,20 @@ def build_bundle(args: argparse.Namespace, key: str, file_id: str) -> tuple[dict
 
     host = read_json(Path(args.host_state).expanduser() if args.host_state else default_host_state())
     merge_fresher_token(tunnels["devices"], str(host.get("url") or ""), str(host.get("connectToken") or ""))
-    previous = read_json(state_path()).get("rev")
-    previous = previous if type(previous) is int else 0
-    # Another host may have published since: keep its newer tokens, and never reuse a revision.
+    previous = dc._used_cloud_rev() or 0
+    # Keep fresher tokens from any readable bundle that is not behind this host's recorded revision.
     published = published_bundle(file_id, key) if file_id else None
+    if published and published.rev < previous:
+        published = None  # an old copy: its tokens may have been taken back since
     if published:
-        previous = max(previous, published.rev)
+        previous = published.rev
         for entry in published.tunnels.values():
             merge_fresher_token(tunnels["devices"], entry["url"], entry["token"])
 
     doc = {
         "schema": 1,
-        "rev": previous + 1,
+        # Strictly above `previous` and at least the current Unix second.
+        "rev": max(previous + 1, int(time.time())),
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "devices": devices,
         "tunnels": tunnels,
@@ -200,8 +202,8 @@ def gcloud_update(file_id: str, blob: bytes) -> None:
         raise UploadError(f"Drive upload failed: HTTP {status}")
 
 
-def save_sync(file_id: str, enabled: bool) -> None:
-    dc.write_private_json(sync_path(), {"version": 1, "enabled": enabled, "gdriveFileId": file_id})
+def save_sync(file_id: str, enabled: bool, held: tuple = ()) -> None:
+    dc.write_private_json(sync_path(), {"version": 1, "enabled": enabled, "gdriveFileId": file_id}, held)
 
 
 def upload(args: argparse.Namespace, file_id: str, blob: bytes) -> str:
@@ -215,7 +217,7 @@ def upload(args: argparse.Namespace, file_id: str, blob: bytes) -> str:
         created = gws("files", "create", params=shared, body=body, blob=blob)
         file_id = dc.check_drive_id(str(created.get("id") or ""))
         # Saved at once: if the next step fails, a second run updates this file, not a new one.
-        save_sync(file_id, True)
+        if not any(dc.is_inside_git_repo(p) for p in (dc._config_dir(), sync_path())): save_sync(file_id, True)
     else:
         try:
             if args.via == "gcloud":
@@ -233,8 +235,9 @@ def upload(args: argparse.Namespace, file_id: str, blob: bytes) -> str:
 
 def cmd_push(args: argparse.Namespace) -> dict[str, Any]:
     key = dc.master_key()
-    if len(key) < MIN_KEY_LENGTH:
-        raise ConfigError(f"DKMT_MASTER_KEY with at least {MIN_KEY_LENGTH} characters is required")
+    # Anybody with the link can try keys on the file. A text that repeats itself is found in its own double.
+    if len(key) < MIN_KEY_LENGTH or len(set(key)) < MIN_KEY_CHARS or key in (key + key)[1:-1]:
+        raise ConfigError(f"DKMT_MASTER_KEY must have at least {MIN_KEY_LENGTH} characters, {MIN_KEY_CHARS} different ones, and not repeat itself. Make one with: python -c \"import secrets; print(secrets.token_hex(32))\"")
     # A plain --out-enc run stays offline unless Drive was asked for.
     offline = args.out_enc and not (args.file_id or args.init)
     file_id = "" if offline else configured_file_id(args.file_id)
@@ -242,24 +245,31 @@ def cmd_push(args: argparse.Namespace) -> dict[str, Any]:
         raise ConfigError("Nowhere to push: use --init, --file-id or --out-enc")
     doc, blob = build_bundle(args, key, file_id)
     if args.out_enc:
-        out = Path(args.out_enc).expanduser()
-        out.parent.mkdir(parents=True, exist_ok=True)
-        tmp = out.with_name(f".{out.name}.tmp-{os.getpid()}")
-        try:
-            tmp.write_bytes(blob)
-            os.replace(tmp, out)
-        finally:
-            tmp.unlink(missing_ok=True)
+        out = Path(args.out_enc).expanduser(); out.parent.mkdir(parents=True, exist_ok=True); tmp = out.with_name(f".{out.name}.tmp-{os.getpid()}")
+        try: tmp.write_bytes(blob); os.replace(tmp, out)
+        finally: tmp.unlink(missing_ok=True)
     state = {"rev": doc["rev"], "updatedAt": doc["updatedAt"]}
     if file_id or args.init:
-        file_id = upload(args, file_id, blob)
-        save_sync(file_id, args.init or read_json(sync_path()).get("enabled", True) is True)
-        state["gdriveFileId"] = file_id
-        if args.write_pointer:
-            pointer = json.dumps({"version": 1, "gdriveFileId": file_id}) + "\n"
-            path = dc.SKILL_DIR / "references" / "cloud-bundle.json"
-            path.write_text(pointer, encoding="utf-8", newline="\n")
-    dc.write_private_json(state_path(), state)
+        sp, sy, slock = state_path(), sync_path(), state_path().with_name("dkmt-cloud-state.json.lock")
+        if any(dc.is_inside_git_repo(p) for p in (dc._config_dir(), sy, sp)): raise ConfigError("Refusing to write cloud state inside a Git repository")
+        file_id = upload(args, file_id, blob); state["gdriveFileId"] = file_id
+        try:
+            sp.parent.mkdir(parents=True, exist_ok=True); scode = dc._acquire_lock(slock, 5.0)
+            try:
+                if not dc._owns_lock(slock, scode): raise OSError("config lock lost, nothing written")
+                write_sp = (used := dc._used_cloud_rev()) is None or doc["rev"] >= used
+                os0, oy0 = (dc._snap_existing(sp) if write_sp else None, dc._snap_existing(sy))
+                undo: list[tuple[Path, bytes | None]] = []
+                try:
+                    if write_sp: undo.append((sp, os0)); dc.write_private_json(sp, state, (slock, scode))
+                    en = args.init or read_json(sy).get("enabled", True) is True
+                    undo.append((sy, oy0)); save_sync(file_id, en, (slock, scode))
+                    if args.write_pointer: (dc.SKILL_DIR / "references" / "cloud-bundle.json").write_text(json.dumps({"version": 1, "gdriveFileId": file_id}) + "\n", encoding="utf-8", newline="\n")
+                except OSError:
+                    for p, old in reversed(undo): dc._restore_bytes(p, old, (slock, scode))
+                    raise
+            finally: dc._release_lock(slock, scode)
+        except OSError as exc: raise ConfigError(f"cannot commit cloud state: {type(exc).__name__}") from exc
     devices = sorted(doc["tunnels"]["devices"])
     return {"ok": True, "rev": doc["rev"], "bytes": len(blob), "fileId": file_id or None, "devices": devices}
 
@@ -288,7 +298,10 @@ def cmd_pull(args: argparse.Namespace) -> dict[str, Any]:
             raise ConfigError("No cloud bundle configured: use --enc-file, --url or --file-id")
         source = located[0]
     bundle = dc.parse_cloud_bundle(dc.gwsc1_decrypt(dc.fetch_cloud_bundle_bytes(source), key))
-    dc.materialize_cloud_bundle(bundle, overwrite=True)
+    try:
+        dc.materialize_cloud_bundle(bundle, overwrite=True, allow_older=bool(args.allow_older))
+    except OSError as exc:
+        raise ConfigError(f"cannot commit cloud bundle: {type(exc).__name__}") from exc
     devices = sorted(entry["alias"] for entry in bundle.tunnels.values())
     return {"ok": True, "rev": bundle.rev, "updatedAt": bundle.updated_at, "devices": devices}
 
@@ -331,6 +344,7 @@ def build_parser() -> argparse.ArgumentParser:
     source.add_argument("--enc-file")
     source.add_argument("--url")
     source.add_argument("--file-id")
+    pull.add_argument("--allow-older", action="store_true", help="Accept a revision older than the one this computer has used")
     pull.set_defaults(run=cmd_pull)
 
     status = sub.add_parser("status", help="Show the local cloud configuration")

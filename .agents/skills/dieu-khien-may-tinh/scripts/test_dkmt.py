@@ -9,8 +9,10 @@ The programs of ../bin are tested; dkmt-hostd has none for Linux, so build it th
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import hmac
+import importlib.util
 import json
 import os
 import random
@@ -23,7 +25,7 @@ import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from functools import cache, partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -968,12 +970,12 @@ $answers = foreach ($line in [System.IO.File]::ReadAllLines("$PSScriptRoot/ask")
 LOST_LOCK = {"py": """g['_acquire_lock'] = lambda *a: 'mine'; g['_persist_refreshed_token_to_file'](target, 'ME', 'b')
 cfg, SN = lock.parent / 'cfg', __import__('types').SimpleNamespace
 g['_config_dir'] = lambda: cfg
-g['materialize_cloud_bundle'](SN(raw_devices={}, raw_tunnels={}, rev=1, updated_at=''), True)
-print([p.name for p in cfg.iterdir()])""",
+try: g['materialize_cloud_bundle'](SN(raw_devices={}, raw_tunnels={}, rev=1, updated_at=''), True); raise SystemExit('no err')
+except OSError: print([p.name for p in cfg.iterdir()])""",
              "mjs": """acquireLock = () => 'mine'; persistRefreshedTokenToFile(target, 'ME', 'b');
 const CONFIG_DIR = path.join(path.dirname(target), 'cfg'), TUNNEL_FILES = [], DEVICE_FILES = [];
-materializeCloudBundle({ rawDevices: {}, rawTunnels: {}, rev: 1, updatedAt: '' });
-console.log(JSON.stringify(fs.readdirSync(CONFIG_DIR)));"""}
+let ok = false; try { materializeCloudBundle({ rawDevices: {}, rawTunnels: {}, rev: 1, updatedAt: '' }); } catch { ok = true; }
+if (!ok) throw new Error('no err'); console.log(JSON.stringify(fs.readdirSync(CONFIG_DIR)));"""}
 
 
 def lock_cases(tmp: Path):
@@ -1636,6 +1638,182 @@ def launcher_cases(tmp: Path):
     return {f"launcher:{n}": f for n, f in cases.items()}
 
 
+GOOD_KEYS = {"hex": "0f1e2d3c4b5a69788796a5b4c3d2e1f0", "words": "correct horse battery staple umbrella", "ten_letters": "abcdefghij" + "aabbccddeeffgghhiijjab"}
+BAD_KEYS = {"31": GOOD_KEYS["hex"][1:], "one_letter": "a" * 64, "repeated": "0f1e2d3c4b5a6978" * 2, "three_times": "abcdefghijkl" * 3, "nine_letters": "abcdefghi" + "aabbccddeeffgghhiiabcab"}
+SEEN = 5  # the revision this computer has used
+
+
+def cloud_cases(routers, mcp, tmp: Path):
+    """The encrypted bundle: an old copy is never taken for the current one, and a weak key publishes nothing."""
+    load = importlib.util.spec_from_file_location("dkmt_creds_for_tests", HERE / "dkmt-cloud-creds.py")
+    creds_module = importlib.util.module_from_spec(load); load.loader.exec_module(creds_module)
+    dc, key, devs, creds, no_flt = creds_module.dc, GOOD_KEYS["hex"], {"version": 2, "devices": [{"alias": "ME", "name": "FAR-PC"}]}, [sys.executable, "-B", str(HERE / "dkmt-cloud-creds.py")], lambda s: (_ for _ in ()).throw(ValueError(s))
+    strict_rev = lambda b: r if isinstance(d := json.loads(b.decode("utf-8"), parse_float=no_flt), dict) and type(r := d.get("rev")) is int and 1 <= r <= (1 << 64) - 1 else None
+    class Pc:
+        def __init__(self, relay, rev, seen, tunnels=True):
+            self.home = Path(tempfile.mkdtemp(dir=tmp)); self.dir = self.home / ".dkmt"; self.dir.mkdir(); self.state, self.tunnels, self.enc = self.dir / "dkmt-cloud-state.json", self.dir / "dkmt-devtunnels.json", self.home / "b.enc"
+            self.doc = lambda token, e={"name": "FAR-PC", "url": f"http://127.0.0.1:{relay.port}", "localSecret": "r" * 40}: {"devices": {"ME": {**e, "token": token}}}
+            if tunnels: self.tunnels.write_text(json.dumps(self.doc("relay-token")), encoding="utf-8")
+            if seen is not None: self.state.write_bytes(seen) if isinstance(seen, bytes) else self.state.write_text(seen if isinstance(seen, str) else json.dumps({"rev": seen}), encoding="utf-8")
+            self.bundle = lambda r, k=key, tk="new-token": dc.gwsc1_encrypt(json.dumps({"schema": 1, "rev": r, "updatedAt": "x", "devices": devs, "tunnels": self.doc(tk)}).encode(), k); self.enc.write_bytes(self.bundle(rev))
+            self.env = {k: v for k, v in {**clean_env(self.home), "DKMT_MASTER_KEY": key, "DKMT_CREDS_FILE": str(self.enc)}.items() if k != "DKMT_DISABLE_CLOUD_CREDS"}; self.before = self.files()
+        def files(self): return {p.relative_to(self.dir).as_posix(): ("dir", b"") if p.is_dir() else ("file", p.read_bytes()) for p in sorted(self.dir.rglob("*"))} if self.dir.exists() else {}
+        def run(self, cmd, stdin="", secret=key, **env):
+            p = subprocess.run(cmd, env={**self.env, **env}, input=stdin, capture_output=True, text=True, encoding="utf-8", timeout=60)
+            assert not any(c in p.stdout + p.stderr for c in (*CREDENTIALS, *([secret] if secret else []))), "a credential was printed"; return p.returncode, p.stdout, p.stderr
+        def took(self, rev, want_dev=False, tok="new-token"):
+            now, want = self.files(), {"dkmt-cloud-state.json", "dkmt-devtunnels.json"} | ({"devices.json"} if want_dev else set())
+            if set(now) != want or strict_rev(now["dkmt-cloud-state.json"][1]) != rev: return False
+            try: td = json.loads(now["dkmt-devtunnels.json"][1].decode("utf-8"))
+            except ValueError: return False
+            me = td.get("devices", {}).get("ME") if isinstance(td, dict) and isinstance(td.get("devices"), dict) else None
+            return isinstance(me, dict) and me.get("name") == "FAR-PC" and me.get("token") == tok and (not want_dev or json.loads(now["devices.json"][1].decode("utf-8")) == devs)
+    def check_proto(kind, rc, out, err, want_rc, *need, forbid=()):
+        if kind == "cli": txt = out + err; assert rc == want_rc and txt.strip(), (rc, txt)
+        else:
+            hit = [m for ln in out.splitlines() if ln.strip() and isinstance(m := json.loads(ln), dict) and m.get("jsonrpc") == "2.0" and m.get("id") == 7]
+            assert rc == 0 and len(hit) == 1 and (("error" in (m := hit[0])) ^ ("result" in m)), (rc, want_rc, out, err)
+            if "error" in m: assert isinstance(m["error"], dict), m; is_err, txt = True, json.dumps(m["error"])
+            else: assert isinstance(m["result"], dict), m; is_err = m["result"].get("isError") is True; txt = "\n".join(c.get("text", "") for c in m["result"].get("content", []) if isinstance(c, dict))
+            assert is_err == (want_rc != 0) and txt.strip(), (want_rc, m)
+        assert all(re.search(rf"{re.escape(s)}(?!\d)", txt) if s[:9] == "revision " else s in txt for s in need) and all(f not in txt for f in forbid), (txt, need, forbid)
+    def call(cmd, kind, rev, seen, tunnels):
+        with closing(Host("expired", pc="FAR-PC")) as relay:
+            pc, old = Pc(relay, rev, seen, tunnels), rev < (seen or 0); rc, out, err = pc.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else "")
+            sent = [q for q in relay.asked if q.get("x-tunnel-authorization") == "tunnel new-token"]
+            assert (relay.ran, bool(sent)) == (([], False) if old else (["start_process"], True)) and (pc.files() == pc.before if old else pc.took(rev, want_dev=not tunnels)), (pc.files(), out, err)
+            check_proto(kind, rc, out, err, 0 if not old else (20 if tunnels else 2), *((f"revision {rev}", f"revision {seen}", "--allow-older") if (old and not tunnels) else ()), forbid=("--allow-older",) if (old and tunnels) else ())
+    def odd_state(cmd, kind, text, rev, old):
+        with closing(Host("expired", pc="FAR-PC")) as relay:
+            pc = Pc(relay, rev, text); check_proto(kind, *pc.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else ""), 20 if old else 0, forbid=("--allow-older",) if old else ())
+            assert (relay.ran, any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked)) == (([], False) if old else (["start_process"], True)) and (pc.files() == pc.before if old else pc.took(rev))
+    def from_variable(cmd, kind):
+        with closing(Host("expired", pc="FAR-PC")) as relay:
+            pc = Pc(relay, SEEN, None); config = pc.tunnels.read_text(encoding="utf-8"); shutil.rmtree(pc.dir)
+            for rev, ran, want_rc in ((SEEN, 1, 0), (SEEN - 1, 1, 20), (SEEN, 2, 0)):
+                pc.enc.write_bytes(pc.bundle(rev)); snap, a0 = pc.files(), len(relay.asked)
+                check_proto(kind, *pc.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else "", DKMT_TUNNELS_JSON=config), want_rc, forbid=("--allow-older",) if want_rc else ())
+                now, sent = pc.files(), any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked[a0:])
+                assert len(relay.ran) == ran and sent == (want_rc == 0) and set(now) == {"dkmt-cloud-state.json"} and strict_rev(now["dkmt-cloud-state.json"][1]) == SEEN and (want_rc == 0 or now == snap)
+    def pull(rev, seen, *more):
+        with closing(Host()) as relay:
+            pc, old = Pc(relay, rev, seen), rev < (seen or 0) and not more; rc, out, err = pc.run([*creds, "pull", "--enc-file", str(pc.enc), *more]); txt = out + err
+            assert rc == (2 if old else 0) and ("--allow-older" in txt) == old and (not old or (bool(re.search(rf"revision {rev}(?!\d)", txt)) and bool(re.search(rf"revision {seen}(?!\d)", txt)))) and (pc.files() == pc.before if old else pc.took(rev, want_dev=True)), (rc, txt, pc.files())
+            if more: assert (r2 := pc.run([*creds, "pull", "--enc-file", str(pc.enc)]))[0] == 0 and json.loads(r2[1])["rev"] == rev and pc.took(rev, want_dev=True)
+    def push(value, good):
+        with closing(Host()) as relay:
+            pc = Pc(relay, 1, SEEN); rc, out, err = pc.run([*creds, "push", "--out-enc", str(pc.home / "new.enc")], secret=value, DKMT_MASTER_KEY=value); txt = out + err
+            assert rc == (0 if good else 2) and (pc.home / "new.enc").exists() == good and pc.files() == pc.before and (good or ("DKMT_MASTER_KEY" in txt and "secrets.token_hex(32)" in txt)), (rc, txt)
+    def second_host():
+        with closing(Host()) as relay:
+            first, second, caller, ahead, lim = Pc(relay, 1, 40), Pc(relay, 1, None), Pc(relay, 1, None), Pc(relay, 1, 2 ** 40), Pc(relay, 1, (1 << 64) - 1)
+            for pc, clk, want_r, tk in ((first, 2_000_000_000, 2_000_000_000, "tok-h1"), (second, 2_000_000_000, 2_000_000_000, "tok-h2a"), (second, 2_000_000_005, 2_000_000_005, "tok-h2b")):
+                pc.tunnels.write_text(json.dumps(pc.doc(tk)), encoding="utf-8")
+                code = f"import importlib.util;from unittest import mock;s=importlib.util.spec_from_file_location('c',{str(HERE/'dkmt-cloud-creds.py')!r});m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nwith mock.patch.object(m.time,'time',lambda:{clk}.0):raise SystemExit(m.main(['push','--out-enc',{str(pc.home/'new.enc')!r}]))"
+                assert pc.run([sys.executable, "-B", "-c", code])[0] == 0 and json.loads(dc.gwsc1_decrypt((pc.home / "new.enc").read_bytes(), key))["rev"] == want_r and caller.run([*creds, "pull", "--enc-file", str(pc.home / "new.enc")])[0] == 0 and caller.took(want_r, want_dev=False, tok=tk)
+            assert ahead.run([*creds, "push", "--out-enc", str(ahead.home / "new.enc")])[0] == 0 and json.loads(dc.gwsc1_decrypt((ahead.home / "new.enc").read_bytes(), key))["rev"] == 2 ** 40 + 1 and lim.run([*creds, "push", "--out-enc", str(lim.home / "lim.enc")])[0] == 2 and not (lim.home / "lim.enc").exists()
+    def push_beside(rev, taken):
+        jwt = lambda exp: "h." + base64.urlsafe_b64encode(json.dumps({"exp": exp}).encode()).decode().rstrip("=") + ".s"
+        with closing(Host()) as relay:
+            pc = Pc(relay, rev, SEEN); cfg = json.loads(pc.tunnels.read_text(encoding="utf-8")); cfg["devices"]["ME"]["token"] = jwt(1); pc.tunnels.write_text(json.dumps(cfg), encoding="utf-8"); cfg["devices"]["ME"]["token"] = jwt(2)
+            (pc.home / "there.enc").write_bytes(dc.gwsc1_encrypt(json.dumps({"schema": 1, "rev": rev, "tunnels": cfg}).encode(), key))
+            probe = f"import argparse,importlib.util,json,pathlib;from unittest import mock\ns=importlib.util.spec_from_file_location('c',{str(HERE/'dkmt-cloud-creds.py')!r});m=importlib.util.module_from_spec(s);s.loader.exec_module(m);b=pathlib.Path({str(pc.home/'there.enc')!r}).read_bytes()\nwith mock.patch.object(m.dc,'fetch_cloud_bundle_bytes',lambda _:b),mock.patch.object(m.time,'time',lambda:1.0):doc=m.build_bundle(argparse.Namespace(host_state={str(pc.home/'none')!r}),{key!r},'x'*25)[0]\nprint(json.dumps([doc['tunnels']['devices']['ME']['token'],doc['rev']]))"
+            rc, out, err = pc.run([sys.executable, "-B", "-c", probe]); assert rc == 0 and json.loads(out) == [jwt(2) if taken else jwt(1), max(1, max(SEEN, rev) + 1)], (out, err)
+    def push_modes_and_compat():
+        with closing(Host("expired", pc="FAR-PC")) as relay:
+            pc = Pc(relay, SEEN + 1, SEEN)
+            probe = (f"import argparse,importlib.util,json,os,pathlib;from unittest import mock\ns=importlib.util.spec_from_file_location('c',{str(HERE/'dkmt-cloud-creds.py')!r});m=importlib.util.module_from_spec(s);s.loader.exec_module(m);calls=[]\n"
+                     f"for bad in {list(BAD_KEYS.values())!r}:\n for av in (['push','--init'],['push','--out-enc',{str(pc.home/'bad.enc')!r}]):\n  with mock.patch.object(m.dc,'master_key',lambda b=bad:b),mock.patch.object(m,'build_bundle',side_effect=lambda *a:calls.append('b')),mock.patch.object(m,'upload',side_effect=lambda *a:calls.append('u')):assert m.main(av)==2\n"
+                     f"assert calls==[] and not pathlib.Path({str(pc.home/'bad.enc')!r}).exists();ups=[];clk=[50.0];dec=lambda b:json.loads(m.dc.gwsc1_decrypt(b,{key!r}))['rev'];s5=m.state_path().read_bytes()\n"
+                     f"with mock.patch.object(m,'published_bundle',lambda *a:None),mock.patch.object(m.dc,'read_cloud_pointer',lambda:{{}}),mock.patch.object(m.time,'time',lambda:clk[0]),mock.patch.object(m,'upload',side_effect=lambda a,f,b:(ups.append((f or 'newid123456',dec(b))),f or 'newid123456')[1]):\n assert m.main(['push'])==2 and ups==[] and m.state_path().read_bytes()==s5 and not m.sync_path().exists()\n o1,o2,o3=(pathlib.Path(x) for x in ({str(pc.home/'o1.enc')!r},{str(pc.home/'o2.enc')!r},{str(pc.home/'o3.enc')!r}));assert m.main(['push','--out-enc',str(o1)])==0 and ups==[] and m.dc._used_cloud_rev()=={SEEN} and dec(o1.read_bytes())==50\n"
+                     " for r,av,oe in ((51,['push','--init'],None),(52,['push'],None),(53,['push','--file-id','fid1234567890'],None),(54,['push','--init','--file-id','fid1234567890'],None),(55,['push','--out-enc',str(o2),'--init'],o2),(56,['push','--out-enc',str(o3),'--file-id','fid1234567890'],o3)):\n  clk[0]=float(r);n0=len(ups);assert m.main(av)==0 and len(ups)==n0+1 and ups[-1][1]==r and m.dc._used_cloud_rev()==r and (oe is None or dec(oe.read_bytes())==r)\n"
+                     "for av in (['push','--file-id','fid1234567890'],['push','--init']):\n with mock.patch.object(m,'published_bundle',lambda *a:None),mock.patch.object(m,'upload',side_effect=m.UploadError('boom')):assert m.main(av)==10 and m.dc._used_cloud_rev()==56\n"
+                     "m.dc.write_private_json(m.state_path(),{'rev':999});orig=m.dc._used_cloud_rev;n=[0];sent=[]\nwith mock.patch.object(m,'published_bundle',lambda *a:None),mock.patch.object(m.time,'time',lambda:60.0),mock.patch.object(m,'upload',lambda a,f,b:(sent.append(dec(b)),'fid1234567890')[1]),mock.patch.object(m.dc,'_used_cloud_rev',lambda d=None:59 if (n.__setitem__(0,n[0]+1) or n[0]==1) else orig(d)):assert m.main(['push','--file-id','fid1234567890'])==0 and sent==[60] and orig()==999\n"
+                     f"for kind in ('busy','lost','isdir','sync_isdir','ptr_isdir','git','upload_git'):\n fh=pathlib.Path({str(pc.home)!r})/f'pf-{{kind}}';cd=fh/'.dkmt';sk=fh/'sk';(sk/'references').mkdir(parents=True);cd.mkdir(parents=True);(cd/'dkmt-devtunnels.json').write_bytes(pathlib.Path({str(pc.tunnels)!r}).read_bytes());sp=cd/'dkmt-cloud-state.json';sp.write_bytes(s5)\n if kind=='isdir':sp.unlink();(sp/'keep').mkdir(parents=True)\n if kind=='sync_isdir':(cd/'dkmt-cloud-sync.json'/'keep').mkdir(parents=True)\n if kind=='ptr_isdir':(sk/'references'/'cloud-bundle.json'/'keep').mkdir(parents=True)\n if kind in ('git','upload_git'):(fh/'.git').mkdir()\n snap={{p.relative_to(cd).as_posix():('d',b'') if p.is_dir() else ('f',p.read_bytes()) for p in sorted(cd.rglob('*'))}}\n"
+                     " if kind=='busy':(cd/'dkmt-cloud-state.json.lock').write_text('held',encoding='ascii')\n u=[];gc=[];ol=m.dc._owns_lock;patch_ol=mock.patch.object(m.dc,'_owns_lock',lambda p,c:False if kind=='lost' and 'cloud-state' in str(p) else ol(p,c))\n with mock.patch.dict(os.environ,{'DKMT_CONFIG_DIR':str(cd)}),mock.patch.object(m.dc,'SKILL_DIR',sk),mock.patch.object(m,'published_bundle',lambda *a:None),mock.patch.object(m.time,'time',lambda:99.0),mock.patch.object(m,'gws',lambda r,a,**k:(gc.append((r,a)),{'id':'fid1234567890abcd'})[1]),mock.patch.object(m,'upload',m.upload if kind=='upload_git' else (lambda a,f,b:(u.append(1),'fid1234567890')[1])),patch_ol:rc=(0 if m.upload(argparse.Namespace(via='gws',folder_id='',init=True),'',b'x')=='fid1234567890abcd' else 9) if kind=='upload_git' else m.main(['push','--init','--write-pointer'])\n"
+                     " (cd/'dkmt-cloud-state.json.lock').unlink(missing_ok=True);now={p.relative_to(cd).as_posix():('d',b'') if p.is_dir() else ('f',p.read_bytes()) for p in sorted(cd.rglob('*'))};assert (rc==0 and gc==[('files','create'),('permissions','create')] if kind=='upload_git' else (rc==2 and u==([] if kind=='git' else [1]))) and now==snap and not (sk/'references/cloud-bundle.json').is_file(),(kind,rc,u,gc,now)")
+            rc, out, err = pc.run([sys.executable, "-B", "-c", probe]); assert rc == 0, (out, err)
+            k31, p31 = BAD_KEYS["31"], Pc(relay, SEEN, None); p31.enc.write_bytes(p31.bundle(SEEN, k31)); assert p31.run([*creds, "pull", "--enc-file", str(p31.enc)], secret=k31, DKMT_MASTER_KEY=k31)[0] == 0 and p31.took(SEEN, want_dev=True)
+            for cmd, kind in all_routers.values():
+                pr = Pc(relay, SEEN + 1, SEEN); pr.enc.write_bytes(pr.bundle(SEEN + 1, k31)); n0, a0 = len(relay.ran), len(relay.asked)
+                check_proto(kind, *pr.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else "", secret=k31, DKMT_MASTER_KEY=k31), 0)
+                assert relay.ran[n0:] == ["start_process"] and any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked[a0:]) and pr.took(SEEN + 1)
+    def pull_faults():
+        with closing(Host()) as relay:
+            for rev, more in ((SEEN + 1, ()), (SEEN - 1, ("--allow-older",))):
+                pb = Pc(relay, rev, SEEN); pb.state.unlink(); (pb.state / "keep").mkdir(parents=True); sb = pb.files(); assert pb.run([*creds, "pull", "--enc-file", str(pb.enc), *more])[0] == 2 and pb.files() == sb
+                pl = Pc(relay, rev, SEEN); tl = pl.tunnels.with_name(pl.tunnels.name + ".lock"); tl.write_text("held", encoding="ascii"); sl = pl.files()
+                rc = pl.run([*creds, "pull", "--enc-file", str(pl.enc), *more])[0]; tl.unlink(missing_ok=True); assert rc == 2 and pl.files() == {k: v for k, v in sl.items() if not k.endswith(".lock")}
+                pg = Pc(relay, rev, SEEN); (pg.home / ".git").mkdir(); sg = pg.files(); assert pg.run([*creds, "pull", "--enc-file", str(pg.enc), *more])[0] == 2 and pg.files() == sg
+    def router_faults(cmd, kind):
+        with closing(Host("expired", pc="FAR-PC")) as relay:
+            for tunnels in (False, True):
+                p1 = Pc(relay, SEEN + 1, SEEN if tunnels else None, tunnels); p1.state.unlink(missing_ok=True); (p1.state / "keep").mkdir(parents=True); s1, n0, a0 = p1.files(), len(relay.ran), len(relay.asked)
+                check_proto(kind, *p1.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else ""), 20 if tunnels else 2); assert len(relay.ran) == n0 and not any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked[a0:]) and p1.files() == s1
+                p2 = Pc(relay, SEEN + 1, SEEN if tunnels else None, tunnels); tl = p2.tunnels.with_name(p2.tunnels.name + ".lock"); tl.write_text("held", encoding="ascii"); n0, a0 = len(relay.ran), len(relay.asked)
+                check_proto(kind, *p2.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else ""), 20 if tunnels else 2); tl.unlink(missing_ok=True); assert len(relay.ran) == n0 and not any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked[a0:]) and p2.files() == p2.before
+                pg = Pc(relay, SEEN + 1, SEEN if tunnels else None, tunnels); (pg.home / ".git").mkdir(); sg, n0, a0 = pg.files(), len(relay.ran), len(relay.asked)
+                check_proto(kind, *pg.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else ""), 20 if tunnels else 2); assert len(relay.ran) == n0 and not any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked[a0:]) and pg.files() == sg
+            pu = Pc(relay, SEEN + 1, None, False); du = pu.dir / "devices.json"; du.write_bytes(b'{"keep":1}'); (pu.state / "keep").mkdir(parents=True); n0, a0 = len(relay.ran), len(relay.asked)
+            if os.name != "nt": du.chmod(0)
+            try: check_proto(kind, *pu.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else ""), 2); assert len(relay.ran) == n0 and not any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked[a0:]) and du.exists() and not pu.tunnels.exists()
+            finally:
+                if os.name != "nt" and du.exists(): du.chmod(0o600)
+            assert du.read_bytes() == b'{"keep":1}'
+    def lock_loss_and_uncommitted():
+        with closing(Host()) as relay:
+            pc = Pc(relay, SEEN + 1, SEEN); p5, p4 = pc.home / "b5.enc", pc.home / "b4.enc"; p5.write_bytes(pc.bundle(SEEN)); p4.write_bytes(pc.bundle(SEEN - 1))
+            py = (f"import importlib.util,os,pathlib,shutil;from unittest import mock\ns=importlib.util.spec_from_file_location('c',{str(HERE/'dkmt-cloud-creds.py')!r});m=importlib.util.module_from_spec(s);s.loader.exec_module(m);dc=m.dc;ol=dc._owns_lock;sp=pathlib.Path({str(pc.state)!r});s0=sp.read_bytes();sp.write_bytes(b'{{\"rev\":true}}');assert dc._used_cloud_rev() is None;sp.write_bytes(s0)\n"
+                  f"once=lambda:(n:=[0],lambda p,c:(n.__setitem__(0,n[0]+1) or False) if 'cloud-state' in str(p) and n[0]==0 else ol(p,c))[1]\nwith mock.patch.object(dc,'_owns_lock',once()):assert m.main(['pull','--enc-file',{str(pc.enc)!r}])==2\n"
+                  f"tun={{'alias':'ME','url':'https://abc-def-18765.asse.devtunnels.ms','token':'relay-token','_sourceFile':{str(pc.tunnels)!r}}};b6=dc.CloudBundle({SEEN+1},'x',None,{{}},{{'me':{{'token':'new-token'}}}})\nwith mock.patch.object(dc,'_mint_connect_token',lambda t:''),mock.patch.object(dc,'_bundle_with_fresh_token',lambda t:b6),mock.patch.object(dc,'_owns_lock',once()):assert dc._try_auto_refresh_tunnel_token(tun) is False and tun['token']=='relay-token'\n"
+                  f"rep=os.replace;hit=[]\ndef fail_rep(a,b):\n if str(b)=={str(pc.tunnels)!r}:hit.append(dc._used_cloud_rev());raise OSError('boom')\n return rep(a,b)\nwith mock.patch.object(dc,'_mint_connect_token',lambda t:''),mock.patch.object(dc,'_bundle_with_fresh_token',lambda t:b6),mock.patch('os.replace',fail_rep):assert dc._try_auto_refresh_tunnel_token(tun) is False and hit==[{SEEN}] and tun['token']=='relay-token'\n"
+                  f"od=pathlib.Path({str(pc.home)!r})/'ord/.dkmt';od.mkdir(parents=True);(od/'dkmt-cloud-state.json').write_bytes(s0);(od/'dkmt-devtunnels.json').write_bytes(pathlib.Path({str(pc.tunnels)!r}).read_bytes());seq=[]\nwith mock.patch.dict(os.environ,{{'DKMT_CONFIG_DIR':str(od)}}),mock.patch('os.replace',lambda a,b:(seq.append((pathlib.Path(b).name,dc._used_cloud_rev())),rep(a,b))[1]):\n assert m.main(['pull','--enc-file',{str(pc.enc)!r}])==0 and seq==[('devices.json',5),('dkmt-devtunnels.json',5),('dkmt-cloud-state.json',5)] and dc._used_cloud_rev()==6;seq.clear()\n assert m.main(['pull','--allow-older','--enc-file',{str(p4)!r}])==0 and seq==[('devices.json',6),('dkmt-devtunnels.json',6),('dkmt-cloud-state.json',6)] and dc._used_cloud_rev()==4\n"
+                  " for init_rev in (5,None):\n  shutil.rmtree(od);od.mkdir();seq.clear()\n  if init_rev:(od/'dkmt-cloud-state.json').write_bytes(s0)\n  dc.bootstrap_from_cloud(None);assert seq==[('devices.json',init_rev),('dkmt-devtunnels.json',init_rev),('dkmt-cloud-state.json',init_rev)] and dc._used_cloud_rev()==6\n"
+                  " shutil.rmtree(od);od.mkdir();df=od/'devices.json';df.write_bytes(b'keep');rb=pathlib.Path.read_bytes\n"
+                  " def deny_df(self):\n  if self==df:raise PermissionError('denied')\n  return rb(self)\n"
+                  " def fail_sf(a,b):\n  if pathlib.Path(b).name=='dkmt-cloud-state.json':raise OSError('boom')\n  return rep(a,b)\n"
+                  f" with mock.patch.object(pathlib.Path,'read_bytes',deny_df),mock.patch.object(dc,'_device_file_candidates',lambda:[df]),mock.patch.object(dc,'_tunnel_file_candidates',lambda:[od/'dkmt-devtunnels.json']),mock.patch('os.replace',fail_sf):\n  dc.bootstrap_from_cloud(None);assert df.is_file() and not (od/'dkmt-devtunnels.json').exists() and not (od/'dkmt-cloud-state.json').exists()\n  assert m.main(['pull','--enc-file',{str(pc.enc)!r}])==2 and df.is_file() and not (od/'dkmt-devtunnels.json').exists()\n assert df.read_bytes()==b'keep'")
+            rc, out, err = pc.run([sys.executable, "-B", "-c", py]); assert rc == 0 and pc.files() == pc.before and pc.run([*creds, "pull", "--enc-file", str(p5)])[0] == 0 and pc.took(SEEN, want_dev=True), (rc, out, err, pc.files())
+            pc2 = Pc(relay, SEEN + 1, SEEN); js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8"); body = "".join(js[js.index(a):js.index(b)] for a, b in (("function isStale(", "/** Fresh connect token"), ("function isInsideGitRepo(", "async function fetchCloudBundleBytes("), ("/** Atomic replacement", "/** Fill an empty config")))
+            mjs = (f"const fs=require('fs'),path=require('path'),crypto=require('crypto');let CONFIG_DIR={json.dumps(str(pc2.dir))};const TUNNEL_FILES=[],DEVICE_FILES=[];\n{body}\nconst sp=path.join(CONFIG_DIR,'dkmt-cloud-state.json'),s0=fs.readFileSync(sp);fs.writeFileSync(sp,'{{\"rev\":true}}');if(usedCloudRev()!==null)throw new Error('bool');fs.writeFileSync(sp,Buffer.concat([Buffer.from('{{\"rev\":5,\"x\":\"'),Buffer.from([0xff]),Buffer.from('\"}}')]));if(usedCloudRev()!==null)throw new Error('badutf8');fs.writeFileSync(sp,s0);\n"
+                   f"const origOwns=ownsLock,tf={json.dumps(str(pc2.tunnels))},t0=fs.readFileSync(tf),bun={{rev:6n,updatedAt:'x',rawDevices:{json.dumps(devs)},rawTunnels:{json.dumps(pc2.doc('new-token'))}}};const badT=Buffer.concat([Buffer.from('{{\"devices\":{{\"ME\":{{\"token\":\"x\"}},\"bad\":\"'),Buffer.from([0xff]),Buffer.from('\"}}}}')]);fs.writeFileSync(tf,badT);if(commitCloudRefresh(bun,tf,'ME','new-token')||!fs.readFileSync(tf).equals(badT)||!fs.readFileSync(sp).equals(s0))throw new Error('badsrc');fs.writeFileSync(tf,t0);let k=0;ownsLock=(f,c)=>String(f).includes('cloud-state')&&k++===0?false:origOwns(f,c);let threw=false;try{{materializeCloudBundle(bun);}}catch{{threw=true;}}k=0;if(!threw||commitCloudRefresh(bun,tf,'ME','new-token'))throw new Error('lock');\n"
+                   "ownsLock=origOwns;const origRen=fs.renameSync;fs.renameSync=(a,b)=>{if(String(b)===tf){if(usedCloudRev()!==5n)throw new Error('uncommitted');throw new Error('boom');}return origRen(a,b);};if(commitCloudRefresh(bun,tf,'ME','new-token'))throw new Error('ren');\n"
+                   f"CONFIG_DIR={json.dumps(str(pc2.home / 'ord-mjs'))};for(const init of [5n,null]){{fs.rmSync(CONFIG_DIR,{{recursive:true,force:true}});fs.mkdirSync(CONFIG_DIR,{{recursive:true}});if(init!==null)fs.writeFileSync(path.join(CONFIG_DIR,'dkmt-cloud-state.json'),s0);const seq=[];fs.renameSync=(a,b)=>{{seq.push([path.basename(String(b)),usedCloudRev()]);return origRen(a,b);}};materializeCloudBundle(bun);if(JSON.stringify(seq.map(([n,r])=>[n,r===null?null:String(r)]))!==JSON.stringify([['devices.json',init===null?null:'5'],['dkmt-devtunnels.json',init===null?null:'5'],['dkmt-cloud-state.json',init===null?null:'5']])||usedCloudRev()!==6n)throw new Error('ord:'+seq);}}\n"
+                   "fs.rmSync(CONFIG_DIR,{recursive:true,force:true});fs.mkdirSync(CONFIG_DIR,{recursive:true});const df=path.join(CONFIG_DIR,'devices.json'),origRead=fs.readFileSync;fs.writeFileSync(df,'keep');DEVICE_FILES.push(df);fs.readFileSync=(f,...a)=>{if(String(f)===df){const e=new Error('eacces');e.code='EACCES';throw e;}return origRead(f,...a);};fs.renameSync=(a,b)=>{if(path.basename(String(b))==='dkmt-cloud-state.json')throw new Error('boom');return origRen(a,b);};let bErr=false;try{materializeCloudBundle(bun);}catch{bErr=true;}DEVICE_FILES.length=0;let e2='';try{materializeCloudBundle(bun);}catch(e){e2=e.code;}fs.readFileSync=origRead;fs.renameSync=origRen;if(!bErr||e2!=='EACCES'||!fs.existsSync(df)||fs.readFileSync(df,'utf8')!=='keep'||fs.existsSync(path.join(CONFIG_DIR,'dkmt-devtunnels.json')))throw new Error('rollback-dev');")
+            r2 = pc2.run(["node", "-e", mjs]); assert r2[0] == 0 and pc2.files() == pc2.before, (r2, pc2.files())
+    def commit_race(name):
+        with closing(Host("expired", pc="FAR-PC")) as relay:
+            hook, blob6 = [lambda: None], Pc(relay, SEEN + 1, SEEN).enc.read_bytes()
+            class H(BaseHTTPRequestHandler):
+                def do_GET(self): self.send_response(200); self.send_header("Content-Length", str(len(blob6))); self.end_headers(); self.wfile.write(blob6); self.wfile.flush(); hook[0]()
+                def log_message(self, *_): pass
+            srv = ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                url = f"http://127.0.0.1:{srv.server_address[1]}/b.enc"
+                if name != "pull":
+                    cmd, kind = all_routers[name]; pe = Pc(relay, SEEN + 1, SEEN); pe.enc.unlink(); a0, n0 = len(relay.asked), len(relay.ran); hook[0] = lambda: pe.tunnels.write_text("{}", encoding="utf-8")
+                    check_proto(kind, *pe.run([*cmd, *(CALL if kind == "cli" else [])], mcp_line("start_process") if kind != "cli" else "", DKMT_CREDS_FILE="", DKMT_CREDS_URL=url), 20)
+                    assert len(relay.ran) == n0 and not any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked[a0:]) and set(pe.files()) == {"dkmt-cloud-state.json", "dkmt-devtunnels.json"} and strict_rev(pe.state.read_bytes()) == SEEN and pe.tunnels.read_text() == "{}"
+                fetched = threading.Event(); pr = Pc(relay, SEEN + 1, SEEN); pr.enc.unlink(); sl = pr.state.with_name(pr.state.name + ".lock"); sl.write_text("holder", encoding="ascii"); hook[0] = fetched.set; a0, n0 = len(relay.asked), len(relay.ran)
+                argv, stdin = ([*creds, "pull", "--url", url], "") if name == "pull" else ([*all_routers[name][0], *(CALL if all_routers[name][1] == "cli" else [])], mcp_line("start_process") if all_routers[name][1] != "cli" else "")
+                proc = subprocess.Popen(argv, env={**pr.env, "DKMT_CREDS_FILE": "", **({} if name == "pull" else {"DKMT_CREDS_URL": url})}, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+                if stdin: proc.stdin.write(stdin); proc.stdin.flush()
+                assert fetched.wait(15); time.sleep(0.15); assert proc.poll() is None, "exited before waiting on state lock"
+                pr.state.write_text(json.dumps({"rev": SEEN + 2}), encoding="utf-8"); pr.tunnels.write_text(json.dumps(pr.doc("newer-7-tok")), encoding="utf-8"); sl.unlink(missing_ok=True); out, err = proc.communicate(timeout=45)
+                if name == "pull": assert proc.returncode == 2 and "--allow-older" in (out + err) and bool(re.search(rf"revision {SEEN + 1}(?!\d)", out + err)) and bool(re.search(rf"revision {SEEN + 2}(?!\d)", out + err))
+                else: check_proto(all_routers[name][1], proc.returncode, out, err, 20, forbid=("--allow-older",)); assert len(relay.ran) == n0 and not any(q.get("x-tunnel-authorization") == "tunnel new-token" for q in relay.asked[a0:])
+                assert pr.took(SEEN + 2, tok="newer-7-tok")
+            finally: srv.shutdown(); srv.server_close()
+    b53, all_routers = 2 ** 53 + 1, {**{n: (c, "cli") for n, c in routers.items()}, **mcp}
+    revs, pull_revs = (r0 := {"older": (SEEN - 1, SEEN), "same": (SEEN, SEEN), "newer": (SEEN + 1, SEEN), "first": (1, None)}), {**r0, "big53_older": (b53 - 1, b53), "big53_same": (b53, b53), "big53_newer": (b53 + 1, b53)}
+    states = {"bom": ("\ufeff" + json.dumps({"rev": SEEN}), SEEN - 1, True), "bom2": ("\ufeff\ufeff" + json.dumps({"rev": SEEN}), SEEN - 1, False), "bad_utf8": (b'{"rev": 5, "x": "\xff"}', SEEN - 1, False), "big_older": (json.dumps({"rev": 2 ** 40}), 2 ** 40 - 1, True), "big_newer": (json.dumps({"rev": 2 ** 40}), 2 ** 40 + 1, False), "big53_older": (json.dumps({"rev": b53}), b53 - 1, True), "big53_same": (json.dumps({"rev": b53}), b53, False), "big53_newer": (json.dumps({"rev": b53 - 1}), b53, False), "text": (json.dumps({"rev": str(SEEN)}), SEEN - 1, False), "bool": (json.dumps({"rev": True}), 1, False), "float": ('{"rev": 5.0}', SEEN - 1, False), "exp": ('{"rev": 5e0}', SEEN - 1, False), "broken": ('{"rev": 5,', SEEN - 1, False)}
+    return {**{f"{n}:cloud:{'token' if t else 'empty'}:{k}": partial(call, cmd, kind, *v, t) for n, (cmd, kind) in all_routers.items() for t in (True, False) for k, v in revs.items()}, **{f"cloud:pull:{k}": partial(pull, *v) for k, v in pull_revs.items()}, "cloud:push:second_host": second_host,
+            **{f"{n}:cloud:state:{k}": partial(odd_state, *c, *v) for n, c in all_routers.items() for k, v in states.items()}, **{f"{n}:cloud:token:variable": partial(from_variable, *c) for n, c in all_routers.items()},
+            **{f"cloud:push:beside:{k}": partial(push_beside, *v) for k, v in {"older": (SEEN - 1, False), "same": (SEEN, True), "newer": (SEEN + 9, True)}.items()}, "cloud:pull:allowed": partial(pull, SEEN - 1, SEEN, "--allow-older"), "cloud:push:modes_and_compat": push_modes_and_compat,
+            "cloud:commit:pull_faults": pull_faults, "cloud:commit:lock_loss_and_uncommitted": lock_loss_and_uncommitted, **{f"{n}:cloud:commit:faults": partial(router_faults, *c) for n, c in all_routers.items()},
+            **{f"{n}:cloud:commit:race": partial(commit_race, n) for n in ("pull", *all_routers)}, **{f"cloud:push:{k}": partial(push, v, good) for keys, good in ((GOOD_KEYS, True), (BAD_KEYS, False)) for k, v in keys.items()}}
+
+
 FAKE_TUNNEL = 'using System.IO; class P { static void Main() { File.WriteAllText(System.Reflection.Assembly.GetExecutingAssembly().Location + ".ran", "x"); System.Console.WriteLine("{\\"token\\": \\"new-token\\"}"); } }'
 SIG_ANSWERS = (("0", "Valid|Microsoft Corporation", ""), ("0", "Valid|Microsoft Corporation\r\n", ""), ("0", " Valid|Microsoft Corporation", "no valid"), ("0", "Valid|Microsoft Corporation ", "no valid"), ("0", "Valid|Microsoft Corporation \r\n", "no valid"), ("0", "Valid|Microsoft Corporation LLC", "no valid"), ("0", "Valid|Sub Microsoft Corporation", "no valid"), ("0", "Valid|Microsoft Corp", "no valid"), ("0", "Valid|Microsoft Windows", "no valid"), ("0", "Valid|Contoso", "no valid"),
                ("0", "NotValid|Microsoft Corporation", "no valid"), ("0", "NotSigned|", "no valid"), ("0", "HashMismatch|Microsoft Corporation", "no valid"), ("0", "Microsoft Corporation", "no valid"), ("0", "|", "not be checked"), ("0", "", "not be checked"), ("1", "Valid|Microsoft Corporation", "not be checked"), ("1", "NotSigned|", "not be checked"), ("timeout", "Valid|Microsoft Corporation", "not be checked"), ("throws", "", "not be checked"))
@@ -1665,7 +1843,7 @@ def caller_signature_flow(who: str, tmp: Path):
         c = ("import importlib.util as u,io,os,pathlib,subprocess as s,sys;sp=u.spec_from_file_location('d',sys.argv[1]);m=u.module_from_spec(sp);sp.loader.exec_module(m);b=pathlib.Path(sys.argv[2]);eo=dict(os.environ,SystemRoot='C:/Windows');m.os=type('O',(),{**os.__dict__,'name':'nt','environ':eo});setattr(m.subprocess,'CREATE_NO_WINDOW',0)\nfor src in ('absent','local','path'):\n h,pb=b/src/'h',b/src/'pb';(h/'.local/bin').mkdir(parents=True);pb.mkdir(parents=True);m._home=lambda h=h:h\n if src=='local': (h/'.local/bin/devtunnel.exe').write_text('x');(pb/'devtunnel.exe').write_text('y')\n elif src=='path': (pb/'devtunnel.exe').write_text('x')\n exp='' if src=='absent' else str((h/'.local/bin/devtunnel.exe') if src=='local' else (pb/'devtunnel.exe'));m.shutil=type('S',(),{'which':lambda n,pb=pb:str(pb/'devtunnel.exe') if (pb/'devtunnel.exe').is_file() else None})\n"
              " for md,rc,out,em in [('ok',0,'Valid|Microsoft Corporation','ok'),('bad',0,'NotSigned|','ok'),('rc1',1,'Valid|Microsoft Corporation','ok'),('open_err',-1,'','ok'),('n',-1,'','n'),('c',-1,'','c'),('p',-1,'','p')]:\n"
              "  cs,bc=[],[0]\n  def r(cmd,*a,rc=rc,out=out,**k):\n   if 'powershell' in str(cmd[0]).lower():\n    cs.append(['ps',k['env']['DKMT_EXE']])\n    if rc<0: raise OSError('x')\n    return s.CompletedProcess(cmd,rc,out.encode(),b'')\n   cs.append(['cli',str(cmd[0]),list(cmd[1:])]); return s.CompletedProcess(cmd,0,'{\"token\":\"cli-tok\"}','')\n"
-             "  m.subprocess.run=r;m._bundle_with_fresh_token=lambda t,bc=bc:(bc.__setitem__(0,bc[0]+1) or type('B',(),{'tunnels':{'me':{'token':'bundle-tok'}}})());oe,oo,co,ce=m.sys.stderr,m.sys.stdout,io.StringIO(),io.StringIO();m.sys.stdout=co;cl=io.StringIO();cl.close();m.sys.stderr=None if em=='n' else cl if em=='c' else type('E',(),{'write':staticmethod(lambda *_:(_ for _ in ()).throw(BrokenPipeError()))})() if em=='p' else ce\n"
+             "  m.subprocess.run=r;m._bundle_with_fresh_token=lambda t,bc=bc:(bc.__setitem__(0,bc[0]+1) or type('B',(),{'rev':1,'updated_at':'','tunnels':{'me':{'token':'bundle-tok'}}})());oe,oo,co,ce=m.sys.stderr,m.sys.stdout,io.StringIO(),io.StringIO();m.sys.stdout=co;cl=io.StringIO();cl.close();m.sys.stderr=None if em=='n' else cl if em=='c' else type('E',(),{'write':staticmethod(lambda *_:(_ for _ in ()).throw(BrokenPipeError()))})() if em=='p' else ce\n"
              "  try: tun={'alias':'ME','url':'https://abc-80.asse.devtunnels.ms','token':'old'}; ok=m._try_auto_refresh_tunnel_token(tun)\n  finally: m.sys.stderr,m.sys.stdout=oe,oo\n  et=ce.getvalue()\n"
              "  if src=='absent': assert co.getvalue()=='' and et=='' and ok and (cs,bc[0],tun['token'])==([],1,'bundle-tok'),(src,md,cs,bc,tun,et)\n  elif md=='ok': assert co.getvalue()=='' and et=='' and ok and (cs,bc[0],tun['token'])==([['ps',exp],['cli',exp,['token','abc.asse','--scopes','connect','--json']]],0,'cli-tok'),(src,md,cs,bc,tun,et)\n  else:\n   assert co.getvalue()=='' and ok and (cs,bc[0],tun['token'])==([['ps',exp]],1,'bundle-tok'),(src,md,cs,bc,tun)\n   if em=='ok': assert (et==f'[dkmt] {exp}: it has no valid signature of Microsoft Corporation (NotSigned|); it is not asked for a new token\\n' if md=='bad' else (et.startswith(f'[dkmt] {exp}: its signature could not be checked (') and et.endswith('); it is not asked for a new token\\n'))),(src,md,et)\n"
              "eo['DKMT_DISABLE_TOKEN_AUTOREFRESH']='1';cs,bc=[],[0];tun={'alias':'ME','url':'https://abc-80.asse.devtunnels.ms','token':'old'};assert not m._try_auto_refresh_tunnel_token(tun) and (cs,bc[0],tun['token'])==([],0,'old')\n")
@@ -1682,7 +1860,7 @@ def caller_signature_flow(who: str, tmp: Path):
         finally: relay.close()
     else:
         js = (HERE / "dc-mcp-server.mjs").read_text(encoding="utf-8")
-        drv = ("import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { Writable } from 'node:stream'; Object.defineProperty(process,'platform',{value:'win32'});const extractTunnelIdForRefresh=()=>'abc.asse',isDirect=()=>false,isInsideGitRepo=()=>false,assertHeaderSafeAscii=()=>{},REFRESHED_TOKENS_BY_ALIAS=new Map(),persistRefreshedTokenToFile=()=>{},CONFIG_DIR='',writeCloudState=()=>{};let cs=[],bc=0,pm=['0','']; const bundleWithFreshToken=async()=>{bc++;return{tunnels:new Map([['me',{token:'bundle-tok'}]])};};const execFile=(e,a,o,cb)=>{ if(String(e).toLowerCase().includes('powershell')){cs.push(['ps',o.env.DKMT_EXE]);const[h,t]=pm;if(h==='throws')throw new Error('x');cb(h!=='0'?Object.assign(new Error('e'),{code:1}):null,t);return{};} cs.push(['cli',String(e),[...a]]);cb(null,'{\"token\":\"cli-tok\"}');return{}; };\n"
+        drv = ("import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { Writable } from 'node:stream'; Object.defineProperty(process,'platform',{value:'win32'});const extractTunnelIdForRefresh=()=>'abc.asse',isDirect=()=>false,isInsideGitRepo=()=>false,assertHeaderSafeAscii=()=>{},REFRESHED_TOKENS_BY_ALIAS=new Map(),persistRefreshedTokenToFile=()=>{},CONFIG_DIR='',writeCloudState=()=>{},commitCloudRefresh=()=>true;let cs=[],bc=0,pm=['0','']; const bundleWithFreshToken=async()=>{bc++;return{tunnels:new Map([['me',{token:'bundle-tok'}]])};};const execFile=(e,a,o,cb)=>{ if(String(e).toLowerCase().includes('powershell')){cs.push(['ps',o.env.DKMT_EXE]);const[h,t]=pm;if(h==='throws')throw new Error('x');cb(h!=='0'?Object.assign(new Error('e'),{code:1}):null,t);return{};} cs.push(['cli',String(e),[...a]]);cb(null,'{\"token\":\"cli-tok\"}');return{}; };\n"
                + js[js.index("function findDevTunnelCli()"):js.index("function isStale(")] + "\n" + js[js.index("const SIGNER ="):js.index("// -- cloud credential bundle")]
                + "\nconst b=process.argv[1];\nfor(const src of['absent','local','path']){const h=path.join(b,src,'h'),pb=path.join(b,src,'pb');fs.mkdirSync(path.join(h,'.local','bin'),{recursive:true});fs.mkdirSync(pb,{recursive:true});if(src==='local'){fs.writeFileSync(path.join(h,'.local','bin','devtunnel.exe'),'x');fs.writeFileSync(path.join(pb,'devtunnel.exe'),'y');}else if(src==='path')fs.writeFileSync(path.join(pb,'devtunnel.exe'),'x');const exp=src==='absent'?'':src==='local'?path.join(h,'.local','bin','devtunnel.exe'):path.join(pb,'devtunnel.exe');os.homedir=()=>h;process.env.PATH=pb;"
                "for(const[md,m,em]of[['ok',['0','Valid|Microsoft Corporation'],'ok'],['bad',['0','NotSigned|'],'ok'],['rc1',['1','Valid|Microsoft Corporation'],'ok'],['open_err',['throws',''],'ok'],['n',['throws',''],'n'],['t',['throws',''],'t'],['ep',['0','NotSigned|'],'ep']]){cs=[];bc=0;pm=m;let et='';const mk=()=>em==='n'?null:em==='t'?{write(){throw new Error('e');}}:em==='ep'?new Writable({write(_c,_e,cb){setImmediate(()=>cb(Object.assign(new Error('ep'),{code:'EPIPE'})));}}):{write(s){et+=String(s);}};Object.defineProperty(process,'stderr',{value:mk(),configurable:true});"
@@ -2420,7 +2598,7 @@ def docs_contract():
     dev_h, set_h = [hv.lower() for (k, hv), _ in dev if k], [hv.lower() for (k, hv), _ in setup if k]
     assert (len(dev_h), len(set_h)) == (len(set(dev_h)), len(set(set_h))) == (13, 7), (dev_h, set_h)
     sec_1b, sec_cloud, sec_proxy, sec_upg = find_heading(dev, "## 1b. Host trực tiếp"), find_heading(dev, "### Gói cấu hình đám mây"), find_heading(dev, "### Proxy ("), find_heading(setup, "### Nâng cấp từ 4.1")
-    assert (len(sec_1b), len(sec_cloud), len(sec_proxy), len(sec_upg)) == (8, 8, 8, 3), (len(sec_1b), len(sec_cloud), len(sec_proxy), len(sec_upg))
+    assert (len(sec_1b), len(sec_cloud), len(sec_proxy), len(sec_upg)) == (8, 9, 8, 3), (len(sec_1b), len(sec_cloud), len(sec_proxy), len(sec_upg))
     require_unit(find_heading(dev, "## 1. Bật host"), 'Chạy bằng Windows PowerShell 5.1 hoặc PowerShell 7+ (không tự sửa proxy/mạng/tường lửa; `devtunnel.exe` kế thừa biến `HTTP_PROXY`/`HTTPS_PROXY` hiện có để đi qua HTTPS 443 kể cả sau proxy doanh nghiệp):')
     require_unit(sec_1b, 'Máy gọi khai báo `"transportMode": "direct"`, `url` bắt đầu bằng `https://` và `localSecret` từ 32 ký tự. HTTP thuần (`http://`) chỉ được phép với địa chỉ của chính máy này: `localhost`, `127.0.0.0/8` và `::1`, vì secret này cho quyền chạy lệnh trên máy đích. Thiếu `localSecret`, hoặc dùng HTTP thuần tới địa chỉ khác, thì dòng lệnh trả mã `2`, MCP trả lỗi.')
     require_unit(sec_cloud, '**Địa chỉ gói**, lấy mục đầu tiên có giá trị: `DKMT_CREDS_FILE` (tệp cục bộ), `DKMT_CREDS_URL` (`https://`, hoặc `http://` tới loopback `localhost`, `127.0.0.0/8`, `[::1]`), `DKMT_CREDS_FILEID` (Google Drive), `cloudBundle` trong `~/.dkmt/config.json`, hoặc `references/cloud-bundle.json` (chỉ dùng cho gói Personal Skill riêng tư; **không bao giờ commit `references/cloud-bundle.json` chứa `fileId` thật lên kho GitHub công khai**).')
@@ -2478,6 +2656,7 @@ def main() -> int:
         cases["docs:one_entry_point"] = docs_name_one_entry_point
         cases["docs:watchdog"] = watchdog_runs_every_30_minutes
         cases["bin:matches_its_sums"] = bin_matches_its_sums
+        cases.update(cloud_cases(routers, mcp, tmp))
         for w in ("py", "node"):
             cases[f"signature:{w}:answers"] = partial(reads_the_signature, w)
             cases[f"signature:{w}:caller_flow"] = partial(caller_signature_flow, w, tmp)

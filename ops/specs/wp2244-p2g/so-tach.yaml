@@ -1,0 +1,14 @@
+schema: "uy_quyen_quyet_dinh.v1"
+packet: "wp2244-p2g"
+revision: 3
+loai: "khac"
+luc: "2027-01-02T04:06:29Z"
+sha: "67ede2c01f5a840f11cf4d6f0a1963bec555c7ae"
+spec_sha256: "e0159e0deb997451235493595f324ce14641466fa95833c7404873f6ed065a19"
+kiem_e: {"E1": "khong", "E2": "khong", "E3": "khong", "E4": "khong", "E5": "khong"}
+nguoi_quyet: {"provider": "claude", "model_family": "claude", "session_id": "session_015Gtxra992EfsMQe1eYdtWe"}
+can_cu: [{"vai": "luat", "url": "https://github.com/ducthangho/tra-luat/blob/0ebd9fb76bb022c948828cd01e5e3484403f527d/docs/adr/0069-dung-som-vong-va.md"}]
+phep_do:
+  - {"lenh": "kiem-verdict ma-3.json --truoc ma-2.json", "rc": 0, "ket_qua": "changes_requested; F11 đã vá thật; một P2 mới ở ca kiểm (F12, hai biểu hiện), không finding nào ở script bọc. Lớp nghiem-thu-khong-phu-tung-chot xuất hiện lần thứ năm, tính cả hai lần kế thừa: dừng cứng ADR-0069 Q4 mục 3. Tách theo Q3 mục 2: wp2244-p2g dừng, việc còn lại sang wp2244-p2h"}
+  - {"lenh": "ca r2244g và r2244f với hai script bọc giả của F12, trước và sau khi sửa thử", "rc": 0, "ket_qua": "trước: cả hai lọt, F12 có thật; sau: cả hai đỏ. Script bọc thật đạt"}
+hoan_tac: "bỏ packet wp2244-p2h; wp2244-p2g vẫn dừng"

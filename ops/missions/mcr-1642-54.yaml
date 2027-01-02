@@ -1,0 +1,36 @@
+schema_version: 1
+change_request_id: mcr-1642-54
+mission_issue: 1642
+requested_by: Dispatcher (phien Claude Code session_015GtxrYNBJ2pLr8drY5bAws)
+reason: Codex ma-12 khong approve ung vien r27 (5 P2, phien dieu phoi tu tai hien du). Da dung 13/13 loi goi Codex va 17/17 vong review cua PR
+  1652. Ho so r52 quy dinh dung va de nghi khep lai.
+proposed_changes:
+- wp1643 chuyen cancelled; g24 het quyen khi cai r53; khong cap lease, loi goi model, push ma hay merge nao nua cho packet nay.
+- 'Luu ung vien 2de1c6bff542d03df93cf88d28a84cb4a28e2849: day nhanh luu tru agent/wp1643-r27-luu-tru, tao tag luu-tru/wp1643-r27-2de1c6bf qua
+  workflow ops-don-ref. Khong day len nhanh cua PR 1652.'
+- Luu verdict, run.json va script nghiem thu cua ma-11, ma-12 len nhanh ops/gh1642-r38.
+- Dong PR 1652 khong merge, giu nhanh va tag san co. Dong Issue 1643 voi ly do not planned, kem ban ghi ket thuc.
+- wp1644, wp1645, wp1646, wp1647 chuyen paused, Issue van mo, moi Issue mot comment neu dieu kien mo lai.
+- Mission 1642 paused, khong dong. Mission 1650, 1651 va packet 1648, 1649 khong doi.
+- 'Khong doi tran nao: Executor 72 (64 da dung, 8 bao luu), review 56 (da dung het), phoi hop 4. 0 USD.'
+- 'Khong cap: merge, land, mien gate, xoa nhanh hay tag, goi model, mo packet thay the, dong Mission.'
+affected_packets:
+- wp1643
+- wp1644
+- wp1645
+- wp1646
+- wp1647
+landed_work_impact: none
+risk_change: none
+decision: pending
+decision_source: human
+approved_by: null
+decision_url: null
+supersedes_revision: 52
+proposed_revision: 53
+prior_plan_sha256: 96001bebf63eb976e6c6c1471b347622ef66d7fc6e0715d7320137d464aea5c2
+plan_sha256: dc70af8d3d951c44a70c633faab465c6212860143f01f2761e0c793ade0b6f7d
+plan_hash: 4f43941094873149db4a21cf1808d734c9dc3c4cfe33f9a09691019303fdcef8
+spec_sha256: {}
+freeze: Khong merge, khong land, khong mien gate, khong dong Mission theo MCR nay.
+stop: Khong tao hoac khong doc lai dung tag luu tru thi dung truoc khi dong PR va Issue, bao chu kho.

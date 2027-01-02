@@ -14437,8 +14437,8 @@ def _r886_kiem(s, chi, path, env_them=None):
     """`kiem-tra --chi <chi> --json` của bản sao `cong_cu.py` với PATH đúng `path`; trả (rc, mục công cụ)."""
     ops = s / "kho" / "ops"
     ops.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(CONG_CU_DANG_DUNG, ops / "cong_cu.py")
-    shutil.copy2(LAUNCHER.parents[2] / "ops" / "bash_nen.py", ops / "bash_nen.py")
+    shutil.copyfile(CONG_CU_DANG_DUNG, ops / "cong_cu.py")
+    shutil.copyfile(LAUNCHER.parents[2] / "ops" / "bash_nen.py", ops / "bash_nen.py")
     env = dict(os.environ, PATH=os.pathsep.join(str(x) for x in path), **(env_them or {}))
     p = subprocess.run([PY, str(ops / "cong_cu.py"), "kiem-tra", "--chi", chi, "--json", "--ban-ke", str(YAML_DANG_DUNG)],
                        env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
@@ -14576,6 +14576,54 @@ def r886_ten_python_khop_cai_cong_cu_sh():
                     CAI_SH_DANG_DUNG.read_text(encoding="utf-8"), re.M)
     bang(sh and [(ten, *them.split()) for ten, them in sh] == [tuple(x) for x in _r886_nap().TEN_PYTHON],
          f"TEN_PYTHON lech cai_cong_cu.sh: sh={sh} py={_r886_nap().TEN_PYTHON}")
+
+
+@ca
+def r2121_ban_sao_cong_cu_ghi_de_duoc_khi_kho_chi_doc():
+    """#2121: kho chỉ đọc (0444) ⇒ `_r886_kiem` gọi hai lần vào cùng thư mục vẫn ghi đè được và bản sao có S_IWUSR."""
+    import stat
+    global CONG_CU_DANG_DUNG, LAUNCHER
+    cu_cc, cu_l = CONG_CU_DANG_DUNG, LAUNCHER
+    with San() as s:
+        _r886_python_gia(s / "a", "python", "0.0.1")
+        goc = s / "goc"
+        goc_ops = goc / "ops"
+        goc_ops.mkdir(parents=True)
+        goc_cc = goc_ops / "cong_cu.py"
+        goc_bn = goc_ops / "bash_nen.py"
+        shutil.copyfile(cu_cc, goc_cc)
+        shutil.copyfile(cu_l.parents[2] / "ops" / "bash_nen.py", goc_bn)
+        ops_dich = s / "kho" / "ops"
+        try:
+            goc_cc.chmod(0o444)
+            goc_bn.chmod(0o444)
+            CONG_CU_DANG_DUNG = goc_cc
+            LAUNCHER = goc / ".claude" / "dev" / "launcher.py"
+            bang(LAUNCHER.parents[2] == goc, f"LAUNCHER.parents[2] lech goc: {LAUNCHER.parents[2]}")
+            rc1, cc1 = _r886_kiem(s, "python", [s / "a"])
+            try:
+                rc2, cc2 = _r886_kiem(s, "python", [s / "a"])
+            except PermissionError as e:
+                # Không chạy bằng root thì `copy2` lần hai ném PermissionError; chuyển qua `bang` để không thành `loi`.
+                chi_doc = [f.name for f in (ops_dich / "cong_cu.py", ops_dich / "bash_nen.py")
+                           if f.exists() and not (f.stat().st_mode & stat.S_IWUSR)]
+                if chi_doc:
+                    bang(False, f"ghi de ban sao {chi_doc} bi tu choi khi kho 0444: {e}")
+                raise
+            for lan, (rc, cc) in ((1, (rc1, cc1)), (2, (rc2, cc2))):
+                bang(rc == 0 and cc.get("trang_thai") == "DAT" and cc.get("ban_thay") == {"mac_dinh": "0.0.1"},
+                     f"lan {lan}: probe python khong do ban dau PATH: rc={rc} {cc}")
+            for f in (ops_dich / "cong_cu.py", ops_dich / "bash_nen.py"):
+                bang(f.is_file() and bool(f.stat().st_mode & stat.S_IWUSR),
+                     f"ban sao {f.name} thieu quyen ghi chu (S_IWUSR): "
+                     f"{oct(f.stat().st_mode) if f.exists() else 'vang'}")
+        finally:
+            CONG_CU_DANG_DUNG = cu_cc
+            LAUNCHER = cu_l
+            # Đặt lại quyền ghi trước khi ra khỏi `San()` để Windows dọn được cả nguồn lẫn bản sao.
+            for f in (goc_cc, goc_bn, ops_dich / "cong_cu.py", ops_dich / "bash_nen.py"):
+                if f.exists():
+                    f.chmod(0o644)
 
 
 @ca
@@ -22398,6 +22446,15 @@ DOT_BIEN_HARNESS = [
       "r1547_choco_luon_khong_shim_het_tran"]),
     ('r1757_K9_7', ('    return type(e).__name__  # K9.7', '    return repr(e)  # K9.7'), ['r1757_noi_dung']),   # wp1769 §5: bỏ lọc trong bộ quan sát
     ('r1757_F3_trao', ('("C02", P({T: tr(False)})', '("C02x", P({T: tr(False)})'), ['r1757_noi_dung']),   # wp1769 §4.6: tráo MỘT ID, giữ nguyên số lượng
+    # #2121: đưa từng lời gọi `shutil.copyfile` trong `_r886_kiem` về `shutil.copy2` (bỏ `DOT_BIEN_HARNESS` khi đếm neo).
+    ('r2121_cong_cu_ve_copy2',
+     ('    ops.mkdir(parents=True, exist_ok=True)\n    shutil.copyfile(CONG_CU_DANG_DUNG, ops / "cong_cu.py")\n',
+      '    ops.mkdir(parents=True, exist_ok=True)\n    shutil.copy2(CONG_CU_DANG_DUNG, ops / "cong_cu.py")\n'),
+     ['r2121_ban_sao_cong_cu_ghi_de_duoc_khi_kho_chi_doc']),
+    ('r2121_bash_nen_ve_copy2',
+     ('    shutil.copyfile(LAUNCHER.parents[2] / "ops" / "bash_nen.py", ops / "bash_nen.py")\n    env = dict(os.environ, PATH=os.pathsep.join(str(x) for x in path), **(env_them or {}))\n',
+      '    shutil.copy2(LAUNCHER.parents[2] / "ops" / "bash_nen.py", ops / "bash_nen.py")\n    env = dict(os.environ, PATH=os.pathsep.join(str(x) for x in path), **(env_them or {}))\n'),
+     ['r2121_ban_sao_cong_cu_ghi_de_duoc_khi_kho_chi_doc']),
 ]
 
 
